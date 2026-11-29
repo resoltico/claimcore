@@ -87,10 +87,14 @@ cursor can appear on a fresh traversal. Case history, disclosure history, paymen
 use immutable accepting or recording positions. Their pages apply current authorization and
 retention. A newly hidden or withdrawn item can therefore disappear from subsequent pages.
 
-An empty initial `case.list` DATA page sets `authorizedScopeEmpty` to true when there is no
-authorized exact-reference result and no case exists in the requester's readable scope with display
-filters removed. HUMAN supplies the corresponding empty-state message. Derive clear-filter controls
-from the active selection.
+An empty initial `case.list` DATA page sets `authorizedScopeEmpty` when the requester has no
+readable cases with the filters removed. A zero-case `case.summary` page uses the same scope
+check. HUMAN supplies the empty-state message. Derive clear-filter controls from the active
+selection.
+
+When the search text is a readable issued reference, `case.list` can return an
+`exactReference` alongside the selected rows, even when filters exclude that case.
+The separate match does not add a row to the list, its counts, the report or CSV.
 
 An `Affordance` carries `task`, `labelId`, `binding`, scalar-or-null `seeds`, `editable`, contextual
 `choices` and `blocked`. The task-discriminated union associates each operation with its binding
@@ -155,10 +159,10 @@ or document does not authorize a later write.
 The [OpenAPI contract](../contracts/openapi.json) defines the `case.summary` selection and page
 fields. Each DATA page returns the observation, whole-selection counts, report rows and a
 continuation. Grouped pages contain one row per group and currency, with a blank-currency row for
-groups without money. Clear grouping to page through the overall currency breakdown. Each page
-reflects current read access and facts. Same-day changes can move results between pages. A
-continuation binds the requester, installation, selection and business date. Restart after a
-change to any of those inputs.
+groups without money. Clear grouping to page through the overall currency breakdown. A
+continuation binds the requester, installation, selection and business date. A change to the
+authorized membership, facets, contributions, group keys or responsible-account captions refuses
+the continuation. Restart from the first page.
 
 Use `claimcore case summary --format=csv` for the bounded complete report. Add `--all` to
 stream audited server pages with one header.
@@ -175,8 +179,8 @@ is the reminder date and `nextAction.timing` is its classification. Summary face
 In Cases and Reminders, `view: "MINE"` selects active, open work assigned to the requester
 while they have both Read case and Manage case work. `assignment: "ASSIGNED_TO_ME"` selects
 the recorded assignment within current read scope and intersects with the other filters. Use
-the applicable inactive selection to include readable closed assignments. A prior case selector
-with `due` or an assignment value of `MINE` is invalid.
+the applicable inactive selection to include readable closed assignments. Case selections use
+`nextActionTiming` for the earliest reminder.
 
 ### Work view counts
 
@@ -540,11 +544,12 @@ The CSV header appears only on the first page. Admit the declared number of byte
 expected media, filename, identity encoding and installation on every page before using it.
 
 Each page has its own authorized release cut and audit event. Cases validate selected IDs,
-sort keys and whether case contents remain present. Reminders validate selected reminder IDs and due order. Case reports validate case
-membership, facets, contributions, groups and responsible account captions. The CSV group
-key for a responsible account remains its stable Actor ID. An earlier insertion, order move,
-report change or change to the authorized selection requires a fresh traversal and can refuse
-even the final page with `TRAVERSAL_CHANGED`. Loss of access can also refuse the request.
+sort keys and whether case contents remain present. Reminders validate selected reminder IDs
+and due order. Case reports validate membership, facets, contributions, groups and responsible
+account captions. The CSV group key for a responsible account is its stable Actor ID. An
+insertion before the cursor, a change in order, a report change or a change to the authorized
+selection can refuse even the final page with `TRAVERSAL_CHANGED`. Start a fresh traversal
+after this refusal. Loss of access can also refuse the request.
 History continues below the accepted effect position, with current authorization and
 disclosure at each release. Newer history belongs to a fresh traversal.
 

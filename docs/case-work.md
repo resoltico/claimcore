@@ -33,9 +33,11 @@ with a pending reminder on the business date, including cases that also appear i
 **Next action timing** classifies the earliest pending reminder. Select **Today** in Reminders for
 individual reminders dated today.
 
-Search matches the current reference, policy numbers, insurer claim references, party names and
+Search matches issued references, policy numbers, insurer claim references, party names and
 contact details, and current narratives. Percent, underscore and backslash are literal text.
-An exact readable reference has an **Open** link even outside the selected view. The link opens the stable Case ID.
+An exact readable issued reference has a separate **Open** link even when the filters exclude
+the case. The link opens the stable Case ID. Policy numbers and insurer claim references are
+searchable facts. Exact lookup uses the issued reference or Case ID.
 
 An empty worklist distinguishes a view with no matches from an accessible scope with no cases.
 Use **Clear filters** to remove applied filters while keeping the view.

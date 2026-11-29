@@ -132,12 +132,14 @@ See [erasure limits](operating.md#erasure-limits) for backups and copies outside
 
 ## Review access changes
 
-In **Access history**, use **Person** to search the directory or enter an exact account ID. Open **Access history**, or run `claimcore people history`, to see who changed access and what was
-recorded. Actor names reflect current profiles, including profile erasure. Enter an **Account ID** in the
-toolbar and choose **Apply filters** to restrict the history to changes affecting that account. To see all
-accessible activity again, clear the field and apply the filter. **Load more** and **Download CSV** use the
-applied selection. The CSV starts at its first page and applies the same disclosure rules throughout.
-A case-specific role does not provide access-history access.
+Open **Access history** or run `claimcore people history` to see who changed access and what was
+recorded. Read access requires an installation-wide grant for access history. Actor names reflect
+current profiles, including profile erasure.
+
+Use **Person** to find and select a person, or enter an exact account ID and press Enter.
+This restricts history to changes affecting that account. Clear **Person** and press Enter to
+return to all accessible activity. **Load more** and **Download CSV** use the selected account.
+The download starts at the beginning of that selection and applies current disclosure rules.
 
 If a change cannot be confirmed, keep its identifier and use [delivery recovery](integrating.md#recover-an-uncertain-change).
 Checking a result does not record it again. Retrying an in-memory reviewed change sends its identical

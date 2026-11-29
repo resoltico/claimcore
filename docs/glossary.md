@@ -34,8 +34,7 @@ Intentional identical-language cognates are Spanish Cursor, Auditor, Total and R
 Name, Person, Code and Version. Automated catalog checks and screenshots establish structure and
 rendering, not linguistic approval. Human review records should identify the language, English source
 and contexts reviewed. Executable localization journeys cover case work, reviews, RTL layouts
-and expanded text. The erasure review, reinstatement and revision-conflict copy added for format 13
-has machine-assisted translations pending fluent review.
+and expanded text. Catalog entries marked `machineMade` require fluent review.
 
 ## People, access and tasks
 
@@ -116,9 +115,9 @@ operator is the authority used for database-owner administration of initializati
 ## Case work and responsibility
 
 Case work has an optional responsible person and handling summary, with an independent version starting
-at zero. Responsibility is a recorded fact, separate from viewing rights and roles. Mine selects cases
-for which the current account is responsible within its current visibility. Later disable/revocation
-retains that responsibility and marks the person unavailable.
+at zero. Responsibility records the assignment. Viewing and managing the case require their respective
+permissions. Disabling an account or revoking its eligibility retains the assignment and marks the
+person unavailable. The Mine and Assigned to me selections are described under [Work view](#work-view-and-presentation-view).
 
 ## Reminder and follow-up
 

@@ -26,10 +26,12 @@ trusted retained evidence; they cannot establish independent freshness or defeat
 evidence. Live erasure cannot reach old row versions, WAL, exports, replicas or backups. Even retained references
 may identify people. Read [Operations](docs/operating.md) before handling personal data.
 
-Reads covered by the disclosure trail require a committed event before the service returns
-content. Installation-wide Auditors can review the trail. Its rows keep identifiers, outcomes
-and structured export selections for 24 calendar months, including after whole-case erasure.
-See the [disclosure trail](docs/operating.md#disclosure-trail).
+Protected disclosure requires a committed trail event and durable acknowledgement from the
+recovery witness before the service releases content. CSV export also rechecks authorization
+and compares the selected evidence in a fresh read before release. Installation-wide Auditors
+can review the trail. Its rows keep identifiers, outcomes and structured export selections
+for 24 calendar months, including after whole-case erasure. See the
+[disclosure trail](docs/operating.md#disclosure-trail).
 
 Attachment bytes and private ledger compartments are encrypted in PostgreSQL with an
 installation data key. Keep the wrapping master key outside the database and back it up
