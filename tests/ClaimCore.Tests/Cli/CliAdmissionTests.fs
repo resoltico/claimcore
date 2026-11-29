@@ -5,6 +5,7 @@ open ClaimCore.CommandLine
 open System
 open System.Text
 open Expecto
+open ClaimCore.TestSupport
 open ClaimCore.Domain
 open ClaimCore.Wire
 open ClaimCore.Presentation
@@ -92,7 +93,12 @@ let tests =
                             "1"
                         ],
                         identity ()
-                        baseArguments @ [ "--role"; "CASE_READER" ], "new-person"
+                        baseArguments
+                        @ [
+                            "--grant"
+                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                        ],
+                        "new-person"
                     ] do
                     let plain = Grammar.prepare identity words |> CaseBuilders.accepted
 
@@ -172,8 +178,8 @@ let tests =
                             control
                             "--name"
                             "Authored name"
-                            "--role"
-                            "CASE_READER"
+                            "--grant"
+                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
                             "--confirm"
                             value
                         ]
@@ -225,8 +231,8 @@ let tests =
                         "person"
                         "--name"
                         "Authored"
-                        "--role"
-                        "CASE_READER"
+                        "--grant"
+                        """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
                     ]
 
                 let profile = Map.ofList [ CliSetting.Issuer, "https://profile.example/" ]
@@ -285,12 +291,14 @@ let tests =
                             [
                                 "--contact"
                                 "Contact"
-                                "--role"
-                                "case-reader"
-                                "--role"
-                                "CASE_HANDLER@CASE@SECOND@THIRD"
-                                "--role"
-                                "AUDITOR@" + uuid
+                                "--grant"
+                                """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                                "--grant"
+                                """{"input:role":"CASE_HANDLER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}}"""
+                                "--grant"
+                                (sprintf
+                                    """{"input:role":"AUDITOR","input:scope":{"kind":"CASE","target":{"kind":"ID","caseId":"%s"}}}"""
+                                    uuid)
                             ]
 
                     Expect.equal
@@ -310,39 +318,40 @@ let tests =
                                 [
                                     TaskInputId.Target InputTarget.Role,
                                     InputValue.Text "CASE_READER"
-                                    TaskInputId.Scope, InputValue.Text "INSTALLATION"
+                                    TaskInputId.Scope,
+                                    InputValue.GrantScope GrantTarget.Installation
                                 ]
                             Map.ofList
                                 [
                                     TaskInputId.Target InputTarget.Role,
                                     InputValue.Text "CASE_HANDLER"
-                                    TaskInputId.Scope, InputValue.Text "CASE"
-                                    TaskInputId.Target(
-                                        InputTarget.Field BusinessField.CaseReference
-                                    ),
-                                    InputValue.Text "CASE@SECOND@THIRD"
+                                    TaskInputId.Scope,
+                                    InputValue.GrantScope(
+                                        Submissions.caseGrantReference "CC-55KW-SSJ4-8HMS-G1BH-73"
+                                    )
                                 ]
                             Map.ofList
                                 [
                                     TaskInputId.Target InputTarget.Role, InputValue.Text "AUDITOR"
-                                    TaskInputId.Scope, InputValue.Text "CASE"
-                                    TaskInputId.Target(
-                                        InputTarget.Field BusinessField.CaseReference
-                                    ),
-                                    InputValue.Text uuid
+                                    TaskInputId.Scope,
+                                    InputValue.GrantScope(
+                                        GrantTarget.caseId (
+                                            CaseId.create (Guid.Parse uuid) |> Option.get
+                                        )
+                                    )
                                 ]
                         ]
-                        "Only first @ separates the explicit reference")
+                        "Rows keep the typed scope and target")
             testCase "duplicates and role scope business policy remain core-owned" (fun () ->
                 let value =
                     admission
                         [
-                            "--role"
-                            "CASE_READER"
-                            "--role"
-                            "CASE_READER"
-                            "--role"
-                            "OWNER@CC-55KW-SSJ4-8HMS-G1BH-73"
+                            "--grant"
+                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            "--grant"
+                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            "--grant"
+                            """{"input:role":"OWNER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}}"""
                         ]
 
                 Expect.equal
@@ -358,18 +367,22 @@ let tests =
                     "Core receives both duplicates"
 
                 Expect.equal
-                    (proposals
-                     |> List.item 2
-                     |> Map.find (
-                         TaskInputId.Target(InputTarget.Field BusinessField.CaseReference)
-                     ))
-                    (InputValue.Text "CC-55KW-SSJ4-8HMS-G1BH-73")
+                    (proposals |> List.item 2 |> Map.find TaskInputId.Scope)
+                    (InputValue.GrantScope(
+                        Submissions.caseGrantReference "CC-55KW-SSJ4-8HMS-G1BH-73"
+                    ))
                     "Applicability remains core-owned")
             testCase
                 "collection bounds are enforced at preparation without a partial operation"
                 (fun () ->
                     let roles n =
-                        List.replicate n [ "--role"; "CASE_READER" ] |> List.concat
+                        List.replicate
+                            n
+                            [
+                                "--grant"
+                                """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            ]
+                        |> List.concat
 
                     Expect.equal
                         (rows (admission (roles 48))).Length
@@ -384,7 +397,7 @@ let tests =
                     | Error issues ->
                         Expect.contains
                             issues
-                            (UsageError.MissingOption "--role")
+                            (UsageError.MissingOption "--grant")
                             "The required collection has a named missing option"
                     | Ok _ -> failtest "ADMIT requires at least one role")
             testCase "discovery exposes repeated role syntax and rejects creation clears" (fun () ->
@@ -394,7 +407,7 @@ let tests =
 
                 Expect.stringContains
                     text
-                    "--role ROLE[@CASE-REF]..."
+                    "--grant JSON..."
                     "Collection syntax is part of the same grammar"
 
                 Expect.isFalse
@@ -410,23 +423,36 @@ let tests =
 
                     Expect.stringContains
                         help
-                        "--role ROLE[@CASE-REF]"
+                        "--grant JSON"
                         "The real help path exposes the repeated collection"
 
                     Expect.stringContains help "1–48" "Bounds come from the collection producer"
 
                 Expect.isError
-                    (prepared [ "--role"; "CASE_READER"; "--clear-contact" ])
+                    (prepared
+                        [
+                            "--grant"
+                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            "--clear-contact"
+                        ])
                     "Inapplicable clear is refused")
             testCase "unknown roles are usage failures and never invent grant objects" (fun () ->
-                match prepared [ "--role"; "NOT_A_ROLE@CASE-1" ] with
+                match
+                    prepared
+                        [
+                            "--grant"
+                            """{"input:role":"NOT_A_ROLE","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CASE-1"}}}"""
+                        ]
+                with
                 | Error issues ->
                     Expect.isTrue
                         (issues
                          |> List.exists (function
-                             | UsageError.InvalidChoice("--role", "NOT_A_ROLE@CASE-1", _) -> true
+                             | UsageError.InvalidCollection("--grant",
+                                                            CollectionProblem.InvalidMember) ->
+                                 true
                              | _ -> false))
-                        "The entire compound token remains visible in usage errors"
+                        "The grant row must contain a declared role"
                 | Ok _ -> failtest "Unknown roles must be refused")
             testCase "dry-run rejects invalid reviewed People and erasure tokens" (fun () ->
                 for words in

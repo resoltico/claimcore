@@ -17,12 +17,16 @@ let private add number (state: CaseFamily) candidate lookup =
         }
         (Some(DecisionFacts.fromReplay state))
         (Binding.LinkNew(target state))
-        (inputs [ text InputTarget.LinkTargetId (CaseId.format candidate) ])
+        (inputs
+            [
+                TaskInputId.Target InputTarget.LinkTarget,
+                InputValue.RelatedCase(ValidatedCaseSelector.Id candidate)
+            ])
 
 let private live =
     function
-    | CaseSelector.Id id -> Some(id, Lifecycle.Active)
-    | CaseSelector.Reference _ -> None
+    | ValidatedCaseSelector.Id id -> Some(id, Lifecycle.Active)
+    | ValidatedCaseSelector.Reference _ -> None
 
 [<Tests>]
 let tests =

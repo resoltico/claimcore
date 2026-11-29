@@ -145,6 +145,8 @@ type InputValue =
     | Integer of int64
     | Boolean of bool
     | Null
+    | RelatedCase of ValidatedCaseSelector
+    | GrantScope of GrantTarget
 
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module TaskCollectionId =
@@ -168,12 +170,7 @@ module TaskCollectionId =
         | _ -> TaskCollectionId.PeopleGrants
 
     /// Acquisition defaults are explicit submitted values; they never bypass task admission.
-    let defaultValues =
-        function
-        | TaskCollectionId.PeopleGrants ->
-            Map.ofList
-                [ TaskInputId.Scope, InputValue.Text(ScopeKind.token ScopeKind.Installation) ]
-        | TaskCollectionId.Parties -> Map.empty
+    let defaultValues (_: TaskCollectionId) : Map<TaskInputId, InputValue> = Map.empty
 
 /// HUMAN issue targets are semantic identities, with an optional submitted collection row.
 type TaskInputIssue =

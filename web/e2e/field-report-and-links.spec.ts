@@ -89,7 +89,7 @@ test("renders both related directions and requires a distinct Owner for Owner re
       operationId: operationId(),
       task: "link.add",
       binding: { kind: "LINK", target: target(from) },
-      inputs: { "input:relatedCaseReference": to },
+      inputs: { "input:relatedCase": { kind: "REFERENCE", caseReference: to } },
     });
   const related = async (reference: string) => {
     const reply = await human(page, access, "case.get", { target: target(reference) });

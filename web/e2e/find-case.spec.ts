@@ -60,16 +60,15 @@ test("editing Find discards a held exact case response @engine", async ({ page }
   const release = Promise.withResolvers<void>();
   const delivered = Promise.withResolvers<void>();
   const isOldLookup = (request: Request) =>
-    new URL(request.url()).pathname === "/api/case.get" &&
-    (request.postDataJSON() as { target?: { caseReference?: string } }).target?.caseReference ===
-      oldReference;
+    new URL(request.url()).pathname === "/api/case.list" &&
+    (request.postDataJSON() as { text?: string }).text === oldReference;
   const oldCancelled = Promise.withResolvers<void>();
   page.on("requestfailed", (request) => {
     if (isOldLookup(request)) {
       oldCancelled.resolve();
     }
   });
-  await page.route("**/api/case.get", async (route) => {
+  await page.route("**/api/case.list", async (route) => {
     if (!isOldLookup(route.request())) {
       await route.continue();
       return;

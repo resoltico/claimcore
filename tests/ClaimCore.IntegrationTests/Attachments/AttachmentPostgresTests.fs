@@ -321,7 +321,7 @@ let private lifecycle (database: PostgresFixture.Database) =
                 service
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId attachment.CaseId
+                    Scope = GrantTarget.caseId attachment.CaseId
                 }
                 true
 
@@ -347,7 +347,7 @@ let private lifecycle (database: PostgresFixture.Database) =
                 service
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId attachment.CaseId
+                    Scope = GrantTarget.caseId attachment.CaseId
                 }
                 false
 
@@ -398,7 +398,7 @@ let private lifecycle (database: PostgresFixture.Database) =
         match (read oldPage).Items with
         | [ entry ] ->
             Expect.equal
-                entry.Subject.PartId
+                (entry.Subject |> Option.get).PartId
                 (AttachmentId.value current)
                 "The former upload remains structural evidence"
 

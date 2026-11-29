@@ -157,12 +157,13 @@ let tests =
                             Position = position
                             OperationHash = hash
                             Subject =
-                                {
-                                    PartKind = PartKind.Case
-                                    PartId = CaseId.value ResponseExamples.snapshot.CaseId
-                                    Revision = Revision.first
-                                }
-                            Task = TaskId.ofLiteral "case.close"
+                                Some
+                                    {
+                                        PartKind = PartKind.Case
+                                        PartId = CaseId.value ResponseExamples.snapshot.CaseId
+                                        Revision = Revision.first
+                                        Task = TaskId.ofLiteral "case.close"
+                                    }
                             RecordedAt = receipt.RecordedAt
                             RecordedBy = receipt.RecordedBy |> AuthorityRef.actor |> Option.get
                             Changes = TimelineChanges.Withheld

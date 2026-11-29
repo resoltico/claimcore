@@ -1,3 +1,4 @@
+import type { AuthoredGrantScope, OperationInputs_link_add } from "@contracts/client";
 import { formValueText } from "../../../src/protocol/forms";
 import { createDraft } from "../../../src/operation/operationDraft";
 import { initialAffordanceValues } from "../../../src/operation/affordances";
@@ -77,8 +78,8 @@ it("freezes submitted row ordinals separately from the business map", () => {
   expect(
     value.command.task === "people.admit" ? value.command.inputs["input:grants"] : null,
   ).toEqual([
-    { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
-    { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
+    { "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } },
+    { "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } },
   ]);
   rows.reverse();
   expect(value.submittedRows.peopleGrants).toEqual(["row-a", "row-b"]);
@@ -139,25 +140,22 @@ it("submits untouched required text controls as empty text for Core field advice
   });
 });
 
-it("serializes exactly one active raw grant target, retaining blank and malformed text", () => {
+it("serializes exactly one active grant target", () => {
   const binding = { kind: "PEOPLE", actorId: operationId, expectedRevision: 3 } as const;
+  const reference = "CC-55KW-SSJ4-8HMS-G1BH-73";
   for (const [selection, expected] of [
-    [{ kind: "INSTALLATION" }, { "input:scope": "INSTALLATION" }],
+    [{ kind: "INSTALLATION" }, { "input:scope": { kind: "INSTALLATION" } }],
     [
-      { kind: "REFERENCE", text: operationId },
-      { "input:scope": "CASE", "field:caseReference": operationId },
+      { kind: "REFERENCE", text: reference },
+      {
+        "input:scope": { kind: "CASE", target: { kind: "REFERENCE", caseReference: reference } },
+      },
     ],
     [
-      { kind: "REFERENCE", text: "" },
-      { "input:scope": "CASE", "field:caseReference": "" },
-    ],
-    [
-      { kind: "ID", text: "bad-id" },
-      { "input:scope": "CASE", "input:caseId": "bad-id" },
-    ],
-    [
-      { kind: "ID", text: "" },
-      { "input:scope": "CASE", "input:caseId": "" },
+      { kind: "ID", text: operationId },
+      {
+        "input:scope": { kind: "CASE", target: { kind: "ID", caseId: operationId } },
+      },
     ],
   ] as const) {
     const value = assembleTask(
@@ -201,7 +199,10 @@ it("preserves the exact fixed Core-seeded ID target, role, actor and reviewed ve
     operationId,
     task: "people.revoke",
     binding,
-    inputs: { "input:role": "CASE_READER", "input:scope": "CASE", "input:caseId": target.caseId },
+    inputs: {
+      "input:role": "CASE_READER",
+      "input:scope": { kind: "CASE", target: { kind: "ID", caseId: target.caseId } },
+    },
   });
   expect(action.editable).toEqual([]);
 });
@@ -236,7 +237,7 @@ it("fixed Core inputs win while the explicit reviewed binding stays unchanged", 
   });
   expect(value.command.inputs).toMatchObject({
     "input:role": "CASE_READER",
-    "input:scope": "INSTALLATION",
+    "input:scope": { kind: "INSTALLATION" },
   });
   expect(value.command.inputs).not.toHaveProperty("field:caseReference");
 });
@@ -260,4 +261,117 @@ it("a noneditable UPDATE seed remains dormant during a closed-case summary edit"
     action,
   );
   expect(submission.command.inputs).toEqual({ "field:handlingSummary": "Updated summary" });
+});
+
+it("keeps tagged selectors closed in the generated client", () => {
+  // @ts-expect-error -- A related case is mandatory.
+  const missingLink: OperationInputs_link_add = {};
+  const mixedLink: OperationInputs_link_add = {
+    "input:relatedCase": {
+      kind: "REFERENCE",
+      caseReference: "CC-55KW-SSJ4-8HMS-G1BH-73",
+      // @ts-expect-error -- A reference variant cannot also carry an ID.
+      caseId: operationId,
+    },
+  };
+  // @ts-expect-error -- A case scope requires a selector.
+  const missingCase: AuthoredGrantScope = { kind: "CASE" };
+  // @ts-expect-error -- An installation scope has no case selector.
+  const mixedScope: AuthoredGrantScope = { kind: "INSTALLATION", target };
+  expect([missingLink, mixedLink, missingCase, mixedScope]).toHaveLength(4);
+});
+
+it("uses Core input keys for invalid standalone scopes and stable admission rows", () => {
+  const binding = { kind: "PEOPLE", actorId: operationId, expectedRevision: 3 } as const;
+  const scenarios = [
+    [{ kind: "UNSELECTED" }, "input:scope", "TEXT_REQUIRED"],
+    [{ kind: "ID", text: "" }, "input:caseId", "CASE_ID_REQUIRED"],
+    [{ kind: "ID", text: "bad-id" }, "input:caseId", "CASE_ID_REQUIRED"],
+    [{ kind: "REFERENCE", text: "" }, "field:caseReference", "REFERENCE_FORMAT.gui"],
+    [{ kind: "REFERENCE", text: "bad reference" }, "field:caseReference", "REFERENCE_FORMAT.gui"],
+  ] as const;
+  for (const [selection, input, code] of scenarios) {
+    const values = {
+      "input:role": "CASE_READER",
+      "input:scope": { kind: "GRANT_TARGET", selection },
+    } as const;
+    expect(() => assembleTask("people.grant", values, binding, operationId)).toThrow(
+      expect.objectContaining({
+        submittedRows: {},
+        issues: [{ input, row: null, message: { messageId: `diagnostic.${code}`, arguments: [] } }],
+      }),
+    );
+    expect(() =>
+      assembleTask(
+        "people.admit",
+        {
+          peopleGrants: {
+            kind: "COLLECTION",
+            rows: [
+              {
+                key: "first",
+                values: { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
+              },
+              { key: "second", values },
+            ],
+          },
+        },
+        { kind: "PEOPLE", expectedRevision: 0 },
+        operationId,
+      ),
+    ).toThrow(
+      expect.objectContaining({
+        submittedRows: { peopleGrants: ["first", "second"] },
+        issues: [{ input, row: 1, message: { messageId: `diagnostic.${code}`, arguments: [] } }],
+      }),
+    );
+  }
+});
+
+it("reports all invalid admission selectors in draft order with the original row keys", () => {
+  const values = {
+    peopleGrants: {
+      kind: "COLLECTION",
+      rows: [
+        { key: "missing", values: { "input:role": "CASE_READER" } },
+        { key: "valid", values: { "input:role": "CASE_READER", "input:scope": "INSTALLATION" } },
+        {
+          key: "bad/id",
+          values: { "input:role": "CASE_READER", "input:scope": "CASE", "input:caseId": "bad-id" },
+        },
+        {
+          key: "bad reference",
+          values: {
+            "input:role": "CASE_READER",
+            "input:scope": "CASE",
+            "field:caseReference": "bad reference",
+          },
+        },
+      ],
+    },
+  } as const;
+  expect(() =>
+    assembleTask("people.admit", values, { kind: "PEOPLE", expectedRevision: 0 }, operationId),
+  ).toThrow(
+    expect.objectContaining({
+      submittedRows: { peopleGrants: ["missing", "valid", "bad/id", "bad reference"] },
+      issues: [
+        {
+          input: "input:scope",
+          row: 0,
+          message: { messageId: "diagnostic.TEXT_REQUIRED", arguments: [] },
+        },
+        {
+          input: "input:caseId",
+          row: 2,
+          message: { messageId: "diagnostic.CASE_ID_REQUIRED", arguments: [] },
+        },
+        {
+          input: "field:caseReference",
+          row: 3,
+          message: { messageId: "diagnostic.REFERENCE_FORMAT.gui", arguments: [] },
+        },
+      ],
+    }),
+  );
 });

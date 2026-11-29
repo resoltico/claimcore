@@ -53,12 +53,7 @@ module OperationIntent =
         | InputValue.Text raw ->
             let value =
                 match input with
-                | TaskInputId.Target(InputTarget.Field BusinessField.CaseReference) ->
-                    CaseReference.parse raw
-                    |> Result.map CaseReference.identity
-                    |> Result.defaultValue raw
                 | TaskInputId.Target(InputTarget.Field BusinessField.ResponsibleActor)
-                | TaskInputId.CaseId
                 | TaskInputId.ActorId -> uuid raw
                 | TaskInputId.Target(InputTarget.Field field) when
                     (BusinessField.describe field).Kind = FieldValueKind.Amount
@@ -68,6 +63,26 @@ module OperationIntent =
 
             InputValue.Text value
         | value -> value
+
+    let private resolveValues resolve =
+        let select selected =
+            resolve (CaseSelector.authored selected)
+            |> Option.map ValidatedCaseSelector.Id
+            |> Option.defaultValue selected
+
+        Map.map (fun _ value ->
+            match value with
+            | InputValue.RelatedCase selected -> InputValue.RelatedCase(select selected)
+            | InputValue.GrantScope(GrantTarget.Case selected) ->
+                InputValue.GrantScope(GrantTarget.Case(select selected))
+            | _ -> value)
+
+    let resolveInputs resolve (inputs: InputMap) =
+        let collections =
+            inputs.Collections
+            |> Map.map (fun _ rows -> rows |> List.map (_.Values >> resolveValues resolve))
+
+        InputMap.create (resolveValues resolve inputs.Values) collections |> Option.get
 
     let private values resolve (definitions: TaskInputDeclaration list) inputValues =
         let normalized =
@@ -88,20 +103,7 @@ module OperationIntent =
                     Some(input, scalar input value))
             |> Map.ofList
 
-        match
-            Map.tryFind TaskInputId.Scope normalized,
-            Map.tryFind
-                (TaskInputId.Target(InputTarget.Field BusinessField.CaseReference))
-                normalized
-        with
-        | Some(InputValue.Text "CASE"), Some(InputValue.Text reference) ->
-            match resolve (CaseSelector.Reference reference) with
-            | Some id ->
-                normalized
-                |> Map.remove (TaskInputId.Target(InputTarget.Field BusinessField.CaseReference))
-                |> Map.add TaskInputId.CaseId (InputValue.Text(CaseId.format id))
-            | None -> normalized
-        | _ -> normalized
+        resolveValues resolve normalized
 
     let reviewCommitment (token: string) =
         token

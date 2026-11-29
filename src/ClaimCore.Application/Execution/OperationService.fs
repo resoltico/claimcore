@@ -256,6 +256,27 @@ module internal OperationService =
                             )
                         | _ -> invalidOp "An admitted decision has no resulting aggregate."
 
+                    let targets =
+                        descriptions
+                        |> List.collect (fun part ->
+                            match part.Description with
+                            | ClaimCore.Domain.Changes.PartDescription.Link link ->
+                                [ link.Before; link.After ] |> List.choose (Option.map _.Target)
+                            | _ -> [])
+                        |> List.distinct
+
+                    let! visible = CaseLinkStorage.visibleTargets tx services.Principal targets
+
+                    let descriptions =
+                        descriptions
+                        |> List.filter (fun part ->
+                            match part.Description with
+                            | ClaimCore.Domain.Changes.PartDescription.Link link ->
+                                [ link.Before; link.After ]
+                                |> List.choose id
+                                |> List.forall (fun content -> Set.contains content.Target visible)
+                            | _ -> true)
+
                     let! references =
                         ChangeReferenceReads.read tx plan.Changes.Head.Aggregate descriptions
 
@@ -677,7 +698,7 @@ module internal OperationService =
                 Map.ofList
                     [
                         text InputTarget.Role (Role.token role)
-                        TaskInputId.Scope, InputValue.Text(ScopeKind.token ScopeKind.Installation)
+                        TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
                     ])
 
         InputMap.create values (Map.ofList [ TaskCollectionId.PeopleGrants, grants ])

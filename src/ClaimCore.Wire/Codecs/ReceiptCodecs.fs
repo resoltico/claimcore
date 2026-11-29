@@ -361,6 +361,20 @@ module ReceiptCodecs =
                     | _ -> None)
                     partyReceiptFields
                 variant
+                    "RECORDED_CASE"
+                    ReceiptSubject.RecordedCase
+                    (function
+                    | ReceiptSubject.RecordedCase value -> Some value
+                    | _ -> None)
+                    ((record (fun caseId reference ->
+                        {
+                            RecordedCaseReceipt.CaseId = caseId
+                            Reference = reference
+                        })
+                     : Fields<RecordedCaseReceipt, _>)
+                     |> field "caseId" _.CaseId caseId
+                     |> field "caseReference" _.Reference caseReference)
+                variant
                     "LINK"
                     ReceiptSubject.Link
                     (function

@@ -161,15 +161,15 @@ for (const status of ["CLOSED"] as const) {
         }
         expectResultFields(before, await currentCase(page, reference), modes);
         const acceptedHistory = await history(page, reference);
-        expect(acceptedHistory.filter((entry) => entry.subject.partKind === "CASE")).toHaveLength(
+        expect(acceptedHistory.filter((entry) => entry.subject?.partKind === "CASE")).toHaveLength(
           before.revision + 1,
         );
         expect(
-          acceptedHistory.filter((entry) => entry.subject.partKind === "PAYMENT"),
+          acceptedHistory.filter((entry) => entry.subject?.partKind === "PAYMENT"),
         ).toHaveLength(1);
         expect(
           acceptedHistory.some(
-            (entry) => entry.subject.partKind === "CASE" && entry.task === "case.correct",
+            (entry) => entry.subject?.partKind === "CASE" && entry.subject.task === "case.correct",
           ),
         ).toBe(true);
       });

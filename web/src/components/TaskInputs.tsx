@@ -17,6 +17,7 @@ import { NoticeView } from "../presentation/Message";
 import { productMetadata } from "../protocol/productMetadata";
 import { taskInput, taskScalar } from "../protocol/taskCatalog";
 import {
+  relatedCaseDraft,
   isFormCollection,
   formValueText,
   type FormValues,
@@ -88,7 +89,12 @@ const TaskInputHelp = ({
   );
 };
 type InputProps = Props & { defaults: FormValues };
-type ControlProps = InputProps & { input: Input; errorKey?: string; sharedErrorId?: string };
+type ControlProps = InputProps & {
+  input: Input;
+  errorKey?: string;
+  sharedErrorId?: string;
+  required?: boolean;
+};
 const choiceHint = (input: Input, props: Props, offered: ReadonlyArray<string>, value: string) => {
   if (!offered.includes(value)) {
     return "ui.choiceNotOffered";
@@ -143,27 +149,35 @@ const ChoiceInput = ({ input, errorKey = input.id, ...props }: ControlProps) => 
     </RadioGroup>
   );
 };
-const InputControl = ({ input, errorKey = input.id, sharedErrorId, ...props }: ControlProps) => {
+const isPeopleReference = (task: Props["task"], input: Input) =>
+  task.subject === "PEOPLE" && input.id === "field:caseReference";
+
+const InputControl = ({
+  input,
+  errorKey = input.id,
+  sharedErrorId,
+  required,
+  ...props
+}: ControlProps) => {
   const p = usePresentation();
-  const metadata =
-    props.task.subject === "PEOPLE" && input.id === "field:caseReference"
-      ? { ...taskInput(input.id), hintId: null }
-      : taskInput(input.id);
+  const peopleReference = isPeopleReference(props.task, input);
+  const metadata = peopleReference ? { ...taskInput(input.id), hintId: null } : taskInput(input.id);
   const label = renderCatalogKey(p, metadata.labelId);
   const error = props.errors[errorKey];
   if (input.choices.length > 0) {
     return <ChoiceInput input={input} errorKey={errorKey} {...props} />;
   }
   const value = formValueText(props.values[input.id]);
+  const optional = input.mode === "OPTIONAL" && required !== true;
   const common = {
-    optional: input.mode === "OPTIONAL",
+    optional,
     inputName: errorKey,
     value,
     disabled: props.disabled,
     error,
     sharedErrorId,
     onChange: (next: string) => {
-      if (props.task.creates && input.mode === "OPTIONAL" && next === "") {
+      if (props.task.creates && optional && next === "") {
         props.onFieldsChange({}, [input.id]);
       } else {
         props.onChange(input.id, next);
@@ -194,9 +208,7 @@ const InputControl = ({ input, errorKey = input.id, sharedErrorId, ...props }: C
       <CatalogField
         {...common}
         field={field}
-        {...(props.task.subject === "PEOPLE" && input.id === "field:caseReference"
-          ? { description: p.text("label.existingCaseSelectionHint") }
-          : {})}
+        {...(peopleReference ? { description: p.text("label.existingCaseSelectionHint") } : {})}
       />
     );
   }
@@ -426,7 +438,7 @@ const GrantTargetInput = ({
           }}
         />
       )}
-      {selected.kind === "INSTALLATION" ? null : (
+      {"text" in selected ? (
         <>
           {maySelect ? (
             <Select
@@ -446,6 +458,7 @@ const GrantTargetInput = ({
             <InputControl
               {...props}
               input={active}
+              required
               disabled={disabled(active.id)}
               values={fields}
               errorKey={key(active.id)}
@@ -455,10 +468,57 @@ const GrantTargetInput = ({
             />
           )}
         </>
-      )}
+      ) : null}
     </>
   );
 };
+const RelatedCaseInput = ({ input, ...props }: InputProps & { input: Input }) => {
+  const p = usePresentation();
+  const draft = relatedCaseDraft(props.values[input.id]);
+  const error = props.errors[input.id];
+  const label =
+    draft.mode === "ID" ? "field.relatedCaseId.label" : "field.relatedCaseReference.label";
+  return (
+    <div className="task-field-wide">
+      <Select
+        label={p.text("label.caseSelection")}
+        value={draft.mode}
+        disabled={props.disabled}
+        options={[
+          { value: "REFERENCE", label: p.text("field.relatedCaseReference.label") },
+          { value: "ID", label: p.text("field.relatedCaseId.label") },
+        ]}
+        onChange={(value) => {
+          props.onChange(input.id, {
+            kind: "RELATED_CASE",
+            mode: value === "ID" ? "ID" : "REFERENCE",
+            text: "",
+          });
+        }}
+      />
+      <label className="field-label-row" htmlFor={input.id}>
+        {p.text(label)}
+      </label>
+      <TextInput
+        id={input.id}
+        name={input.id}
+        type="text"
+        autoComplete="off"
+        dir="ltr"
+        value={draft.text}
+        disabled={props.disabled}
+        aria-required="true"
+        aria-invalid={error !== undefined || undefined}
+        aria-describedby={helpIds(null, error, input.id)}
+        onChange={(event) => {
+          props.onChange(input.id, { ...draft, text: event.target.value });
+        }}
+      />
+      <TaskInputHelp metadata={taskInput(input.id)} error={error} control={input.id} />
+    </div>
+  );
+};
+
 const isGrantInput = (input: Input) =>
   ["input:scope", "input:caseId", "field:caseReference"].includes(input.id);
 
@@ -469,6 +529,9 @@ const Fields = ({
 }: InputProps & { inputs: ReadonlyArray<Input>; showSections?: boolean }) => {
   const p = usePresentation();
   const render = (input: Input) => {
+    if (input.id === "input:relatedCase") {
+      return <RelatedCaseInput key={input.id} input={input} {...props} />;
+    }
     if (inputs.some((owner) => owner.pairedWith === input.id)) {
       return null;
     }

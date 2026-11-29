@@ -128,8 +128,8 @@ let internal assignmentAndDisclosure fixture =
 
         for operation, principal, role, scope in
             [
-                22, person, Role.CaseHandler, GrantTarget.CaseId caseId
-                23, reader, Role.CaseReader, GrantTarget.CaseId caseId
+                22, person, Role.CaseHandler, GrantTarget.caseId caseId
+                23, reader, Role.CaseReader, GrantTarget.caseId caseId
                 24, automation, Role.CaseHandler, GrantTarget.Installation
             ] do
             let! changed =
@@ -445,7 +445,7 @@ let internal assignmentAndDisclosure fixture =
                 person
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseId caseId
+                    Scope = GrantTarget.caseId caseId
                 }
                 false
 

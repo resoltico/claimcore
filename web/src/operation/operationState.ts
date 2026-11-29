@@ -318,7 +318,7 @@ const refusalFeedback = (
       ? inputErrors(
           action.rejection,
           taskForAct(state.draft.entry.subject, state.draft.entry.kind),
-          source?.submittedRows ?? {},
+          action.localRows ?? source?.submittedRows ?? {},
           action.target,
           action.notice,
         )

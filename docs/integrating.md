@@ -94,12 +94,14 @@ An `Affordance` carries `task`, `labelId`, `binding`, scalar-or-null `seeds`, `e
 shape and its declared editable input IDs. A particular control may offer a subset. Read task kind,
 endpoint, consequence, creation and input metadata from `taskDefinitions`.
 Operation bindings, creation basis, revision bounds, fixed-seed policy, correction-field activation and
-scope-selection defaults are supplied by shared declarations. Native acquisition uses the pure
+scope-selection rules are supplied by shared declarations. Native acquisition uses the pure
 `SubmissionAssembly` facade; browser acquisition interprets generated `taskDefinitions.binding`,
 `defaults`, input policies and `submissionSelection`. Explicit authored atoms, including null, false,
 zero and empty text, retain their presence. UPDATE seeds stay display hints until explicitly authored;
-noneditable fixed inputs remain immutable. Missing scope may acquire a default; contradictory selectors
-or explicit installation scope with a case selector refuse instead of widening the grant.
+noneditable fixed inputs remain immutable. Installation scope requires an explicit selection. A case scope carries exactly one case selector.
+Send `"input:scope":{"kind":"INSTALLATION"}` for an installation grant, or
+`"input:scope":{"kind":"CASE","target":{...}}` for a case grant. Each admission row uses the
+same scope shape. In `link.add`, use a tagged case selector in `"input:relatedCase"`.
 Operation controls preview and execute. A command control posts the complete validated request from
 its `COMMAND` binding to the declared endpoint, with empty seeds, editable fields and choices.
 Collection rows start from the declaration's minimum rows and defaults. Recommendations live in
@@ -208,6 +210,9 @@ The DATA opening preview identifies an `OPENING` target and supplies typed `open
 The accepted opening supplies the Case ID and permanent reference. Preserve the same inputs and
 operation ID from review to submission. Use the accepted Case ID to navigate to the current record.
 Replay and operation lookup apply current disclosure rights before releasing historical detail.
+Treat a null Activity `subject` as recorded operation evidence with withheld details.
+A DATA receipt with subject kind `RECORDED_CASE` identifies the source case and settles the
+operation without supplying its action or link handle.
 
 Generated references use `CC-XXXX-XXXX-XXXX-XXXX-DD`, with sixteen Crockford Base32 payload symbols
 and two decimal check digits. Exact selectors require the hyphens and validate the check digits.
@@ -526,9 +531,10 @@ For the business workflow and terminology, see [Case work](case-work.md) and the
 ### Option syntax
 
 CLI existing-case reads and actions accept the issued reference as an operand, or select the Case ID
-with `--case-id UUID`. For grant and revoke commands, use the Case ID selector or supply the issued
-reference in `ROLE@REFERENCE`. ID-based erasure previews the authoritative reference and confirms
-that reference before sending the identical prepared operation.
+with `--case-id UUID`. For grant and revoke commands, choose one of `--installation`,
+`--case-id UUID`, or `--case-reference CASE-REFERENCE`. Initial grants use separate explicit
+JSON rows with `--grant`. ID-based erasure previews the authoritative reference and confirms it
+before sending the identical prepared operation.
 
 Copied ledger action hints use `--preview`; operational hints use `--dry-run`. Hints retain the
 supplied binding and do not allocate an operation ID or refresh a reviewed version. Private text is

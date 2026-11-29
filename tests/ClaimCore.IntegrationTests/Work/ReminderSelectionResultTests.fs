@@ -296,7 +296,8 @@ let private pagingAndRights (database: PostgresFixture.Database) service =
                 scoped
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId(CaseId.create (id database.Fixture 10) |> Option.get)
+                    Scope =
+                        GrantTarget.caseId (CaseId.create (id database.Fixture 10) |> Option.get)
                 }
                 true
 

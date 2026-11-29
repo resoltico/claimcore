@@ -2811,6 +2811,11 @@
     "text": "空でない案件 UUID を入力してください。",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "参照番号またはIDで関連案件を選択してください。",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "案件の範囲には参照番号か ID のいずれかを指定し、すべての案件にはどちらも指定しないでください。",
     "source": "8cd27490b35d"
@@ -2818,6 +2823,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "空でない案件 UUID を入力してください。",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "参照番号またはIDで関連案件を選択してください。",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "案件の範囲には参照番号か ID のいずれかを指定し、すべての案件にはどちらも指定しないでください。",
@@ -3488,6 +3498,11 @@
   "field.linkId.hint": {
     "text": "解除する関連付けを識別します。",
     "source": "374c20224541"
+  },
+  "field.relatedCase.label": {
+    "text": "関連案件",
+    "source": "6445a4fbb446",
+    "machineMade": true
   },
   "field.relatedCaseReference.label": {
     "text": "関連案件の参照番号",

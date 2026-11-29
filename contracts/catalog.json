@@ -678,6 +678,13 @@
       "scalar": null
     },
     {
+      "name": "relatedCase",
+      "labelId": "field.relatedCase.label",
+      "hintId": null,
+      "ruleId": "diagnostic.RELATED_CASE_REQUIRED.gui",
+      "scalar": null
+    },
+    {
       "name": "relatedCaseReference",
       "labelId": "field.relatedCaseReference.label",
       "hintId": "field.relatedCaseReference.hint",

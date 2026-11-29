@@ -29,7 +29,6 @@ let private snapshot (reference: string) : CaseSnapshot =
         State =
             CaseState.Active(
                 {
-                    CaseReference = reference
                     Handling = Handling.Open
                     Registration = CaseFixtures.registration DomainInputs.registration
                     Finance = FinancialPosition.undecided
@@ -192,7 +191,6 @@ let private erasedState () =
 
 let private projectionFields: CaseFields =
     {
-        CaseReference = CaseFixtures.reference "CC-55KW-SSJ4-8HMS-G1BH-73"
         Handling =
             Handling.Closed
                 {
@@ -253,7 +251,7 @@ let private projectionBindings () =
     let snapshot =
         {
             CaseId = CaseFixtures.caseId (System.Guid.Parse "20000000-0000-4000-8000-000000000001")
-            Reference = projectionFields.CaseReference
+            Reference = CaseFixtures.reference "CC-55KW-SSJ4-8HMS-G1BH-73"
             Revision = CaseFixtures.revision 4L
             State = CaseState.Voided projectionFields
         }
@@ -324,7 +322,10 @@ let private projectionBindings () =
     let histories = Map.ofList [ expected.CaseId, history snapshot ]
 
     let noncanonical = Array.append [| byte ' ' |] expected.SnapshotBytes
-    Expect.isOk (CaseRecord.decodeSnapshot noncanonical) "Whitespace retains snapshot meaning"
+
+    Expect.isOk
+        (CaseRecord.decodeSnapshot snapshot.Reference noncanonical)
+        "Whitespace retains snapshot meaning"
 
     Expect.equal
         (compare
@@ -352,18 +353,10 @@ let private corruptReads database =
         let! _ = VerificationSupport.populated database
         let! original = storedRead database
         let record = original |> Result.defaultWith (string >> failtest) |> Option.get
-        let different = CaseFixtures.reference "different"
 
-        let wrongReference =
+        let wrongIdentity =
             { record.Snapshot with
-                Reference = different
-                State =
-                    CaseState.map
-                        (fun fields ->
-                            { fields with
-                                CaseReference = different
-                            })
-                        record.Snapshot.State
+                CaseId = CaseFixtures.caseId (Guid.Parse "10000000-0000-4000-8000-000000000099")
             }
 
         let wrongState =
@@ -374,7 +367,7 @@ let private corruptReads database =
         for bytes in
             [
                 [| 0uy |]
-                CaseRecord.encodeSnapshot wrongReference
+                CaseRecord.encodeSnapshot wrongIdentity
                 CaseRecord.encodeSnapshot
                     { record.Snapshot with
                         Revision = CaseFixtures.revision 2L

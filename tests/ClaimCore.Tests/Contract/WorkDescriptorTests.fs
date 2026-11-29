@@ -186,7 +186,6 @@ let tests =
 
                 let facts: CaseFields =
                     {
-                        CaseReference = reference
                         Handling = Handling.Open
                         Registration = DomainInputs.admittedRegistration DomainInputs.registration
                         Finance = FinancialPosition.undecided

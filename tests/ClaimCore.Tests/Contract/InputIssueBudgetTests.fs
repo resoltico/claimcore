@@ -34,11 +34,15 @@ let tests =
                             SubmissionValue.Rows(
                                 List.replicate
                                     PeopleAdmission.MaximumGrants
-                                    (Submissions.grant
-                                        {
-                                            Role = Role.CaseReader
-                                            Scope = GrantTarget.CaseReference ""
-                                        })
+                                    (Map.ofList
+                                        [
+                                            Submissions.input InputTarget.Role,
+                                            SubmissionValue.Text "CASE_READER"
+                                            TaskInputId.Scope,
+                                            SubmissionValue.GrantScope(
+                                                AuthoredGrantScope.Case(CaseSelector.Reference "")
+                                            )
+                                        ])
                             )
                         ])
 

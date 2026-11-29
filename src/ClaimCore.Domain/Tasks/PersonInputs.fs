@@ -5,11 +5,6 @@ open ClaimCore.Domain
 open ClaimCore.Domain.Inputs
 
 module internal PersonInputs =
-    let private textId input target (values: InputMap) =
-        match Map.tryFind input values.Values with
-        | Some(InputValue.Text value) -> Ok value
-        | _ -> Error(Refusal.invalidInput (target, Violation.TextRequired))
-
     let private signInIdentity inputs =
         Admission.map2
             (fun issuer subject -> issuer, subject)
@@ -99,41 +94,7 @@ module internal PersonInputs =
                     Error(Refusal.invalidInput (InputTarget.Role, Violation.TextRequired))
                 ))
 
-        let scope =
-            textId TaskInputId.Scope InputTarget.Scope inputs
-            |> Result.bind (fun scope ->
-                let reference =
-                    Map.tryFind (Parsing.field BusinessField.CaseReference) inputs.Values
-
-                let id = Map.tryFind TaskInputId.CaseId inputs.Values
-
-                let invalid =
-                    Error(
-                        Refusal.invalidInput (
-                            InputTarget.Field BusinessField.CaseReference,
-                            Violation.CaseSelectionInvalid
-                        )
-                    )
-
-                match scope, reference, id with
-                | "INSTALLATION", None, None -> Ok GrantTarget.Installation
-                | "CASE", Some(InputValue.Text reference), None ->
-                    CaseReference.parse reference
-                    |> Parsing.at (InputTarget.Field BusinessField.CaseReference)
-                    |> Result.map (fun _ -> GrantTarget.CaseReference reference)
-                | "CASE", None, Some(InputValue.Text id) ->
-                    match Guid.TryParseExact(id, "D") with
-                    | true, id ->
-                        CaseId.create id
-                        |> Option.map (GrantTarget.CaseId >> Ok)
-                        |> Option.defaultValue (
-                            Error(
-                                Refusal.invalidInput (InputTarget.CaseId, Violation.CaseIdRequired)
-                            )
-                        )
-                    | _ ->
-                        Error(Refusal.invalidInput (InputTarget.CaseId, Violation.CaseIdRequired))
-                | _ -> invalid)
+        let scope = GrantScopeInput.parse inputs.Values
 
         Admission.map2
             (fun role scope ->

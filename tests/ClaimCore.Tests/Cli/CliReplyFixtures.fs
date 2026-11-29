@@ -28,7 +28,6 @@ let peopleRequest =
 let snapshot =
     let fields: CaseFields =
         {
-            CaseReference = CaseFixtures.reference "CC-5NRH-CGNQ-4TR4-80B2-30"
             Handling = Handling.Open
             Registration =
                 CaseFixtures.registration (

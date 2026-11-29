@@ -56,24 +56,19 @@ module internal InputSelection =
     let grantTargets (inputs: InputMap option) =
         inputs
         |> Option.map (fun inputs ->
-            inputs.Values
-            :: (inputs.Collections
-                |> Map.values
-                |> Seq.collect id
-                |> Seq.map _.Values
-                |> Seq.toList)
-            |> List.filter (fun values ->
-                text TaskInputId.Scope values = Some(ScopeKind.token ScopeKind.Case))
-            |> List.collect (fun values ->
-                [
-                    text
-                        (TaskInputId.Target(InputTarget.Field BusinessField.CaseReference))
-                        values
-                    |> Option.map GrantTarget.CaseReference
-                    text TaskInputId.CaseId values
-                    |> Option.bind (guid CaseId.create)
-                    |> Option.map GrantTarget.CaseId
-                ]
-                |> List.choose id)
+            let rows =
+                Map.tryFind TaskCollectionId.PeopleGrants inputs.Collections
+                |> Option.defaultValue []
+                |> List.map _.Values
+
+            inputs.Values :: rows
+            |> List.choose (ClaimCore.Domain.Inputs.GrantScopeInput.parse >> Result.toOption)
             |> List.distinct)
         |> Option.defaultValue []
+
+    let related binding inputs =
+        match binding with
+        | Binding.LinkNew _ ->
+            inputs
+            |> Option.bind (ClaimCore.Domain.Inputs.RelatedCaseInput.selector >> Result.toOption)
+        | _ -> None

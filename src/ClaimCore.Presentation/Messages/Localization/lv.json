@@ -2966,6 +2966,11 @@
     "text": "Ievadiet netukšu lietas UUID.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "Izvēlieties saistīto lietu pēc atsauces vai identifikatora.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "Vienas lietas tvērumam izvēlieties atsauci vai ID; visu lietu tvērumam nelietojiet nevienu.",
     "source": "8cd27490b35d"
@@ -2973,6 +2978,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "Ievadiet netukšu lietas UUID.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "Izvēlieties saistīto lietu pēc atsauces vai identifikatora.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "Vienas lietas tvērumam izvēlieties atsauci vai ID; visu lietu tvērumam nelietojiet nevienu.",
@@ -3623,6 +3633,11 @@
   "field.linkId.hint": {
     "text": "Norāda noņemamo saiti.",
     "source": "374c20224541"
+  },
+  "field.relatedCase.label": {
+    "text": "Saistītā lieta",
+    "source": "6445a4fbb446",
+    "machineMade": true
   },
   "field.relatedCaseReference.label": {
     "text": "Saistītās lietas atsauce",

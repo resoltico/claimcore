@@ -417,8 +417,10 @@ module internal WorkStorage =
         task {
             let predicate, parameters = selection query
 
+            let openingReference = CaseIdentityReads.openingReference "c.case_id"
+
             let sql =
-                $"SELECT {reminderColumns},c.case_reference,c.state AS parent_lifecycle,c.status AS parent_status,c.snapshot AS parent_snapshot,c.revision AS parent_revision,c.responsible_actor AS parent_responsible,w.snapshot AS parent_work_snapshot {predicate} AND ({CaseSelectionSql.suffix 5}::date IS NULL OR (r.due,r.reminder_id)>({CaseSelectionSql.suffix 5}::date,{CaseSelectionSql.suffix 6}::uuid)) ORDER BY r.due,r.reminder_id LIMIT {CaseSelectionSql.suffix 7}"
+                $"SELECT {reminderColumns},c.case_reference,{openingReference} AS reserved_reference,c.state AS parent_lifecycle,c.status AS parent_status,c.snapshot AS parent_snapshot,c.revision AS parent_revision,c.responsible_actor AS parent_responsible,w.snapshot AS parent_work_snapshot {predicate} AND ({CaseSelectionSql.suffix 5}::date IS NULL OR (r.due,r.reminder_id)>({CaseSelectionSql.suffix 5}::date,{CaseSelectionSql.suffix 6}::uuid)) ORDER BY r.due,r.reminder_id LIMIT {CaseSelectionSql.suffix 7}"
 
             let! rows = DatabaseSession.namedRows connection sql parameters token
 
@@ -447,7 +449,7 @@ module internal WorkStorage =
 
                     let parent =
                         DatabaseSession.namedValue<byte array> "parent_snapshot" row
-                        |> CaseRecord.decodeSnapshot
+                        |> CaseRecord.decodeSnapshot reference
                         |> parsed
 
                     let work =
@@ -467,7 +469,8 @@ module internal WorkStorage =
 
                     if
                         parent.CaseId <> stored.CaseId
-                        || parent.Reference <> reference
+                        || DatabaseSession.namedOptional<string> "reserved_reference" row
+                           <> Some(CaseReference.format reference)
                         || Revision.value parent.Revision
                            <> DatabaseSession.namedValue<int64> "parent_revision" row
                         || CaseState.lifecycle parent.State <> lifecycle

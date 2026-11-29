@@ -2966,6 +2966,11 @@
     "text": "أدخل UUID غير فارغ للملف.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "اختر ملفًا مرتبطًا باستخدام المرجع أو المعرّف.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "اختر مرجع ملف واحدًا أو معرّفه لنطاق ملف؛ ولا تستخدم أيًا منهما لجميع الملفات.",
     "source": "8cd27490b35d"
@@ -2973,6 +2978,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "أدخل UUID غير فارغ للملف.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "اختر ملفًا مرتبطًا باستخدام المرجع أو المعرّف.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "اختر مرجع ملف واحدًا أو معرّفه لنطاق ملف؛ ولا تستخدم أيًا منهما لجميع الملفات.",
@@ -3623,6 +3633,11 @@
   "field.linkId.hint": {
     "text": "يحدد الارتباط المراد إزالته.",
     "source": "374c20224541"
+  },
+  "field.relatedCase.label": {
+    "text": "الملف المرتبط",
+    "source": "6445a4fbb446",
+    "machineMade": true
   },
   "field.relatedCaseReference.label": {
     "text": "مرجع الملف المرتبط",

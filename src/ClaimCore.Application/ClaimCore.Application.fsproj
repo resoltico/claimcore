@@ -51,7 +51,6 @@
     <Compile Include="Storage/SessionStore.fs" />
     <Compile Include="Reads/AssigneeSelectionSql.fs" />
     <Compile Include="Reads/CaseSelectionSql.fs" />
-    <Compile Include="Reads/CaseLinkStorage.fs" />
     <Compile Include="Reads/ResponsibilityCountStorage.fs" />
     <Compile Include="Reads/CaseSummaryQuery.fs" />
     <Compile Include="Reads/ViewCountStorage.fs" />
@@ -62,6 +61,7 @@
     <Compile Include="Reads/PartyStorage.fs" />
     <Compile Include="Reads/RegisterReads.fs" />
     <Compile Include="Reads/AccessReads.fs" />
+    <Compile Include="Reads/CaseLinkStorage.fs" />
     <Compile Include="Reads/FamilyReads.fs" />
     <Compile Include="Reads/ReminderReads.fs" />
     <Compile Include="Reads/PaymentReads.fs" />

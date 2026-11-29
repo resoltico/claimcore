@@ -442,7 +442,7 @@ const ownerStewardship = async (page: Page) => {
       operationId: mintOperationId(),
       task: active ? "people.grant" : "people.revoke",
       binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
-      inputs: { "input:role": "DATA_STEWARD", "input:scope": "INSTALLATION" },
+      inputs: { "input:role": "DATA_STEWARD", "input:scope": { kind: "INSTALLATION" } },
     });
   return {
     inventory,
@@ -611,8 +611,7 @@ const registerActor = async (
     binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
     inputs: {
       "input:role": "CASE_READER",
-      "input:scope": "CASE",
-      "field:caseReference": reference,
+      "input:scope": { kind: "CASE", target: { kind: "REFERENCE", caseReference: reference } },
     },
   });
   return registered.subject.targetActor.kind === "DISCLOSED"
@@ -675,8 +674,7 @@ const unavailableCaseWork = async (page: Page, issuer: string, reference: string
     binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
     inputs: {
       "input:role": "CASE_HANDLER",
-      "input:scope": "CASE",
-      "field:caseReference": reference,
+      "input:scope": { kind: "CASE", target: { kind: "REFERENCE", caseReference: reference } },
     },
   });
   const yesterday = new Date(`${date}T12:00:00Z`);

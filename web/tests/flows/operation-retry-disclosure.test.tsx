@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import {
   caseSubject,
   caseDocumentInput,
@@ -86,7 +87,7 @@ const preview = () => {
           screen: { regions: [] },
           subject: {
             kind: "REVIEW",
-            confirmation: { kind: "CASE_REFERENCE", reference: fields.caseReference },
+            confirmation: { kind: "CASE_REFERENCE", reference: fixtureReference },
             consequence: task.consequence,
           },
           actions: [

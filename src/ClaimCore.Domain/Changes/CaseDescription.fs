@@ -52,20 +52,19 @@ module CaseDescription =
             Money = moneyDifferences (None, Registration.claimed registration) (None, None)
         }
 
-    let private fields reference (value: CaseValue) =
+    let private fields (value: CaseValue) =
         value.Content
         |> Option.map (fun content ->
             {
-                CaseFields.CaseReference = reference
-                Handling = value.Handling
+                CaseFields.Handling = value.Handling
                 Registration = content.Registration
                 Finance = content.Finance
             })
 
     let describe reference (before: CaseValue option) (after: CaseValue) =
         let nextReference = defaultArg after.Reference reference
-        let prior = before |> Option.bind (fields reference)
-        let next = fields nextReference after
+        let prior = before |> Option.bind fields
+        let next = fields after
 
         let value isAfter field =
             if field = BusinessField.CaseReference then

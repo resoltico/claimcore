@@ -159,6 +159,97 @@ let tests =
         "reviewed native transport boundaries"
         [
             testCase
+                "invalid grant scopes stop ordinary, preview, dry-run and interactive dispatch"
+                (fun () ->
+                    let id = "10000000-0000-4000-8000-000000000002"
+                    let reference = "CC-55KW-SSJ4-8HMS-G1BH-73"
+
+                    for verb in [ "grant"; "revoke" ] do
+                        for flags in
+                            [
+                                []
+                                [ "--case-id"; id; "--case-reference"; reference ]
+                                [ "--installation"; "--case-id"; id ]
+                            ] do
+                            for interactive, mode in
+                                [
+                                    false, [ "--format"; "text" ]
+                                    false, [ "--format"; "json" ]
+                                    false, [ "--preview"; "--format"; "text" ]
+                                    false, [ "--preview"; "--format"; "json" ]
+                                    false, [ "--dry-run"; "--format"; "text" ]
+                                    false, [ "--dry-run"; "--format"; "json" ]
+                                    true, [ "--format"; "text" ]
+                                ] do
+                                use output = new MemoryStream()
+                                use errors = new MemoryStream()
+                                let writes = ResizeArray<byte array>()
+
+                                let invoke _ _ =
+                                    failtest "Invalid local scope reached the transport"
+
+                                let processor =
+                                    RemoteFrameProcessor.ForTest(
+                                        Stream.Null,
+                                        output,
+                                        errors,
+                                        invoke,
+                                        fun _ -> Task.FromResult()
+                                    )
+
+                                let io =
+                                    {
+                                        Output = output
+                                        Errors = errors
+                                        Review =
+                                            {
+                                                IsInteractive = interactive
+                                                ReadLine =
+                                                    (fun () -> failtest "Invalid scope prompted")
+                                                Write = writes.Add
+                                            }
+                                    }
+
+                                let revision =
+                                    if interactive then [] else [ "--expected-revision"; "1" ]
+
+                                let argv =
+                                    [ "people"; verb; id; "--role"; "case-reader" ]
+                                    @ revision
+                                    @ flags
+                                    @ mode
+
+                                let code =
+                                    VerbRunner.run io processor argv CancellationToken.None |> sync
+
+                                let text =
+                                    Encoding.UTF8.GetString(output.ToArray())
+                                    + Encoding.UTF8.GetString(errors.ToArray())
+                                    + (writes
+                                       |> Seq.map Encoding.UTF8.GetString
+                                       |> String.concat "")
+
+                                Expect.equal
+                                    code
+                                    2
+                                    "Invalid scope remains actionable input refusal"
+
+                                if List.contains "json" mode then
+                                    use document = System.Text.Json.JsonDocument.Parse text
+
+                                    Expect.equal
+                                        (document.RootElement.GetProperty("delivery").GetString())
+                                        "NOT_SENT"
+                                        "Machine framing proves no dispatch"
+                                else
+                                    let label =
+                                        if flags.IsEmpty then "Grant scope" else "Case reference"
+
+                                    Expect.stringContains
+                                        text
+                                        label
+                                        "Human framing names the invalid selection")
+            testCase
                 "machine attachment preflight rejection and fault emit one not-sent execution frame"
                 (fun () ->
                     for preview, outcome, exit in
@@ -1219,15 +1310,15 @@ let tests =
                     let rows =
                         words
                         |> List.choose (fun word ->
-                            if word.StartsWith("--role=", StringComparison.Ordinal) then
-                                Some(word.Substring(7))
+                            if word.StartsWith("--grant=", StringComparison.Ordinal) then
+                                Some(word.Substring(8))
                             else
                                 None)
 
                     Expect.equal
                         rows
-                        [ "<ROLE[@CASE-REF]>" ]
-                        "Atomic admission requires one editable initial grant in the existing role/reference row syntax"
+                        [ "<JSON>" ]
+                        "Atomic admission requires one editable initial grant in the declared JSON row syntax"
 
                     Expect.equal
                         (words |> List.last)
@@ -1236,7 +1327,7 @@ let tests =
 
                     Expect.stringContains
                         hint
-                        "--role='<ROLE[@CASE-REF]>'"
+                        "--grant='<JSON>'"
                         "Row acquisition placeholder is shell-quoted"
 
                     Expect.isFalse

@@ -1,5 +1,5 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { casesBreadcrumb } from "../support/workspace-actions";
-import { fields } from "../support/service-ui.fixtures";
 import { humanReadReply } from "../support/human-read-reply.fixtures";
 import { timelineDocument } from "../support/timeline-document.fixtures";
 import { afterEach, expect, it, vi } from "vitest";
@@ -59,7 +59,7 @@ it.each([
                             endpoint: "case.get",
                             input: { target: { kind: "ID", caseId: current.subject.caseId } },
                           },
-                          values: [{ kind: "REFERENCE", value: fields.caseReference }],
+                          values: [{ kind: "REFERENCE", value: fixtureReference }],
                         },
                       ]
                     : [],
@@ -120,7 +120,7 @@ it.each([
     navigate("/cases?view=ALL&q=CASE&order=RECENT", true);
     const user = userEvent.setup();
     render(<Dashboard />);
-    await user.click(await screen.findByRole("link", { name: fields.caseReference }));
+    await user.click(await screen.findByRole("link", { name: fixtureReference }));
     await screen.findByRole("heading", {
       name: (_name, element) => element.id === "case-detail-title",
     });
@@ -140,7 +140,7 @@ it.each([
       expect(scroll).not.toHaveBeenCalled();
     } else if (retained) {
       await waitFor(() => {
-        expect(screen.getByRole("link", { name: fields.caseReference })).toHaveFocus();
+        expect(screen.getByRole("link", { name: fixtureReference })).toHaveFocus();
       });
       expect(scroll).toHaveBeenLastCalledWith(0, 340);
     } else {

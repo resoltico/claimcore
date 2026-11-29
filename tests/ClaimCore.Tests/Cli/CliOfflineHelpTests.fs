@@ -162,6 +162,43 @@ let private diagnosticRoute () =
             Expect.stringContains guidance route "Repairable framing and schema guidance"
 
 [<Tests>]
+let relatedCaseSelection =
+    testCase
+        "link add explains the required related case in execute, preview and dry-run"
+        (fun () ->
+            for mode in [ []; [ "--preview" ]; [ "--dry-run" ] ] do
+                for flags in
+                    [
+                        []
+                        [
+                            "--related-case-reference"
+                            "CC-55KW-SSJ4-8HMS-G1BH-73"
+                            "--related-case-id"
+                            "10000000-0000-4000-8000-000000000002"
+                        ]
+                    ] do
+                    let result =
+                        invoke ([ "link"; "add"; "CC-NVJN-9VCD-PZVY-CKAX-07" ] @ mode @ flags) None
+
+                    let feedback =
+                        Encoding.UTF8.GetString result.StandardOutput
+                        + Encoding.UTF8.GetString result.StandardError
+
+                    Expect.equal
+                        result.ExitCode
+                        2
+                        "A missing or competing related selection is refused"
+
+                    Expect.stringContains
+                        feedback
+                        "Choose a related case by reference or ID."
+                        "The required case owns its guidance"
+
+                    Expect.isFalse
+                        (feedback.Contains "use neither for all cases")
+                        "Related cases have no installation alternative")
+
+[<Tests>]
 let tests =
     testCase "offline CLI help and captured dry-runs" (fun () ->
         selectedInputs ()

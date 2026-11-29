@@ -18,8 +18,7 @@ let declaration =
         [
             operation
             caseTarget
-            optional (target InputTarget.LinkTargetReference)
-            optional (target InputTarget.LinkTargetId)
+            required (target InputTarget.LinkTarget)
             optional (target InputTarget.LinkNote)
         ]
 

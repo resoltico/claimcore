@@ -276,11 +276,11 @@ let person () = personWith newPrincipal
 let personBinding (state: Person) =
     Binding.People(state.Id, state.Revision)
 
-let grantInputs role scope =
+let grantInputs role _scope =
     inputs
         [
             text InputTarget.Role (Role.token role)
-            TaskInputId.Scope, InputValue.Text scope
+            TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
         ]
 
 let owner () =

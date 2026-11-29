@@ -122,7 +122,7 @@ let private peoplePairs (database: PostgresFixture.Database) =
         let grant reference =
             {
                 Role = Role.CaseHandler
-                Scope = GrantTarget.CaseReference reference
+                Scope = ClaimCore.TestSupport.Submissions.caseGrantReference reference
             }
 
         for number, taskName, active in [ 9320, "people.grant", true; 9321, "people.revoke", false ] do

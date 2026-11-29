@@ -154,10 +154,7 @@ let private earlierWitness () =
         try
             let oldSql =
                 (PostgresFixture.witnessSchema ())
-                    .Replace(
-                        "claimcore-format-13-erasure-review",
-                        "claimcore-format-12-payment-corrections"
-                    )
+                    .Replace(Baseline.identifier, "claimcore-format-12-payment-corrections")
 
             Expect.equal
                 (Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes oldSql)))
@@ -261,13 +258,17 @@ let tests =
                 (refusedInstallation "claimcore-format-12-payment-corrections" 12s (fun () ->
                     File
                         .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
-                        .Replace(
-                            "claimcore-format-13-erasure-review",
-                            "claimcore-format-12-payment-corrections"
-                        )
+                        .Replace(Baseline.identifier, "claimcore-format-12-payment-corrections")
                         .Replace("installation_format = 13", "installation_format = 12")
                         .Replace("installation_format=13", "installation_format=12")
                         .Replace("p_format<>13", "p_format<>12")
+                    |> Encoding.UTF8.GetBytes))
+            testCaseAsync
+                "the earlier format-13 identity refuses without mutation"
+                (refusedInstallation "claimcore-format-13-case-identity" 13s (fun () ->
+                    File
+                        .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
+                        .Replace(Baseline.identifier, "claimcore-format-13-case-identity")
                     |> Encoding.UTF8.GetBytes))
             testCaseAsync
                 "an earlier development baseline with the same format and a different checksum refuses untouched"

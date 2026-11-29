@@ -60,8 +60,10 @@ it("restores only the confirmed baseline grant when narrow setup fails", async (
       task: "people.grant",
       inputs: {
         "input:role": "CASE_READER",
-        "input:scope": "CASE",
-        "field:caseReference": fixture.reference,
+        "input:scope": {
+          kind: "CASE",
+          target: { kind: "REFERENCE", caseReference: fixture.reference },
+        },
       },
     },
     { task: "people.grant", inputs: { "input:role": "DATA_STEWARD" } },

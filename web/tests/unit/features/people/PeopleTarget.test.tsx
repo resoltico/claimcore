@@ -380,7 +380,7 @@ it("does not let a late fresh-review response retarget authored work to another 
 
 it.each([
   { "input:scope": "INSTALLATION" },
-  { "input:scope": "CASE", "field:caseReference": "FIXED-CASE" },
+  { "input:scope": "CASE", "field:caseReference": "CC-55KW-SSJ4-8HMS-G1BH-73" },
   { "input:scope": "CASE", "input:caseId": secondId },
 ])(
   "fresh explicit review keeps a noneditable grant target and advances only its reviewed binding: %j",

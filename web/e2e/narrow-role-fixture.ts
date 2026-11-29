@@ -41,8 +41,9 @@ const setGrant = async (
     binding: await reviewedPeopleBinding(page, await selectedActor(page, fixture.principal)),
     inputs: {
       "input:role": role,
-      "input:scope": scoped ? "CASE" : "INSTALLATION",
-      ...(scoped ? { "field:caseReference": fixture.reference } : {}),
+      "input:scope": scoped
+        ? { kind: "CASE", target: { kind: "REFERENCE", caseReference: fixture.reference } }
+        : { kind: "INSTALLATION" },
     },
   });
 

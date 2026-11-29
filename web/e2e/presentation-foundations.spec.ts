@@ -23,6 +23,7 @@ import { writeFile } from "node:fs/promises";
 import { casePath } from "../src/routing/routes";
 import { timelineDocument, openedTimelineEntry } from "../tests/support/timeline-document.fixtures";
 import {
+  caseReference as fixtureReference,
   caseFields,
   operationId as entryOperationId,
 } from "../tests/support/service-foundation.fixtures";
@@ -632,7 +633,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
                     values: [
                       {
                         kind: "REFERENCE",
-                        value: caseFields.caseReference,
+                        value: fixtureReference,
                       },
                       {
                         kind: "STATE",
@@ -667,7 +668,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
                     key: "exactReference",
                     labelId: "field.caseReference.label",
                     prominence: "PRIMARY",
-                    value: { kind: "REFERENCE", value: caseFields.caseReference },
+                    value: { kind: "REFERENCE", value: fixtureReference },
                   },
                 ],
               },
@@ -1644,7 +1645,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
                   prominence: "PRIMARY",
                   value: {
                     kind: "REFERENCE",
-                    value: caseFields.caseReference,
+                    value: fixtureReference,
                   },
                 },
                 {
@@ -1810,7 +1811,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
           },
           confirmation: {
             kind: "CASE_REFERENCE",
-            reference: caseFields.caseReference,
+            reference: fixtureReference,
           },
         },
         basis,
@@ -1993,11 +1994,13 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       }
       previews += 1;
       expect(operationPreviewRequest.inputs["input:grants"]).toEqual([
-        { "input:role": "OWNER", "input:scope": "INSTALLATION" },
+        { "input:role": "OWNER", "input:scope": { kind: "INSTALLATION" } },
         {
           "input:role": "CASE_READER",
-          "input:scope": "CASE",
-          "field:caseReference": caseFields.caseReference,
+          "input:scope": {
+            kind: "CASE",
+            target: { kind: "REFERENCE", caseReference: fixtureReference },
+          },
         },
       ]);
       const reply = humanReviewEnvelope(
@@ -2071,7 +2074,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
                     prominence: "PRIMARY" as const,
                     value: {
                       kind: "REFERENCE" as const,
-                      value: caseFields.caseReference,
+                      value: fixtureReference,
                     },
                   },
                 ],
@@ -2175,7 +2178,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
               },
               after: {
                 kind: "REFERENCE",
-                value: caseFields.caseReference,
+                value: fixtureReference,
               },
             },
           ],
@@ -2227,7 +2230,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       .getByRole("textbox", {
         name: /Case reference/u,
       })
-      .fill(caseFields.caseReference);
+      .fill(fixtureReference);
     await expectAccessible(page);
     expect(reads.filter((url) => url.endsWith("/api/context"))).toHaveLength(1);
     expect(reads.filter((url) => url.endsWith("/api/people.list"))).toHaveLength(1);
@@ -2270,7 +2273,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
         .getByRole("textbox", {
           name: /Case reference/u,
         }),
-    ).toHaveValue(caseFields.caseReference);
+    ).toHaveValue(fixtureReference);
     expect(reads).toEqual(beforeSettingsReads);
     expect(previews).toBe(0);
     expect(writes).toBe(0);
@@ -2289,7 +2292,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       "All cases",
       "Case reader",
       "One case",
-      caseFields.caseReference,
+      fixtureReference,
     ]);
     if (reviewLanguage === "ar") {
       await review.locator("[data-open-settings]").click();

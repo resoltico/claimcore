@@ -45,13 +45,13 @@ let tests =
 
                     Expect.equal
                         submitted.Inputs.Values[TaskInputId.Scope]
-                        (InputValue.Text "CASE")
-                        "An explicit ID is a case scope"
-
-                    Expect.equal
-                        submitted.Inputs.Values[TaskInputId.CaseId]
-                        (InputValue.Text "10000000-0000-4000-8000-000000000002")
-                        "ID stays tagged")
+                        (InputValue.GrantScope(
+                            GrantTarget.caseId (
+                                CaseId.create (Guid.Parse "10000000-0000-4000-8000-000000000002")
+                                |> Option.get
+                            )
+                        ))
+                        "The explicit ID remains a typed case scope")
             testCase
                 "existing-case reads and operations accept explicit IDs and refuse dual selection"
                 (fun () ->
@@ -220,10 +220,10 @@ let tests =
                             "typed-target"
                             "--name"
                             "Editable name"
-                            "--role"
-                            "case-reader@CASE-A"
-                            "--role"
-                            "auditor"
+                            "--grant"
+                            """{"input:role":"CASE_READER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}}"""
+                            "--grant"
+                            """{"input:role":"AUDITOR","input:scope":{"kind":"INSTALLATION"}}"""
                         ]
                     |> Submissions.command
 
@@ -238,14 +238,15 @@ let tests =
                         Map.ofList
                             [
                                 TaskInputId.Target InputTarget.Role, InputValue.Text "CASE_READER"
-                                TaskInputId.Scope, InputValue.Text "CASE"
-                                TaskInputId.Target(InputTarget.Field BusinessField.CaseReference),
-                                InputValue.Text "CASE-A"
+                                TaskInputId.Scope,
+                                InputValue.GrantScope(
+                                    Submissions.caseGrantReference "CC-55KW-SSJ4-8HMS-G1BH-73"
+                                )
                             ]
                         Map.ofList
                             [
                                 TaskInputId.Target InputTarget.Role, InputValue.Text "AUDITOR"
-                                TaskInputId.Scope, InputValue.Text "INSTALLATION"
+                                TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
                             ]
                     ]
                     "Submitted ordinals")

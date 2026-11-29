@@ -36,7 +36,7 @@ const ownerGrant = async (page: Page, active: boolean) => {
         subject: source.stewardSubject,
       }),
     ),
-    inputs: { "input:role": "OWNER", "input:scope": "INSTALLATION" },
+    inputs: { "input:role": "OWNER", "input:scope": { kind: "INSTALLATION" } },
   });
 };
 const prepareAdmission = async (page: Page, issuer: string, subject: string) => {
@@ -62,7 +62,7 @@ const prepareAdmission = async (page: Page, issuer: string, subject: string) => 
         "input:principal.issuer": issuer,
         "input:principal.subject": subject,
         "input:profile.displayName": "Authored uncertain service",
-        "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+        "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
       },
     });
     return { bytes: captured.bytes, operationId: identity.operationId };

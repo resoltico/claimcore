@@ -255,6 +255,25 @@ let selectedActorId
 
     find None
 
+let installationGrantInputs role =
+    dict [ "input:role", box role; "input:scope", box {| kind = "INSTALLATION" |} ]
+
+let caseGrantInputs role reference =
+    dict
+        [
+            "input:role", box role
+            "input:scope",
+            box
+                {|
+                    kind = "CASE"
+                    target =
+                        {|
+                            kind = "REFERENCE"
+                            caseReference = reference
+                        |}
+                |}
+        ]
+
 let private grantFrame actorId revision role =
     frame
         "operation.execute"
@@ -267,7 +286,7 @@ let private grantFrame actorId revision role =
                     actorId = actorId
                     expectedRevision = revision
                 |}
-            inputs = dict [ "input:role", role; "input:scope", "INSTALLATION" ]
+            inputs = installationGrantInputs role
         |}
 
 let reviewedActorRevision fixture actorId =
@@ -291,7 +310,7 @@ let setGrant fixture target role active =
                         actorId = actorId
                         expectedRevision = revision
                     |}
-                inputs = dict [ "input:role", role; "input:scope", "INSTALLATION" ]
+                inputs = installationGrantInputs role
             |}
 
     run fixture (interactiveEnvironment fixture "synthetic-owner" "valid") source 0

@@ -117,48 +117,37 @@ let tests =
                         """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.grant","binding":{"kind":"PEOPLE","actorId":"10000000-0000-4000-8000-000000000001","expectedRevision":1},"inputs":{"input:role":"CASE_READER",REPLACE}}"""
                             .Replace("REPLACE", values)
 
-                    for values, target, violation in
-                        [
-                            "\"input:scope\":\"CASE\",\"input:caseId\":\"bad-id\"",
-                            InputTarget.CaseId,
-                            Violation.CaseIdRequired
-                            "\"input:scope\":\"CASE\",\"input:caseId\":\"\"",
-                            InputTarget.CaseId,
-                            Violation.CaseIdRequired
-                            "\"input:scope\":\"CASE\"",
-                            (InputTarget.Field BusinessField.CaseReference),
-                            Violation.CaseSelectionInvalid
-                            "\"input:scope\":\"CASE\",\"input:caseId\":\"10000000-0000-4000-8000-000000000001\",\"field:caseReference\":\"REF\"",
-                            (InputTarget.Field BusinessField.CaseReference),
-                            Violation.CaseSelectionInvalid
-                            "\"input:scope\":\"INSTALLATION\",\"field:caseReference\":\"REF\"",
-                            (InputTarget.Field BusinessField.CaseReference),
-                            Violation.CaseSelectionInvalid
-                        ] do
-                        match decode (grant values) |> accepted |> OperationSubmission.syntax with
-                        | Some issues ->
-                            let issue = InputIssues.toList issues |> List.exactlyOne
+                    let invalidReference =
+                        grant
+                            """"input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"REF"}}"""
 
-                            Expect.equal
-                                issue.Target
-                                target
-                                "The editor can link to the affected control"
+                    let issue =
+                        decode invalidReference
+                        |> accepted
+                        |> OperationSubmission.syntax
+                        |> Option.get
+                        |> InputIssues.toList
+                        |> List.exactlyOne
 
-                            Expect.equal
-                                issue.Violation
-                                violation
-                                "An authoring error has a corrective meaning"
-                        | other -> failtestf "Expected authoring issue: %A" other
+                    Expect.equal
+                        issue.Target
+                        (InputTarget.Field BusinessField.CaseReference)
+                        "Shape admits the reference variant"
+
+                    Expect.equal
+                        issue.Violation
+                        Violation.ReferenceFormat
+                        "Core diagnoses malformed reference text"
 
                     for invalid in
                         [
-                            "\"input:scope\":\"CASE\",\"input:caseId\":42"
-                            "\"input:scope\":\"CASE\",\"field:caseReference\":{}"
-                            "\"input:scope\":\"CASE\",\"unknown\":\"REF\""
+                            """"input:scope":{"kind":"CASE"}"""
+                            """"input:scope":{"kind":"INSTALLATION","target":{"kind":"REFERENCE","caseReference":"REF"}}"""
+                            """"input:scope":{"kind":"CASE","target":{"kind":"ID","caseId":"bad-id"}}"""
                         ] do
                         Expect.isError
                             (decode (grant invalid))
-                            "Structural errors remain transport refusals")
+                            "Closed transport rejects incomplete or mixed variants.")
             testCase
                 "unknown and foreign authored keys are refused by the closed task map"
                 (fun () ->
@@ -225,7 +214,7 @@ let tests =
                 Expect.equal first second "Map ordering is not authored intent")
             testCase "grant-row issues retain the submitted ordinal" (fun () ->
                 let text =
-                    """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.admit","binding":{"kind":"PEOPLE","expectedRevision":0},"inputs":{"input:principal.kind":"HUMAN","input:principal.issuer":"https://issuer.example/","input:principal.subject":"person","input:profile.displayName":"Name","input:grants":[{"input:role":"CASE_READER","input:scope":"INSTALLATION"},{"input:role":null,"input:scope":"INSTALLATION"}]}}"""
+                    """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.admit","binding":{"kind":"PEOPLE","expectedRevision":0},"inputs":{"input:principal.kind":"HUMAN","input:principal.issuer":"https://issuer.example/","input:principal.subject":"person","input:profile.displayName":"Name","input:grants":[{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}},{"input:role":null,"input:scope":{"kind":"INSTALLATION"}}]}}"""
 
                 match decode text |> accepted |> fun submission -> submission.Operation with
                 | Error(Refusal.InvalidInput issues) ->
@@ -321,7 +310,7 @@ let tests =
                     "Core diagnoses empty authored name")
             testCase "sibling declaration issues retain both submitted row ordinals" (fun () ->
                 let raw =
-                    """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.admit","binding":{"kind":"PEOPLE","expectedRevision":0},"inputs":{"input:principal.kind":"HUMAN","input:principal.issuer":"https://issuer.example/","input:principal.subject":"person","input:profile.displayName":"Name","input:grants":[{"input:role":null,"input:scope":"INSTALLATION"},{"input:role":null,"input:scope":"INSTALLATION"}]}}"""
+                    """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.admit","binding":{"kind":"PEOPLE","expectedRevision":0},"inputs":{"input:principal.kind":"HUMAN","input:principal.issuer":"https://issuer.example/","input:principal.subject":"person","input:profile.displayName":"Name","input:grants":[{"input:role":null,"input:scope":{"kind":"INSTALLATION"}},{"input:role":null,"input:scope":{"kind":"INSTALLATION"}}]}}"""
 
                 match (decode raw |> accepted).Operation with
                 | Error(Refusal.InvalidInput issues) ->
@@ -334,7 +323,7 @@ let tests =
                 | other -> failtestf "%A" other)
             testCase "semantic grant failures retain sibling ordinals in DATA and HUMAN" (fun () ->
                 let raw =
-                    """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.admit","binding":{"kind":"PEOPLE","expectedRevision":0},"inputs":{"input:principal.kind":"HUMAN","input:principal.issuer":"https://issuer.example/","input:principal.subject":"person","input:profile.displayName":"Name","input:grants":[{"input:role":"CASE_READER","input:scope":"CASE","field:caseReference":""},{"input:role":"CASE_READER","input:scope":"CASE","field:caseReference":""}]}}"""
+                    """{"operationId":"019aa6a0-0000-7000-8000-000000000001","task":"people.admit","binding":{"kind":"PEOPLE","expectedRevision":0},"inputs":{"input:principal.kind":"HUMAN","input:principal.issuer":"https://issuer.example/","input:principal.subject":"person","input:profile.displayName":"Name","input:grants":[{"input:role":"CASE_READER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":""}}},{"input:role":"CASE_READER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":""}}}]}}"""
 
                 let submission = decode raw |> accepted
 

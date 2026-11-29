@@ -26,7 +26,6 @@ let private maximum = 9007199254740991L
 
 let private fields length : CaseFields =
     {
-        CaseReference = CaseFixtures.reference reference
         Handling =
             Handling.Closed
                 {
@@ -224,12 +223,13 @@ let private timelineLimit () =
                 |> Option.get
             OperationHash = (receipt SnapshotDisclosure.Withheld).Position.EntryHash
             Subject =
-                {
-                    PartKind = PartKind.Work
-                    PartId = id
-                    Revision = CaseFixtures.revision maximum
-                }
-            Task = TaskId.ofLiteral "work.update"
+                Some
+                    {
+                        PartKind = PartKind.Work
+                        PartId = id
+                        Revision = CaseFixtures.revision maximum
+                        Task = TaskId.ofLiteral "work.update"
+                    }
             RecordedAt = instant
             RecordedBy = person 1 (char 1)
             Changes =
@@ -406,12 +406,13 @@ let private reminderTimelineLimit () =
                     |> Option.get
                 OperationHash = (receipt SnapshotDisclosure.Withheld).Position.EntryHash
                 Subject =
-                    {
-                        PartKind = PartKind.Reminder
-                        PartId = ReminderId.value first
-                        Revision = Revision.first
-                    }
-                Task = kind
+                    Some
+                        {
+                            PartKind = PartKind.Reminder
+                            PartId = ReminderId.value first
+                            Revision = Revision.first
+                            Task = kind
+                        }
                 RecordedAt = instant
                 RecordedBy = actor
                 Changes =

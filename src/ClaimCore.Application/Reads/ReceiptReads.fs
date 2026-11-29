@@ -570,8 +570,35 @@ module internal ReceiptReads =
                                     | ActSubject.Link ->
                                         match record.Changes with
                                         | [ change ] when change.Kind = PartKind.Link ->
+                                            let! related =
+                                                task {
+                                                    if declaration.Creates then
+                                                        return Some change
+                                                    else
+                                                        return!
+                                                            OperationStorage.previous
+                                                                tx.Connection
+                                                                tx.Cipher
+                                                                change
+                                                                tx.CancellationToken
+                                                }
+
+                                            let targets =
+                                                related
+                                                |> Option.bind (fun part ->
+                                                    match part.Value with
+                                                    | PartValue.Link link -> link.Content
+                                                    | _ -> None)
+                                                |> Option.map _.Target
+                                                |> Option.toList
+
+                                            let! visible =
+                                                CaseLinkStorage.visibleTargets tx principal targets
+
                                             match LinkId.create change.PartId with
-                                            | Some linkId ->
+                                            | Some linkId when
+                                                not erased && not (Set.isEmpty visible)
+                                                ->
                                                 return
                                                     Ok(
                                                         ReceiptSubject.Link
@@ -581,6 +608,16 @@ module internal ReceiptReads =
                                                                     current.Snapshot.Reference
                                                                 LinkId = linkId
                                                                 Act = declaration.Id
+                                                            }
+                                                    )
+                                            | Some _ ->
+                                                return
+                                                    Ok(
+                                                        ReceiptSubject.RecordedCase
+                                                            {
+                                                                CaseId = id
+                                                                Reference =
+                                                                    current.Snapshot.Reference
                                                             }
                                                     )
                                             | None -> return fault

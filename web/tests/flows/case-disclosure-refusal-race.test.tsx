@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { DisclosureRefreshDriver } from "../support/people-dialog.fixtures";
 import { humanReadReply } from "../support/human-read-reply.fixtures";
 import { timelineDocument } from "../support/timeline-document.fixtures";
@@ -96,7 +97,7 @@ it("keeps a history-triggered current read obsolete after a later cache invalida
         }}
       />
       <CaseDetail
-        target={{ kind: "REFERENCE", caseReference: fields.caseReference }}
+        target={{ kind: "REFERENCE", caseReference: fixtureReference }}
         reloadSignal={0}
         definition={definition.catalog}
         onBack={vi.fn()}

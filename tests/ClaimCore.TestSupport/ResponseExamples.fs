@@ -25,7 +25,6 @@ let snapshot: CaseSnapshot =
         State =
             CaseState.Active
                 {
-                    CaseReference = reference
                     Handling = Handling.Open
                     Registration = DomainInputs.admittedRegistration DomainInputs.registration
                     Finance = FinancialPosition.undecided

@@ -198,7 +198,7 @@ let private reminderRevisionAdmission () =
             [
                 "work"
                 "update"
-                "INITIAL-WORK"
+                "CC-55KW-SSJ4-8HMS-G1BH-73"
                 "--expected-work-revision"
                 "0"
                 "--handling-summary"
@@ -229,12 +229,13 @@ let private pageBounds () =
                 EffectPosition.create ResponseExamples.receipt.Position.Sequence 0 |> Option.get
             OperationHash = ResponseExamples.receipt.Position.EntryHash
             Subject =
-                {
-                    PartKind = ClaimCore.Domain.Changes.PartKind.Case
-                    PartId = CaseId.value ResponseExamples.snapshot.CaseId
-                    Revision = Revision.first
-                }
-            Task = TaskId.ofLiteral "case.open"
+                Some
+                    {
+                        PartKind = ClaimCore.Domain.Changes.PartKind.Case
+                        PartId = CaseId.value ResponseExamples.snapshot.CaseId
+                        Revision = Revision.first
+                        Task = TaskId.ofLiteral "case.open"
+                    }
             RecordedAt = DomainInputs.workBasis.ObservedAt
             RecordedBy = directory.Actor.Actor
             Changes = TimelineChanges.Withheld

@@ -123,9 +123,9 @@ let internal summaries fixture =
             "Assignment eligibility is a distinct actor-reference concern"
 
         do! grantRole fixture owner 1011 person Role.CaseReader GrantTarget.Installation true
-        do! grantRole fixture owner 1012 person Role.CaseReader (GrantTarget.CaseId a.CaseId) true
-        do! grantRole fixture owner 1013 person Role.CaseReader (GrantTarget.CaseId b.CaseId) true
-        do! grantRole fixture owner 1014 person Role.Auditor (GrantTarget.CaseId b.CaseId) true
+        do! grantRole fixture owner 1012 person Role.CaseReader (GrantTarget.caseId a.CaseId) true
+        do! grantRole fixture owner 1013 person Role.CaseReader (GrantTarget.caseId b.CaseId) true
+        do! grantRole fixture owner 1014 person Role.Auditor (GrantTarget.caseId b.CaseId) true
         let! assigned = directory owner person
 
         Expect.equal
@@ -241,7 +241,7 @@ let internal summaries fixture =
 
         | other -> failtestf "Disabled target remains reviewable: %A" other
 
-        do! grantRole fixture owner 1017 person Role.CaseReader (GrantTarget.CaseId a.CaseId) false
+        do! grantRole fixture owner 1017 person Role.CaseReader (GrantTarget.caseId a.CaseId) false
         let! changed = directory owner person
 
         Expect.equal
@@ -437,7 +437,7 @@ let internal corruptAssignment fixture =
                 1032
                 service
                 Role.DataSteward
-                (GrantTarget.CaseId case.CaseId)
+                (GrantTarget.caseId case.CaseId)
                 false
 
         let! repaired = directory owner service

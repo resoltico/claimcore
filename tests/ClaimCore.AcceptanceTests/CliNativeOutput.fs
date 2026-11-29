@@ -674,7 +674,15 @@ let publishedRelatedDirections =
                                                     caseReference = source
                                                 |}
                                         |}
-                                    inputs = dict [ "input:relatedCaseReference", target ]
+                                    inputs =
+                                        dict
+                                            [
+                                                "input:relatedCase",
+                                                {|
+                                                    kind = "REFERENCE"
+                                                    caseReference = target
+                                                |}
+                                            ]
                                 |}
 
                         CliCalls.run fixture owner request 0 |> require "ACCEPTED" |> ignore
@@ -766,13 +774,7 @@ let publishedRelatedDirections =
                                         actorId = actorId
                                         expectedRevision = reviewedActorRevision fixture actorId
                                     |}
-                                inputs =
-                                    dict
-                                        [
-                                            "input:role", "CASE_READER"
-                                            "input:scope", "CASE"
-                                            "field:caseReference", reference
-                                        ]
+                                inputs = caseGrantInputs "CASE_READER" reference
                             |}
                         |> fun command -> CliCalls.run fixture owner command 0
                         |> require "ACCEPTED"

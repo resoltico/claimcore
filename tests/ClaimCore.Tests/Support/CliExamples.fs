@@ -38,7 +38,12 @@ let private fieldSamples =
         "--" + CommandGrammar.kebab (BusinessField.key field), sample)
     |> fun fields ->
         fields
-        @ [ "--name", "Authored"; "--contact", "Contact"; "--role", "CASE_READER" ]
+        @ [
+            "--name", "Authored"
+            "--contact", "Contact"
+            "--role", "CASE_READER"
+            "--grant", """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+        ]
     |> Map.ofList
 
 /// Fill only omitted business inputs. Grammar still owns branch selection and required syntax.

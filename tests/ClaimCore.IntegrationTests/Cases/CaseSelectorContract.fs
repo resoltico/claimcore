@@ -396,7 +396,7 @@ let grantScopes (fixture: Fixture) =
         let authored =
             {
                 GrantInput.Role = Role.CaseReader
-                Scope = GrantTarget.CaseId expectedId
+                Scope = GrantTarget.caseId expectedId
             }
 
         let expected: ScopedGrant =
@@ -447,7 +447,7 @@ let grantScopes (fixture: Fixture) =
                     (Submissions.grant
                         { authored with
                             Scope =
-                                GrantTarget.CaseReference(
+                                ClaimCore.TestSupport.Submissions.caseGrantReference (
                                     (issuedCaseReference fixture "scope-a").ToLowerInvariant()
                                 )
                         }))
@@ -523,7 +523,7 @@ let grantScopes (fixture: Fixture) =
                 reader
                 { authored with
                     Scope =
-                        GrantTarget.CaseReference(
+                        ClaimCore.TestSupport.Submissions.caseGrantReference (
                             (issuedCaseReference fixture "scope-a").ToLowerInvariant()
                         )
                 }

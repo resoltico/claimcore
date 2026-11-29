@@ -46,13 +46,11 @@ module SubmissionDeclarations =
     /// Every unlisted combination is invalid, including installation plus case selectors.
     let scopeRules =
         [
-            None, false, false, "INSTALLATION", None
             Some installationScope, false, false, "INSTALLATION", None
             None, true, false, "ID", Some caseIdInput
             None, false, true, "REFERENCE", Some caseReferenceInput
             Some caseScope, true, false, "ID", Some caseIdInput
             Some caseScope, false, true, "REFERENCE", Some caseReferenceInput
-            Some caseScope, false, false, "REFERENCE", Some caseReferenceInput
         ]
         |> List.map (fun (scope, hasId, hasReference, kind, input) ->
             {

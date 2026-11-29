@@ -35,9 +35,9 @@ let tests =
                     "Service accounts cannot be offered human-only roles"
 
                 Expect.equal
-                    offer.Seeds[TaskInputId.Scope]
-                    (InputValue.Text "INSTALLATION")
-                    "The task owns the initial scope")
+                    (Map.tryFind TaskInputId.Scope offer.Seeds)
+                    None
+                    "Grant entry requires an explicit scope")
             testCase
                 "accepted assignments carry only the changed grant and regrant refreshes provenance"
                 (fun () ->
@@ -95,15 +95,14 @@ let tests =
 
                     let environment =
                         { peopleEnvironment newPrincipal with
-                            TargetCases = Map.ofList [ GrantTarget.CaseId id, id ]
+                            TargetCases = Map.ofList [ GrantTarget.caseId id, id ]
                         }
 
                     let caseGrant =
                         inputs
                             [
                                 text InputTarget.Role "OWNER"
-                                TaskInputId.Scope, InputValue.Text "CASE"
-                                TaskInputId.CaseId, InputValue.Text(CaseId.format id)
+                                TaskInputId.Scope, InputValue.GrantScope(GrantTarget.caseId id)
                             ]
 
                     Grant.decide

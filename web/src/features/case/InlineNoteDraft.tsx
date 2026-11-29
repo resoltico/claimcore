@@ -13,7 +13,13 @@ import {
 import { type OwnerScope, sameOwnerScope } from "../../protocol/ownerScope";
 
 import { useSessionContext } from "../../session/SessionContext";
-import { setNavigationBlocker, cancelPendingNavigation } from "../../routing/navigation";
+import {
+  setNavigationBlocker,
+  cancelPendingNavigation,
+  routeRevisionSnapshot,
+} from "../../routing/navigation";
+import { service } from "../../api/service";
+import { useEndpointCache } from "../../hooks/EndpointProvider";
 import { parseRoute } from "../../routing/routes";
 import { Dialog } from "../../ui/Dialog";
 import { usePresentation } from "../../presentation/context";
@@ -28,7 +34,6 @@ export type NoteIntent = Readonly<{
 type Draft = {
   owner: Owner;
   caseId: string;
-  reference: string | null;
   text: string;
   generation: number;
   intent: string | null;
@@ -37,7 +42,7 @@ type Draft = {
 const same = (a: Owner, b: Owner) => sameOwnerScope(a, b) && a.credential === b.credential;
 type State = {
   draft: Draft | null;
-  observe: (id: string, reference: string | null) => void;
+  observe: (id: string) => void;
   edit: (id: string, text: string) => void;
   capture: (id: string) => NoteIntent | null;
   accepted: (intent: NoteIntent) => void;
@@ -71,20 +76,17 @@ const useOwnedNoteDraft = (owner: Owner | null): { state: State; retained: Draft
     setStored(null);
   }
   const observe = useCallback(
-    (caseId: string, reference: string | null) => {
+    (caseId: string) => {
       if (owner === null) {
         return;
       }
       setStored((current) => {
         if (belongs(current, owner) && current.caseId === caseId) {
-          return reference !== null && reference !== current.reference
-            ? { ...current, reference }
-            : current;
+          return current;
         }
         return {
           owner,
           caseId,
-          reference,
           generation: ++generation.current,
           text: "",
           intent: null,
@@ -178,20 +180,20 @@ const useOwnedNoteDraft = (owner: Owner | null): { state: State; retained: Draft
   );
   return { state, retained: draft };
 };
-const permitsRoute = (draft: Draft, destination: string) => {
-  const route = parseRoute(new URL(destination, location.origin));
-  if (route.screen === "settings") {
-    return true;
+const caseRouteTarget = (route: ReturnType<typeof parseRoute> | null) =>
+  route?.screen === "case" || route?.screen === "caseAct" ? route.target : null;
+
+const observedCaseId = (reply: Awaited<ReturnType<typeof service.get>>) => {
+  if (reply.kind === "outcome" && reply.value.outcome.kind === "SUCCEEDED") {
+    const { subject } = reply.value.outcome.document;
+    return subject.kind === "CASE" ? subject.caseId : null;
   }
-  if (route.screen !== "case" && route.screen !== "caseAct") {
-    return false;
-  }
-  return route.target.kind === "ID"
-    ? route.target.caseId === draft.caseId
-    : route.target.caseReference === draft.reference;
+  return null;
 };
+
 const NoteDeparture = ({ state, draft }: { state: State; draft: Draft | null }) => {
   const p = usePresentation();
+  const cache = useEndpointCache()!;
   const [pending, setPending] = useState<{ draft: Draft; proceed: () => void } | null>(null);
   const visible = state.draft !== null && pending !== null && sameCase(pending.draft, draft);
   // Clear a stale decision during render; Dashboard's owner-scoped navigation cancels its continuation.
@@ -202,14 +204,46 @@ const NoteDeparture = ({ state, draft }: { state: State; draft: Draft | null }) 
     if (draft === null || draft.text.length === 0) {
       return;
     }
-    return setNavigationBlocker((proceed, destination) => {
-      if (destination !== undefined && permitsRoute(draft, destination)) {
+    let selection: AbortController | null = null;
+    const unblock = setNavigationBlocker((proceed, destination) => {
+      selection?.abort();
+      const route =
+        destination === undefined ? null : parseRoute(new URL(destination, location.origin));
+      if (route?.screen === "settings") {
         return true;
       }
-      setPending({ draft, proceed });
+      const target = caseRouteTarget(route);
+      if (target?.kind === "ID" && target.caseId === draft.caseId) {
+        return true;
+      }
+
+      const display = cache.display();
+      if (state.draft !== null && target?.kind === "REFERENCE" && cache.admitsDisplay(display)) {
+        const routeRevision = routeRevisionSnapshot();
+        const request = new AbortController();
+        selection = request;
+        void service
+          .get(target.caseReference, draft.owner.credential, request.signal)
+          .then((reply) => {
+            if (request.signal.aborted || routeRevision !== routeRevisionSnapshot()) {
+              return;
+            }
+            if (cache.admitsDisplay(display) && observedCaseId(reply) === draft.caseId) {
+              proceed();
+            } else {
+              setPending({ draft, proceed });
+            }
+          });
+      } else {
+        setPending({ draft, proceed });
+      }
       return false;
     }, 0);
-  }, [draft]);
+    return () => {
+      selection?.abort();
+      unblock();
+    };
+  }, [cache, draft, state.draft]);
   const discard = () => {
     setPending(null);
     if (

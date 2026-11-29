@@ -89,12 +89,13 @@ let tests =
                 Position = position
                 OperationHash = hash
                 Subject =
-                    {
-                        PartKind = PartKind.Case
-                        PartId = raw
-                        Revision = Revision.first
-                    }
-                Task = TaskId.ofLiteral "case.open"
+                    Some
+                        {
+                            PartKind = PartKind.Case
+                            PartId = raw
+                            Revision = Revision.first
+                            Task = TaskId.ofLiteral "case.open"
+                        }
                 RecordedAt = entry.RecordedAt
                 RecordedBy = actor
                 Changes = TimelineChanges.Withheld
@@ -425,12 +426,13 @@ let completeByteGoldens =
                     Position = position
                     OperationHash = hash
                     Subject =
-                        {
-                            PartKind = PartKind.Case
-                            PartId = raw
-                            Revision = Revision.first
-                        }
-                    Task = TaskId.ofLiteral "case.open"
+                        Some
+                            {
+                                PartKind = PartKind.Case
+                                PartId = raw
+                                Revision = Revision.first
+                                Task = TaskId.ofLiteral "case.open"
+                            }
                     RecordedAt = changed
                     RecordedBy = actor
                     Changes = TimelineChanges.Withheld

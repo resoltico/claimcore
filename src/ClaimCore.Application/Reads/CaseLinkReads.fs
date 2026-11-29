@@ -38,17 +38,7 @@ module internal CaseLinkReads =
             match Access.visibility principal visibilityActor, view.Actor.Actor with
             | Some visibility, Some actor ->
                 let! incoming, count =
-                    CaseLinkStorage.incoming
-                        tx
-                        {
-                            DateBasis = ServiceContext.basis services tx.ObservedAt
-                            Visibility = visibility
-                            ActorId = actor.ActorId
-                            ReadRoles = Access.readRoles principal
-                            ForbiddenRoles = Access.invalidRoles principal
-                            Filter = CaseListFilter.empty
-                        }
-                        record.CaseId
+                    CaseLinkStorage.incoming tx principal visibility actor.ActorId record.CaseId
 
                 let! family =
                     CaseFamilyAcquisition.familyForDecision
@@ -58,7 +48,7 @@ module internal CaseLinkReads =
                         None
 
                 let facts = family |> Option.map _.Facts
-                let mutable outgoing = []
+                let mutable links = []
 
                 for id, row in
                     facts
@@ -70,14 +60,7 @@ module internal CaseLinkReads =
                     | Some content ->
                         let! item = related tx principal content.Target
 
-                        outgoing <-
-                            ({
-                                RelatedCaseRead.Id = id
-                                Case = item
-                                Note = if item.IsSome then content.Note else None
-                                CanRemove = false
-                            })
-                            :: outgoing
+                        links <- (id, item, content.Note) :: links
 
                 let environment =
                     {
@@ -95,18 +78,33 @@ module internal CaseLinkReads =
                         (task.Availability environment facts binding).Blocked.IsNone
                     | _ -> invalidOp "A related case operation requires a family task."
 
+                let links =
+                    links
+                    |> List.rev
+                    |> List.map (fun (id, peer, note) ->
+                        id,
+                        peer,
+                        note,
+                        available ClientCompositions.linkRemoval (Binding.Link(target, id)))
+
                 return
                     {
                         RelatedCaseLinks.Outgoing =
-                            outgoing
-                            |> List.rev
-                            |> List.map (fun item ->
-                                { item with
-                                    CanRemove =
-                                        available
-                                            ClientCompositions.linkRemoval
-                                            (Binding.Link(target, item.Id))
-                                })
+                            links
+                            |> List.choose (fun (id, peer, note, canRemove) ->
+                                peer
+                                |> Option.map (fun peer ->
+                                    {
+                                        Id = id
+                                        Case = peer
+                                        Note = note
+                                        CanRemove = canRemove
+                                    }))
+                        Detach =
+                            links
+                            |> List.choose (function
+                                | id, None, _, true -> Some id
+                                | _ -> None)
                         Incoming = incoming
                         IncomingCount = count
                         CanAdd = available ClientCompositions.linkEntry (Binding.LinkNew target)

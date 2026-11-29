@@ -13,6 +13,8 @@ module TaskInputPresentation =
     // This total semantic-input to message-namespace table contains no nested decisions.
     let messageKey input part =
         match input with
+        | TaskInputId.Target InputTarget.LinkTarget when part = "rule" ->
+            "diagnostic.RELATED_CASE_REQUIRED.gui"
         | TaskInputId.CaseDate _ when part = "rule" -> "scalar.calendarDate.guidance"
         | TaskInputId.Target(InputTarget.Field field) ->
             if part = "rule" then
@@ -57,6 +59,7 @@ module TaskInputPresentation =
 
     let hintId input =
         match input with
+        | TaskInputId.Target InputTarget.LinkTarget
         | TaskInputId.Lifecycle
         | TaskInputId.Progress
         | TaskInputId.CaseView

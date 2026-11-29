@@ -6108,13 +6108,12 @@
             "type": "array",
             "items": {
               "enum": [
-                "input:relatedCaseReference",
-                "input:relatedCaseId",
+                "input:relatedCase",
                 "input:linkNote"
               ]
             },
             "minItems": 0,
-            "maxItems": 3
+            "maxItems": 2
           },
           "choices": {
             "$ref": "#/components/schemas/AffordanceChoices"
@@ -8146,6 +8145,9 @@
           "input:linkId": {
             "$ref": "#/components/schemas/InputAtom"
           },
+          "input:relatedCase": {
+            "$ref": "#/components/schemas/InputAtom"
+          },
           "input:relatedCaseReference": {
             "$ref": "#/components/schemas/InputAtom"
           },
@@ -8753,6 +8755,51 @@
         },
         "required": [
           "outcome"
+        ]
+      },
+      "AuthoredGrantScope": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AuthoredGrantScope.INSTALLATION"
+          },
+          {
+            "$ref": "#/components/schemas/AuthoredGrantScope.CASE"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "INSTALLATION": "#/components/schemas/AuthoredGrantScope.INSTALLATION",
+            "CASE": "#/components/schemas/AuthoredGrantScope.CASE"
+          }
+        }
+      },
+      "AuthoredGrantScope.CASE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "CASE"
+          },
+          "target": {
+            "$ref": "#/components/schemas/CaseSelector"
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ]
+      },
+      "AuthoredGrantScope.INSTALLATION": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "INSTALLATION"
+          }
+        },
+        "required": [
+          "kind"
         ]
       },
       "AuthorityRef": {
@@ -10619,12 +10666,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "caseReference": {
-            "type": "string",
-            "pattern": "^(?:[Cc][Cc]-[0-9ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]{4}(-[0-9ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]{4}){3}-[0-9]{2})(?![\\s\\S])",
-            "minLength": 1,
-            "maxLength": 25
-          },
           "handling": {
             "$ref": "#/components/schemas/Handling"
           },
@@ -10746,7 +10787,6 @@
           }
         },
         "required": [
-          "caseReference",
           "handling",
           "registration",
           "finance"
@@ -13003,52 +13043,15 @@
           "recordedBy": {
             "$ref": "#/components/schemas/ActorRef"
           },
-          "task": {
-            "enum": [
-              "case.open",
-              "case.amendRegistration",
-              "case.correct",
-              "case.decide",
-              "case.withdrawDecision",
-              "case.recordPayment",
-              "case.removePayment",
-              "case.correctPayment",
-              "case.void",
-              "case.reinstate",
-              "case.close",
-              "case.reopen",
-              "case.erase",
-              "people.provisionOwner",
-              "people.recoverOwner",
-              "people.register",
-              "people.grant",
-              "people.revoke",
-              "people.enable",
-              "people.disable",
-              "people.setProfile",
-              "people.changeSignInIdentity",
-              "people.eraseProfile",
-              "people.admit",
-              "work.update",
-              "party.add",
-              "party.update",
-              "party.remove",
-              "note.add",
-              "note.remove",
-              "attachment.add",
-              "attachment.withdraw",
-              "link.add",
-              "link.remove",
-              "reminder.create",
-              "reminder.update",
-              "reminder.complete",
-              "reminder.cancel",
-              "reminder.reopen",
-              "reminder.completeAndPlanNext"
-            ]
-          },
           "subject": {
-            "$ref": "#/components/schemas/TimelineSubject"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TimelineSubject"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "changes": {
             "$ref": "#/components/schemas/TimelineChanges"
@@ -13060,7 +13063,6 @@
           "operationHash",
           "recordedAt",
           "recordedBy",
-          "task",
           "subject",
           "changes"
         ]
@@ -17702,6 +17704,7 @@
             "PRINCIPAL_FORMAT": "#/components/schemas/InputIssue.TEXT_REQUIRED",
             "CASE_ID_REQUIRED": "#/components/schemas/InputIssue.TEXT_REQUIRED",
             "CASE_SELECTION_INVALID": "#/components/schemas/InputIssue.TEXT_REQUIRED",
+            "RELATED_CASE_REQUIRED": "#/components/schemas/InputIssue.TEXT_REQUIRED",
             "ACTOR_ID_REQUIRED": "#/components/schemas/InputIssue.TEXT_REQUIRED",
             "REMINDER_ID_REQUIRED": "#/components/schemas/InputIssue.TEXT_REQUIRED",
             "NOTE_ID_REQUIRED": "#/components/schemas/InputIssue.TEXT_REQUIRED",
@@ -17866,6 +17869,7 @@
               "PRINCIPAL_FORMAT",
               "CASE_ID_REQUIRED",
               "CASE_SELECTION_INVALID",
+              "RELATED_CASE_REQUIRED",
               "ACTOR_ID_REQUIRED",
               "REMINDER_ID_REQUIRED",
               "NOTE_ID_REQUIRED",
@@ -18005,6 +18009,7 @@
           "input:attachmentLength",
           "input:attachmentDigest",
           "input:linkId",
+          "input:relatedCase",
           "input:relatedCaseReference",
           "input:relatedCaseId",
           "input:linkNote",
@@ -19562,25 +19567,8 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "input:relatedCaseReference": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "input:relatedCaseId": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "input:relatedCase": {
+            "$ref": "#/components/schemas/CaseSelector"
           },
           "input:linkNote": {
             "oneOf": [
@@ -19593,7 +19581,9 @@
             ]
           }
         },
-        "required": []
+        "required": [
+          "input:relatedCase"
+        ]
       },
       "OperationInputs.note.add": {
         "type": "object",
@@ -19782,37 +19772,7 @@
                   ]
                 },
                 "input:scope": {
-                  "oneOf": [
-                    {
-                      "enum": [
-                        "INSTALLATION",
-                        "CASE"
-                      ]
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "field:caseReference": {
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "input:caseId": {
-                  "oneOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/AuthoredGrantScope"
                 }
               },
               "required": [
@@ -19885,37 +19845,7 @@
             ]
           },
           "input:scope": {
-            "oneOf": [
-              {
-                "enum": [
-                  "INSTALLATION",
-                  "CASE"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "field:caseReference": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "input:caseId": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/AuthoredGrantScope"
           }
         },
         "required": [
@@ -20011,37 +19941,7 @@
             ]
           },
           "input:scope": {
-            "oneOf": [
-              {
-                "enum": [
-                  "INSTALLATION",
-                  "CASE"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "field:caseReference": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "input:caseId": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/AuthoredGrantScope"
           }
         },
         "required": [
@@ -25840,6 +25740,9 @@
             "$ref": "#/components/schemas/ReceiptSubject.PARTY"
           },
           {
+            "$ref": "#/components/schemas/ReceiptSubject.RECORDED_CASE"
+          },
+          {
             "$ref": "#/components/schemas/ReceiptSubject.LINK"
           },
           {
@@ -25857,6 +25760,7 @@
             "ATTACHMENT": "#/components/schemas/ReceiptSubject.ATTACHMENT",
             "NOTE": "#/components/schemas/ReceiptSubject.NOTE",
             "PARTY": "#/components/schemas/ReceiptSubject.PARTY",
+            "RECORDED_CASE": "#/components/schemas/ReceiptSubject.RECORDED_CASE",
             "LINK": "#/components/schemas/ReceiptSubject.LINK",
             "REMINDER": "#/components/schemas/ReceiptSubject.REMINDER",
             "PEOPLE": "#/components/schemas/ReceiptSubject.PEOPLE"
@@ -26108,6 +26012,29 @@
           "targetActor",
           "act",
           "effects"
+        ]
+      },
+      "ReceiptSubject.RECORDED_CASE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "RECORDED_CASE"
+          },
+          "caseId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "caseReference": {
+            "type": "string",
+            "pattern": "^(?:[Cc][Cc]-[0-9ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]{4}(-[0-9ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]{4}){3}-[0-9]{2})(?![\\s\\S])",
+            "minLength": 1,
+            "maxLength": 25
+          }
+        },
+        "required": [
+          "kind",
+          "caseId",
+          "caseReference"
         ]
       },
       "ReceiptSubject.REMINDER": {
@@ -26883,6 +26810,14 @@
             "minItems": 0,
             "maxItems": 20
           },
+          "detach": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
           "incoming": {
             "type": "array",
             "items": {
@@ -26902,6 +26837,7 @@
         },
         "required": [
           "outgoing",
+          "detach",
           "incoming",
           "incomingCount",
           "canAdd"
@@ -26915,14 +26851,7 @@
             "$ref": "#/components/schemas/Uuid"
           },
           "case": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/RelatedCaseTarget"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/RelatedCaseTarget"
           },
           "note": {
             "oneOf": [
@@ -29378,6 +29307,7 @@
           "input:attachmentLength",
           "input:attachmentDigest",
           "input:linkId",
+          "input:relatedCase",
           "input:relatedCaseReference",
           "input:relatedCaseId",
           "input:linkNote",
@@ -30465,12 +30395,57 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "task": {
+            "enum": [
+              "case.open",
+              "case.amendRegistration",
+              "case.correct",
+              "case.decide",
+              "case.withdrawDecision",
+              "case.recordPayment",
+              "case.removePayment",
+              "case.correctPayment",
+              "case.void",
+              "case.reinstate",
+              "case.close",
+              "case.reopen",
+              "case.erase",
+              "people.provisionOwner",
+              "people.recoverOwner",
+              "people.register",
+              "people.grant",
+              "people.revoke",
+              "people.enable",
+              "people.disable",
+              "people.setProfile",
+              "people.changeSignInIdentity",
+              "people.eraseProfile",
+              "people.admit",
+              "work.update",
+              "party.add",
+              "party.update",
+              "party.remove",
+              "note.add",
+              "note.remove",
+              "attachment.add",
+              "attachment.withdraw",
+              "link.add",
+              "link.remove",
+              "reminder.create",
+              "reminder.update",
+              "reminder.complete",
+              "reminder.cancel",
+              "reminder.reopen",
+              "reminder.completeAndPlanNext"
+            ]
           }
         },
         "required": [
           "partKind",
           "partId",
-          "revision"
+          "revision",
+          "task"
         ]
       },
       "Uuid": {

@@ -82,7 +82,7 @@ let private rootInputs
                             [
                                 TaskInputId.Target InputTarget.Role,
                                 InputValue.Text(Role.token role)
-                                TaskInputId.Scope, InputValue.Text "INSTALLATION"
+                                TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
                             ])
                 ]
 

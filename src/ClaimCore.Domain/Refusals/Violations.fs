@@ -13,6 +13,7 @@ type Violation =
     | PrincipalFormat
     | CaseIdRequired
     | CaseSelectionInvalid
+    | RelatedCaseRequired
     | ActorIdRequired
     | ReminderIdRequired
     | NoteIdRequired

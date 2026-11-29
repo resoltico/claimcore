@@ -124,8 +124,13 @@ const peopleReviewModel = (kind: "INSTALLATION" | "CASE") => {
     },
     inputs: {
       "input:role": "CASE_READER",
-      "input:scope": kind,
-      ...(kind === "CASE" ? { "field:caseReference": "CC-QFK6-T1RE-CE19-5D3N-68" } : {}),
+      "input:scope":
+        kind === "CASE"
+          ? {
+              kind: "CASE",
+              target: { kind: "REFERENCE", caseReference: "CC-QFK6-T1RE-CE19-5D3N-68" },
+            }
+          : { kind: "INSTALLATION" },
     },
   };
   const proposed: HumanReview = {

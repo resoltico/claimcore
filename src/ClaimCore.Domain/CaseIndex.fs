@@ -51,7 +51,7 @@ module CaseIndex =
             Outcome = fields |> Option.bind (_.Handling >> Handling.closure) |> Option.map _.Outcome
             Progress = finance |> Option.map _.Progress
             ChangedAt = changedAt
-            SearchText = fields |> Option.map (CaseSearch.text parties)
+            SearchText = fields |> Option.map (CaseSearch.text snapshot.Reference parties)
             WorkSearchText = workSearch
             ReceivedOn =
                 fields

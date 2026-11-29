@@ -175,7 +175,7 @@ module internal TimelineHistory =
                                                 CoreFault.StoreIntegrityError)
 
                                         match described with
-                                        | Error _ -> return described
+                                        | Error fault -> return Error fault
                                         | Ok descriptions ->
                                             let targets =
                                                 descriptions
@@ -191,47 +191,32 @@ module internal TimelineHistory =
                                                 |> List.distinct
 
                                             let! allowed =
-                                                task {
-                                                    if targets.IsEmpty then
-                                                        return Set.empty
-                                                    else
-                                                        let! scope =
-                                                            AccessReads.accessCases
-                                                                tx
-                                                                (services.Principal, targets)
-
-                                                        let visible =
-                                                            targets
-                                                            |> List.filter (fun id ->
-                                                                Access.can
-                                                                    services.Principal
-                                                                    scope
-                                                                    Capability.ReadCase
-                                                                    (Scope.Case id))
-
-                                                        return!
-                                                            CaseLinkStorage.liveTargets tx visible
-                                                }
-
-                                            let redact (content: RelatedCaseContent option) =
-                                                content
-                                                |> Option.filter (fun related ->
-                                                    Set.contains related.Target allowed)
+                                                CaseLinkStorage.visibleTargets
+                                                    tx
+                                                    services.Principal
+                                                    targets
 
                                             let descriptions =
                                                 descriptions
                                                 |> List.map (fun part ->
                                                     match part.Description with
                                                     | PartDescription.Link link ->
-                                                        { part with
-                                                            Description =
-                                                                PartDescription.Link
-                                                                    {
-                                                                        Before = redact link.Before
-                                                                        After = redact link.After
-                                                                    }
-                                                        }
-                                                    | _ -> part)
+                                                        let peers =
+                                                            [ link.Before; link.After ]
+                                                            |> List.choose id
+
+                                                        if
+                                                            not peers.IsEmpty
+                                                            && peers
+                                                               |> List.forall (fun peer ->
+                                                                   Set.contains
+                                                                       peer.Target
+                                                                       allowed)
+                                                        then
+                                                            Some part
+                                                        else
+                                                            None
+                                                    | _ -> Some part)
 
                                             roots <- Map.add entry.OperationId descriptions roots
                                             return Ok descriptions
@@ -242,7 +227,8 @@ module internal TimelineHistory =
                             | Ok descriptions ->
                                 match List.tryItem entry.Index descriptions with
                                 | None -> return Error CoreFault.StoreIntegrityError
-                                | Some description ->
+                                | Some None -> return Ok TimelineChanges.Withheld
+                                | Some(Some description) ->
                                     let! references =
                                         ChangeReferenceReads.read
                                             tx
@@ -268,13 +254,18 @@ module internal TimelineHistory =
                             OperationId = entry.OperationId
                             Position = entry.Position
                             OperationHash = entry.Operation.Root.Hash
-                            Task = entry.Task
                             Subject =
-                                {
-                                    PartKind = entry.Change.Kind
-                                    PartId = entry.Change.PartId
-                                    Revision = entry.Change.Revision
-                                }
+                                match entry.Change.Kind, changes with
+                                | PartKind.Link, (TimelineChanges.Withheld | TimelineChanges.Erased) ->
+                                    None
+                                | _ ->
+                                    Some
+                                        {
+                                            PartKind = entry.Change.Kind
+                                            PartId = entry.Change.PartId
+                                            Revision = entry.Change.Revision
+                                            Task = entry.Task
+                                        }
                             RecordedAt = entry.RecordedAt
                             RecordedBy =
                                 Map.find (ProjectionRows.familyActor entry.Authority) authors

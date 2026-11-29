@@ -143,7 +143,7 @@ let private withCases check =
             scopedPrincipal
             {
                 Role = Role.CaseReader
-                Scope = GrantTarget.CaseId(CaseFixtures.caseId (operationId 3))
+                Scope = GrantTarget.caseId (CaseFixtures.caseId (operationId 3))
             }
             true
         |> fun pending -> pending.GetAwaiter().GetResult()

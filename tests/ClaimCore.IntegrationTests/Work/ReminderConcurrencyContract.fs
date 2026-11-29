@@ -502,7 +502,7 @@ let internal revocationAndCompound fixture =
                     person
                     {
                         Role = role
-                        Scope = GrantTarget.CaseId parent
+                        Scope = GrantTarget.caseId parent
                     }
                     true
 
@@ -539,7 +539,7 @@ let internal revocationAndCompound fixture =
                         person
                         {
                             Role = Role.CaseHandler
-                            Scope = GrantTarget.CaseId parent
+                            Scope = GrantTarget.caseId parent
                         }
                         false
                     Service.executeSubmission handler ((request)) token

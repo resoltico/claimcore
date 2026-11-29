@@ -106,7 +106,7 @@ let private freshness (database: PostgresFixture.Database) =
                     who
                     {
                         Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId caseId
+                        Scope = GrantTarget.caseId caseId
                     }
                     true
 
@@ -235,7 +235,7 @@ let private freshness (database: PostgresFixture.Database) =
                 human
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId caseId
+                    Scope = GrantTarget.caseId caseId
                 }
                 false
 

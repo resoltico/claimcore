@@ -46,15 +46,14 @@ let tests =
 
                     let environment =
                         { peopleEnvironment newPrincipal with
-                            TargetCases = Map.ofList [ GrantTarget.CaseId id, id ]
+                            TargetCases = Map.ofList [ GrantTarget.caseId id, id ]
                         }
 
                     let values =
                         inputs
                             [
                                 text InputTarget.Role "OWNER"
-                                TaskInputId.Scope, InputValue.Text "CASE"
-                                TaskInputId.CaseId, InputValue.Text(CaseId.format id)
+                                TaskInputId.Scope, InputValue.GrantScope(GrantTarget.caseId id)
                             ]
 
                     let after =

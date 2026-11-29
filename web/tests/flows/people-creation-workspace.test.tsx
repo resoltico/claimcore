@@ -91,6 +91,7 @@ it("protects dirty and prepared registration until explicit discard creates a di
   await openPersonEditor();
   author("new-admission");
   await user.click(screen.getByRole("radio", { name: "Case reader" }));
+  await user.click(screen.getByRole("radio", { name: "All cases" }));
   await user.click(screen.getByRole("button", { name: "Review changes" }));
   await waitForReviewConfirm();
   const [second] = preview.mock.calls[1]!;
@@ -98,7 +99,7 @@ it("protects dirty and prepared registration until explicit discard creates a di
   expect(second.input.operationId).not.toBe(first.input.operationId);
   expect(second.input.inputs).toMatchObject({
     "input:principal.subject": "new-admission",
-    "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+    "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
   });
   expect(first.input.task).toBe("people.register");
   expect(first.input.inputs).toMatchObject({ "input:principal.subject": "keep-registration" });
@@ -134,6 +135,7 @@ it("cannot switch uncertain registration and preserves its exact reviewed reques
   await openPersonEditor();
   author("after-explicit-uncertain-discard");
   await user.click(screen.getByRole("radio", { name: "Case reader" }));
+  await user.click(screen.getByRole("radio", { name: "All cases" }));
   await user.click(screen.getByRole("button", { name: "Review changes" }));
   await waitForReviewConfirm();
   expect(preview.mock.calls[1]![0].input.task).toBe("people.admit");

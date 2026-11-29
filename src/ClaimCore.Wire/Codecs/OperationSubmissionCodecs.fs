@@ -47,24 +47,64 @@ module OperationSubmissionCodecs =
             | SubmissionValue.Clear -> None
             | value -> Some value)
 
-    let private inputMap (inputs: TaskInputDeclaration list) =
-        inputs
-        |> List.map (fun input ->
-            input.Input,
-            TaskInputId.token input.Input,
-            input.Mode <> TaskInputMode.Required || input.DefaultText.IsSome,
-            scalar input)
-        |> fieldMapWithPresence
+    let private scope =
+        tagged
+            "AuthoredGrantScope"
+            [
+                unitVariant "INSTALLATION" AuthoredGrantScope.Installation
+                variant
+                    "CASE"
+                    AuthoredGrantScope.Case
+                    (function
+                    | AuthoredGrantScope.Case target -> Some target
+                    | _ -> None)
+                    (record id |> field "target" id RequestCodecs.caseSelector)
+            ]
+        |> map SubmissionValue.GrantScope (function
+            | SubmissionValue.GrantScope value -> value
+            | _ -> invalidArg "values" "An explicit grant scope is required.")
+
+    let private related =
+        RequestCodecs.caseSelector
+        |> map SubmissionValue.RelatedCase (function
+            | SubmissionValue.RelatedCase target -> target
+            | _ -> invalidArg "values" "A related case is required.")
+
+    let private inputFields (inputs: TaskInputDeclaration list) collections =
+        let grant = inputs |> List.exists (fun input -> input.Input = TaskInputId.Scope)
+
+        let members =
+            inputs
+            |> List.choose (fun input ->
+                match input.Input with
+                | key when
+                    grant
+                    && (key = TaskInputId.CaseId || key = SubmissionDeclarations.caseReferenceInput)
+                    ->
+                    None
+                | key ->
+                    let codec =
+                        match key with
+                        | TaskInputId.Scope -> scope
+                        | TaskInputId.Target InputTarget.LinkTarget -> related
+                        | _ -> scalar input
+
+                    Some(
+                        key,
+                        TaskInputId.token key,
+                        input.Mode <> TaskInputMode.Required || input.DefaultText.IsSome,
+                        codec
+                    ))
+
+        fieldMapWithPresence (members @ collections)
+
+    let readGrantRow collection value =
+        (inputFields collection []).Read "$" value
 
     let private inputs (declaration: ClientTaskDeclaration) =
-        let members =
+        let authored =
             declaration.Inputs
             |> List.filter (fun input -> input.Source = InputSource.Authored)
-            |> List.map (fun input ->
-                input.Input,
-                TaskInputId.token input.Input,
-                input.Mode <> TaskInputMode.Required || input.DefaultText.IsSome,
-                scalar input)
 
         let collections =
             declaration.Collections
@@ -72,9 +112,9 @@ module OperationSubmissionCodecs =
                 let input = TaskCollectionId.input collection.Collection
 
                 let codec =
-                    inputMap collection.Inputs
+                    inputFields collection.Inputs []
                     |> boundedList
-                        (collection.MinimumRows)
+                        collection.MinimumRows
                         (TaskCollectionId.maximumRows collection.Collection)
                     |> map SubmissionValue.Rows (function
                         | SubmissionValue.Rows rows -> rows
@@ -82,7 +122,11 @@ module OperationSubmissionCodecs =
 
                 input, TaskInputId.token input, collection.MinimumRows = 0, codec)
 
-        fieldMapWithPresence (members @ collections)
+        inputFields authored collections
+
+    let writeInputs task values =
+        let declaration = TaskDeclarations.describe (TaskId.token task)
+        (inputs declaration).Write values
 
     let private caseTarget =
         function

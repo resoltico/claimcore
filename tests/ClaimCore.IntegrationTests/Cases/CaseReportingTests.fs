@@ -253,7 +253,7 @@ let private monthReporting (database: PostgresFixture.Database) =
                     reader
                     {
                         GrantInput.Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture target))
+                        Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture target))
                     }
                     true
 
@@ -302,7 +302,7 @@ let private monthReporting (database: PostgresFixture.Database) =
                     reader
                     {
                         Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture target))
+                        Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture target))
                     }
                     enabled
 

@@ -79,11 +79,7 @@ module internal FamilyParts =
         if snapshot.Revision < Revision.first then
             Error RecordViolation.RevisionOutOfRange
         else
-            match CaseState.fields snapshot.State with
-            | None -> Ok()
-            | Some fields when fields.CaseReference <> snapshot.Reference ->
-                Error RecordViolation.ReferenceMismatch
-            | Some _ -> Ok()
+            Ok()
 
     let private financial
         (payments: Map<OperationId, AcceptedPart<PaymentValue>>)
@@ -450,7 +446,6 @@ module internal FamilyParts =
             value.Content
             |> Option.map (fun content ->
                 {
-                    CaseReference = state.Reference
                     Handling = value.Handling
                     Registration = content.Registration
                     Finance = content.Finance

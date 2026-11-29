@@ -28,7 +28,7 @@ let tests =
                 let encoded = CaseRecord.encodeSnapshot terminal
 
                 Expect.equal
-                    (CaseRecord.decodeSnapshot encoded)
+                    (CaseRecord.decodeSnapshot (opened ()).Reference encoded)
                     (Ok terminal)
                     "Terminal revision remains readable"
 
@@ -43,7 +43,7 @@ let tests =
                     Expect.notEqual altered encoded "Negative control actually changes bytes"
 
                     Expect.isError
-                        (CaseRecord.decodeSnapshot altered)
+                        (CaseRecord.decodeSnapshot (opened ()).Reference altered)
                         "Accepted revisions are positive exact safe integers")
             testCase
                 "retained case text is separate from current assertion policy and permanent Unicode"
@@ -73,7 +73,7 @@ let tests =
                     let encoded = CaseRecord.encodeSnapshot retained
 
                     Expect.equal
-                        (CaseRecord.decodeSnapshot encoded)
+                        (CaseRecord.decodeSnapshot (opened ()).Reference encoded)
                         (Ok retained)
                         "Retained text is not readmitted"
 
@@ -88,7 +88,7 @@ let tests =
                             "Unicode control changes the actual stored name"
 
                         Expect.isError
-                            (CaseRecord.decodeSnapshot altered)
+                            (CaseRecord.decodeSnapshot (opened ()).Reference altered)
                             "Permanent invalid scalar grammar refuses")
             testCase
                 "snapshot parsing and canonical bytes do not consult ambient culture"
@@ -109,7 +109,7 @@ let tests =
                                 "Culture-independent canonical bytes"
 
                             Expect.equal
-                                (CaseRecord.decodeSnapshot encoded)
+                                (CaseRecord.decodeSnapshot (opened ()).Reference encoded)
                                 (Ok expected)
                                 "Culture-independent typed values"
                     finally
@@ -129,6 +129,6 @@ let tests =
                             encoded.Replace("\"finance\":", "\"payments\":[],\"finance\":")
                         ] do
                         Expect.isError
-                            (CaseRecord.decodeSnapshot (utf8 altered))
+                            (CaseRecord.decodeSnapshot (opened ()).Reference (utf8 altered))
                             "No payload alias or compatibility reader")
         ]

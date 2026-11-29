@@ -18,7 +18,7 @@ import { act as flush, waitFor } from "@testing-library/react";
 import { csvExportTransport } from "@contracts/client";
 import { activeRequester } from "../support/human-requester.fixtures";
 import { navigate, setNavigationBlocker } from "../../src/routing/navigation";
-import { stubWorklistSummary } from "../support/worklist-summary.fixtures";
+import { caseListData, stubWorklistSummary } from "../support/worklist-summary.fixtures";
 import { workBasis } from "../support/inputs";
 import { stubDashboardContext } from "../support/dashboard-context.fixtures";
 
@@ -473,6 +473,7 @@ beforeEach(() => {
 });
 
 it("retains the current worklist draft during a guarded Find navigation", async () => {
+  mockEndpoint("case.list", "DATA").mockResolvedValue(caseListData(null));
   navigate("/cases?view=ALL&status=OPENED", true);
   const user = userEvent.setup();
   render(<Dashboard />);
@@ -493,7 +494,9 @@ it("retains the current worklist draft during a guarded Find navigation", async 
     );
     expect(location.search).toBe("?view=ALL&status=OPENED");
     expect(original).toHaveValue("unsent draft");
-    expect(confirm).toBeTypeOf("function");
+    await waitFor(() => {
+      expect(confirm).toBeTypeOf("function");
+    });
 
     await flush(() =>
       Promise.resolve().then(() => {

@@ -76,7 +76,6 @@ let tests =
 
                     JsonValue.Object
                         [
-                            "caseReference", text "CC-ZQ16-FT6R-54T8-E39K-67"
                             "handling", JsonValue.Object [ "kind", text "OPEN" ]
                             "registration", registration
                             "finance", finance

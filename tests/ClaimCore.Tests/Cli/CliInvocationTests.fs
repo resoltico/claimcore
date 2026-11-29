@@ -403,7 +403,7 @@ let renderingTests =
 let private peoplePreviewInvocation verb =
     let role =
         if List.contains verb [ "grant"; "revoke" ] then
-            [ "--role"; "CASE_READER" ]
+            [ "--role"; "CASE_READER"; "--installation" ]
         else
             []
 

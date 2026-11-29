@@ -15,6 +15,15 @@ export const grantTarget = (values: FormValues): GrantTargetDraft => {
     return value;
   }
   const selected = submissionScopeSelection(values);
+  if (selected === undefined) {
+    return {
+      kind: "GRANT_TARGET",
+      selection:
+        value === submissionSelection.caseScope
+          ? { kind: "REFERENCE", text: "" }
+          : { kind: "UNSELECTED" },
+    };
+  }
   if (selected.kind === "INSTALLATION") {
     return { kind: "GRANT_TARGET", selection: { kind: "INSTALLATION" } };
   }
@@ -41,17 +50,23 @@ export const grantFields = (values: FormValues): FormValues => {
     [submissionSelection.referenceInput]: _reference,
     ...rest
   } = values;
-  const selected = submissionSelection.rules.find((rule) => rule.kind === value.selection.kind);
-  if (selected === undefined) {
-    throw new Error("Invalid grant selection.");
+  if (value.selection.kind === "UNSELECTED") {
+    return rest;
   }
-  return selected.input === null
-    ? { ...rest, [submissionSelection.scopeInput]: submissionSelection.installationScope }
-    : {
-        ...rest,
-        [submissionSelection.scopeInput]: submissionSelection.caseScope,
-        [selected.input]: value.selection.kind === "INSTALLATION" ? "" : value.selection.text,
-      };
+  const selected = submissionSelection.rules.find(
+    (rule) => rule.kind === value.selection.kind && rule.input !== null,
+  );
+  if (value.selection.kind === "INSTALLATION") {
+    return { ...rest, [submissionSelection.scopeInput]: submissionSelection.installationScope };
+  }
+  if (selected === undefined || selected.input === null || !("text" in value.selection)) {
+    return rest;
+  }
+  return {
+    ...rest,
+    [submissionSelection.scopeInput]: submissionSelection.caseScope,
+    [selected.input]: value.selection.text,
+  };
 };
 export const withGrantTarget = (values: FormValues, value: GrantTargetDraft): FormValues => {
   const {

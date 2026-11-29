@@ -101,11 +101,11 @@ let tests =
                     entries
                     |> List.map (fun entry ->
                         Expect.equal
-                            entry.Subject.PartKind
+                            (entry.Subject |> Option.get).PartKind
                             ClaimCore.Domain.Changes.PartKind.Case
                             "Case conflict part"
 
-                        Revision.value entry.Subject.Revision)
+                        Revision.value (entry.Subject |> Option.get).Revision)
 
 
                 Expect.equal
@@ -266,7 +266,8 @@ let tests =
                 Expect.isTrue
                     (work.Entries
                      |> List.forall (fun entry ->
-                         entry.Subject.PartKind = ClaimCore.Domain.Changes.PartKind.Work))
+                         (entry.Subject |> Option.get).PartKind =
+                             ClaimCore.Domain.Changes.PartKind.Work))
                     "Financial changes do not enter work conflicts"
 
                 let! planned =

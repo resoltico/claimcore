@@ -117,7 +117,7 @@ test("reassigns a filtered list row with its work revision and refuses stale han
     operationId: operationId(),
     task: "people.grant",
     binding: await reviewedPeopleBinding(page, await selectedActor(page, principal)),
-    inputs: { "input:role": "CASE_HANDLER", "input:scope": "INSTALLATION" },
+    inputs: { "input:role": "CASE_HANDLER", "input:scope": { kind: "INSTALLATION" } },
   });
   const openedReferences: string[] = [];
   for (const marker of ["HAND-A", "HAND-B"]) {

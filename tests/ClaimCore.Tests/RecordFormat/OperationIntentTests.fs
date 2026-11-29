@@ -94,18 +94,18 @@ let tests =
                         Tasks.inputs
                             [
                                 Tasks.text InputTarget.Role "CASE_READER"
-                                TaskInputId.Scope, InputValue.Text "CASE"
-                                Tasks.text
-                                    (InputTarget.Field BusinessField.CaseReference)
-                                    "CC-KZC7-7B45-3H7C-VC65-27"
+                                TaskInputId.Scope,
+                                InputValue.GrantScope(
+                                    ClaimCore.TestSupport.Submissions.caseGrantReference
+                                        "CC-KZC7-7B45-3H7C-VC65-27"
+                                )
                             ]
 
                     let selected =
                         Tasks.inputs
                             [
                                 Tasks.text InputTarget.Role "CASE_READER"
-                                TaskInputId.Scope, InputValue.Text "CASE"
-                                TaskInputId.CaseId, InputValue.Text(CaseId.format parent)
+                                TaskInputId.Scope, InputValue.GrantScope(GrantTarget.caseId parent)
                             ]
 
                     Expect.equal

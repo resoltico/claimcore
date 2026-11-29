@@ -277,7 +277,17 @@ let private checkDiscriminators (root: JsonElement) =
         [
             "ReceiptSubject",
             "kind",
-            [ "CASE"; "PEOPLE"; "WORK"; "REMINDER"; "NOTE"; "ATTACHMENT"; "PARTY"; "LINK" ]
+            [
+                "CASE"
+                "PEOPLE"
+                "WORK"
+                "REMINDER"
+                "NOTE"
+                "ATTACHMENT"
+                "PARTY"
+                "LINK"
+                "RECORDED_CASE"
+            ]
             "PartDescription",
             "kind",
             [

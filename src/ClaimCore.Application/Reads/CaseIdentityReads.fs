@@ -36,10 +36,12 @@ module internal CaseIdentityReads =
     let referenceOwner tx reference =
         findId tx None (Some(CaseReference.identity reference))
 
-    let resolve tx =
+    let resolveAdmitted tx =
         function
-        | CaseSelector.Id id -> findId tx (Some id) None
-        | CaseSelector.Reference raw ->
-            match CaseReference.parse raw with
-            | Ok reference -> referenceOwner tx reference
-            | Error _ -> System.Threading.Tasks.Task.FromResult None
+        | ValidatedCaseSelector.Id id -> findId tx (Some id) None
+        | ValidatedCaseSelector.Reference reference -> referenceOwner tx reference
+
+    let resolve tx selector =
+        match CaseSelector.admit selector with
+        | Ok admitted -> resolveAdmitted tx admitted
+        | Error _ -> System.Threading.Tasks.Task.FromResult None

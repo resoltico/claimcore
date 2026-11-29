@@ -117,7 +117,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
         "input:principal.issuer": "",
         "input:principal.subject": subjectValue,
         "input:profile.displayName": profileName,
-        "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+        "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
       },
     }),
   });
@@ -216,7 +216,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
       "input:principal.issuer": source.issuer,
       "input:principal.subject": "",
       "input:profile.displayName": profileName,
-      "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+      "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
     },
   });
   await subject.fill(subjectValue);
@@ -258,7 +258,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
       "input:principal.issuer": source.issuer,
       "input:principal.subject": subjectValue,
       "input:profile.displayName": profileName,
-      "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+      "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
     },
   });
   const correctedId = operationId(corrected);

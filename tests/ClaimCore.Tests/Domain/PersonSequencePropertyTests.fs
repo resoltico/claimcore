@@ -48,7 +48,7 @@ let private check steps =
                 inputs
                     [
                         text InputTarget.Role "CASE_READER"
-                        TaskInputId.Scope, InputValue.Text "INSTALLATION"
+                        TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
                     ]
             | 2 ->
                 name <- Some(sprintf "Replacement %d" number)

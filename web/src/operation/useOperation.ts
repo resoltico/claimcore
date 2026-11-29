@@ -1,3 +1,4 @@
+import { SelectionIssues } from "./taskForm";
 import { useRecoverySubscription } from "../recovery/RecoveryContext";
 import { OperationFeedbackContext } from "../hooks/OperationFeedbackContext";
 import { initialSubmissionBinding } from "./submissionAssembly";
@@ -393,6 +394,20 @@ const prepareValues = (
     submittedRows: submission.submittedRows,
   };
 };
+const preparationRefusal = (error: unknown): OperationAction => {
+  const selection = error instanceof SelectionIssues ? error : null;
+  return {
+    type: "REFUSE",
+    notice:
+      selection === null
+        ? { kind: "local", reason: "invalidInput" }
+        : { kind: "humanIssues", issues: selection.issues },
+    target: null,
+    localRows: selection?.submittedRows,
+    uncertain: false,
+    disclosure: false,
+  };
+};
 const reviewLatestDraft = (
   state: OperationState,
   dispatch: Dispatch,
@@ -429,17 +444,8 @@ const reviewLatestDraft = (
       values,
       source,
     });
-  } catch {
-    dispatch({
-      type: "REFUSE",
-      notice: {
-        kind: "local",
-        reason: "invalidInput",
-      },
-      target: null,
-      uncertain: false,
-      disclosure: false,
-    });
+  } catch (error) {
+    dispatch(preparationRefusal(error));
   }
   return Promise.resolve();
 };
@@ -456,17 +462,8 @@ const previewDraft = (
       identity: identity(options, state.disclosed.context.generation),
       generation: state.draft.generation,
     });
-  } catch {
-    dispatch({
-      type: "REFUSE",
-      notice: {
-        kind: "local",
-        reason: "invalidInput",
-      },
-      target: null,
-      uncertain: false,
-      disclosure: false,
-    });
+  } catch (error) {
+    dispatch(preparationRefusal(error));
   }
   return Promise.resolve();
 };

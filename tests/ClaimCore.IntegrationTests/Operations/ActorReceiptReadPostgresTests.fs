@@ -148,7 +148,7 @@ let private scenario (database: PostgresFixture.Database) =
                         (ClaimCore.TestSupport.Submissions.grant (
                             {
                                 Role = Role.CaseHandler
-                                Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture 7))
+                                Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture 7))
                             }
                         )))
 
@@ -245,7 +245,7 @@ let private scenario (database: PostgresFixture.Database) =
                     (ClaimCore.TestSupport.Submissions.grant (
                         {
                             Role = Role.CaseReader
-                            Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture 7))
+                            Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture 7))
                         }
                     )))
 

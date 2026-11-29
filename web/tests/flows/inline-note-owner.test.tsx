@@ -1,8 +1,23 @@
+import { EndpointProvider } from "../../src/hooks/EndpointProvider";
+import { service } from "../../src/api/service";
+import { navigate } from "../../src/routing/navigation";
+import { casePath, referencePath } from "../../src/routing/routes";
+import {
+  caseDocumentInput,
+  caseIdentityScreen,
+  caseSubject,
+} from "../support/case-document.fixtures";
+import { humanReadReply } from "../support/human-read-reply.fixtures";
 import type { OwnerScope } from "../../src/protocol/ownerScope";
 import { useLayoutEffect } from "react";
 import { act } from "@testing-library/react";
-import { expect, it } from "vitest";
-import { render, screen, testWorkspaceIdentity } from "../support/presentation-test-support";
+import { expect, it, vi } from "vitest";
+import {
+  render,
+  screen,
+  testWorkspaceIdentity,
+  waitFor,
+} from "../support/presentation-test-support";
 import {
   InlineNoteDraftProvider,
   useInlineNoteDraft,
@@ -17,7 +32,7 @@ const Probe = ({ caseId = id }: { caseId?: string }) => {
     notes = state;
   }, [state]);
   useLayoutEffect(() => {
-    observe(caseId, "FIELD-REF");
+    observe(caseId);
   }, [observe, caseId]);
   return <output>{state.draft?.caseId === caseId ? state.draft.text : "masked"}</output>;
 };
@@ -105,4 +120,53 @@ it.each([
   expect(screen.getByRole("status").textContent).not.toContain("Previous owner");
   view.rerender(body(testWorkspaceIdentity));
   expect(screen.getByRole("status").textContent).toBe("");
+});
+
+it("lets an authorized alias select an editor without replacing a dirty case draft", async () => {
+  const reference = "cc-55kw-ssj4-8hms-g1bh-73";
+  const prior = casePath(id);
+  navigate(prior, true);
+  const held = Promise.withResolvers<Awaited<ReturnType<typeof service.get>>>();
+  const lookup = vi.spyOn(service, "get").mockReturnValue(held.promise);
+  try {
+    render(
+      <EndpointProvider>
+        <InlineNoteDraftProvider owner={testWorkspaceIdentity}>
+          <Probe />
+        </InlineNoteDraftProvider>
+      </EndpointProvider>,
+    );
+    act(() => {
+      notes.edit(id, "unsent note");
+    });
+    const path = `${referencePath(reference)}/acts/party.update?partyId=10000000-0000-4000-8000-000000000002`;
+    act(() => {
+      navigate(path);
+    });
+    expect(location.pathname).toBe(prior);
+    expect(lookup).toHaveBeenCalledWith(reference, "token", expect.any(AbortSignal));
+    await act(async () => {
+      held.resolve({
+        kind: "outcome",
+        status: 200,
+        value: humanReadReply(
+          "case.get",
+          caseDocumentInput(
+            {
+              subject: { ...caseSubject, caseId: id },
+            },
+            caseIdentityScreen,
+          ),
+        ),
+      });
+      await held.promise;
+    });
+    await waitFor(() => {
+      expect(location.pathname + location.search).toBe(path);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("unsent note");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  } finally {
+    lookup.mockRestore();
+  }
 });

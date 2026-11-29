@@ -55,9 +55,10 @@ test("canonical Case ID links and explicit reference lookup select different act
     waitUntil: "commit",
   });
   await expect(page.locator("#case-detail-title")).toHaveText(first.caseReference);
-  await page.goto(referencePath(next.caseReference), {
+  await page.goto(referencePath(next.caseReference.toLowerCase()), {
     waitUntil: "commit",
   });
+  await expect(page).toHaveURL(new RegExp(`/cases/id/${second.caseId}$`, "u"));
   await expect(page.locator("#case-detail-title")).toHaveText(second.caseReference);
   await page.goto(`/cases?view=ALL&q=${encodeURIComponent(second.caseReference)}`);
   const link = page.locator(".table-view").getByRole("link", {
@@ -167,16 +168,13 @@ test("exact Find admits a case-folded reference and restores shortcut focus", as
   const search = page.getByRole("dialog").getByRole("combobox", { name: "Find a case" });
   await expect(search).toBeFocused();
   await search.fill(current);
-  const selected = page.waitForRequest((request) => {
-    if (new URL(request.url()).pathname !== "/api/case.get") {
-      return false;
-    }
-    return (request.postDataJSON() as { target?: CaseSelector }).target?.kind === "REFERENCE";
-  });
+  const selected = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).pathname === "/api/case.list" &&
+      (request.postDataJSON() as { text?: string }).text === current,
+  );
   await search.press("Enter");
-  expect((await selected).postDataJSON()).toEqual({
-    target: { kind: "REFERENCE", caseReference: current },
-  });
+  expect((await selected).postDataJSON()).toEqual({ view: "ALL", text: current, limit: 8 });
   await expect(page).toHaveURL(/\/cases\/id\//u);
   await expect(page.locator("#case-detail-title")).toHaveText(current);
   await page.goBack();

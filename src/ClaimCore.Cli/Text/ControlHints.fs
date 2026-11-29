@@ -25,6 +25,12 @@ module internal ControlHints =
         | InputValue.Integer value -> string value
         | InputValue.Boolean value -> if value then "true" else "false"
         | InputValue.Null -> "<clear>"
+        | InputValue.GrantScope GrantTarget.Installation -> "INSTALLATION"
+        | InputValue.RelatedCase selected
+        | InputValue.GrantScope(GrantTarget.Case selected) ->
+            match selected with
+            | ValidatedCaseSelector.Id id -> CaseId.format id
+            | ValidatedCaseSelector.Reference reference -> CaseReference.format reference
 
     let private selection =
         function
@@ -149,7 +155,18 @@ module internal ControlHints =
                  [])
             @ (operands |> List.map argument)
 
-        String.concat " " (CommandGrammar.commandText task :: named @ rows @ suffix @ operands)
+        let scope =
+            if
+                Map.tryFind TaskInputId.Scope values =
+                    Some [ SubmissionDeclarations.installationScope ]
+            then
+                [ "--installation" ]
+            else
+                []
+
+        String.concat
+            " "
+            (CommandGrammar.commandText task :: named @ rows @ scope @ suffix @ operands)
 
     let action (rendering: RenderingContext) (value: Affordance) =
         let task = TaskId.token value.Task

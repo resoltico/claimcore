@@ -298,7 +298,7 @@ let foreignScope =
                             principal
                             {
                                 Role = role
-                                Scope = GrantTarget.CaseId parent
+                                Scope = GrantTarget.caseId parent
                             }
                             true
                         |> Async.AwaitTask
@@ -328,7 +328,7 @@ let foreignScope =
                         principal
                         {
                             Role = Role.CaseReader
-                            Scope = GrantTarget.CaseId caseB
+                            Scope = GrantTarget.caseId caseB
                         }
                         false
                     |> Async.AwaitTask

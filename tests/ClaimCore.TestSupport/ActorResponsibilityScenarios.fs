@@ -189,7 +189,7 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
                     Map.empty)
 
         for caseId in [ created[0]; created[1] ] do
-            do! addRole scoped Role.CaseReader (GrantTarget.CaseId caseId)
+            do! addRole scoped Role.CaseReader (GrantTarget.caseId caseId)
 
         do! corrupt serviceId created[0]
 

@@ -28,6 +28,12 @@ let private authored (inputs: InputMap) =
         | InputValue.Integer value -> SubmissionValue.Integer value
         | InputValue.Boolean value -> SubmissionValue.Boolean value
         | InputValue.Null -> SubmissionValue.Clear
+        | InputValue.RelatedCase selected ->
+            SubmissionValue.RelatedCase(CaseSelector.authored selected)
+        | InputValue.GrantScope GrantTarget.Installation ->
+            SubmissionValue.GrantScope AuthoredGrantScope.Installation
+        | InputValue.GrantScope(GrantTarget.Case selected) ->
+            SubmissionValue.GrantScope(AuthoredGrantScope.Case(CaseSelector.authored selected))
 
     let values = inputs.Values |> Map.map (fun _ -> atom)
 

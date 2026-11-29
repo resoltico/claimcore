@@ -150,12 +150,12 @@ let private integration (database: PostgresFixture.Database) =
                         "The range contains the winning edit"
 
                     Expect.equal
-                        entry.Subject.PartId
+                        (entry.Subject |> Option.get).PartId
                         (PartyId.value party.PartyId)
                         "The range is tied to the selected party"
 
                     Expect.equal
-                        entry.Subject.Revision
+                        (entry.Subject |> Option.get).Revision
                         (Revision.create 2L |> Option.get)
                         "Only the winning revision is included"
                 | other -> failtestf "Expected one authorized party revision: %A" other

@@ -236,7 +236,7 @@ let private disclosureReads (database: PostgresFixture.Database) =
 
         let! denied = Service.disclosureTrail owner selection token
         expectUnavailable denied
-        do! grantAuditor fixture owner 73 (GrantTarget.CaseId caseId)
+        do! grantAuditor fixture owner 73 (GrantTarget.caseId caseId)
         let! scoped = Service.disclosureTrail owner selection token
         expectUnavailable scoped
         do! grantAuditor fixture owner 74 GrantTarget.Installation

@@ -112,3 +112,29 @@ module Sequence =
 
     let successor position =
         Sequence(SafeInteger.successor (value position))
+
+/// Authored references remain distinct from retained IDs, including UUID-shaped references.
+[<RequireQualifiedAccess>]
+type CaseSelector =
+    | Reference of string
+    | Id of CaseId
+
+/// Validated selection used to acquire an identity from the current observation.
+[<RequireQualifiedAccess>]
+type ValidatedCaseSelector =
+    | Reference of CaseReference
+    | Id of CaseId
+
+module CaseSelector =
+    let admit =
+        function
+        | CaseSelector.Reference raw ->
+            CaseReference.parse raw |> Result.map ValidatedCaseSelector.Reference
+        | CaseSelector.Id id -> Ok(ValidatedCaseSelector.Id id)
+
+
+    let authored =
+        function
+        | ValidatedCaseSelector.Id id -> CaseSelector.Id id
+        | ValidatedCaseSelector.Reference reference ->
+            CaseSelector.Reference(CaseReference.format reference)

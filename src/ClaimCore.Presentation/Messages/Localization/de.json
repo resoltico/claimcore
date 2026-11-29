@@ -2811,6 +2811,11 @@
     "text": "Geben Sie eine nicht leere Fall-UUID ein.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "Wählen Sie einen verknüpften Fall anhand der Referenz oder ID aus.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "Wählen Sie für einen Fall entweder Referenz oder ID; verwenden Sie bei allen Fällen keines von beiden.",
     "source": "8cd27490b35d"
@@ -2818,6 +2823,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "Geben Sie eine nicht leere Fall-UUID ein.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "Wählen Sie einen verknüpften Fall anhand der Referenz oder ID aus.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "Wählen Sie für einen Fall entweder Referenz oder ID; verwenden Sie bei allen Fällen keines von beiden.",
@@ -3488,6 +3498,11 @@
   "field.linkId.hint": {
     "text": "Kennzeichnet die zu entfernende Verknüpfung.",
     "source": "374c20224541"
+  },
+  "field.relatedCase.label": {
+    "text": "Verknüpfter Fall",
+    "source": "6445a4fbb446",
+    "machineMade": true
   },
   "field.relatedCaseReference.label": {
     "text": "Referenz des verknüpften Falls",

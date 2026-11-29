@@ -65,6 +65,7 @@ const openAdmission = async (page: Page, language: "en" | "lv" | "ar") => {
   });
   await reader.click();
   await expect(reader).toBeChecked();
+  await dialog.getByRole("radio", { name: ui(language, "scope.INSTALLATION.label") }).check();
   return dialog;
 };
 const malformedIssuerBoundary = async (page: Page, issuer: string, subject: string) => {
@@ -83,7 +84,7 @@ const malformedIssuerBoundary = async (page: Page, issuer: string, subject: stri
         "input:principal.issuer": issuer,
         "input:principal.subject": subject,
         "input:profile.displayName": "Authored accessibility candidate",
-        "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+        "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
       },
     }),
   });
@@ -204,16 +205,24 @@ for (const language of ["en", "lv", "ar"] as const) {
       await chooseChoice(page, "input:scope", "CASE");
       const reference = dialog.locator('[name="field:caseReference"]');
       await reference.fill("");
-      await previewRefusal(page, reference, "field:caseReference", "TEXT_REQUIRED");
+      const previewCount = requests.filter(
+        (request) => request === "POST /api/operation.preview",
+      ).length;
+      await reference.press("Enter");
+      await expect(reference).toHaveAttribute("aria-invalid", "true");
+      await expect(reference).toBeFocused();
+      expect(requests.filter((request) => request === "POST /api/operation.preview")).toHaveLength(
+        previewCount,
+      );
       await expect(reference).toHaveAccessibleName(
         inputMessage(language, "field.caseReference.label"),
       );
       const rule = dialog.locator(".field-rule").filter({ visible: true, hasText: /ASCII/u });
       await expect(rule).toBeVisible();
       await expect(reference).toHaveAccessibleDescription(
-        `${inputMessage(language, "label.existingCaseSelectionHint")} ${(await rule.textContent())?.trim() ?? ""} ${inputMessage(language, "diagnostic.TEXT_REQUIRED")}`,
+        `${inputMessage(language, "label.existingCaseSelectionHint")} ${(await rule.textContent())?.trim() ?? ""} ${ui(language, "diagnostic.REFERENCE_FORMAT.gui")}`,
       );
-      await reference.fill("Synthetic reference");
+      await reference.fill("CC-55KW-SSJ4-8HMS-G1BH-73");
       await expect(reference).not.toHaveAttribute("aria-invalid");
       await expect(reference).toHaveAccessibleName(
         inputMessage(language, "field.caseReference.label"),

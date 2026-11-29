@@ -6,14 +6,11 @@ open ClaimCore.Application.Contracts
 open ClaimCore.Application.Storage
 
 module internal CaseRecords =
-    let validateSelector =
-        function
-        | CaseSelector.Id _ -> Ok()
-        | CaseSelector.Reference raw ->
-            CaseReference.parse raw
-            |> Result.map ignore
-            |> Result.mapError (fun violation ->
-                Refusal.invalidInput (InputTarget.Field BusinessField.CaseReference, violation))
+    let validateSelector selector =
+        CaseSelector.admit selector
+        |> Result.map ignore
+        |> Result.mapError (fun violation ->
+            Refusal.invalidInput (InputTarget.Field BusinessField.CaseReference, violation))
 
     let authorize principal access capability (record: StoredCase option) =
         record

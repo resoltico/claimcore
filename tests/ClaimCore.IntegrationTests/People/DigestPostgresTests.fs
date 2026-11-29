@@ -211,7 +211,7 @@ let private integration (database: PostgresFixture.Database) =
             let role =
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseId parent
+                    Scope = GrantTarget.caseId parent
                 }
 
             let! granted = grant owner (id fixture operation) worker role true
@@ -256,7 +256,7 @@ let private integration (database: PostgresFixture.Database) =
                 worker
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseId hiddenId
+                    Scope = GrantTarget.caseId hiddenId
                 }
                 false
 

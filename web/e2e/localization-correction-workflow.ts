@@ -36,7 +36,7 @@ type SeedStep = Readonly<{
   operationId?: string;
   task: CaseSubmission["task"];
   inputs: CaseSubmission["inputs"];
-  fields: Omit<CaseFields, "caseReference">;
+  fields: CaseFields;
 }>;
 const setupRegistration = {
   incidentDate: "2026-09-01",
@@ -198,7 +198,7 @@ const acceptSetup = async (
         : [],
     state: {
       kind: "ACTIVE",
-      fields: { ...fields, caseReference: reference },
+      fields,
     },
     payments:
       request.task === "case.recordPayment"

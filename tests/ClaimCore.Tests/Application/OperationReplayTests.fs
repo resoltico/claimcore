@@ -17,7 +17,7 @@ let private grant role =
     inputs
         [
             input InputTarget.Role role
-            TaskInputId.Scope, InputValue.Text "INSTALLATION"
+            TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
         ]
 
 let private revise value = Revision.create value |> Option.get

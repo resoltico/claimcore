@@ -365,7 +365,6 @@
             "state": {
               "kind": "ACTIVE",
               "fields": {
-                "caseReference": "CC-5NRH-CGNQ-4TR4-80B2-30",
                 "registration": {
                   "incidentDate": "2026-01-01",
                   "receivedDate": "2026-01-01",
@@ -900,8 +899,8 @@
                   "principalKind": "HUMAN",
                   "availability": "AVAILABLE"
                 },
-                "task": "reminder.completeAndPlanNext",
                 "subject": {
+                  "task": "reminder.completeAndPlanNext",
                   "partKind": "REMINDER",
                   "partId": "30000000-0000-7000-8000-000000000003",
                   "revision": 1
@@ -961,8 +960,8 @@
                   "principalKind": "HUMAN",
                   "availability": "AVAILABLE"
                 },
-                "task": "reminder.completeAndPlanNext",
                 "subject": {
+                  "task": "reminder.completeAndPlanNext",
                   "partKind": "REMINDER",
                   "partId": "30000000-0000-7000-8000-000000000002",
                   "revision": 2
@@ -1015,8 +1014,8 @@
                   "principalKind": "HUMAN",
                   "availability": "AVAILABLE"
                 },
-                "task": "work.update",
                 "subject": {
+                  "task": "work.update",
                   "partKind": "WORK",
                   "partId": "40000000-0000-7000-8000-000000000001",
                   "revision": 2
@@ -1095,8 +1094,8 @@
                   "principalKind": "HUMAN",
                   "availability": "AVAILABLE"
                 },
-                "task": "case.open",
                 "subject": {
+                  "task": "case.open",
                   "partKind": "CASE",
                   "partId": "40000000-0000-7000-8000-000000000001",
                   "revision": 1
@@ -1328,7 +1327,6 @@
                 "state": {
                   "kind": "ACTIVE",
                   "fields": {
-                    "caseReference": "CC-5NRH-CGNQ-4TR4-80B2-30",
                     "registration": {
                       "incidentDate": "2026-01-01",
                       "receivedDate": "2026-01-01",
@@ -1414,7 +1412,6 @@
                   "state": {
                     "kind": "ACTIVE",
                     "fields": {
-                      "caseReference": "CC-5NRH-CGNQ-4TR4-80B2-30",
                       "registration": {
                         "incidentDate": "2026-01-01",
                         "receivedDate": "2026-01-01",
@@ -1504,7 +1501,6 @@
                     "changes": {
                       "values": {
                         "before": {
-                          "caseReference": "CC-5NRH-CGNQ-4TR4-80B2-30",
                           "registration": {
                             "incidentDate": "2026-01-01",
                             "receivedDate": "2026-01-01",
@@ -1528,7 +1524,6 @@
                           }
                         },
                         "after": {
-                          "caseReference": "CC-5NRH-CGNQ-4TR4-80B2-30",
                           "registration": {
                             "incidentDate": "2025-12-28",
                             "receivedDate": "2025-12-29",

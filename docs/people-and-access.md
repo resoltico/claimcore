@@ -37,13 +37,14 @@ The CLI performs the same admission in one request:
 
 ```sh
 claimcore people admit --principal-kind human --issuer https://identity.example/ \
-  --subject PERSON-SUBJECT --confirm PERSON-SUBJECT --name "Alex Example" --role case-handler
+  --subject PERSON-SUBJECT --confirm PERSON-SUBJECT --name "Alex Example" \
+  --grant '{"input:role":"CASE_HANDLER","input:scope":{"kind":"INSTALLATION"}}'
 ```
 
-Add another `--role` for each assignment. A role without `@` applies across the installation. To
-grant access to one case, use `--role case-handler@CASE-REFERENCE` with its complete issued reference.
-The part after the first `@` is the reference. Choose each role and case combination once. One
-admission can include up to 48 initial assignments. Use `claimcore help` for the complete options.
+Repeat `--grant` for each assignment. For a case grant, use an `"input:scope"` object with `"kind":"CASE"` and a
+`"target"` containing one tagged case selector. Choose each role and case
+combination once. One admission can include up to 48 initial assignments.
+Use `claimcore help people admit` for the complete options.
 The CLI profile can supply the issuer when you omit it.
 
 Use **Register account** for an account that should initially have no roles. Adding or
@@ -69,7 +70,8 @@ with the same current credential.
 
 For a case-specific role, choose reference or ID and enter only that target. Switching the selection
 replaces the active target; blank or malformed active text is retained for a precise correction. An
-existing seeded grant keeps its supplied target. All-cases roles send neither selector.
+existing seeded grant keeps its supplied target. Choose installation scope explicitly for an
+all-cases role.
 
 The directory uses the full available width; person details and changes open in centered dialogs. Empty access
 requests omit their table. No-pending status requires all collected pages to be empty with no further

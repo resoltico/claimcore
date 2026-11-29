@@ -50,6 +50,8 @@ module TaskMetadata =
             | InputValue.Integer value -> box value
             | InputValue.Boolean value -> box value
             | InputValue.Null -> null
+            | InputValue.GrantScope _
+            | InputValue.RelatedCase _ -> invalidOp "Typed selections have no acquisition default."
 
         let definition
             (ledger: TaskDeclaration option)
@@ -139,6 +141,9 @@ module TaskMetadata =
                             | SubmissionValue.Integer value -> box value
                             | SubmissionValue.Boolean value -> box value
                             | SubmissionValue.Clear -> null
+                            | SubmissionValue.RelatedCase _
+                            | SubmissionValue.GrantScope _
+                            | SubmissionValue.InvalidSelection _
                             | SubmissionValue.Rows _ ->
                                 invalidOp "Scalar defaults cannot contain rows."
 

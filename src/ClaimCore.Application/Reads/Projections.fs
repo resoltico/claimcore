@@ -160,12 +160,11 @@ module internal Projections =
                     State = CaseState.Erased
                 }
             | ("ACTIVE" | "VOIDED"), Some bytes when bytes.Length > 0 && bytes.Length <= 32768 ->
-                ClaimCore.RecordFormat.CaseRecord.decodeSnapshot bytes |> parsed
+                ClaimCore.RecordFormat.CaseRecord.decodeSnapshot reference bytes |> parsed
             | _ -> raise (RecordCorruptException "Invalid stored snapshot shape.")
 
         if
-            snapshot.Reference <> reference
-            || snapshot.Revision <> revision
+            snapshot.Revision <> revision
             || CaseState.token snapshot.State <> state
             || snapshot.CaseId <> id
             || DatabaseSession.namedOptional<string> "reserved_reference" row

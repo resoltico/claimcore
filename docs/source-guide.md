@@ -4,6 +4,19 @@ Start at the task you can observe. Follow its declaration, the code that supplie
 adapter that exposes the result. Use [Contributing](contributing.md#verification) to prepare the
 checkout and choose broader verification.
 
+## Case identity and relationships
+
+The case opening effect owns the Case ID and issued reference. [CaseIdentityReads](../src/ClaimCore.Application/Reads/CaseIdentityReads.fs)
+resolves selectors from retained openings. [CaseRecord](../src/ClaimCore.RecordFormat/CaseRecord.fs)
+decodes private case state with the supplied opening reference.
+
+[Engine](../src/ClaimCore.Application/Execution/Engine.fs) resolves operation selectors in the
+decision snapshot. [OperationIntent](../src/ClaimCore.RecordFormat/OperationIntent.fs) records
+canonical case IDs for resolved selections. The [relationship read model](../src/ClaimCore.Application/Reads/CaseLinkReads.fs)
+keeps eligible detach controls separate from visible links and counts.
+Run the [relationship and erasure tests](../tests/ClaimCore.IntegrationTests/Cases/CaseLinkPostgresTests.fs)
+with `FullyQualifiedName~related-case links`.
+
 ## Case listing and reporting
 
 1. Find `case.list` and `case.summary` in the [query identities](../src/ClaimCore.Application.Contracts/TaskIdentities.fs)

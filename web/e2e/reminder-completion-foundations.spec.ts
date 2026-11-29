@@ -1,10 +1,10 @@
+import { caseReference as fixtureReference } from "../tests/support/service-foundation.fixtures";
 import {
   installationActions,
   requesterLinks,
   activeRequester,
 } from "../tests/support/human-requester.fixtures";
 import type { OperationTaskDefinition, RequestByEndpoint, Region } from "@contracts/client";
-import { caseFields } from "../tests/support/service-foundation.fixtures";
 import { caseSubject, caseDocumentInput } from "../tests/support/case-document.fixtures";
 import { operationAffordance } from "../tests/support/affordances.fixtures";
 
@@ -231,7 +231,7 @@ const current = {
                 prominence: "PRIMARY",
                 value: {
                   kind: "REFERENCE",
-                  value: caseFields.caseReference,
+                  value: fixtureReference,
                 },
               },
               {
@@ -542,7 +542,7 @@ for (const { language, accent, mode, mobile } of contexts) {
           },
           confirmation: {
             kind: "CASE_REFERENCE",
-            reference: caseFields.caseReference,
+            reference: fixtureReference,
           },
         },
         basis,
@@ -559,7 +559,7 @@ for (const { language, accent, mode, mobile } of contexts) {
                     prominence: "PRIMARY",
                     value: {
                       kind: "REFERENCE",
-                      value: caseFields.caseReference,
+                      value: fixtureReference,
                     },
                   },
                   {

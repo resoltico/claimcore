@@ -13,8 +13,11 @@ module internal CaseSelectionSql =
     let private scopedRead =
         "EXISTS(SELECT 1 FROM claimcore.grants g WHERE g.actor_id=$2 AND g.case_id=c.case_id AND g.role=ANY($3::text[]))"
 
+    let visibility =
+        $"($1 OR {scopedRead}) AND NOT EXISTS(SELECT 1 FROM claimcore.grants bad WHERE bad.actor_id=$2 AND bad.case_id=c.case_id AND bad.role=ANY($4::text[]))"
+
     let private basePredicate =
-        $"($1 OR {scopedRead}) AND NOT EXISTS(SELECT 1 FROM claimcore.grants bad WHERE bad.actor_id=$2 AND bad.case_id=c.case_id AND bad.role=ANY($4::text[])) AND ($5::text IS NULL OR (c.search_text LIKE '%%' || $5 || '%%' ESCAPE chr(92) OR c.work_search_text LIKE '%%' || $5 || '%%' ESCAPE chr(92)))"
+        $"{visibility} AND ($5::text IS NULL OR (c.search_text LIKE '%%' || $5 || '%%' ESCAPE chr(92) OR c.work_search_text LIKE '%%' || $5 || '%%' ESCAPE chr(92)))"
 
     let private selectionTokens =
         [
@@ -172,6 +175,14 @@ module internal CaseSelectionSql =
     /// Suffix parameters follow the complete shared selection prefix.
     let suffix index = "$" + string (10 + index)
 
+    let visibilityParameters visibility actor roles forbidden =
+        [|
+            box (visibility = CaseVisibility.Every)
+            box (ActorId.value actor)
+            box (List.map Role.token roles |> List.toArray)
+            box (List.map Role.token forbidden |> List.toArray)
+        |]
+
     let parameters (selection: CaseSelection) =
         let filter = selection.Filter
 
@@ -179,10 +190,12 @@ module internal CaseSelectionSql =
             filter.Text |> Option.map (CaseSearchText.value >> LikePattern.escapeLiteral)
 
         [|
-            box (selection.Visibility = CaseVisibility.Every)
-            box (ActorId.value selection.ActorId)
-            box (selection.ReadRoles |> List.map Role.token |> List.toArray)
-            box (selection.ForbiddenRoles |> List.map Role.token |> List.toArray)
+            yield!
+                visibilityParameters
+                    selection.Visibility
+                    selection.ActorId
+                    selection.ReadRoles
+                    selection.ForbiddenRoles
             DatabaseSession.parameter text
             box selection.DateBasis.BusinessDate
             DatabaseSession.parameter (filter.ResponsibleActor |> Option.map ActorId.value)

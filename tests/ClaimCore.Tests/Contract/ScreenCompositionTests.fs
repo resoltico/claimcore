@@ -525,12 +525,13 @@ let tests =
                         RecordedAt = receipt.RecordedAt
                         RecordedBy = receipt.RecordedBy |> AuthorityRef.actor |> Option.get
                         Subject =
-                            {
-                                PartKind = PartKind.Payment
-                                PartId = OperationId.value receipt.OperationId
-                                Revision = Revision.first
-                            }
-                        Task = TaskId.ofLiteral "case.recordPayment"
+                            Some
+                                {
+                                    PartKind = PartKind.Payment
+                                    PartId = OperationId.value receipt.OperationId
+                                    Revision = Revision.first
+                                    Task = TaskId.ofLiteral "case.recordPayment"
+                                }
                         Changes = TimelineChanges.Disclosed disclosure
                     }
 
@@ -555,12 +556,13 @@ let tests =
                                 RecordedAt = receipt.RecordedAt
                                 RecordedBy = receipt.RecordedBy |> AuthorityRef.actor |> Option.get
                                 Subject =
-                                    {
-                                        PartKind = PartKind.Case
-                                        PartId = CaseId.value ResponseExamples.snapshot.CaseId
-                                        Revision = Revision.first
-                                    }
-                                Task = TaskId.ofLiteral "case.open"
+                                    Some
+                                        {
+                                            PartKind = PartKind.Case
+                                            PartId = CaseId.value ResponseExamples.snapshot.CaseId
+                                            Revision = Revision.first
+                                            Task = TaskId.ofLiteral "case.open"
+                                        }
                                 Changes = TimelineChanges.Withheld
                             }
 

@@ -261,7 +261,7 @@ let private qualify fixture =
         let grant =
             {
                 Role = Role.CaseReader
-                Scope = GrantTarget.CaseId paid.Snapshot.CaseId
+                Scope = GrantTarget.caseId paid.Snapshot.CaseId
             }
 
         do!

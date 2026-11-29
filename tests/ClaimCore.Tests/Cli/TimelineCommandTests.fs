@@ -50,12 +50,13 @@ let private entry revision =
         Position = EffectPosition.create (CaseFixtures.sequence revision) 0 |> Option.get
         OperationHash = CliReplyFixtures.receipt.Position.EntryHash
         Subject =
-            {
-                PartKind = PartKind.Case
-                PartId = CaseId.value CliReplyFixtures.snapshot.CaseId
-                Revision = CaseFixtures.revision revision
-            }
-        Task = TaskId.ofLiteral "case.close"
+            Some
+                {
+                    PartKind = PartKind.Case
+                    PartId = CaseId.value CliReplyFixtures.snapshot.CaseId
+                    Revision = CaseFixtures.revision revision
+                    Task = TaskId.ofLiteral "case.close"
+                }
         RecordedAt = DateTimeOffset(2026, 11, 4, 12, 0, 0, TimeSpan.Zero)
         RecordedBy = actor
         Changes = TimelineChanges.Withheld
@@ -135,6 +136,44 @@ let tests =
     testList
         "canonical timeline CLI"
         [
+            testCase
+                "retains generic operation evidence when detached Activity has no subject"
+                (fun () ->
+                    let recorded = { entry 1L with Subject = None }
+
+                    let history =
+                        { page 1L None with
+                            Items = [ recorded ]
+                        }
+
+                    let textCode, text, _, _ = run [ "--details" ] [ Outcome.Succeeded history ]
+                    Expect.equal textCode 0 "The history remains readable"
+
+                    Expect.stringContains
+                        text
+                        "Recorded change"
+                        "Human text presents generic evidence"
+
+                    Expect.isFalse
+                        (text.Contains "Remove related case")
+                        "Human text omits the relationship action"
+
+                    let jsonCode, json, _, _ =
+                        run [ "--format"; "json" ] [ Outcome.Succeeded history ]
+
+                    Expect.equal jsonCode 0 "The machine history remains readable"
+
+                    Expect.stringContains
+                        json
+                        "\"subject\":null"
+                        "DATA has no relationship subject"
+
+                    Expect.stringContains
+                        json
+                        (OperationId.format recorded.OperationId)
+                        "Both outputs retain the source operation"
+
+                    Expect.isFalse (json.Contains "link.remove") "DATA omits the relationship task")
             testCase "each timeline entity keeps its authoritative act vocabulary" (fun () ->
                 let revision = CaseFixtures.revision 1L
 
@@ -152,12 +191,13 @@ let tests =
                     let item =
                         { entry 1L with
                             Subject =
-                                {
-                                    PartKind = kind
-                                    PartId = id
-                                    Revision = revision
-                                }
-                            Task = TaskId.ofLiteral token
+                                Some
+                                    {
+                                        PartKind = kind
+                                        PartId = id
+                                        Revision = revision
+                                        Task = TaskId.ofLiteral token
+                                    }
                         }
 
                     let vocabulary = "task"

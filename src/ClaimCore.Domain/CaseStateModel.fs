@@ -30,7 +30,6 @@ module Handling =
 /// Accepted facts retain complete typed groups; a decision is complete or absent.
 type CaseFields =
     {
-        CaseReference: CaseReference
         Handling: Handling
         Registration: Registration
         Finance: FinancialPosition
@@ -145,7 +144,7 @@ module CaseFields =
 
     let typedValue field (fields: CaseFields) =
         match field with
-        | BusinessField.CaseReference -> Some(CaseFieldValue.Reference fields.CaseReference)
+        | BusinessField.CaseReference -> None
         | BusinessField.Status -> Some(CaseFieldValue.Status fields.Status)
         | BusinessField.Outcome ->
             Handling.closure fields.Handling

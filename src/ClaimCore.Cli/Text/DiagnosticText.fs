@@ -14,7 +14,13 @@ module internal DiagnosticText =
     open ReplyTextFormat
 
     let diagnosticTargetIdentity target =
-        ContractDiscovery.inputLabel (TaskInputId.Target target)
+        let input =
+            match target with
+            | InputTarget.Scope -> TaskInputId.Scope
+            | InputTarget.CaseId -> TaskInputId.CaseId
+            | _ -> TaskInputId.Target target
+
+        ContractDiscovery.inputLabel input
 
     let reference request =
         let target (input: OperationSubmission) =

@@ -5,7 +5,6 @@ export const fillRegistrationInputs = (overrides: Readonly<Record<string, string
   const authored = new Map(
     Object.entries({
       ...caseFields.registration,
-      caseReference: caseFields.caseReference,
       ...overrides,
     }),
   );

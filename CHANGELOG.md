@@ -3,7 +3,14 @@
 ## [Unreleased]
 
 - Start a [fresh format-13 installation](docs/operating.md#install-a-fresh-register). Keep the prior matching build and installation material for old backups or accepted attempts.
-- Deploy matching server, Web and CLI builds and regenerate API clients. Case erasure now uses an opaque review token and the explicit case revision.
+- Deploy matching server, Web and CLI builds and regenerate API clients. Case facts no longer carry the reference. Earlier development format-13 installations are incompatible.
+- Choose grant scope explicitly. Use `--installation`, `--case-id` or `--case-reference` for grant and revoke. Use repeated `--grant JSON` rows for admission.
+- Grant, revoke, admission and link requests use tagged case selectors and scopes. Regenerate API clients and update `--grant JSON` rows to use the tagged scope.
+- Add related case requires one selector, keeps the form open on input errors, and focuses the field to correct.
+- Authorized case reference bookmarks open the canonical Case ID URL and keep the selected reminder or editor.
+- Related-case lists and totals include readable peers. A source handler can detach a hidden link. Activity and settlement can show generic operation evidence.
+- Retrying a link with an equivalent case selector settles the original write while both peers remain readable. Use operation lookup for available settlement evidence after access changes.
+- Case erasure now uses an opaque review token and the explicit case revision.
 - Replace saved Web party and payment edit links with links from the current case workspace. New links use one partyId or paymentId query parameter.
 - A payment chosen for correction or removal stays selected when you reload the Web editor. The action must be reviewed again.
 - Review erasure again if owned contents or covered relationships change. Confirmation checks current permission and leaves newly changed private data intact when refused.

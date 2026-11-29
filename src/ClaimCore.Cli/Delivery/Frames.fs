@@ -96,7 +96,12 @@ module Frames =
     let endpoint (invocation: Invocation) = invocation.Target
     let input (invocation: Invocation) = invocation.Input
     let typedInput (invocation: Invocation) = invocation.Typed
-    let inputBytes (invocation: Invocation) = Array.copy invocation.Bytes
+
+    let inputBytes (invocation: Invocation) =
+        if invocation.Bytes.Length = 0 then
+            invalidOp "A refused operation cannot be sent."
+
+        Array.copy invocation.Bytes
 
     let internal upload (invocation: Invocation) = invocation.Upload
 
@@ -108,8 +113,19 @@ module Frames =
     /// Typed in-process callers materialize once; only external frames require byte admission.
     let create (endpoint: Endpoint<'input, 'output>) input =
         try
-            let value = endpoint.Input.Write input
-            let bytes = WireWriter.bytes value
+            let typed = EndpointValues.input endpoint input
+
+            let refusal =
+                EndpointValues.tryInput Api.operationExecute typed
+                |> Option.orElseWith (fun () -> EndpointValues.tryInput Api.operationPreview typed)
+                |> Option.bind OperationSubmission.syntax
+
+            let value, bytes =
+                match refusal with
+                | Some _ -> JsonValue.Null, Array.empty
+                | None ->
+                    let value = endpoint.Input.Write input
+                    value, WireWriter.bytes value
 
             if bytes.Length > Limits.MaximumRequestBytes then
                 error "$.input" "request exceeds its byte limit"
@@ -121,7 +137,7 @@ module Frames =
                         Provisional = false
                         ReportIdentity = false
                         InstallationId = None
-                        Typed = EndpointValues.input endpoint input
+                        Typed = typed
                         Target = ClaimCore.Wire.Route.describe endpoint
                         Input = value
                         Bytes = bytes

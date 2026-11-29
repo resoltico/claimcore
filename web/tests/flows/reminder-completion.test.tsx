@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { within } from "@testing-library/react";
 import { Page } from "../../src/ui/Page";
 import { selectRowAction } from "../support/workspace-actions";
@@ -12,7 +13,6 @@ import { service } from "../../src/api/service";
 import type { HumanDocument } from "@contracts/client";
 import { current } from "../support/presentation-state.fixtures";
 import { workBasis } from "../support/inputs";
-import { fields } from "../support/service-ui.fixtures";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
 const reminderId = "30000000-0000-4000-8000-000000000003";
 const receipt: HumanDocument = {
@@ -151,7 +151,7 @@ const setup = () => {
               screen: { regions: [] },
               subject: {
                 kind: "REVIEW",
-                confirmation: { kind: "CASE_REFERENCE", reference: fields.caseReference },
+                confirmation: { kind: "CASE_REFERENCE", reference: fixtureReference },
                 consequence: "ROUTINE",
               },
               actions: [

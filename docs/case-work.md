@@ -77,9 +77,9 @@ From the CLI, `claimcore case open` records the case and returns its assigned re
 ## Link related cases
 
 Adding a link requires Manage case work on the source and read access to both live cases. You can
-include a note. The source shows its outgoing links. The target shows readable incoming links,
-newest first, and a count. Each case can have up to 20 outgoing links. A source handler can detach an
-active link using its handle when the target is inaccessible. Erasing either case closes the link
+include a note. The source shows readable outgoing links. The target shows readable incoming links,
+newest first, with a count of readable sources. Each case can have up to 20 outgoing links. A source
+handler can detach an inaccessible link using a separate control. Erasing either case closes the link
 and clears its private target and note, including links detached earlier.
 
 ## Open the case workspace
@@ -94,8 +94,9 @@ Payable coverage uses current net payments in the decision currency. The tracker
 Voided and erased cases show their disposition. A reinstatement notice remains until the next fact change.
 A blocked task link explains the current reason and any offered alternative while preserving the workspace.
 
-Follow supplied case links. A UUID-shaped reference stays a reference. An unavailable case is not
-identified as either missing or outside your access.
+An authorized reference bookmark opens the canonical Case ID URL and keeps its selected reminder
+or editor. A malformed reference stays on its original URL with input guidance. A valid unavailable
+selector receives the same refusal whether the case is missing or outside your access.
 
 ## Decide and record payment
 

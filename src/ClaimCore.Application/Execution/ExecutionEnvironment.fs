@@ -19,28 +19,18 @@ module internal ExecutionEnvironment =
         }
 
     /// Existing identities require current authority, not fresh decision facts or child projections.
-    let authorize (tx: ReadTx) principal access selected binding inputs =
-        task {
-            match selected with
-            | Task.Family selected ->
-                let! caseId =
-                    task {
-                        match Binding.caseTarget binding with
-                        | None -> return None
-                        | Some target ->
-                            let! id =
-                                ClaimCore.Application.Reads.CaseIdentityReads.resolve tx target
+    let authorize resolve principal access selected binding inputs =
+        match selected with
+        | Task.Family selected ->
+            let caseId =
+                Binding.caseTarget binding
+                |> Option.bind resolve
+                |> Option.filter (fun id ->
+                    Access.can principal access Capability.ReadCase (Scope.Case id))
 
-                            return
-                                id
-                                |> Option.filter (fun id ->
-                                    Access.can principal access Capability.ReadCase (Scope.Case id))
-                    }
-
-                return selected.Authorize principal access caseId inputs
-            | Task.Opening selected -> return selected.Authorize principal access None inputs
-            | Task.Person selected -> return selected.Authorize principal access inputs
-        }
+            selected.Authorize principal access caseId inputs
+        | Task.Opening selected -> selected.Authorize principal access None inputs
+        | Task.Person selected -> selected.Authorize principal access inputs
 
     let opening
         (tx: ReadTx)
@@ -80,7 +70,18 @@ module internal ExecutionEnvironment =
                     )
         }
 
-    let fromStorage (tx: ReadTx) principal access maintenance selected binding inputs operation =
+    let fromStorage
+        (tx: ReadTx)
+        resolveSelection
+        resolve
+        principal
+        access
+        maintenance
+        selected
+        binding
+        inputs
+        operation
+        =
         task {
             match selected with
             | Task.Family selected ->
@@ -91,10 +92,7 @@ module internal ExecutionEnvironment =
                         match target with
                         | None -> return None
                         | Some target ->
-                            let! id =
-                                ClaimCore.Application.Reads.CaseIdentityReads.resolve tx target
-
-                            match id with
+                            match resolve target with
                             | None -> return None
                             | Some id when
                                 Access.can principal access Capability.ReadCase (Scope.Case id)
@@ -118,23 +116,14 @@ module internal ExecutionEnvironment =
                         | _ -> return None
                     }
 
-                let relatedSelector =
-                    match binding with
-                    | Binding.LinkNew _ ->
-                        inputs
-                        |> Option.bind (
-                            ClaimCore.Domain.Inputs.RelatedCaseInput.selector >> Result.toOption
-                        )
-                    | _ -> None
+                let relatedSelector = InputSelection.related binding inputs
 
                 let! related =
                     task {
                         match relatedSelector with
                         | None -> return None
                         | Some selector ->
-                            let! matched = CaseIdentityReads.resolve tx selector
-
-                            match matched with
+                            match resolveSelection selector with
                             | Some id when
                                 Access.can principal access Capability.ReadCase (Scope.Case id)
                                 ->
@@ -191,24 +180,13 @@ module internal ExecutionEnvironment =
                             | Some principal -> return! PersonAcquisition.principal tx principal
                     }
 
-                let mutable cases = Map.empty
-
-                for target in InputSelection.grantTargets inputs do
-                    let selector =
-                        match target with
-                        | GrantTarget.CaseId id -> Some(CaseSelector.Id id)
-                        | GrantTarget.CaseReference reference ->
-                            Some(CaseSelector.Reference reference)
-                        | GrantTarget.Installation -> None
-
-                    match selector with
-                    | None -> ()
-                    | Some selector ->
-                        let! id = ClaimCore.Application.Reads.CaseIdentityReads.resolve tx selector
-
-                        match id with
-                        | Some id -> cases <- Map.add (GrantTarget.canonical target) id cases
-                        | None -> ()
+                let cases =
+                    InputSelection.grantTargets inputs
+                    |> List.choose (fun target ->
+                        GrantTarget.selector target
+                        |> Option.bind resolveSelection
+                        |> Option.map (fun id -> target, id))
+                    |> Map.ofList
 
                 let! counts =
                     DatabaseSession.rows

@@ -397,24 +397,29 @@ module Grammar =
                         }
 
             let finish (endpoint, intent) _ format _ language _ _ _ _ _ =
+                let issues =
+                    match OperationSubmission.syntaxDraft intent with
+                    | Ok issues -> issues
+                    | Error(SubmissionProblem.Rejected(Refusal.InvalidInput issues)) -> Some issues
+                    | Error _ -> invalidOp "Declared argv must assemble a valid submission shape."
+
+                let bytes =
+                    match issues with
+                    | Some _ -> Array.empty
+                    | None ->
+                        JsonValue.Object
+                            [
+                                "endpoint", JsonValue.String endpoint
+                                "input", TaskArguments.write intent
+                            ]
+                        |> WireWriter.bytes
+
                 Ok
                     {
-                        Bytes =
-                            JsonValue.Object
-                                [
-                                    "endpoint", JsonValue.String endpoint
-                                    "input", TaskArguments.write intent
-                                ]
-                            |> WireWriter.bytes
+                        Bytes = bytes
                         Rendering = language
                         Format = format
-                        Issues =
-                            match OperationSubmission.syntaxDraft intent with
-                            | Ok issues -> issues
-                            | Error(SubmissionProblem.Rejected(Refusal.InvalidInput issues)) ->
-                                Some issues
-                            | Error _ ->
-                                invalidOp "Declared argv must assemble a valid submission shape."
+                        Issues = issues
                     }
 
             prepareWith

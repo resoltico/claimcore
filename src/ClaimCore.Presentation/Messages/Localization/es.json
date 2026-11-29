@@ -2811,6 +2811,11 @@
     "text": "Introduce un UUID de expediente no vacío.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "Elija un expediente relacionado por su referencia o ID.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "Elige una referencia o ID para un expediente; no uses ninguno para todos los expedientes.",
     "source": "8cd27490b35d"
@@ -2818,6 +2823,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "Introduce un UUID de expediente no vacío.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "Elija un expediente relacionado por su referencia o ID.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "Elige una referencia o ID para un expediente; no uses ninguno para todos los expedientes.",
@@ -3488,6 +3498,11 @@
   "field.linkId.hint": {
     "text": "Identifica el vínculo que va a quitar.",
     "source": "374c20224541"
+  },
+  "field.relatedCase.label": {
+    "text": "Expediente relacionado",
+    "source": "6445a4fbb446",
+    "machineMade": true
   },
   "field.relatedCaseReference.label": {
     "text": "Referencia del expediente relacionado",

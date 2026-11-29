@@ -1,7 +1,7 @@
 import type { OperationAffordance } from "../../operation/affordances";
 import { Button } from "../../ui/Button";
 import { Select } from "../../ui/Select";
-import { OperationErrors } from "./OperationErrors";
+import { focusField, OperationErrors } from "./OperationErrors";
 import { useRef, useEffect, type RefObject } from "react";
 import { TaskInputs } from "../../components/TaskInputs";
 import { ScreenView } from "../../ui/ScreenView";
@@ -111,10 +111,25 @@ export const OperationForm = (props: OperationFormProps) => {
     };
   }, [onMount, onFieldBlur]);
   useEffect(() => {
-    if (model.notice !== null) {
-      form.current?.querySelector<HTMLElement>("[data-error-summary]")?.focus();
+    const element = form.current;
+    if (model.notice === null || element === null) {
+      return;
     }
-  }, [model.notice]);
+    const selection = Object.entries(model.fieldErrors).find(
+      ([, notice]) =>
+        notice.kind === "humanIssues" &&
+        notice.issues.some(
+          ({ input }) =>
+            input === "input:scope" ||
+            input === "input:caseId" ||
+            input === "field:caseReference" ||
+            input === "input:relatedCase",
+        ),
+    );
+    if (selection === undefined || !focusField(selection[0], element)) {
+      element.querySelector<HTMLElement>("[data-error-summary]")?.focus();
+    }
+  }, [model.fieldErrors, model.notice]);
   const allowed = offered.includes(model.entry.kind);
   return (
     <form

@@ -221,7 +221,7 @@ let private directoryDetails fixture reference =
                     actorId = actorId
                     expectedRevision = reviewedActorRevision fixture actorId
                 |}
-            inputs = dict [ "input:role", "CASE_READER"; "input:scope", "INSTALLATION" ]
+            inputs = installationGrantInputs "CASE_READER"
         |}
 
     apply
@@ -234,13 +234,7 @@ let private directoryDetails fixture reference =
                     actorId = actorId
                     expectedRevision = reviewedActorRevision fixture actorId
                 |}
-            inputs =
-                dict
-                    [
-                        "input:role", "CASE_HANDLER"
-                        "input:scope", "CASE"
-                        "field:caseReference", reference
-                    ]
+            inputs = caseGrantInputs "CASE_HANDLER" reference
         |}
 
     let directory =

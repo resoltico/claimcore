@@ -31,7 +31,7 @@ let tests =
                 (fun () ->
                     let record = publicRecord ()
                     let root = record.Root
-                    // Independent Python struct/uuid/hashlib calculation: 584 bytes, .NET UTC ticks below.
+                    // Independent Python struct/uuid/hashlib calculation: 590 bytes, .NET UTC ticks below.
                     Expect.equal
                         root.Header.RecordedAt.UtcTicks
                         639297792000000000L
@@ -39,7 +39,7 @@ let tests =
 
                     Expect.equal
                         (EntryHash.toBytes root.Hash |> Convert.ToHexStringLower)
-                        "c0ec7d7b506181ed842c93070489ae05d1e6ebb7b17f125b6b2d559b9ec84aa2"
+                        "3c8b1d5a7262deb79223ea6666e159493956f14b610c0a26b191394fa518b921"
                         "Literal SHA-256 vector"
 
                     Expect.equal
@@ -56,6 +56,23 @@ let tests =
                         "Hand-authored canonical effect"
 
                     Expect.equal (restore root) (Ok root) "Public-only root restores"
+
+                    let earlierFormat13 =
+                        EntryHash.ofBytes (
+                            Convert.FromHexString
+                                "4645e670ebfac8c39e985e042a70a8f8a00bab1806fc6edb122f41c5ac163e6b"
+                        )
+                        |> Option.get
+
+                    Expect.isError
+                        (restoreWith
+                            root.Header
+                            (TaskId.token root.Structure.Task)
+                            (OperationRoot.structureBytes root)
+                            (OperationRoot.effectBytes root)
+                            []
+                            earlierFormat13)
+                        "An earlier development format-13 root cannot restore"
 
                     let previousGrammar =
                         Convert.FromHexString

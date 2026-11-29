@@ -415,11 +415,11 @@ let private fullHistoryLimit (_: PostgresFixture.Database) (fixture: Fixture) =
 
         let revision (entry: CaseTimelineEntry) =
             Expect.equal
-                entry.Subject.PartKind
+                (entry.Subject |> Option.get).PartKind
                 ClaimCore.Domain.Changes.PartKind.Case
                 "Fact timeline entry"
 
-            Revision.value entry.Subject.Revision
+            Revision.value (entry.Subject |> Option.get).Revision
 
         Expect.equal
             (first.Items |> List.map revision)

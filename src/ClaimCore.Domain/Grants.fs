@@ -1,5 +1,10 @@
 namespace ClaimCore.Domain
 
+[<RequireQualifiedAccess>]
+type AuthoredGrantScope =
+    | Installation
+    | Case of CaseSelector
+
 /// Unvalidated subject facts; Application admits the canonical principal key.
 type PrincipalInput =
     {
@@ -11,17 +16,16 @@ type PrincipalInput =
 [<RequireQualifiedAccess>]
 type GrantTarget =
     | Installation
-    | CaseReference of string
-    | CaseId of CaseId
+    | Case of ValidatedCaseSelector
 
 module GrantTarget =
-    let canonical =
+    let caseId id =
+        GrantTarget.Case(ValidatedCaseSelector.Id id)
+
+    let selector =
         function
-        | GrantTarget.CaseReference raw ->
-            CaseReference.parse raw
-            |> Result.map (CaseReference.identity >> GrantTarget.CaseReference)
-            |> Result.defaultValue (GrantTarget.CaseReference raw)
-        | target -> target
+        | GrantTarget.Case selector -> Some selector
+        | GrantTarget.Installation -> None
 
 type Grant<'scope> = { Role: Role; Scope: 'scope }
 

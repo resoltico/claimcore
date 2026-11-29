@@ -1,11 +1,5 @@
 namespace ClaimCore.Domain
 
-/// Authored references remain distinct from retained IDs, including UUID-shaped references.
-[<RequireQualifiedAccess>]
-type CaseSelector =
-    | Reference of string
-    | Id of CaseId
-
 /// Reviewed target and concurrency facts. Authored task values belong to InputMap.
 [<RequireQualifiedAccess>]
 type ErasureReview =

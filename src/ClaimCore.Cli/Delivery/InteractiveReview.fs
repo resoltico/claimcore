@@ -173,6 +173,13 @@ module internal InteractiveReview =
         | InputValue.Integer value -> SubmissionValue.Integer value
         | InputValue.Boolean value -> SubmissionValue.Boolean value
         | InputValue.Null -> SubmissionValue.Clear
+        | InputValue.RelatedCase selection ->
+            SubmissionValue.RelatedCase(CaseSelector.authored selection)
+        | InputValue.GrantScope scope ->
+            match scope with
+            | GrantTarget.Installation -> SubmissionValue.GrantScope AuthoredGrantScope.Installation
+            | GrantTarget.Case selected ->
+                SubmissionValue.GrantScope(AuthoredGrantScope.Case(CaseSelector.authored selected))
 
     let private allActions (document: HumanDocument) =
         document.Actions
@@ -216,13 +223,23 @@ module internal InteractiveReview =
             | _ -> value
 
         let sameFixedInputs =
-            action.Seeds
+            let seeds = action.Seeds |> Map.map (fun _ value -> submittedSeed value)
+
+            let fixedValues =
+                if Map.containsKey TaskInputId.Scope seeds then
+                    SubmissionAssembly.acquireSelections
+                        (TaskRouting.operationDeclaration action.Task)
+                        seeds
+                else
+                    seeds
+
+            fixedValues
             |> Map.forall (fun input value ->
                 List.contains input action.Editable
                 || (draft.Input.Inputs
                     |> Map.tryFind input
                     |> Option.forall (fun supplied ->
-                        normalize input supplied = normalize input (submittedSeed value))))
+                        normalize input supplied = normalize input value)))
 
         action.Task = draft.Input.Task && sameSelection && sameFixedInputs
 
@@ -240,7 +257,9 @@ module internal InteractiveReview =
                 (TaskRouting.operationDeclaration action.Task)
                 action.Editable
 
-        let inputs = SubmissionAssembly.merge action.Editable fixedInputs draft.Input.Inputs
+        let inputs =
+            SubmissionAssembly.merge action.Editable fixedInputs draft.Input.Inputs
+            |> SubmissionAssembly.acquireSelections (TaskRouting.operationDeclaration action.Task)
 
         OperationSubmission.admit
             {

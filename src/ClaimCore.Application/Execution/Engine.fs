@@ -72,17 +72,11 @@ module internal Engine =
         | None -> ExecutionStop.Failed CoreFault.StoreIntegrityError
 
     let private selectors binding inputs =
-        (Binding.caseTarget binding |> Option.toList)
-        @ (InputSelection.grantTargets inputs
-           |> List.choose (function
-               | GrantTarget.CaseId id -> Some(CaseSelector.Id id)
-               | GrantTarget.CaseReference reference -> Some(CaseSelector.Reference reference)
-               | GrantTarget.Installation -> None))
-
-    let private selectorKey =
-        function
-        | CaseSelector.Reference reference -> CaseSelector.Reference(CaseReference.key reference)
-        | selector -> selector
+        (Binding.caseTarget binding
+         |> Option.bind (CaseSelector.admit >> Result.toOption)
+         |> Option.toList)
+        @ (InputSelection.related binding inputs |> Option.toList)
+        @ (InputSelection.grantTargets inputs |> List.choose GrantTarget.selector)
 
     let private resolver tx supplied inputs accepted =
         task {
@@ -97,10 +91,35 @@ module internal Engine =
             let mutable resolved = Map.empty
 
             for target in targets do
-                let! id = ClaimCore.Application.Reads.CaseIdentityReads.resolve tx target
-                resolved <- Map.add (selectorKey target) id resolved
+                if not (Map.containsKey target resolved) then
+                    let! id =
+                        ClaimCore.Application.Reads.CaseIdentityReads.resolveAdmitted tx target
 
-            return fun target -> Map.tryFind (selectorKey target) resolved |> Option.flatten
+                    resolved <- Map.add target id resolved
+
+                    match id with
+                    | Some id ->
+                        resolved <- Map.add (ValidatedCaseSelector.Id id) (Some id) resolved
+                    | None -> ()
+
+            return fun selector -> Map.tryFind selector resolved |> Option.flatten
+        }
+
+    let private peerAvailable tx principal resolve binding inputs =
+        task {
+            match binding with
+            | Binding.LinkNew _ ->
+                match InputSelection.related binding inputs |> Option.bind resolve with
+                | None -> return false
+                | Some id ->
+                    let! allowed =
+                        ClaimCore.Application.Reads.CaseLinkStorage.visibleTargets
+                            tx
+                            principal
+                            [ id ]
+
+                    return Set.contains id allowed
+            | _ -> return true
         }
 
     let private admitAttachment (tx: ReadTx) verified changes =
@@ -186,11 +205,18 @@ module internal Engine =
                     let! existing =
                         OperationStorage.find tx.Connection tx.Cipher operation tx.CancellationToken
 
+                    let! resolveSelection = resolver tx binding inputs existing
+
+                    let resolve selector =
+                        CaseSelector.admit selector
+                        |> Result.toOption
+                        |> Option.bind resolveSelection
+
                     match existing with
                     | Some record ->
-                        let! authorization =
+                        let authorization =
                             ExecutionEnvironment.authorize
-                                tx
+                                resolve
                                 context.Principal
                                 access
                                 selected
@@ -209,9 +235,29 @@ module internal Engine =
                                     )
                                 )
                         | Ok() ->
-                            let! resolve = resolver tx binding inputs existing
+                            let! submittedPeer =
+                                peerAvailable
+                                    tx
+                                    context.Principal
+                                    resolveSelection
+                                    binding
+                                    (Some inputs)
 
-                            match OperationIntent.accepted record resolve with
+                            let! retainedPeer =
+                                peerAvailable
+                                    tx
+                                    context.Principal
+                                    resolveSelection
+                                    record.Root.Structure.Binding
+                                    record.Inputs
+
+                            let comparable =
+                                if submittedPeer && retainedPeer then
+                                    OperationIntent.accepted record resolve
+                                else
+                                    None
+
+                            match comparable with
                             | None ->
                                 return
                                     Error(
@@ -240,7 +286,6 @@ module internal Engine =
                     | None when Sequence.value head.Sequence >= Sequence.Maximum ->
                         return Error(ExecutionStop.Failed CoreFault.InternalError)
                     | None ->
-                        let! resolve = resolver tx binding inputs None
                         let resolvedBinding = OperationIntent.resolveBinding resolve binding
 
                         let authority =
@@ -281,7 +326,7 @@ module internal Engine =
                                     Requester = access
                                     Header = header
                                     Binding = resolvedBinding
-                                    Inputs = inputs
+                                    Inputs = OperationIntent.resolveInputs resolve inputs
                                 }
 
                             let decision =
@@ -332,12 +377,14 @@ module internal Engine =
                                 let! snapshot =
                                     ExecutionEnvironment.fromStorage
                                         tx
+                                        resolveSelection
+                                        resolve
                                         context.Principal
                                         access
                                         context.Maintenance
                                         selected
-                                        binding
-                                        (Some inputs)
+                                        resolvedBinding
+                                        (Some frame.Inputs)
                                         (Some operation)
 
                                 let! decisionBinding =
@@ -374,7 +421,7 @@ module internal Engine =
                                         | _ -> return resolvedBinding
                                     }
 
-                                match snapshot.Decide decision decisionBinding inputs with
+                                match snapshot.Decide decision decisionBinding frame.Inputs with
                                 | Error rejected -> return Error(rejection binding rejected)
                                 | Ok changes ->
                                     match (snapshot.Availability resolvedBinding).Blocked with

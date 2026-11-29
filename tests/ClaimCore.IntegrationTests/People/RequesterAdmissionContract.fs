@@ -477,7 +477,7 @@ let internal targetPrivacy fixture =
                 reader
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId parent.CaseId
+                    Scope = GrantTarget.caseId parent.CaseId
                 }
                 true
 

@@ -500,7 +500,7 @@ let internal peopleEvidence fixture actor =
                 owner
                 {
                     Role = Role.Owner
-                    Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture 10))
+                    Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture 10))
                 }
                 true
 

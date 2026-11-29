@@ -253,11 +253,19 @@ module TimelineScreen =
         | TimelineChange.Payment change -> paymentSections false change
         | TimelineChange.Balances balances -> balanceSections balances
 
-    let timelineEntry (entry: CaseTimelineEntry) =
-        let act = PresentedValue.Message("task." + TaskId.token entry.Task + ".label")
-        let revision = Some entry.Subject.Revision
+    let private actionLabel (entry: CaseTimelineEntry) =
+        entry.Subject
+        |> Option.map (fun subject -> "task." + TaskId.token subject.Task + ".label")
+        |> Option.defaultValue "label.recordedChange"
 
-        let identifiers = [ partIdentity entry.Subject.PartKind entry.Subject.PartId ]
+    let timelineEntry (entry: CaseTimelineEntry) =
+        let act = PresentedValue.Message(actionLabel entry)
+        let revision = entry.Subject |> Option.map _.Revision
+
+        let identifiers =
+            entry.Subject
+            |> Option.map (fun subject -> partIdentity subject.PartKind subject.PartId)
+            |> Option.toList
 
         [
             yield
@@ -355,7 +363,7 @@ module TimelineScreen =
                 false
                 (fun (item: CaseTimelineEntry) -> PresentedValue.Actor item.RecordedBy)
             column "act" "label.action" Prominence.Primary false (fun item ->
-                PresentedValue.Message("task." + TaskId.token item.Task + ".label"))
+                PresentedValue.Message(actionLabel item))
             column "recordedAt" "label.recordedAt" Prominence.Secondary false (fun item ->
                 PresentedValue.Instant item.RecordedAt)
             column "sequence" "label.effectPosition" Prominence.Detail false (fun item ->
@@ -425,7 +433,7 @@ module TimelineScreen =
             defaultArg
                 detail.Summary
                 {
-                    MessageId = "task." + TaskId.token entry.Task + ".label"
+                    MessageId = actionLabel entry
                     Arguments = Map.empty
                 }
 

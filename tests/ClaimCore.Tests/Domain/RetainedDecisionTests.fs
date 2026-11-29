@@ -345,7 +345,8 @@ let tests =
                                     Map.ofList
                                         [
                                             text InputTarget.Role "CASE_READER"
-                                            TaskInputId.Scope, InputValue.Text "INSTALLATION"
+                                            TaskInputId.Scope,
+                                            InputValue.GrantScope GrantTarget.Installation
                                         ]
                                 ]
                             ]
@@ -380,7 +381,8 @@ let tests =
                         TargetCases =
                             Map.ofList
                                 [
-                                    GrantTarget.CaseReference "CC-0Q8W-MJRG-GFYZ-KMDQ-22",
+                                    ClaimCore.TestSupport.Submissions.caseGrantReference
+                                        "CC-0Q8W-MJRG-GFYZ-KMDQ-22",
                                     family.Id
                                 ]
                     }
@@ -389,10 +391,11 @@ let tests =
                     inputs
                         [
                             text InputTarget.Role "CASE_READER"
-                            TaskInputId.Scope, InputValue.Text "CASE"
-                            text
-                                (InputTarget.Field BusinessField.CaseReference)
-                                "cc-0q8w-mjrg-gfyz-kmdq-22"
+                            TaskInputId.Scope,
+                            InputValue.GrantScope(
+                                ClaimCore.TestSupport.Submissions.caseGrantReference
+                                    "cc-0q8w-mjrg-gfyz-kmdq-22"
+                            )
                         ]
 
                 let selected =

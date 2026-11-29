@@ -62,13 +62,21 @@ test("keeps absent cases private and unknown operation outcomes pending", async 
   await openAuthenticated(page);
   await (await showExactLookup(page)).fill("CC-7K3M-Q8T2-PW6D-X9HR-49");
   await (await showExactLookup(page)).press("Enter");
-  const find = page.getByRole("dialog", { name: "Find a case" });
-  await expect(find.getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL((url) => url.pathname === "/cases" && url.searchParams.has("q"));
   await expect(page.locator("#case-detail-title")).toHaveCount(0);
   await expect(page.getByText("Case was not found.", { exact: true })).toHaveCount(0);
   await expect(page.getByText(ui("en", "ui.loadingHistory"), { exact: true })).toHaveCount(0);
   await expectAccessible(page);
-  await openRecovery(page);
+  const requester = await pauseJsonReply(page, "context");
+  try {
+    await openRecovery(page);
+    await requester.ready;
+    await expect(
+      page.locator('section[aria-labelledby="operation-lookup-title"] input'),
+    ).toHaveCount(0);
+  } finally {
+    requester.release();
+  }
   await (await showOperationLookup(page)).fill(mintOperationId());
   await page.getByRole("button", { name: "Look up recorded result" }).click();
   await expect(page.getByRole("alert").first()).toBeVisible();

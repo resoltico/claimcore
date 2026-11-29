@@ -360,6 +360,7 @@ module ReceiptScreen =
                         Prominence.Detail
                         (PresentedValue.Identifier(NoteId.format item.NoteId))
                 ]
+            | ReceiptSubject.RecordedCase _ -> [], []
             | ReceiptSubject.Link item ->
                 [
                     section
@@ -493,14 +494,20 @@ module ReceiptScreen =
 
         let act =
             match receipt.Subject with
-            | ReceiptSubject.Case item -> item.Act
-            | ReceiptSubject.Work item -> item.Act
-            | ReceiptSubject.Attachment item -> item.Act
-            | ReceiptSubject.Note item -> item.Act
-            | ReceiptSubject.Party item -> item.Act
-            | ReceiptSubject.Link item -> item.Act
-            | ReceiptSubject.Reminder item -> item.Act
-            | ReceiptSubject.People item -> item.Act
+            | ReceiptSubject.Case item -> Some item.Act
+            | ReceiptSubject.Work item -> Some item.Act
+            | ReceiptSubject.Attachment item -> Some item.Act
+            | ReceiptSubject.Note item -> Some item.Act
+            | ReceiptSubject.Party item -> Some item.Act
+            | ReceiptSubject.Link item -> Some item.Act
+            | ReceiptSubject.Reminder item -> Some item.Act
+            | ReceiptSubject.People item -> Some item.Act
+            | ReceiptSubject.RecordedCase _ -> None
+
+        let actionLabel =
+            act
+            |> Option.map (fun task -> "task." + TaskId.token task + ".label")
+            |> Option.defaultValue "label.recordedChange"
 
         let reference =
             match receipt.Subject with
@@ -510,6 +517,7 @@ module ReceiptScreen =
             | ReceiptSubject.Note item -> Some item.Reference
             | ReceiptSubject.Party item -> Some item.Reference
             | ReceiptSubject.Link item -> Some item.Reference
+            | ReceiptSubject.RecordedCase item -> Some item.Reference
             | ReceiptSubject.Reminder item -> Some item.Reference
             | ReceiptSubject.People _ -> None
 
@@ -556,8 +564,7 @@ module ReceiptScreen =
             | _ -> []
 
         let identity =
-            (receiptHeader reference (PresentedValue.Message("task." + TaskId.token act + ".label")))
-                .Entries
+            (receiptHeader reference (PresentedValue.Message actionLabel)).Entries
             @ stateEntries
             @ [
                 value
@@ -568,10 +575,10 @@ module ReceiptScreen =
             ]
 
         let message =
-            if (TaskConsequences.declaration act).Exposure = TaskExposure.Operator then
-                "label.recorded"
-            else
-                "task." + TaskId.token act + ".done"
+            match act with
+            | Some task when (TaskConsequences.declaration task).Exposure <> TaskExposure.Operator ->
+                "task." + TaskId.token task + ".done"
+            | _ -> "label.recorded"
 
         Screen.create (
             [

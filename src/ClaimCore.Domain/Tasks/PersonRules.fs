@@ -103,13 +103,10 @@ module internal PersonRules =
         function
         | GrantTarget.Installation -> Ok Scope.Installation
         | target ->
-            match
-                Map.tryFind (GrantTarget.canonical target) environment.TargetCases
-                |> Option.orElseWith (fun () -> Map.tryFind target environment.TargetCases)
-            with
+            match Map.tryFind target environment.TargetCases with
             | Some id when
                 (match target with
-                 | GrantTarget.CaseId expected -> expected = id
+                 | GrantTarget.Case(ValidatedCaseSelector.Id expected) -> expected = id
                  | _ -> true)
                 ->
                 Ok(Scope.Case id)

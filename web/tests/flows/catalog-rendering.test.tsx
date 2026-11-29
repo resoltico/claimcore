@@ -26,7 +26,10 @@ import { OperationEditor } from "../../src/features/operation/OperationEditor";
 import { productMetadata } from "../../src/protocol/productMetadata";
 import type { CurrentCase } from "../../src/api/service";
 import type { ActKind } from "../../src/operation/metadata";
-import { caseFields } from "../support/service-foundation.fixtures";
+import {
+  caseReference as fixtureReference,
+  caseFields,
+} from "../support/service-foundation.fixtures";
 import { fillRegistrationInputs } from "../support/registration-inputs.fixtures";
 import { runtime, input, response, type Dispatch } from "../support/catalog-transport.fixtures";
 afterEach(() => vi.unstubAllGlobals());
@@ -237,7 +240,7 @@ const caseReview = (request: CaseInput) => {
         kind: "REVIEW",
         confirmation: {
           kind: "CASE_REFERENCE",
-          reference: caseFields.caseReference,
+          reference: fixtureReference,
         },
         consequence: task.consequence,
       },
@@ -408,7 +411,7 @@ it.each(examples)(
         screen.getByRole("textbox", {
           name: "Case reference (exact)",
         }),
-        caseFields.caseReference,
+        fixtureReference,
       );
     }
     await user.click(reviewConfirm());

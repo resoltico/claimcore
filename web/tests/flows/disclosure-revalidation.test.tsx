@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 import { humanReadHttpReply as response } from "../support/human-read-reply.fixtures";
 import { endpointResponse } from "../support/transport-response.fixtures";
@@ -129,7 +130,7 @@ for (const retainCurrent of [false, true]) {
       const user = userEvent.setup();
       render(
         <CaseDetail
-          target={{ kind: "REFERENCE", caseReference: fields.caseReference }}
+          target={{ kind: "REFERENCE", caseReference: fixtureReference }}
           reloadSignal={0}
           definition={definition.catalog}
           onBack={vi.fn()}

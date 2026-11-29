@@ -2811,6 +2811,11 @@
     "text": "請輸入非空的案件 UUID。",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "請選擇一個關聯案件，可使用案件編號或 ID。",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "單一案件範圍請選擇案件編號或 ID；所有案件範圍請勿填寫這兩項。",
     "source": "8cd27490b35d"
@@ -2818,6 +2823,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "請輸入非空的案件 UUID。",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "請選擇一個關聯案件，可使用案件編號或 ID。",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "單一案件範圍請選擇案件編號或 ID；所有案件範圍請勿填寫這兩項。",
@@ -3488,6 +3498,11 @@
   "field.linkId.hint": {
     "text": "用於識別要移除的關聯。",
     "source": "374c20224541"
+  },
+  "field.relatedCase.label": {
+    "text": "關聯案件",
+    "source": "6445a4fbb446",
+    "machineMade": true
   },
   "field.relatedCaseReference.label": {
     "text": "關聯案件編號",

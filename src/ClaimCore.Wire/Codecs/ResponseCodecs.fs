@@ -67,15 +67,13 @@ module ResponseCodecs =
     let financialPosition = ClaimCore.RecordFormat.FinancialCodecs.position decision
 
     let caseFields =
-        (record (fun reference handling registration finance ->
+        (record (fun handling registration finance ->
             {
-                CaseFields.CaseReference = reference
-                Handling = handling
+                CaseFields.Handling = handling
                 Registration = registration
                 Finance = finance
             })
         : Fields<CaseFields, _>)
-        |> field (BusinessField.key BusinessField.CaseReference) _.CaseReference caseReference
         |> field "handling" _.Handling ClaimCore.RecordFormat.HandlingCodecs.value
         |> field "registration" _.Registration registration
         |> field "finance" _.Finance financialPosition
