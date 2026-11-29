@@ -160,6 +160,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
       exact: true,
     })
     .check();
+  await editor.getByRole("radio", { name: "All cases", exact: true }).check();
   await subject.fill("");
   const first = page.waitForResponse((reply) => reply.url().endsWith("/api/operation.preview"));
   await editor

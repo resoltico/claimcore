@@ -1546,6 +1546,7 @@ test("same-requester access loss keeps only the operation identity for authorize
       exact: true,
     })
     .check();
+  await page.getByRole("radio", { name: "All cases", exact: true }).check();
   await page
     .getByRole("button", {
       name: "Review changes",
@@ -2204,6 +2205,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
     const owner = page.getByRole("radio", { name: "Owner", exact: true });
     await owner.click();
     await expect(owner).toBeChecked();
+    await page.getByRole("radio", { name: "All cases", exact: true }).check();
     await page
       .getByRole("button", {
         name: "Add role",

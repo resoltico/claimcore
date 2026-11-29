@@ -1075,7 +1075,7 @@ test("@engine exact missing and wrong-parent reminders settle without parent ref
   const { caseReference: first } = await openCase(page, `FOREIGN-${randomUUID().slice(0, 8)}`);
   const foreign = await seedReminder(page, first, "Private foreign reminder", "2026-01-01");
   await page.goto("/cases");
-  const { caseReference: parent } = await openCase(page, `READABLE-${randomUUID().slice(0, 8)}`);
+  const { operationId: parentId } = await openCase(page, `READABLE-${randomUUID().slice(0, 8)}`);
   for (const id of [foreign.operationId, randomUUID()]) {
     const calls = { parent: 0, reminder: 0 };
     const count = (request: Request) => {
@@ -1088,7 +1088,7 @@ test("@engine exact missing and wrong-parent reminders settle without parent ref
       }
     };
     page.on("request", count);
-    await page.goto(`${referencePath(parent)}/reminders/${id}`);
+    await page.goto(`${casePath(parentId)}/reminders/${id}`);
     const selected = page.locator(".selected-reminder");
     await expect(selected.getByRole("alert")).toBeVisible();
     await expect.poll(() => calls).toEqual({ parent: 2, reminder: 2 });

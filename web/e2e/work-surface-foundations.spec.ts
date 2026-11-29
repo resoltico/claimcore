@@ -123,7 +123,10 @@ test("an unauthenticated case deep link survives actual OIDC sign-in", async ({
 }) => {
   test.setTimeout(freshLoginWorkflowTimeout);
   await openAuthenticated(page);
-  const { caseReference: reference } = await openCase(page, `LOGIN-${randomUUID().slice(0, 8)}`);
+  const { caseReference: reference, operationId: caseId } = await openCase(
+    page,
+    `LOGIN-${randomUUID().slice(0, 8)}`,
+  );
   const destination = new URL(referencePath(reference), page.url());
   const anonymous = await browser.newContext({
     ignoreHTTPSErrors: true,
@@ -145,7 +148,7 @@ test("an unauthenticated case deep link survives actual OIDC sign-in", async ({
       ),
       login(signedOutPage, null),
     ]);
-    await expect(signedOutPage).toHaveURL(destination.href);
+    await expect(signedOutPage).toHaveURL(new URL(casePath(caseId), destination.origin).href);
     await expect(signedOutPage.locator("#case-detail-title")).toBeVisible();
     await expect(signedOutPage.locator("#case-detail-title")).toHaveText(reference);
   } finally {
