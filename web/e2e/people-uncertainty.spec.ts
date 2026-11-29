@@ -211,6 +211,13 @@ test("people review and uncertainty survive locale changes while refusal clears 
     await expect(steward.locator("button[data-confirm-operation]")).toBeDisabled();
     expect(writes).toEqual([]);
     await challenge.fill(subject);
+    // Keep this delivery uncertain so the test can exercise the exact retry after revocation.
+    await steward.route("**/api/operation.get", (route) => {
+      const lookup = route.request().postDataJSON() as { operationId?: string };
+      return lookup.operationId === prepared.operationId
+        ? route.abort("connectionfailed")
+        : route.continue();
+    });
     await uncertainAdmission(steward, prepared);
     await expect
       .poll(() => recoveryRecords(steward))
