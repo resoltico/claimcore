@@ -125,9 +125,12 @@ it("masks a prior session’s private uncertain request and recovers only its id
       },
     });
   });
-  const lookup = vi
-    .spyOn(service, "operationGet")
-    .mockImplementation((operationId) => Promise.resolve(pendingLookup(operationId)));
+  const previousLookup = Promise.withResolvers<Awaited<ReturnType<typeof service.operationGet>>>();
+  const lookup = vi.spyOn(service, "operationGet").mockImplementation((operationId, credential) => {
+    return credential === "first-token"
+      ? previousLookup.promise
+      : Promise.resolve(pendingLookup(operationId));
+  });
   const execute = vi.spyOn(service, "execute").mockResolvedValue({
     kind: "deliveryFailure",
     notice: { kind: "local", reason: "unreachable" },
@@ -149,6 +152,18 @@ it("masks a prior session’s private uncertain request and recovers only its id
   }
   const [original] = firstExecution;
   expect(original.input.inputs).toHaveProperty("field:policyNumber", "UNCERTAIN_OWNER_CANARY");
+  // Hold the old reply so replacing the session exercises cancellation before any retry backoff.
+  const previousSignal = await waitFor(() => {
+    const call = lookup.mock.calls.find(
+      ([operationId, credential]) =>
+        credential === "first-token" && operationId === original.input.operationId,
+    );
+    if (call?.[3] === undefined) {
+      throw new Error("The original session must start its identity lookup with a signal");
+    }
+    return call[3];
+  });
+  expect(previousSignal.aborted).toBe(false);
   const pending = Promise.withResolvers<ApiResult<ServiceResponse<"context">>>();
   const [first] = context.mock.results;
   if (first === undefined || first.type !== "return") {
@@ -163,6 +178,9 @@ it("masks a prior session’s private uncertain request and recovers only its id
   expect(document.body).not.toHaveTextContent("UNCERTAIN_OWNER_CANARY");
   expect(document.body).not.toHaveTextContent(original.input.operationId);
   expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
+  await waitFor(() => {
+    expect(previousSignal.aborted).toBe(true);
+  });
   await act(async () => {
     pending.resolve(await first.value);
     await pending.promise;
@@ -174,6 +192,10 @@ it("masks a prior session’s private uncertain request and recovers only its id
           credential === "renewed-token" && operationId === original.input.operationId,
       ),
     ).toBe(true);
+  });
+  await act(async () => {
+    previousLookup.resolve(pendingLookup(original.input.operationId));
+    await previousLookup.promise;
   });
   expect(document.body).not.toHaveTextContent("UNCERTAIN_OWNER_CANARY");
   expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
