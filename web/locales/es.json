@@ -662,6 +662,11 @@
     "text": "Lista de expedientes (CSV)",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "Se ha iniciado la descarga del CSV.",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "Exportar informe en CSV",
     "source": "59502c05a50e"

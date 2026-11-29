@@ -881,8 +881,625 @@ let private qualify () =
             database.Fixture.Dispose()
     }
 
+let private sendPage (host: TestServerFixture.Host) credential installation selection after =
+    host.SendResponse(
+        Net.Http.HttpMethod.Post,
+        ExportTransport.path,
+        Some(Codec.encode ExportTransport.request selection),
+        [
+            "Origin", (nonNull host.Client.BaseAddress).GetLeftPart(UriPartial.Authority)
+            "X-ClaimCore-Antiforgery", credential
+            "ClaimCore-Contract", ContractIdentity.value
+            "ClaimCore-Installation", (installation: Guid).ToString("D")
+            ExportTransport.pageSizeHeader, "1"
+            match after with
+            | Some cursor -> ExportTransport.afterHeader, cursor
+            | None -> ()
+        ]
+    )
+
+let private readCsvPage (response: Net.Http.HttpResponseMessage) =
+    task {
+        Expect.equal response.StatusCode Net.HttpStatusCode.OK "CSV page HTTP status"
+
+        Expect.equal
+            (nonNull response.Content.Headers.ContentType).MediaType
+            "text/csv"
+            "CSV success"
+
+        let! bytes = response.Content.ReadAsByteArrayAsync()
+
+        Expect.equal
+            response.Content.Headers.ContentLength
+            (Nullable(int64 bytes.Length))
+            "Exact byte length"
+
+        let next =
+            match response.Headers.TryGetValues ExportTransport.nextHeader with
+            | true, values -> Some(Seq.exactlyOne (nonNull values))
+            | _ -> None
+
+        Expect.equal
+            (response.Headers.GetValues("ClaimCore-Export-Complete") |> Seq.exactlyOne)
+            (if next.IsSome then "false" else "true")
+            "A successful page states whether the traversal is complete"
+
+        return Encoding.UTF8.GetString bytes, next
+    }
+
+let private walkCsv (send: string option -> Task<Net.Http.HttpResponseMessage>) =
+    let rec walk cursor (pages: string list) =
+        task {
+            use! response = send cursor
+            let! text, next = readCsvPage response
+
+            match next with
+            | None -> return List.rev (text :: pages)
+            | Some next ->
+                Expect.isLessThan pages.Length 10 "The fixture has a small bounded traversal"
+                return! walk (Some next) (text :: pages)
+        }
+
+    walk None []
+
+let private expectChanged (response: Net.Http.HttpResponseMessage) =
+    task {
+        Expect.equal
+            (nonNull response.Content.Headers.ContentType).MediaType
+            "application/json"
+            "No partial CSV"
+
+        Expect.isNull response.Content.Headers.ContentDisposition "No download filename on refusal"
+
+        Expect.isFalse
+            (response.Headers.Contains ExportTransport.completeHeader)
+            "No completion claim"
+
+        Expect.isFalse
+            (response.Headers.Contains ExportTransport.nextHeader)
+            "No continuation on refusal"
+
+        let! bytes = response.Content.ReadAsByteArrayAsync()
+
+        Expect.equal
+            (Codec.decode Limits.MaximumResponseBytes ExportTransport.failure bytes)
+            (Ok(ExportFailure.Rejected(HumanReplies.rejection Refusal.TraversalChanged)))
+            "The changed traversal has a typed refusal"
+    }
+
+let private changingPagedExports () =
+    task {
+        let principal subject =
+            PrincipalKey.human TestServerFixture.oidc.Issuer.AbsoluteUri subject
+            |> Result.defaultWith (fun _ -> failtest "Synthetic principal")
+
+        let! database = PostgresFixture.createFor (principal "synthetic-human")
+        let fixture = database.Fixture
+
+        try
+            let! owner = caseWorker fixture
+
+            use host =
+                new TestServerFixture.Host(
+                    true,
+                    forActor = core fixture,
+                    installationId = fixture.InstallationId
+                )
+
+            let! _ = host.Login()
+            let! credential = host.Token()
+
+            let send selection =
+                sendPage host credential fixture.InstallationId selection
+
+            let openCase number alias policy received money =
+                let fields =
+                    [
+                        Submissions.field BusinessField.PolicyNumber, SubmissionValue.Text policy
+                        if alias = "A" then
+                            Submissions.field BusinessField.InsurerClaimReference,
+                            SubmissionValue.Text "HIST-2017-001"
+                        for date in Option.toList received do
+                            Submissions.field BusinessField.ReceivedDate, SubmissionValue.Text date
+                        for currency, amount in Option.toList money do
+                            Submissions.field BusinessField.ClaimedCurrency,
+                            SubmissionValue.Text currency
+
+                            Submissions.field BusinessField.ClaimedAmount,
+                            SubmissionValue.Text amount
+                    ]
+                    |> Map.ofList
+
+                Service.executeSubmission
+                    owner
+                    (request fixture number alias 0L "case.open" fields)
+                    token
+
+            let wildcardText = "%_" + string (char 92)
+            let literalPolicy = "MATRIX" + wildcardText
+
+            for number, alias, policy, received, money in
+                [
+                    71001, "A", literalPolicy, Some "2018-01-10", Some("EUR", "0")
+                    71002, "B", literalPolicy, Some "2018-02-28", Some("USD", "12")
+                    71003, "C", literalPolicy, None, None
+                    71004, "D", ("MATRIXxyz" + string (char 92)), Some "2018-01-01", None
+                ] do
+                let! opened = openCase number alias policy received money
+                accepted opened |> ignore
+
+            let addReminder number alias due =
+                task {
+                    let! created =
+                        Service.executeSubmission
+                            owner
+                            (Submissions.create
+                                "reminder.create"
+                                (id fixture number)
+                                (Binding.ReminderNew(caseTarget fixture alias))
+                                (Submissions.reminderPlan ("MATRIX reminder " + alias) due))
+                            token
+
+                    accepted created |> ignore
+                }
+
+            do! addReminder 71011 "A" "2027-03-01"
+            do! addReminder 71012 "B" "2027-04-01"
+
+            let date value =
+                CalendarDate.parse value |> Result.defaultWith (string >> failtest)
+
+            let filter =
+                { CaseListFilter.empty<string> with
+                    Text = Some wildcardText
+                    View = Some CaseView.All
+                    Statuses = [ CaseStatus.Opened ]
+                    Order = CaseListOrder.Received
+                    Dates =
+                        Map.ofList
+                            [
+                                CaseDateFilter.ReceivedFrom, date "2018-01-01"
+                                CaseDateFilter.ReceivedThrough, date "2018-02-28"
+                            ]
+                }
+
+            let cases = ExportSelection.Cases filter
+
+            let reminders =
+                ExportSelection.Reminders
+                    { ReminderListRequest.empty with
+                        Text = Some "MATRIX reminder"
+                    }
+
+            let summary grouping =
+                ExportSelection.CaseSummary
+                    {
+                        Filter = filter
+                        GroupBy = Some grouping
+                    }
+
+            let months = summary CaseGrouping.ReceivedMonth
+
+            let firstCursor selection =
+                task {
+                    use! response = send selection None
+                    let! _, next = readCsvPage response
+
+                    return
+                        next
+                        |> Option.defaultWith (fun () ->
+                            failtest "First page must have a continuation")
+                }
+
+            let! caseCursor = firstCursor cases
+            let! reminderCursor = firstCursor reminders
+            let! reportCursor = firstCursor months
+
+            let! inserted =
+                openCase 71005 "E" literalPolicy (Some "2018-01-01") (Some("EUR", "3"))
+
+            accepted inserted |> ignore
+            do! addReminder 71013 "E" "2027-02-01"
+
+            for selection, cursor in
+                [ cases, caseCursor; reminders, reminderCursor; months, reportCursor ] do
+                use! response = send selection (Some cursor)
+                do! expectChanged response
+
+            let reference alias = issuedCaseReference fixture alias
+
+            let caseId alias =
+                match caseTarget fixture alias with
+                | CaseSelector.Id id -> CaseId.format id
+                | _ -> failtest "Expected a fixture Case ID"
+
+            let identities (pages: string list) =
+                pages
+                |> String.concat ""
+                |> fun text -> text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
+                |> Array.skip 1
+                |> Array.map (fun row -> row.Split(',')[0])
+                |> Array.toList
+
+            let! freshCases = walkCsv (send cases)
+            let! freshReminders = walkCsv (send reminders)
+            let! freshMonths = walkCsv (send months)
+            let freshIds = [ caseId "E"; caseId "A"; caseId "B" ]
+
+            Expect.equal
+                (identities freshCases)
+                freshIds
+                "The fresh case traversal includes the earlier insert"
+
+            Expect.equal
+                (identities freshReminders)
+                freshIds
+                "The fresh reminder traversal follows due order"
+
+            Expect.equal
+                (String.concat "" freshMonths
+                 |> fun text ->
+                     text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries) |> Array.skip 1)
+                [| "2018-01,2,EUR,3,2,,,,"; "2018-02,1,USD,12,1,,,," |]
+                "Fresh CSV includes both months and independently expected totals"
+
+            let listPayload filter =
+                Api.caseList.Input.Write
+                    {
+                        Filter = filter
+                        ConsistentSnapshot = None
+                        Page = { Limit = 10; AfterCursor = None }
+                    }
+                |> WireWriter.bytes
+
+            let listJson representation filter =
+                task {
+                    use! response =
+                        host.CallResponse(
+                            Api.caseList.Token,
+                            listPayload filter,
+                            credential,
+                            representation = representation
+                        )
+
+                    let! bytes = response.Content.ReadAsByteArrayAsync()
+                    use json = Text.Json.JsonDocument.Parse(ReadOnlyMemory<byte> bytes)
+                    let outcome = json.RootElement.GetProperty("outcome")
+
+                    Expect.equal
+                        (outcome.GetProperty("kind").GetString())
+                        "SUCCEEDED"
+                        "Authenticated read"
+
+                    return outcome.Clone()
+                }
+
+            let reminderIds =
+                String.concat "" freshReminders
+                |> fun text -> text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
+                |> Array.skip 1
+                |> Array.map (fun row -> row.Split(',')[2])
+                |> Array.toList
+
+            let expectedReminderIds =
+                [ 71013; 71011; 71012 ]
+                |> List.map (fun number -> (id fixture number).ToString("D"))
+
+            Expect.equal
+                reminderIds
+                expectedReminderIds
+                "The fresh reminder traversal includes the earlier reminder"
+
+            let! data = listJson Representation.Data filter
+            let payload = data.GetProperty("data")
+
+            let ids =
+                payload.GetProperty("items").EnumerateArray()
+                |> Seq.map (fun item -> nonNull (item.GetProperty("caseId").GetString()))
+                |> Seq.toList
+
+            Expect.equal ids freshIds "DATA list and paged CSV agree with the fixed IDs"
+
+            let all =
+                payload.GetProperty("viewCounts").EnumerateArray()
+                |> Seq.find (fun item -> item.GetProperty("view").GetString() = "ALL")
+
+            Expect.equal (all.GetProperty("count").GetInt32()) 3 "The ALL count is at case grain"
+
+            let! exact =
+                listJson
+                    Representation.Human
+                    { filter with
+                        Text = Some(reference "C")
+                    }
+
+            let exactJson = exact.GetProperty("document").GetRawText()
+
+            Expect.stringContains
+                exactJson
+                (caseId "C")
+                "Issued reference opens even when the date filter excludes its row"
+
+            let! historic =
+                listJson
+                    Representation.Data
+                    { CaseListFilter.empty<string> with
+                        Text = Some "HIST-2017-001"
+                    }
+
+            let historic = historic.GetProperty("data")
+
+            Expect.equal
+                (historic.GetProperty("items").GetArrayLength())
+                1
+                "External reference remains searchable"
+
+            Expect.equal
+                (historic.GetProperty("exactReference").ValueKind)
+                Text.Json.JsonValueKind.Null
+                "External reference is never an exact case match"
+
+            let! movingCursor = firstCursor cases
+
+            let changeCase number alias revision field value =
+                Service.executeSubmission
+                    owner
+                    (request
+                        fixture
+                        number
+                        alias
+                        revision
+                        "case.amendRegistration"
+                        (Map.ofList [ Submissions.field field, SubmissionValue.Text value ]))
+                    token
+
+            let! moved = changeCase 71030 "B" 1L BusinessField.ReceivedDate "2018-01-02"
+            accepted moved |> ignore
+            use! reordered = send cases (Some movingCursor)
+            do! expectChanged reordered
+            let! afterMove = walkCsv (send cases)
+
+            Expect.equal
+                (identities afterMove)
+                [ caseId "E"; caseId "B"; caseId "A" ]
+                "Only the order changed"
+
+            // Separate currency rows still supply a continuation when all cases share a month.
+            let! contributingCursor = firstCursor months
+
+            let! updated =
+                Service.executeSubmission
+                    owner
+                    (request
+                        fixture
+                        71031
+                        "B"
+                        2L
+                        "case.amendRegistration"
+                        (Map.ofList
+                            [
+                                Submissions.field BusinessField.ClaimedAmount,
+                                SubmissionValue.Text "17"
+                                Submissions.field BusinessField.ClaimedCurrency,
+                                SubmissionValue.Text "USD"
+                            ]))
+                    token
+
+            accepted updated |> ignore
+            use! changedTotal = send months (Some contributingCursor)
+            do! expectChanged changedTotal
+            let! afterContribution = walkCsv (send months)
+
+            Expect.stringContains
+                (String.concat "" afterContribution)
+                "2018-01,3,USD,17,1,,,,"
+                "New amount at the same group position"
+
+            let actor = CaseFixtures.actorId (id fixture 1) |> ActorId.format
+
+            for number, alias in [ 71040, "A"; 71041, "B"; 71042, "E" ] do
+                let! assigned =
+                    Service.executeSubmission
+                        owner
+                        (Submissions.createRaw
+                            "work.update"
+                            (id fixture number)
+                            (OperationBinding.Work(caseTarget fixture alias, 0L))
+                            (Submissions.work
+                                {
+                                    Responsible = WorkValue.Set actor
+                                    Summary = WorkValue.Keep
+                                }))
+                        token
+
+                accepted assigned |> ignore
+
+            let responsible = summary CaseGrouping.Responsible
+            let! captionCursor = firstCursor responsible
+
+            let! rename =
+                personSubmission
+                    fixture.Store
+                    (id fixture 71043)
+                    fixture.Owner
+                    None
+                    "people.setProfile"
+                    (Submissions.profile
+                        { DomainInputs.ownerProfile with
+                            DisplayName = "Matrix renamed account"
+                        })
+
+            let! renamed = Service.executeSubmission owner rename token
+            acceptedPeople renamed
+            use! changedCaption = send responsible (Some captionCursor)
+            do! expectChanged changedCaption
+            let! afterCaption = walkCsv (send responsible)
+
+            Expect.equal
+                (identities afterCaption)
+                [ actor; actor ]
+                "Report CSV retains the stable group key"
+
+            let summaryInput =
+                Api.caseSummary.Input.Write
+                    {
+                        Selection =
+                            {
+                                Filter = filter
+                                GroupBy = Some CaseGrouping.Responsible
+                            }
+                        Page = { Limit = 10; AfterCursor = None }
+                    }
+                |> WireWriter.bytes
+
+            use! freshCaption =
+                host.CallResponse(
+                    Api.caseSummary.Token,
+                    summaryInput,
+                    credential,
+                    representation = Representation.Human
+                )
+
+            let! caption = freshCaption.Content.ReadAsStringAsync()
+
+            Expect.stringContains
+                caption
+                "Matrix renamed account"
+                "Fresh HUMAN report displays the current caption"
+
+            let reader = principal "csv-matrix-reader"
+
+            let! register =
+                personSubmission
+                    fixture.Store
+                    (id fixture 71050)
+                    reader
+                    None
+                    "people.register"
+                    (Map.fold
+                        (fun values key value -> Map.add key value values)
+                        (Submissions.principal reader)
+                        (Submissions.profile DomainInputs.actorProfile))
+
+            let! registered = Service.executeSubmission owner register token
+            acceptedPeople registered
+
+            let changeGrant operation alias active =
+                task {
+                    let! result =
+                        grant
+                            owner
+                            (id fixture operation)
+                            reader
+                            {
+                                Role = Role.CaseReader
+                                Scope = caseGrant fixture alias
+                            }
+                            active
+
+                    acceptedPeople result
+                }
+
+            do! changeGrant 71051 "A" true
+            do! changeGrant 71052 "B" true
+
+            use scopedHost =
+                new TestServerFixture.Host(
+                    true,
+                    forActor = core fixture,
+                    installationId = fixture.InstallationId
+                )
+
+            let! _ =
+                scopedHost.Send(
+                    Net.Http.HttpMethod.Post,
+                    "/__test/login?subject=csv-matrix-reader",
+                    None,
+                    []
+                )
+
+            let! scopedCredential = scopedHost.Token()
+            let scoped = sendPage scopedHost scopedCredential fixture.InstallationId cases
+            let! allowed = walkCsv scoped
+
+            Expect.equal
+                (identities allowed)
+                [ caseId "B"; caseId "A" ]
+                "A scoped reader cannot see the third case"
+
+            use! allowedFirst = scoped None
+            let! _, allowedCursor = readCsvPage allowedFirst
+            Expect.isSome allowedCursor "Reader can initially continue"
+
+            do! changeGrant 71053 "A" false
+            use! revoked = scoped allowedCursor
+            do! expectChanged revoked
+            let! afterRevocation = walkCsv scoped
+
+            Expect.equal
+                (identities afterRevocation)
+                [ caseId "B" ]
+                "Fresh export discloses only current access"
+
+            do! changeGrant 71056 "A" true
+            use! beforeGrant = scoped None
+            let! _, priorScope = readCsvPage beforeGrant
+            Expect.isSome priorScope "There is another page before expanding access"
+
+            do! changeGrant 71057 "E" true
+            use! expanded = scoped priorScope
+            do! expectChanged expanded
+            let! afterGrant = walkCsv scoped
+
+            Expect.equal
+                (identities afterGrant)
+                [ caseId "E"; caseId "B"; caseId "A" ]
+                "A newly authorized case before the cursor appears on a fresh walk"
+
+            let! steward =
+                grant
+                    owner
+                    (id fixture 71054)
+                    fixture.Owner
+                    {
+                        Role = Role.DataSteward
+                        Scope = GrantTarget.Installation
+                    }
+                    true
+
+            acceptedPeople steward
+
+            let allCases = ExportSelection.Cases CaseListFilter.empty
+            let! retainedCursor = firstCursor allCases
+
+            let! erased =
+                Service.executeSubmission
+                    owner
+                    (request fixture 71055 "A" 1L "case.erase" Map.empty)
+                    token
+
+            accepted erased |> ignore
+            use! afterErasure = send allCases (Some retainedCursor)
+            do! expectChanged afterErasure
+            let! current = walkCsv (send allCases)
+
+            Expect.contains
+                (identities current)
+                (caseId "A")
+                "The erased case keeps its reference position and ID"
+        finally
+            fixture.Dispose()
+    }
+
 [<Tests>]
 let tests =
-    testCaseAsync
-        "real bounded CSV export host matches four multi-page formats and refuses late failures atomically"
-        (async { do! qualify () |> Async.AwaitTask })
+    testList
+        "CSV host"
+        [
+            testCaseAsync
+                "real bounded CSV export host matches four multi-page formats and refuses late failures atomically"
+                (async { do! qualify () |> Async.AwaitTask })
+            testCaseAsync
+                "paged CSV rejects insertions before the cursor, order, amounts, captions, access changes and erasure"
+                (async { do! changingPagedExports () |> Async.AwaitTask })
+        ]

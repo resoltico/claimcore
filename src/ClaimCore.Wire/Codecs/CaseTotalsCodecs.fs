@@ -169,10 +169,11 @@ module CaseTotalsCodecs =
         |> named "CaseMoneyRow"
 
     let summary =
-        (record (fun counts basis groupBy rows cursor ->
+        (record (fun counts basis scopeEmpty groupBy rows cursor ->
             {
                 CaseWorklistSummary.Basis = basis
                 Counts = counts
+                AuthorizedScopeEmpty = scopeEmpty
                 GroupBy = groupBy
                 Rows = rows
                 NextCursor = cursor
@@ -180,6 +181,7 @@ module CaseTotalsCodecs =
         : Fields<CaseWorklistSummary, _>)
         |> field "counts" _.Counts counts
         |> field "basis" _.Basis ResponseScalars.workDateBasis
+        |> field "authorizedScopeEmpty" _.AuthorizedScopeEmpty boolean
         |> optionalField "groupBy" _.GroupBy (VocabularyCodec.create CaseGrouping.vocabulary)
         |> field "rows" _.Rows (list Paging.MaximumPageSize row)
         |> field

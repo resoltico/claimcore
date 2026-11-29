@@ -170,10 +170,10 @@
     "source": "31ab8703d7b9"
   },
   "cli.help.liveTraversal": {
-    "text": "各ページは読み取り時点のアクセス権と案件情報を使用します。\n同時変更により行が移動、重複、または欠落することがあります。\n--allは全ページを読みますが、結果を固定しません。",
-    "source": "062e67791557"
-  },
-  "cli.help.recovery": {
+    "text": "テキストと JSON のページではアクセス権を再確認し、最初のページからのやり直しが必要な場合があります。--consistent-snapshot が利用できる場合は、台帳の状態が変わっていないことを要求できます。\nCSV は専用の継続カーソルを検証します。--consistent-snapshot は併用できません。--all --format csv で後続ページが拒否された場合、stdout に出力済みのデータは残り、エクスポートが不完全であることを通知して終了します。",
+    "source": "446bd2885523",
+    "machineMade": true
+  },  "cli.help.recovery": {
     "text": "`recovery list`で未確認の変更を一覧表示します。\n`recovery check ATTEMPT_ID`で確認します。対話モードでは回答の確定を待ちます。\n機械向け出力には--format jsonを使用してください。\n再起動後の確認は以前の変更を再送信しません。",
     "source": "bd12b72bd432"
   },

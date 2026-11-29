@@ -225,6 +225,21 @@ module internal CaseSetQueries =
                         return None
         }
 
+    let private authorizedScopeEmpty (tx: ReadTx) (selection: CaseSelection) empty =
+        task {
+            if tx.ExportSnapshot || not empty then
+                return false
+            else
+                let! exists =
+                    FamilyReads.caseExists
+                        tx
+                        { selection with
+                            Filter = CaseListFilter.empty
+                        }
+
+                return not exists
+        }
+
     let private listWith
         finalize
         reject
@@ -292,37 +307,22 @@ module internal CaseSetQueries =
                                                     | Error fault -> return Outcome.Failed fault
                                                     | Ok items ->
                                                         let! exact =
-                                                            exactReference
-                                                                services
-                                                                tx
-                                                                request.Filter.Text
-
-                                                        let! authorizedScopeEmpty =
-                                                            if
-                                                                List.isEmpty items
-                                                                && page.Next.IsNone
-                                                                && request.Page.AfterCursor.IsNone
-                                                                && exact.IsNone
-                                                            then
-                                                                task {
-                                                                    let scope =
-                                                                        { selection.Selection with
-                                                                            Filter =
-                                                                                CaseListFilter
-                                                                                    .empty
-                                                                        }
-
-                                                                    let! exists =
-                                                                        FamilyReads.caseExists
-                                                                            tx
-                                                                            scope
-
-                                                                    return not exists
-                                                                }
-                                                            else
+                                                            if tx.ExportSnapshot then
                                                                 System.Threading.Tasks
                                                                     .Task.FromResult
-                                                                    false
+                                                                    None
+                                                            else
+                                                                exactReference
+                                                                    services
+                                                                    tx
+                                                                    request.Filter.Text
+
+                                                        let! scopeEmpty =
+                                                            authorizedScopeEmpty
+                                                                tx
+                                                                selection.Selection
+                                                                (List.isEmpty items
+                                                                 && request.Page.AfterCursor.IsNone)
 
                                                         let! counts =
                                                             if tx.ExportSnapshot then
@@ -344,7 +344,7 @@ module internal CaseSetQueries =
                                                                     ViewCounts = counts
                                                                     ExactReference = exact
                                                                     AuthorizedScopeEmpty =
-                                                                        authorizedScopeEmpty
+                                                                        scopeEmpty
                                                                     Offers =
                                                                         if maintenance.Active then
                                                                             []
@@ -465,11 +465,18 @@ module internal CaseSetQueries =
                                             match! scope with
                                             | Error refusal -> return Outcome.Rejected refusal
                                             | Ok((counts, rows, _), next) ->
+                                                let! scopeEmpty =
+                                                    authorizedScopeEmpty
+                                                        tx
+                                                        selection
+                                                        (counts.Total = 0L)
+
                                                 return
                                                     Outcome.Succeeded
                                                         {
                                                             Basis = basis
                                                             Counts = counts
+                                                            AuthorizedScopeEmpty = scopeEmpty
                                                             GroupBy = grouping
                                                             Rows = rows
                                                             NextCursor = next

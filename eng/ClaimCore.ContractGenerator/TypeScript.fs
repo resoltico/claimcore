@@ -216,6 +216,9 @@ module TypeScript =
                     method = "POST"
                     mediaType = ExportTransport.successMediaType
                     filenames = ExportTransport.filenamesByQuery
+                    completeHeader = ExportTransport.completeHeader
+                    completeValue = ExportTransport.completeValue
+                    nextHeader = ExportTransport.nextHeader
                     maximumResponseBytes = Limits.MaximumResponseBytes
                 |}
             )

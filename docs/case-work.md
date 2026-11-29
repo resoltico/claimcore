@@ -325,11 +325,16 @@ Use **Next report page** to continue and **Restart report** to return to page 1.
 becomes invalid, restart the report to refresh the selection. For a temporary read failure,
 **Try again** reloads the requested page.
 
-**Export case list CSV** and **Export report CSV** export the complete selected list or grouped report.
-Activity and reminders retain **Download CSV** for their own selections. A grouped report's CSV is independent of the page you are viewing. A
-disclosure refusal blocks its download until the report confirms access again. The reminder
-export includes kind, completion date and deadline outcome. A denied or oversized export returns
-an explanation in place of a file.
+**Export case list CSV** and **Export report CSV** download the current selection. A case report
+can be exported with or without grouping. The export uses the selected grouping and filters
+regardless of the report page on screen. If a continuation is refused, restart from the first
+page to confirm the current selection before exporting. Empty results distinguish a filter
+with no matches from an accessible scope with no cases.
+
+Activity and reminders retain **Download CSV** for their own selections. The reminder export
+includes kind, completion date and deadline outcome. A denied, oversized or interrupted
+export displays an explanation and leaves no partial download. See
+[CSV downloads](integrating.md#csv-downloads) for the API and CLI completion rules.
 
 ## Daily reminder digest
 

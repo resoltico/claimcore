@@ -64,6 +64,7 @@ type CaseWorklistSummary =
     {
         Basis: WorkDateBasis
         Counts: CaseWorklistCounts
+        AuthorizedScopeEmpty: bool
         GroupBy: CaseGrouping option
         Rows: CaseMoneyRow list
         NextCursor: string option

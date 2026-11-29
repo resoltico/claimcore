@@ -264,7 +264,13 @@ module Discovery =
                 + MessageCatalogs.renderCli rendering.Language CliMessage.GlobalOptions
                 + "\n  "
                 + String.concat "\n  " globals
-                + "\n")
+                + "\n"
+                + (if CommandGrammar.formats operation |> List.contains "csv" then
+                       "\n"
+                       + MessageCatalogs.renderCli rendering.Language CliMessage.LiveTraversalHelp
+                       + "\n"
+                   else
+                       ""))
         | None when matches.IsEmpty -> None
         | None ->
             matches

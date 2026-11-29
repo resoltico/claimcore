@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Update CSV clients to require the completion header and matching continuation. Restart saved export traversals and omit `--consistent-snapshot` with CLI CSV.
+- Paged case, reminder and report CSV refuse a changed selection. CLI CSV with `--all` marks earlier stdout bytes incomplete and exits nonzero if a later page fails.
+- Export grouped or ungrouped case reports from Web with the current filters. Empty reports distinguish a selection with no matches from an empty accessible scope.
+
 - Start a [fresh format-13 installation](docs/operating.md#install-a-fresh-register). Keep the prior matching build and installation material for old backups or accepted attempts.
 - Deploy matching server, Web and CLI builds and regenerate API clients. Case facts no longer carry the reference. Earlier development format-13 installations are incompatible.
 - Use `nextActionTiming` or `--next-action-timing` for case filters and `ASSIGNED_TO_ME` or `--assignment assigned-to-me` for recorded assignments. The reminder `due` filter stays.

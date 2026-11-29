@@ -47,7 +47,8 @@ type private ExportReadBasis =
         Actor: ActorId
         Credential: (PrincipalKey * VerifiedCredential) option
         EncryptionGeneration: Guid
-        GroupMembers: string option
+        TraversalWitness: string option
+        PageDate: DateOnly option
     }
 
 /// Fingerprint of the canonical export selection and paging options supplied by the transport.
@@ -200,8 +201,8 @@ module Service =
             PeopleHistory = PeopleQueries.historyForExport services
         }
 
-    /// Run the entire bounded export traversal through one read-only provider snapshot.
-    let private readExportSnapshot (services: ServiceContext) selection continuation token work =
+    /// Run a bounded traversal or one explicit page through a read-only provider snapshot.
+    let private readExportSnapshot (services: ServiceContext) continuation token work =
         task {
             let! result =
                 services.Store.Read
@@ -220,97 +221,64 @@ module Service =
                                         | Error refusal ->
                                             return Outcome.Rejected refusal, Some requester.ActorId
                                         | Ok(after, seal) ->
-                                            let! membership =
-                                                task {
-                                                    match selection with
-                                                    | ExportSelection.CaseSummary summary ->
-                                                        let request =
-                                                            {
-                                                                ConsistentSnapshot = None
-                                                                CaseListRequest.Filter =
-                                                                    summary.Filter
-                                                                Page =
-                                                                    {
-                                                                        Limit =
-                                                                            Paging.MaximumPageSize
-                                                                        AfterCursor = None
-                                                                    }
-                                                            }
+                                            let mutable traversal = None
 
-                                                        match
-                                                            CaseSetQueries.selectCases
-                                                                services.Principal
+                                            let exportTx =
+                                                tx.ForExport(
+                                                    continuation.IsSome,
+                                                    fun witness -> traversal <- Some witness
+                                                )
+
+                                            let snapshot =
+                                                mapStore
+                                                    (fun _ ->
+                                                        { new IStore with
+                                                            member _.Read operation =
+                                                                task {
+                                                                    operation.CancellationToken
+                                                                        .ThrowIfCancellationRequested()
+
+                                                                    let! value =
+                                                                        operation.Work exportTx
+
+                                                                    return Ok value
+                                                                }
+
+                                                            member _.Context _ =
+                                                                invalidOp
+                                                                    "Export cannot change requester context."
+
+                                                            member _.Write _ =
+                                                                invalidOp
+                                                                    "Export cannot change register state."
+
+                                                            member _.RecordDisclosure(_, _) =
+                                                                invalidOp
+                                                                    "Export disclosure must follow the release read."
+                                                        })
+                                                    services
+
+                                            let! rendered = work (exportSource snapshot) after seal
+
+                                            return
+                                                Outcome.Succeeded(
+                                                    rendered,
+                                                    {
+                                                        Installation = tx.InstallationId
+                                                        Actor = requester.ActorId
+                                                        Credential = tx.Credential
+                                                        EncryptionGeneration = tx.Cipher.Generation
+                                                        TraversalWitness = traversal
+                                                        PageDate =
+                                                            continuation
+                                                            |> Option.map (fun _ ->
                                                                 (ServiceContext.basis
                                                                     services
                                                                     tx.ObservedAt)
-                                                                request
-                                                                actor
-                                                        with
-                                                        | Error refusal -> return Error refusal
-                                                        | Ok query ->
-                                                            let! witness =
-                                                                CaseSummaryQuery.witness
-                                                                    tx.Connection
-                                                                    query.Selection
-                                                                    summary.GroupBy
-                                                                    token
-
-                                                            return Ok(Some witness)
-                                                    | _ -> return Ok None
-                                                }
-
-                                            match membership with
-                                            | Error refusal ->
-                                                return
-                                                    Outcome.Rejected refusal, Some requester.ActorId
-                                            | Ok members ->
-                                                let exportTx = tx.ForExport
-
-                                                let snapshot =
-                                                    mapStore
-                                                        (fun _ ->
-                                                            { new IStore with
-                                                                member _.Read operation =
-                                                                    task {
-                                                                        operation.CancellationToken
-                                                                            .ThrowIfCancellationRequested()
-
-                                                                        let! value =
-                                                                            operation.Work exportTx
-
-                                                                        return Ok value
-                                                                    }
-
-                                                                member _.Context _ =
-                                                                    invalidOp
-                                                                        "Export cannot change requester context."
-
-                                                                member _.Write _ =
-                                                                    invalidOp
-                                                                        "Export cannot change register state."
-
-                                                                member _.RecordDisclosure(_, _) =
-                                                                    invalidOp
-                                                                        "Export disclosure must follow the release read."
-                                                            })
-                                                        services
-
-                                                let! rendered =
-                                                    work (exportSource snapshot) after seal
-
-                                                return
-                                                    Outcome.Succeeded(
-                                                        rendered,
-                                                        {
-                                                            Installation = tx.InstallationId
-                                                            Actor = requester.ActorId
-                                                            Credential = tx.Credential
-                                                            EncryptionGeneration =
-                                                                tx.Cipher.Generation
-                                                            GroupMembers = members
-                                                        }
-                                                    ),
-                                                    Some requester.ActorId
+                                                                    .BusinessDate)
+                                                    }
+                                                ),
+                                                Some requester.ActorId
                                     | _ ->
                                         return
                                             QueryResults.unavailable,
@@ -322,6 +290,12 @@ module Service =
             | Ok observation -> return observation
             | Error failure -> return QueryResults.failure failure, None
         }
+
+    let private changedTraversal before after =
+        before.PageDate.IsSome
+        && (before.PageDate <> after.PageDate
+            || (after.TraversalWitness.IsSome
+                && before.TraversalWitness <> after.TraversalWitness))
 
     let private releaseExport
         (services: ServiceContext)
@@ -336,8 +310,18 @@ module Service =
             if before <> after || manifest <> current then
                 let refusal = DisclosureReads.redacted after.Actor DisclosureKind.Export
 
-                return!
-                    DisclosureReads.release services token (QueryResults.unavailable, Some refusal)
+                let outcome =
+                    if
+                        changedTraversal before after
+                        || (before = after
+                            && before.PageDate.IsSome
+                            && before.TraversalWitness.IsSome)
+                    then
+                        Outcome.Rejected Refusal.TraversalChanged
+                    else
+                        QueryResults.unavailable
+
+                return! DisclosureReads.release services token (outcome, Some refusal)
             else
                 let disclosure =
                     { DisclosureReads.success after.Actor DisclosureKind.Export caseId None with
@@ -358,7 +342,7 @@ module Service =
         materialize
         =
         let read () =
-            readExportSnapshot services selection continuation token materialize
+            readExportSnapshot services continuation token materialize
 
         let refuse actor outcome =
             let event =
@@ -402,8 +386,14 @@ module Service =
                             Outcome.Rejected
                             Outcome.Failed
                             (DisclosureReads.content released)
-                | (Outcome.Succeeded(Error _, _), actor) ->
-                    return! refuse actor QueryResults.unavailable
+                | (Outcome.Succeeded(Error _, after), actor) ->
+                    let outcome =
+                        if changedTraversal before after then
+                            Outcome.Rejected Refusal.TraversalChanged
+                        else
+                            QueryResults.unavailable
+
+                    return! refuse actor outcome
                 | (Outcome.Rejected refusal, actor) ->
                     return! refuse actor (Outcome.Rejected refusal)
                 | (Outcome.Failed fault, _) -> return Outcome.Failed fault

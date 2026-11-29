@@ -14,18 +14,30 @@ type internal ReadTx
         cipher: InstallationCipher,
         observedAt: DateTimeOffset,
         token: CancellationToken,
-        ?exportSnapshot: bool
+        ?export: bool * (string -> unit)
     ) =
-    member this.ForExport =
+    member this.ForExport(paged, observeTraversal) =
         let export =
-            ReadTx(connection, installation, cipher, observedAt, token, exportSnapshot = true)
+            ReadTx(
+                connection,
+                installation,
+                cipher,
+                observedAt,
+                token,
+                export = (paged, observeTraversal)
+            )
 
         export.Credential <- this.Credential
         export
 
     member val Credential: (PrincipalKey * VerifiedCredential) option = None with get, set
 
-    member _.ExportSnapshot = defaultArg exportSnapshot false
+    member _.ExportSnapshot = export.IsSome
+    member _.PagedExport = export |> Option.exists fst
+
+    member _.ObserveExportTraversal(witness) =
+        export |> Option.iter (fun (_, observe) -> observe witness)
+
     member _.Connection = connection
     member _.InstallationId = installation.InstallationId
     member _.Cipher = cipher

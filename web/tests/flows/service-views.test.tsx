@@ -612,6 +612,7 @@ it.each([
     new Response(payload, {
       headers: {
         "content-type": csvExportTransport.mediaType,
+        "ClaimCore-Export-Complete": "true",
         "content-length": String(payload.length),
         "content-encoding": "identity",
         "content-disposition": `attachment; filename="${csvExportTransport.filenames[endpoint]}"`,

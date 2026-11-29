@@ -846,6 +846,7 @@
               "businessDate": "2026-01-01",
               "timeZone": "Etc/UTC"
             },
+            "authorizedScopeEmpty": false,
             "rows": [
               {
                 "count": 2,
@@ -3239,6 +3240,7 @@
               "timeZone": "Etc/UTC"
             },
             "groupBy": "RECEIVED_MONTH",
+            "authorizedScopeEmpty": false,
             "rows": [
               {
                 "count": 1,

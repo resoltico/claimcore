@@ -170,10 +170,10 @@
     "source": "31ab8703d7b9"
   },
   "cli.help.liveTraversal": {
-    "text": "Jede Listenseite nutzt Zugriff und Fallangaben zum Zeitpunkt des Lesens.\nGleichzeitige Änderungen können Zeilen verschieben, wiederholen oder auslassen.\n--all liest alle Seiten, friert die Ergebnisse aber nicht ein.",
-    "source": "062e67791557"
-  },
-  "cli.help.recovery": {
+    "text": "Text- und JSON-Seiten prüfen den Zugriff erneut und können einen Neustart ab Seite eins erfordern. Mit --consistent-snapshot muss der Registerzustand gleich bleiben, sofern die Option angeboten wird.\nCSV prüft seinen eigenen Fortsetzungscursor. --consistent-snapshot ist dabei unzulässig. Wird bei --all --format csv eine spätere Seite abgelehnt, bleiben die bereits geschriebenen Bytes auf stdout erhalten. Der Befehl endet mit einem Hinweis auf den unvollständigen Export.",
+    "source": "446bd2885523",
+    "machineMade": true
+  },  "cli.help.recovery": {
     "text": "Zeigen Sie unbestätigte Änderungen mit `recovery list` an.\nPrüfen Sie eine mit `recovery check ATTEMPT_ID`; interaktive Prüfungen warten auf die endgültige Antwort.\nNutzen Sie --format json für maschinenlesbare Ausgabe.\nNach einem Neustart werden frühere Änderungen geprüft und nicht erneut gesendet.",
     "source": "bd12b72bd432"
   },

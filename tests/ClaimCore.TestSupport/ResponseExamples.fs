@@ -360,6 +360,7 @@ let internal replies () : IEndpointOutput list =
                 (Outcome.Succeeded
                     {
                         Basis = basis
+                        AuthorizedScopeEmpty = false
                         GroupBy = None
                         Rows =
                             [

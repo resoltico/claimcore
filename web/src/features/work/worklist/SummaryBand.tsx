@@ -29,10 +29,7 @@ const isInvalidContinuation = (rejection: HumanRejection | null, cursor: string 
     rejection.advice.message.messageId,
   );
 
-const useReportExportAvailable = (
-  result: ApiResult<EndpointOutcome> | null,
-  invalidContinuation: boolean,
-) => {
+const useReportExportAvailable = (result: ApiResult<EndpointOutcome> | null) => {
   const [admitted, setAdmitted] = useState(false);
   if (result === null) {
     return admitted;
@@ -40,7 +37,7 @@ const useReportExportAvailable = (
   const authorized = result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED";
   const refused =
     isDisclosureRefused(result) ||
-    (result.kind === "outcome" && result.value.outcome.kind === "REJECTED" && !invalidContinuation);
+    (result.kind === "outcome" && result.value.outcome.kind === "REJECTED");
   if ((authorized || refused) && admitted !== authorized) {
     setAdmitted(authorized);
   }
@@ -76,7 +73,7 @@ const ReportRead = ({
     outcome?.kind === "REJECTED" ? outcome.rejection : null,
     cursor,
   );
-  const exportAuthorized = useReportExportAvailable(query.result, invalidContinuation);
+  const exportAuthorized = useReportExportAvailable(query.result);
 
   const next = summary?.nextCursor ?? null;
   const announcement = () =>
@@ -142,13 +139,11 @@ const ReportRead = ({
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement()}
       </p>
-      {selection.groupBy === undefined ? null : (
-        <CsvExportButton
-          selection={{ query: apiEndpoints.caseSummary, selection }}
-          available={exportAvailable && exportAuthorized}
-          label="ui.exportReportCsv"
-        />
-      )}
+      <CsvExportButton
+        selection={{ query: apiEndpoints.caseSummary, selection }}
+        available={exportAvailable && exportAuthorized}
+        label="ui.exportReportCsv"
+      />
       {content()}
       {navigation()}
     </>

@@ -505,7 +505,7 @@ or payable can change currencies. Absent endpoints have blank currency and amoun
 negative net is written as a canonical signed number. Spreadsheet formula protection still applies
 to free-text values such as references.
 
-### Bounded CSV download
+### CSV downloads
 
 `POST /api/export` is a separate media contract. Its closed `query` selects `case.list`,
 `case.summary`, `case.timeline`, `reminder.list` or `people.history`; `selection` uses that query's existing filters
@@ -515,7 +515,10 @@ authentication/origin/antiforgery and installation headers. CSV is not a represe
 A success is complete UTF-8 `text/csv` with identity content encoding, exact `Content-Length`, a fixed
 safe attachment filename and the confirmed `ClaimCore-Installation`. JSON failures retain typed
 Core refusal/fault meaning or bounded-export resource advice. OpenAPI describes both media bodies.
-The complete CSV is buffered before success delivery, bounded by the shared response-byte limit.
+Each successful response is buffered before delivery and bounded by the shared response-byte limit.
+A successful empty list has a CSV header and zero data rows. An ungrouped case report retains
+its explicit overall zero-count row when the selection is empty. A refusal has a JSON body
+and no CSV download or completion headers.
 The Server cancels processing after 15 seconds, independently of the browser's response deadline;
 request abort and host shutdown also cancel it. Read admission remains held through actual cleanup
 and delivery. A later-page refusal, storage failure, impossible continuation or size overflow does
@@ -528,12 +531,30 @@ against the buffered output. A changed or erased disclosure fails the download. 
 observation is the disclosure cut. Revocation after that cut applies to subsequent requests.
 ClaimCore commits the disclosure audit event and obtains independent recovery acknowledgement before sending successful bytes.
 CSV scalar formatting is canonical and fallback account captions use the source English catalog.
-For an explicit page traversal, the client sends `ClaimCore-Export-Page-Size` and passes each
-`ClaimCore-Export-Next` value back as `ClaimCore-Export-After`. Each page has its own release cut
-and event. The CSV header appears on the first page. CLI streaming keeps bytes already emitted
-and reports incomplete output with a nonzero exit if a later page fails. Browser downloads validate
-media, identity encoding, complete declared byte
-length and owner/installation scope before creating a Blob, then release temporary object URLs.
+For an explicit page traversal, send `ClaimCore-Export-Page-Size` on every request and pass
+`ClaimCore-Export-Next` back unchanged as `ClaimCore-Export-After`. Use the same installation,
+actor, selection and page size. Export cursors are separate from JSON read cursors.
+Each CSV success has `ClaimCore-Export-Complete: true` or `false`. A bounded export or final
+page has `true` and no next cursor. A nonfinal page has `false` and exactly one next cursor.
+The CSV header appears only on the first page. Admit the declared number of bytes and the
+expected media, filename, identity encoding and installation on every page before using it.
+
+Each page has its own authorized release cut and audit event. Cases validate selected IDs,
+sort keys and whether case contents remain present. Reminders validate selected reminder IDs and due order. Case reports validate case
+membership, facets, contributions, groups and responsible account captions. The CSV group
+key for a responsible account remains its stable Actor ID. An earlier insertion, order move,
+report change or change to the authorized selection requires a fresh traversal and can refuse
+even the final page with `TRAVERSAL_CHANGED`. Loss of access can also refuse the request.
+History continues below the accepted effect position, with current authorization and
+disclosure at each release. Newer history belongs to a fresh traversal.
+
+A completed traversal requires an admitted final page. The completion claim is limited
+to the page release cuts. Facts that change after the final cut belong to a later observation.
+CLI `--all --format csv` keeps bytes already written to stdout and exits nonzero with an
+incomplete-export notice on stderr if a later page fails. Use a fresh traversal to replace
+those bytes. `--consistent-snapshot` is available for indicated text and JSON commands.
+Combining it with CSV is a usage error. Web requests a bounded download and validates the
+complete body and owner scope before creating a Blob.
 
 ## CLI use
 

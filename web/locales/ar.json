@@ -660,6 +660,11 @@
     "text": "قائمة الملفات (CSV)",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "بدأ تنزيل ملف CSV.",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "تصدير التقرير بصيغة CSV",
     "source": "59502c05a50e"

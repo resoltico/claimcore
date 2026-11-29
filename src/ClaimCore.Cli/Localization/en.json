@@ -44,7 +44,7 @@
   "cli.help.globalOptions": "Global options",
   "cli.help.help": "Explore command families or select a topic. Use --format json for structured help, or help exit-codes for process results.",
   "cli.help.layout": "ClaimCore structured HTTPS client. Help and discovery work offline; call and batch require authentication.\n{body}",
-  "cli.help.liveTraversal": "Each list page uses the access and case details available when it is read.\nConcurrent changes can move, repeat or omit rows.\nUsing --all reads every page; it does not freeze the results.",
+  "cli.help.liveTraversal": "Text and JSON page reads recheck access and may require restarting the traversal. Use --consistent-snapshot where offered to require the same register state.\nCSV checks its own continuation and cannot be combined with --consistent-snapshot. With --all --format csv, a later refusal leaves earlier bytes on stdout and exits with an incomplete export diagnostic.",
   "cli.help.recovery": "List unconfirmed changes with `recovery list`.\nCheck one with `recovery check ATTEMPT_ID`; interactive checks wait for a final answer.\nUse --format json for machine output.\nRestart recovery checks earlier changes without resending them.",
   "cli.help.schema": "Inspect the request and response schemas. Schema output is JSON.",
   "cli.help.shell": "Run commands interactively; use `exit` or EOF to leave.\nSign-in tokens and command history stay in memory until you leave.\nCtrl-C cancels the current command.\nSee docs/integrating.md#cli-use for quoting and recovery rules.",

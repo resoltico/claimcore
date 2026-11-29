@@ -31,6 +31,21 @@ let lifecycleEmptyView =
             let emptyScope = "There are no cases in your accessible scope."
             Expect.stringContains (render []) emptyScope "The fresh register has no readable cases"
 
+            let report arguments =
+                invoke
+                    fixture
+                    environment
+                    ([ "case"; "summary"; "--format"; "text"; "--language"; "en" ] @ arguments)
+                    Array.empty
+                    0
+                |> _.StandardOutput
+                |> Encoding.UTF8.GetString
+
+            Expect.stringContains
+                (report [])
+                emptyScope
+                "The ungrouped report identifies an empty scope"
+
             let opened =
                 invoke fixture environment [ "case"; "open"; "--format"; "json" ] Array.empty 0
                 |> parse 0
@@ -56,6 +71,17 @@ let lifecycleEmptyView =
                 Expect.isFalse
                     (filtered.Contains(emptyScope, StringComparison.Ordinal))
                     "The readable case remains in scope"
+
+            let filtered = report [ "--lifecycle"; "voided" ]
+
+            Expect.stringContains
+                filtered
+                "No case groups match this selection."
+                "The report identifies a filtered empty result"
+
+            Expect.isFalse
+                (filtered.Contains(emptyScope, StringComparison.Ordinal))
+                "The accessible scope still contains the active case."
 
             fixture.Complete()
         })

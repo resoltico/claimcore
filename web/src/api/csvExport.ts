@@ -65,6 +65,8 @@ const csvMetadata = (response: Response, selection: ExportRequest, owner: OwnerS
     disposition === `attachment; filename=${filename}`;
   if (
     length === null ||
+    response.headers.get(csvExportTransport.completeHeader) !== csvExportTransport.completeValue ||
+    response.headers.has(csvExportTransport.nextHeader) ||
     response.headers.get("content-encoding")?.trim().toLowerCase() !== "identity" ||
     !safeDisposition ||
     response.headers.get("ClaimCore-Installation") !== owner.installationId

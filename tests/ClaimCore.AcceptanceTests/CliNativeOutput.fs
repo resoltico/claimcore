@@ -443,43 +443,42 @@ let summaryCsv (fixture: PublishedFixture.Fixture) =
     let reference index = prefix + "-" + string index
     let start = DateOnly(2018, 1, 1)
 
-    let mutable issued = ""
+    let openReceived index received =
+        automation
+            fixture
+            "operation.execute"
+            {|
+                operationId = id ()
+                task = "case.open"
+                binding =
+                    {|
+                        kind = "CASE"
+                        expectedRevision = 0
+                    |}
+                inputs =
+                    dict
+                        [
+                            "field:policyNumber", reference index
+                            "field:receivedDate", received
+                            "field:claimedAmount", "1"
+                            "field:claimedCurrency", "EUR"
+                        ]
+            |}
+            0
+        |> require "ACCEPTED"
 
-    for index in 0..50 do
-        let received =
-            start
-                .AddMonths(index)
-                .ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
+    let issued =
+        [ 0..50 ]
+        |> List.map (fun index ->
+            let received =
+                start
+                    .AddMonths(index)
+                    .ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
 
-        let opened =
-            automation
-                fixture
-                "operation.execute"
-                {|
-                    operationId = id ()
-                    task = "case.open"
-                    binding =
-                        {|
-                            kind = "CASE"
-                            expectedRevision = 0
-                        |}
-                    inputs =
-                        dict
-                            [
-                                "field:policyNumber", reference index
-                                "field:receivedDate", received
-                                "field:claimedAmount", "1"
-                                "field:claimedCurrency", "EUR"
-                            ]
-                |}
-                0
-            |> require "ACCEPTED"
+            let opened = openReceived index received
 
-
-        if index = 50 then
-            issued <-
-                opened.GetProperty("subject").GetProperty("caseReference").GetString()
-                |> nonNull
+            opened.GetProperty("subject").GetProperty("caseReference").GetString()
+            |> nonNull)
 
     let header =
         "group,count,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases"
@@ -531,9 +530,11 @@ let summaryCsv (fixture: PublishedFixture.Fixture) =
 
     for arguments, columnPrefix in
         [
-            [ "case"; "list"; "--text"; issued ], "caseId,caseReference,revision,workRevision,"
-            [ "case"; "timeline"; issued ], "caseReference,operationId,sequence,effectIndex,"
-            [ "reminder"; "list"; "--case-reference"; issued ],
+            [ "case"; "list"; "--text"; List.last issued ],
+            "caseId,caseReference,revision,workRevision,"
+            [ "case"; "timeline"; List.last issued ],
+            "caseReference,operationId,sequence,effectIndex,"
+            [ "reminder"; "list"; "--case-reference"; List.last issued ],
             "caseId,caseReference,reminderId,revision,"
             [ "people"; "history" ], "operationId,sequence,effectIndex,operationHash,recordedAt,"
         ] do
@@ -547,6 +548,88 @@ let summaryCsv (fixture: PublishedFixture.Fixture) =
         Expect.isTrue
             (content.StartsWith(columnPrefix, StringComparison.Ordinal))
             (selection + " CSV uses its declared schema")
+
+    let caseArgs =
+        [ "case"; "list"; "--format"; "csv"; "--order"; "received"; "--text"; prefix ]
+
+    let references (result: ProcessRunner.Result) =
+        Encoding.UTF8
+            .GetString(result.StandardOutput)
+            .Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
+        |> Array.skip 1
+        |> Array.map (fun row -> row.Split(',')[1])
+        |> Array.toList
+
+    let mutable inserted = ""
+
+    fixture.TransformNextReply(
+        ExportTransport.path,
+        fun first ->
+            let opened = openReceived -1 "2017-12-01"
+
+            inserted <-
+                opened.GetProperty("subject").GetProperty("caseReference").GetString()
+                |> nonNull
+
+            first
+    )
+
+    let incomplete = invoke fixture environment (caseArgs @ [ "--all" ]) Array.empty 2
+    Expect.equal incomplete.ExitCode 2 "An insertion before the cursor refuses the final page"
+
+    Expect.equal
+        (references incomplete)
+        (List.take 50 issued)
+        "Only the authenticated first page is published"
+
+    let errors = Encoding.UTF8.GetString incomplete.StandardError
+
+    Expect.stringContains
+        errors
+        "The CSV export ended before all rows were delivered."
+        "Incomplete diagnostic"
+
+    Expect.stringContains
+        errors
+        "The results changed. Start again from the first page."
+        "Restart diagnostic"
+
+    let fresh = invoke fixture environment (caseArgs @ [ "--all" ]) Array.empty 0
+
+    Expect.equal
+        (references fresh)
+        (inserted :: issued)
+        "A fresh CLI traversal includes the insertion first"
+
+    let data =
+        automation fixture "case.list" {| text = inserted; limit = 10 |} 0
+        |> require "SUCCEEDED"
+
+    let selected = data.GetProperty("items").EnumerateArray() |> Seq.exactlyOne
+
+    Expect.equal
+        (selected.GetProperty("caseReference").GetString())
+        inserted
+        "CLI JSON agrees with CSV"
+
+    let text =
+        invoke
+            fixture
+            environment
+            [ "case"; "list"; "--text"; inserted; "--format"; "text" ]
+            Array.empty
+            0
+
+    Expect.stringContains
+        (Encoding.UTF8.GetString text.StandardOutput)
+        inserted
+        "CLI text agrees with CSV"
+
+    let invalid =
+        invoke fixture environment (caseArgs @ [ "--consistent-snapshot"; "true" ]) Array.empty 64
+
+    Expect.equal invalid.ExitCode 64 "CSV rejects the JSON snapshot option at admission"
+    Expect.isEmpty invalid.StandardOutput "An inadmissible command publishes no CSV"
 
     let serviceActor =
         selectedActorId
@@ -593,6 +676,8 @@ let summaryCsv (fixture: PublishedFixture.Fixture) =
                 prefix
                 "--group-by"
                 "received-month"
+                "--received-from"
+                "2018-01-01"
                 "--all"
             ]
             Array.empty

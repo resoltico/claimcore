@@ -26,6 +26,29 @@ const exportOwner = (
       }
     : null;
 
+type ExportView = {
+  scope: string;
+  status: "idle" | "busy" | "downloaded";
+  notice: Notice | null;
+};
+
+const ExportFeedback = ({ view }: { view: ExportView | null }) => {
+  const p = usePresentation();
+  const notice = view?.notice ?? null;
+  return (
+    <>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {view?.status === "downloaded" ? p.text("ui.csvDownloadStarted") : ""}
+      </p>
+      {notice === null ? null : (
+        <p role="alert">
+          <NoticeView value={notice} />
+        </p>
+      )}
+    </>
+  );
+};
+
 export const CsvExportButton = ({
   selection,
   available = true,
@@ -52,11 +75,7 @@ export const CsvExportButton = ({
   const current = useRef({ owner, scope });
   const active = useRef<{ scope: string; controller: AbortController } | null>(null);
   const downloadUrl = useRef<{ scope: string; dispose: () => void } | null>(null);
-  const [view, setView] = useState<{ scope: string; busy: boolean; notice: Notice | null }>({
-    scope,
-    busy: false,
-    notice: null,
-  });
+  const [view, setView] = useState<ExportView>({ scope, status: "idle", notice: null });
   useLayoutEffect(() => {
     current.current = { owner, scope };
   });
@@ -79,6 +98,7 @@ export const CsvExportButton = ({
     currentOwner: () => OwnerScope | null,
   ) => {
     let notice = csvExportNotice(result);
+    let status: "idle" | "downloaded" = "idle";
     if (result.kind === "outcome" && result.value.kind === "DOWNLOAD") {
       downloadUrl.current?.dispose();
       try {
@@ -86,11 +106,12 @@ export const CsvExportButton = ({
           scope,
           dispose: saveCsvDownload(result.value.document, selectedOwner, currentOwner),
         };
+        status = "downloaded";
       } catch {
         notice = localNotice("downloadFailed");
       }
     }
-    setView({ scope, busy: false, notice });
+    setView({ scope, status, notice });
   };
   const download = async () => {
     if (active.current !== null && active.current.scope !== scope) {
@@ -108,7 +129,7 @@ export const CsvExportButton = ({
         : null;
     const request = { scope, controller: new AbortController() };
     active.current = request;
-    setView({ scope, busy: true, notice: null });
+    setView({ scope, status: "busy", notice: null });
     const result = await requestCsvExport(
       selection,
       credential,
@@ -125,7 +146,8 @@ export const CsvExportButton = ({
     }
     complete(result, owner, currentOwner);
   };
-  const disabled = !admitted || (view.scope === scope && view.busy);
+  const feedback = view.scope === scope ? view : null;
+  const disabled = !admitted || feedback?.status === "busy";
   return (
     <div className="csv-export">
       {menu === undefined ? (
@@ -156,11 +178,7 @@ export const CsvExportButton = ({
           ]}
         />
       )}
-      {view.scope === scope && view.notice !== null ? (
-        <p role="alert">
-          <NoticeView value={view.notice} />
-        </p>
-      ) : null}
+      <ExportFeedback view={feedback} />
     </div>
   );
 };

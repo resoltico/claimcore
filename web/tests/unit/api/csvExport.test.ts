@@ -19,6 +19,7 @@ const headers = () => ({
   "Content-Encoding": "identity",
   "Content-Disposition": `attachment; filename="${csvExportTransport.filenames["case.list"]}"`,
   "ClaimCore-Installation": owner.installationId,
+  "ClaimCore-Export-Complete": "true",
 });
 const response = (override: Record<string, string> = {}) =>
   new Response(bytes, { status: 200, headers: { ...headers(), ...override } });
@@ -50,6 +51,9 @@ it.each([
   { "Content-Length": String(bytes.length + 1) },
   { "Content-Length": "99999999999999999" },
   { "Content-Encoding": "gzip" },
+  { "ClaimCore-Export-Complete": "" },
+  { "ClaimCore-Export-Complete": "false" },
+  { "ClaimCore-Export-Next": "next" },
   { "Content-Type": "text/plain" },
   { "Content-Disposition": 'attachment; filename="private.csv"' },
   { "ClaimCore-Installation": "10000000-0000-4000-8000-000000000099" },

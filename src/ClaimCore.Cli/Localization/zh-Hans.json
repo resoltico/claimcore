@@ -170,10 +170,10 @@
     "source": "31ab8703d7b9"
   },
   "cli.help.liveTraversal": {
-    "text": "每页使用读取时的访问权限和案件信息。\n并发更改可能导致行移动、重复或遗漏。\n--all 读取所有页面，但不会冻结结果。",
-    "source": "062e67791557"
-  },
-  "cli.help.recovery": {
+    "text": "读取文本和 JSON 分页时会重新检查访问权限，可能需要从第一页重新开始。如果支持 --consistent-snapshot，可以用它要求登记册状态保持一致。\nCSV 会检查专用的续页游标，不能与 --consistent-snapshot 一起使用。如果 --all --format csv 的后续页面被拒绝，已写入 stdout 的字节会保留，命令会提示导出未完成并退出。",
+    "source": "446bd2885523",
+    "machineMade": true
+  },  "cli.help.recovery": {
     "text": "使用 `recovery list` 列出未确认的更改。\n使用 `recovery check ATTEMPT_ID` 检查一项；交互检查会等待最终回答。\n使用 --format json 获取机器可读输出。\n重启后恢复检查之前的更改，不会重新发送。",
     "source": "bd12b72bd432"
   },

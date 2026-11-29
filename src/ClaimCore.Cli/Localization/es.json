@@ -170,10 +170,10 @@
     "source": "31ab8703d7b9"
   },
   "cli.help.liveTraversal": {
-    "text": "Cada página usa el acceso y los datos disponibles al leerla.\nLos cambios simultáneos pueden mover, repetir u omitir filas.\n--all lee todas las páginas sin congelar los resultados.",
-    "source": "062e67791557"
-  },
-  "cli.help.recovery": {
+    "text": "Al leer páginas de texto o JSON se vuelve a comprobar el acceso y puede ser necesario empezar desde la primera página. Usa --consistent-snapshot, cuando esté disponible, para exigir el mismo estado del registro.\nCSV verifica su propio cursor de continuación y no admite --consistent-snapshot. Con --all --format csv, si se rechaza una página posterior, se conservan los bytes ya escritos en stdout y el comando termina con un aviso de exportación incompleta.",
+    "source": "446bd2885523",
+    "machineMade": true
+  },  "cli.help.recovery": {
     "text": "Consulta los cambios sin confirmar con `recovery list`.\nComprueba uno con `recovery check ATTEMPT_ID`; la comprobación interactiva espera una respuesta definitiva.\nUsa --format json para salida procesable.\nTras reiniciar, la recuperación comprueba cambios anteriores sin reenviarlos.",
     "source": "bd12b72bd432"
   },
