@@ -126,11 +126,13 @@ it("masks a prior session’s private uncertain request and recovers only its id
     });
   });
   const previousLookup = Promise.withResolvers<Awaited<ReturnType<typeof service.operationGet>>>();
-  const lookup = vi.spyOn(service, "operationGet").mockImplementation((operationId, credential) => {
-    return credential === "first-token"
-      ? previousLookup.promise
-      : Promise.resolve(pendingLookup(operationId));
-  });
+  const lookup = vi
+    .spyOn(service, "operationGet")
+    .mockImplementation((operationId, credential) =>
+      credential === "first-token"
+        ? previousLookup.promise
+        : Promise.resolve(pendingLookup(operationId)),
+    );
   const execute = vi.spyOn(service, "execute").mockResolvedValue({
     kind: "deliveryFailure",
     notice: { kind: "local", reason: "unreachable" },
