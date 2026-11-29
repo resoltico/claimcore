@@ -1784,7 +1784,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Empty"
+                "$ref": "#/components/schemas/WorkViewsRequest"
               }
             }
           }
@@ -7908,14 +7908,14 @@
             "type": "array",
             "items": {
               "enum": [
-                "MINE",
+                "ASSIGNED_TO_ME",
                 "UNASSIGNED"
               ]
             },
             "minItems": 0,
             "maxItems": 2
           },
-          "input:due": {
+          "input:nextActionTiming": {
             "type": "array",
             "items": {
               "enum": [
@@ -8259,7 +8259,7 @@
           "input:assignment": {
             "$ref": "#/components/schemas/InputAtom"
           },
-          "input:due": {
+          "input:nextActionTiming": {
             "$ref": "#/components/schemas/InputAtom"
           },
           "input:reminderState": {
@@ -8274,6 +8274,9 @@
           "input:deadlineOutcome": {
             "$ref": "#/components/schemas/InputAtom"
           },
+          "input:consistentSnapshot": {
+            "$ref": "#/components/schemas/InputAtom"
+          },
           "input:includeInactive": {
             "$ref": "#/components/schemas/InputAtom"
           },
@@ -8284,6 +8287,12 @@
             "$ref": "#/components/schemas/InputAtom"
           },
           "input:groupBy": {
+            "$ref": "#/components/schemas/InputAtom"
+          },
+          "input:cases": {
+            "$ref": "#/components/schemas/InputAtom"
+          },
+          "input:reminders": {
             "$ref": "#/components/schemas/InputAtom"
           },
           "input:registeredFrom": {
@@ -8423,7 +8432,7 @@
         "properties": {
           "value": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           },
@@ -11033,11 +11042,11 @@
           },
           "assignment": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           },
-          "due": {
+          "nextActionTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -11112,6 +11121,9 @@
             "format": "date",
             "minLength": 10,
             "maxLength": 10
+          },
+          "consistentSnapshot": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -11172,11 +11184,11 @@
           },
           "assignment": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           },
-          "due": {
+          "nextActionTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -11350,7 +11362,7 @@
             "minLength": 10,
             "maxLength": 10
           },
-          "dueState": {
+          "timing": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -11363,7 +11375,7 @@
           "reminderId",
           "action",
           "due",
-          "dueState"
+          "timing"
         ]
       },
       "CaseNotes": {
@@ -12570,11 +12582,11 @@
           },
           "assignment": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           },
-          "due": {
+          "nextActionTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -12729,11 +12741,11 @@
           },
           "assignment": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           },
-          "due": {
+          "nextActionTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -13633,7 +13645,7 @@
               }
             ]
           },
-          "followUpDate": {
+          "nextActionDate": {
             "oneOf": [
               {
                 "type": "string",
@@ -13647,7 +13659,7 @@
               }
             ]
           },
-          "due": {
+          "nextActionTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -13675,8 +13687,8 @@
           "canAssign",
           "canCreateReminder",
           "responsible",
-          "followUpDate",
-          "due",
+          "nextActionDate",
+          "nextActionTiming",
           "basis"
         ]
       },
@@ -13721,10 +13733,10 @@
             "minItems": 0,
             "maxItems": 2
           },
-          "due": {
+          "nextActionTiming": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DueCount"
+              "$ref": "#/components/schemas/NextActionTimingCount"
             },
             "minItems": 0,
             "maxItems": 5
@@ -13736,7 +13748,7 @@
           "status",
           "progress",
           "assignment",
-          "due"
+          "nextActionTiming"
         ]
       },
       "CaseWorklistSummary": {
@@ -13834,6 +13846,14 @@
           },
           "authorizedScopeEmpty": {
             "type": "boolean"
+          },
+          "viewCounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseViewCount"
+            },
+            "minItems": 0,
+            "maxItems": 11
           }
         },
         "required": [
@@ -13842,7 +13862,8 @@
           "offers",
           "basis",
           "exactReference",
-          "authorizedScopeEmpty"
+          "authorizedScopeEmpty",
+          "viewCounts"
         ]
       },
       "ChangeReferences": {
@@ -15643,30 +15664,6 @@
           "consequence"
         ]
       },
-      "DueCount": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "value": {
-            "enum": [
-              "OVERDUE",
-              "TODAY",
-              "UPCOMING",
-              "UNSCHEDULED",
-              "INACTIVE"
-            ]
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "value",
-          "count"
-        ]
-      },
       "EffectId": {
         "type": "object",
         "additionalProperties": false,
@@ -16206,7 +16203,7 @@
               },
               "assignment": {
                 "enum": [
-                  "MINE",
+                  "ASSIGNED_TO_ME",
                   "UNASSIGNED"
                 ]
               },
@@ -18463,6 +18460,30 @@
         "required": [
           "before",
           "after"
+        ]
+      },
+      "NextActionTimingCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "enum": [
+              "OVERDUE",
+              "TODAY",
+              "UPCOMING",
+              "UNSCHEDULED",
+              "INACTIVE"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "value",
+          "count"
         ]
       },
       "NonnegativeDecimalTotal": {
@@ -22898,7 +22919,7 @@
             "$ref": "#/components/schemas/PresentedCode.view"
           },
           {
-            "$ref": "#/components/schemas/PresentedCode.due"
+            "$ref": "#/components/schemas/PresentedCode.nextActionTiming"
           },
           {
             "$ref": "#/components/schemas/PresentedCode.reminderDue"
@@ -22937,7 +22958,7 @@
             "principalKind": "#/components/schemas/PresentedCode.principalKind",
             "requesterState": "#/components/schemas/PresentedCode.requesterState",
             "view": "#/components/schemas/PresentedCode.view",
-            "due": "#/components/schemas/PresentedCode.due",
+            "nextActionTiming": "#/components/schemas/PresentedCode.nextActionTiming",
             "reminderDue": "#/components/schemas/PresentedCode.reminderDue",
             "reminderKind": "#/components/schemas/PresentedCode.reminderKind",
             "deadlineOutcome": "#/components/schemas/PresentedCode.deadlineOutcome"
@@ -22980,7 +23001,7 @@
           },
           "token": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           }
@@ -23273,32 +23294,6 @@
           "token"
         ]
       },
-      "PresentedCode.due": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "vocabulary": {
-            "const": "due"
-          },
-          "kind": {
-            "const": "CODE"
-          },
-          "token": {
-            "enum": [
-              "OVERDUE",
-              "TODAY",
-              "UPCOMING",
-              "UNSCHEDULED",
-              "INACTIVE"
-            ]
-          }
-        },
-        "required": [
-          "vocabulary",
-          "kind",
-          "token"
-        ]
-      },
       "PresentedCode.lifecycle": {
         "type": "object",
         "additionalProperties": false,
@@ -23338,6 +23333,32 @@
               "NOT_RECORDED",
               "NOT_CLOSED",
               "UNASSIGNED"
+            ]
+          }
+        },
+        "required": [
+          "vocabulary",
+          "kind",
+          "token"
+        ]
+      },
+      "PresentedCode.nextActionTiming": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vocabulary": {
+            "const": "nextActionTiming"
+          },
+          "kind": {
+            "const": "CODE"
+          },
+          "token": {
+            "enum": [
+              "OVERDUE",
+              "TODAY",
+              "UPCOMING",
+              "UNSCHEDULED",
+              "INACTIVE"
             ]
           }
         },
@@ -23777,7 +23798,7 @@
             "$ref": "#/components/schemas/PresentedCodes.view"
           },
           {
-            "$ref": "#/components/schemas/PresentedCodes.due"
+            "$ref": "#/components/schemas/PresentedCodes.nextActionTiming"
           },
           {
             "$ref": "#/components/schemas/PresentedCodes.reminderDue"
@@ -23816,7 +23837,7 @@
             "principalKind": "#/components/schemas/PresentedCodes.principalKind",
             "requesterState": "#/components/schemas/PresentedCodes.requesterState",
             "view": "#/components/schemas/PresentedCodes.view",
-            "due": "#/components/schemas/PresentedCodes.due",
+            "nextActionTiming": "#/components/schemas/PresentedCodes.nextActionTiming",
             "reminderDue": "#/components/schemas/PresentedCodes.reminderDue",
             "reminderKind": "#/components/schemas/PresentedCodes.reminderKind",
             "deadlineOutcome": "#/components/schemas/PresentedCodes.deadlineOutcome"
@@ -23866,7 +23887,7 @@
             "type": "array",
             "items": {
               "enum": [
-                "MINE",
+                "ASSIGNED_TO_ME",
                 "UNASSIGNED"
               ]
             },
@@ -24212,37 +24233,6 @@
           "tokens"
         ]
       },
-      "PresentedCodes.due": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "vocabulary": {
-            "const": "due"
-          },
-          "kind": {
-            "const": "CODES"
-          },
-          "tokens": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "OVERDUE",
-                "TODAY",
-                "UPCOMING",
-                "UNSCHEDULED",
-                "INACTIVE"
-              ]
-            },
-            "minItems": 0,
-            "maxItems": 40
-          }
-        },
-        "required": [
-          "vocabulary",
-          "kind",
-          "tokens"
-        ]
-      },
       "PresentedCodes.lifecycle": {
         "type": "object",
         "additionalProperties": false,
@@ -24289,6 +24279,37 @@
                 "NOT_RECORDED",
                 "NOT_CLOSED",
                 "UNASSIGNED"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "vocabulary",
+          "kind",
+          "tokens"
+        ]
+      },
+      "PresentedCodes.nextActionTiming": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vocabulary": {
+            "const": "nextActionTiming"
+          },
+          "kind": {
+            "const": "CODES"
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "OVERDUE",
+                "TODAY",
+                "UPCOMING",
+                "UNSCHEDULED",
+                "INACTIVE"
               ]
             },
             "minItems": 0,
@@ -26160,6 +26181,7 @@
               "RELATED_CASES",
               "ACTIVITY",
               "RESULTS",
+              "VIEW_COUNTS",
               "TOTALS",
               "ACCOUNT",
               "ACCESS",
@@ -27390,7 +27412,7 @@
           },
           "assignment": {
             "enum": [
-              "MINE",
+              "ASSIGNED_TO_ME",
               "UNASSIGNED"
             ]
           },
@@ -27398,6 +27420,9 @@
             "type": "string"
           },
           "includeInactive": {
+            "type": "boolean"
+          },
+          "consistentSnapshot": {
             "type": "boolean"
           },
           "cursor": {
@@ -27415,6 +27440,69 @@
           "limit"
         ]
       },
+      "ReminderListSelection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/CaseSelector"
+          },
+          "state": {
+            "enum": [
+              "ANY",
+              "PENDING",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "ANY",
+              "FOLLOW_UP",
+              "DEADLINE"
+            ]
+          },
+          "deadlineOutcome": {
+            "enum": [
+              "OVERDUE",
+              "MET",
+              "MISSED",
+              "CANCELLED"
+            ]
+          },
+          "view": {
+            "enum": [
+              "PENDING",
+              "MINE",
+              "OVERDUE",
+              "TODAY",
+              "UPCOMING",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "due": {
+            "enum": [
+              "OVERDUE",
+              "TODAY",
+              "UPCOMING"
+            ]
+          },
+          "assignment": {
+            "enum": [
+              "ASSIGNED_TO_ME",
+              "UNASSIGNED"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "includeInactive": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      },
       "ReminderPage": {
         "type": "object",
         "additionalProperties": false,
@@ -27429,6 +27517,14 @@
             },
             "minItems": 0,
             "maxItems": 50
+          },
+          "viewCounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderViewCount"
+            },
+            "minItems": 0,
+            "maxItems": 7
           },
           "nextCursor": {
             "oneOf": [
@@ -27446,6 +27542,7 @@
         "required": [
           "basis",
           "items",
+          "viewCounts",
           "nextCursor"
         ]
       },
@@ -28673,6 +28770,21 @@
                   ],
                   "properties": {
                     "role": {
+                      "const": "VIEW_COUNTS"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
                       "const": "TOTALS"
                     }
                   }
@@ -29345,15 +29457,18 @@
           "input:timelineFilter",
           "input:order",
           "input:assignment",
-          "input:due",
+          "input:nextActionTiming",
           "input:reminderState",
           "input:reminderDue",
           "input:reminderKind",
           "input:deadlineOutcome",
+          "input:consistentSnapshot",
           "input:includeInactive",
           "input:settleOnly",
           "input:confirmRetirement",
           "input:groupBy",
+          "input:cases",
+          "input:reminders",
           "input:registeredFrom",
           "input:registeredThrough",
           "input:receivedFrom",
@@ -30702,6 +30817,19 @@
           "kind",
           "data"
         ]
+      },
+      "WorkViewsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "$ref": "#/components/schemas/CaseListSelection"
+          },
+          "reminders": {
+            "$ref": "#/components/schemas/ReminderListSelection"
+          }
+        },
+        "required": []
       }
     }
   }

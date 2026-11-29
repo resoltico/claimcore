@@ -43,23 +43,27 @@ module internal CaseSelectionSql =
         @ (Vocabulary.all CaseAssignment.vocabulary
            |> List.map (fun value ->
                "assignment:" + CaseAssignment.token value, CaseAssignment.token value))
-        @ (Vocabulary.all CaseDue.vocabulary
-           |> List.map (fun value -> "due:" + CaseDue.token value, CaseDue.token value))
+        @ (Vocabulary.all NextActionTiming.vocabulary
+           |> List.map (fun value ->
+               "due:" + NextActionTiming.token value, NextActionTiming.token value))
 
-    let private token key =
+    let private token parameter key =
         let index =
             selectionTokens |> List.findIndex (fun (candidate, _) -> candidate = key)
 
-        $"($8::text[])[{index + 1}]"
+        $"({parameter}::text[])[{index + 1}]"
 
-    let private available =
+    let private available parameter =
         let eligibility =
             AssigneeSelectionSql.predicate
                 Access.assigneeSelection
-                "$9"
+                parameter
                 AssigneeSelectionSql.Source.ResponsibleCase
 
         $"EXISTS(SELECT 1 FROM claimcore.actors a WHERE a.actor_id=c.responsible_actor AND {eligibility})"
+
+    let pendingDueToday parent date pending =
+        $"EXISTS(SELECT 1 FROM claimcore.reminders due_today WHERE due_today.case_id={parent} AND due_today.state={pending} AND due_today.due={date}::date)"
 
     let datePredicateAt column dateParameter value =
         let comparison =
@@ -73,24 +77,36 @@ module internal CaseSelectionSql =
     let datePredicate column value = datePredicateAt column "$6" value
 
     /// The adapter interprets finite facts and boolean structure, never view identities.
-    let rec private interpret responsible =
+    let rec private interpret requester observation tokens eligibility responsible =
         function
         | WorkSelection.All values ->
             if values.IsEmpty then
                 "TRUE"
             else
                 values
-                |> List.map (interpret responsible >> fun value -> "(" + value + ")")
+                |> List.map (
+                    interpret requester observation tokens eligibility responsible
+                    >> fun value -> "(" + value + ")"
+                )
                 |> String.concat " AND "
         | WorkSelection.Any values ->
             if values.IsEmpty then
                 "FALSE"
             else
                 values
-                |> List.map (interpret responsible >> fun value -> "(" + value + ")")
+                |> List.map (
+                    interpret requester observation tokens eligibility responsible
+                    >> fun value -> "(" + value + ")"
+                )
                 |> String.concat " OR "
-        | WorkSelection.Not value -> "NOT (" + interpret responsible value + ")"
+        | WorkSelection.Not value ->
+            "NOT ("
+            + interpret requester observation tokens eligibility responsible value
+            + ")"
         | WorkSelection.Fact predicate ->
+            let token = token tokens
+            let available = available eligibility
+            let datePredicate column = datePredicateAt column observation
             let equal column key = $"COALESCE({column}={token key},FALSE)"
 
             match predicate with
@@ -117,7 +133,14 @@ module internal CaseSelectionSql =
                 let index = 1 + List.findIndex ((=) filter) CaseDateFilter.all
                 let parameter = $"($10::text[])[{index}]::date"
                 $"({parameter} IS NULL OR {column}{operator}{parameter})"
-            | WorkPredicate.Mine -> "COALESCE(c.responsible_actor=$2,FALSE)"
+            | WorkPredicate.AssignedToRequester ->
+                $"COALESCE(c.responsible_actor={requester},FALSE)"
+            | WorkPredicate.AssigneeAvailable -> available
+            | WorkPredicate.PendingDueToday ->
+                pendingDueToday
+                    "c.case_id"
+                    observation
+                    (token ("reminder:" + ReminderState.token ReminderState.Pending))
             | WorkPredicate.Responsible value -> responsible value
             | WorkPredicate.Unassigned -> "c.responsible_actor IS NULL"
             | WorkPredicate.AssigneeUnavailable ->
@@ -132,11 +155,33 @@ module internal CaseSelectionSql =
 
     let selectionPredicate selection =
         interpret
+            "$2"
+            "$6"
+            "$8"
+            "$9"
             (fun _ ->
                 invalidArg
                     (nameof selection)
                     "A supplied actor filter needs its parameter binding.")
             selection
+
+    let digestSelection =
+        // The joined actor is the requester. The human assignee declaration
+        // includes the same case-read capability as ordinary disclosure.
+        interpret
+            "a.actor_id"
+            "observation.business_date"
+            "$2"
+            "$3"
+            (fun _ -> invalidOp "Digest work does not bind an explicit actor filter.")
+            ReminderDigest.selection
+
+    let digestParameters (scheduledDate: string) =
+        [|
+            box scheduledDate
+            box (selectionTokens |> List.map snd |> List.toArray)
+            AssigneeSelectionSql.parameters Access.assigneeSelection
+        |]
 
     let viewPredicate view =
         CaseView.plan view |> selectionPredicate
@@ -146,7 +191,7 @@ module internal CaseSelectionSql =
             Vocabulary.all vocabulary
             |> List.map (fun value ->
                 let condition = selectionPredicate (plan value)
-                let result = token (tokenKey value)
+                let result = token "$8" (tokenKey value)
                 $"WHEN {condition} THEN {result}")
             |> String.concat " "
 
@@ -158,13 +203,16 @@ module internal CaseSelectionSql =
             (fun value -> "assignment:" + CaseAssignment.token value)
             CaseAssignment.plan
 
-    let due =
-        classification CaseDue.vocabulary (fun value -> "due:" + CaseDue.token value) CaseDue.plan
+    let nextActionTiming =
+        classification
+            NextActionTiming.vocabulary
+            (fun value -> "due:" + NextActionTiming.token value)
+            NextActionTiming.plan
 
     let predicate (selection: CaseSelection) =
         let filters =
             CaseListFilter.selection selection.Filter
-            |> interpret (fun actor ->
+            |> interpret "$2" "$6" "$8" "$9" (fun actor ->
                 if actor <> selection.Filter.ResponsibleActor then
                     invalidArg (nameof selection) "Actor binding differs from its filter."
 

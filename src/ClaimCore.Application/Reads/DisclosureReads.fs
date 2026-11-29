@@ -240,11 +240,10 @@ module internal DisclosureReads =
         | Outcome.Succeeded value -> Released(SessionTerminationResult.Succeeded value)
         | _ -> Released SessionTerminationResult.OutcomeUnknown
 
-    let digest store actor token candidate =
+    let releaseDigest acknowledge candidate =
         task {
-            match! record store token (success actor DisclosureKind.Digest None None) with
-            | Ok() -> return Some(Released candidate)
-            | Error _ -> return None
+            let! acknowledged = acknowledge
+            return if acknowledged then Some(Released candidate) else None
         }
 
     let exportFailure store actor token =

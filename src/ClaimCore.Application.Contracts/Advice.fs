@@ -36,8 +36,8 @@ type CaseWorkView =
         CanAssign: bool
         CanCreateReminder: bool
         Responsible: ActorRef option
-        FollowUp: CalendarDate option
-        Due: CaseDue
+        NextActionDate: CalendarDate option
+        NextActionTiming: NextActionTiming
         Basis: WorkDateBasis
     }
 

@@ -16,7 +16,7 @@ type CurrencyTotal =
 type CaseCountGroup =
     {
         Responsibility: CaseAssignment option
-        Due: CaseDue
+        NextActionTiming: NextActionTiming
         Lifecycle: Lifecycle
         Status: CaseStatus option
         Progress: CaseProgress option
@@ -26,7 +26,7 @@ type CaseCountGroup =
 type CaseWorklistCounts =
     {
         Assignment: ValueCount<CaseAssignment> list
-        Due: ValueCount<CaseDue> list
+        NextActionTiming: ValueCount<NextActionTiming> list
         Total: int64
         Lifecycles: ValueCount<Lifecycle> list
         Statuses: ValueCount<CaseStatus> list
@@ -94,10 +94,10 @@ module CaseWorklistCounts =
                 {
                     Assignment =
                         counts (Vocabulary.all CaseAssignment.vocabulary) _.Responsibility groups
-                    Due =
+                    NextActionTiming =
                         counts
-                            (Vocabulary.all CaseDue.vocabulary)
-                            (fun group -> Some group.Due)
+                            (Vocabulary.all NextActionTiming.vocabulary)
+                            (fun group -> Some group.NextActionTiming)
                             groups
                     Total = int64 total
                     Lifecycles =

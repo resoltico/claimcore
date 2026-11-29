@@ -342,9 +342,10 @@ let internal replies () : IEndpointOutput list =
         yield!
             actorRead
                 Api.caseList
-                CaseListScreen.document
+                (CaseListScreen.document CaseListFilter.empty)
                 (Outcome.Succeeded
                     {
+                        ViewCounts = []
                         Basis = basis
                         Items = []
                         Offers = []
@@ -376,7 +377,7 @@ let internal replies () : IEndpointOutput list =
                             {
                                 Total = 0L
                                 Assignment = []
-                                Due = []
+                                NextActionTiming = []
                                 Lifecycles = []
                                 Statuses = []
                                 Progress = []
@@ -432,7 +433,7 @@ let internal replies () : IEndpointOutput list =
         yield!
             actorRead
                 Api.workViews
-                WorkViewsScreen.document
+                (WorkViewsScreen.document WorkViewsRequest.overview)
                 (Outcome.Succeeded
                     {
                         Basis = basis
@@ -476,6 +477,7 @@ let internal replies () : IEndpointOutput list =
                 Api.reminders
                 (ReminderListScreen.document (
                     {
+                        ConsistentSnapshot = None
                         View = None
                         Target = None
                         State = None
@@ -491,6 +493,7 @@ let internal replies () : IEndpointOutput list =
                 ))
                 (Outcome.Succeeded
                     {
+                        ViewCounts = []
                         Basis = basis
                         Items = []
                         NextCursor = None

@@ -262,6 +262,7 @@ type RegionRole =
     | RelatedCases
     | Activity
     | Results
+    | ViewCounts
     | Totals
     | Account
     | Access

@@ -226,6 +226,7 @@ module Service =
                                                     | ExportSelection.CaseSummary summary ->
                                                         let request =
                                                             {
+                                                                ConsistentSnapshot = None
                                                                 CaseListRequest.Filter =
                                                                     summary.Filter
                                                                 Page =

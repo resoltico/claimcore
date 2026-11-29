@@ -443,6 +443,7 @@ let private probeGapAndProcessKills
     (previous: WitnessPrimary)
     (early: NpgsqlDataSource)
     (late: NpgsqlDataSource)
+    (lastAuthorizedDay: DateOnly)
     handle
     =
     task {
@@ -666,6 +667,32 @@ let private probeGapAndProcessKills
             Expect.isTrue
                 active
                 "A fresh connection observes the committed activation after process kill"
+
+            let! earlyAttempts =
+                DatabaseSession.read early token (fun connection ->
+                    DatabaseSession.rows
+                        connection
+                        "SELECT count(*) FROM claimcore.digest_runs"
+                        [||]
+                        token)
+
+            Expect.equal
+                (DatabaseSession.value<int64> 0 earlyAttempts.Head)
+                0L
+                "The WAL gap excludes the old register's digest attempts"
+
+            for date in [ lastAuthorizedDay.AddDays(-1); lastAuthorizedDay ] do
+                let! dispatchOpen = witness.DispatchOpen(prepared, date, token)
+
+                Expect.isFalse
+                    dispatchOpen
+                    "The independent suppression fence covers an old reached occurrence after a WAL gap"
+
+            let! nextOpen = witness.DispatchOpen(prepared, lastAuthorizedDay.AddDays 1, token)
+
+            Expect.isTrue
+                nextOpen
+                "The first occurrence beyond the witnessed authorization day is available"
 
             let! exit, body, _ =
                 AdministrationProcess.execute (start registerFile witnessFile arguments)
@@ -1118,21 +1145,28 @@ let private qualifyWitnessedRestore
                         .GetInt64()
             }
 
-        let runDigest host date =
-            let configuration: ClaimCore.Server.DigestConfiguration =
-                {
-                    Smtp = mailpit.Smtp
-                    Time = TimeOnly(7, 0)
-                    Language = "en"
-                }
+        let runDigest source host date hour =
+            task {
+                let configuration: ClaimCore.Server.DigestConfiguration =
+                    {
+                        Smtp = mailpit.Smtp
+                        Time = TimeOnly(7, 0)
+                        Language = "en"
+                    }
 
-            ClaimCore.Server.DigestService.runDue
-                IO.TextWriter.Null
-                (Uri("https://claims.example.test"))
-                host
-                configuration
-                (DateTimeOffset(date, TimeOnly(12, 0), TimeSpan.Zero))
-                token
+                do!
+                    VerificationSupport.setDigestClock
+                        source
+                        (DateTimeOffset(date, TimeOnly(hour, 0), TimeSpan.Zero))
+
+                do!
+                    ClaimCore.Server.DigestService.runDue
+                        IO.TextWriter.Null
+                        (Uri("https://claims.example.test"))
+                        host
+                        configuration
+                        token
+            }
 
         let! weakerCheckpoint = checkpoint database
         let approvedCutoff = DateTimeOffset.UtcNow
@@ -1259,13 +1293,27 @@ let private qualifyWitnessedRestore
             trusted.Position
             "Disclosure did not extend the business ledger"
 
-        do! runDigest host dispatchDate
+        do! runDigest database.OwnerSource host dispatchDate 6
         let! originalSends = sent ()
 
         Expect.equal
             originalSends
             1L
             "The admitted original primary actually passed one digest to the isolated relay"
+
+        let! witnessedDates =
+            DatabaseSession.read witnessOwner token (fun connection ->
+                DatabaseSession.rows
+                    connection
+                    "SELECT latest_occurrence,latest_dispatch FROM claimcore_witness.installations WHERE installation=$1"
+                    [| box installation.InstallationId |]
+                    token)
+
+        Expect.equal
+            (DatabaseSession.value<DateOnly> 0 witnessedDates.Head,
+             DatabaseSession.value<DateOnly> 1 witnessedDates.Head)
+            (dispatchDate.AddDays(-1), dispatchDate)
+            "A catch-up advances the occurrence and actual authorization dates independently"
 
         // Digest dispatch now commits its own protected observation before sending.
         do! archivePoint database "after_witnessed_disclosure"
@@ -1544,7 +1592,7 @@ let private qualifyWitnessedRestore
                     )
 
                 Expect.isNone blocked "The original host admits no actor during supersession"
-                do! runDigest host (dispatchDate.AddDays 1)
+                do! runDigest database.OwnerSource host (dispatchDate.AddDays 1) 12
                 let! fencedSends = sent ()
                 Expect.equal fencedSends 1L "The fenced host makes no additional relay attempt"
                 return replacement
@@ -1907,7 +1955,7 @@ let private qualifyWitnessedRestore
                 token
 
         use restoredHost = restoredHost |> Result.defaultWith (string >> failtest)
-        do! runDigest restoredHost dispatchDate
+        do! runDigest late restoredHost dispatchDate 12
         let! whilePaused = sent ()
         Expect.equal whilePaused 1L "A verification host in maintenance makes no relay attempt"
 
@@ -1973,8 +2021,8 @@ let private qualifyWitnessedRestore
             (Some(Outcome.Succeeded OperationLookupResult.NotAccepted))
             "The inherited frontier makes the formerly pending operation's absence final"
 
-        do! runDigest restoredHost (dispatchDate.AddDays(-1))
-        do! runDigest restoredHost dispatchDate
+        do! runDigest late restoredHost (dispatchDate.AddDays(-1)) 12
+        do! runDigest late restoredHost dispatchDate 12
         let! suppressed = sent ()
 
         Expect.equal
@@ -1982,8 +2030,9 @@ let private qualifyWitnessedRestore
             1L
             "The recovered host suppresses the old dispatch day and a backward clock"
 
-        do! runDigest restoredHost (dispatchDate.AddDays 1)
-        do! runDigest restoredHost (dispatchDate.AddDays 1)
+        do! runDigest late restoredHost (dispatchDate.AddDays 1) 6
+        do! runDigest late restoredHost (dispatchDate.AddDays 1) 12
+        do! runDigest late restoredHost (dispatchDate.AddDays 1) 12
         let! later = sent ()
 
         Expect.equal
@@ -2042,6 +2091,7 @@ let private qualifyWitnessedRestore
                 prepared
                 early
                 late
+                (dispatchDate.AddDays 1)
                 handle
     }
 
@@ -2195,9 +2245,9 @@ let private supersessionRace (source: NpgsqlDataSource) replacementFirst =
             DatabaseSession.execute
                 first
                 """INSERT INTO claimcore_witness.installations(
-                       installation,generation,primary_id,system_id,timeline,disclosure_lsn,latest_dispatch,suppress_through,
+                       installation,generation,primary_id,system_id,timeline,disclosure_lsn,latest_occurrence,latest_dispatch,suppress_through,
                        admitted_sequence,admitted_hash,expiry_floor_ticks)
-                   VALUES($1,$2,$3,19,'00000001','0/100','2030-01-01','2030-01-02',2,decode(repeat('00',32),'hex'),1000)"""
+                   VALUES($1,$2,$3,19,'00000001','0/100','2029-12-31','2030-01-01','2030-01-02',2,decode(repeat('00',32),'hex'),1000)"""
                 [| box installation; box generation; box primary |]
                 token
 

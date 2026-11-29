@@ -48,9 +48,9 @@ from pathlib import Path
 
 source = Path("src/ClaimCore.Application/DigestDispatch.fs")
 text = source.read_text()
-original = "send released sendDeadline.Token"
+original = "send released deadline.Token"
 assert text.count(original) == 1, "Digest release point must be identified uniquely"
-source.write_text(text.replace(original, "send (recipient, counts) sendDeadline.Token"))
+source.write_text(text.replace(original, "send authorization.Payload deadline.Token"))
 PYTHON
 if dotnet build "${project}" --no-restore >"${work}/digest-negative.log" 2>&1; then
   printf 'An unaudited digest candidate compiled.\n' >&2

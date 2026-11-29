@@ -38,7 +38,7 @@ type CaseListOrder =
 
 [<RequireQualifiedAccess>]
 type CaseAssignment =
-    | Mine
+    | AssignedToMe
     | Unassigned
 
 module CaseAssignment =
@@ -49,7 +49,7 @@ module CaseAssignment =
 
     let plan =
         function
-        | CaseAssignment.Mine -> WorkSelection.Fact WorkPredicate.Mine
+        | CaseAssignment.AssignedToMe -> WorkSelection.Fact WorkPredicate.AssignedToRequester
         | CaseAssignment.Unassigned ->
             WorkSelection.All
                 [
@@ -58,15 +58,17 @@ module CaseAssignment =
                 ]
 
 [<RequireQualifiedAccess>]
-type CaseDue =
+type NextActionTiming =
     | Overdue
     | Today
     | Upcoming
     | Unscheduled
     | Inactive
 
-module CaseDue =
-    let vocabulary = Vocabulary.ofUnion<CaseDue> "due" TokenCasing.ScreamingSnake None
+module NextActionTiming =
+    let vocabulary =
+        Vocabulary.ofUnion<NextActionTiming> "nextActionTiming" TokenCasing.ScreamingSnake None
+
     let token = Vocabulary.token vocabulary
 
     let plan value =
@@ -74,11 +76,11 @@ module CaseDue =
             WorkSelection.All [ WorkSelection.activeOpen; WorkSelection.Fact timing ]
 
         match value with
-        | CaseDue.Inactive -> WorkSelection.Not WorkSelection.activeOpen
-        | CaseDue.Overdue -> active (WorkPredicate.NextDue ReminderDue.Overdue)
-        | CaseDue.Today -> active (WorkPredicate.NextDue ReminderDue.Today)
-        | CaseDue.Upcoming -> active (WorkPredicate.NextDue ReminderDue.Upcoming)
-        | CaseDue.Unscheduled -> active WorkPredicate.NoNextDue
+        | NextActionTiming.Inactive -> WorkSelection.Not WorkSelection.activeOpen
+        | NextActionTiming.Overdue -> active (WorkPredicate.NextDue ReminderDue.Overdue)
+        | NextActionTiming.Today -> active (WorkPredicate.NextDue ReminderDue.Today)
+        | NextActionTiming.Upcoming -> active (WorkPredicate.NextDue ReminderDue.Upcoming)
+        | NextActionTiming.Unscheduled -> active WorkPredicate.NoNextDue
 
     let at (today: DateOnly) lifecycle status (nextDue: CalendarDate option) =
         Vocabulary.all vocabulary
@@ -135,7 +137,7 @@ type CaseListFilter<'text> =
         View: CaseView option
         ResponsibleActor: ActorId option
         Assignment: CaseAssignment option
-        Due: CaseDue option
+        NextActionTiming: NextActionTiming option
         Dates: Map<CaseDateFilter, CalendarDate>
     }
 
@@ -164,8 +166,8 @@ module CaseListFilter =
                 filter.Assignment
                 |> Option.map CaseAssignment.plan
                 |> Option.defaultValue (WorkSelection.All [])
-                filter.Due
-                |> Option.map CaseDue.plan
+                filter.NextActionTiming
+                |> Option.map NextActionTiming.plan
                 |> Option.defaultValue (WorkSelection.All [])
                 WorkSelection.Fact(WorkPredicate.Responsible filter.ResponsibleActor)
                 for item in CaseDateFilter.all do
@@ -182,7 +184,7 @@ module CaseListFilter =
             View = None
             ResponsibleActor = None
             Assignment = None
-            Due = None
+            NextActionTiming = None
             Dates = Map.empty
         }
 
@@ -227,7 +229,7 @@ module CaseListFilter =
                     View = input.View
                     ResponsibleActor = input.ResponsibleActor
                     Assignment = input.Assignment
-                    Due = input.Due
+                    NextActionTiming = input.NextActionTiming
                     Dates = input.Dates
                 })
 

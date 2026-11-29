@@ -42,7 +42,8 @@ reminder cancel CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-
 reminder reopen CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-000000000007 --expected-reminder-revision 3 --due 2027-12-31 --operation-id 11111111-2222-7333-8444-555555555555
 reminder complete-and-plan-next CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-000000000007 --expected-reminder-revision 3 --action Review --due 2027-12-31 --operation-id 11111111-2222-7333-8444-555555555555
 work views
-reminder list --limit 5 --due overdue --assignment mine
+case list --view due-today --next-action-timing overdue
+reminder list --limit 5 --due overdue --assignment assigned-to-me
 reminder get CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-000000000007
 case list --view needs-attention --limit 5
 reminder list --view completed --limit 5

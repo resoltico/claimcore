@@ -167,7 +167,7 @@ let private resources () =
             (ReadFixtures.services installation calendar owner)
             tx
             read
-            (Inputs.workView current.Snapshot.State)
+            (Inputs.workView current.Snapshot.State, false)
             (DomainInputs.stageDisplay current.Snapshot.State)
             DomainInputs.workBasis.ObservedAt
             ClaimCore.TestSupport.ResponseExamples.caseRead.RecordedBy
@@ -181,7 +181,7 @@ let private resources () =
             (ReadFixtures.services installation calendar owner)
             tx
             { read with Case = None }
-            (Inputs.workView current.Snapshot.State)
+            (Inputs.workView current.Snapshot.State, false)
             (DomainInputs.stageDisplay current.Snapshot.State)
             DomainInputs.workBasis.ObservedAt
             ClaimCore.TestSupport.ResponseExamples.caseRead.RecordedBy
@@ -203,7 +203,7 @@ let private resources () =
             (ReadFixtures.services installation calendar owner)
             tx
             { read with Case = Some erased }
-            (Inputs.workView erased.Snapshot.State)
+            (Inputs.workView erased.Snapshot.State, false)
             (DomainInputs.stageDisplay erased.Snapshot.State)
             DomainInputs.workBasis.ObservedAt
             ClaimCore.TestSupport.ResponseExamples.caseRead.RecordedBy

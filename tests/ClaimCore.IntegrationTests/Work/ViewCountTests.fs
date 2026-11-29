@@ -169,7 +169,11 @@ let tests =
 
 
         let combined =
-            Service.workViews (core servicePrincipal) () CancellationToken.None |> get
+            Service.workViews
+                (core servicePrincipal)
+                WorkViewsRequest.overview
+                CancellationToken.None
+            |> get
 
         match combined with
         | Outcome.Succeeded result ->
@@ -220,6 +224,10 @@ let tests =
 
         for deniedPrincipal in [ denied; principal "unknown" PrincipalKey.human ] do
             Expect.equal
-                (Service.workViews (core deniedPrincipal) () CancellationToken.None |> get)
+                (Service.workViews
+                    (core deniedPrincipal)
+                    WorkViewsRequest.overview
+                    CancellationToken.None
+                 |> get)
                 (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
                 "No count leaks to a caller without current read people")

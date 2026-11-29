@@ -22,11 +22,11 @@ type internal IRuntime =
     abstract Sessions: ClaimCore.Application.ISessionStore
 
     abstract RunDigests:
-        WorkDateBasis *
+        TimeOnly *
         (Released<EmailAddress * Map<DigestCountKind, int64>>
             -> CancellationToken
             -> Task<DigestRelayResult>) *
-        (ActorId -> DigestOutcome -> unit) *
+        (DigestOutcome -> unit) *
         CancellationToken ->
             Task<DigestRunSummary>
 
@@ -125,13 +125,13 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime, calendar: 
                     return! storage.Housekeep(calendar.DateAt, token)
             }
 
-        member _.RunDigests(basis, send, record, token) =
+        member _.RunDigests(time, send, record, token) =
             task {
                 match gate.Acquire() with
                 | None -> return raise (OperationCanceledException(token))
                 | Some lease ->
                     use _lease = lease
-                    return! storage.RunDigests(basis, send, record, token)
+                    return! storage.RunDigests(time, send, record, token)
             }
 
         member _.Sessions = sessions
@@ -172,7 +172,8 @@ module internal Runtime =
                         Ok(
                             new RuntimeResource(
                                 storage,
-                                BusinessCalendar.resolve storage.Installation.BusinessTimeZone
+                                ClaimCore.Application.Storage.BusinessCalendar.resolve
+                                    storage.Installation.BusinessTimeZone
                             )
                             :> IRuntime
                         )

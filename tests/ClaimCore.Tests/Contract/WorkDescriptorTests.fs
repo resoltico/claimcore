@@ -158,7 +158,7 @@ let tests =
                                 ]
                         }
 
-                    let screen = WorkViewsScreen.view counts
+                    let screen = WorkViewsScreen.view WorkViewsRequest.overview counts
 
                     Expect.equal
                         (screen.Regions |> List.map _.Role)

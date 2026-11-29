@@ -70,8 +70,11 @@ requester, installation, filter and relevant business date. Changes to the autho
 or canonical order return `TRAVERSAL_CHANGED`. Reports also bind the underlying contributions
 and account captions. On `TRAVERSAL_CHANGED`, restart from the first page. Continuation tokens
 belong to the build and installation that issued them.
-Case and reminder rows still show current authorized values for fields outside the traversal
-witness. Timeline and people history traverse immutable accepting positions and apply current
+Case and reminder list pages carry `viewCounts` in DATA and a `VIEW_COUNTS` region in HUMAN.
+Rows and counts come from one authorized read before paging. Set `consistentSnapshot: true` to
+bind a continuation to the observed register state, as the Web queues do. A register write
+between pages requires a restart in this mode. Ordinary list traversals show current authorized
+values for fields outside their membership and order witness. Timeline and people history traverse immutable accepting positions and apply current
 disclosure on every read. The access-request inbox binds its continuation to the authorized
 requester and the unexpired membership and last-seen order. A refresh that moves a requester,
 a new or dismissed request, or expiry that changes membership returns `TRAVERSAL_CHANGED`.
@@ -159,6 +162,32 @@ change to any of those inputs.
 
 Use `claimcore case summary --format=csv` for the bounded complete report. Add `--all` to
 stream audited server pages with one header.
+
+### Case and reminder work selection
+
+In case list, summary and export selections, `view: "DUE_TODAY"` matches active, open cases
+with any pending reminder on the observed business date. `nextActionTiming` filters the case's
+earliest pending reminder. The same case can match `DUE_TODAY` and have `nextActionTiming: "OVERDUE"`.
+Case work returns `nextActionDate` and `nextActionTiming`. In a case list or its CSV, `nextAction.due`
+is the reminder date and `nextAction.timing` is its classification. Summary facets use
+`nextActionTiming`. The reminder selection still uses `due` for individual reminder dates.
+
+In Cases and Reminders, `view: "MINE"` selects active, open work assigned to the requester
+while they have both Read case and Manage case work. `assignment: "ASSIGNED_TO_ME"` selects
+the recorded assignment within current read scope and intersects with the other filters. Use
+the applicable inactive selection to include readable closed assignments. A prior case selector
+with `due` or an assignment value of `MINE` is invalid.
+
+### Work view counts
+
+Send `{}` to `work.views` for the shell-wide overview within current access. The native
+`claimcore work views` command shows this overview. Supply `--cases JSON` or `--reminders JSON`
+to request scoped counts from the CLI. For tab counts, send `cases`, `reminders`, or both with the
+same selection used by the relevant list. The selections omit paging fields.
+Each count replaces the supplied view with its own tab view and keeps the other filters.
+Reminder counts retain the target and use the defaults for a standard view. An unreadable
+target receives the same refusal as the reminder list. When selections are supplied, the
+reply contains counts for the requested areas from a single read observation.
 
 ### Reminder query selections
 

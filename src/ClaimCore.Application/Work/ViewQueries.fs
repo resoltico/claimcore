@@ -1,75 +1,117 @@
 namespace ClaimCore.Application.Reads
 
-open ClaimCore.Application.Storage
-
-open ClaimCore.Application.Execution
-
 open ClaimCore.Application
-
-open ClaimCore.Domain
 open ClaimCore.Application.Contracts
+open ClaimCore.Domain
 
 /// View counts acquire current access and the date basis inside the same read snapshot.
 module internal ViewQueries =
-    let private selection (services: ServiceContext) (tx: ReadTx) actor =
-        QueryResults.currentActor services.Principal actor
-        |> Result.bind (fun _ ->
-            match Access.visibility services.Principal actor, actor.Actor with
-            | Some visibility, Some requester ->
-                Ok
-                    {
-                        CaseSelection.DateBasis = ServiceContext.basis services tx.ObservedAt
-                        Visibility = visibility
-                        ActorId = requester.ActorId
-                        ReadRoles = Access.readRoles services.Principal
-                        ForbiddenRoles = Access.invalidRoles services.Principal
-                        Filter = CaseListFilter.empty
-                    }
-            | _ -> Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+    let work (services: ServiceContext) (request: WorkViewsRequest) token =
+        let overview = request = WorkViewsRequest.overview
 
-    let private counts (services: ServiceContext) query token =
-        task {
-            let! result =
-                DisclosureReads.pageRead
-                    services
-                    DisclosureKind.WorkViews
-                    (fun _ -> None)
-                    (fun (views: WorkViews) ->
-                        DisclosurePageEvidence.create
-                            (List.length views.CaseViews + List.length views.ReminderViews)
-                            []
-                            [])
-                    {
-                        Work =
-                            fun tx ->
-                                task {
-                                    let! actor = AccessReads.access tx (services.Principal) (None)
+        let cases =
+            if overview then
+                Some CaseListFilter.empty
+            else
+                request.Cases
 
-                                    match selection services tx actor with
-                                    | Error refusal -> return Outcome.Rejected refusal
-                                    | Ok selection ->
-                                        let! counts = query tx selection
-                                        return Outcome.Succeeded counts
-                                }
-                        CancellationToken = token
-                    }
+        let reminders =
+            let selection =
+                if overview then
+                    Some ReminderListRequest.empty
+                else
+                    request.Reminders
 
-            return result
-        }
+            selection
+            |> Option.map (fun selection ->
+                WorkQueries.admitReminderSelection selection
+                |> Result.map (fun text -> selection, text))
 
-    let work services () token =
-        counts
+        DisclosureReads.pageRead
             services
-            (fun tx selection ->
-                task {
-                    let! cases = WorkReads.caseViewCounts tx selection
-                    let! reminders = WorkReads.reminderViewCounts tx selection
+            DisclosureKind.WorkViews
+            (fun _ -> None)
+            (fun (views: WorkViews) ->
+                DisclosurePageEvidence.create
+                    (List.length views.CaseViews + List.length views.ReminderViews)
+                    []
+                    [])
+            {
+                Work =
+                    fun tx ->
+                        task {
+                            let basis = ServiceContext.basis services tx.ObservedAt
 
-                    return
-                        {
-                            WorkViews.Basis = selection.DateBasis
-                            CaseViews = cases
-                            ReminderViews = reminders
+                            let! cases =
+                                task {
+                                    match cases with
+                                    | None -> return Ok []
+                                    | Some filter ->
+                                        let! actor = AccessReads.access tx services.Principal None
+
+                                        let query =
+                                            {
+                                                ConsistentSnapshot = None
+                                                CaseListRequest.Filter = filter
+                                                Page =
+                                                    {
+                                                        Limit = Paging.DefaultPageSize
+                                                        AfterCursor = None
+                                                    }
+                                            }
+
+                                        match
+                                            CaseSetQueries.selectCases
+                                                services.Principal
+                                                basis
+                                                query
+                                                actor
+                                        with
+                                        | Error refusal -> return Error refusal
+                                        | Ok selected ->
+                                            let! counts =
+                                                WorkReads.caseViewCounts tx selected.Selection
+
+                                            return Ok counts
+                                }
+
+                            match cases with
+                            | Error refusal -> return Outcome.Rejected refusal
+                            | Ok cases ->
+                                let! reminders =
+                                    task {
+                                        match reminders with
+                                        | None -> return Ok []
+                                        | Some(Error refusal) -> return Error refusal
+                                        | Some(Ok(selection, text)) ->
+                                            match!
+                                                WorkQueries.selectReminders
+                                                    services
+                                                    tx
+                                                    selection
+                                                    text
+                                            with
+                                            | Error refusal -> return Error refusal
+                                            | Ok selected ->
+                                                let! counts =
+                                                    WorkQueries.reminderViewCounts
+                                                        tx
+                                                        selection
+                                                        selected
+
+                                                return Ok counts
+                                    }
+
+                                return
+                                    match reminders with
+                                    | Error refusal -> Outcome.Rejected refusal
+                                    | Ok reminders ->
+                                        Outcome.Succeeded
+                                            {
+                                                Basis = basis
+                                                CaseViews = cases
+                                                ReminderViews = reminders
+                                            }
                         }
-                })
-            token
+                CancellationToken = token
+            }

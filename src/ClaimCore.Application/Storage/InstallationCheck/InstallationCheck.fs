@@ -11,6 +11,29 @@ open ClaimCore.Application
 
 exception internal InstallationRefusal of RuntimeOpenFault
 
+module BusinessCalendar =
+    let internal civilTime (zone: TimeZoneInfo) : BusinessTime.Zone =
+        {
+            OffsetAt = fun instant -> zone.GetUtcOffset instant
+            WallOffsets =
+                fun wall ->
+                    if zone.IsAmbiguousTime wall then
+                        zone.GetAmbiguousTimeOffsets wall
+                    else
+                        [| zone.GetUtcOffset wall |]
+        }
+
+    let internal civilTimeFor timeZone =
+        TimeZoneInfo.FindSystemTimeZoneById timeZone |> civilTime
+
+    let resolve timeZone =
+        let rules = civilTimeFor timeZone
+
+        { new IBusinessCalendar with
+            member _.TimeZoneId = timeZone
+            member _.DateAt instant = BusinessTime.dateAt rules instant
+        }
+
 module internal InstallationCheck =
     /// Database traffic uses TLS. GSS encryption is never negotiated, so hosts neither need nor probe
     /// the system GSSAPI library.
@@ -93,14 +116,4 @@ module internal InstallationCheck =
 
                         return installation, cipher
                     })
-        }
-
-    let calendar timeZone =
-        let zone = TimeZoneInfo.FindSystemTimeZoneById timeZone
-
-        { new IBusinessCalendar with
-            member _.TimeZoneId = timeZone
-
-            member _.DateAt instant =
-                DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, zone).DateTime)
         }

@@ -58,13 +58,13 @@ it("maps every reachable standalone Core destination and preserves its selection
         progress: ["UNDECIDED"],
         text: "A B",
         order: "RECENT",
-        assignment: "MINE",
+        assignment: "ASSIGNED_TO_ME",
         responsibleActor: actorId,
-        due: "TODAY",
+        nextActionTiming: "TODAY",
       },
     }),
   ).toBe(
-    `/cases?view=ALL&status=OPENED&progress=UNDECIDED&lifecycle=ACTIVE&q=A+B&order=RECENT&assignment=MINE&responsibleActor=${actorId}&due=TODAY`,
+    `/cases?view=ALL&status=OPENED&progress=UNDECIDED&lifecycle=ACTIVE&q=A+B&order=RECENT&assignment=ASSIGNED_TO_ME&responsibleActor=${actorId}&nextActionTiming=TODAY`,
   );
   expect(
     coreLinkPath({
@@ -74,13 +74,13 @@ it("maps every reachable standalone Core destination and preserves its selection
         view: "COMPLETED",
         state: "COMPLETED",
         due: "TODAY",
-        assignment: "MINE",
+        assignment: "ASSIGNED_TO_ME",
         text: "A B",
         includeInactive: true,
       },
     }),
   ).toBe(
-    "/reminders?view=COMPLETED&state=COMPLETED&due=TODAY&assignment=MINE&q=A+B&includeInactive=true",
+    "/reminders?view=COMPLETED&state=COMPLETED&due=TODAY&assignment=ASSIGNED_TO_ME&q=A+B&includeInactive=true",
   );
 });
 

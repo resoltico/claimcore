@@ -179,9 +179,9 @@ module Cursors =
                 |> Option.map (CaseSearchText.value >> JsonValue.String)
                 |> Option.defaultValue JsonValue.Null
                 "order", JsonValue.String(CaseListOrder.token filter.Order)
-                "due",
-                filter.Due
-                |> Option.map (CaseDue.token >> JsonValue.String)
+                "nextActionTiming",
+                filter.NextActionTiming
+                |> Option.map (NextActionTiming.token >> JsonValue.String)
                 |> Option.defaultValue JsonValue.Null
                 "assignment",
                 filter.Assignment
@@ -309,7 +309,7 @@ module Cursors =
                 "after", after
                 "filters", caseFilters filter
                 "kind", JsonValue.String "CASES"
-                "v", JsonValue.Integer 7L
+                "v", JsonValue.Integer 8L
             ]
 
     let private casePosition order =
@@ -354,7 +354,7 @@ module Cursors =
             | JsonValue.Object [ "after", after
                                  "filters", filters
                                  "kind", JsonValue.String "CASES"
-                                 "v", JsonValue.Integer 7L ] when
+                                 "v", JsonValue.Integer 8L ] when
                 CanonicalWriter.bytes filters = CanonicalWriter.bytes (caseFilters filter)
                 ->
                 casePosition filter.Order after

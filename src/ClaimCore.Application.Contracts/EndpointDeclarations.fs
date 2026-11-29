@@ -76,7 +76,7 @@ module EndpointDeclarations =
             TaskInputId.CaseView
             TaskInputId.ResponsibleActorFilter
             TaskInputId.Assignment
-            TaskInputId.Due
+            TaskInputId.NextActionTiming
             TaskInputId.Order
             target InputTarget.Text
             yield! CaseDateFilter.all |> List.map TaskInputId.CaseDate
@@ -121,7 +121,7 @@ module EndpointDeclarations =
             query QueryTaskId.CaseParties (caseTarget :: page) ordinaryPage false
             query
                 QueryTaskId.CaseList
-                (worklist @ page)
+                (worklist @ [ optional TaskInputId.ConsistentSnapshot ] @ page)
                 (paging
                     Paging.MaximumCaseCursorCharacters
                     Paging.MaximumPageSize
@@ -171,6 +171,7 @@ module EndpointDeclarations =
                     optional TaskInputId.DeadlineOutcomeFilter
                     optional TaskInputId.Assignment
                     optional (target InputTarget.Text)
+                    optional TaskInputId.ConsistentSnapshot
                     optional TaskInputId.IncludeInactive
                  ]
                  @ page)
@@ -184,7 +185,11 @@ module EndpointDeclarations =
                 [ caseTarget; required (target InputTarget.ReminderId) ]
                 None
                 false
-            query QueryTaskId.WorkViews [] None false
+            query
+                QueryTaskId.WorkViews
+                [ optional TaskInputId.CountCases; optional TaskInputId.CountReminders ]
+                None
+                false
             query QueryTaskId.OperationGet [ required (target InputTarget.OperationId) ] None false
             query
                 QueryTaskId.PeopleList

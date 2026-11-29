@@ -74,6 +74,7 @@ let private row reference =
 
 let private page items next =
     {
+        ViewCounts = []
         Basis = DomainInputs.workBasis
         Items = items
         Offers = []
@@ -105,7 +106,9 @@ let private run arguments (replies: Outcome<CaseSummaryPage> list) =
                         (Api.caseList.Output.Write(
                             match Frames.representation frame with
                             | Representation.Human ->
-                                HumanReplies.read CaseListScreen.document response
+                                HumanReplies.read
+                                    (CaseListScreen.document CaseListFilter.empty)
+                                    response
                                 |> RepresentationReply.Human
                             | Representation.Data -> RepresentationReply.Data response
                         ))
@@ -630,7 +633,7 @@ let tests =
                             "nextAction.reminderId"
                             "nextAction.action"
                             "nextAction.due"
-                            "nextAction.dueState"
+                            "nextAction.timing"
                             "pendingReminders"
                             "changedAt"
                             "basis.businessDate"
@@ -746,7 +749,7 @@ let tests =
                                             ReminderAction.parse "Review evidence"
                                             |> CaseBuilders.accepted
                                         Due = DomainInputs.date "2026-08-31"
-                                        DueState = CaseDue.Today
+                                        Timing = NextActionTiming.Today
                                     }
                             PendingReminders = 1L
                         }
@@ -764,7 +767,7 @@ let tests =
                             "responsible.actorId", "80000000-0000-4000-8000-000000000001"
                             "responsible.displayName.value", "'=authored display name"
                             "nextAction.due", "2026-08-31"
-                            "nextAction.dueState", "TODAY"
+                            "nextAction.timing", "TODAY"
                             "basis.businessDate", "2026-08-31"
                             "basis.timeZone", "UTC"
                         ] do

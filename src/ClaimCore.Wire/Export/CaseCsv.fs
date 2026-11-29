@@ -97,8 +97,8 @@ module CaseCsv =
                 row.NextAction |> Option.map (fun next -> ReminderAction.format next.Action))
             column "nextAction.due" (fun row ->
                 row.NextAction |> Option.map (fun next -> CalendarDate.format next.Due))
-            column "nextAction.dueState" (fun row ->
-                row.NextAction |> Option.map (fun next -> CaseDue.token next.DueState))
+            column "nextAction.timing" (fun row ->
+                row.NextAction |> Option.map (fun next -> NextActionTiming.token next.Timing))
             column "pendingReminders" (fun row ->
                 Some(row.PendingReminders.ToString(CultureInfo.InvariantCulture)))
             column "changedAt" (fun row -> Some(Csv.instant row.ChangedAt))

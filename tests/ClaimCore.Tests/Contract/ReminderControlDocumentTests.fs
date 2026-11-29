@@ -66,6 +66,7 @@ let tests =
             let document =
                 (ReminderListScreen.document (
                     {
+                        ConsistentSnapshot = None
                         View = None
                         Target = None
                         State = None
@@ -80,6 +81,7 @@ let tests =
                     }
                 ))
                     {
+                        ViewCounts = []
                         Basis = DomainInputs.workBasis
                         Items = [ item ]
                         NextCursor = None

@@ -5,7 +5,6 @@ import { SearchField } from "../../ui/SearchField";
 import { NoticeView } from "../../presentation/Message";
 import { apiEndpoints } from "../../api/service";
 import type { MutationLockChange } from "../../hooks/useWorkspaceMutationLock";
-import { PresentedValue } from "../../components/PresentedValue";
 import { Toolbar } from "../../ui/Toolbar";
 import { ViewTabs } from "../../ui/ViewTabs";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -25,7 +24,12 @@ import {
   remindersPath,
   type ReminderQuery,
 } from "../../routing/reminderQuery";
-import { useWorkspaceViews, WorkspaceViewsStatus } from "./WorkspaceViews";
+import {
+  useQueueTabs,
+  useWorkspaceViews,
+  WorkspaceViewsStatus,
+  type ReminderCounts,
+} from "./WorkspaceViews";
 import { ReminderQueueWork } from "./ReminderQueueWork";
 const deadlineOutcomeChoice = queryInput(apiEndpoints.reminderList, "input:deadlineOutcome");
 const kindChoice = queryInput(apiEndpoints.reminderList, "input:reminderKind");
@@ -332,7 +336,7 @@ const ReminderFilters = ({
         options={[
           { value: "", label: p.text("ui.anyFilter") },
           ...assignmentChoice.choices
-            .filter((value): value is "MINE" | "UNASSIGNED" => isTerm("assignment", value))
+            .filter((value) => isTerm("assignment", value))
             .map((value) => ({ value, label: p.term("assignment", value) })),
         ]}
         onChange={(value) => {
@@ -351,6 +355,40 @@ const ReminderFilters = ({
     </Toolbar>
   );
 };
+const ReminderViewTabs = ({
+  query,
+  change,
+  counts,
+  loading,
+  children,
+}: {
+  query: ReminderQuery;
+  change: (query: ReminderQuery) => void;
+  counts: ReminderCounts | null;
+  loading: boolean;
+  children: ReactNode;
+}) => {
+  const p = usePresentation();
+  const overview = useWorkspaceViews().reminders.data;
+  const tabs = useQueueTabs(counts, overview);
+  return (
+    <ViewTabs
+      items={tabs}
+      selected={tabs.find(({ id }) => id === query.view)?.id ?? ""}
+      label={p.text("input.reminderView.label")}
+      loading={loading && counts === null}
+      onSelect={(view) => {
+        if (isTerm("reminderView", view)) {
+          change({ ...query, view });
+        }
+      }}
+      controls={null}
+    >
+      {children}
+    </ViewTabs>
+  );
+};
+
 const ReadyReminderQueue = ({
   query,
   manual,
@@ -377,68 +415,37 @@ const ReadyReminderQueue = ({
       navigate(reminderPagePath(query, true), true);
     }
   };
-  const work = (
-    <ReminderQueueWork
-      filter={query}
-      onLockChange={onLockChange}
-      disclosureAvailable={disclosureAvailable}
-      renderToolbar={(exportAction) => (
-        <ReminderFilters
-          query={query}
-          change={change}
-          draft={draft.value}
-          onDraft={(value) => {
-            setDraft({ source, value });
-          }}
-          manual={manual}
-          switchMode={switchMode}
-          canSwitchMode={!manual || views.reminders.data?.items[0] !== undefined}
-          exportAction={exportAction}
-        />
-      )}
-    />
-  );
   return (
     <Page className="reminder-queue" id="reminder-queue-title" title={p.text("label.reminders")}>
-      <WorkspaceViewsStatus area="reminders" />
       <ReminderCaseTarget query={query} change={change} />
-      {manual ? (
-        work
-      ) : (
-        <ViewTabs
-          items={
-            views.reminders.data?.items.map(({ view, label, count, prominence }) => ({
-              id: view,
-              prominence,
-              ...(label.kind === "MESSAGE" && count.kind === "COUNT"
-                ? {
-                    menuLabel: p.text("ui.viewWithCount", {
-                      view: renderCatalogKey(p, label.messageId),
-                      count: p.integer(count.value),
-                    }),
-                  }
-                : {}),
-              label: (
-                <PresentedValue value={label} timeZone={views.reminders.data!.basis.timeZone} />
+      <ReminderQueueWork
+        filter={query}
+        onLockChange={onLockChange}
+        disclosureAvailable={disclosureAvailable}
+        {...(manual
+          ? {}
+          : {
+              renderQueue: (content, counts, loading) => (
+                <ReminderViewTabs query={query} change={change} counts={counts} loading={loading}>
+                  {content}
+                </ReminderViewTabs>
               ),
-              count: (
-                <PresentedValue value={count} timeZone={views.reminders.data!.basis.timeZone} />
-              ),
-            })) ?? []
-          }
-          selected={query.view ?? ""}
-          label={p.text("input.reminderView.label")}
-          loading={views.reminders.loading}
-          onSelect={(view) => {
-            if (isTerm("reminderView", view)) {
-              change({ ...query, view });
-            }
-          }}
-          controls={null}
-        >
-          {work}
-        </ViewTabs>
-      )}
+            })}
+        renderToolbar={(exportAction) => (
+          <ReminderFilters
+            query={query}
+            change={change}
+            draft={draft.value}
+            onDraft={(value) => {
+              setDraft({ source, value });
+            }}
+            manual={manual}
+            switchMode={switchMode}
+            canSwitchMode={!manual || views.reminders.data?.items[0] !== undefined}
+            exportAction={exportAction}
+          />
+        )}
+      />
     </Page>
   );
 };
@@ -477,7 +484,7 @@ export const ReminderQueue = (props: QueueProps) => {
     if (first !== undefined) {
       return <DefaultReminderView query={query} view={first.view} />;
     }
-    return <WorkspaceViewsStatus area="reminders" />;
+    return <WorkspaceViewsStatus value={views} />;
   }
   return <ReadyReminderQueue query={query} manual={manual} {...props} />;
 };

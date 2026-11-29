@@ -21,6 +21,7 @@ let private page actor filter limit cursor =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = cursor; Limit = limit }
                     Filter = filter
                 }
@@ -354,6 +355,7 @@ let private cursorBinding fixture =
                 Service.list
                     actor
                     {
+                        ConsistentSnapshot = None
                         Page = { AfterCursor = Some cursor; Limit = 1 }
                         Filter = filter
                     }

@@ -297,13 +297,15 @@
     "text": "Esta cuenta no puede ser responsable de este expediente.",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "Mis expedientes",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "Asignado a mí",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "Expedientes de los que eres responsable. Poder ver un expediente no te hace responsable de él.",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "Trabajo registrado a tu nombre según la vista actual y tus permisos de lectura.",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "Sin asignar",
@@ -378,8 +380,9 @@
     "source": "06f9c12509e0"
   },
   "caseOrder.FOLLOW_UP.label": {
-    "text": "Próximo seguimiento",
-    "source": "3fc2f012c68c"
+    "text": "Próxima acción",
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "Recibido (más antiguo primero)",
@@ -550,23 +553,23 @@
     "text": "No cambiaría ningún valor de la tramitación.",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "Tramitación inactiva",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "Vencido",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "Vence hoy",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "Sin recordatorios pendientes",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "Próximos vencimientos",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "Vista de expedientes",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "Estado de seguimiento",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "Plazo de la próxima acción",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "Incluir la tramitación inactiva",
@@ -1029,9 +1033,10 @@
     "text": "Más recordatorios: {count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "Próximo seguimiento",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "Fecha de la próxima acción",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "Este expediente abierto no tiene una próxima acción prevista.",
@@ -1947,7 +1952,7 @@
     "text": "Filtra los expedientes visibles por persona responsable. El acceso de lectura por sí solo no hace a nadie responsable.",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "Clasificar cada expediente por su recordatorio pendiente más próximo: vencido, hoy, próximo, sin recordatorio pendiente o inactivo. Las fechas individuales de la cola de recordatorios usan otro filtro.",
     "source": "4ee74c3f8c1a"
   },
@@ -3965,10 +3970,6 @@
     "text": "Seguimientos para hoy",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "Sin recordatorios para enviar",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "Correo del resumen",
     "source": "81eb0536cde2"
@@ -4044,14 +4045,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "Seguimientos pendientes para hoy.",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "Vacío",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "No había recordatorios que incluir en el resumen diario.",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "Operador",
@@ -4938,6 +4931,36 @@
   "notice.receiptUnavailable": {
     "text": "El comprobante no está disponible. Consulte la operación con su ID original.",
     "source": "f23e5cdf6158",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "Selección de casos (JSON)",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "Proporciona una selección de la lista de casos como objeto JSON sin campos de paginación.",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "Selección de recordatorios (JSON)",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "Proporciona una selección de la lista de recordatorios como objeto JSON sin campos de paginación.",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "Mantener el mismo estado del registro",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "Si el registro cambia al cargar más resultados, vuelve a empezar por la primera página.",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

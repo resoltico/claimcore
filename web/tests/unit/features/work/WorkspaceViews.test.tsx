@@ -10,6 +10,8 @@ import { RequesterContext } from "../../../../src/hooks/useRequesterContext";
 import {
   WorkspaceViewsProvider,
   useWorkspaceViews,
+  caseQueueCounts,
+  useQueueTabs,
   WorkspaceViewsStatus,
 } from "../../../../src/features/work/WorkspaceViews";
 import type { HumanDocument } from "@contracts/client";
@@ -27,7 +29,7 @@ const Probe = () => {
     <output>
       {value.cases.data?.items
         .map(
-          (item) => `${item.view}:${item.count.kind === "COUNT" ? item.count.value : "withheld"}`,
+          (item) => `${item.view}:${item.count?.kind === "COUNT" ? item.count.value : "withheld"}`,
         )
         .join(" ") ?? "unverified"}
     </output>
@@ -130,6 +132,8 @@ it("does not request or publish case counts without the case view", () => {
   expect(cases).not.toHaveBeenCalled();
 });
 
+const CaseViewsStatus = () => <WorkspaceViewsStatus value={useWorkspaceViews().cases} />;
+
 it("exposes a failed snapshot as recoverable metadata rather than zero counts", async () => {
   const cases = mockEndpoint("work.views")
     .mockResolvedValueOnce({
@@ -139,7 +143,7 @@ it("exposes a failed snapshot as recoverable metadata rather than zero counts", 
     .mockResolvedValue(result(workViewsDocument()));
   render(
     <WorkspaceViewsProvider>
-      <WorkspaceViewsStatus area="cases" />
+      <CaseViewsStatus />
       <Probe />
     </WorkspaceViewsProvider>,
   );
@@ -177,4 +181,36 @@ it("publishes case and reminder counts from one request with the same date basis
     expect(screen.getByRole("status")).toHaveTextContent('"CANCELLED"');
   });
   expect(screen.getByRole("status").textContent?.split(JSON.stringify(workBasis))).toHaveLength(3);
+});
+
+it("keeps core menu labels available when page counts are missing, and renders a real zero", () => {
+  const closedCounts = (count: number) => {
+    const document = workViewsDocument(
+      [
+        {
+          key: "closed",
+          view: "CLOSED",
+          label: { kind: "MESSAGE", messageId: "view.CLOSED.label" },
+          count: { kind: "COUNT", value: count },
+        },
+      ],
+      [],
+    );
+    return caseQueueCounts({
+      ...document,
+      screen: {
+        ...document.screen,
+        regions: [{ ...document.screen.regions[0]!, role: "VIEW_COUNTS" }],
+      },
+    });
+  };
+  const overview = closedCounts(2);
+  const Tab = ({ withPage }: { withPage: boolean }) => {
+    const [closed] = useQueueTabs(withPage ? closedCounts(0) : null, overview);
+    return <output>{closed?.menuLabel}</output>;
+  };
+  const rendered = render(<Tab withPage={false} />);
+  expect(screen.getByRole("status")).toHaveTextContent(/^Closed$/u);
+  rendered.rerender(<Tab withPage />);
+  expect(screen.getByRole("status")).toHaveTextContent("Closed · 0");
 });

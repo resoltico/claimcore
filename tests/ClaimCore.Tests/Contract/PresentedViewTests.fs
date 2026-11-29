@@ -18,7 +18,7 @@ let tests =
         [
             testCase "progress and assignment codes have closed wire vocabularies" (fun () ->
                 let literal =
-                    """{"regions":[{"role":"FACTS","content":{"kind":"ENTRIES","entries":[{"key":"progress","labelId":"input.progress.label","prominence":"PRIMARY","value":{"kind":"CODE","vocabulary":"progress","token":"UNDECIDED"}},{"key":"assignment","labelId":"input.assignment.label","prominence":"SECONDARY","value":{"kind":"CODE","vocabulary":"assignment","token":"MINE"}}]}}]}"""
+                    """{"regions":[{"role":"FACTS","content":{"kind":"ENTRIES","entries":[{"key":"progress","labelId":"input.progress.label","prominence":"PRIMARY","value":{"kind":"CODE","vocabulary":"progress","token":"UNDECIDED"}},{"key":"assignment","labelId":"input.assignment.label","prominence":"SECONDARY","value":{"kind":"CODE","vocabulary":"assignment","token":"ASSIGNED_TO_ME"}}]}}]}"""
 
                 let value =
                     decode literal |> Result.defaultWith (fun error -> failtestf "%A" error)

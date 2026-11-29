@@ -4,6 +4,12 @@
 
 - Start a [fresh format-13 installation](docs/operating.md#install-a-fresh-register). Keep the prior matching build and installation material for old backups or accepted attempts.
 - Deploy matching server, Web and CLI builds and regenerate API clients. Case facts no longer carry the reference. Earlier development format-13 installations are incompatible.
+- Use `nextActionTiming` or `--next-action-timing` for case filters and `ASSIGNED_TO_ME` or `--assignment assigned-to-me` for recorded assignments. The reminder `due` filter stays.
+- Cases Due today includes any pending reminder due today. A case can also be overdue. Earliest next action timing still drives the timing filter and report facet.
+- Case and reminder tabs count the full filtered selection in the same read as the rows. Web restarts paging after a register change. Shell badges keep their overview.
+- Mine shows active, open work you can read and manage. Use Assigned to me for retained assignments. Supervisors can still hand over work from unavailable assignees.
+- Digests check database time at startup and after wakeups. Catch-up uses the latest reached slot and covers the authorization day. Empty polls leave the day available.
+- Coordinate the digest schedule across hosts. The recovery witness retains both dispatch dates. An uncertain relay attempt never resends, including after restore.
 - Choose grant scope explicitly. Use `--installation`, `--case-id` or `--case-reference` for grant and revoke. Use repeated `--grant JSON` rows for admission.
 - Grant, revoke, admission and link requests use tagged case selectors and scopes. Regenerate API clients and update `--grant JSON` rows to use the tagged scope.
 - Add related case requires one selector, keeps the form open on input errors, and focuses the field to correct.

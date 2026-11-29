@@ -207,6 +207,7 @@ let private integration (database: PostgresFixture.Database) =
 
         let query =
             {
+                ConsistentSnapshot = None
                 CaseListRequest.Filter =
                     { CaseListFilter.empty with
                         Text = Some "20000000"

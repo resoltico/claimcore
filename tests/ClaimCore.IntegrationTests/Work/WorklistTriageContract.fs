@@ -270,7 +270,7 @@ let internal exactTotals fixture =
 
         let mine =
             { CaseListFilter.empty<string> with
-                Assignment = Some CaseAssignment.Mine
+                Assignment = Some CaseAssignment.AssignedToMe
             }
 
         let! assigned = summary owner mine
@@ -311,6 +311,7 @@ let private list actor filter cursor =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page = { Limit = 1; AfterCursor = cursor }
                     Filter = filter
                 }
@@ -355,6 +356,7 @@ let internal oldestPaging fixture =
             Service.list
                 owner
                 {
+                    ConsistentSnapshot = None
                     Page =
                         {
                             Limit = 1
@@ -362,7 +364,7 @@ let internal oldestPaging fixture =
                         }
                     Filter =
                         { filter with
-                            Assignment = Some CaseAssignment.Mine
+                            Assignment = Some CaseAssignment.AssignedToMe
                         }
                 }
                 token
@@ -422,7 +424,7 @@ let internal assignmentExcludesForbiddenRoles fixture =
 
         let mine =
             { CaseListFilter.empty<string> with
-                Assignment = Some CaseAssignment.Mine
+                Assignment = Some CaseAssignment.AssignedToMe
             }
 
         let! mineResult = summary viewer mine

@@ -48,8 +48,16 @@ The owner-only attachment payload repair preserves the accepting identity and re
 original reference and retained compartment. The structural repair path refuses erased owners.
 Native replay and byte verification establish the retained descriptor and content before repair.
 
-Digest claims are unique per recipient and business day and preserve their attempt identity,
-deadline and first start. The database guard rejects updates to terminal outcomes. Core supplies
-the outcome vocabulary and decides when an expired incomplete attempt becomes unknown.
+Digest authorizations keep unique actor/day and actor/occurrence identities, with the occurrence
+on or before the authorization day. Storage preserves each attempt's identity, instant and deadline
+and permits a single terminal settlement. The ledger gate serializes authorization with work,
+access, maintenance and attempt retention. The authorization and count-free disclosure commit
+together. Core supplies outcome vocabulary, expiry and the date used for pruning.
+
+Housekeeping prunes terminal attempts strictly below the latest authorized day and advances the
+monotone local cutoff through the greatest deleted authorization day. Storage refuses inserts for
+occurrences covered by that cutoff. The independent witness acknowledges WAL and advances both the
+scheduled occurrence and actual authorization day before relay submission. Restore suppresses at
+least through the latest release-admitted authorization day and the reopen date.
 
 An accepted erasure retains the family sequence and a digest of the exact submitted review token. Replay validates the family sequence and erasure coverage. Once protected dependencies are cleared, replay cannot recover the relationship set that was compared at admission.

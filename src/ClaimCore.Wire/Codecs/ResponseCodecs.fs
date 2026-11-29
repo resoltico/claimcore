@@ -914,7 +914,7 @@ module ResponseCodecs =
         |> named "ExactCaseReference"
 
     let casesPage =
-        (record (fun items next offers basis exact authorizedScopeEmpty ->
+        (record (fun items next offers basis exact authorizedScopeEmpty counts ->
             {
                 Basis = basis
                 Items = items
@@ -922,6 +922,7 @@ module ResponseCodecs =
                 Offers = offers
                 ExactReference = exact
                 AuthorizedScopeEmpty = authorizedScopeEmpty
+                ViewCounts = counts
             })
         : Fields<CaseSummaryPage, _>)
         |> field "items" _.Items (list 50 caseSummary)
@@ -933,6 +934,7 @@ module ResponseCodecs =
         |> field "basis" _.Basis ResponseScalars.workDateBasis
         |> field "exactReference" _.ExactReference (nullable exactCaseReference)
         |> field "authorizedScopeEmpty" _.AuthorizedScopeEmpty boolean
+        |> field "viewCounts" _.ViewCounts (list CaseView.all.Length ViewCountCodecs.caseCount)
         |> build
         |> named "CasesPage"
 

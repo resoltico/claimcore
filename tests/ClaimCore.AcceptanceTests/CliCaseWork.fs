@@ -755,6 +755,49 @@ let qualify (fixture: PublishedFixture.Fixture) =
             JsonValueKind.Null
             "Terminal reminder has no current timing"
 
+    let todaySelection =
+        [
+            "--view"
+            "due-today"
+            "--next-action-timing"
+            "overdue"
+            "--text"
+            reference
+        ]
+
+    let caseList =
+        verb fixture environment ([ "case"; "list" ] @ todaySelection) 0
+        |> require "SUCCEEDED"
+
+    let dueToday = caseList.GetProperty("items").EnumerateArray() |> Seq.exactlyOne
+
+    Expect.equal
+        (dueToday.GetProperty("caseReference").GetString())
+        reference
+        "Due today retains a case with older pending work"
+
+    Expect.equal
+        (dueToday.GetProperty("nextAction").GetProperty("timing").GetString())
+        "OVERDUE"
+        "The same case has overdue next action timing"
+
+    Expect.stringContains
+        (text ([ "case"; "list" ] @ todaySelection))
+        reference
+        "Human case list uses the same selection"
+
+    let caseCsv =
+        invoke
+            fixture
+            environment
+            ([ "case"; "list"; "--format"; "csv" ] @ todaySelection)
+            Array.empty
+            0
+
+    let csv = Encoding.UTF8.GetString caseCsv.StandardOutput
+    Expect.stringContains csv "nextAction.timing" "The published CSV names the classification"
+    Expect.stringContains csv reference "Published CLI CSV keeps the overlapping case"
+
     assertCurrent true
     fact "close" 8 [ "--outcome"; "other" ] |> ignore
     assertCurrent false

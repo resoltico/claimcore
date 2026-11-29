@@ -297,13 +297,15 @@
     "text": "无法将此账户设为此案件的负责人。",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "我负责的",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "已分配给我",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "由您负责的案件。能够查看案件并不意味着您负责该案件。",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "当前视图和读取权限范围内记录为分配给您的工作。",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "未分配",
@@ -378,8 +380,9 @@
     "source": "06f9c12509e0"
   },
   "caseOrder.FOLLOW_UP.label": {
-    "text": "下一次跟进",
-    "source": "3fc2f012c68c"
+    "text": "下一步操作",
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "接收日期（最早优先）",
@@ -550,23 +553,23 @@
     "text": "案件工作中的任何值都不会改变。",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "非活动工作",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "已逾期",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "今日到期",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "无待办提醒",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "即将到期",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "案件视图",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "跟进状态",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "下一步操作的时效",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "包括非活动案件工作",
@@ -1029,9 +1033,10 @@
     "text": "更多提醒：{count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "下一次跟进",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "下一步操作日期",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "此打开的案件尚未安排下一事项。",
@@ -1947,7 +1952,7 @@
     "text": "按负责人筛选您可查看的案件。仅有查看权限并不使任何人成为负责人。",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "按最早的待办提醒为每个案件分类：已逾期、今天、即将到期、无待办提醒或非活动。提醒队列中的单条提醒日期使用另一筛选条件。",
     "source": "4ee74c3f8c1a"
   },
@@ -3965,10 +3970,6 @@
     "text": "今天到期的跟进事项",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "无可发送的提醒",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "摘要邮箱",
     "source": "81eb0536cde2"
@@ -4044,14 +4045,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "今天到期且尚未完成的跟进事项。",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "无提醒",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "没有可纳入每日摘要的提醒。",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "运维人员",
@@ -4938,6 +4931,36 @@
   "notice.receiptUnavailable": {
     "text": "无法获取回执。请使用原始操作 ID 查询该操作。",
     "source": "f23e5cdf6158",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "案件筛选条件（JSON）",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "请提供不含分页字段的 JSON 对象，作为案件列表的筛选条件。",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "提醒筛选条件（JSON）",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "请提供不含分页字段的 JSON 对象，作为提醒列表的筛选条件。",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "保持登记册状态一致",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "如果在加载更多结果时登记册发生变化，请从第一页重新开始。",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

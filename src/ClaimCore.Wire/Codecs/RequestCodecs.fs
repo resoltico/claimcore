@@ -292,7 +292,7 @@ module RequestCodecs =
         (record (fun (filter: CaseListFilter<string>) assignment due view responsibleActor dates ->
             { filter with
                 Assignment = assignment
-                Due = due
+                NextActionTiming = due
                 View = view
                 ResponsibleActor = responsibleActor
                 Dates = dates
@@ -303,7 +303,10 @@ module RequestCodecs =
             "assignment"
             _.Assignment
             (VocabularyCodec.create CaseAssignment.vocabulary)
-        |> optionalField "due" _.Due (VocabularyCodec.create CaseDue.vocabulary)
+        |> optionalField
+            "nextActionTiming"
+            _.NextActionTiming
+            (VocabularyCodec.create NextActionTiming.vocabulary)
         |> optionalField "view" _.View (VocabularyCodec.create CaseView.vocabulary)
         |> optionalField
             "responsibleActor"
@@ -322,14 +325,16 @@ module RequestCodecs =
             |> pageWith Paging.MaximumCaseCursorCharacters _.AfterCursor _.Limit
 
         let fields =
-            (record (fun page filter ->
+            (record (fun page filter consistent ->
                 {
                     CaseListRequest.Page = page
                     Filter = filter
+                    ConsistentSnapshot = consistent
                 })
             : Fields<CaseListRequest, _>)
             |> flatten _.Page paging
             |> flatten _.Filter filterFields
+            |> optionalField "consistentSnapshot" _.ConsistentSnapshot boolean
 
         fields |> finishRead RequestSchemas.CaseListRequest
 
@@ -456,6 +461,7 @@ module RequestCodecs =
                 AfterCursor = None
                 Limit = Paging.DefaultPageSize
                 IncludeInactive = inactive
+                ConsistentSnapshot = None
             })
         : Fields<ReminderListRequest, _>)
         |> optionalField "target" _.Target caseSelector
@@ -476,14 +482,30 @@ module RequestCodecs =
 
     let reminderSelection = reminderSelectionFields |> build
 
+    let workViewsRequest =
+        (record (fun cases reminders ->
+            {
+                WorkViewsRequest.Cases = cases
+                Reminders = reminders
+            })
+        : Fields<WorkViewsRequest, _>)
+        |> optionalField "cases" _.Cases caseFilter
+        |> optionalField
+            "reminders"
+            _.Reminders
+            (reminderSelection |> named "ReminderListSelection")
+        |> finishRead "WorkViewsRequest"
+
     let reminderListRequest =
-        (record (fun (selection: ReminderListRequest) cursor limit ->
+        (record (fun (selection: ReminderListRequest) consistent cursor limit ->
             { selection with
                 AfterCursor = cursor
                 Limit = limit
+                ConsistentSnapshot = consistent
             })
         : Fields<ReminderListRequest, _>)
         |> flatten id reminderSelectionFields
+        |> optionalField "consistentSnapshot" _.ConsistentSnapshot boolean
         |> optionalField "cursor" _.AfterCursor (boundedText 1 Paging.MaximumCaseCursorCharacters)
         |> field "limit" _.Limit (integer 1L (int64 Paging.MaximumPageSize) |> map int int64)
         |> build

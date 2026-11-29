@@ -371,6 +371,7 @@ let internal queryEvidence fixture actor =
 
         let traversal: CaseListRequest =
             {
+                ConsistentSnapshot = None
                 Page = { AfterCursor = None; Limit = 1 }
                 Filter = CaseListFilter.create [] [] [] (Some "CC-") CaseListOrder.Reference
             }
@@ -424,6 +425,7 @@ let internal queryEvidence fixture actor =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Filter = range
                     Page = { AfterCursor = None; Limit = 1 }
                 }
@@ -439,6 +441,7 @@ let internal queryEvidence fixture actor =
         for raw in [ ""; "x\u0000y"; " x"; "x\u0001y"; "x\u200by"; String('x', 101) ] do
             let request =
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 1 }
                     Filter = CaseListFilter.create [] [] [] (Some raw) CaseListOrder.Reference
                 }

@@ -23,11 +23,11 @@ type IRuntime =
     abstract Housekeep: (DateTimeOffset -> DateOnly) * CancellationToken -> Task<HousekeepingReport>
 
     abstract RunDigests:
-        WorkDateBasis *
+        TimeOnly *
         (Released<EmailAddress * Map<DigestCountKind, int64>>
             -> CancellationToken
             -> Task<DigestRelayResult>) *
-        (ActorId -> DigestOutcome -> unit) *
+        (DigestOutcome -> unit) *
         CancellationToken ->
             Task<DigestRunSummary>
 
@@ -42,6 +42,8 @@ type private RuntimeResource
         cipher: InstallationCipher,
         witness: (RecoveryWitness * WitnessPrimary) option
     ) =
+
+    let civilTime = BusinessCalendar.civilTimeFor installation.BusinessTimeZone
 
     member _.Store =
         LedgerStore(source, installation, cipher, Transactions.timeouts, ?witness = witness)
@@ -66,53 +68,15 @@ type private RuntimeResource
                     Housekeeping.prune source installation Housekeeping.DefaultBatch dateAt token
             }
 
-        member this.RunDigests(basis, send, record, token) =
-            let admit ct =
+        member _.RunDigests(time, send, record, token) =
+            match witness with
+            | Some recovery ->
+                DigestDispatch.run source installation civilTime time recovery send record token
+            | None ->
                 task {
-                    let! openForDispatch =
-                        DatabaseSession.read source ct (fun connection ->
-                            task {
-                                let! maintenance = RegisterMaintenanceStore.read connection ct
-                                return not maintenance.Active
-                            })
-
-                    match witness with
-                    | Some(store, primary) when openForDispatch ->
-                        return! store.AdmitDispatch(primary, basis.BusinessDate, ct)
-                    | Some _ -> return false
-                    | None -> return openForDispatch
-                }
-
-            task {
-                let! admitted = admit token
-
-                if admitted then
-                    let guardedSend released ct =
-                        task {
-                            let! admitted = admit ct
-
-                            if admitted then
-                                return! send released ct
-                            else
-                                return DigestRelayResult.Refused
-                        }
-
-                    let authorizeRelease = DisclosureReads.digest this.Store
-
-                    return!
-                        DigestDispatch.run
-                            source
-                            installation
-                            basis
-                            guardedSend
-                            authorizeRelease
-                            record
-                            token
-                else
-                    // Fencing dispatch cannot erase what is already known about intake by the relay.
                     do! DigestStorage.reconcile source installation token
                     return! DigestStorage.summary source installation token
-            }
+                }
 
         member _.Sessions = SessionStore(source, installation) :> ISessionStore
         member _.Installation = installation

@@ -53,6 +53,7 @@ let private cases services filter =
             Service.list
                 services
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 50 }
                     Filter = filter
                 }
@@ -345,6 +346,7 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
             Service.list
                 globalServices
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 1 }
                     Filter = baseFilter
                 }
@@ -357,6 +359,7 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
             Service.list
                 globalServices
                 {
+                    ConsistentSnapshot = None
                     Page =
                         {
                             AfterCursor = first.NextCursor
@@ -372,12 +375,13 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
         Expect.equal
             changed
             (Outcome.Rejected Refusal.InvalidCursor)
-            "Cursor format 7 binds responsibility"
+            "Cursor format 8 binds responsibility"
 
         let! continued =
             Service.list
                 globalServices
                 {
+                    ConsistentSnapshot = None
                     Page =
                         {
                             AfterCursor = first.NextCursor
@@ -394,6 +398,7 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
             Service.list
                 globalServices
                 {
+                    ConsistentSnapshot = None
                     Page =
                         {
                             AfterCursor = second.NextCursor

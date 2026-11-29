@@ -306,7 +306,11 @@ module Api =
         actorRead QueryTaskId.Context RequestCodecs.empty "ContextReply" ResponseCodecs.contextReply
 
     let workViews =
-        actorRead QueryTaskId.WorkViews RequestCodecs.empty "WorkViewsReply" ViewCountCodecs.work
+        actorRead
+            QueryTaskId.WorkViews
+            RequestCodecs.workViewsRequest
+            "WorkViewsReply"
+            ViewCountCodecs.work
 
     let caseGet =
         actorRead

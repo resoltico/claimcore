@@ -9,6 +9,8 @@ import type {
 } from "@contracts/client";
 import { useEndpointCache } from "../../hooks/EndpointProvider";
 import { usePresentation } from "../../presentation/context";
+import { renderCatalogKey } from "../../presentation/messages";
+import { PresentedValue as RenderValue } from "../../components/PresentedValue";
 import { NoticeView } from "../../presentation/Message";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
@@ -22,7 +24,7 @@ type ViewCounts<V> = {
   items: ReadonlyArray<{
     view: V;
     label: PresentedValue;
-    count: PresentedValue;
+    count: PresentedValue | null;
     prominence?: "PRIMARY" | "SECONDARY" | "DETAIL";
   }>;
 };
@@ -32,13 +34,14 @@ const countData = <V,>(
   document: HumanDocument | null,
   area: "cases" | "reminders",
   selection: (link: Link) => V | undefined,
+  role: "RESULTS" | "VIEW_COUNTS",
 ): ViewCounts<V> | null => {
   if (document === null || document.basis.kind !== "SNAPSHOT") {
     return null;
   }
   const items = document.screen.regions.flatMap((region) => {
     const { content } = region;
-    if (content.kind !== "TABLE") {
+    if (region.role !== role || content.kind !== "TABLE") {
       return [];
     }
     const labelIndex = content.columns.findIndex((column) => column.key === "view");
@@ -59,6 +62,9 @@ const countData = <V,>(
           ];
     });
   });
+  if (role === "VIEW_COUNTS" && items.length === 0) {
+    return null;
+  }
   const totals = document.screen.regions.flatMap((region) =>
     region.role === "TOTALS" && region.content.kind === "ENTRIES" ? region.content.entries : [],
   );
@@ -72,7 +78,6 @@ const caseView = caseLinkView;
 const reminderView = reminderLinkView;
 export type WorkspaceViews = { cases: Views<CaseCounts>; reminders: Views<ReminderCounts> };
 export const WorkspaceViewsContext = createContext<WorkspaceViews | null>(null);
-/** One authenticated shell owns these snapshot counts; renderers never define their predicates. */
 export const WorkspaceViewsProvider = ({ children }: { children: ReactNode }) => {
   const requester = useRequesterContext();
   const available =
@@ -90,12 +95,12 @@ export const WorkspaceViewsProvider = ({ children }: { children: ReactNode }) =>
       available && observed?.outcome.kind === "SUCCEEDED" ? observed.outcome.document : null;
     return {
       cases: {
-        data: countData(document, "cases", caseView),
+        data: countData(document, "cases", caseView, "RESULTS"),
         loading: query.loading,
         message: query.message,
       },
       reminders: {
-        data: countData(document, "reminders", reminderView),
+        data: countData(document, "reminders", reminderView, "RESULTS"),
         loading: query.loading,
         message: query.message,
       },
@@ -111,9 +116,47 @@ export const useWorkspaceViews = () => {
   return value;
 };
 
+export const caseQueueCounts = (document: HumanDocument) =>
+  countData(document, "cases", caseView, "VIEW_COUNTS");
+export const reminderQueueCounts = (document: HumanDocument) =>
+  countData(document, "reminders", reminderView, "VIEW_COUNTS");
+
+export const withoutQueueCounts = (screen: HumanDocument["screen"]): HumanDocument["screen"] => ({
+  ...screen,
+  regions: screen.regions.filter(({ role }) => role !== "VIEW_COUNTS"),
+});
+
+export const useQueueTabs = <V extends string>(
+  counts: ViewCounts<V> | null,
+  overview: ViewCounts<V> | null,
+) => {
+  const p = usePresentation();
+  const observed = counts ?? overview;
+  return (observed?.items ?? []).map(({ view, label, count, prominence }) => {
+    const actual = counts === null ? null : count;
+    let name: string | undefined;
+    if (label.kind === "MESSAGE") {
+      name = renderCatalogKey(p, label.messageId);
+    } else if (label.kind === "TEXT") {
+      name = label.value;
+    }
+    const menuLabel =
+      name !== undefined && actual?.kind === "COUNT"
+        ? p.text("ui.viewWithCount", { view: name, count: p.integer(actual.value) })
+        : name;
+    return {
+      id: view,
+      prominence,
+      menuLabel,
+      label: <RenderValue value={label} timeZone={observed!.basis.timeZone} />,
+      count:
+        actual === null ? null : <RenderValue value={actual} timeZone={observed!.basis.timeZone} />,
+    };
+  });
+};
+
 /** Missing view metadata is an error to recover from, never an empty result or a zero count. */
-export const WorkspaceViewsStatus = ({ area }: { area: keyof WorkspaceViews }) => {
-  const value = useWorkspaceViews()[area];
+export const WorkspaceViewsStatus = ({ value }: { value: Views<CaseCounts | ReminderCounts> }) => {
   const p = usePresentation();
   const cache = useEndpointCache();
   const missing = value.data === null || value.data.items.length === 0;

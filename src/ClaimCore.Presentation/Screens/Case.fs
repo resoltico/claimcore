@@ -54,9 +54,9 @@ module CaseScreen =
                         (optional (ReminderAction.format >> PresentedValue.Text) work.NextAction)
                     value
                         "followUp"
-                        "label.nextFollowUp"
+                        "label.nextActionDate"
                         Prominence.Secondary
-                        (optional PresentedValue.Date work.FollowUp)
+                        (optional PresentedValue.Date work.NextActionDate)
                     value
                         "pendingReminders"
                         "label.pendingReminders"
@@ -359,7 +359,7 @@ module CaseScreen =
                             "assignment"
                             "input.assignment.label"
                             Prominence.Secondary
-                            (code CaseAssignment.vocabulary CaseAssignment.Mine)
+                            (code CaseAssignment.vocabulary CaseAssignment.AssignedToMe)
             | None -> ()
         ]
 

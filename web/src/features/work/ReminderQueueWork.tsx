@@ -15,7 +15,7 @@ import { NoticeView } from "../../presentation/Message";
 
 import { renderCatalogKey } from "../../presentation/messages";
 import { WorkDialog } from "../../ui/WorkDialog";
-import { ReminderList } from "./ReminderList";
+import { ReminderList, type ReminderQueueLayout } from "./ReminderList";
 import { WorkOperation } from "./WorkOperation";
 
 type Selection = {
@@ -101,13 +101,15 @@ const SelectedReminder = ({
 };
 /** A queue action owns one selected reminder and one explicit parent read, never per-row reads. */
 type QueueProps = {
+  renderQueue?: ReminderQueueLayout;
   renderToolbar: (exportAction: ReactNode) => ReactNode;
-  filter: Omit<ReminderListRequest, "cursor" | "limit">;
+  filter: Omit<ReminderListRequest, "cursor" | "limit" | "consistentSnapshot">;
   onLockChange: MutationLockChange;
   disclosureAvailable: boolean;
 };
 const AvailableReminderQueueWork = ({
   renderToolbar,
+  renderQueue,
   filter,
   onLockChange,
   disclosureAvailable,
@@ -125,18 +127,32 @@ const AvailableReminderQueueWork = ({
       }
     });
   };
+  const toolbar = renderToolbar(
+    <CsvExportButton
+      selection={{ query: apiEndpoints.reminderList, selection: filter }}
+      available={disclosureAvailable && !masked}
+    />,
+  );
   return (
     <>
-      {renderToolbar(
-        <CsvExportButton
-          selection={{ query: apiEndpoints.reminderList, selection: filter }}
-          available={disclosureAvailable && !masked}
-        />,
-      )}
+      {renderQueue === undefined ? toolbar : null}
       {disclosureAvailable && !masked ? (
         <ReminderList
           key={refresh}
           filter={filter}
+          {...(renderQueue === undefined
+            ? {}
+            : {
+                renderQueue: (content, counts, loading) =>
+                  renderQueue(
+                    <>
+                      {toolbar}
+                      {content}
+                    </>,
+                    counts,
+                    loading,
+                  ),
+              })}
           onAct={(action, originId, implicit = false) => {
             focus.current =
               originId ??
@@ -151,7 +167,9 @@ const AvailableReminderQueueWork = ({
             }
           }}
         />
-      ) : null}
+      ) : (
+        (renderQueue?.(toolbar, null, false) ?? null)
+      )}
       {masked && selection === null ? (
         <button
           type="button"

@@ -233,6 +233,7 @@ let private qualify () =
 
             let reminders =
                 {
+                    ConsistentSnapshot = None
                     ReminderListRequest.Target = Some target
                     View = None
                     State = Some(ReminderStateSelection.State ReminderState.Pending)
@@ -331,6 +332,7 @@ let private qualify () =
                                 Service.list
                                     service
                                     {
+                                        ConsistentSnapshot = None
                                         Filter = filter
                                         Page =
                                             {

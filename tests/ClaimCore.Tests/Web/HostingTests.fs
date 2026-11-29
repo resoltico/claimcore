@@ -102,7 +102,7 @@ let tests =
             testCase
                 "calendar derives dates from the captured instant and the stored zone"
                 (fun () ->
-                    let zone = BusinessCalendar.resolve "Europe/Riga"
+                    let zone = ClaimCore.Application.Storage.BusinessCalendar.resolve "Europe/Riga"
                     let instant = DateTimeOffset(2026, 10, 13, 22, 30, 0, TimeSpan.Zero)
 
                     Expect.equal

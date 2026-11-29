@@ -1067,6 +1067,7 @@ let tests =
                         ControlHints.link (
                             Link.CaseList
                                 {
+                                    ConsistentSnapshot = None
                                     Page = { AfterCursor = None; Limit = 25 }
                                     Filter = filter
                                 }

@@ -18,7 +18,7 @@ type TaskChoiceId =
     | TimelineFilter
     | Order
     | Assignment
-    | Due
+    | NextActionTiming
     | ReminderState
     | ReminderDue
     | PaymentDirection
@@ -55,7 +55,7 @@ module TaskChoiceId =
         | TaskChoiceId.TimelineFilter -> vocabularyTokens TimelineFilter.vocabulary
         | TaskChoiceId.Order -> vocabularyTokens CaseListOrder.vocabulary
         | TaskChoiceId.Assignment -> vocabularyTokens CaseAssignment.vocabulary
-        | TaskChoiceId.Due -> vocabularyTokens CaseDue.vocabulary
+        | TaskChoiceId.NextActionTiming -> vocabularyTokens NextActionTiming.vocabulary
         | TaskChoiceId.GroupBy -> vocabularyTokens CaseGrouping.vocabulary
         | TaskChoiceId.ReminderState -> vocabularyTokens ReminderStateSelection.vocabulary
         | TaskChoiceId.ReminderKind -> vocabularyTokens ReminderKind.vocabulary
@@ -87,7 +87,7 @@ module TaskChoiceId =
         | TaskChoiceId.TimelineFilter -> Vocabulary.name TimelineFilter.vocabulary
         | TaskChoiceId.Order -> Vocabulary.name CaseListOrder.vocabulary
         | TaskChoiceId.Assignment -> Vocabulary.name CaseAssignment.vocabulary
-        | TaskChoiceId.Due -> Vocabulary.name CaseDue.vocabulary
+        | TaskChoiceId.NextActionTiming -> Vocabulary.name NextActionTiming.vocabulary
         | TaskChoiceId.GroupBy -> Vocabulary.name CaseGrouping.vocabulary
         | TaskChoiceId.ReminderState -> Vocabulary.name ReminderStateSelection.vocabulary
         | TaskChoiceId.ReminderKind -> Vocabulary.name ReminderKind.vocabulary
@@ -117,7 +117,7 @@ module TaskChoiceId =
         | TaskInputId.TimelineFilter -> Some TaskChoiceId.TimelineFilter
         | TaskInputId.Order -> Some TaskChoiceId.Order
         | TaskInputId.Assignment -> Some TaskChoiceId.Assignment
-        | TaskInputId.Due -> Some TaskChoiceId.Due
+        | TaskInputId.NextActionTiming -> Some TaskChoiceId.NextActionTiming
         | TaskInputId.GroupBy -> Some TaskChoiceId.GroupBy
         | TaskInputId.ReminderState -> Some TaskChoiceId.ReminderState
         | TaskInputId.Target InputTarget.ReminderPlanKind -> Some TaskChoiceId.ReminderKind
@@ -142,6 +142,9 @@ module TaskChoiceId =
         | TaskInputId.CaseDate _
         | TaskInputId.SettleOnly
         | TaskInputId.ConfirmRetirement
+        | TaskInputId.CountCases
+        | TaskInputId.CountReminders
+        | TaskInputId.ConsistentSnapshot
         | TaskInputId.IncludeInactive -> None
 
 [<RequireQualifiedAccess>]

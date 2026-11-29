@@ -158,6 +158,7 @@ let internal lifecycle fixture =
             Service.list
                 owner
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 50 }
                     Filter = selected
                 }
@@ -245,6 +246,7 @@ let internal lifecycle fixture =
             Service.list
                 owner
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 50 }
                     Filter = selected
                 }

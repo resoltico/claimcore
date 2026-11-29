@@ -507,8 +507,8 @@
             "caseId": "20000000-0000-7000-8000-000000000001",
             "work": {
               "responsible": null,
-              "followUpDate": null,
-              "due": "UNSCHEDULED",
+              "nextActionDate": null,
+              "nextActionTiming": "UNSCHEDULED",
               "basis": {
                 "observedAt": "2026-01-01T12:00:00.000000Z",
                 "businessDate": "2026-01-01",
@@ -609,6 +609,7 @@
         "outcome": {
           "kind": "SUCCEEDED",
           "data": {
+            "viewCounts": [],
             "items": [
               {
                 "caseReference": "CC-XE9K-MAK4-MB6P-FXMR-33",
@@ -809,7 +810,7 @@
               ],
               "assignment": [
                 {
-                  "value": "MINE",
+                  "value": "ASSIGNED_TO_ME",
                   "count": 0
                 },
                 {
@@ -817,7 +818,7 @@
                   "count": 2
                 }
               ],
-              "due": [
+              "nextActionTiming": [
                 {
                   "value": "OVERDUE",
                   "count": 0
@@ -1730,6 +1731,7 @@
         "outcome": {
           "kind": "SUCCEEDED",
           "data": {
+            "viewCounts": [],
             "basis": {
               "observedAt": "2026-11-02T04:00:00.000000Z",
               "businessDate": "2026-11-02",
@@ -2684,6 +2686,7 @@
         "outcome": {
           "kind": "SUCCEEDED",
           "data": {
+            "viewCounts": [],
             "items": [],
             "nextCursor": null,
             "offers": [],
@@ -3199,7 +3202,7 @@
               ],
               "assignment": [
                 {
-                  "value": "MINE",
+                  "value": "ASSIGNED_TO_ME",
                   "count": 0
                 },
                 {
@@ -3207,7 +3210,7 @@
                   "count": 2
                 }
               ],
-              "due": [
+              "nextActionTiming": [
                 {
                   "value": "OVERDUE",
                   "count": 0

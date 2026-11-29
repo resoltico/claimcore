@@ -19,7 +19,7 @@ module internal CaseDetailQueries =
         (services: ServiceContext)
         (tx: ReadTx)
         (view: CaseReadFacts)
-        work
+        (work, hasPendingDueToday)
         stages
         changedAt
         recordedBy
@@ -48,6 +48,7 @@ module internal CaseDetailQueries =
                             view.Maintenance
                             view.FamilySequence
                             work
+                            hasPendingDueToday
                             stages
                             changedAt
                             recordedBy
@@ -94,7 +95,7 @@ module internal CaseDetailQueries =
                 let! stages = stageDisplay services.InstallationId tx record
 
                 match work, stages with
-                | Ok work, Ok(stages, disposition, changedAt, recordedBy) ->
+                | Ok((work, _) as workWithFacts), Ok(stages, disposition, changedAt, recordedBy) ->
                     let! nextActions =
                         CaseWorkReads.nextActions
                             services
@@ -131,7 +132,15 @@ module internal CaseDetailQueries =
                         let! relatedCases = CaseLinkReads.read services tx view record
 
                         let! currentResult =
-                            caseResult services tx view work stages changedAt recordedBy payments
+                            caseResult
+                                services
+                                tx
+                                view
+                                workWithFacts
+                                stages
+                                changedAt
+                                recordedBy
+                                payments
 
                         return
                             currentResult

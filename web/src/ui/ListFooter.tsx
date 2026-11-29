@@ -13,6 +13,7 @@ export const ListFooter = ({
   busy = false,
   load,
   refresh,
+  retry,
 }: {
   basis: WorkDateBasis | null;
   continuation: string | null;
@@ -20,6 +21,7 @@ export const ListFooter = ({
   busy?: boolean;
   load: (cursor: string) => void;
   refresh: () => void;
+  retry?: (origin: Element) => void;
 } & (
   { subject: keyof typeof listCountMessages; count: number } | { subject?: never; count?: never }
 )) => {
@@ -57,7 +59,13 @@ export const ListFooter = ({
           compact
           isDisabled={loading}
           aria-label={p.text(busy ? "ui.retryRefresh" : "ui.refresh")}
-          onPress={refresh}
+          onPress={(event) => {
+            if (busy && retry !== undefined) {
+              retry(event.target);
+            } else {
+              refresh();
+            }
+          }}
         >
           {busy ? p.text("ui.retryRefresh") : <Icon name="refresh" />}
         </Button>

@@ -12,14 +12,13 @@ open ClaimCore.Server.Composition
 open Microsoft.Extensions.Hosting
 
 module internal DigestService =
-    let private log (sink: TextWriter) actor outcome =
+    let private log (sink: TextWriter) outcome =
         let category = DigestOutcome.token outcome
 
         let line =
             JsonSerializer.Serialize
                 {|
                     kind = "digest"
-                    actorId = ActorId.value actor
                     outcome = category
                 |}
 
@@ -31,7 +30,6 @@ module internal DigestService =
         WebMetrics.digest outcome
 
     let runDue (sink: TextWriter) (origin: Uri) (runtime: IRuntime) (config: DigestConfiguration) =
-        let zone = TimeZoneInfo.FindSystemTimeZoneById runtime.BusinessTimeZone
         let language = config.Language
         let english = NativeCatalog.core LocalizationPolicy.defaultLanguage
 
@@ -67,40 +65,27 @@ module internal DigestService =
             with _ ->
                 ()
 
-        fun (instant: DateTimeOffset) token ->
-            let local = TimeZoneInfo.ConvertTime(instant, zone).DateTime
+        fun token ->
+            task {
+                let! summary = runtime.RunDigests(config.Time, send, log sink, token)
+                observe summary
+            }
 
-            if ReminderDigest.scheduled config.Time (TimeOnly.FromDateTime local) then
-                let basis =
-                    {
-                        WorkDateBasis.ObservedAt = instant
-                        BusinessDate = DateOnly.FromDateTime local
-                        TimeZoneId = zone.Id
-                    }
-
-                task {
-                    let! summary = runtime.RunDigests(basis, send, log sink, token)
-                    observe summary
-                }
-            else
-                Task.FromResult()
-
-type internal DigestService
-    (work: DateTimeOffset -> CancellationToken -> Task<unit>, clock: TimeProvider) =
+type internal DigestService(work: CancellationToken -> Task<unit>, clock: TimeProvider) =
     inherit BackgroundService()
 
     override _.ExecuteAsync token =
         task {
             try
                 while not token.IsCancellationRequested do
-                    let delay = TimeSpan.FromSeconds(float (300 + Random.Shared.Next(-30, 31)))
-                    do! Task.Delay(delay, clock, token)
-
                     try
-                        do! work (clock.GetUtcNow()) token
+                        do! work token
                     with
                     | :? OperationCanceledException when token.IsCancellationRequested -> ()
                     | error -> RequestLog.reportException Console.Error error
+
+                    let delay = TimeSpan.FromSeconds(float (300 + Random.Shared.Next(-30, 31)))
+                    do! Task.Delay(delay, clock, token)
             with :? OperationCanceledException when token.IsCancellationRequested ->
                 ()
         }

@@ -532,7 +532,7 @@ it.each(["clear", "apply"])("%s of the last viewless filter keeps All", async (a
   await waitFor(() => {
     expect(list).toHaveBeenCalledWith(
       "token",
-      { limit: 50, status: ["CLOSED"] },
+      { limit: 50, consistentSnapshot: true, status: ["CLOSED"] },
       expect.anything(),
     );
   });

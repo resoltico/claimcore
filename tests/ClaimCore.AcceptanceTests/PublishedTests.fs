@@ -365,12 +365,12 @@ let private erasedView (tombstone: JsonElement) =
         "Erasure discloses no responsible account"
 
     Expect.equal
-        (work.GetProperty("followUpDate").ValueKind)
+        (work.GetProperty("nextActionDate").ValueKind)
         JsonValueKind.Null
-        "Erasure discloses no follow-up payload"
+        "Erasure discloses no next action date"
 
     Expect.equal
-        (work.GetProperty("due").GetString())
+        (work.GetProperty("nextActionTiming").GetString())
         "INACTIVE"
         "An erased identity cannot remain actionable work"
 

@@ -60,14 +60,20 @@ module internal ApiRoutes =
                 AssigneesScreen.document
                 Service.Disclosure.assignees
         | ActorEndpoint.Query QueryTaskId.CaseList ->
-            Route.protectedRead Api.caseList CaseListScreen.document Service.Disclosure.list
+            Route.protectedReadWithInput
+                Api.caseList
+                (fun (input: CaseListRequest) -> CaseListScreen.document input.Filter)
+                Service.Disclosure.list
         | ActorEndpoint.Query QueryTaskId.CaseSummary ->
             Route.protectedRead
                 Api.caseSummary
                 CaseTotalsScreen.document
                 Service.Disclosure.caseSummary
         | ActorEndpoint.Query QueryTaskId.WorkViews ->
-            Route.protectedRead Api.workViews WorkViewsScreen.document Service.Disclosure.workViews
+            Route.protectedReadWithInput
+                Api.workViews
+                WorkViewsScreen.document
+                Service.Disclosure.workViews
         | ActorEndpoint.Query QueryTaskId.OperationGet ->
             Route.protectedReply
                 Api.operationGet

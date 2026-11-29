@@ -39,6 +39,7 @@ let private queue actor cursor =
     Service.reminders
         actor
         {
+            ConsistentSnapshot = None
             Target = Some target
             State = None
             Kind = None
@@ -100,6 +101,7 @@ let private deadlineKinds database =
             Service.reminders
                 actor
                 {
+                    ConsistentSnapshot = None
                     Target = Some target
                     State = Some ReminderStateSelection.Any
                     Kind = kind
@@ -262,13 +264,13 @@ let private dates database =
                 token
 
         accepted dueToday |> ignore
-        let! beforeFilters = verified database
 
         for filter in [ ReminderDue.Overdue; ReminderDue.Today; ReminderDue.Upcoming ] do
             let! result =
                 Service.reminders
                     actor
                     {
+                        ConsistentSnapshot = None
                         Target = Some target
                         State = None
                         Kind = None
@@ -333,21 +335,40 @@ let private dates database =
                     expectedTiming
                     "Single current read uses its own actual server observation date"
 
+        // Put today's reminder beyond the maximum case-detail reminder page.
+        for operation in 200..249 do
+            let values =
+                Submissions.reminderPlan ($"Earlier synthetic deadline {operation}") "0001-01-01"
+                |> Map.add
+                    (Submissions.input InputTarget.ReminderPlanKind)
+                    (SubmissionValue.Text "DEADLINE")
+
+            let! earlier =
+                Service.executeSubmission
+                    actor
+                    (reminder database.Fixture operation "reminder.create" None values)
+                    token
+
+            accepted earlier |> ignore
+
+        let! beforeFilters = verified database
+
         let! nextDue = Service.get actor { Target = target } token
 
         Expect.equal
-            (read nextDue).Work.Due
-            CaseDue.Overdue
+            (read nextDue).Work.NextActionTiming
+            NextActionTiming.Overdue
             "An overdue minimum keeps the case overdue even when the reminder database.Fixture queue selects an individual today action"
 
         let! todayCases =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 50 }
                     Filter =
                         { CaseListFilter.empty with
-                            Due = Some CaseDue.Today
+                            NextActionTiming = Some NextActionTiming.Today
                         }
                 }
                 token
@@ -355,6 +376,59 @@ let private dates database =
         Expect.isEmpty
             (read todayCases).Items
             "Case next-due filtering uses the minimum pending date, independently of the individual-reminder database.Fixture today filter"
+
+        let detail = read nextDue
+        Expect.hasLength detail.NextActions 50 "Case detail loads a bounded reminder page"
+
+        Expect.isFalse
+            (detail.NextActions
+             |> List.exists (fun item -> Reminder.due item.Reminder = CalendarDate.ofDate today))
+            "The due-today reminder lies beyond that page"
+
+        Expect.containsAll
+            detail.Attention
+            [ CaseAttention.DeadlineOverdue; CaseAttention.DueToday ]
+            "Detail overlaps overdue deadlines and due today"
+
+        Expect.isFalse
+            (List.contains CaseAttention.Overdue detail.Attention)
+            "The deadline reason subsumes generic overdue"
+
+        let selection =
+            { CaseListFilter.empty with
+                View = Some CaseView.DueToday
+                NextActionTiming = Some NextActionTiming.Overdue
+            }
+
+        let! selected =
+            Service.list
+                actor
+                {
+                    ConsistentSnapshot = None
+                    Page = { AfterCursor = None; Limit = 1 }
+                    Filter = selection
+                }
+                token
+
+        let row = (read selected).Items |> List.exactlyOne
+
+        Expect.equal
+            row.CaseId
+            detail.Snapshot.CaseId
+            "Due today and overdue timing intersect for the same case"
+
+        Expect.equal
+            row.Attention
+            detail.Attention
+            "List and detail use the same pending-date evidence"
+
+        let! totals =
+            Service.caseSummary actor (CaseSummaryRequest.ungrouped selection) token
+
+        Expect.equal
+            (read totals).Counts.Total
+            1L
+            "The report uses the same selection and counts its case once"
 
         let! afterFilters = verified database
 
@@ -439,6 +513,7 @@ let private dates database =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 1 }
                     Filter = filter
                 }
@@ -451,6 +526,7 @@ let private dates database =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page =
                         {
                             AfterCursor = page.NextCursor
@@ -475,6 +551,7 @@ let private dates database =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page = { AfterCursor = None; Limit = 1 }
                     Filter = notified
                 }
@@ -514,6 +591,7 @@ let private dates database =
             Service.list
                 actor
                 {
+                    ConsistentSnapshot = None
                     Page =
                         {
                             AfterCursor = oldest.NextCursor
@@ -985,6 +1063,7 @@ let private casePageOwners database =
 
         let request =
             {
+                ConsistentSnapshot = None
                 CaseListRequest.Page = { AfterCursor = None; Limit = 1 }
                 Filter = CaseListFilter.empty
             }

@@ -297,13 +297,15 @@
     "text": "لا يمكن إسناد مسؤولية هذا الملف إلى هذا الحساب.",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "المسندة إليّ",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "معيّن لي",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "الملفات التي تتولى مسؤوليتها. إمكانية عرض ملف لا تعني أنك مسؤول عنه.",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "العمل المسجّل باسمي ضمن العرض الحالي وصلاحيات القراءة المتاحة لي.",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "دون مسؤول",
@@ -378,8 +380,9 @@
     "source": "06f9c12509e0"
   },
   "caseOrder.FOLLOW_UP.label": {
-    "text": "المتابعة التالية",
-    "source": "3fc2f012c68c"
+    "text": "الإجراء التالي",
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "تاريخ الاستلام (الأقدم أولًا)",
@@ -550,23 +553,23 @@
     "text": "لن تتغير أي قيمة في عمل الملف.",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "عمل غير نشط",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "متأخرة",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "موعدها اليوم",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "لا يوجد تذكير معلق",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "قادمة",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "عرض الملفات",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "حالة المتابعة",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "توقيت الإجراء التالي",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "تضمين عمل الملفات غير النشطة",
@@ -1029,9 +1033,10 @@
     "text": "تذكيرات إضافية: {count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "المتابعة التالية",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "تاريخ الإجراء التالي",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "لا يوجد إجراء تالٍ مخطط لهذا الملف المفتوح.",
@@ -2082,7 +2087,7 @@
     "text": "تصفية الملفات التي يمكنك عرضها حسب الشخص المسؤول. صلاحية العرض وحدها لا تجعل أحدًا مسؤولًا.",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "تصنيف كل ملف بحسب أقرب تذكير معلق: متأخر أو اليوم أو قادم أو بلا تذكير معلق أو غير نشط. لتواريخ التذكيرات الفردية مرشح منفصل في القائمة.",
     "source": "4ee74c3f8c1a"
   },
@@ -4100,10 +4105,6 @@
     "text": "المتابعات المستحقة اليوم",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "لا توجد تذكيرات للإرسال",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "بريد الملخص",
     "source": "81eb0536cde2"
@@ -4179,14 +4180,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "المتابعات المعلّقة المستحقة اليوم.",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "فارغ",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "لم تكن هناك تذكيرات لإدراجها في الملخص اليومي.",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "المشغّل",
@@ -4938,6 +4931,36 @@
   "label.latestTransferDate": {
     "text": "تاريخ آخر تحويل",
     "source": "86ea49748782",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "اختيار الحالات (JSON)",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "قدّم اختيار قائمة الحالات في كائن JSON دون حقول ترقيم الصفحات.",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "اختيار التذكيرات (JSON)",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "قدّم اختيار قائمة التذكيرات في كائن JSON دون حقول ترقيم الصفحات.",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "الحفاظ على حالة السجل نفسها",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "إذا تغيّر السجل أثناء تحميل المزيد، ابدأ من الصفحة الأولى من جديد.",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

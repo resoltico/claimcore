@@ -53,6 +53,7 @@ module internal Advice =
         (maintenance: RegisterMaintenance)
         familySequence
         (work: CaseWorkView)
+        hasPendingDueToday
         stages
         changedAt
         recordedBy
@@ -283,16 +284,19 @@ module internal Advice =
                                 Attention =
                                     CaseAttention.at
                                         work.Basis.BusinessDate
-                                        (CaseWorkReads.facts record work)
+                                        (CaseWorkReads.facts hasPendingDueToday record work)
                                 Advice =
                                     advice
                                     |> CaseAdvice.withOffers controls
                                     |> CaseAdvice.duringMaintenance maintenance
                                 Mine =
-                                    match actor.Actor, work.Responsible with
-                                    | Some requester, Some assigned ->
-                                        requester.ActorId = assigned.ActorId
-                                    | _ -> false
+                                    actor.Actor
+                                    |> Option.exists (fun requester ->
+                                        CaseView.matches
+                                            work.Basis.BusinessDate
+                                            requester.ActorId
+                                            CaseView.Mine
+                                            (CaseWorkReads.facts hasPendingDueToday record work))
                             }
             | _ -> return Error CoreFault.StoreIntegrityError
         }

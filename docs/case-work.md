@@ -22,9 +22,16 @@ ClaimCore records assertions; it does not decide coverage or transfer money. Use
 Cases opens at **Needs attention**. Use the view tabs, **More views**, and **Filter this view** to narrow the results.
 On phones, swipe the view tabs to reach More views or open **Filters** for the list filters and export.
 
-**Mine** follows explicit responsibility. **Unassigned** finds active open cases with nobody responsible.
+**Mine** finds active, open cases you are assigned to and can currently read and manage. Choose
+**Assigned to me** to find readable cases with your recorded assignment in the selected view,
+including closed cases in the Closed view. **Unassigned** finds active, open cases with nobody
+responsible. Supervisors can find active assignments for unavailable people through People and hand
+the work over without clearing its reminder dates.
 **Decided and not fully paid** includes partly paid cases. Cases ready to close and active cases with financial exceptions need attention too.
-A case with several attention reasons counts once.
+A case with several attention reasons counts once. **Due today** includes any active, open case
+with a pending reminder on the business date, including cases that also appear in **Overdue**.
+**Next action timing** classifies the earliest pending reminder. Select **Today** in Reminders for
+individual reminders dated today.
 
 Search matches the current reference, policy numbers, insurer claim references, party names and
 contact details, and current narratives. Percent, underscore and backslash are literal text.
@@ -38,19 +45,25 @@ Submit the draft to see the correction needed. For a malformed bookmark, correct
 filter before loading results. For a repeated single-value filter, choose the value to keep, edit
 it if needed and apply it. Other filters stay in place.
 
+Case and reminder tab counts retain the applied filters, including a selected case in Reminders.
+Each tab counts its full view using the same read as the list rows. The main navigation badges summarize all work you
+can read across the installation.
+
 Open a row for its workspace, or use **Reassign** to hand it over directly. Totals use the same selection
-and remain separate by currency. **Load more** loads another page; concurrent work can change counts.
+and remain separate by currency. **Load more** adds a page from the same register state.
 
 ```sh
 claimcore case list --view needs-attention
 claimcore case list --responsible-actor ACTOR-ID
+claimcore case list --view closed --assignment assigned-to-me
+claimcore case list --view due-today --next-action-timing overdue
 claimcore case summary --view mine
 ```
 
 Responsibility leaves read permissions as they were. Dates and overdue labels use the installation's
 business date.
 
-If case or reminder membership or order changes while paging, start again from the first page.
+If the register or business date changes while paging in Web, choose **Try again** to start again from the first page.
 Report pages also restart when the facts contributing to their totals change.
 
 ## Open a case

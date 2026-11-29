@@ -31,7 +31,7 @@ let tests =
                 (fun () ->
                     let record = publicRecord ()
                     let root = record.Root
-                    // Independent Python struct/uuid/hashlib calculation: 590 bytes, .NET UTC ticks below.
+                    // Independent Python struct/uuid/hashlib calculation: 595 bytes, .NET UTC ticks below.
                     Expect.equal
                         root.Header.RecordedAt.UtcTicks
                         639297792000000000L
@@ -39,7 +39,7 @@ let tests =
 
                     Expect.equal
                         (EntryHash.toBytes root.Hash |> Convert.ToHexStringLower)
-                        "3c8b1d5a7262deb79223ea6666e159493956f14b610c0a26b191394fa518b921"
+                        "cb052f7d180e9ff13846e852c8bf214de6817a44f6d5553adbb798b894f797c7"
                         "Literal SHA-256 vector"
 
                     Expect.equal

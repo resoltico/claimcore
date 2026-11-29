@@ -347,7 +347,7 @@ let private boundaries () =
 
     for json in
         [
-            baseJson.Replace("\"v\":7", "\"v\":7.0")
+            baseJson.Replace("\"v\":8", "\"v\":8.0")
             baseJson.Replace("\"kind\":\"CASES\"", "\"kind\":\"CASES\",\"kind\":\"CASES\"")
             baseJson.Replace("CC-TGZB-ASN3-7WQW-9Y2R-10", "\\ud800")
         ] do
@@ -440,7 +440,7 @@ let private worklistBinding () =
             }
             { selected with Text = None }
             { selected with
-                Assignment = Some CaseAssignment.Mine
+                Assignment = Some CaseAssignment.AssignedToMe
             }
             { selected with
                 View = Some CaseView.All
@@ -603,7 +603,7 @@ let triageCursors =
         let selected =
             { CaseListFilter.empty<CaseSearchText> with
                 Order = CaseListOrder.Received
-                Assignment = Some CaseAssignment.Mine
+                Assignment = Some CaseAssignment.AssignedToMe
             }
 
         for date in [ None; Some(CaseFixtures.date "2026-08-03") ] do
@@ -750,7 +750,7 @@ let reportCursor =
                         requester
                         date
                         { filter with
-                            Assignment = Some CaseAssignment.Mine
+                            Assignment = Some CaseAssignment.AssignedToMe
                         }
                         grouping
                 ]
@@ -763,7 +763,7 @@ let reportCursor =
 
             let relative =
                 { filter with
-                    Due = Some CaseDue.Overdue
+                    NextActionTiming = Some NextActionTiming.Overdue
                 }
 
             let bands = Some CaseGrouping.DaysOpen

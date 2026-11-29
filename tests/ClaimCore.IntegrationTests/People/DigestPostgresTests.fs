@@ -7,6 +7,7 @@ open System.Text.Json
 open System.Threading
 open System.Threading.Tasks
 open Expecto
+open Npgsql
 open ClaimCore.Domain
 open ClaimCore.Application
 open ClaimCore.Application.Contracts
@@ -28,7 +29,7 @@ let private recorded (database: PostgresFixture.Database) =
         let! rows =
             DatabaseSession.rows
                 connection
-                "SELECT actor_id,to_char(digest_date,'YYYY-MM-DD'),outcome FROM claimcore.digest_runs"
+                "SELECT actor_id,to_char(authorized_date,'YYYY-MM-DD'),outcome FROM claimcore.digest_runs"
                 [||]
                 token
 
@@ -42,11 +43,15 @@ let private recorded (database: PostgresFixture.Database) =
 
 let private withDigestCalendar work =
     async {
-        let! database = PostgresFixture.createWithZone "Europe/Riga" |> Async.AwaitTask
+        let! database =
+            PostgresFixture.createDurableWithZone "Europe/Riga" |> Async.AwaitTask
+
+        let witness = PostgresFixture.createWitness ()
 
         try
-            do! work database |> Async.AwaitTask
+            do! work database witness |> Async.AwaitTask
         finally
+            witness.DisposeAsync().AsTask().GetAwaiter().GetResult()
             database.Fixture.Dispose()
     }
 
@@ -112,10 +117,57 @@ let private assertDisabledHost
             assets.Delete(true)
     }
 
-let private integration (database: PostgresFixture.Database) =
+let private integration (database: PostgresFixture.Database) witnessDatabase =
     task {
-        let fixture = database.Fixture
-        let! owner = populated database
+        let! initial = bootstrap database.Fixture
+
+        let! runtimeWitness, witnessOwner =
+            PostgresFixture.setupWitness witnessDatabase token
+
+        use independent = NpgsqlDataSource.Create witnessOwner
+
+        let! enrolled =
+            WitnessEnrollment.enroll
+                database.OwnerSource
+                independent
+                database.Installation.InstallationId
+                token
+
+        use evidence =
+            new RecoveryWitness(
+                NpgsqlDataSource.Create runtimeWitness,
+                database.Installation.InstallationId
+            )
+
+        let! active = evidence.IsActive(enrolled, token)
+        Expect.isTrue active "The independent witness is enrolled before protected work"
+
+        let store entropy =
+            LedgerStore(
+                database.RuntimeSource,
+                database.Installation,
+                database.Cipher,
+                Transactions.timeouts,
+                ?caseReferenceEntropy = entropy,
+                witness = (evidence, enrolled)
+            )
+            :> IStore
+
+        let owner = { initial with Store = store None }
+
+        let fixture =
+            { database.Fixture with
+                Store = owner.Store
+            }
+
+        do! grantCaseWork fixture owner
+
+        do!
+            addPopulatedCase
+                database
+                { owner with
+                    Store = store (Some(fun () -> Array.zeroCreate CaseReference.EntropyBytes))
+                }
 
         use mailpit =
             new MailpitFixture.Mailpit(DigestSmtpTls.StartTls, Some "@allowed[.]example[.]test$")
@@ -165,7 +217,7 @@ let private integration (database: PostgresFixture.Database) =
 
         let! worker, workerId = person 901 "digest-worker"
         let! empty, emptyId = person 902 "digest-empty"
-        let! disabled, _ = person 903 "digest-disabled"
+        let! disabled, disabledId = person 903 "digest-disabled"
         do! profile 904 worker "recipient@allowed.example.test"
         do! profile 905 empty "empty@allowed.example.test"
         do! profile 906 disabled "disabled@allowed.example.test"
@@ -204,7 +256,7 @@ let private integration (database: PostgresFixture.Database) =
         let fixtureCases =
             [
                 911, visibleId, "DEADLINE", "Synthetic private note visible"
-                914, hiddenId, "FOLLOW_UP", "Synthetic private note hidden"
+                914, hiddenId, "DEADLINE", "Synthetic private note hidden"
             ]
 
         for operation, parent, kind, text in fixtureCases do
@@ -249,6 +301,15 @@ let private integration (database: PostgresFixture.Database) =
             let! added = Service.executeSubmission owner reminder token
             accepted added |> ignore
 
+        let reader =
+            {
+                Role = Role.CaseReader
+                Scope = GrantTarget.caseId hiddenId
+            }
+
+        let! keptRead = grant owner (id fixture 917) worker reader true
+        acceptedPeople keptRead
+
         let! revoked =
             grant
                 owner
@@ -262,17 +323,70 @@ let private integration (database: PostgresFixture.Database) =
 
         acceptedPeople revoked
 
-        let! first =
-            ClaimCore.Server.Composition.Runtime.openConnection
-                (PostgresFixture.runtimeConnectionString database)
+        let workerService = core fixture worker
+
+        let read =
+            function
+            | Outcome.Succeeded data -> data
+            | other -> failtestf "Current work was unavailable: %A" other
+
+        let! retained = Service.get workerService { Target = CaseSelector.Id hiddenId } token
+
+        Expect.isFalse
+            (read retained).Mine
+            "Read access alone leaves the retained assignment outside Mine"
+
+        Expect.equal
+            (read retained).Work.Responsible.Value.Availability
+            ActorAvailability.NotEligible
+            "The assignee is unavailable"
+
+        let list filter =
+            Service.list
+                workerService
+                {
+                    ConsistentSnapshot = None
+                    Filter = filter
+                    Page = { Limit = 10; AfterCursor = None }
+                }
+                token
+
+        let! mine =
+            list
+                { CaseListFilter.empty with
+                    View = Some CaseView.Mine
+                }
+
+        Expect.equal
+            ((read mine).Items |> List.map _.CaseId)
+            [ visibleId ]
+            "Only actionable work appears in Mine"
+
+        let! recordedAssignment =
+            list
+                { CaseListFilter.empty with
+                    Assignment = Some CaseAssignment.AssignedToMe
+                }
+
+        Expect.equal
+            ((read recordedAssignment).Items |> List.map _.CaseId |> Set.ofList)
+            (set [ visibleId; hiddenId ])
+            "Recorded assignment composes with read scope"
+
+        let runtimeConnection = PostgresFixture.runtimeConnectionString database
+
+        let singleConnection =
+            NpgsqlConnectionStringBuilder(runtimeConnection, MaxPoolSize = 1)
+
+        let openWitnessed () =
+            ClaimCore.Server.Composition.Runtime.openWitnessedConnection
+                singleConnection.ConnectionString
+                runtimeWitness
                 database.MasterKey
                 token
 
-        let! second =
-            ClaimCore.Server.Composition.Runtime.openConnection
-                (PostgresFixture.runtimeConnectionString database)
-                database.MasterKey
-                token
+        let! first = openWitnessed ()
+        let! second = openWitnessed ()
 
         use first = first |> Result.defaultWith (string >> failtest)
         use second = second |> Result.defaultWith (string >> failtest)
@@ -309,23 +423,50 @@ let private integration (database: PostgresFixture.Database) =
         let instant day hour minute =
             DateTimeOffset(2026, 11, day, hour, minute, 0, TimeSpan.Zero)
 
-        do! runFirst (instant 18 4 55) token
-        let! before = recorded database
-        Expect.isEmpty before "06:55 local is before the configured digest time"
+        let setClock = setDigestClock database.OwnerSource
 
-        let! _ =
-            Task.WhenAll(runFirst (instant 18 5 0) token, runSecond (instant 18 5 0) token)
+        let poll run day hour minute =
+            task {
+                do! setClock (instant day hour minute)
+                do! run token
+            }
+
+        do! setClock (instant 18 4 55)
+
+        let! unwitnessed =
+            ClaimCore.Server.Composition.Runtime.openConnection
+                runtimeConnection
+                database.MasterKey
+                token
+
+        use unwitnessed = unwitnessed |> Result.defaultWith (string >> failtest)
+        do! DigestService.runDue sink origin unwitnessed config token
+        let! noWitness = recorded database
+        Expect.isEmpty noWitness "A runtime without an independent witness authorizes no attempt"
+
+        let! _ = Task.WhenAll(runFirst token, runSecond token)
+        do! poll runFirst 18 5 0
 
         let! rows = recorded database
 
         Expect.equal
             (Set.ofList rows)
-            (set
-                [
-                    workerId, "2026-11-18", Some "RELAY_ACCEPTED"
-                    emptyId, "2026-11-18", Some "SKIPPED_EMPTY"
-                ])
+            (set [ workerId, "2026-11-18", Some "RELAY_ACCEPTED" ])
             "The two hosts send once, skip the empty queue and exclude disabled or opted-out people"
+
+        let! occurrence =
+            DatabaseSession.read database.OwnerSource token (fun connection ->
+                DatabaseSession.rows
+                    connection
+                    "SELECT scheduled_date,authorized_date FROM claimcore.digest_runs"
+                    [||]
+                    token)
+
+        Expect.equal
+            (DatabaseSession.value<DateOnly> 0 occurrence.Head,
+             DatabaseSession.value<DateOnly> 1 occurrence.Head)
+            (DateOnly(2026, 11, 17), DateOnly(2026, 11, 18))
+            "Catch-up reserves the prior occurrence and uses the actual business date"
 
         let! response = http.GetStringAsync "messages"
         use messages = JsonDocument.Parse response
@@ -362,11 +503,11 @@ let private integration (database: PostgresFixture.Database) =
                 "The digest discloses only authorized counts"
 
         do! profile 921 worker "denied@example.test"
-        do! runFirst (instant 18 5 10) token
+        do! poll runFirst 18 5 10
         let! beforeRefusal = smtpCounts ()
         Expect.equal beforeRefusal (1L, 0L) "The successful day had one delivery"
 
-        do! runFirst (instant 19 5 0) token
+        do! poll runFirst 19 5 0
         let! failedRows = recorded database
 
         Expect.contains
@@ -377,7 +518,7 @@ let private integration (database: PostgresFixture.Database) =
         let! firstRefusal = smtpCounts ()
         Expect.equal firstRefusal (1L, 1L) "Mailpit counts one rejected delivery"
 
-        do! runSecond (instant 19 5 10) token
+        do! poll runSecond 19 5 10
         let! repeatedRows = recorded database
 
         Expect.equal
@@ -388,7 +529,7 @@ let private integration (database: PostgresFixture.Database) =
         let! repeatedRefusal = smtpCounts ()
         Expect.equal repeatedRefusal (1L, 1L) "Mailpit counts no same-day retry"
 
-        do! runSecond (instant 20 5 0) token
+        do! poll runSecond 20 5 0
         let! nextDay = smtpCounts ()
         Expect.equal nextDay (1L, 2L) "Mailpit counts a new attempt on the following business date"
         let! rows = recorded database
@@ -404,7 +545,7 @@ let private integration (database: PostgresFixture.Database) =
             "Both rejected attempts have distinct business-date claims"
 
         let deliveryLog = log.ToString()
-        Expect.stringContains deliveryLog (workerId.ToString "D") "Logs identify the actor"
+        Expect.isFalse (deliveryLog.Contains(workerId.ToString "D")) "Logs exclude recipients"
         Expect.stringContains deliveryLog "FAILED_BEFORE_ACCEPTANCE" "Logs identify the outcome"
         Expect.isFalse (deliveryLog.Contains "example.test") "Logs exclude addresses"
 
@@ -415,12 +556,7 @@ let private integration (database: PostgresFixture.Database) =
 
         Expect.equal
             (Set.ofList outcomes)
-            (set
-                [
-                    [ "outcome", "RELAY_ACCEPTED" ]
-                    [ "outcome", "SKIPPED_EMPTY" ]
-                    [ "outcome", "FAILED_BEFORE_ACCEPTANCE" ]
-                ])
+            (set [ [ "outcome", "RELAY_ACCEPTED" ]; [ "outcome", "FAILED_BEFORE_ACCEPTANCE" ] ])
             "Metric dimensions carry only the outcome"
 
         let! erase =
@@ -434,7 +570,7 @@ let private integration (database: PostgresFixture.Database) =
 
         let! erased = Service.executeSubmission owner erase token
         acceptedPeople erased
-        do! runFirst (instant 21 5 0) token
+        do! poll runFirst 21 5 0
         let! rows = recorded database
 
         Expect.isFalse
@@ -443,14 +579,7 @@ let private integration (database: PostgresFixture.Database) =
             "Erasing the profile removes opt-in"
 
         do! profile 923 worker "worker@allowed.example.test"
-        let attemptTime = instant 22 5 0
-
-        let basis =
-            {
-                WorkDateBasis.ObservedAt = attemptTime
-                BusinessDate = DateOnly(2026, 11, 22)
-                TimeZoneId = database.Installation.BusinessTimeZone
-            }
+        do! setClock (instant 22 5 0)
 
         use interrupted = CancellationTokenSource.CreateLinkedTokenSource token
 
@@ -460,6 +589,21 @@ let private integration (database: PostgresFixture.Database) =
             =
             task {
                 let recipient, _ = released.Value
+
+                do!
+                    (profile 929 worker "post-authorization@denied.example.test")
+                        .WaitAsync(TimeSpan.FromSeconds 5.)
+
+                let! ready = (first.Ready token).WaitAsync(TimeSpan.FromSeconds 5.)
+
+                Expect.isTrue
+                    ready
+                    "The relay callback holds neither the ledger lock nor the runtime's sole database connection"
+
+                Expect.equal
+                    (EmailAddress.format recipient)
+                    "worker@allowed.example.test"
+                    "The already authorized payload keeps its address across a later profile commit"
 
                 let! accepted =
                     DigestSmtp.send
@@ -480,13 +624,13 @@ let private integration (database: PostgresFixture.Database) =
 
         try
             let! _ =
-                first.RunDigests(basis, loseAcknowledgement, (fun _ _ -> ()), interrupted.Token)
+                first.RunDigests(config.Time, loseAcknowledgement, ignore, interrupted.Token)
 
             ()
         with :? OperationCanceledException when interrupted.IsCancellationRequested ->
             ()
 
-        do! runSecond (instant 22 5 10) token
+        do! poll runSecond 22 5 10
         let! rows = recorded database
 
         Expect.contains
@@ -501,51 +645,245 @@ let private integration (database: PostgresFixture.Database) =
             (2L, 2L)
             "The second host does not resend the accepted submission with a lost acknowledgement"
 
-        let! _ = verified database
+        let clockZone =
+            TimeZoneInfo.FindSystemTimeZoneById "Europe/Riga" |> BusinessCalendar.civilTime
 
-        let! checkpoint =
-            LedgerAdministration.head database.OwnerSource database.MasterKey token
+        let actorId value = ActorId.create value |> Option.get
+        let runtimeSource = database.RuntimeSource
+        let installation = database.Installation
 
-        do! enterMaintenance database
+        do! setClock (instant 23 5 0)
 
-        let maintenance =
-            MaintenanceHandle.create 1L (Guid.Parse "10000000-0000-4000-8000-000000000099")
-            |> Option.get
+        let! stale =
+            DigestStorage.candidates runtimeSource installation clockZone config.Time token
 
-        let! rebuilt =
-            ProjectionRebuild.rebuild
-                database.OwnerSource
-                database.MasterKey
-                checkpoint
-                maintenance
-                token
-
-        Expect.isOk rebuilt "Operational digest claims cannot block rebuilding derived projections"
-        let! afterRebuild = recorded database
+        let previous, previouslyEligible = Option.get stale
 
         Expect.equal
-            (Set.ofList afterRebuild)
-            (Set.ofList rows)
-            "Rebuild preserves attempts for the current day"
+            previouslyEligible
+            [ actorId workerId ]
+            "Discovery observed the original assignment"
 
-        let today = fixture.Calendar.DateAt DateTimeOffset.UtcNow
-        let abandoned = today.AddDays(-1)
+        // Replace the contributing case with a different case in the same count category.
+        let handler parent =
+            {
+                Role = Role.CaseHandler
+                Scope = GrantTarget.caseId parent
+            }
+
+        let! removed = grant owner (id fixture 924) worker (handler visibleId) false
+        acceptedPeople removed
+        let! added = grant owner (id fixture 925) worker (handler hiddenId) true
+        acceptedPeople added
+        do! profile 926 worker "changed@allowed.example.test"
+
+        do! setClock (instant 24 5 0)
+
+        let! refusedStale =
+            DigestStorage.authorize
+                runtimeSource
+                installation
+                clockZone
+                config.Time
+                previous
+                (actorId workerId)
+                token
+
+        Expect.isNone
+            refusedStale
+            "A stale discovery cannot authorize a different reached occurrence"
+
+        let! current =
+            DigestStorage.candidates runtimeSource installation clockZone config.Time token
+
+        let reached, candidates = Option.get current
+
+        Expect.equal
+            candidates
+            previouslyEligible
+            "Swapping equal-count work leaves the candidate identity unchanged"
+
+        let! authorized =
+            DigestStorage.authorize
+                runtimeSource
+                installation
+                clockZone
+                config.Time
+                reached
+                (actorId workerId)
+                token
+
+        let authorization = Option.get authorized
+
+        Expect.equal
+            (EmailAddress.format (fst authorization.Payload), snd authorization.Payload)
+            ("changed@allowed.example.test", Map.ofList [ DigestCountKind.OverdueDeadlines, 1L ])
+            "The committed snapshot uses the new address and the replacement case's counts"
+
+        let! settled =
+            DigestStorage.complete
+                runtimeSource
+                installation
+                authorization.AttemptId
+                DigestOutcome.FailedBeforeAcceptance
+                token
+
+        Expect.equal
+            settled
+            (Some DigestOutcome.FailedBeforeAcceptance)
+            "The low-level authorization is settled without SMTP"
+
+        let! emptyGrant = grant owner (id fixture 927) empty (handler visibleId) true
+        acceptedPeople emptyGrant
+
+        let handover =
+            Submissions.createRaw
+                "work.update"
+                (id fixture 928)
+                (OperationBinding.Work(CaseSelector.Id visibleId, 1L))
+                (Submissions.work
+                    {
+                        Responsible = WorkValue.Set(emptyId.ToString "D")
+                        Summary = WorkValue.Keep
+                    })
+
+        let! moved = Service.executeSubmission owner handover token
+        accepted moved |> ignore
+        do! runFirst token
+
+        let! additional = smtpCounts ()
+
+        Expect.equal
+            additional
+            (3L, 2L)
+            "A previously empty recipient can send after acquiring work in the same slot"
+
+        do! setClock (instant 25 5 0)
+
+        let! slot =
+            DigestStorage.candidates runtimeSource installation clockZone config.Time token
+
+        let nextOccurrence, _ = Option.get slot
+
+        let throughProxy
+            (settings: NpgsqlConnectionStringBuilder)
+            (proxy: ClaimCore.IntegrationTests.CommitProxy.Proxy)
+            =
+            settings.Host <- "127.0.0.1"
+            settings.Port <- proxy.Port
+            settings.SslMode <- SslMode.Disable
+            settings.GssEncryptionMode <- GssEncryptionMode.Disable
+            NpgsqlDataSource.Create settings.ConnectionString
+
+        let ownerSettings = NpgsqlConnectionStringBuilder runtimeConnection
+
+        use commitProxy =
+            new ClaimCore.IntegrationTests.CommitProxy.Proxy(
+                nonNull ownerSettings.Host,
+                ownerSettings.Port,
+                ClaimCore.IntegrationTests.CommitProxy.Drop.AfterCommit
+            )
+
+        use uncertainPrimary = throughProxy ownerSettings commitProxy
+
+        let! returnedAuthorization =
+            task {
+                try
+                    return!
+                        DigestStorage.authorize
+                            uncertainPrimary
+                            installation
+                            clockZone
+                            config.Time
+                            nextOccurrence
+                            (actorId workerId)
+                            token
+                with :? AdministrationOutcomeUnknownException ->
+                    return None
+            }
+
+        do! commitProxy.Intercepted.WaitAsync(TimeSpan.FromSeconds 5.)
+
+        Expect.isNone
+            returnedAuthorization
+            "A lost local commit acknowledgement returns no dispatch authority"
+
+        let! committed = recorded database
+
+        Expect.contains
+            committed
+            (workerId, "2026-11-25", None)
+            "The attempted local authorization actually committed and reserves the day"
+
+        let witnessSettings = NpgsqlConnectionStringBuilder runtimeWitness
+
+        use ackProxy =
+            new ClaimCore.IntegrationTests.CommitProxy.Proxy(
+                nonNull witnessSettings.Host,
+                witnessSettings.Port,
+                ClaimCore.IntegrationTests.CommitProxy.Drop.AfterCommit,
+                commitNumber = 2
+            )
+
+        use uncertainWitness =
+            new RecoveryWitness(throughProxy witnessSettings ackProxy, installation.InstallationId)
+
+        let! generation =
+            DatabaseSession.read runtimeSource token (fun connection ->
+                WitnessPrimary.read connection token)
+
+        let mutable submitted = false
+
+        let! _ =
+            DigestDispatch.run
+                runtimeSource
+                installation
+                clockZone
+                config.Time
+                (uncertainWitness, generation)
+                (fun _ _ ->
+                    submitted <- true
+                    Task.FromResult DigestRelayResult.Accepted)
+                ignore
+                token
+
+        do! ackProxy.Intercepted.WaitAsync(TimeSpan.FromSeconds 5.)
+        Expect.isFalse submitted "An uncertain independent acknowledgement never releases SMTP"
+
+        do! setClock (instant 25 5 2)
+        do! runSecond token
+        let! afterUncertainty = smtpCounts ()
+
+        Expect.equal
+            afterUncertainty
+            additional
+            "A later poll resends neither uncertain authorization"
+
+        let! rows = recorded database
+
+        Expect.contains
+            rows
+            (workerId, "2026-11-25", Some "UNKNOWN")
+            "Expired local uncertainty reconciles without replay"
+
+        Expect.contains
+            rows
+            (emptyId, "2026-11-25", Some "FAILED_BEFORE_ACCEPTANCE")
+            "A lost witness response prevented SMTP intake"
+
+        let today = DateOnly(2026, 11, 25)
+        let abandoned = DateOnly(2026, 11, 16)
         let claim = Guid.NewGuid()
 
         do!
             sql
                 database
-                """INSERT INTO claimcore.digest_runs(actor_id,digest_date,claim_id,claimed_at,deadline,started_at)
-                   VALUES($1,$2,$3,clock_timestamp()-interval '2 minutes',
-                          clock_timestamp()-interval '1 minute',clock_timestamp()-interval '90 seconds')"""
+                """INSERT INTO claimcore.digest_runs(actor_id,scheduled_date,authorized_date,attempt_id,authorized_at,deadline)
+                   VALUES($1,$2,$2,$3,claimcore.digest_observed_at()-interval '2 minutes',
+                          claimcore.digest_observed_at()-interval '1 minute')"""
                 [| box workerId; box abandoned; box claim |]
 
-        let! expired =
-            DigestStorage.start database.RuntimeSource database.Installation claim token
-
-        Expect.isNone expired "A stalled attempt past its database deadline cannot start"
-
-        do! runFirst (instant 21 5 10) token
+        do! runFirst token
         let! reconciled = recorded database
 
         Expect.contains
@@ -573,16 +911,11 @@ let private integration (database: PostgresFixture.Database) =
         do!
             sql
                 database
-                "INSERT INTO claimcore.digest_runs(actor_id,digest_date,claim_id,claimed_at,deadline) VALUES($1,$2,gen_random_uuid(),clock_timestamp(),clock_timestamp()+interval '1 minute')"
-                [| box workerId; box stale |]
+                "INSERT INTO claimcore.digest_runs(actor_id,scheduled_date,authorized_date,attempt_id,authorized_at,deadline,outcome,completed_at) VALUES($1,$2,$2,gen_random_uuid(),claimcore.digest_observed_at(),claimcore.digest_observed_at()+interval '1 minute','RELAY_ACCEPTED',claimcore.digest_observed_at())"
+                [| box disabledId; box stale |]
 
         let! _ =
-            Housekeeping.prune
-                database.RuntimeSource
-                database.Installation
-                4
-                fixture.Calendar.DateAt
-                token
+            Housekeeping.prune database.RuntimeSource database.Installation 4 (fun _ -> today) token
 
         let! afterPrune = recorded database
 
@@ -595,6 +928,237 @@ let private integration (database: PostgresFixture.Database) =
                          System.Globalization.CultureInfo.InvariantCulture
                      )))
             "Housekeeping removes expired claims"
+
+        let! retained =
+            DatabaseSession.read database.OwnerSource token (fun connection ->
+                DatabaseSession.rows
+                    connection
+                    "SELECT pruned_through FROM claimcore.digest_retention"
+                    [||]
+                    token)
+
+        Expect.equal
+            (DatabaseSession.value<DateOnly> 0 retained.Head)
+            stale
+            "Retention keeps a durable admission cutoff"
+
+        let insert scheduled authorized =
+            sql
+                database
+                """INSERT INTO claimcore.digest_runs(actor_id,scheduled_date,authorized_date,attempt_id,authorized_at,deadline)
+                   VALUES($1,$2,$3,gen_random_uuid(),clock_timestamp(),clock_timestamp()+interval '1 minute')"""
+                [| box emptyId; box scheduled; box authorized |]
+
+        let expectSqlState expected write =
+            task {
+                let! state =
+                    task {
+                        try
+                            do! write ()
+                            return None
+                        with :? PostgresException as failure ->
+                            return Some failure.SqlState
+                    }
+
+                Expect.equal
+                    state
+                    (Some expected)
+                    "The database independently refuses invalid digest evidence"
+            }
+
+        do! expectSqlState "23505" (fun () -> insert (today.AddDays(-20)) today)
+        do! expectSqlState "23505" (fun () -> insert today (today.AddDays 1))
+        do! expectSqlState "23514" (fun () -> insert (today.AddDays 2) (today.AddDays 1))
+        do! expectSqlState "CC003" (fun () -> insert stale stale)
+
+        do!
+            expectSqlState "CC003" (fun () ->
+                sql
+                    database
+                    "UPDATE claimcore.digest_runs SET outcome='UNKNOWN' WHERE actor_id=$1 AND authorized_date=$2"
+                    [| box emptyId; box today |])
+
+        let! _ =
+            Housekeeping.prune runtimeSource installation 50 (fun _ -> today.AddDays 45) token
+
+        let! equality = recorded database
+
+        Expect.equal
+            (equality |> List.map (fun (_, date, _) -> date) |> Set.ofList)
+            (set [ "2026-11-25" ])
+            "Aging rows out retains the equality boundary at the latest authorization day"
+
+        let! enable =
+            personSubmission fixture.Store (id fixture 930) disabled None "people.enable" Map.empty
+
+        let! enabled = Service.executeSubmission owner enable token
+        acceptedPeople enabled
+
+        let! restoredGrant = grant owner (id fixture 931) disabled (handler visibleId) true
+        acceptedPeople restoredGrant
+
+        let reroute =
+            Submissions.createRaw
+                "work.update"
+                (id fixture 932)
+                (OperationBinding.Work(CaseSelector.Id visibleId, 2L))
+                (Submissions.work
+                    {
+                        Responsible = WorkValue.Set(disabledId.ToString "D")
+                        Summary = WorkValue.Keep
+                    })
+
+        let! rerouted = Service.executeSubmission owner reroute token
+        accepted rerouted |> ignore
+
+        do! setClock (instant 26 5 0)
+
+        let! forward =
+            DigestStorage.candidates runtimeSource installation clockZone config.Time token
+
+        Expect.contains
+            (snd (Option.get forward))
+            (actorId disabledId)
+            "The recipient whose only attempt was pruned has current eligible work"
+
+        do! setClock (instant 18 5 0)
+
+        let! rolledBack =
+            DigestStorage.candidates runtimeSource installation clockZone config.Time token
+
+        Expect.isEmpty
+            (snd (Option.get rolledBack))
+            "The primary's local cutoff suppresses old occurrences after a database-clock rollback"
+
+        do! runFirst token
+        let! afterRollback = smtpCounts ()
+
+        Expect.equal
+            afterRollback
+            additional
+            "Rolling the database date back produces no relay intake"
+
+        let! hiddenUnavailable = grant owner (id fixture 933) worker (handler hiddenId) false
+        acceptedPeople hiddenUnavailable
+
+        // Riga reaches midnight at 22:00Z in November. Both polls see the
+        // November 26 occurrence and the advance is shorter than the attempt budget.
+        let midnight = instant 26 22 0
+        do! setClock (midnight.AddSeconds(-10.))
+
+        let authorized =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let unblock =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let blockedRelay (released: Released<EmailAddress * Map<DigestCountKind, int64>>) ct =
+            task {
+                authorized.TrySetResult() |> ignore
+                do! unblock.Task.WaitAsync(ct: CancellationToken)
+                let recipient, _ = released.Value
+
+                return!
+                    DigestSmtp.send
+                        config.Smtp
+                        (EmailAddress.format recipient)
+                        "Synthetic midnight digest"
+                        "Synthetic aggregate counts"
+                        ct
+            }
+
+        let firstPoll = first.RunDigests(config.Time, blockedRelay, ignore, token)
+
+        try
+            do! authorized.Task.WaitAsync(TimeSpan.FromSeconds 10.)
+            do! setClock (midnight.AddSeconds 5.)
+            do! runSecond token
+
+            let! overlapping = recorded database
+
+            Expect.contains
+                overlapping
+                (disabledId, "2026-11-26", None)
+                "The first authorization remains in flight on its original day"
+
+            Expect.isFalse
+                (overlapping |> List.exists (fun (_, day, _) -> day = "2026-11-27"))
+                "The second host cannot authorize the same occurrence after midnight"
+
+            let! intake = smtpCounts ()
+
+            Expect.equal
+                intake
+                afterRollback
+                "The second host submitted nothing while the first relay waited"
+        finally
+            unblock.TrySetResult() |> ignore
+
+        let! _ = firstPoll
+        do! runSecond token
+
+        let! afterOverlap = recorded database
+
+        Expect.contains
+            afterOverlap
+            (disabledId, "2026-11-26", Some "RELAY_ACCEPTED")
+            "SMTP acceptance after midnight settles the original authorization"
+
+        let! dated =
+            DatabaseSession.read database.OwnerSource token (fun connection ->
+                DatabaseSession.rows
+                    connection
+                    """SELECT scheduled_date,authorized_date,completed_at >= $1
+                       FROM claimcore.digest_runs WHERE actor_id=$2 AND authorized_date=DATE '2026-11-26'"""
+                    [| box midnight; box disabledId |]
+                    token)
+
+        let evidence = List.exactlyOne dated
+
+        Expect.equal
+            (DatabaseSession.value<DateOnly> 0 evidence,
+             DatabaseSession.value<DateOnly> 1 evidence,
+             DatabaseSession.value<bool> 2 evidence)
+            (DateOnly(2026, 11, 26), DateOnly(2026, 11, 26), true)
+            "Settling the attempt preserves both dates and observes the acknowledgement after midnight"
+
+        let! finalIntake = smtpCounts ()
+        let acceptedIntake, rejectedIntake = afterRollback
+
+        Expect.equal
+            finalIntake
+            (acceptedIntake + 1L, rejectedIntake)
+            "Exactly the original authorization reaches the TLS relay"
+
+        let! _ = verified database
+
+        let! checkpoint =
+            LedgerAdministration.head database.OwnerSource database.MasterKey token
+
+        do! enterMaintenance database
+
+        let maintenance =
+            MaintenanceHandle.create 1L (Guid.Parse "10000000-0000-4000-8000-000000000099")
+            |> Option.get
+
+        let! rebuilt =
+            ProjectionRebuild.rebuild
+                database.OwnerSource
+                database.MasterKey
+                checkpoint
+                maintenance
+                token
+
+        Expect.isOk
+            rebuilt
+            "Operational digest authorizations cannot block rebuilding derived projections"
+
+        let! afterRebuild = recorded database
+
+        Expect.equal
+            (Set.ofList afterRebuild)
+            (Set.ofList afterOverlap)
+            "Rebuild preserves attempts for the current day"
 
         return ()
     }

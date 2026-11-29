@@ -343,7 +343,7 @@ let private admittedDatabase
             InstallationId = installation.InstallationId
             Owner = owner
             Calendar =
-                ClaimCore.Server.Composition.BusinessCalendar.resolve installation.BusinessTimeZone
+                ClaimCore.Application.Storage.BusinessCalendar.resolve installation.BusinessTimeZone
             Dispose = dispose
         }
 
@@ -496,8 +496,10 @@ let internal createForPool principal capacity =
 
 let internal create () = createFor owner
 
-let internal createDurable () =
-    createInZone false durable owner "Etc/UTC" None false
+let internal createDurableWithZone timeZone =
+    createInZone false durable owner timeZone None false
+
+let internal createDurable () = createDurableWithZone "Etc/UTC"
 
 let internal createDurableWithOwner () =
     createInZone false durable owner "Etc/UTC" None true

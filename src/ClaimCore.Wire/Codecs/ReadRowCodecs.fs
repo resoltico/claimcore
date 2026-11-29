@@ -57,8 +57,8 @@ module internal ReadRowCodecs =
                     CanAssign = canAssign
                     CanCreateReminder = canCreateReminder
                     Responsible = responsible
-                    FollowUp = followUp
-                    Due = due
+                    NextActionDate = followUp
+                    NextActionTiming = due
                     Basis = basis
                 })
         : Fields<CaseWorkView, _>)
@@ -76,8 +76,11 @@ module internal ReadRowCodecs =
         |> field "canAssign" _.CanAssign boolean
         |> field "canCreateReminder" _.CanCreateReminder boolean
         |> field "responsible" _.Responsible (nullable ActorCodecs.actorRef)
-        |> field "followUpDate" _.FollowUp (nullable calendarDate)
-        |> field "due" _.Due (VocabularyCodec.create CaseDue.vocabulary)
+        |> field "nextActionDate" _.NextActionDate (nullable calendarDate)
+        |> field
+            "nextActionTiming"
+            _.NextActionTiming
+            (VocabularyCodec.create NextActionTiming.vocabulary)
         |> field "basis" _.Basis workDateBasis
         |> build
         |> named "CaseWorkView"
@@ -145,21 +148,21 @@ module internal ReadRowCodecs =
             id
 
     let private caseNextAction =
-        (record (fun id action due dueState ->
+        (record (fun id action due timing ->
             {
                 CaseNextAction.ReminderId = id
                 Action = action
                 Due = due
-                DueState = dueState
+                Timing = timing
             })
         : Fields<CaseNextAction, _>)
         |> field "reminderId" _.ReminderId reminderId
         |> field "action" _.Action reminderAction
         |> field "due" _.Due calendarDate
         |> field
-            "dueState"
-            _.DueState
-            (VocabularyCodec.select ((<>) CaseDue.Unscheduled) CaseDue.vocabulary)
+            "timing"
+            _.Timing
+            (VocabularyCodec.select ((<>) NextActionTiming.Unscheduled) NextActionTiming.vocabulary)
         |> build
         |> named "CaseNextAction"
 

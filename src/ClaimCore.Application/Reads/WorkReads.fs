@@ -38,4 +38,4 @@ module internal WorkReads =
     let reminderViewCounts (tx: ReadTx) selection =
         let connection = tx.Connection
         let token = tx.CancellationToken
-        ViewCountStorage.reminders connection selection token
+        WorkStorage.viewCounts connection selection token

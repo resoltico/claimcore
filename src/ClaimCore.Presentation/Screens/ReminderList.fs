@@ -50,7 +50,7 @@ module ReminderListScreen =
                 optional (code DeadlineOutcome.vocabulary) item.DeadlineOutcome)
             column "timing" "input.reminderDue.label" Prominence.Primary false (fun item ->
                 if not item.Active then
-                    code CaseDue.vocabulary CaseDue.Inactive
+                    code NextActionTiming.vocabulary NextActionTiming.Inactive
                 else
                     optional (code ReminderDue.vocabulary) item.Timing)
             column "claimants" "label.claimants" Prominence.Secondary false (fun item ->
@@ -145,7 +145,7 @@ module ReminderListScreen =
                 (fun row -> not row.Active && Reminder.state row.Reminder = ReminderState.Completed)
                 "label.reminderCancelledInactive",
                 (fun row -> not row.Active && Reminder.state row.Reminder = ReminderState.Cancelled)
-                (Vocabulary.messageKey CaseDue.vocabulary CaseDue.Inactive "label"),
+                (Vocabulary.messageKey NextActionTiming.vocabulary NextActionTiming.Inactive "label"),
                 (fun row ->
                     row.Timing.IsNone && Reminder.state row.Reminder = ReminderState.Pending)
             ]
@@ -198,4 +198,21 @@ module ReminderListScreen =
     let view selection state (reply: ReminderPage) = rows selection state reply.Items
 
     let document (request: ReminderListRequest) (value: ReminderPage) =
-        HumanDocument.listPage value.Basis (view request.View request.State value) value.NextCursor
+        let screen = view request.View request.State value
+
+        let screen =
+            if request.View.IsNone then
+                screen
+            else
+                WorkViewsScreen.queueCounts
+                    { WorkViewsRequest.overview with
+                        Reminders = Some request
+                    }
+                    {
+                        Basis = value.Basis
+                        CaseViews = []
+                        ReminderViews = value.ViewCounts
+                    }
+                    screen
+
+        HumanDocument.listPage value.Basis screen value.NextCursor

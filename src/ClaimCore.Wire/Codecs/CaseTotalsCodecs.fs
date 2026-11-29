@@ -54,7 +54,7 @@ module CaseTotalsCodecs =
         (record (fun total lifecycles statuses progress assignment due ->
             {
                 CaseWorklistCounts.Assignment = assignment
-                Due = due
+                NextActionTiming = due
                 Total = total
                 Lifecycles = lifecycles
                 Statuses = statuses
@@ -85,9 +85,11 @@ module CaseTotalsCodecs =
                 (Vocabulary.all CaseAssignment.vocabulary).Length
                 (count "AssignmentCount" CaseAssignment.vocabulary))
         |> field
-            "due"
-            _.Due
-            (list (Vocabulary.all CaseDue.vocabulary).Length (count "DueCount" CaseDue.vocabulary))
+            "nextActionTiming"
+            _.NextActionTiming
+            (list
+                (Vocabulary.all NextActionTiming.vocabulary).Length
+                (count "NextActionTimingCount" NextActionTiming.vocabulary))
         |> build
         |> named "CaseWorklistCounts"
 

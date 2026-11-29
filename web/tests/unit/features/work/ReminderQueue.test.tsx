@@ -1,12 +1,15 @@
+import { stubViewCounts } from "../../../support/dashboard-context.fixtures";
 import { humanReadReply } from "../../../support/human-read-reply.fixtures";
 import { within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it } from "vitest";
+import { beforeEach, expect, it } from "vitest";
 import { render, screen, waitFor } from "../../../support/presentation-test-support";
 import { mockEndpoint } from "../../../support/endpoint-mocks";
 import { workBasis } from "../../../support/inputs";
 import { ReminderQueue } from "../../../../src/features/work/ReminderQueue";
 import { navigate } from "../../../../src/routing/navigation";
+beforeEach(stubViewCounts);
+
 it("selects the first core view and changes views without adding hidden state predicates", async () => {
   const reads = mockEndpoint("reminder.list").mockResolvedValue({
     kind: "outcome",
@@ -29,14 +32,24 @@ it("selects the first core view and changes views without adding hidden state pr
   await waitFor(() => {
     expect(reads).toHaveBeenCalledOnce();
   });
-  expect(reads.mock.calls[0]?.[1]).toEqual({ view: "PENDING", text: "literal", limit: 50 });
+  expect(reads.mock.calls[0]?.[1]).toEqual({
+    view: "PENDING",
+    consistentSnapshot: true,
+    text: "literal",
+    limit: 50,
+  });
   const user = userEvent.setup();
   await user.type(screen.getByRole("searchbox", { name: "Filter this view" }), " raw draft");
-  await user.click(screen.getByRole("tab", { name: "Completed 0" }));
+  await user.click(screen.getByRole("tab", { name: "Completed" }));
   await waitFor(() => {
     expect(reads).toHaveBeenCalledTimes(2);
   });
-  expect(reads.mock.calls[1]?.[1]).toEqual({ view: "COMPLETED", text: "literal", limit: 50 });
+  expect(reads.mock.calls[1]?.[1]).toEqual({
+    view: "COMPLETED",
+    consistentSnapshot: true,
+    text: "literal",
+    limit: 50,
+  });
   expect(screen.getByRole("searchbox", { name: "Filter this view" })).toHaveValue(
     "literal raw draft",
   );
@@ -99,6 +112,7 @@ it("changes only the selected view when switching mode and shows owner defaults 
   });
   expect(reads.mock.calls[3]?.[1]).toEqual({
     view: "PENDING",
+    consistentSnapshot: true,
     text: "literal",
     includeInactive: true,
     limit: 50,
@@ -108,5 +122,5 @@ it("changes only the selected view when switching mode and shows owner defaults 
   expect(inactive()).toBeChecked();
   expect(mode()).toHaveAttribute("aria-pressed", "false");
   await user.keyboard("{Escape}");
-  expect(screen.getByRole("tab", { name: "Pending 0" })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("tab", { name: "Pending" })).toHaveAttribute("aria-selected", "true");
 });

@@ -89,7 +89,9 @@ let private documents () =
 
     [
         CaseListScreen.document
+            CaseListFilter.empty
             {
+                ViewCounts = []
                 Basis = DomainInputs.workBasis
                 Items = [ case ]
                 Offers = []
@@ -99,6 +101,7 @@ let private documents () =
             }
         (ReminderListScreen.document (
             {
+                ConsistentSnapshot = None
                 View = None
                 Target = None
                 State = None
@@ -113,6 +116,7 @@ let private documents () =
             }
         ))
             {
+                ViewCounts = []
                 Basis = DomainInputs.workBasis
                 Items = [ action ]
                 NextCursor = Some "reminder-next"
@@ -133,7 +137,9 @@ let tests =
             testCase "exact reference results open the durable Case ID" (fun () ->
                 let page =
                     CaseListScreen.document
+                        CaseListFilter.empty
                         {
+                            ViewCounts = []
                             Basis = DomainInputs.workBasis
                             Items = []
                             Offers = []
@@ -225,7 +231,7 @@ let tests =
                             })
                         "Missing snapshot input is not zero"
 
-                    let document = WorkViewsScreen.document value
+                    let document = WorkViewsScreen.document WorkViewsRequest.overview value
 
                     let totals =
                         document.Screen.Regions

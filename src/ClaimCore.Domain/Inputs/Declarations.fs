@@ -108,6 +108,7 @@ module TaskInputDeclaration =
                     TaskAtom.Integer
                 elif
                     input = TaskInputId.IncludeInactive
+                    || input = TaskInputId.ConsistentSnapshot
                     || input = TaskInputId.SettleOnly
                     || input = TaskInputId.ConfirmRetirement
                 then

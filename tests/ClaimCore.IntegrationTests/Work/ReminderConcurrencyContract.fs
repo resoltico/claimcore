@@ -342,8 +342,8 @@ let internal closeAndCompound fixture =
         let! view = Service.get actor { Target = target } token
 
         Expect.equal
-            (read view).Work.Due
-            CaseDue.Inactive
+            (read view).Work.NextActionTiming
+            NextActionTiming.Inactive
             "Close never silently completes remaining work"
 
         Expect.equal (Revision.value (read view).Snapshot.Revision) 2L "Exactly one financial close"

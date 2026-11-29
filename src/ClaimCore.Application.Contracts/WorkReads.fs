@@ -14,4 +14,5 @@ type ReminderPage =
         Basis: WorkDateBasis
         Items: ReminderReadModel list
         NextCursor: string option
+        ViewCounts: ReminderViewCount list
     }

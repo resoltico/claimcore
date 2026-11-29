@@ -182,6 +182,7 @@ let private reads fixture core =
                 Service.reminders
                     core
                     {
+                        ConsistentSnapshot = None
                         Target = None
                         View = None
                         State = None
@@ -202,6 +203,7 @@ let private reads fixture core =
                 Service.reminders
                     core
                     {
+                        ConsistentSnapshot = None
                         Target = None
                         View = None
                         State = None

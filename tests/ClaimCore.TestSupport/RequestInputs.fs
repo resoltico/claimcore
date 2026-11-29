@@ -36,6 +36,7 @@ let all () : IEndpointInput list =
             EndpointValues.input
                 Api.caseList
                 {
+                    ConsistentSnapshot = None
                     Page = page
                     Filter = CaseListFilter.empty
                 }
@@ -66,7 +67,7 @@ let all () : IEndpointInput list =
                     AfterCursor = None
                     Limit = 50
                 }
-        yield EndpointValues.input Api.workViews ()
+        yield EndpointValues.input Api.workViews WorkViewsRequest.overview
         yield
             EndpointValues.input
                 Api.reminder
@@ -78,6 +79,7 @@ let all () : IEndpointInput list =
             EndpointValues.input
                 Api.reminders
                 {
+                    ConsistentSnapshot = None
                     Target = None
                     View = None
                     State = None

@@ -156,6 +156,7 @@ let private read core text statuses limit =
     Service.list
         core
         {
+            ConsistentSnapshot = None
             Page = { AfterCursor = None; Limit = limit }
             Filter = CaseListFilter.create [] statuses [] (Some text) CaseListOrder.Reference
         }
@@ -195,6 +196,7 @@ let tests =
                             Service.list
                                 core
                                 {
+                                    ConsistentSnapshot = None
                                     Page = { AfterCursor = after; Limit = limit }
                                     Filter = filter
                                 }

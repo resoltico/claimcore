@@ -2,7 +2,9 @@ namespace ClaimCore.Application.Storage
 
 open System
 open System.Data
+open System.Diagnostics
 open ClaimCore.Application
+open ClaimCore.Application.Contracts
 open ClaimCore.Application.Execution
 open ClaimCore.Application.Reads
 open ClaimCore.Domain
@@ -10,8 +12,24 @@ open ClaimCore.RecordFormat
 open Npgsql
 
 module internal DigestStorage =
-    let private principal =
-        Vocabulary.token PrincipalKind.vocabulary ReminderDigest.principalKind
+    type Authorization =
+        {
+            AttemptId: Guid
+            Occurrence: DigestOccurrence
+            BusinessDate: DateOnly
+            RequestedAt: int64
+            AuthorizedAt: DateTimeOffset
+            Deadline: DateTimeOffset
+            Payload: EmailAddress * Map<DigestCountKind, int64>
+            Evidence: WitnessPrimary
+        }
+
+    let remaining authorization =
+        // The monotonic measurement starts before the database sample. Subtracting
+        // all elapsed time conservatively bounds the time left before the deadline.
+        authorization.Deadline
+        - authorization.AuthorizedAt
+        - Stopwatch.GetElapsedTime authorization.RequestedAt
 
     let private admitted (installation: Installation) connection token =
         task {
@@ -19,26 +37,110 @@ module internal DigestStorage =
             do! Baseline.requireExpected installation connection token
         }
 
-    let candidates (source: NpgsqlDataSource) installation (today: DateOnly) token =
+    let private clock connection token =
+        task {
+            let! rows =
+                DatabaseSession.rows connection "SELECT claimcore.digest_observed_at()" [||] token
+
+            return DatabaseSession.instant 0 (List.exactlyOne rows)
+        }
+
+    let private selection =
+        $"""FROM unnest($4::text[], $5::text[], $6::text[], $7::text[]) w(category,kind,first_date,last_date)
+            JOIN claimcore.reminders r ON r.kind=w.kind AND r.due BETWEEN w.first_date::date AND w.last_date::date
+            JOIN claimcore.cases c ON c.case_id=r.case_id
+            JOIN claimcore.actors a ON a.actor_id=c.responsible_actor
+            CROSS JOIN claimcore.digest_retention f
+            CROSS JOIN (SELECT $8::date AS business_date) observation
+            WHERE ({CaseSelectionSql.digestSelection}) AND a.digest_email IS NOT NULL
+              AND (f.pruned_through IS NULL OR f.pruned_through<$1::date)
+              AND NOT EXISTS(SELECT 1 FROM claimcore.digest_runs d
+                             WHERE d.actor_id=a.actor_id AND d.authorized_date >= $1::date)"""
+
+    let private parameters (occurrence: DigestOccurrence) today =
+        let windows = ReminderDigest.windows today
+
+        let date (value: DateOnly) =
+            CalendarDate.ofDate value |> CalendarDate.format
+
+        let values select =
+            windows |> List.map select |> List.toArray |> box
+
+        Array.append
+            (CaseSelectionSql.digestParameters (date occurrence.ScheduledDate))
+            [|
+                values (fun (kind, _, _, _) -> Vocabulary.token DigestCountKind.vocabulary kind)
+                values (fun (_, kind, _, _) -> ReminderKind.token kind)
+                values (fun (_, _, first, _) -> date first)
+                values (fun (_, _, _, last) -> date last)
+                box (date today)
+            |]
+
+    let candidates (source: NpgsqlDataSource) installation zone time token =
         DatabaseSession.read source token (fun connection ->
             task {
                 do! admitted installation connection token
+                let! observed = clock connection token
+                let! maintenance = RegisterMaintenanceStore.read connection token
 
-                let! rows =
-                    DatabaseSession.rows
-                        connection
-                        "SELECT a.actor_id FROM claimcore.actors a WHERE a.enabled AND a.principal_kind=$1 AND a.digest_email IS NOT NULL AND NOT EXISTS(SELECT 1 FROM claimcore.digest_runs d WHERE d.actor_id=a.actor_id AND d.digest_date=$2) ORDER BY a.actor_id"
-                        [| box principal; box today |]
-                        token
+                match BusinessTime.digestOpportunity zone time observed with
+                | Some(occurrence, today) when not maintenance.Active ->
+                    let! rows =
+                        DatabaseSession.rows
+                            connection
+                            ("SELECT DISTINCT a.actor_id " + selection + " ORDER BY a.actor_id")
+                            (parameters occurrence today)
+                            token
 
-                return
-                    rows
-                    |> List.map (
-                        DatabaseSession.value<Guid> 0 >> DatabaseSession.admitted ActorId.create
-                    )
+                    let actors =
+                        rows
+                        |> List.map (
+                            DatabaseSession.value<Guid> 0
+                            >> DatabaseSession.admitted ActorId.create
+                        )
+
+                    return Some(occurrence, actors)
+                | _ -> return None
             })
 
-    let claim (source: NpgsqlDataSource) installation (today: DateOnly) actor token =
+    let private prepare connection occurrence today actor token =
+        task {
+            let! rows =
+                DatabaseSession.rows
+                    connection
+                    ("SELECT a.digest_email,w.category,count(*) "
+                     + selection
+                     + " AND a.actor_id=$9 GROUP BY a.digest_email,w.category")
+                    (Array.append (parameters occurrence today) [| box (ActorId.value actor) |])
+                    token
+
+            match rows with
+            | [] -> return None
+            | first :: _ ->
+                let recipient =
+                    DatabaseSession.value<string> 0 first
+                    |> EmailAddress.parse
+                    |> Result.defaultWith (fun _ ->
+                        raise (RecordCorruptException "Invalid digest recipient."))
+
+                let counts =
+                    rows
+                    |> List.map (fun row ->
+                        let category =
+                            DatabaseSession.value<string> 1 row
+                            |> Vocabulary.tryParse DigestCountKind.vocabulary
+                            |> Option.defaultWith (fun () ->
+                                raise (RecordCorruptException "Invalid digest category."))
+
+                        category, DatabaseSession.value<int64> 2 row)
+                    |> Map.ofList
+
+                return Some(recipient, counts)
+        }
+
+    let authorize source installation zone time (expected: DigestOccurrence) actor token =
+        let requestedAt = Stopwatch.GetTimestamp()
+
         DatabaseSession.transaction
             source
             IsolationLevel.ReadCommitted
@@ -46,164 +148,64 @@ module internal DigestStorage =
             (fun connection transaction ->
                 task {
                     do! admitted installation connection token
-                    let claimId = Guid.NewGuid()
+                    let! _ = Transactions.head connection token
+                    let! observed = clock connection token
+                    let! maintenance = RegisterMaintenanceStore.read connection token
 
-                    let! rows =
-                        DatabaseSession.execute
-                            connection
-                            """WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
-                           INSERT INTO claimcore.digest_runs(actor_id,digest_date,claim_id,claimed_at,deadline)
-                           SELECT actor_id,$2,$4,now,now+$5 FROM claimcore.actors CROSS JOIN clock
-                           WHERE actor_id=$1 AND enabled AND principal_kind=$3 AND digest_email IS NOT NULL
-                           ON CONFLICT (actor_id,digest_date) DO NOTHING"""
-                            [|
-                                box (ActorId.value actor)
-                                box today
-                                box principal
-                                box claimId
-                                box ReminderDigest.attemptDuration
-                            |]
-                            token
+                    match BusinessTime.digestOpportunity zone time observed with
+                    | Some(occurrence, today) when occurrence = expected && not maintenance.Active ->
+                        match! prepare connection occurrence today actor token with
+                        | None -> return None
+                        | Some payload ->
+                            let attemptId = Guid.NewGuid()
+                            let deadline = observed + ReminderDigest.attemptDuration
+                            let! _ = WitnessPrimary.configureDisclosure connection token
 
-                    do! DatabaseSession.commit transaction token
-                    return if rows = 1 then Some claimId else None
-                })
+                            let! _ =
+                                DatabaseSession.execute
+                                    connection
+                                    """INSERT INTO claimcore.digest_runs(actor_id,scheduled_date,authorized_date,attempt_id,authorized_at,deadline)
+                                   VALUES($1,$2,$3,$4,$5,$6)"""
+                                    [|
+                                        box (ActorId.value actor)
+                                        box occurrence.ScheduledDate
+                                        box today
+                                        box attemptId
+                                        box observed
+                                        box deadline
+                                    |]
+                                    token
 
-    let start (source: NpgsqlDataSource) installation claimId token =
-        let requestedAt = System.Diagnostics.Stopwatch.GetTimestamp()
+                            let disclosure =
+                                DisclosureReads.success actor DisclosureKind.Digest None None
 
-        DatabaseSession.transaction
-            source
-            IsolationLevel.ReadCommitted
-            token
-            (fun connection transaction ->
-                task {
-                    do! admitted installation connection token
+                            let! _ = DisclosureStorage.append connection disclosure token
+                            do! DatabaseSession.commit transaction token
 
-                    let! result =
-                        DatabaseSession.rows
-                            connection
-                            """WITH claim AS MATERIALIZED (
-                               SELECT claim_id FROM claimcore.digest_runs WHERE claim_id=$1 FOR UPDATE
-                           ), clock AS MATERIALIZED (
-                               SELECT clock_timestamp() AS now FROM claim
-                           )
-                           UPDATE claimcore.digest_runs d SET started_at=clock.now FROM clock
-                           WHERE claim_id=$1 AND started_at IS NULL AND outcome IS NULL
-                             AND clock.now>=claimed_at AND clock.now<deadline
-                           RETURNING deadline-clock.now"""
-                            [| box claimId |]
-                            token
+                            // Only an acknowledged commit can authorize this worker to continue.
+                            // The flush position from this connection covers both writes.
+                            let! evidence = WitnessPrimary.read connection token
 
-                    do! DatabaseSession.commit transaction token
-
-                    let elapsed = System.Diagnostics.Stopwatch.GetElapsedTime requestedAt
-
-                    return
-                        result
-                        |> List.tryExactlyOne
-                        |> Option.map (fun row -> DatabaseSession.value<TimeSpan> 0 row - elapsed)
-                })
-
-    let prepare (source: NpgsqlDataSource) installation (basis: WorkDateBasis) actor ct =
-        DatabaseSession.transaction
-            source
-            IsolationLevel.RepeatableRead
-            ct
-            (fun connection transaction ->
-                task {
-                    do! admitted installation connection ct
-
-                    let! rows =
-                        DatabaseSession.rows
-                            connection
-                            "SELECT actor_id,principal_kind,issuer,subject,enabled,display_name,contact,digest_email FROM claimcore.actors WHERE actor_id=$1 AND enabled AND principal_kind=$2 AND digest_email IS NOT NULL"
-                            [| box (ActorId.value actor); box principal |]
-                            ct
-
-                    let! prepared =
-                        task {
-                            match
-                                rows
-                                |> List.tryExactlyOne
-                                |> Option.map (Projections.actorRowWithDigest 7)
-                            with
-                            | None -> return None
-                            | Some person ->
-                                let principal = person.Principal
-
-                                let! access =
-                                    Projections.actorWithVisibility connection principal ct
-
-                                match
-                                    Access.visibility principal access,
-                                    person.Profile |> Option.bind _.DigestEmail
-                                with
-                                | Some visibility, Some recipient ->
-                                    let selection =
-                                        {
-                                            CaseSelection.DateBasis = basis
-                                            Visibility = visibility
-                                            ActorId = actor
-                                            ReadRoles = Access.readRoles principal
-                                            ForbiddenRoles = Access.invalidRoles principal
-                                            Filter = CaseListFilter.empty
-                                        }
-
-                                    let allowedCases = CaseSelectionSql.predicate selection
-                                    let due = CaseSelectionSql.suffix 1
-
-                                    let reminders =
-                                        CaseSelectionSql.selectionPredicate
-                                            ReminderDigest.selection
-
-                                    let date = DatabaseSession.dateExpression "r.due"
-
-                                    let! rows =
-                                        DatabaseSession.rows
-                                            connection
-                                            ($"SELECT r.kind,{date} FROM claimcore.reminders r JOIN claimcore.cases c ON c.case_id=r.case_id WHERE ({allowedCases}) AND ({reminders}) AND r.due<={due}::date")
-                                            (Array.append
-                                                (CaseSelectionSql.parameters selection)
-                                                [|
-                                                    box (
-                                                        ReminderDigest.dueCutoff basis.BusinessDate
-                                                    )
-                                                |])
-                                            ct
-
-                                    let reminders =
-                                        rows
-                                        |> Seq.map (fun row ->
-                                            let kind =
-                                                DatabaseSession.value<string> 0 row
-                                                |> Vocabulary.tryParse ReminderKind.vocabulary
-                                                |> Option.defaultWith (fun () ->
-                                                    raise (
-                                                        RecordCorruptException
-                                                            "Invalid digest reminder kind."
-                                                    ))
-
-                                            let due = DatabaseSession.calendarDate 1 row
-                                            kind, due)
-
-                                    return
-                                        Some(
-                                            recipient,
-                                            ReminderDigest.counts basis.BusinessDate reminders
-                                        )
-                                | _ -> return None
-                        }
-
-                    do! DatabaseSession.commit transaction ct
-                    return prepared
+                            return
+                                Some
+                                    {
+                                        AttemptId = attemptId
+                                        Occurrence = occurrence
+                                        BusinessDate = today
+                                        RequestedAt = requestedAt
+                                        AuthorizedAt = observed
+                                        Deadline = deadline
+                                        Payload = payload
+                                        Evidence = evidence
+                                    }
+                    | _ -> return None
                 })
 
     let private decodeOutcome value =
         Vocabulary.tryParse DigestOutcome.vocabulary value
         |> Option.defaultWith (fun () -> raise (RecordCorruptException "Invalid digest outcome."))
 
-    let private settled source installation claimId token =
+    let private settled source installation attemptId token =
         DatabaseSession.read source token (fun connection ->
             task {
                 do! admitted installation connection token
@@ -211,8 +213,8 @@ module internal DigestStorage =
                 let! rows =
                     DatabaseSession.rows
                         connection
-                        "SELECT outcome FROM claimcore.digest_runs WHERE claim_id=$1"
-                        [| box claimId |]
+                        "SELECT outcome FROM claimcore.digest_runs WHERE attempt_id=$1"
+                        [| box attemptId |]
                         token
 
                 return
@@ -222,7 +224,7 @@ module internal DigestStorage =
                     |> Option.map decodeOutcome
             })
 
-    let complete (source: NpgsqlDataSource) installation claimId outcome token =
+    let complete (source: NpgsqlDataSource) installation attemptId outcome token =
         let write () =
             DatabaseSession.transaction
                 source
@@ -236,9 +238,9 @@ module internal DigestStorage =
                             DatabaseSession.execute
                                 connection
                                 """UPDATE claimcore.digest_runs
-                               SET outcome=$2,completed_at=GREATEST(claimed_at,clock_timestamp())
-                               WHERE claim_id=$1 AND outcome IS NULL"""
-                                [| box claimId; box (DigestOutcome.token outcome) |]
+                               SET outcome=$2,completed_at=GREATEST(authorized_at,claimcore.digest_observed_at())
+                               WHERE attempt_id=$1 AND outcome IS NULL"""
+                                [| box attemptId; box (DigestOutcome.token outcome) |]
                                 token
 
                         do! DatabaseSession.commit transaction token
@@ -252,9 +254,9 @@ module internal DigestStorage =
                 if committed then
                     return Some outcome
                 else
-                    return! settled source installation claimId token
+                    return! settled source installation attemptId token
             with :? AdministrationOutcomeUnknownException ->
-                return! settled source installation claimId token
+                return! settled source installation attemptId token
         }
 
     let reconcile (source: NpgsqlDataSource) installation token =
@@ -269,14 +271,14 @@ module internal DigestStorage =
                     let! _ =
                         DatabaseSession.execute
                             connection
-                            """WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now),
+                            """WITH clock AS MATERIALIZED (SELECT claimcore.digest_observed_at() AS now),
                            stale AS MATERIALIZED (
-                               SELECT claim_id FROM claimcore.digest_runs,clock
+                               SELECT attempt_id FROM claimcore.digest_runs,clock
                                WHERE outcome IS NULL AND deadline<=clock.now
-                               ORDER BY deadline,claim_id LIMIT 128 FOR UPDATE OF digest_runs SKIP LOCKED
+                               ORDER BY deadline,attempt_id LIMIT 128 FOR UPDATE OF digest_runs SKIP LOCKED
                            )
                            UPDATE claimcore.digest_runs d SET outcome=$1,completed_at=clock.now
-                           FROM stale,clock WHERE d.claim_id=stale.claim_id AND d.outcome IS NULL"""
+                           FROM stale,clock WHERE d.attempt_id=stale.attempt_id AND d.outcome IS NULL"""
                             [| box (DigestOutcome.token DigestOutcome.Unknown) |]
                             token
 
@@ -291,7 +293,7 @@ module internal DigestStorage =
                 let! rows =
                     DatabaseSession.rows
                         connection
-                        """WITH clock AS MATERIALIZED (SELECT clock_timestamp() AS now)
+                        """WITH clock AS MATERIALIZED (SELECT claimcore.digest_observed_at() AS now)
                            SELECT outcome, outcome IS NULL AND deadline<=clock.now AS expired,count(*)
                            FROM claimcore.digest_runs,clock GROUP BY outcome,expired"""
                         [||]
