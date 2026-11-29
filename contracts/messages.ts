@@ -1243,6 +1243,7 @@ export type MessageArgs = {
   "ui.copyFallback": { readonly "label": string };
   "ui.countryName": { readonly "code": string; readonly "name": string };
   "ui.countryUnassigned": { readonly "code": string };
+  "ui.csvDownloadStarted": Readonly<Record<string, never>>;
   "ui.currentMode": { readonly "value": string };
   "ui.defaultAccent": Readonly<Record<string, never>>;
   "ui.detectedLanguage": Readonly<Record<string, never>>;

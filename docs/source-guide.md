@@ -39,6 +39,23 @@ with `FullyQualifiedName~related-case links`.
    using `FullyQualifiedName~reporting with the published case selection` and the unit filter
    `FullyQualifiedName~pure query selections` for selection and access boundaries.
 
+## CSV export delivery
+
+1. Find the selection, media types, paging headers and failure types in
+   [ExportTransport](../src/ClaimCore.Wire/Export/ExportTransport.fs). The
+   [integration guide](integrating.md#csv-downloads) explains how to admit a complete response.
+2. Follow [ExportRoutes](../src/ClaimCore.Server/ExportRoutes.fs) to
+   [CsvExport](../src/ClaimCore.Server/CsvExport.fs) for buffering and to
+   [Service.export](../src/ClaimCore.Application/Service.fs) for preparation, reauthorization and
+   audited release. [ScopedTraversal](../src/ClaimCore.Application/Reads/QueryResults.fs) checks
+   membership and ordering for explicit case and reminder pages, and includes report values
+   and captions for case reports.
+3. Follow [Web CSV admission](../web/src/api/csvExport.ts) or
+   [CLI CSV admission](../src/ClaimCore.Cli/Delivery/ExportBinaryCall.fs) for transport validation.
+   The [host regression](../tests/ClaimCore.IntegrationTests/Server/CsvExportHostTests.fs) exercises
+   changed traversal evidence. Use `FullyQualifiedName~paged CSV rejects insertions before the cursor`.
+   The [browser CSV journey](../web/e2e/csv-download.spec.ts) exercises byte admission and download.
+
 ## Payment correction and financial exports
 
 1. Start at [CaseCorrectPayment](../src/ClaimCore.Domain/Tasks/Case/CaseCorrectPayment.fs) for
@@ -120,8 +137,8 @@ Build the selected project before using `--no-build`. For PostgreSQL walks, use 
 project and its settings. Substitute the filter from the walk in this example.
 
 ```sh
-dotnet build tests/ClaimCore.IntegrationTests --configuration Debug --no-restore
-dotnet test --project tests/ClaimCore.IntegrationTests --configuration Debug --no-build --no-restore \
+dotnet build tests/ClaimCore.IntegrationTests --configuration Release --no-restore
+dotnet test --project tests/ClaimCore.IntegrationTests --configuration Release --no-build --no-restore \
   --zero-tests-policy=strict --filter 'FullyQualifiedName~PostgreSQL worklist contracts' \
   -- --settings=eng/expecto.integration.runsettings
 ```

@@ -440,7 +440,14 @@ module private FrameInvocation =
                                 return if current () then result else local ClientFailure.Cancelled
             })
 
-    let export holder frame selection window publish (cancelled: CancellationToken) =
+    let export
+        holder
+        frame
+        selection
+        (window: ExportPageWindow option)
+        publish
+        (cancelled: CancellationToken)
+        =
         let local = ExportDownloadFailure.Local >> Error
 
         authenticated holder cancelled local (fun access token ->
@@ -473,6 +480,8 @@ module private FrameInvocation =
                         }
 
                     let seen = Collections.Generic.HashSet<string>(StringComparer.Ordinal)
+
+                    window |> Option.bind _.After |> Option.iter (seen.Add >> ignore)
 
                     let mutable currentWindow = window
                     let mutable complete = false

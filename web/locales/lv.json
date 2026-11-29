@@ -660,6 +660,11 @@
     "text": "Lietu saraksts (CSV)",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "Sākta CSV lejupielāde.",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "Eksportēt pārskatu CSV formātā",
     "source": "59502c05a50e"

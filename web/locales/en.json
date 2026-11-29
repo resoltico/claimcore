@@ -163,6 +163,7 @@
   "ui.nextPage": "Next page",
   "ui.documentPage": "Page {page} of {count}",
   "ui.exportCasesCsv": "Case list (CSV)",
+  "ui.csvDownloadStarted": "CSV download started.",
   "ui.exportReportCsv": "Export report CSV",
   "ui.browserSessions": "ClaimCore browser sessions",
   "ui.applyFilters": "Apply filters",

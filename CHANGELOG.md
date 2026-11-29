@@ -2,22 +2,27 @@
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-11-29
+
 - Start a [fresh format-13 installation](docs/operating.md#install-a-fresh-register). Keep the prior matching build and installation material for old backups or accepted attempts.
 - Deploy matching server, Web and CLI builds and regenerate API clients. Case facts no longer carry the reference. Earlier development format-13 installations are incompatible.
+- Update CSV clients to require the completion header and matching continuation. Restart saved export traversals and omit `--consistent-snapshot` with CLI CSV.
+- Choose grant scope explicitly. Use `--installation`, `--case-id` or `--case-reference` for grant and revoke. Use repeated `--grant JSON` rows for admission.
+- Grant, revoke, admission and link requests use tagged case selectors and scopes. Regenerate API clients and update `--grant JSON` rows to use the tagged scope.
 - Use `nextActionTiming` or `--next-action-timing` for case filters and `ASSIGNED_TO_ME` or `--assignment assigned-to-me` for recorded assignments. The reminder `due` filter stays.
+- Replace saved Web party and payment edit links with links from the current case workspace. New links use one partyId or paymentId query parameter.
+- Coordinate the digest schedule across hosts. The recovery witness retains both dispatch dates. An uncertain relay attempt never resends, including after restore.
+- Paged case, reminder and report CSV refuse a changed selection. CLI CSV with `--all` marks earlier stdout bytes incomplete and exits nonzero if a later page fails.
+- Export grouped or ungrouped case reports from Web with the current filters. Report DATA includes `authorizedScopeEmpty` to distinguish an empty accessible scope from a selection with no matches.
 - Cases Due today includes any pending reminder due today. A case can also be overdue. Earliest next action timing still drives the timing filter and report facet.
 - Case and reminder tabs count the full filtered selection in the same read as the rows. Web restarts paging after a register change. Shell badges keep their overview.
 - Mine shows active, open work you can read and manage. Use Assigned to me for retained assignments. Supervisors can still hand over work from unavailable assignees.
 - Digests check database time at startup and after wakeups. Catch-up uses the latest reached slot and covers the authorization day. Empty polls leave the day available.
-- Coordinate the digest schedule across hosts. The recovery witness retains both dispatch dates. An uncertain relay attempt never resends, including after restore.
-- Choose grant scope explicitly. Use `--installation`, `--case-id` or `--case-reference` for grant and revoke. Use repeated `--grant JSON` rows for admission.
-- Grant, revoke, admission and link requests use tagged case selectors and scopes. Regenerate API clients and update `--grant JSON` rows to use the tagged scope.
 - Add related case requires one selector, keeps the form open on input errors, and focuses the field to correct.
 - Authorized case reference bookmarks open the canonical Case ID URL and keep the selected reminder or editor.
 - Related-case lists and totals include readable peers. A source handler can detach a hidden link. Activity and settlement can show generic operation evidence.
 - Retrying a link with an equivalent case selector settles the original write while both peers remain readable. Use operation lookup for available settlement evidence after access changes.
 - Case erasure now uses an opaque review token and the explicit case revision.
-- Replace saved Web party and payment edit links with links from the current case workspace. New links use one partyId or paymentId query parameter.
 - A payment chosen for correction or removal stays selected when you reload the Web editor. The action must be reviewed again.
 - Review erasure again if owned contents or covered relationships change. Confirmation checks current permission and leaves newly changed private data intact when refused.
 - Add, update and remove parties in the Web case workspace. Party edit links require a selected party. Revision conflicts show authorized changes for that party.

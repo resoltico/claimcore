@@ -662,6 +662,11 @@
     "text": "Fallliste (CSV)",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "CSV-Download gestartet.",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "Bericht als CSV exportieren",
     "source": "59502c05a50e"

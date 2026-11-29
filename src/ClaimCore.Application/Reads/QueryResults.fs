@@ -130,7 +130,7 @@ module internal ScopedTraversal =
             let requester = ActorId.value requester
 
             let readWitness =
-                if tx.ExportSnapshot then
+                if tx.ExportSnapshot && not tx.PagedExport then
                     fun () -> System.Threading.Tasks.Task.FromResult "export-snapshot"
                 else
                     readWitness
@@ -162,7 +162,7 @@ module internal ScopedTraversal =
                     if tx.ExportSnapshot then
                         System.Threading.Tasks.Task.FromResult
                             {
-                                Generation = "export"
+                                Generation = tx.Cipher.Generation.ToString("N")
                                 ValidUntil = DateTimeOffset.MaxValue
                             }
                     else
@@ -177,6 +177,10 @@ module internal ScopedTraversal =
                 let! witness =
                     task {
                         match continuation with
+                        | _ when tx.PagedExport ->
+                            let! current = readWitness ()
+                            tx.ObserveExportTraversal current
+                            return Some current
                         | Some _ when generationChanged -> return None
                         | None when proveFirst ->
                             let! current = readWitness ()
@@ -281,19 +285,27 @@ module internal ScopedTraversal =
             next
             after
 
-    let report tx purpose requester date decode encode readWitness readPage next after =
-        pageWithBasis
-            tx
-            purpose
-            Paging.MaximumCaseCursorCharacters
-            requester
-            (Some date)
-            decode
-            encode
-            (ledgerBasis tx)
-            readWitness
-            readPage
-            true
-            false
-            next
-            after
+    let report (tx: ReadTx) purpose requester date decode encode readWitness readPage next after =
+        task {
+            // Bounded report pages share one snapshot. Only the release comparison needs its full witness.
+            if tx.ExportSnapshot && not tx.PagedExport && Option.isNone after then
+                let! current = readWitness ()
+                tx.ObserveExportTraversal current
+
+            return!
+                pageWithBasis
+                    tx
+                    purpose
+                    Paging.MaximumCaseCursorCharacters
+                    requester
+                    (Some date)
+                    decode
+                    encode
+                    (ledgerBasis tx)
+                    readWitness
+                    readPage
+                    true
+                    false
+                    next
+                    after
+        }

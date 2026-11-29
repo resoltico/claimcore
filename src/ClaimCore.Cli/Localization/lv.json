@@ -182,10 +182,10 @@
     "source": "31ab8703d7b9"
   },
   "cli.help.liveTraversal": {
-    "text": "Katra saraksta lapa izmanto piekļuvi un lietu informāciju nolasīšanas brīdī.\nVienlaicīgas izmaiņas var pārvietot, atkārtot vai izlaist rindas.\n--all nolasa visas lapas, taču nefiksē nemainīgu rezultātu.",
-    "source": "062e67791557"
-  },
-  "cli.help.recovery": {
+    "text": "Lasot teksta un JSON lapas, piekļuve tiek pārbaudīta atkārtoti, tāpēc var būt jāsāk no pirmās lapas. Izmantojiet --consistent-snapshot, ja šī opcija ir pieejama, lai pieprasītu nemainīgu reģistra stāvokli.\nCSV pārbauda savu turpinājuma kursoru, un to nevar apvienot ar --consistent-snapshot. Ja ar --all --format csv tiek atteikta kāda nākamā lapa, stdout jau ierakstītie baiti paliek un komanda beidzas ar paziņojumu par nepabeigtu eksportu.",
+    "source": "446bd2885523",
+    "machineMade": true
+  },  "cli.help.recovery": {
     "text": "Ar `recovery list` skatiet neapstiprinātās izmaiņas.\nAr `recovery check ATTEMPT_ID` pārbaudiet vienu izmaiņu; interaktīvā pārbaude gaida galīgu atbildi.\nMašīnlasāmai izvadei izmantojiet --format json.\nPēc restartēšanas pārbaude iepriekšējās izmaiņas nenosūta atkārtoti.",
     "source": "bd12b72bd432"
   },

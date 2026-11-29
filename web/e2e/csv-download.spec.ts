@@ -24,6 +24,8 @@ const download = async (page: Page, button: Locator, filename: string) => {
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/csv");
   expect(response.headers()["content-encoding"]).toBe("identity");
+  expect(response.headers()["claimcore-export-complete"]).toBe("true");
+  expect(response.headers()["claimcore-export-next"]).toBeUndefined();
   expect(file.suggestedFilename()).toBe(filename);
   try {
     const path = await file.path();
@@ -214,6 +216,14 @@ test("Due today keeps an overdue case in its report and both server CSVs", async
   expect(cases.text.split(reference)).toHaveLength(2);
 
   await page.goto(`/cases/report?${query}`);
+  const ungrouped = await download(
+    page,
+    page.getByRole("button", { name: "Export report CSV" }),
+    "claimcore-case-summary.csv",
+  );
+  expect(ungrouped.request).toEqual({ query: "case.summary", selection });
+  expect(ungrouped.text.trim().split("\r\n").slice(1)).toEqual(["ALL_CASES,1,EUR,1200.5,1,,,,"]);
+
   await chooseOption(page, page.getByRole("combobox", { name: "Group by" }), "REGISTERED_MONTH");
   const summary = await download(
     page,
@@ -364,6 +374,7 @@ test("downloads complete filtered CSV bytes for the four existing query selectio
   await rejectParkedDownload(page, timeline.getByRole("button", { name: "Download CSV" }));
   await page.goto(`/cases?view=ALL&q=${encodeURIComponent(reference)}`);
   const showCaseCsv = async () => {
+    await expect(page.locator(".worklist")).toHaveAttribute("aria-busy", "false");
     await page.getByRole("button", { name: "Export", exact: true }).click();
     return page.getByRole("menuitem", { name: "Case list (CSV)", exact: true });
   };
@@ -414,4 +425,17 @@ test("downloads complete filtered CSV bytes for the four existing query selectio
   expect(people.text.startsWith("operationId,sequence,effectIndex,")).toBe(true);
   expect(people.request).toEqual({ query: "people.history", selection: {} });
   await rejectParkedDownload(page, page.getByRole("button", { name: "Download CSV" }));
+
+  await page.goto("/cases?view=ALL&q=csv-synthetic-no-match");
+  const empty = await download(page, await showCaseCsv(), "claimcore-cases.csv");
+  expect(empty.text.trim().split("\r\n")).toHaveLength(1);
+  const interrupted = await showCaseCsv();
+  await expect(interrupted).toBeEnabled();
+  const unexpected: string[] = [];
+  page.on("download", (file) => unexpected.push(file.suggestedFilename()));
+  await page.route(`**${csvExportTransport.path}`, (route) => route.abort("connectionreset"));
+  await interrupted.click();
+  await expect(page.locator(".csv-export").getByRole("alert")).toBeVisible();
+  await expect(page.getByText("CSV download started.", { exact: true })).toHaveCount(0);
+  expect(unexpected).toEqual([]);
 });

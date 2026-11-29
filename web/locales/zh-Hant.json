@@ -662,6 +662,11 @@
     "text": "案件清單（CSV）",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "CSV 下載已開始。",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "匯出報告 CSV",
     "source": "59502c05a50e"

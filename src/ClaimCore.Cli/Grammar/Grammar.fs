@@ -237,6 +237,13 @@ module Grammar =
             if not (List.contains format formats) then
                 problems.Add(UsageError.InvalidChoice("--format", format, formats))
 
+            let snapshotFlag =
+                "--"
+                + CommandGrammar.kebab (CommandGrammar.inputName TaskInputId.ConsistentSnapshot)
+
+            if format = "csv" && options.ContainsKey snapshotFlag then
+                problems.Add(UsageError.NotApplicable(snapshotFlag, "--format csv"))
+
             if options.ContainsKey "--all" && not listing then
                 problems.Add(
                     UsageError.NotApplicable(

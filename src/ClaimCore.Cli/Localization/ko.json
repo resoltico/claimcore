@@ -170,10 +170,10 @@
     "source": "31ab8703d7b9"
   },
   "cli.help.liveTraversal": {
-    "text": "각 목록 페이지는 읽을 때의 접근 권한과 청구 건 정보를 사용합니다.\n동시 변경으로 행이 이동하거나 중복되거나 빠질 수 있습니다.\n--all은 모든 페이지를 읽지만 결과를 고정하지는 않습니다.",
-    "source": "062e67791557"
-  },
-  "cli.help.recovery": {
+    "text": "텍스트 및 JSON 페이지는 접근 권한을 다시 확인하므로 첫 페이지부터 다시 시작해야 할 수 있습니다. --consistent-snapshot 옵션이 제공되는 경우 이 옵션으로 레지스터 상태가 동일하도록 요구할 수 있습니다.\nCSV는 전용 페이지 이동 커서를 검사하며 --consistent-snapshot과 함께 사용할 수 없습니다. --all --format csv에서 후속 페이지가 거부되면 stdout에 기록된 바이트는 그대로 남고 내보내기가 완료되지 않았다는 메시지와 함께 종료됩니다.",
+    "source": "446bd2885523",
+    "machineMade": true
+  },  "cli.help.recovery": {
     "text": "`recovery list`로 미확인 변경을 나열합니다.\n`recovery check ATTEMPT_ID`로 하나를 확인하며 대화형 확인은 최종 답변을 기다립니다.\n기계용 출력에는 --format json을 사용하세요.\n재시작 후 복구는 이전 변경을 다시 보내지 않고 확인합니다.",
     "source": "bd12b72bd432"
   },

@@ -3148,6 +3148,17 @@
                   "const": "identity"
                 }
               },
+              "ClaimCore-Export-Complete": {
+                "x-claimcore-csv-required": true,
+                "x-claimcore-csv-success-only": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              },
               "ClaimCore-Export-Next": {
                 "x-claimcore-csv-success-only": true,
                 "schema": {
@@ -13761,6 +13772,9 @@
           "basis": {
             "$ref": "#/components/schemas/WorkDateBasis"
           },
+          "authorizedScopeEmpty": {
+            "type": "boolean"
+          },
           "groupBy": {
             "enum": [
               "REGISTERED_MONTH",
@@ -13795,6 +13809,7 @@
         "required": [
           "counts",
           "basis",
+          "authorizedScopeEmpty",
           "rows",
           "nextCursor"
         ]

@@ -17,17 +17,19 @@ files with `docker cp`. The human CLI is distributed separately.
 
 Choose one version from [GitHub Releases](https://github.com/resoltico/claimcore/releases). Use the
 server image digest from its notes and download `SOURCE.tar.gz` and the CLI archive for your platform.
-Verify the image and each downloaded archive against the release workflow before use. Authenticate
-GitHub CLI to GitHub and your Docker client to GHCR. Replace `IMAGE_SHA256` with the 64 hexadecimal
-digits from the release notes and select the CLI archive for your platform.
+Verify the image and each downloaded archive against the release workflow before use. Sign in to
+GitHub CLI and authenticate your Docker client to GHCR for attestation verification. Deployment
+pulls the public image by digest. Replace `IMAGE_SHA256` with the 64 hexadecimal digits from the
+release notes and set the CLI archive name for your platform.
 
 ```sh
 claimcore_release_workflow=resoltico/claimcore/.github/workflows/release.yml
+claimcore_cli_archive=claimcore-cli-linux-x64.tar.gz
 gh attestation verify oci://ghcr.io/resoltico/claimcore-server@sha256:IMAGE_SHA256 \
   --repo resoltico/claimcore --signer-workflow "$claimcore_release_workflow"
 gh attestation verify SOURCE.tar.gz \
   --repo resoltico/claimcore --signer-workflow "$claimcore_release_workflow"
-gh attestation verify claimcore-cli-linux-x64.tar.gz \
+gh attestation verify "$claimcore_cli_archive" \
   --repo resoltico/claimcore --signer-workflow "$claimcore_release_workflow"
 ```
 
@@ -37,6 +39,8 @@ archive with its entry before extracting it.
 ```sh
 gh attestation verify SHA256SUMS \
   --repo resoltico/claimcore --signer-workflow "$claimcore_release_workflow"
+grep -F '  SOURCE.tar.gz' SHA256SUMS | shasum -a 256 -c
+grep -F "  $claimcore_cli_archive" SHA256SUMS | shasum -a 256 -c
 ```
 
 | Platform | CLI archive |
@@ -86,7 +90,9 @@ Provision a dedicated PostgreSQL witness for each installation before initializa
 Use the owner to apply [witness.sql](../db/witness.sql). Restrict database connections to the
 two roles, use the witness server’s own trusted TLS configuration, and preserve its storage
 and recovery independently from the register. The two databases must run on independent
-PostgreSQL instances. The runtime only calls the three granted witness functions.
+PostgreSQL instances. The [witness SQL](../db/witness.sql) grants the runtime functions for
+checking the active generation, acknowledging disclosures and checking and acknowledging digest
+dispatch.
 For external primary provisioning, grant the primary owner and runtime roles execute permission on
 `pg_catalog.pg_control_system()`. Grant the same function to both witness credentials in the
 witness database. ClaimCore compares the connected PostgreSQL system identifiers. Install
@@ -140,11 +146,11 @@ workload and host capacity.
 
 Use matching service, browser and CLI builds. Initialize an empty database with the current
 [SQL baseline](../db/baseline.sql) and provision a matching independent [recovery
-witness](../db/witness.sql). The [installation format](../src/ClaimCore.RecordFormat/InstallationFormat.fs)
-declares public format 13 with identity `claimcore-format-13-work-digest-authorization`. Earlier development
-format-13 installations require a fresh register and matching witness. The service and owner commands check the
-identity and exact baseline before accessing register data. The identity also binds ledger roots and
-the witness. Restore backups using matching builds and keys. Operator commands report
+witness](../db/witness.sql). The service and owner commands check the exact
+[installation identity](../src/ClaimCore.RecordFormat/InstallationFormat.fs) and installed baseline
+before accessing register data. The identity also binds ledger roots and the witness. Incompatible
+installations require a fresh register and matching witness. Restore backups using matching builds
+and keys. Operator commands report
 `SCHEMA_MISMATCH` for an incompatible register and `WITNESS_MISMATCH` for an incompatible witness.
 Web startup reports `RUNTIME_WITNESS_MISMATCH` for witness incompatibility.
 

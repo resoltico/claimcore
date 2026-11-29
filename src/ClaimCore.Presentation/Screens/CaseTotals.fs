@@ -30,7 +30,7 @@ module CaseTotalsScreen =
         |> Option.map (fun code -> PresentedValue.Code("currency", Currency.format code))
         |> Option.defaultValue (PresentedValue.Absent "label.notRecorded")
 
-    let private results (rows: CaseMoneyRow list) =
+    let private results empty (rows: CaseMoneyRow list) =
         let columns =
             [
                 column "group" "input.groupBy.label" Prominence.Primary false (fun row ->
@@ -86,7 +86,7 @@ module CaseTotalsScreen =
             RegionRole.Results
             (Some "label.summaryGroups")
             (RegionContent.Table(table key (fun _ -> None) columns rows))
-        |> withEmpty "empty.caseGroups"
+        |> withEmpty empty
 
     let view (reply: CaseWorklistSummary) =
         Screen.create
@@ -112,7 +112,14 @@ module CaseTotalsScreen =
                             Prominence.Primary
                             (PresentedValue.Count reply.Counts.Total)
                     ]
-                results reply.Rows
+                let empty =
+                    if reply.AuthorizedScopeEmpty then
+                        "label.noCasesInScope"
+                    else
+                        "empty.caseGroups"
+
+                let rows = if reply.Counts.Total = 0L then [] else reply.Rows
+                results empty rows
             ]
 
     let document (value: CaseWorklistSummary) =

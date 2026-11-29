@@ -1,6 +1,6 @@
 import { workspaceSettingsNavigation } from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import {
   type RequestByEndpoint,
   type ResponseFor,
@@ -290,6 +290,13 @@ test("the report's Cases link preserves an unqualified report's All selection @e
   await expect(page).toHaveURL(/\/cases\?view=NEEDS_ATTENTION$/u);
 });
 
+const expectReportPage = async (report: Locator, pageNumber: number) => {
+  await expect(report.getByText(`Report page ${pageNumber}`, { exact: true })).toHaveAttribute(
+    "aria-live",
+    "polite",
+  );
+};
+
 const verifyReportDisclosure = async (page: Page) => {
   const report = page.getByRole("region", { name: "Case report" });
   const download = report.getByRole("button", { name: "Export report CSV" });
@@ -350,7 +357,7 @@ const verifyReportDisclosure = async (page: Page) => {
   await expect(download).toBeDisabled();
   const [revalidated] = await Promise.all([nextSummaryRequest(page), retry.click()]);
   expect(revalidated.postDataJSON()).toEqual(position);
-  await expect(report.locator('[aria-live="polite"]')).toHaveText("Report page 2");
+  await expectReportPage(report, 2);
   await expect(download).toBeEnabled();
   await page.unroute(summaryRoute);
 
@@ -424,6 +431,10 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
       selection: { view: "ALL", text: prefix, groupBy: "RECEIVED_MONTH" },
     });
     expect((await reply.text()).trimEnd().split("\r\n")).toHaveLength(52);
+    await expect(report.getByText("CSV download started.", { exact: true })).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
   };
 
   await expect(next).toBeVisible();
@@ -434,13 +445,13 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   await expect(heading).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(grouping).toBeFocused();
-  await expect(report.locator('[aria-live="polite"]')).toHaveText("Report page 2");
+  await expectReportPage(report, 2);
   await expect(next).toHaveCount(0);
 
   await restart.focus();
   await page.keyboard.press("Enter");
   await expect(heading).toBeFocused();
-  await expect(report.locator('[aria-live="polite"]')).toHaveText("Report page 1");
+  await expectReportPage(report, 1);
   await expect(next).toBeVisible();
 
   await page.route(summaryRoute, (route) => {
@@ -455,7 +466,7 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   await expect(alert).toContainText("This page link is no longer valid");
   await expect(alert.getByRole("button", { name: "Try again" })).toHaveCount(0);
   await expect(restart).toHaveCount(1);
-  await exportCsv();
+  await expect(download).toBeDisabled();
   const [restarted] = await Promise.all([
     nextSummaryRequest(page),
     alert.getByRole("button", { name: "Restart report" }).press("Enter"),
@@ -467,9 +478,10 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
     limit: 50,
   });
   await expect(heading).toBeFocused();
-  await expect(report.locator('[aria-live="polite"]')).toHaveText("Report page 1");
+  await expectReportPage(report, 1);
   await expect(next).toBeVisible();
   await page.unroute(summaryRoute);
+  await exportCsv();
   await verifyReportDisclosure(page);
 };
 

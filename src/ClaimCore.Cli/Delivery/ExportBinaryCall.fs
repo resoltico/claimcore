@@ -55,14 +55,18 @@ module internal ExportBinaryCall =
                 let next = RemoteServiceCall.singleton ExportTransport.nextHeader response.Headers
 
                 let validCursor =
-                    if response.Headers.Contains ExportTransport.nextHeader then
+                    match
+                        RemoteServiceCall.singleton ExportTransport.completeHeader response.Headers
+                    with
+                    | Some value when value = ExportTransport.completeValue ->
+                        not (response.Headers.Contains ExportTransport.nextHeader)
+                    | Some value when value = ExportTransport.continuingValue ->
                         window.IsSome
                         && (next
                             |> Option.exists (fun cursor ->
                                 cursor.Length > 0
                                 && cursor.Length <= ExportTransport.maximumContinuationCharacters))
-                    else
-                        true
+                    | _ -> false
 
                 let uncached =
                     response.Headers.CacheControl
@@ -82,7 +86,7 @@ module internal ExportBinaryCall =
                     || RemoteServiceCall.singleton "Content-Disposition" headers
                        <> Some(ExportTransport.disposition (ExportTransport.filename selection))
                     || not length.HasValue
-                    || length.Value < 0L
+                    || length.Value <= 0L
                     || length.Value > int64 Limits.MaximumResponseBytes
                 then
                     return invalid

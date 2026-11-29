@@ -662,6 +662,11 @@
     "text": "案件一覧（CSV）",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "CSV のダウンロードを開始しました。",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "レポートをCSVでエクスポート",
     "source": "59502c05a50e"

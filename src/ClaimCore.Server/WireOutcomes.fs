@@ -52,6 +52,12 @@ type private CompleteCsvResult
                 context.Response.ContentLength <- int64 bytes.Length
                 context.Response.Headers.ContentEncoding <- "identity"
 
+                context.Response.Headers[ExportTransport.completeHeader] <-
+                    if nextCursor.IsNone then
+                        ExportTransport.completeValue
+                    else
+                        ExportTransport.continuingValue
+
                 nextCursor
                 |> Option.iter (fun cursor ->
                     context.Response.Headers[ExportTransport.nextHeader] <- cursor)

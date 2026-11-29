@@ -126,8 +126,8 @@ module internal TransactionPages =
 
         sql, parameters
 
-    // One ordered pass over selected IDs and canonical sort columns. No case contents
-    // or unrelated register counters become part of the continuation.
+    // One ordered pass over selected IDs, canonical sort columns, and content presence.
+    // Erasure can preserve the ID and order. The witness reads no private case contents.
     let caseTraversalWitness connection (selection: CaseSelection) (token: CancellationToken) =
         let sortValue =
             match selection.Filter.Order with
@@ -137,7 +137,7 @@ module internal TransactionPages =
             | CaseListOrder.FollowUp -> DatabaseSession.dateExpression "c.follow_up"
 
         let sql =
-            "SELECT jsonb_build_array(c.case_id,upper(c.case_reference COLLATE \"C\"),"
+            "SELECT jsonb_build_array(c.case_id,upper(c.case_reference COLLATE \"C\"),c.snapshot IS NOT NULL,"
             + sortValue
             + $")::text FROM claimcore.cases c WHERE {CaseSelectionSql.predicate selection} ORDER BY c.case_id"
 

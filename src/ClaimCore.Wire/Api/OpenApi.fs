@@ -215,6 +215,23 @@ module OpenApi =
                                     "x-claimcore-csv-success-only", JsonValue.Boolean true
                                     "schema", object [ "const", text "identity" ]
                                 ]
+                            ExportTransport.completeHeader,
+                            object
+                                [
+                                    "x-claimcore-csv-required", JsonValue.Boolean true
+                                    "x-claimcore-csv-success-only", JsonValue.Boolean true
+                                    "schema",
+                                    object
+                                        [
+                                            "type", text "string"
+                                            "enum",
+                                            array
+                                                [
+                                                    text ExportTransport.completeValue
+                                                    text ExportTransport.continuingValue
+                                                ]
+                                        ]
+                                ]
                             ExportTransport.nextHeader,
                             object
                                 [

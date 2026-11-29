@@ -25,6 +25,9 @@ module ExportTransport =
     let successMediaType = "text/csv"
     let pageSizeHeader = "ClaimCore-Export-Page-Size"
     let afterHeader = "ClaimCore-Export-After"
+    let completeHeader = "ClaimCore-Export-Complete"
+    let completeValue = "true"
+    let continuingValue = "false"
     let nextHeader = "ClaimCore-Export-Next"
     let maximumContinuationCharacters = Paging.MaximumCaseCursorCharacters + 65
 

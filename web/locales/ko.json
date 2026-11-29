@@ -662,6 +662,11 @@
     "text": "청구 건 목록 (CSV)",
     "source": "cfbfb0d221c6"
   },
+  "ui.csvDownloadStarted": {
+    "text": "CSV 다운로드가 시작되었습니다.",
+    "source": "097ac4deef28",
+    "machineMade": true
+  },
   "ui.exportReportCsv": {
     "text": "보고서 CSV 내보내기",
     "source": "59502c05a50e"

@@ -44,15 +44,16 @@ run `claimcore work views` to inspect work queues or `claimcore operation get OP
 
 | Need | ClaimCore provides | Operator or external responsibility |
 | --- | --- | --- |
-| Record case handling | Permanent server-issued case references, claim facts, parties, related cases, notes, assignments, reminders and deadlines | Coverage adjudication, fact checking and handling decisions |
+| Record case handling | Permanent case IDs and server-issued references, claim facts, parties, related cases, notes, assignments, reminders and deadlines | Verifying facts and deciding how to handle and close a case |
 | Handle evidence files | Case-scoped attachments, eligible PDF and image previews, exact downloads and withdrawal | Evidence collection, classification, malware scanning and control of downloaded copies |
 | Record financial activity | Payment decisions, payments and returns, selective corrections and exact net balances by currency. Financial exceptions appear in case attention | Executing transfers and refunds, reconciling bank records and accounting |
-| Find and report on work | Case and reminder queues, grouped summaries, case-and-currency CSV rows, bounded downloads and CLI page streaming. Optional daily reminder emails contain counts and a queue link | Mail relay configuration and export retention and disposal |
-| Control access | OIDC sign-in, scoped roles, current read and write authorization, and browser-session termination | Identity-provider membership, provider credential revocation and account security |
+| Find and report on work | Access-filtered case and reminder queues, exact case lookup, grouped and overall reports, bounded CSV downloads and CLI CSV streaming with completion checks | Combining exports with external data and managing downloaded copies |
+| Prompt follow-up | Upcoming, due and overdue reminders with optional daily email counts and a queue link | Mail relay configuration and follow-up outside the register |
+| Control access | OIDC sign-in, scoped roles, current read and write authorization, and termination of ClaimCore browser sessions | Identity-provider membership, token revocation and account security |
 | Coordinate changes | Review, version checks, atomic acceptance and recovery by the original operation ID | Resolving business conflicts and confirming external actions |
-| Verify and recover recorded work | Authorized receipts and history, an access and export log, checkpoint verification, projection rebuild and exact attachment payload repair | Running the independent PostgreSQL recovery witness, keeping trusted checkpoints and restoring backups and WAL |
+| Verify and recover recorded work | Authorized receipts and history, an access and export log, checkpoint verification, projection rebuild and repair from matching retained attachment bytes | Running the independent PostgreSQL recovery witness, keeping trusted checkpoints and restoring backups and WAL |
 | Erase private contents | Erasure of private case and profile contents in the live register. Permanent case references and retained ledger metadata remain | Managing retention and disposal of WAL, backups, replicas and other copies |
-| Run the service | Attested Linux x64 server image and CLI archives, a production Compose template and a separate evaluation setup | Hosting, capacity, monitoring, HTTPS credentials, key custody and backups |
+| Run the service | Attested Linux x64 server image, CLI archives for Linux x64 with glibc or musl and macOS ARM64, production Compose template and separate evaluation setup | Hosting, capacity, monitoring, HTTPS credentials, key custody and backups |
 
 ## Languages
 

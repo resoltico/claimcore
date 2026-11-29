@@ -1,14 +1,17 @@
 # Documentation
 
-Start with the task you want to complete:
+Choose a guide for your task.
 
-- [Getting started](getting-started.md): create a fresh synthetic installation and record a case.
-- [Case work](case-work.md): find assigned or due work, plan reminders, record narratives and facts, and recover uncertain submissions.
-- [People and access](people-and-access.md): add people, handle access requests, update profiles and review roles.
-- [Operating](operating.md): host the service, administer authority and databases, and manage retention.
-- [Integrating](integrating.md): use HTTPS or CLI, validate results and handle delivery recovery.
-- [Contributing](contributing.md): build, choose focused checks and qualify the implementation.
+- Create a synthetic installation and record a case. [Getting started](getting-started.md)
+- Find assigned or due work, record case facts, and plan reminders. [Case work](case-work.md)
+- Add people, handle access requests, and review roles. [People and access](people-and-access.md)
+- Verify release artifacts, host the service, or restore a register. [Operating](operating.md)
+- Use HTTPS or CLI, validate results, and confirm uncertain delivery. [Integrating](integrating.md)
+- Find protected data and its disclosure evidence. [Privacy inventory](privacy-inventory.md)
+- Build, verify, or trace a feature through the code. [Contributing](contributing.md) · [Source guide](source-guide.md)
+- Work on shared browser controls, layout, and private views. [Web UI](web-ui.md)
 
-`claimcore help` describes verbs and flags; [OpenAPI](../contracts/openapi.json) owns wire
-shapes. [Examples](../examples/README.md) provide independent synthetic request files.
-See the [glossary](glossary.md) for terminology and [Contributing](contributing.md#project-boundaries) for project ownership.
+`claimcore help` describes verbs and flags. OpenAPI defines the HTTPS requests and replies, and
+the examples provide synthetic request files. [OpenAPI](../contracts/openapi.json) · [Examples](../examples/README.md)
+
+See the [glossary](glossary.md) for terminology and translation review status.

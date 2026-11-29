@@ -24,6 +24,8 @@
     <PackageVersion Include="Npgsql" Version="11.0.0" />
     <PackageVersion Include="Testcontainers" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <!-- Testcontainers transitively requests the SSH.NET release before its security fixes. -->
+    <PackageVersion Include="SSH.NET" Version="2026.0.1" />
     <PackageVersion Include="YoloDev.Expecto.TestSdk" Version="0.16.1" />
     <!-- Production transitive pins track the runtime security train. -->
     <PackageVersion Include="Microsoft.IdentityModel.Abstractions" Version="8.23.0" />
