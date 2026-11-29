@@ -275,7 +275,10 @@ let internal exactTotals fixture =
 
         let! assigned = summary owner mine
 
-        Expect.equal assigned.Counts.Total 2L "Mine filters the two explicitly assigned cases"
+        Expect.equal
+            assigned.Counts.Total
+            2L
+            "Assigned to me filters the two explicitly assigned cases"
 
         Expect.equal
             (totals (assigned.Rows |> List.choose _.Payable))
@@ -301,7 +304,12 @@ let internal exactTotals fixture =
 
         match case with
         | Outcome.Succeeded value ->
-            Expect.isTrue value.Mine "Case detail reports its explicit responsibility"
+            Expect.isFalse value.Mine "Voided work is outside actionable Mine"
+
+            Expect.equal
+                (value.Work.Responsible |> Option.map _.ActorId)
+                (Some(CaseFixtures.actorId (id fixture 1)))
+                "Case detail preserves the recorded responsible person"
         | _ -> failtest "Expected assigned case"
     }
 
