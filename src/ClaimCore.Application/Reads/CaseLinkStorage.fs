@@ -63,19 +63,38 @@ module internal CaseLinkStorage =
                 return rows |> List.map (identifier CaseId.create 0) |> Set.ofList
         }
 
-    let incoming (tx: ReadTx) selection target =
+    let visibleTargets tx principal ids =
         task {
-            let source = CaseSelectionSql.predicate selection
-            let kind = CaseSelectionSql.suffix 1
-            let targetParameter = CaseSelectionSql.suffix 2
-            let limit = CaseSelectionSql.suffix 3
+            if List.isEmpty ids then
+                return Set.empty
+            else
+                let! access = AccessReads.accessCases tx (principal, ids)
+
+                let readable =
+                    ids
+                    |> List.filter (fun id ->
+                        Access.can principal access Capability.ReadCase (Scope.Case id))
+
+                return! liveTargets tx readable
+        }
+
+    let incoming (tx: ReadTx) principal visibility actor target =
+        task {
+            let source = CaseSelectionSql.visibility
+
+            let parameters =
+                CaseSelectionSql.visibilityParameters
+                    visibility
+                    actor
+                    (Access.readRoles principal)
+                    (Access.invalidRoles principal)
 
             let! rows =
                 DatabaseSession.rows
                     tx.Connection
-                    ($"SELECT l.link_id,c.case_id,c.case_reference,c.state,c.status,l.note,count(*) OVER() FROM claimcore.case_links l JOIN claimcore.cases c ON c.case_id=l.source_case_id JOIN claimcore.ledger_effects e ON e.part_kind={kind} AND e.part_id=l.link_id AND e.revision=1 WHERE l.target_case_id={targetParameter} AND NOT l.removed AND {source} ORDER BY e.operation_sequence DESC,e.effect_index DESC LIMIT {limit}")
+                    ($"SELECT l.link_id,c.case_id,c.case_reference,c.state,c.status,l.note,count(*) OVER() FROM claimcore.case_links l JOIN claimcore.cases c ON c.case_id=l.source_case_id JOIN claimcore.ledger_effects e ON e.part_kind=$5 AND e.part_id=l.link_id AND e.revision=1 WHERE l.target_case_id=$6 AND NOT l.removed AND c.snapshot IS NOT NULL AND {source} ORDER BY e.operation_sequence DESC,e.effect_index DESC LIMIT $7")
                     (Array.append
-                        (CaseSelectionSql.parameters selection)
+                        parameters
                         [|
                             box (PartKind.token PartKind.Link)
                             box (CaseId.value target)
@@ -94,24 +113,23 @@ module internal CaseLinkStorage =
                     {
                         RelatedCaseRead.Id = identifier LinkId.create 0 row
                         Case =
-                            Some
-                                {
-                                    CaseId = identifier CaseId.create 1 row
-                                    Reference =
-                                        DatabaseSession.value<string> 2 row
-                                        |> CaseReference.parse
-                                        |> Result.defaultWith (fun _ ->
-                                            raise (
-                                                RecordCorruptException
-                                                    "Invalid related case reference."
-                                            ))
-                                    Lifecycle =
-                                        DatabaseSession.value<string> 3 row
-                                        |> parse Lifecycle.vocabulary
-                                    Status =
-                                        DatabaseSession.optional<string> 4 row
-                                        |> Option.map (parse CaseStatus.vocabulary)
-                                }
+                            {
+                                CaseId = identifier CaseId.create 1 row
+                                Reference =
+                                    DatabaseSession.value<string> 2 row
+                                    |> CaseReference.parse
+                                    |> Result.defaultWith (fun _ ->
+                                        raise (
+                                            RecordCorruptException
+                                                "Invalid related case reference."
+                                        ))
+                                Lifecycle =
+                                    DatabaseSession.value<string> 3 row
+                                    |> parse Lifecycle.vocabulary
+                                Status =
+                                    DatabaseSession.optional<string> 4 row
+                                    |> Option.map (parse CaseStatus.vocabulary)
+                            }
                         Note = note 5 row
                         CanRemove = false
                     })

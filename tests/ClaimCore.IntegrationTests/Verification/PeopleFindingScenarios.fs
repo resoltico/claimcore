@@ -220,7 +220,7 @@ let internal priorCaseRequired (database: PostgresFixture.Database) =
                     (Submissions.grant
                         {
                             Role = Role.PaymentRecorder
-                            Scope = GrantTarget.CaseId snapshot.CaseId
+                            Scope = GrantTarget.caseId snapshot.CaseId
                         })
                     (fun person ->
                         { person with

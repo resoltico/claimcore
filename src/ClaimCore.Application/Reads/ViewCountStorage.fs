@@ -10,7 +10,7 @@ open ClaimCore.Application.Contracts
 
 /// Aggregate every view in one statement over the authorized snapshot, before any paging.
 module internal ViewCountStorage =
-    let private countColumns views predicate =
+    let countColumns views predicate =
         views
         |> List.indexed
         |> List.map (fun (index, view) ->
@@ -19,6 +19,11 @@ module internal ViewCountStorage =
 
     let cases connection (selection: CaseSelection) token =
         task {
+            let selection =
+                { selection with
+                    Filter = { selection.Filter with View = None }
+                }
+
             let columns = countColumns CaseView.all CaseSelectionSql.viewPredicate
 
             let! rows =
@@ -41,25 +46,3 @@ module internal ViewCountStorage =
 
     let reminderPredicate view =
         ReminderView.plan view |> CaseSelectionSql.selectionPredicate
-
-    let reminders connection (selection: CaseSelection) token =
-        task {
-            let columns = countColumns ReminderView.all reminderPredicate
-
-            let! rows =
-                DatabaseSession.namedRows
-                    connection
-                    ($"SELECT {columns} FROM claimcore.reminders r JOIN claimcore.cases c USING(case_id) WHERE {CaseSelectionSql.predicate selection}")
-                    (CaseSelectionSql.parameters selection)
-                    token
-
-            let row = List.exactlyOne rows
-
-            return
-                ReminderView.all
-                |> List.mapi (fun index view ->
-                    {
-                        ReminderViewCount.View = view
-                        Count = DatabaseSession.namedValue<int64> ($"view{index}") row
-                    })
-        }

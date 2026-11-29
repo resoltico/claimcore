@@ -187,7 +187,9 @@ module internal ViewText =
                 heading @ body
 
         screen.Regions
-        |> List.filter (fun region -> includeDetails || region.Role <> RegionRole.Details)
+        |> List.filter (fun region ->
+            includeDetails
+            || (region.Role <> RegionRole.Details && region.Role <> RegionRole.ViewCounts))
         |> List.collect render
 
     let renderWithDetails includeDetails options (rendering: RenderingContext) screen =

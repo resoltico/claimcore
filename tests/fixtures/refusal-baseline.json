@@ -745,12 +745,16 @@
           "code": "LINK_ID_REQUIRED"
         },
         {
-          "field": "relatedCaseReference",
+          "field": "relatedCase",
           "code": "REFERENCE_FORMAT"
         },
         {
-          "field": "relatedCaseId",
+          "field": "relatedCase",
           "code": "CASE_ID_REQUIRED"
+        },
+        {
+          "field": "relatedCase",
+          "code": "RELATED_CASE_REQUIRED"
         },
         {
           "field": "linkNote",

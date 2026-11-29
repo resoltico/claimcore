@@ -306,11 +306,11 @@ let private retainedPages (database: PostgresFixture.Database) =
             (entries
              |> List.map (fun entry ->
                  Expect.equal
-                     entry.Subject.PartKind
+                     (entry.Subject |> Option.get).PartKind
                      ClaimCore.Domain.Changes.PartKind.Case
                      "Fact filter selects case parts"
 
-                 Revision.value entry.Subject.Revision))
+                 Revision.value (entry.Subject |> Option.get).Revision))
             (List.rev [ 1L .. 60L ])
             "Retained revisions traverse newest-first without omissions or duplicates"
 

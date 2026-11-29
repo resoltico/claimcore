@@ -32,6 +32,7 @@ module InputTarget =
         | InputTarget.AttachmentLength -> "attachmentLength"
         | InputTarget.AttachmentDigest -> "attachmentDigest"
         | InputTarget.LinkId -> "linkId"
+        | InputTarget.LinkTarget -> "relatedCase"
         | InputTarget.LinkTargetReference -> "relatedCaseReference"
         | InputTarget.LinkTargetId -> "relatedCaseId"
         | InputTarget.LinkNote -> "linkNote"

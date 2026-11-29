@@ -23,7 +23,7 @@
 CREATE EXTENSION pg_trgm WITH SCHEMA public VERSION '1.6';
 
 CREATE SCHEMA claimcore;
-COMMENT ON SCHEMA claimcore IS 'claimcore-format-13-erasure-review';
+COMMENT ON SCHEMA claimcore IS 'claimcore-format-13-work-digest-authorization';
 REVOKE ALL ON SCHEMA claimcore FROM PUBLIC;
 
 -- PostgreSQL already guarantees well-formed UTF-8 and excludes U+0000. I-JSON also excludes
@@ -866,36 +866,77 @@ CREATE TABLE claimcore.credential_publications (
 CREATE INDEX actors_display_name ON claimcore.actors USING gin (display_name_search public.gin_trgm_ops);
 CREATE INDEX actors_contact ON claimcore.actors USING gin (contact_search public.gin_trgm_ops);
 
+CREATE FUNCTION claimcore.digest_observed_at()
+RETURNS timestamptz LANGUAGE sql VOLATILE SET search_path=pg_catalog AS $$
+    SELECT clock_timestamp()
+$$;
+
+CREATE TABLE claimcore.digest_retention (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    latest_authorized_day date CHECK (isfinite(latest_authorized_day)),
+    pruned_through date CHECK (isfinite(pruned_through)),
+    CHECK (pruned_through IS NULL OR (latest_authorized_day IS NOT NULL AND pruned_through<latest_authorized_day))
+);
+INSERT INTO claimcore.digest_retention DEFAULT VALUES;
+
 CREATE TABLE claimcore.digest_runs (
     -- An actor's creation operation survives projection rebuilds.
     actor_id uuid NOT NULL REFERENCES claimcore.ledger(operation_id),
-    digest_date date NOT NULL,
-    claim_id uuid NOT NULL UNIQUE CHECK (claim_id<>'00000000-0000-0000-0000-000000000000'),
-    claimed_at timestamptz NOT NULL,
-    deadline timestamptz NOT NULL CHECK (deadline>claimed_at),
-    started_at timestamptz CHECK (started_at>=claimed_at AND started_at<deadline),
+    scheduled_date date NOT NULL CHECK (isfinite(scheduled_date)),
+    authorized_date date NOT NULL CHECK (isfinite(authorized_date) AND scheduled_date<=authorized_date),
+    attempt_id uuid NOT NULL UNIQUE CHECK (attempt_id<>'00000000-0000-0000-0000-000000000000'),
+    authorized_at timestamptz NOT NULL CHECK (isfinite(authorized_at)),
+    deadline timestamptz NOT NULL CHECK (isfinite(deadline) AND deadline>authorized_at),
     outcome text CHECK (outcome IS NULL OR outcome ~ '^[A-Z][A-Z_]{0,39}$'),
     completed_at timestamptz,
-    PRIMARY KEY (actor_id,digest_date),
+    PRIMARY KEY (actor_id,authorized_date),
+    UNIQUE (actor_id,scheduled_date),
     CHECK ((outcome IS NULL)=(completed_at IS NULL)),
-    CHECK (completed_at IS NULL OR completed_at>=claimed_at)
+    CHECK (completed_at IS NULL OR (isfinite(completed_at) AND completed_at>=authorized_at))
 );
 
 CREATE INDEX digest_runs_pending ON claimcore.digest_runs(deadline) WHERE outcome IS NULL;
-CREATE INDEX digest_runs_retention ON claimcore.digest_runs(digest_date);
-CREATE FUNCTION claimcore.digest_claim_guard()
-RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+CREATE INDEX digest_runs_retention ON claimcore.digest_runs(authorized_date);
+
+CREATE FUNCTION claimcore.digest_attempt_guard()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 BEGIN
-    IF OLD.outcome IS NOT NULL
-       OR (NEW.actor_id,NEW.digest_date,NEW.claim_id,NEW.claimed_at,NEW.deadline)
-          IS DISTINCT FROM (OLD.actor_id,OLD.digest_date,OLD.claim_id,OLD.claimed_at,OLD.deadline)
-       OR (OLD.started_at IS NOT NULL AND NEW.started_at IS DISTINCT FROM OLD.started_at) THEN
-        RAISE EXCEPTION 'digest claim identity and terminal outcomes are immutable' USING ERRCODE='CC003';
+    IF TG_OP='INSERT' THEN
+        UPDATE claimcore.digest_retention
+        SET latest_authorized_day=greatest(latest_authorized_day,NEW.authorized_date)
+        WHERE singleton AND (pruned_through IS NULL OR NEW.scheduled_date>pruned_through);
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'digest occurrence is covered by retained evidence' USING ERRCODE='CC003';
+        END IF;
+    ELSIF OLD.outcome IS NOT NULL OR NEW.outcome IS NULL
+       OR (NEW.actor_id,NEW.scheduled_date,NEW.authorized_date,NEW.attempt_id,NEW.authorized_at,NEW.deadline)
+          IS DISTINCT FROM (OLD.actor_id,OLD.scheduled_date,OLD.authorized_date,OLD.attempt_id,OLD.authorized_at,OLD.deadline) THEN
+        RAISE EXCEPTION 'digest attempt identity and terminal outcome are immutable' USING ERRCODE='CC003';
     END IF;
     RETURN NEW;
 END;
 $$;
-CREATE TRIGGER digest_claim_guard BEFORE UPDATE ON claimcore.digest_runs FOR EACH ROW EXECUTE FUNCTION claimcore.digest_claim_guard();
+CREATE TRIGGER digest_attempt_guard BEFORE INSERT OR UPDATE ON claimcore.digest_runs
+    FOR EACH ROW EXECUTE FUNCTION claimcore.digest_attempt_guard();
+
+-- The caller has the ledger gate. Retain rows at the latest authorization
+-- date and retain a monotone cutoff for any older attempts this removes.
+CREATE FUNCTION claimcore.prune_digest_attempts(p_before date,p_limit integer)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+BEGIN
+    WITH candidates AS MATERIALIZED (
+        SELECT attempt_id,authorized_date FROM claimcore.digest_runs,claimcore.digest_retention
+        WHERE authorized_date<p_before AND authorized_date<latest_authorized_day AND outcome IS NOT NULL
+        ORDER BY authorized_date,attempt_id LIMIT p_limit FOR UPDATE OF digest_runs SKIP LOCKED
+    ), deleted AS (
+        DELETE FROM claimcore.digest_runs d USING candidates c WHERE d.attempt_id=c.attempt_id
+        RETURNING c.authorized_date
+    )
+    UPDATE claimcore.digest_retention
+    SET pruned_through=greatest(pruned_through,(SELECT max(authorized_date) FROM deleted))
+    WHERE singleton AND EXISTS(SELECT FROM deleted);
+END;
+$$;
 
 -- Bounded authentication hints, never ledger evidence. Identity includes principal kind.
 CREATE TABLE claimcore.access_request (
@@ -1353,7 +1394,11 @@ GRANT EXECUTE ON FUNCTION claimcore.append_operation(uuid,bigint,bytea,bytea,sma
 GRANT SELECT, INSERT, UPDATE, DELETE ON claimcore.case_payment_totals TO claimcore_runtime;
 GRANT SELECT, INSERT, UPDATE ON claimcore.case_payments, claimcore.cases, claimcore.case_work, claimcore.reminders, claimcore.notes, claimcore.case_parties, claimcore.case_links, claimcore.actors TO claimcore_runtime;
 GRANT SELECT, INSERT, DELETE ON claimcore.grants TO claimcore_runtime;
-GRANT SELECT,INSERT,UPDATE,DELETE ON claimcore.access_request, claimcore.digest_runs TO claimcore_runtime;
+GRANT SELECT,INSERT,UPDATE,DELETE ON claimcore.access_request TO claimcore_runtime;
+GRANT SELECT,INSERT,UPDATE ON claimcore.digest_runs TO claimcore_runtime;
+GRANT SELECT ON claimcore.digest_retention TO claimcore_runtime;
+GRANT EXECUTE ON FUNCTION claimcore.digest_observed_at() TO claimcore_runtime;
+GRANT EXECUTE ON FUNCTION claimcore.prune_digest_attempts(date,integer) TO claimcore_runtime;
 GRANT EXECUTE ON FUNCTION claimcore.reserve_encryptions(uuid,bigint) TO claimcore_runtime;
 GRANT EXECUTE ON FUNCTION claimcore.lock_ledger_head() TO claimcore_runtime;
 GRANT EXECUTE ON FUNCTION claimcore.advance_expiry_frontier(bigint) TO claimcore_runtime;

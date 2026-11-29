@@ -90,6 +90,7 @@ const fetchPage = async <R extends EndpointOutcome, T, P extends Page<T>>(
   publish();
   if (quiet && isReadBusy(result)) {
     sinks.setRefreshBusy(true);
+    sinks.setMessage(null);
     previousPage.current = null;
     sinks.setCursor(null);
     sinks.setPages([]);
@@ -107,6 +108,7 @@ const fetchPage = async <R extends EndpointOutcome, T, P extends Page<T>>(
     sinks.setPages([]);
     sinks.setMessage(resultNotice(result));
   } else {
+    sinks.setMessage(null);
     acceptPage(page, sinks, cursor, previousPage, continuationKey);
   }
   sinks.setLoading(false);
@@ -125,21 +127,22 @@ const usePageLoader = <R extends EndpointOutcome, T, P extends Page<T>>(
   const pending = useRef<{ cursor: string | null; task: Promise<void> } | null>(null);
   const load = useCallback(
     (next: string | null, quiet = false): Promise<void> => {
-      if (pending.current?.cursor === next) {
-        return pending.current.task;
-      }
-      controller.current?.abort();
-      const attempt = new AbortController();
-      controller.current = attempt;
       if (next === null && !quiet) {
         previousPage.current = null;
         sinks.setCursor(null);
         sinks.setPages([]);
       }
       if (!quiet) {
+        sinks.setRefreshBusy(false);
         sinks.setLoading(true);
         sinks.setMessage(null);
       }
+      if (pending.current?.cursor === next) {
+        return pending.current.task;
+      }
+      controller.current?.abort();
+      const attempt = new AbortController();
+      controller.current = attempt;
       const task = fetchPage(
         request,
         select,

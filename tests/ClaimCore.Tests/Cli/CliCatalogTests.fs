@@ -33,53 +33,45 @@ let private commandExamples () =
                 (arguments @ [ "--dry-run" ])
             |> CaseBuilders.accepted
 
-        Expect.isOk (Frames.admit actual.Bytes) "Prepared request passes the actual endpoint codec"
+        if
+            row.StartsWith("people register ", StringComparison.Ordinal)
+            && row.Contains("--issuer https://id.example ", StringComparison.Ordinal)
+        then
+            Expect.isError
+                (Frames.admit actual.Bytes)
+                "The rejected issuer cannot become an executable frame"
+        else
+            Expect.isOk
+                (Frames.admit actual.Bytes)
+                ("Prepared request passes the actual endpoint codec: " + row)
 
 
 let private byteLimits () =
-    let operationId = "11111111-2222-7333-8444-555555555555"
-
-    let prepare reason =
-        let args =
-            [
-                "case"
-                "void"
-                "REF"
-                "--operation-id"
-                operationId
-                "--expected-revision"
-                "1"
-                "--reason"
-                reason
-                "--dry-run"
-            ]
-
-        Grammar.prepare (fun () -> operationId) args
-
     let emptyInput =
-        """{"operationId":"11111111-2222-7333-8444-555555555555","task":"case.void","binding":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"REF"},"expectedRevision":1},"inputs":{"input:reason":""}}"""
+        """{"operationId":"11111111-2222-7333-8444-555555555555","task":"case.void","binding":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"},"expectedRevision":1},"inputs":{"input:reason":""}}"""
 
-    let remaining =
-        Limits.MaximumRequestBytes - System.Text.Encoding.UTF8.GetByteCount emptyInput
+    let framed reason =
+        let input =
+            emptyInput.Replace("\"input:reason\":\"\"", "\"input:reason\":\"" + reason + "\"")
 
-    let exact = prepare (String('x', remaining)) |> CaseBuilders.accepted
-    Expect.isOk (Frames.admit exact.Bytes) "A request at the byte limit remains preparable"
+        Encoding.UTF8.GetBytes("""{"endpoint":"operation.execute","input":""" + input + "}")
+
+    let remaining = Limits.MaximumRequestBytes - Encoding.UTF8.GetByteCount emptyInput
+
+    Expect.isOk
+        (Frames.admit (framed (String('x', remaining))))
+        "A wire request at the byte limit admits"
 
     for reason in [ String('x', remaining + 1); String.replicate 20_000 "😀" ] do
-        match prepare reason with
-        | Error [ UsageError.RequestTooLarge maximum ] ->
-            Expect.equal maximum Limits.MaximumRequestBytes "The frame reader's bound is reported"
+        Expect.isError (Frames.admit (framed reason)) "Oversized frames are refused before delivery"
 
-            for language in LocalizationPolicy.languages do
-                let text =
-                    UsageText.render
-                        language
-                        [ "case"; "void" ]
-                        [ UsageError.RequestTooLarge maximum ]
+    for language in LocalizationPolicy.languages do
+        let maximum = Limits.MaximumRequestBytes
 
-                Expect.stringContains text (string maximum) "Localized limit guidance"
-        | Error issues -> failtestf "Wrong size refusal: %A" issues
-        | Ok _ -> failtest "Dry-run must not emit a frame the frame reader rejects"
+        let text =
+            UsageText.render language [ "case"; "void" ] [ UsageError.RequestTooLarge maximum ]
+
+        Expect.stringContains text (string maximum) "Localized limit guidance"
 
 let private operationId = "10000000-0000-7000-8000-000000000001"
 

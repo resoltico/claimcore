@@ -297,13 +297,15 @@
     "text": "このアカウントをこの案件の担当者にはできません。",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "自分の担当",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "自分に割り当て済み",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "自分が担当する案件です。閲覧できるだけでは担当者にはなりません。",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "現在のビューと閲覧権限の範囲内で、自分に割り当てられている作業です。",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "未割り当て",
@@ -379,7 +381,8 @@
   },
   "caseOrder.FOLLOW_UP.label": {
     "text": "次の対応",
-    "source": "3fc2f012c68c"
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "受付日（古い順）",
@@ -550,23 +553,23 @@
     "text": "案件業務の値に変更がありません。",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "対象外の業務",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "期限超過",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "本日期限",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "未完了のリマインダーなし",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "今後の予定",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "案件ビュー",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "フォローアップの状態",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "次の対応の時期",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "対象外の案件業務を含める",
@@ -1029,9 +1033,10 @@
     "text": "追加のリマインダー：{count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "次の対応",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "次の対応日",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "この進行中の案件には次の作業が予定されていません。",
@@ -1947,7 +1952,7 @@
     "text": "閲覧できる案件を担当者で絞り込みます。閲覧権限だけでは担当者にはなりません。",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "最も早い未完了リマインダーに基づき、各案件を期限超過、本日、今後の予定、未完了リマインダーなし、対象外に分類します。個々のリマインダーの日付は別のフィルターを使用します。",
     "source": "4ee74c3f8c1a"
   },
@@ -2811,6 +2816,11 @@
     "text": "空でない案件 UUID を入力してください。",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "参照番号またはIDで関連案件を選択してください。",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "案件の範囲には参照番号か ID のいずれかを指定し、すべての案件にはどちらも指定しないでください。",
     "source": "8cd27490b35d"
@@ -2818,6 +2828,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "空でない案件 UUID を入力してください。",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "参照番号またはIDで関連案件を選択してください。",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "案件の範囲には参照番号か ID のいずれかを指定し、すべての案件にはどちらも指定しないでください。",
@@ -3489,6 +3504,11 @@
     "text": "解除する関連付けを識別します。",
     "source": "374c20224541"
   },
+  "field.relatedCase.label": {
+    "text": "関連案件",
+    "source": "6445a4fbb446",
+    "machineMade": true
+  },
   "field.relatedCaseReference.label": {
     "text": "関連案件の参照番号",
     "source": "7b16a01cff1f"
@@ -3950,10 +3970,6 @@
     "text": "今日のフォローアップ",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "送信対象のリマインダーなし",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "まとめのメールアドレス",
     "source": "81eb0536cde2"
@@ -4029,14 +4045,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "今日が期限の未完了のフォローアップです。",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "対象なし",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "日次のまとめに含めるリマインダーがありませんでした。",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "運用者",
@@ -4923,6 +4931,36 @@
   "notice.receiptUnavailable": {
     "text": "受領記録を取得できません。元の操作 ID を使って操作を照会してください。",
     "source": "f23e5cdf6158",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "案件の選択条件 (JSON)",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "案件一覧の選択条件を、ページ分割用の項目を含めずに JSON オブジェクトで指定します。",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "リマインダーの選択条件 (JSON)",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "リマインダー一覧の選択条件を、ページ分割用の項目を含めずに JSON オブジェクトで指定します。",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "同じ登録簿の状態を維持",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "追加の読み込み中に登録簿が変更された場合は、最初のページからやり直してください。",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

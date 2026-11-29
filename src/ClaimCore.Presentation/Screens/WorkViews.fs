@@ -46,7 +46,31 @@ module WorkViewsScreen =
         | ReminderView.Completed
         | ReminderView.Cancelled -> Prominence.Secondary
 
-    let view (reply: WorkViews) =
+    let private caseLink (request: WorkViewsRequest) view =
+        let filter = request.Cases |> Option.defaultValue CaseListFilter.empty
+
+        Link.CaseList
+            {
+                ConsistentSnapshot = None
+                Page =
+                    {
+                        AfterCursor = None
+                        Limit = Paging.DefaultPageSize
+                    }
+                Filter = { filter with View = Some view }
+            }
+
+    let private reminderLink (request: WorkViewsRequest) view =
+        let filter = request.Reminders |> Option.defaultValue ReminderListRequest.empty
+
+        Link.ReminderList
+            { filter with
+                View = Some view
+                AfterCursor = None
+                Limit = Paging.DefaultPageSize
+            }
+
+    let view request (reply: WorkViews) =
         let columns =
             [
                 {
@@ -76,21 +100,7 @@ module WorkViewsScreen =
                     Transfers = []
                     Recommended = None
                     Prominence = Some(caseProminence item.View)
-                    Link =
-                        Some(
-                            Link.CaseList
-                                {
-                                    Page =
-                                        {
-                                            AfterCursor = None
-                                            Limit = Paging.DefaultPageSize
-                                        }
-                                    Filter =
-                                        { CaseListFilter.empty<string> with
-                                            View = Some item.View
-                                        }
-                                }
-                        )
+                    Link = Some(caseLink request item.View)
                     Actions = []
                     Values =
                         [
@@ -109,23 +119,7 @@ module WorkViewsScreen =
                     Transfers = []
                     Recommended = None
                     Prominence = Some(reminderProminence item.View)
-                    Link =
-                        Some(
-                            Link.ReminderList
-                                {
-                                    View = Some item.View
-                                    Target = None
-                                    State = None
-                                    Kind = None
-                                    DeadlineOutcome = None
-                                    Due = None
-                                    Assignment = None
-                                    Text = None
-                                    AfterCursor = None
-                                    Limit = Paging.DefaultPageSize
-                                    IncludeInactive = None
-                                }
-                        )
+                    Link = Some(reminderLink request item.View)
                     Actions = []
                     Values =
                         [
@@ -164,24 +158,41 @@ module WorkViewsScreen =
                     |> withEmpty "empty.workViews"
             ]
 
-    let document (value: WorkViews) =
+    let queueCounts (request: WorkViewsRequest) (value: WorkViews) (screen: Screen) =
+        if value.CaseViews.IsEmpty && value.ReminderViews.IsEmpty then
+            screen
+        else
+            let counts =
+                (view request value).Regions
+                |> List.find (fun region -> region.Role = RegionRole.Results)
+
+            Screen.withRegions
+                (screen.Regions
+                 @ [
+                     { counts with
+                         Role = RegionRole.ViewCounts
+                     }
+                 ])
+                screen
+
+    let document request (value: WorkViews) =
         let links =
             (value.CaseViews
              |> List.map (fun item ->
                  NamedLink.create
                      (labelId (CaseView.token item.View))
                      LinkRelation.View
-                     (Link.caseList (Some item.View))))
+                     (caseLink request item.View)))
             @ (value.ReminderViews
                |> List.map (fun item ->
                    NamedLink.create
                        (labelId (ReminderView.token item.View))
                        LinkRelation.View
-                       (Link.reminderList item.View)))
+                       (reminderLink request item.View)))
 
         HumanDocument.snapshot
             value.Basis
-            (view value)
+            (view request value)
             DocumentSubject.List
             []
             links

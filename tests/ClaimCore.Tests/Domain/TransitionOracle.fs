@@ -137,7 +137,6 @@ let initial =
                 State =
                     CaseState.Active
                         {
-                            CaseReference = reference
                             Handling = Handling.Open
                             Registration = registration "Example Claimant Ltd"
                             Finance = FinancialPosition.undecided

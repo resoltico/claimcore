@@ -223,7 +223,7 @@ module internal WorkStorage =
         + DatabaseSession.instantExpression "w.changed_at"
         + " AS work_record_changed_at,w.recorded_by AS work_record_recorded_by,"
         + DatabaseSession.instantExpression "w.summary_changed_at"
-        + " AS work_record_summary_changed_at,w.summary_recorded_by AS work_record_summary_recorded_by,n.pending AS work_record_pending,n.overdue AS work_record_overdue,"
+        + " AS work_record_summary_changed_at,w.summary_recorded_by AS work_record_summary_recorded_by,n.pending AS work_record_pending,n.overdue AS work_record_overdue,t.today AS work_record_today,"
         + "r.reminder_id AS next_reminder_id,r.case_id AS next_case_id,r.revision AS next_revision,r.snapshot AS next_snapshot,r.state AS next_state,r.action AS next_action,"
         + DatabaseSession.dateExpression "r.due"
         + " AS next_due,r.kind AS next_kind,"
@@ -237,7 +237,10 @@ module internal WorkStorage =
         let overdue =
             CaseSelectionSql.datePredicateAt "due" dateParameter ReminderDue.Overdue
 
-        $"CROSS JOIN LATERAL(SELECT count(*) AS pending,count(*) FILTER(WHERE {overdue}) AS overdue FROM claimcore.reminders WHERE case_id=w.case_id AND state={stateParameter}) n LEFT JOIN LATERAL(SELECT * FROM claimcore.reminders WHERE case_id=w.case_id AND state={stateParameter} ORDER BY due,reminder_id LIMIT 1) r ON true"
+        let today =
+            CaseSelectionSql.pendingDueToday "w.case_id" dateParameter stateParameter
+
+        $"CROSS JOIN LATERAL(SELECT {today} AS today) t CROSS JOIN LATERAL(SELECT count(*) AS pending,count(*) FILTER(WHERE {overdue}) AS overdue FROM claimcore.reminders WHERE case_id=w.case_id AND state={stateParameter}) n LEFT JOIN LATERAL(SELECT * FROM claimcore.reminders WHERE case_id=w.case_id AND state={stateParameter} ORDER BY due,reminder_id LIMIT 1) r ON true"
 
     let summaryRow row =
         match DatabaseSession.namedOptional<Guid> (workName "case_id") row with
@@ -259,6 +262,7 @@ module internal WorkStorage =
                     Next = next
                     Pending = DatabaseSession.namedValue<int64> (workName "pending") row
                     Overdue = DatabaseSession.namedValue<int64> (workName "overdue") row
+                    HasPendingDueToday = DatabaseSession.namedValue<bool> (workName "today") row
                 }
 
     let summaries connection ids today token =
@@ -371,7 +375,7 @@ module internal WorkStorage =
                     | DeadlineTiming.Unrestricted -> "TRUE"
 
                 let condition =
-                    $"r.kind={CaseSelectionSql.suffix 9} AND r.state={CaseSelectionSql.suffix 10} AND ({date})"
+                    $"r.kind={CaseSelectionSql.suffix 6} AND r.state={CaseSelectionSql.suffix 7} AND ({date})"
 
                 condition,
                 [|
@@ -380,7 +384,7 @@ module internal WorkStorage =
                 |]
 
         let predicate =
-            $"FROM claimcore.reminders r JOIN claimcore.cases c ON c.case_id=r.case_id LEFT JOIN claimcore.case_work w ON w.case_id=c.case_id WHERE {CaseSelectionSql.predicate query.Selection} AND r.snapshot IS NOT NULL AND ({CaseSelectionSql.suffix 1}::uuid IS NULL OR r.case_id={CaseSelectionSql.suffix 1}) AND ({CaseSelectionSql.suffix 2}::text IS NULL OR r.state={CaseSelectionSql.suffix 2}) AND ({CaseSelectionSql.suffix 8}::text IS NULL OR r.kind={CaseSelectionSql.suffix 8}) AND ({view}) AND ({outcome}) AND ({CaseSelectionSql.suffix 3} OR ({active})) AND ({due}) AND ({CaseSelectionSql.suffix 4}::text IS NULL OR r.search_text LIKE '%%'||{CaseSelectionSql.suffix 4}||'%%' ESCAPE chr(92))"
+            $"FROM claimcore.reminders r JOIN claimcore.cases c ON c.case_id=r.case_id LEFT JOIN claimcore.case_work w ON w.case_id=c.case_id WHERE {CaseSelectionSql.predicate query.Selection} AND r.snapshot IS NOT NULL AND ({CaseSelectionSql.suffix 1}::uuid IS NULL OR r.case_id={CaseSelectionSql.suffix 1}) AND ({CaseSelectionSql.suffix 2}::text IS NULL OR r.state={CaseSelectionSql.suffix 2}) AND ({CaseSelectionSql.suffix 5}::text IS NULL OR r.kind={CaseSelectionSql.suffix 5}) AND ({view}) AND ({outcome}) AND ({CaseSelectionSql.suffix 3} OR ({active})) AND ({due}) AND ({CaseSelectionSql.suffix 4}::text IS NULL OR r.search_text LIKE '%%'||{CaseSelectionSql.suffix 4}||'%%' ESCAPE chr(92))"
 
         let parameters =
             Array.append
@@ -392,33 +396,69 @@ module internal WorkStorage =
                     DatabaseSession.parameter (
                         query.Text |> Option.map (CaseSearchText.value >> LikePattern.escapeLiteral)
                     )
-                    DatabaseSession.parameter (
-                        query.After |> Option.map (fun p -> CalendarDate.format p.Due)
-                    )
-                    DatabaseSession.parameter (
-                        query.After |> Option.map (fun p -> ReminderId.value p.ReminderId)
-                    )
-                    box (query.Limit + 1)
                     DatabaseSession.parameter (query.Kind |> Option.map ReminderKind.token)
                 |]
 
-        predicate, Array.append parameters outcomeParameters
+        predicate, Array.append parameters outcomeParameters, 5 + outcomeParameters.Length
+
+    let viewCounts connection query token =
+        task {
+            let columns =
+                ViewCountStorage.countColumns ReminderView.all ViewCountStorage.reminderPredicate
+
+            let predicate, parameters, _ = selection { query with View = None }
+
+            let! rows =
+                DatabaseSession.namedRows
+                    connection
+                    ($"SELECT {columns} {predicate}")
+                    parameters
+                    token
+
+            let row = List.exactlyOne rows
+
+            return
+                ReminderView.all
+                |> List.mapi (fun index view ->
+                    {
+                        ReminderViewCount.View = view
+                        Count = DatabaseSession.namedValue<int64> ($"view{index}") row
+                    })
+        }
 
     let witness connection query token =
-        let predicate, parameters = selection { query with After = None }
+        let predicate, parameters, _ = selection query
         let date = DatabaseSession.dateExpression "r.due"
 
         let sql =
-            $"SELECT jsonb_build_array(r.case_id,r.reminder_id,{date})::text {predicate} AND ({CaseSelectionSql.suffix 5}::date IS NULL AND {CaseSelectionSql.suffix 6}::uuid IS NULL AND {CaseSelectionSql.suffix 7}::integer>0) ORDER BY r.reminder_id"
+            $"SELECT jsonb_build_array(r.case_id,r.reminder_id,{date})::text {predicate} ORDER BY r.reminder_id"
 
         DatabaseSession.witness connection sql parameters token
 
     let page connection (query: PageQuery) token =
         task {
-            let predicate, parameters = selection query
+            let predicate, selectionParameters, bound = selection query
+            let due = CaseSelectionSql.suffix (bound + 1)
+            let id = CaseSelectionSql.suffix (bound + 2)
+            let limit = CaseSelectionSql.suffix (bound + 3)
+
+            let parameters =
+                Array.append
+                    selectionParameters
+                    [|
+                        DatabaseSession.parameter (
+                            query.After |> Option.map (fun p -> CalendarDate.format p.Due)
+                        )
+                        DatabaseSession.parameter (
+                            query.After |> Option.map (fun p -> ReminderId.value p.ReminderId)
+                        )
+                        box (query.Limit + 1)
+                    |]
+
+            let openingReference = CaseIdentityReads.openingReference "c.case_id"
 
             let sql =
-                $"SELECT {reminderColumns},c.case_reference,c.state AS parent_lifecycle,c.status AS parent_status,c.snapshot AS parent_snapshot,c.revision AS parent_revision,c.responsible_actor AS parent_responsible,w.snapshot AS parent_work_snapshot {predicate} AND ({CaseSelectionSql.suffix 5}::date IS NULL OR (r.due,r.reminder_id)>({CaseSelectionSql.suffix 5}::date,{CaseSelectionSql.suffix 6}::uuid)) ORDER BY r.due,r.reminder_id LIMIT {CaseSelectionSql.suffix 7}"
+                $"SELECT {reminderColumns},c.case_reference,{openingReference} AS reserved_reference,c.state AS parent_lifecycle,c.status AS parent_status,c.snapshot AS parent_snapshot,c.revision AS parent_revision,c.responsible_actor AS parent_responsible,w.snapshot AS parent_work_snapshot {predicate} AND ({due}::date IS NULL OR (r.due,r.reminder_id)>({due}::date,{id}::uuid)) ORDER BY r.due,r.reminder_id LIMIT {limit}"
 
             let! rows = DatabaseSession.namedRows connection sql parameters token
 
@@ -447,7 +487,7 @@ module internal WorkStorage =
 
                     let parent =
                         DatabaseSession.namedValue<byte array> "parent_snapshot" row
-                        |> CaseRecord.decodeSnapshot
+                        |> CaseRecord.decodeSnapshot reference
                         |> parsed
 
                     let work =
@@ -467,7 +507,8 @@ module internal WorkStorage =
 
                     if
                         parent.CaseId <> stored.CaseId
-                        || parent.Reference <> reference
+                        || DatabaseSession.namedOptional<string> "reserved_reference" row
+                           <> Some(CaseReference.format reference)
                         || Revision.value parent.Revision
                            <> DatabaseSession.namedValue<int64> "parent_revision" row
                         || CaseState.lifecycle parent.State <> lifecycle

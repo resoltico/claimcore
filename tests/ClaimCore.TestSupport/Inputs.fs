@@ -35,8 +35,8 @@ let unscheduledWork: CaseWorkView =
         CanAssign = true
         CanCreateReminder = true
         Responsible = None
-        FollowUp = None
-        Due = CaseDue.Unscheduled
+        NextActionDate = None
+        NextActionTiming = NextActionTiming.Unscheduled
         Basis = workBasis
     }
 
@@ -50,8 +50,8 @@ let workView (state: CaseState<CaseFields>) : CaseWorkView =
         && (fields |> Option.exists (fun fields -> fields.Status = CaseStatus.Opened))
 
     { unscheduledWork with
-        Due =
-            CaseDue.at
+        NextActionTiming =
+            NextActionTiming.at
                 workBasis.BusinessDate
                 (CaseState.lifecycle state)
                 (fields |> Option.map _.Status)
@@ -81,6 +81,7 @@ let caseAdvice state =
 
 let caseListPage page =
     {
+        ConsistentSnapshot = None
         CaseListRequest.Page = page
         Filter = CaseListFilter.empty<string>
     }

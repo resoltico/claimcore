@@ -1,6 +1,7 @@
+import { mockEndpoint as mockFindEndpoint } from "../support/endpoint-mocks";
 import { humanReadHttpReply as response } from "../support/human-read-reply.fixtures";
 import { endpointResponse } from "../support/transport-response.fixtures";
-import { stubWorklistSummary } from "../support/worklist-summary.fixtures";
+import { caseListData, stubWorklistSummary } from "../support/worklist-summary.fixtures";
 import { caseDocumentInput, caseIdentityScreen } from "../support/case-document.fixtures";
 import { act } from "@testing-library/react";
 import { render, screen, waitFor } from "../support/presentation-test-support";
@@ -10,7 +11,6 @@ import { CaseDetail } from "../../src/features/case/CaseDetail";
 import { OperationLookup } from "../../src/features/recovery/OperationLookup";
 import { hostCases } from "../support/host-failure.fixtures";
 import { FindCase } from "../../src/features/work/FindCase";
-import { service } from "../../src/api/service";
 import { definition, fields, operationId } from "../support/service-ui.fixtures";
 const unavailable = {
   representation: "HUMAN",
@@ -200,33 +200,33 @@ it("focuses and describes invalid operation identity then clears the stale error
   expect(input).not.toHaveAttribute("aria-invalid", "true");
   expect(screen.queryByRole("alert")).toBeNull();
 });
-it("opens a literal filter for padded input and reserves exact reads for valid references", async () => {
-  const get = vi.spyOn(service, "get").mockResolvedValue({
-    kind: "deliveryFailure",
-    notice: { kind: "local", reason: "unreachable" },
-  });
+it("uses Core exact matching even when the matched case is outside suggestion rows", async () => {
+  const caseId = "20000000-0000-4000-8000-000000000001";
+  const caseReference = "CC-0000-0000-0000-0000-98";
+  const list = mockFindEndpoint("case.list", "DATA")
+    .mockResolvedValueOnce(caseListData(null))
+    .mockResolvedValueOnce(caseListData({ caseId, caseReference }));
   const user = userEvent.setup();
   const view = render(<FindCase open returnFocusId="workspace-find" setOpen={vi.fn()} />);
   const input = screen.getByRole("combobox", { name: "Find a case" });
   await user.click(input);
   await user.keyboard("{Enter}");
-  expect(get).not.toHaveBeenCalled();
+  expect(list).not.toHaveBeenCalled();
   await user.type(input, " REF {Enter}");
-  expect(get).not.toHaveBeenCalled();
-  expect(new URLSearchParams(location.search).get("q")).toBe(" REF ");
+  await waitFor(() => {
+    expect(new URLSearchParams(location.search).get("q")).toBe(" REF ");
+  });
   view.unmount();
   render(<FindCase open returnFocusId="workspace-find" setOpen={vi.fn()} />);
-  await user.type(
-    screen.getByRole("combobox", { name: "Find a case" }),
-    "CC-0000-0000-0000-0000-98{Enter}",
-  );
+  await user.type(screen.getByRole("combobox", { name: "Find a case" }), `${caseReference}{Enter}`);
   await waitFor(() => {
-    expect(get).toHaveBeenCalledExactlyOnceWith(
-      "CC-0000-0000-0000-0000-98",
-      "token",
-      expect.any(AbortSignal),
-    );
+    expect(location.pathname).toBe(`/cases/id/${caseId}`);
   });
+  expect(list).toHaveBeenLastCalledWith(
+    "token",
+    { view: "ALL", text: caseReference, limit: 8 },
+    expect.any(AbortSignal),
+  );
 });
 
 beforeEach(() => {

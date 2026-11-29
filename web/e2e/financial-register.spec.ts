@@ -418,11 +418,9 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
     effects.push(...history.outcome.data.items.filter((item) => item.operationId === cross));
     cursor = history.outcome.data.nextCursor;
   } while (effects.length < 3 && cursor !== null);
-  expect(effects.map((item) => item.subject.partKind).sort()).toEqual([
-    "CASE",
-    "PAYMENT",
-    "PAYMENT",
-  ]);
+  expect(
+    effects.flatMap((item) => (item.subject === null ? [] : [item.subject.partKind])).sort(),
+  ).toEqual(["CASE", "PAYMENT", "PAYMENT"]);
   expect(
     effects.flatMap((item) =>
       item.changes.kind === "DISCLOSED"

@@ -210,7 +210,7 @@ let private lifecycle (database: PostgresFixture.Database) =
                 Expect.equal page.Entries.Length 1 "The intervening case part is explained"
 
                 Expect.equal
-                    page.Entries.Head.Task
+                    (page.Entries.Head.Subject |> Option.get).Task
                     (TaskId.ofLiteral "case.close")
                     "The accepted task owns that part"
             | other -> failtestf "Expected an authorized conflict explanation: %A" other

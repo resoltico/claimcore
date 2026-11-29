@@ -34,6 +34,7 @@ let private encoded request =
 
 let private page =
     {
+        ViewCounts = []
         ReminderPage.Basis = DomainInputs.workBasis
         NextCursor = None
         Items =

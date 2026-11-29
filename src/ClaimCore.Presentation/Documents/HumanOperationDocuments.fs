@@ -32,6 +32,27 @@ module HumanReviewDocument =
             Presentation = presentation
         }
 
+    let private offeredSeeds (inputs: InputMap) =
+        inputs.Values
+        |> Map.toList
+        |> List.collect (fun (input, value) ->
+            match value with
+            | InputValue.RelatedCase _ -> [] // Review shows the authorized peer in its change description.
+            | InputValue.GrantScope GrantTarget.Installation ->
+                [ input, InputValue.Text "INSTALLATION" ]
+            | InputValue.GrantScope(GrantTarget.Case selected) ->
+                [
+                    input, InputValue.Text "CASE"
+                    match selected with
+                    | ValidatedCaseSelector.Id id ->
+                        TaskInputId.CaseId, InputValue.Text(CaseId.format id)
+                    | ValidatedCaseSelector.Reference reference ->
+                        SubmissionDeclarations.caseReferenceInput,
+                        InputValue.Text(CaseReference.format reference)
+                ]
+            | _ -> [ input, value ])
+        |> Map.ofList
+
     let ofSubmission (submission: OperationSubmission) review =
         let principal = OperationSubmission.principalConfirmation submission
 
@@ -47,7 +68,7 @@ module HumanReviewDocument =
             principal
             review.Binding
             (submission.Operation
-             |> Result.map (fun operation -> operation.Inputs.Values)
+             |> Result.map (fun operation -> offeredSeeds operation.Inputs)
              |> Result.defaultWith (fun _ ->
                  invalidArg (nameof submission) "A reviewed submission has admitted inputs."))
             review
@@ -86,6 +107,8 @@ module HumanReceiptDocument =
 
                 Some value.CaseId, disclosure, false
             | ReceiptSubject.Link value -> Some value.CaseId, HumanDisclosure.Current, false
+            | ReceiptSubject.RecordedCase value ->
+                Some value.CaseId, HumanDisclosure.Withheld, false
             | ReceiptSubject.Attachment value ->
                 let disclosure =
                     match value.Snapshot with

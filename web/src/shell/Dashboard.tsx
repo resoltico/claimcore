@@ -370,13 +370,17 @@ const WorkspaceArea = ({
   ...routing
 }: WorkspaceRouteProps) => {
   const active = category(routing.route);
+  const recovery = routing.route.screen === "recovery";
+  const advertised =
+    routing.route.screen === "missing" ||
+    ((!recovery || known) && availableRoute(routing.route, views, tasks));
   return (
     <WorkspaceContents
       key={active}
-      advertised={routing.route.screen === "missing" || availableRoute(routing.route, views, tasks)}
+      advertised={advertised}
       retainOperation={
         ["people", "caseAct", "newCase"].includes(routing.route.screen) ||
-        (routing.route.screen === "case" && checking)
+        ((routing.route.screen === "case" || recovery) && checking)
       }
       noViews={routing.route.screen === "home" && noViews}
       known={known}

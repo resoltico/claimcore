@@ -19,7 +19,7 @@ let tests =
     testList
         "responsibility selection contracts"
         [
-            testCase "responsibility survives admission and binds unreleased cursor six" (fun () ->
+            testCase "responsibility survives admission and binds the case cursor" (fun () ->
                 let input =
                     { CaseListFilter.empty<string> with
                         ResponsibleActor = Some actorId
@@ -65,8 +65,8 @@ let tests =
 
                 Expect.equal
                     (JsonValue.tryMember "v" raw)
-                    (Some(JsonValue.Integer 7L))
-                    "Format 7 binds the complete worklist selection")
+                    (Some(JsonValue.Integer 8L))
+                    "Format 8 binds the complete worklist selection")
             testCase "case list and summary flags use the executable typed selection" (fun () ->
                 for verb in [ "list"; "summary" ] do
                     let prepared =

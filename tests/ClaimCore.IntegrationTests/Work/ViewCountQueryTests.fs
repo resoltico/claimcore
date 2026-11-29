@@ -25,7 +25,7 @@ let private execute fixture input =
 
 let private cases fixture expected =
     task {
-        let! pg = Service.workViews fixture.Service () token
+        let! pg = Service.workViews fixture.Service WorkViewsRequest.overview token
         let pg = read pg
 
         Expect.equal
@@ -36,7 +36,7 @@ let private cases fixture expected =
 
 let private reminders fixture expected =
     task {
-        let! pg = Service.workViews fixture.Service () token
+        let! pg = Service.workViews fixture.Service WorkViewsRequest.overview token
         let pg = read pg
 
         Expect.equal
@@ -261,7 +261,7 @@ let private qualify fixture =
         let grant =
             {
                 Role = Role.CaseReader
-                Scope = GrantTarget.CaseId paid.Snapshot.CaseId
+                Scope = GrantTarget.caseId paid.Snapshot.CaseId
             }
 
         do!
@@ -329,14 +329,14 @@ let private qualify fixture =
                     .GetResult())
 
         let service = scopedFixture.Service
-        let! denied = Service.workViews service () token
+        let! denied = Service.workViews service WorkViewsRequest.overview token
 
         Expect.equal
             denied
             (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
             "Revocation is enforced by the count read's current authorization snapshot"
 
-        let! denied = Service.workViews service () token
+        let! denied = Service.workViews service WorkViewsRequest.overview token
 
         Expect.equal
             denied
@@ -386,7 +386,7 @@ let private translatorNegative fixture =
                 ForbiddenRoles = []
                 Filter =
                     { CaseListFilter.empty<CaseSearchText> with
-                        Due = Some CaseDue.Today
+                        NextActionTiming = Some NextActionTiming.Today
                     }
             }
 

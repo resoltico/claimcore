@@ -678,6 +678,13 @@
       "scalar": null
     },
     {
+      "name": "relatedCase",
+      "labelId": "field.relatedCase.label",
+      "hintId": null,
+      "ruleId": "diagnostic.RELATED_CASE_REQUIRED.gui",
+      "scalar": null
+    },
+    {
       "name": "relatedCaseReference",
       "labelId": "field.relatedCaseReference.label",
       "hintId": "field.relatedCaseReference.hint",
@@ -988,10 +995,10 @@
       "scalar": null
     },
     {
-      "name": "due",
-      "labelId": "input.due.label",
+      "name": "nextActionTiming",
+      "labelId": "input.nextActionTiming.label",
       "hintId": null,
-      "ruleId": "input.due.rule",
+      "ruleId": "input.nextActionTiming.rule",
       "scalar": null
     },
     {
@@ -1023,6 +1030,13 @@
       "scalar": null
     },
     {
+      "name": "consistentSnapshot",
+      "labelId": "input.consistentSnapshot.label",
+      "hintId": null,
+      "ruleId": "input.consistentSnapshot.rule",
+      "scalar": null
+    },
+    {
       "name": "includeInactive",
       "labelId": "input.includeInactive.label",
       "hintId": null,
@@ -1048,6 +1062,20 @@
       "labelId": "input.groupBy.label",
       "hintId": null,
       "ruleId": "input.groupBy.rule",
+      "scalar": null
+    },
+    {
+      "name": "cases",
+      "labelId": "input.cases.label",
+      "hintId": null,
+      "ruleId": "input.cases.rule",
+      "scalar": null
+    },
+    {
+      "name": "reminders",
+      "labelId": "input.reminders.label",
+      "hintId": null,
+      "ruleId": "input.reminders.rule",
       "scalar": null
     },
     {

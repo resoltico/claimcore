@@ -94,6 +94,7 @@ module internal AccessRequestQueries =
                                                             Limit = request.Limit
                                                         })
                                                 false
+                                                false
                                                 _.Next
                                                 request.AfterCursor
 

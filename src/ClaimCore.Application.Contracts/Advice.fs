@@ -36,8 +36,8 @@ type CaseWorkView =
         CanAssign: bool
         CanCreateReminder: bool
         Responsible: ActorRef option
-        FollowUp: CalendarDate option
-        Due: CaseDue
+        NextActionDate: CalendarDate option
+        NextActionTiming: NextActionTiming
         Basis: WorkDateBasis
     }
 
@@ -282,7 +282,7 @@ type RelatedCaseTarget =
 type RelatedCaseRead =
     {
         Id: LinkId
-        Case: RelatedCaseTarget option
+        Case: RelatedCaseTarget
         Note: NoteText option
         CanRemove: bool
     }
@@ -290,6 +290,7 @@ type RelatedCaseRead =
 type RelatedCaseLinks =
     {
         Outgoing: RelatedCaseRead list
+        Detach: LinkId list
         Incoming: RelatedCaseRead list
         IncomingCount: int64
         CanAdd: bool
@@ -299,6 +300,7 @@ module RelatedCaseLinks =
     let empty =
         {
             Outgoing = []
+            Detach = []
             Incoming = []
             IncomingCount = 0L
             CanAdd = false

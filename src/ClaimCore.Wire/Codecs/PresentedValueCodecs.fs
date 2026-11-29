@@ -130,7 +130,7 @@ module PresentedValueCodecs =
             codeVariant many PrincipalKind.vocabulary
             codeVariant many RequesterKind.vocabulary
             codeVariant many ClaimCore.Application.Contracts.View.vocabulary
-            codeVariant many CaseDue.vocabulary
+            codeVariant many NextActionTiming.vocabulary
             codeVariant many ReminderDue.vocabulary
             codeVariant many ReminderKind.vocabulary
             codeVariant many DeadlineOutcome.vocabulary

@@ -2,13 +2,13 @@ import { TextField, TextInput } from "../../ui/TextField";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Autocomplete } from "react-aria-components/Autocomplete";
 import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
-import type { CaseSummary, PresentedScalar_STATE } from "@contracts/client";
-import { apiEndpoints, requestEndpoint, resultNotice, service } from "../../api/service";
+import type { CaseSummary, ExactCaseReference, PresentedScalar_STATE } from "@contracts/client";
+import { apiEndpoints, requestEndpoint, resultNotice } from "../../api/service";
+import { useDisplayGeneration, useEndpointCache } from "../../hooks/EndpointProvider";
 import { useSessionContext } from "../../session/SessionContext";
 import { usePresentation } from "../../presentation/context";
 import { NoticeView } from "../../presentation/Message";
 import type { Notice } from "../../protocol/notices";
-import { productMetadata } from "../../protocol/productMetadata";
 import { casePath } from "../../routing/routes";
 import { navigate } from "../../routing/navigation";
 import { worklistPath } from "../../routing/worklistQuery";
@@ -35,14 +35,6 @@ const suggestionsFrom = (rows: ReadonlyArray<CaseSummary>): ReadonlyArray<Sugges
     state: { kind: "STATE", vocabulary: "headline", token: row.headline },
   }));
 
-const referenceField = productMetadata.catalog.fields.find(
-  ({ valueKind }) => valueKind === "REFERENCE",
-);
-const referenceGrammar =
-  referenceField?.scalar.kind === "TEXT" ? referenceField.scalar.format.grammar : null;
-const isExactReference = (query: string) =>
-  referenceGrammar !== null && new RegExp(`^(?:${referenceGrammar})$`, "u").test(query);
-
 const FindControl = ({
   close,
   returnFocusId,
@@ -55,8 +47,16 @@ const FindControl = ({
   const p = usePresentation();
   const { state } = useSessionContext();
   const credential = state.kind === "authenticated" ? state.token : null;
+  const cache = useEndpointCache()!;
+  const display = useDisplayGeneration();
   const [query, setQuery] = useState({ value: "", attempt: 0 });
-  const [results, setResults] = useState<ReadonlyArray<Suggestion>>([]);
+  const [suggestions, setSuggestions] = useState<{
+    display: number;
+    rows: ReadonlyArray<Suggestion>;
+    exact: ExactCaseReference | null;
+  } | null>(null);
+  const results =
+    suggestions?.display === display && cache.admitsDisplay(display) ? suggestions.rows : [];
   const [notice, setNotice] = useState<Notice | null>(null);
   const [suggestionFailed, setSuggestionFailed] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -70,7 +70,7 @@ const FindControl = ({
     const request = new AbortController();
     suggestionRequest.current = request;
     const text = query.value.trim();
-    if (credential === null || text.length < 2) {
+    if (credential === null || !cache.admitsDisplay(display) || text.length < 2) {
       return () => {
         request.abort();
       };
@@ -88,9 +88,10 @@ const FindControl = ({
           undefined,
           "DATA",
         );
-        if (!request.signal.aborted) {
+        if (!request.signal.aborted && cache.admitsDisplay(display)) {
           if (result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED") {
-            setResults(suggestionsFrom(result.value.outcome.data.items));
+            const { items, exactReference } = result.value.outcome.data;
+            setSuggestions({ display, rows: suggestionsFrom(items), exact: exactReference });
           } else {
             setSuggestionFailed(true);
           }
@@ -101,7 +102,7 @@ const FindControl = ({
       window.clearTimeout(timer);
       request.abort();
     };
-  }, [query, credential]);
+  }, [query, credential, cache, display]);
 
   useEffect(() => {
     field.current?.focus();
@@ -111,56 +112,64 @@ const FindControl = ({
       close();
     }
   };
+  const openObservation = (match: ExactCaseReference | null) => {
+    open(match === null ? worklistPath({ view: "ALL", text: search }) : casePath(match.caseId));
+  };
   const exactOrFilter = async () => {
-    if (search.trim() === "" || credential === null) {
+    if (search.trim() === "" || credential === null || !cache.admitsDisplay(display)) {
       return;
     }
-    if (!isExactReference(search)) {
-      open(worklistPath({ view: "ALL", text: search }));
+    if (suggestions?.display === display) {
+      openObservation(suggestions.exact);
       return;
     }
     suggestionRequest.current?.abort();
     exactRequest.current?.abort();
     const exact = new AbortController();
     exactRequest.current = exact;
+    const current = () => !exact.signal.aborted && cache.admitsDisplay(display);
     await flight.current;
-    if (exact.signal.aborted) {
+    if (!current()) {
       return;
     }
-    const result = await service.get(search, credential, exact.signal);
-    if (exact.signal.aborted) {
+    const result = await requestEndpoint(
+      apiEndpoints.caseList,
+      credential,
+      { view: "ALL", text: search.trim(), limit: 8 },
+      exact.signal,
+      undefined,
+      "DATA",
+    );
+    if (!current()) {
       return;
     }
-    if (
-      result.kind === "outcome" &&
-      result.value.outcome.kind === "SUCCEEDED" &&
-      result.value.outcome.document.subject.kind === "CASE"
-    ) {
-      open(casePath(result.value.outcome.document.subject.caseId));
+    if (result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED") {
+      openObservation(result.value.outcome.data.exactReference);
     } else {
       setNotice(resultNotice(result));
     }
   };
 
   useLayoutEffect(() => {
-    if (credential === null) {
+    if (credential === null || !cache.admitsDisplay(display)) {
       return;
     }
     return () => {
       exactRequest.current?.abort();
     };
-  }, [credential]);
+  }, [cache, credential, display]);
 
   return (
     <div className="find-control">
       <Autocomplete
         inputValue={query.value}
         onInputChange={(value) => {
+          suggestionRequest.current?.abort();
           exactRequest.current?.abort();
           setQuery({ value, attempt: 0 });
           setNotice(null);
           setSuggestionFailed(false);
-          setResults([]);
+          setSuggestions(null);
         }}
       >
         <TextField aria-labelledby={titleId}>

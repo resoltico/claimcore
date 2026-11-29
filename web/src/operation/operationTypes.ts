@@ -243,6 +243,7 @@ export type OperationAction =
   | {
       type: "REFUSE";
       rejection?: HumanRejection | undefined;
+      localRows?: TaskSubmission["submittedRows"] | undefined;
       notice: Notice;
       target: string | null;
       uncertain: boolean;

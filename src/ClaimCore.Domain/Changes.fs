@@ -262,6 +262,7 @@ type TimelineChanges =
 
 type TimelineSubject =
     {
+        Task: TaskId
         PartKind: PartKind
         PartId: Guid
         Revision: Revision
@@ -272,8 +273,7 @@ type CaseTimelineEntry =
         OperationId: OperationId
         Position: EffectPosition
         OperationHash: EntryHash
-        Subject: TimelineSubject
-        Task: TaskId
+        Subject: TimelineSubject option
         RecordedAt: DateTimeOffset
         RecordedBy: ActorRef
         Changes: TimelineChanges

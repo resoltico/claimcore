@@ -23,15 +23,20 @@ module WorkReadCodecs =
         |> named "ReminderRead"
 
     let reminders =
-        (record (fun basis items next ->
+        (record (fun basis items counts next ->
             {
                 ReminderPage.Basis = basis
                 Items = items
+                ViewCounts = counts
                 NextCursor = next
             })
         : Fields<ReminderPage, _>)
         |> field "basis" _.Basis ResponseScalars.workDateBasis
         |> field "items" _.Items (list Paging.MaximumPageSize WorkCodecs.reminderRead)
+        |> field
+            "viewCounts"
+            _.ViewCounts
+            (list ReminderView.all.Length ViewCountCodecs.reminderCount)
         |> field
             "nextCursor"
             _.NextCursor

@@ -13,6 +13,8 @@ module TaskInputPresentation =
     // This total semantic-input to message-namespace table contains no nested decisions.
     let messageKey input part =
         match input with
+        | TaskInputId.Target InputTarget.LinkTarget when part = "rule" ->
+            "diagnostic.RELATED_CASE_REQUIRED.gui"
         | TaskInputId.CaseDate _ when part = "rule" -> "scalar.calendarDate.guidance"
         | TaskInputId.Target(InputTarget.Field field) ->
             if part = "rule" then
@@ -30,6 +32,7 @@ module TaskInputPresentation =
         | TaskInputId.ReminderDue
         | TaskInputId.ReminderKindFilter
         | TaskInputId.DeadlineOutcomeFilter
+        | TaskInputId.ConsistentSnapshot
         | TaskInputId.IncludeInactive
         | TaskInputId.SettleOnly
         | TaskInputId.ConfirmRetirement
@@ -49,29 +52,35 @@ module TaskInputPresentation =
         | TaskInputId.ReminderView
         | TaskInputId.TimelineFilter
         | TaskInputId.Order
-        | TaskInputId.Due
+        | TaskInputId.NextActionTiming
         | TaskInputId.CaseDate _
         | TaskInputId.GroupBy
+        | TaskInputId.CountCases
+        | TaskInputId.CountReminders
         | TaskInputId.Assignment ->
             TaskInputId.vocabularyName + "." + TaskInputId.key input + "." + part
 
     let hintId input =
         match input with
+        | TaskInputId.Target InputTarget.LinkTarget
         | TaskInputId.Lifecycle
         | TaskInputId.Progress
         | TaskInputId.CaseView
         | TaskInputId.ResponsibleActorFilter
         | TaskInputId.ReminderView
         | TaskInputId.Assignment
-        | TaskInputId.Due
+        | TaskInputId.NextActionTiming
         | TaskInputId.ReminderState
         | TaskInputId.ReminderDue
         | TaskInputId.ReminderKindFilter
         | TaskInputId.DeadlineOutcomeFilter
         | TaskInputId.CaseDate _
         | TaskInputId.GroupBy
+        | TaskInputId.CountCases
+        | TaskInputId.CountReminders
         | TaskInputId.SettleOnly
         | TaskInputId.ConfirmRetirement
+        | TaskInputId.ConsistentSnapshot
         | TaskInputId.IncludeInactive -> None
         | _ -> Some(messageKey input "hint")
 

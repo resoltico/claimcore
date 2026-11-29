@@ -40,6 +40,7 @@ type CaseListRequest =
     {
         Page: PageRequest
         Filter: CaseListFilter<string>
+        ConsistentSnapshot: bool option
     }
 
 type CaseSummarySelection =
@@ -93,7 +94,34 @@ type ReminderListRequest =
         AfterCursor: string option
         Limit: int
         IncludeInactive: bool option
+        ConsistentSnapshot: bool option
     }
+
+module ReminderListRequest =
+    let empty =
+        {
+            View = None
+            Target = None
+            State = None
+            Kind = None
+            DeadlineOutcome = None
+            Due = None
+            Assignment = None
+            Text = None
+            AfterCursor = None
+            Limit = Paging.DefaultPageSize
+            IncludeInactive = None
+            ConsistentSnapshot = None
+        }
+
+type WorkViewsRequest =
+    {
+        Cases: CaseListFilter<string> option
+        Reminders: ReminderListRequest option
+    }
+
+module WorkViewsRequest =
+    let overview = { Cases = None; Reminders = None }
 
 type ReminderGetRequest =
     {

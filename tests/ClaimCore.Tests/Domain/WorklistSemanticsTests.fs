@@ -96,6 +96,7 @@ let private facts state responsible due : CaseWorkFacts =
         State = state
         Responsible = responsible
         PaymentsNeedReview = false
+        HasPendingDueToday = false
         NextPendingDue = due
         NextDeadlineDue = None
         ReportDates = None
@@ -140,7 +141,11 @@ let attention =
                         "2026-11-05", []
                     ] do
                     Expect.equal
-                        (CaseAttention.at today (facts state (Some(actor, true)) (Some(date due))))
+                        (CaseAttention.at
+                            today
+                            { facts state (Some(actor, true)) (Some(date due)) with
+                                HasPendingDueToday = due = "2026-11-04"
+                            })
                         expected
                         "Timing uses the snapshot date"
 
@@ -159,12 +164,21 @@ let attention =
                               None
                               (Some(date "2026-11-03")) with
                             NextDeadlineDue = Some(date "2026-11-03")
+                            HasPendingDueToday = true
                         }
 
                     Expect.equal
                         (CaseAttention.at today openCase)
-                        [ CaseAttention.DeadlineOverdue; CaseAttention.Unassigned ]
+                        [
+                            CaseAttention.DeadlineOverdue
+                            CaseAttention.DueToday
+                            CaseAttention.Unassigned
+                        ]
                         "The overdue deadline subsumes the ordinary overdue reason"
+
+                    Expect.isTrue
+                        (CaseView.matches today actor CaseView.DueToday openCase)
+                        "A later reminder due today gives independent membership"
 
                     Expect.isTrue
                         (CaseView.matches today actor CaseView.Overdue openCase)
@@ -272,32 +286,39 @@ let predicates =
     testList
         "core view predicates"
         [
-            testCase
-                "MINE includes assigned inactive cases while UNASSIGNED matches current attention"
-                (fun () ->
-                    for state in states do
-                        Expect.isTrue
+            testCase "MINE requires an available assignee and an active open case" (fun () ->
+                for state in states do
+                    for available in [ false; true ] do
+                        let expected =
+                            match state with
+                            | CaseState.Active(CaseStatus.Opened, _) -> available
+                            | _ -> false
+
+                        Expect.equal
                             (CaseView.matches
                                 today
                                 actor
                                 CaseView.Mine
-                                (facts state (Some(actor, false)) None))
-                            "Current assignment owns MINE regardless of lifecycle or availability"
+                                (facts state (Some(actor, available)) None))
+                            expected
+                            "Mine identifies actionable personal work"
 
-                        let unassigned = facts state None None
+                    let unassigned = facts state None None
 
-                        Expect.equal
-                            (CaseView.matches today actor CaseView.Unassigned unassigned)
-                            (CaseAttention.at today unassigned
-                             |> List.contains CaseAttention.Unassigned)
-                            "Unassigned view and attention have identical boundaries"
+                    Expect.equal
+                        (CaseView.matches today actor CaseView.Unassigned unassigned)
+                        (CaseAttention.at today unassigned
+                         |> List.contains CaseAttention.Unassigned)
+                        "Unassigned view and attention have identical boundaries"
 
-                        Expect.isFalse
-                            (CaseView.matches today actor CaseView.Mine unassigned)
-                            "No assignment is never mine")
+                    Expect.isFalse
+                        (CaseView.matches today actor CaseView.Mine unassigned)
+                        "No assignment is never mine")
             testCase "case view progress, lifecycle and date predicates are independent" (fun () ->
                 let opened progress due =
-                    facts (CaseState.Active(CaseStatus.Opened, progress)) (Some(actor, true)) due
+                    { facts (CaseState.Active(CaseStatus.Opened, progress)) (Some(actor, true)) due with
+                        HasPendingDueToday = due = Some(date "2026-11-04")
+                    }
 
                 for view, progress, due in
                     [
@@ -478,10 +499,10 @@ let classificationPlans =
                 for state in states do
                     for due, expected in
                         [
-                            None, CaseDue.Unscheduled
-                            Some(date "2026-11-03"), CaseDue.Overdue
-                            Some(date "2026-11-04"), CaseDue.Today
-                            Some(date "2026-11-05"), CaseDue.Upcoming
+                            None, NextActionTiming.Unscheduled
+                            Some(date "2026-11-03"), NextActionTiming.Overdue
+                            Some(date "2026-11-04"), NextActionTiming.Today
+                            Some(date "2026-11-05"), NextActionTiming.Upcoming
                         ] do
                         let current = facts state None due
 
@@ -490,17 +511,17 @@ let classificationPlans =
                             | CaseState.Active(CaseStatus.Opened, _) -> true
                             | _ -> false
 
-                        let expected = if actionable then expected else CaseDue.Inactive
+                        let expected = if actionable then expected else NextActionTiming.Inactive
 
                         let matching =
-                            Vocabulary.all CaseDue.vocabulary
+                            Vocabulary.all NextActionTiming.vocabulary
                             |> List.filter (fun value ->
                                 WorkSelection.evaluate
                                     today
                                     (Some actor)
                                     current
                                     None
-                                    (CaseDue.plan value))
+                                    (NextActionTiming.plan value))
 
                         Expect.equal
                             matching
@@ -508,7 +529,7 @@ let classificationPlans =
                             "Exactly the literal due classification matches"
 
                         Expect.equal
-                            (CaseDue.at
+                            (NextActionTiming.at
                                 today
                                 (CaseState.lifecycle state)
                                 (CaseState.fields state |> Option.map fst)
@@ -528,9 +549,9 @@ let classificationPlans =
                                     (Some actor)
                                     current
                                     None
-                                    (CaseAssignment.plan CaseAssignment.Mine))
+                                    (CaseAssignment.plan CaseAssignment.AssignedToMe))
                                 responsible.IsSome
-                                "Availability and terminal status do not hide mine"
+                                "Assigned to me preserves unavailable and inactive assignments"
 
                             Expect.equal
                                 (WorkSelection.evaluate
@@ -549,9 +570,8 @@ let classificationPlans =
                             Lifecycles = [ Lifecycle.Active; Lifecycle.Voided ]
                             Statuses = [ CaseStatus.Closed ]
                             Progress = [ CaseProgress.Decided; CaseProgress.Paid ]
-                            View = Some CaseView.Mine
-                            Assignment = Some CaseAssignment.Mine
-                            Due = Some CaseDue.Inactive
+                            Assignment = Some CaseAssignment.AssignedToMe
+                            NextActionTiming = Some NextActionTiming.Inactive
                             ResponsibleActor = Some actor
                         }
 
@@ -592,7 +612,7 @@ let classificationPlans =
                                 None)
                             None
                             (CaseListFilter.selection contradictory))
-                        "Mine and unassigned remain a real empty intersection")
+                        "An explicit responsible actor and unassigned remain an empty intersection")
             testCase
                 "timing interpreter rejects unrelated predicates instead of inventing partial facts"
                 (fun () ->
@@ -603,7 +623,7 @@ let classificationPlans =
                                 Lifecycle.Active
                                 (Some CaseStatus.Opened)
                                 None
-                                (WorkSelection.Fact WorkPredicate.Mine)
+                                (WorkSelection.Fact WorkPredicate.AssignedToRequester)
                             |> ignore)
                         "A mismatched timing plan fails visibly")
         ]

@@ -111,7 +111,7 @@ it.each<CaseSelector>([
       value: emptyPage("opaque-next"),
     });
     navigate(
-      `/reminders?${key}=${text}&due=TODAY&assignment=MINE&q=synthetic+action&state=PENDING&includeInactive=true&filters=manual`,
+      `/reminders?${key}=${text}&due=TODAY&assignment=ASSIGNED_TO_ME&q=synthetic+action&state=PENDING&includeInactive=true&filters=manual`,
       true,
     );
     render(<ReminderQueue />);
@@ -130,7 +130,7 @@ it.each<CaseSelector>([
     await waitFor(() => {
       expect(reads.mock.calls.at(-1)?.[1]).toEqual({
         due: "TODAY",
-        assignment: "MINE",
+        assignment: "ASSIGNED_TO_ME",
         text: "synthetic action",
         state: "PENDING",
         includeInactive: true,
@@ -154,14 +154,14 @@ it("keeps the active case visible through real filter composition and reload", a
   await user.click(screen.getByRole("combobox", { name: "Reminder due" }));
   await user.click(screen.getByRole("option", { name: "Today" }));
   await user.click(screen.getByRole("combobox", { name: "Responsibility" }));
-  await user.click(screen.getByRole("option", { name: "Mine" }));
+  await user.click(screen.getByRole("option", { name: "Assigned to me" }));
   await user.type(screen.getByRole("searchbox", { name: "Filter this view" }), "synthetic action");
   await user.keyboard("{Enter}");
   await waitFor(() => {
     expect(reads.mock.calls.at(-1)?.[1]).toEqual({
       target: { kind: "REFERENCE", caseReference: reference },
       due: "TODAY",
-      assignment: "MINE",
+      assignment: "ASSIGNED_TO_ME",
       text: "synthetic action",
       limit: 50,
     });
@@ -174,7 +174,7 @@ it("keeps the active case visible through real filter composition and reload", a
     expect(reads.mock.calls.at(-1)?.[1]).toEqual({
       target: { kind: "REFERENCE", caseReference: reference },
       due: "TODAY",
-      assignment: "MINE",
+      assignment: "ASSIGNED_TO_ME",
       text: "synthetic action",
       limit: 50,
     });

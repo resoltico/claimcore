@@ -529,7 +529,7 @@ module internal RestoreAdmission =
                                         token
 
                                 let calendar =
-                                    InstallationCheck.calendar
+                                    ClaimCore.Application.Storage.BusinessCalendar.resolve
                                         publication.Installation.BusinessTimeZone
 
                                 return
@@ -585,7 +585,7 @@ module internal RestoreAdmission =
                     let suppression =
                         [
                             yield businessDate
-                            yield! Option.toList fence.Latest
+                            yield! fence.DispatchDates |> Option.map snd |> Option.toList
                             yield! Option.toList fence.Suppressed
                         ]
                         |> List.max
@@ -711,7 +711,9 @@ module internal RestoreAdmission =
                                     [||]
                                     token
 
-                            let calendar = InstallationCheck.calendar installation.BusinessTimeZone
+                            let calendar =
+                                ClaimCore.Application.Storage.BusinessCalendar.resolve
+                                    installation.BusinessTimeZone
 
                             let date =
                                 calendar.DateAt(

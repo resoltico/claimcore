@@ -147,6 +147,7 @@ let internal queryCodecs () =
         (RepresentationReply.Data(
             Outcome.Succeeded
                 {
+                    ViewCounts = []
                     Basis = DomainInputs.workBasis
                     Items = []
                     NextCursor = None

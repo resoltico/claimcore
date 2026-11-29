@@ -73,7 +73,7 @@ module internal LedgerAdministration =
                     let store =
                         LedgerStore(source, installation, cipher, Transactions.timeouts) :> IStore
 
-                    let calendar = InstallationCheck.calendar timeZone
+                    let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve timeZone
 
                     let services =
                         Service.create
@@ -190,7 +190,8 @@ module internal LedgerAdministration =
                                     productVersion
                                     installation.InstallationId
                                     store
-                                    (InstallationCheck.calendar installation.BusinessTimeZone)
+                                    (ClaimCore.Application.Storage.BusinessCalendar.resolve
+                                        installation.BusinessTimeZone)
                                     input.Principal
 
                             let operation =

@@ -54,9 +54,9 @@ module CaseScreen =
                         (optional (ReminderAction.format >> PresentedValue.Text) work.NextAction)
                     value
                         "followUp"
-                        "label.nextFollowUp"
+                        "label.nextActionDate"
                         Prominence.Secondary
-                        (optional PresentedValue.Date work.FollowUp)
+                        (optional PresentedValue.Date work.NextActionDate)
                     value
                         "pendingReminders"
                         "label.pendingReminders"
@@ -161,14 +161,11 @@ module CaseScreen =
                     "field.caseReference.label"
                     Prominence.Primary
                     false
-                    (fun (row: RelatedCaseRead) ->
-                        match row.Case with
-                        | Some target -> PresentedValue.Reference target.Reference
-                        | None -> PresentedValue.Absent "label.relatedCaseUnavailable")
+                    (fun (row: RelatedCaseRead) -> PresentedValue.Reference row.Case.Reference)
                 column "lifecycle" "input.lifecycle.label" Prominence.Secondary false (fun row ->
-                    optional (code Lifecycle.vocabulary) (row.Case |> Option.map _.Lifecycle))
+                    optional (code Lifecycle.vocabulary) (Some row.Case.Lifecycle))
                 column "status" "field.status.label" Prominence.Secondary false (fun row ->
-                    optional (code CaseStatus.vocabulary) (row.Case |> Option.bind _.Status))
+                    optional (code CaseStatus.vocabulary) row.Case.Status)
                 column "note" "field.linkNote.label" Prominence.Secondary false (fun row ->
                     optional (NoteText.format >> PresentedValue.Narrative) row.Note)
             ]
@@ -177,8 +174,7 @@ module CaseScreen =
             tableWithControls
                 (fun (row: RelatedCaseRead) -> LinkId.format row.Id)
                 (fun row ->
-                    row.Case
-                    |> Option.map (fun target ->
+                    Some
                         {
                             Summary = None
                             Highlights = []
@@ -191,18 +187,18 @@ module CaseScreen =
                                                 "reference"
                                                 "field.caseReference.label"
                                                 Prominence.Detail
-                                                (PresentedValue.Reference target.Reference)
+                                                (PresentedValue.Reference row.Case.Reference)
                                         ]
                                 ]
-                        }))
+                        })
                 columns
                 (fun row ->
-                    row.Case
-                    |> Option.map (fun target ->
+                    Some(
                         Link.CaseGet
                             {
-                                Target = CaseSelector.Id target.CaseId
-                            }),
+                                Target = CaseSelector.Id row.Case.CaseId
+                            }
+                    ),
                     [
                         if row.CanRemove then
                             yield
@@ -217,7 +213,12 @@ module CaseScreen =
         let incoming = table links.Incoming
 
         [
-            if links.CanAdd || not outgoing.Rows.IsEmpty || not incoming.Rows.IsEmpty then
+            if
+                links.CanAdd
+                || not links.Detach.IsEmpty
+                || not outgoing.Rows.IsEmpty
+                || not incoming.Rows.IsEmpty
+            then
                 let group title count (table: RegionTable) =
                     {
                         TitleId = title
@@ -253,6 +254,8 @@ module CaseScreen =
                             [
                                 if links.CanAdd then
                                     action ClientCompositions.linkEntry (Binding.LinkNew source)
+                                for id in links.Detach do
+                                    action ClientCompositions.linkRemoval (Binding.Link(source, id))
                             ]
                     }
         ]
@@ -356,7 +359,7 @@ module CaseScreen =
                             "assignment"
                             "input.assignment.label"
                             Prominence.Secondary
-                            (code CaseAssignment.vocabulary CaseAssignment.Mine)
+                            (code CaseAssignment.vocabulary CaseAssignment.AssignedToMe)
             | None -> ()
         ]
 

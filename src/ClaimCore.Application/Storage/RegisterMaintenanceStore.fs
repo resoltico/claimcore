@@ -240,7 +240,7 @@ module internal RegisterMaintenanceStore =
                         if pending then
                             match reopening with
                             | Some(generation, target, date) when
-                                (InstallationCheck.calendar installation.BusinessTimeZone).DateAt
+                                (BusinessCalendar.resolve installation.BusinessTimeZone).DateAt
                                     observed
                                     =
                                     date

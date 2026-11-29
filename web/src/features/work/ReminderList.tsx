@@ -11,10 +11,11 @@ import { reminderActionPresentation, type ReminderActHandler } from "./reminderA
 import { ListFooter } from "../../ui/ListFooter";
 import { ResultPages } from "../../ui/ResultPages";
 import {} from "./reminder-list.css";
-import { useCallback } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 
 import { useEndpointPage } from "../../hooks/useEndpointPage";
 import { usePresentation } from "../../presentation/context";
+import { reminderQueueCounts, withoutQueueCounts, type ReminderCounts } from "./WorkspaceViews";
 import { NoticeView } from "../../presentation/Message";
 
 const select = (reply: HumanResponseByEndpoint[typeof apiEndpoints.reminderList]) => {
@@ -25,37 +26,49 @@ const select = (reply: HumanResponseByEndpoint[typeof apiEndpoints.reminderList]
   if (doc.basis.kind !== "SNAPSHOT") {
     return null;
   }
+  const screen = withoutQueueCounts(doc.screen);
   return {
-    items: doc.screen.regions.flatMap((region) =>
+    viewCounts: reminderQueueCounts(doc),
+    items: screen.regions.flatMap((region) =>
       region.content.kind === "TABLE" ? region.content.rows : [],
     ),
     nextCursor: doc.nextCursor,
     basis: doc.basis.observation,
-    screen: doc.screen,
+    screen,
     disclosure: doc.disclosure,
   };
 };
+export type ReminderQueueLayout = (
+  content: ReactNode,
+  counts: ReminderCounts | null,
+  loading: boolean,
+) => ReactNode;
 type ObservedReminderPage = NonNullable<ReturnType<typeof select>>;
 export const ReminderList = ({
   target,
   filter,
   onAct,
   onDisclosureRefused,
+  renderQueue,
 }: {
   target?: CaseSelector;
   filter: Omit<ReminderListRequest, "target" | "cursor" | "limit">;
   onAct?: ReminderActHandler;
   onDisclosureRefused?: () => void;
+  renderQueue?: ReminderQueueLayout;
 }) => {
   const p = usePresentation();
+  const region = useRef<HTMLElement>(null);
+  const pinned = renderQueue !== undefined;
   const input = useCallback(
     (cursor: string | null): ReminderListRequest => ({
       ...filter,
       ...(target === undefined ? {} : { target }),
       ...(cursor === null ? {} : { cursor }),
       limit: 50,
+      ...(pinned ? { consistentSnapshot: true } : {}),
     }),
-    [filter, target],
+    [filter, target, pinned],
   );
   const result = useEndpointPage<typeof apiEndpoints.reminderList, RegionRow, ObservedReminderPage>(
     apiEndpoints.reminderList,
@@ -63,12 +76,32 @@ export const ReminderList = ({
     select,
     onDisclosureRefused,
   );
-  return (
-    <section className="reminder-list" aria-busy={result.loading}>
+  const load = (cursor: string | null, origin?: Element) => {
+    if (origin === undefined || document.activeElement === origin) {
+      region.current?.focus({ preventScroll: true });
+    }
+    void result.load(cursor);
+  };
+  const content = (
+    <section
+      ref={region}
+      className="reminder-list"
+      aria-label={p.text("label.reminders")}
+      aria-busy={result.loading}
+      tabIndex={-1}
+    >
       {result.message === null ? null : (
-        <p role="alert">
+        <div role="alert">
           <NoticeView value={result.message} />
-        </p>
+          <button
+            type="button"
+            onClick={(event) => {
+              load(null, event.currentTarget);
+            }}
+          >
+            {p.text("ui.tryAgain")}
+          </button>
+        </div>
       )}
       {result.loading ? <p role="status">{p.text("ui.loading")}</p> : null}
       <ResultPages
@@ -85,20 +118,25 @@ export const ReminderList = ({
               },
             })}
       />
-      {result.page === null ? null : (
+      {result.page === null && !result.refreshBusy ? null : (
         <ListFooter
-          subject="reminders"
-          count={result.items.length}
-          basis={result.page.basis}
+          {...(result.page === null
+            ? {}
+            : { subject: "reminders" as const, count: result.items.length })}
+          basis={result.page?.basis ?? null}
           continuation={result.cursor}
           loading={result.loading}
-          load={(cursor) => {
-            void result.load(cursor);
-          }}
+          load={load}
           busy={result.refreshBusy}
           refresh={result.refresh}
+          retry={(origin) => {
+            load(null, origin);
+          }}
         />
       )}
     </section>
   );
+  return renderQueue === undefined
+    ? content
+    : renderQueue(content, result.page?.viewCounts ?? null, result.loading);
 };

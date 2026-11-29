@@ -303,9 +303,9 @@ export const navigate = (
   }, destination);
 };
 /** A disclosure replacement retains the current entry identity and unrelated state. */
-export const replaceDisclosureRoute = (path: string): void => {
+export const replaceDisclosureRoute = (path: string, expected = current): void => {
   const target = new URL(path, window.location.origin);
-  if (target.origin === window.location.origin) {
+  if (target.origin === window.location.origin && expected === routeSnapshot()) {
     window.history.replaceState(window.history.state, "", target.pathname + target.search);
     publish();
   }

@@ -25,7 +25,6 @@ let tests =
                 State =
                     CaseState.Active
                         {
-                            CaseReference = reference
                             Handling = Handling.Open
                             Registration =
                                 DomainInputs.admittedRegistration DomainInputs.registration
@@ -34,12 +33,12 @@ let tests =
             }
 
         let bytes = CaseRecord.encodeSnapshot snapshot
-        Expect.isOk (CaseRecord.decodeSnapshot bytes) "Valid permanent snapshot control"
+        Expect.isOk (CaseRecord.decodeSnapshot reference bytes) "Valid permanent snapshot control"
 
         let reversed =
             Encoding.UTF8.GetString(bytes).Replace("2026-08-01", "2026-08-04")
             |> Encoding.UTF8.GetBytes
 
         Expect.isOk
-            (CaseRecord.decodeSnapshot reversed)
+            (CaseRecord.decodeSnapshot reference reversed)
             "The two dates remain independently representable")

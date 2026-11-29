@@ -10,113 +10,101 @@ module internal DigestDispatch =
     let run
         source
         installation
-        basis
+        zone
+        time
+        ((witness: RecoveryWitness), admitted)
         (send:
             Released<EmailAddress * Map<DigestCountKind, int64>>
                 -> CancellationToken
                 -> Task<DigestRelayResult>)
-        (authorizeRelease:
-            ActorId
-                -> CancellationToken
-                -> EmailAddress * Map<DigestCountKind, int64>
-                -> Task<Released<EmailAddress * Map<DigestCountKind, int64>> option>)
-        (record: ActorId -> DigestOutcome -> unit)
+        (record: DigestOutcome -> unit)
         (token: CancellationToken)
         =
-        let finish actor claim outcome =
+        let finish attemptId outcome =
             task {
                 use cleanup = new CancellationTokenSource(TimeSpan.FromSeconds 5.)
 
                 try
                     let! settled =
-                        DigestStorage.complete source installation claim outcome cleanup.Token
+                        DigestStorage.complete source installation attemptId outcome cleanup.Token
 
-                    settled |> Option.iter (record actor)
+                    settled |> Option.iter record
                 with error ->
-                    // A later dispatcher reconciles claims whose DB completion is still unavailable.
+                    // A later dispatcher reconciles authorizations whose completion is unavailable.
                     FailureDiagnostics.report error
             }
 
-        let attempt actor claim =
+        let acknowledge (authorization: DigestStorage.Authorization) ct =
+            if WitnessPrimary.samePrimary admitted authorization.Evidence then
+                witness.AcknowledgeDispatch(
+                    authorization.Evidence,
+                    authorization.Occurrence.ScheduledDate,
+                    authorization.BusinessDate,
+                    ct
+                )
+            else
+                Task.FromResult false
+
+        let dispatch (authorization: DigestStorage.Authorization) =
             task {
-                let mutable mayHaveSubmitted = false
+                let mutable outcome = DigestOutcome.FailedBeforeAcceptance
 
                 try
-                    let! prepared = DigestStorage.prepare source installation basis actor token
+                    let remaining = DigestStorage.remaining authorization
 
-                    match prepared with
-                    | Some(recipient, counts) when not counts.IsEmpty ->
-                        let! started = DigestStorage.start source installation claim token
+                    if remaining > TimeSpan.Zero && not token.IsCancellationRequested then
+                        use deadline = CancellationTokenSource.CreateLinkedTokenSource token
+                        deadline.CancelAfter remaining
 
-                        match started with
-                        | None -> do! finish actor claim DigestOutcome.Unknown
-                        | Some remaining ->
-                            if remaining <= TimeSpan.Zero || token.IsCancellationRequested then
-                                do! finish actor claim DigestOutcome.FailedBeforeAcceptance
-                            else
-                                use sendDeadline =
-                                    CancellationTokenSource.CreateLinkedTokenSource token
+                        match!
+                            DisclosureReads.releaseDigest
+                                (acknowledge authorization deadline.Token)
+                                authorization.Payload
+                        with
+                        | Some released when not deadline.IsCancellationRequested ->
+                            outcome <- DigestOutcome.Unknown
+                            let! relay = send released deadline.Token
 
-                                sendDeadline.CancelAfter remaining
+                            outcome <-
+                                match relay with
+                                | DigestRelayResult.Accepted -> DigestOutcome.RelayAccepted
+                                | DigestRelayResult.Refused -> DigestOutcome.FailedBeforeAcceptance
+                                | DigestRelayResult.Uncertain -> DigestOutcome.Unknown
+                        | _ -> ()
+                with error ->
+                    FailureDiagnostics.report error
 
-                                let! current =
-                                    DigestStorage.prepare
-                                        source
-                                        installation
-                                        basis
-                                        actor
-                                        sendDeadline.Token
-
-                                if current <> prepared then
-                                    do! finish actor claim DigestOutcome.FailedBeforeAcceptance
-                                else
-                                    match!
-                                        authorizeRelease
-                                            actor
-                                            sendDeadline.Token
-                                            (recipient, counts)
-                                    with
-                                    | Some released when not sendDeadline.IsCancellationRequested ->
-                                        mayHaveSubmitted <- true
-                                        let! relay = send released sendDeadline.Token
-
-                                        let outcome =
-                                            match relay with
-                                            | DigestRelayResult.Accepted ->
-                                                DigestOutcome.RelayAccepted
-                                            | DigestRelayResult.Refused ->
-                                                DigestOutcome.FailedBeforeAcceptance
-                                            | DigestRelayResult.Uncertain -> DigestOutcome.Unknown
-
-                                        do! finish actor claim outcome
-                                    | _ ->
-                                        do! finish actor claim DigestOutcome.FailedBeforeAcceptance
-                    | _ -> do! finish actor claim DigestOutcome.SkippedEmpty
-                with _ ->
-                    let outcome =
-                        if mayHaveSubmitted then
-                            DigestOutcome.Unknown
-                        else
-                            DigestOutcome.FailedBeforeAcceptance
-
-                    do! finish actor claim outcome
+                do! finish authorization.AttemptId outcome
             }
 
         task {
             do! DigestStorage.reconcile source installation token
-            let today = basis.BusinessDate
-            let! candidates = DigestStorage.candidates source installation today token
 
-            for actor in candidates do
-                if not token.IsCancellationRequested then
-                    try
-                        let! claim = DigestStorage.claim source installation today actor token
+            match! DigestStorage.candidates source installation zone time token with
+            | Some(occurrence, actors) when not actors.IsEmpty ->
+                let! isOpen = witness.DispatchOpen(admitted, occurrence.ScheduledDate, token)
 
-                        match claim with
-                        | Some claim -> do! attempt actor claim
-                        | None -> ()
-                    with error ->
-                        FailureDiagnostics.report error
+                if isOpen then
+                    for actor in actors do
+                        if not token.IsCancellationRequested then
+                            try
+                                match!
+                                    DigestStorage.authorize
+                                        source
+                                        installation
+                                        zone
+                                        time
+                                        occurrence
+                                        actor
+                                        token
+                                with
+                                | Some authorized -> do! dispatch authorized
+                                // A crossed occurrence will get fresh discovery and admission on the next poll.
+                                | None -> ()
+                            with error ->
+                                // In particular, an uncertain local commit must never reach SMTP.
+                                FailureDiagnostics.report error
+            | _ -> ()
 
             return! DigestStorage.summary source installation token
         }

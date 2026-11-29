@@ -48,17 +48,17 @@ let tests =
                             DomainInputs.registration
                         |> DomainInputs.admittedRegistration
 
+                    let reference = DomainInputs.reference "CC-55KW-SSJ4-8HMS-G1BH-73"
+
                     let fields =
                         {
-                            CaseFields.CaseReference =
-                                DomainInputs.reference "CC-55KW-SSJ4-8HMS-G1BH-73"
-                            Handling = Handling.Open
+                            CaseFields.Handling = Handling.Open
                             Registration = registration
                             Finance = FinancialPosition.undecided
                         }
 
                     Expect.equal
-                        (CaseSearch.text [] fields)
+                        (CaseSearch.text reference [] fields)
                         "rīga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
                         "Only declared searchable values are joined by U+001F"
 
@@ -99,7 +99,7 @@ let tests =
                             "Field lookup preserves complete authored description text"
 
                         Expect.equal
-                            (CaseSearch.text [] described)
+                            (CaseSearch.text reference [] described)
                             expected
                             "Search keeps descriptor order and exact NFKC text with paragraphs"
 

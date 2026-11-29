@@ -170,7 +170,6 @@ module PartChange =
                         CaseState.ofLifecycle
                             lifecycle
                             {
-                                CaseReference = reference
                                 Handling = value.Handling
                                 Registration = content.Registration
                                 Finance = content.Finance

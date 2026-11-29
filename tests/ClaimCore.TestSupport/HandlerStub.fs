@@ -60,7 +60,6 @@ let view reference : CaseSnapshot =
         State =
             CaseState.Active
                 {
-                    CaseReference = reference
                     Handling = Handling.Open
                     Registration = DomainInputs.admittedRegistration registration
                     Finance = FinancialPosition.undecided

@@ -50,6 +50,7 @@ let private list core filter =
     Service.list
         core
         {
+            ConsistentSnapshot = None
             Page = { AfterCursor = None; Limit = 50 }
             Filter = filter
         }
@@ -128,8 +129,8 @@ let internal assignmentAndDisclosure fixture =
 
         for operation, principal, role, scope in
             [
-                22, person, Role.CaseHandler, GrantTarget.CaseId caseId
-                23, reader, Role.CaseReader, GrantTarget.CaseId caseId
+                22, person, Role.CaseHandler, GrantTarget.caseId caseId
+                23, reader, Role.CaseReader, GrantTarget.caseId caseId
                 24, automation, Role.CaseHandler, GrantTarget.Installation
             ] do
             let! changed =
@@ -277,7 +278,11 @@ let internal assignmentAndDisclosure fixture =
             1L
             "Reminder does not advance work revision"
 
-        Expect.equal current.Work.Due CaseDue.Upcoming "Future planned reminder is supported"
+        Expect.equal
+            current.Work.NextActionTiming
+            NextActionTiming.Upcoming
+            "Future planned reminder is supported"
+
         Expect.equal current.Work.PendingReminders 1L "Reminder units"
 
         Expect.equal
@@ -291,7 +296,7 @@ let internal assignmentAndDisclosure fixture =
             list
                 (core fixture person)
                 { CaseListFilter.empty with
-                    Assignment = Some CaseAssignment.Mine
+                    Assignment = Some CaseAssignment.AssignedToMe
                 }
 
         Expect.equal
@@ -303,13 +308,14 @@ let internal assignmentAndDisclosure fixture =
             list
                 (core fixture reader)
                 { CaseListFilter.empty with
-                    Assignment = Some CaseAssignment.Mine
+                    Assignment = Some CaseAssignment.AssignedToMe
                 }
 
         Expect.isEmpty (read notMine).Items "Read grant does not assign"
 
         let scopedQueue: ReminderListRequest =
             {
+                ConsistentSnapshot = None
                 Target = Some(CaseSelector.Id caseId)
                 State = Some(ReminderStateSelection.State ReminderState.Pending)
                 Kind = None
@@ -359,7 +365,8 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.isEmpty (read invisiblePage).Items "Independent page filter control"
 
-        let! scopedOverview = Service.workViews (core fixture person) () token
+        let! scopedOverview =
+            Service.workViews (core fixture person) WorkViewsRequest.overview token
 
         Expect.equal
             (caseCount CaseView.All (read scopedOverview))
@@ -371,7 +378,8 @@ let internal assignmentAndDisclosure fixture =
             0L
             "An active open case with an available assignee and future reminder is not attention work"
 
-        let! mineOverview = Service.workViews (core fixture person) () token
+        let! mineOverview =
+            Service.workViews (core fixture person) WorkViewsRequest.overview token
 
         Expect.equal
             (caseCount CaseView.Mine (read mineOverview))
@@ -413,7 +421,8 @@ let internal assignmentAndDisclosure fixture =
 
         acceptedPeople ownerGrant
 
-        let! noCounts = Service.workViews (core fixture peopleOnly) () token
+        let! noCounts =
+            Service.workViews (core fixture peopleOnly) WorkViewsRequest.overview token
 
         Expect.equal
             noCounts
@@ -445,7 +454,7 @@ let internal assignmentAndDisclosure fixture =
                 person
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseId caseId
+                    Scope = GrantTarget.caseId caseId
                 }
                 false
 
@@ -669,16 +678,16 @@ let internal dueFiltersAndOrder fixture =
 
         for due, expected in
             [
-                CaseDue.Overdue, "WORK-OVERDUE"
-                CaseDue.Today, "WORK-TODAY"
-                CaseDue.Upcoming, "WORK-UPCOMING"
-                CaseDue.Unscheduled, "WORK-UNSCHEDULED"
+                NextActionTiming.Overdue, "WORK-OVERDUE"
+                NextActionTiming.Today, "WORK-TODAY"
+                NextActionTiming.Upcoming, "WORK-UPCOMING"
+                NextActionTiming.Unscheduled, "WORK-UNSCHEDULED"
             ] do
             let! page =
                 list
                     owner
                     { CaseListFilter.empty with
-                        Due = Some due
+                        NextActionTiming = Some due
                     }
 
             Expect.equal
@@ -688,6 +697,7 @@ let internal dueFiltersAndOrder fixture =
 
         let request: ReminderListRequest =
             {
+                ConsistentSnapshot = None
                 Target = None
                 State = Some(ReminderStateSelection.State ReminderState.Pending)
                 Kind = None
@@ -744,7 +754,7 @@ let internal dueFiltersAndOrder fixture =
             [ ("EUR", "3500") ]
             "EUR500 case with two reminders contributes once"
 
-        let! overview = Service.workViews owner () token
+        let! overview = Service.workViews owner WorkViewsRequest.overview token
         let overview = read overview
         Expect.equal (caseCount CaseView.All overview) 4L "Global scope"
         Expect.equal (caseCount CaseView.NoNextAction overview) 1L "No placeholders"
@@ -771,7 +781,7 @@ let internal dueFiltersAndOrder fixture =
                 token
 
         accepted completed |> ignore
-        let! after = Service.workViews owner () token
+        let! after = Service.workViews owner WorkViewsRequest.overview token
 
         Expect.equal
             (caseCount CaseView.NoNextAction (read after))
@@ -890,6 +900,7 @@ let internal reminderTiming fixture =
 
         let request: ReminderListRequest =
             {
+                ConsistentSnapshot = None
                 Target = Some target
                 State = None
                 Kind = None
@@ -1304,7 +1315,11 @@ let internal lifecycleAndErasure fixture =
             "Closed parent rejects creation"
 
         let! inactive = get owner caseId
-        Expect.equal (read inactive).Work.Due CaseDue.Inactive "Closed work inactive"
+
+        Expect.equal
+            (read inactive).Work.NextActionTiming
+            NextActionTiming.Inactive
+            "Closed work inactive"
 
         Expect.equal
             (read inactive).Work.PendingReminders
@@ -1325,7 +1340,7 @@ let internal lifecycleAndErasure fixture =
         let! active = get owner caseId
 
         Expect.equal
-            ((read active).Work.FollowUp |> Option.map CalendarDate.format)
+            ((read active).Work.NextActionDate |> Option.map CalendarDate.format)
             (Some "2027-12-31")
             "Reactivation retains exact date"
 
@@ -1426,7 +1441,7 @@ let internal lifecycleAndErasure fixture =
         let! current = get owner caseId
         Expect.equal (read current).Snapshot.State CaseState.Erased "Erased parent masks content"
         Expect.isNone (read current).Work.Summary "No current summary"
-        Expect.isNone (read current).Work.FollowUp "No current due payload"
+        Expect.isNone (read current).Work.NextActionDate "No current due payload"
 
         let! stored =
             fixture.Store.Read
@@ -1727,6 +1742,7 @@ let internal finiteDateRange fixture =
 
         let request: ReminderListRequest =
             {
+                ConsistentSnapshot = None
                 Target = Some((caseTarget fixture "DATE-MIN"))
                 State = Some(ReminderStateSelection.State ReminderState.Pending)
                 Kind = None
@@ -1764,6 +1780,7 @@ let internal finiteDateRange fixture =
                 Service.list
                     owner
                     {
+                        ConsistentSnapshot = None
                         Page = { AfterCursor = caseCursor; Limit = 1 }
                         Filter =
                             { CaseListFilter.empty with
@@ -1851,6 +1868,7 @@ let internal pairedPage fixture =
         for order in [ CaseListOrder.Reference; CaseListOrder.Received ] do
             let request =
                 {
+                    ConsistentSnapshot = None
                     CaseListRequest.Page = { AfterCursor = None; Limit = 2 }
                     Filter =
                         { CaseListFilter.empty with

@@ -1,6 +1,7 @@
+import { stubViewCounts } from "../../../support/dashboard-context.fixtures";
 import { workBasis } from "../../../support/inputs";
 import { act, fireEvent, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { render, screen } from "../../../support/presentation-test-support";
 import { CaseList } from "../../../../src/features/work/CaseList";
 import { navigate } from "../../../../src/routing/navigation";
@@ -56,6 +57,8 @@ const page = (mayOpen: boolean, nextCursor: string | null = "next") =>
     ),
   });
 afterEach(() => vi.unstubAllGlobals());
+beforeEach(stubViewCounts);
+
 it("opens the core-supplied exact reference without inferring it from the query or row count", async () => {
   vi.stubGlobal(
     "fetch",
@@ -236,7 +239,7 @@ it.each([
   render(<CaseList onSelect={vi.fn()} />);
   await screen.findByText("No cases match this view.");
   expect(screen.getAllByText("No cases match this view.")).toHaveLength(1);
-  expect(screen.getByRole("tab", { name: `${label} 0` })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
   expect(screen.queryByText("No cases to show.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
 });

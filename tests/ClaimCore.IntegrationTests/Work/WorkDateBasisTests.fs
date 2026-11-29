@@ -109,9 +109,9 @@ let private qualify () =
                 let! expected, _ = dates database current.Work.Basis
 
                 let due =
-                    if utc < expected then CaseDue.Overdue
-                    elif utc > expected then CaseDue.Upcoming
-                    else CaseDue.Today
+                    if utc < expected then NextActionTiming.Overdue
+                    elif utc > expected then NextActionTiming.Upcoming
+                    else NextActionTiming.Today
 
                 Expect.equal
                     current.Work.Basis.BusinessDate
@@ -119,7 +119,7 @@ let private qualify () =
                     "The work observation uses its own database instant"
 
                 Expect.equal
-                    current.Work.Due
+                    current.Work.NextActionTiming
                     due
                     "Due status follows the installation date rather than the UTC or presentation calendar"
 
@@ -127,6 +127,7 @@ let private qualify () =
                     Service.list
                         actor
                         {
+                            ConsistentSnapshot = None
                             Page = { AfterCursor = None; Limit = 50 }
                             Filter = CaseListFilter.empty
                         }

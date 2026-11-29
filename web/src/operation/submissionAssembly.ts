@@ -62,7 +62,7 @@ export const initialSubmissionBinding = (
   return binding as OperationBinding;
 };
 
-/** Missing scope alone selects a default; contradictory or malformed alternatives never broaden. */
+/** An empty draft has no scope. A case selector supplies case scope. */
 export const submissionScopeSelection = (values: FormValues) => {
   const scope = Object.hasOwn(values, submissionSelection.scopeInput)
     ? values[submissionSelection.scopeInput]
@@ -74,7 +74,15 @@ export const submissionScopeSelection = (values: FormValues) => {
       candidate.hasId === Object.hasOwn(values, submissionSelection.caseIdInput) &&
       candidate.hasReference === Object.hasOwn(values, submissionSelection.referenceInput),
   );
-  if (rule === undefined) {
+  const hasSelector =
+    Object.hasOwn(values, submissionSelection.caseIdInput) ||
+    Object.hasOwn(values, submissionSelection.referenceInput);
+  if (
+    rule === undefined &&
+    (hasSelector ||
+      (scope !== null && scope !== submissionSelection.caseScope) ||
+      (scope === null && Object.hasOwn(values, submissionSelection.scopeInput)))
+  ) {
     throw new Error("Invalid grant selection.");
   }
   return rule;
@@ -87,11 +95,15 @@ export const submissionDefaults = (
   let result = values;
   if (declaration.inputs.some((input) => input.id === submissionSelection.scopeInput)) {
     const rule = submissionScopeSelection(values);
-    result = {
-      ...values,
-      [submissionSelection.scopeInput]:
-        rule.input === null ? submissionSelection.installationScope : submissionSelection.caseScope,
-    };
+    if (rule !== undefined) {
+      result = {
+        ...values,
+        [submissionSelection.scopeInput]:
+          rule.input === null
+            ? submissionSelection.installationScope
+            : submissionSelection.caseScope,
+      };
+    }
   }
   return { ...declaration.defaults, ...result };
 };

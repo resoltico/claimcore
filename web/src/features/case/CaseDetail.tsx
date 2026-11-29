@@ -520,7 +520,7 @@ const CaseDisclosure = ({
   disclosureAvailable = true,
   authoringAvailable = disclosureAvailable,
 }: CaseDetailProps) => {
-  const current = useCaseDisclosure(target);
+  const current = useCaseDisclosure(target, disclosureAvailable);
   const { unavailableAct, updated, reportUnavailable, observe } =
     useCaseOperationObservation(operation);
   useCaseRefresh(reloadSignal, disclosureAvailable, current.loading, current.revalidate);

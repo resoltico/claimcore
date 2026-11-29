@@ -65,6 +65,7 @@ let tests =
                         Service.list
                             actor
                             {
+                                ConsistentSnapshot = None
                                 Page = { AfterCursor = None; Limit = 50 }
                                 Filter = CaseListFilter.empty
                             }
@@ -96,13 +97,17 @@ let tests =
                 for _ in 1..20 do
                     let elapsed = Stopwatch.StartNew()
                     do! measure "context" (fun () -> Service.context actor () token)
-                    do! measure "work.views" (fun () -> Service.workViews actor () token)
+
+                    do!
+                        measure "work.views" (fun () ->
+                            Service.workViews actor WorkViewsRequest.overview token)
 
                     do!
                         measure "case.list" (fun () ->
                             Service.list
                                 actor
                                 {
+                                    ConsistentSnapshot = None
                                     Page = { AfterCursor = None; Limit = 50 }
                                     Filter = CaseListFilter.empty
                                 }
@@ -123,6 +128,7 @@ let tests =
                         Service.reminders
                             actor
                             {
+                                ConsistentSnapshot = None
                                 View = None
                                 Target = None
                                 State = None

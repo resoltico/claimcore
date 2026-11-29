@@ -7,18 +7,16 @@ import { mockEndpoint } from "../support/endpoint-mocks";
 import { act, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { expect, it, vi } from "vitest";
-import { service } from "../../src/api/service";
+import { expect, it } from "vitest";
 import { FindCase } from "../../src/features/work/FindCase";
 import { render, screen, waitFor } from "../support/presentation-test-support";
 
 it("supersedes repeated Enter and drops a held refusal after closing Find", async () => {
-  const first = Promise.withResolvers<Awaited<ReturnType<typeof service.get>>>();
-  const second = Promise.withResolvers<Awaited<ReturnType<typeof service.get>>>();
-  const get = vi
-    .spyOn(service, "get")
-    .mockReturnValueOnce(first.promise)
-    .mockReturnValueOnce(second.promise);
+  const list = mockEndpoint("case.list", "DATA");
+  type Observation = Awaited<ReturnType<typeof list>>;
+  const first = Promise.withResolvers<Observation>();
+  const second = Promise.withResolvers<Observation>();
+  const get = list.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
   const refusal = {
     kind: "deliveryFailure",
     notice: { kind: "local", reason: "unreachable" },

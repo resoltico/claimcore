@@ -1,3 +1,5 @@
+import { chooseOption, startPeopleCreation } from "./workspace-navigation";
+import { workRequest } from "./work-workflow";
 import { reviewedPeopleBinding } from "./people-revision";
 import { selectedActor, applyPeople } from "./people-setup";
 import type { ResponseFor } from "@contracts/client";
@@ -195,6 +197,8 @@ test("selected people grants use bounded core pages and survive presentation cha
 test("preserves historical profile contact and distinguishes global and case role scopes", async ({
   page,
 }) => {
+  // Four writes and their intervening authoritative reads share one workflow deadline.
+  test.setTimeout(60_000);
   await openAuthenticated(page);
   const subject = `AUDIT-VIEW-${randomUUID()}`;
   const { caseReference: reference } = await openCase(
@@ -234,7 +238,7 @@ test("preserves historical profile contact and distinguishes global and case rol
     operationId: mintOperationId(),
     task: "people.grant",
     binding: await reviewedPeopleBinding(page, actorId),
-    inputs: { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
+    inputs: { "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } },
   });
   await applyPeople(page, {
     operationId: mintOperationId(),
@@ -242,8 +246,7 @@ test("preserves historical profile contact and distinguishes global and case rol
     binding: await reviewedPeopleBinding(page, actorId),
     inputs: {
       "input:role": "CASE_HANDLER",
-      "input:scope": "CASE",
-      "field:caseReference": reference,
+      "input:scope": { kind: "CASE", target: { kind: "REFERENCE", caseReference: reference } },
     },
   });
   await page.goto("/people");
@@ -298,4 +301,340 @@ test("preserves historical profile contact and distinguishes global and case rol
   await expect(page.locator(".people-history")).toContainText(subject);
   await expect(historyLink).not.toHaveAttribute("aria-current");
   await expect(historyLink).toHaveAttribute("data-active-area", "true");
+});
+
+for (const task of ["people.grant", "people.admit"] as const) {
+  test(`${task} focuses invalid scope selections and previews only explicit valid targets`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await openAuthenticated(page);
+    const caseId = mintOperationId();
+    await applyPeople(page, {
+      operationId: caseId,
+      task: "case.open",
+      binding: { kind: "CASE", expectedRevision: 0 },
+      inputs: {},
+    });
+    const opened = await workRequest(page, "case.get", { target: { kind: "ID", caseId } });
+    if (opened.outcome.kind !== "SUCCEEDED") {
+      throw new Error("Expected the case to be readable for the scope selection.");
+    }
+    const { caseReference } = opened.outcome.data;
+    const principal = {
+      kind: "HUMAN",
+      issuer: "https://audit-test.example/",
+      subject: `scope-${randomUUID()}`,
+    } as const;
+    if (task === "people.grant") {
+      await applyPeople(page, {
+        operationId: mintOperationId(),
+        task: "people.register",
+        binding: { kind: "PEOPLE", expectedRevision: 0 },
+        inputs: {
+          "input:principal.kind": principal.kind,
+          "input:principal.issuer": principal.issuer,
+          "input:principal.subject": principal.subject,
+          "input:profile.displayName": "Grant scope test account",
+        },
+      });
+      await page.goto(`/people/${await selectedActor(page, principal)}`);
+      await page.getByRole("button", { name: "Grant role", exact: true }).click();
+    } else {
+      await page.goto("/people");
+      await startPeopleCreation(page);
+    }
+
+    const editor = page.getByRole("dialog").last();
+    if (task === "people.admit") {
+      await editor.locator('[name="input:principal.issuer"]').fill(principal.issuer);
+      await editor.locator('[name="input:principal.subject"]').fill(principal.subject);
+      await editor
+        .locator('[name="input:profile.displayName"]')
+        .fill("Admission scope test account");
+    }
+    await editor.getByRole("radio", { name: "Case reader", exact: true }).check();
+    const scope = editor.getByRole("radiogroup", { name: "Grant scope", exact: true });
+    const installation = scope.getByRole("radio", { name: "All cases", exact: true });
+    const oneCase = scope.getByRole("radio", { name: "One case", exact: true });
+    const picker = editor.getByRole("combobox", { name: "Select case by" });
+    const id = editor.getByRole("textbox", { name: "Case ID", exact: true });
+    const reference = editor.getByRole("textbox", { name: "Case reference", exact: true });
+    const review = editor.getByRole("button", { name: "Review changes", exact: true });
+    let previews = 0;
+    let executions = 0;
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname === "/api/operation.preview") {
+        previews += 1;
+      }
+      if (pathname === "/api/operation.execute") {
+        executions += 1;
+      }
+    });
+
+    await review.click();
+    await expect(scope).toHaveAttribute("aria-invalid", "true");
+    await expect(scope).toHaveAccessibleDescription(/A non-blank value is required/u);
+    await expect(installation).toBeFocused();
+
+    const refuse = async (field: typeof id, message: RegExp) => {
+      await review.click();
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      await expect(field).toHaveAccessibleDescription(message);
+      await expect(field).toBeFocused();
+      expect(previews).toBe(0);
+    };
+    await oneCase.check();
+    await chooseOption(page, picker, "ID");
+    await refuse(id, /Enter a nonempty case UUID/u);
+    await id.fill("not-a-case-id");
+    await refuse(id, /Enter a nonempty case UUID/u);
+    await chooseOption(page, picker, "REFERENCE");
+    await reference.fill("bad reference");
+    await refuse(reference, /Check the complete case reference/u);
+    await reference.clear();
+    await refuse(reference, /Check the complete case reference/u);
+
+    const previewScope = async (expected: unknown) => {
+      const response = page.waitForResponse(
+        (reply) => new URL(reply.url()).pathname === "/api/operation.preview",
+      );
+      await review.click();
+      const preview = await response;
+      expect(preview.status()).toBe(200);
+      expect(await preview.json()).toMatchObject({ outcome: { kind: "REVIEWED" } });
+      const expectedGrant = { "input:role": "CASE_READER", "input:scope": expected };
+      expect(preview.request().postDataJSON()).toMatchObject({
+        task,
+        inputs: task === "people.admit" ? { "input:grants": [expectedGrant] } : expectedGrant,
+      });
+      await editor.getByRole("button", { name: "Return to editing", exact: true }).click();
+    };
+    await reference.fill(caseReference);
+    await previewScope({ kind: "CASE", target: { kind: "REFERENCE", caseReference } });
+    await chooseOption(page, picker, "ID");
+    await id.fill(caseId);
+    await previewScope({ kind: "CASE", target: { kind: "ID", caseId } });
+    await installation.check();
+    await previewScope({ kind: "INSTALLATION" });
+    expect(previews).toBe(3);
+    expect(executions).toBe(0);
+  });
+}
+
+test("admission shows every invalid selector together and keeps errors with their rows", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openAuthenticated(page);
+  const caseId = mintOperationId();
+  await applyPeople(page, {
+    operationId: caseId,
+    task: "case.open",
+    binding: { kind: "CASE", expectedRevision: 0 },
+    inputs: {},
+  });
+  const opened = await workRequest(page, "case.get", { target: { kind: "ID", caseId } });
+  if (opened.outcome.kind !== "SUCCEEDED") {
+    throw new Error("Expected the case to be readable for the grant rows.");
+  }
+  const { caseReference } = opened.outcome.data;
+  await page.goto("/people");
+  await startPeopleCreation(page);
+  const editor = page.getByRole("dialog").last();
+  await editor.locator('[name="input:principal.issuer"]').fill("https://audit-test.example/");
+  await editor.locator('[name="input:principal.subject"]').fill(`scope-rows-${randomUUID()}`);
+  await editor
+    .locator('[name="input:profile.displayName"]')
+    .fill("Admission with three grant rows");
+
+  const row = (ordinal: number) =>
+    editor.getByRole("group", { name: `Role ${ordinal}`, exact: true });
+  const scope = (ordinal: number) => row(ordinal).getByRole("radiogroup", { name: "Grant scope" });
+  const id = (ordinal: number) =>
+    row(ordinal).getByRole("textbox", { name: "Case ID", exact: true });
+  const reference = (ordinal: number) =>
+    row(ordinal).getByRole("textbox", { name: "Case reference", exact: true });
+  const add = editor.getByRole("button", { name: "Add role", exact: true });
+  await row(1).getByRole("radio", { name: "Case reader", exact: true }).check();
+  await add.click();
+  await row(2).getByRole("radio", { name: "Case reader", exact: true }).check();
+  await scope(2).getByRole("radio", { name: "One case", exact: true }).check();
+  await chooseOption(page, row(2).getByRole("combobox", { name: "Select case by" }), "ID");
+  await id(2).fill("bad-id");
+  await add.click();
+  await row(3).getByRole("radio", { name: "Case handler", exact: true }).check();
+  await scope(3).getByRole("radio", { name: "One case", exact: true }).check();
+  await reference(3).fill("bad reference");
+  const idName = await id(2).getAttribute("name");
+  const referenceName = await reference(3).getAttribute("name");
+  expect(idName).toBeTruthy();
+  expect(referenceName).toBeTruthy();
+
+  let previews = 0;
+  let executions = 0;
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname === "/api/operation.preview") {
+      previews += 1;
+    }
+    if (pathname === "/api/operation.execute") {
+      executions += 1;
+    }
+  });
+  const review = editor.getByRole("button", { name: "Review changes", exact: true });
+  const expectInvalidTargets = async (idRow: number, referenceRow: number) => {
+    await expect(id(idRow)).toHaveAttribute("aria-invalid", "true");
+    await expect(id(idRow)).toHaveAccessibleDescription(/Enter a nonempty case UUID/u);
+    await expect(reference(referenceRow)).toHaveAttribute("aria-invalid", "true");
+    await expect(reference(referenceRow)).toHaveAccessibleDescription(
+      /Check the complete case reference/u,
+    );
+    expect(previews).toBe(0);
+  };
+
+  await review.click();
+  await expect(scope(1)).toHaveAttribute("aria-invalid", "true");
+  await expect(scope(1)).toHaveAccessibleDescription(/A non-blank value is required/u);
+  await expect(scope(1).getByRole("radio", { name: "All cases", exact: true })).toBeFocused();
+  await expectInvalidTargets(2, 3);
+  await expect(editor.locator("[data-error-summary] a")).toHaveCount(3);
+
+  await scope(1).getByRole("radio", { name: "All cases", exact: true }).check();
+  await review.click();
+  await expect(scope(1)).not.toHaveAttribute("aria-invalid", "true");
+  await expect(id(2)).toBeFocused();
+  await expectInvalidTargets(2, 3);
+
+  await row(1).getByRole("button", { name: "Remove role", exact: true }).click();
+  await review.click();
+  await expect(id(1)).toHaveAttribute("name", idName!);
+  await expect(reference(2)).toHaveAttribute("name", referenceName!);
+  await expect(id(1)).toBeFocused();
+  await expectInvalidTargets(1, 2);
+
+  await id(1).fill(caseId);
+  await review.click();
+  await expect(id(1)).not.toHaveAttribute("aria-invalid", "true");
+  await expect(reference(2)).toHaveAttribute("aria-invalid", "true");
+  await expect(reference(2)).toBeFocused();
+  expect(previews).toBe(0);
+
+  await reference(2).fill(caseReference);
+  const submitted = page.waitForResponse(
+    (reply) => new URL(reply.url()).pathname === "/api/operation.preview",
+  );
+  await review.click();
+  const preview = await submitted;
+  expect(preview.status()).toBe(200);
+  expect(await preview.json()).toMatchObject({ outcome: { kind: "REVIEWED" } });
+  expect(preview.request().postDataJSON()).toMatchObject({
+    task: "people.admit",
+    inputs: {
+      "input:grants": [
+        {
+          "input:role": "CASE_READER",
+          "input:scope": { kind: "CASE", target: { kind: "ID", caseId } },
+        },
+        {
+          "input:role": "CASE_HANDLER",
+          "input:scope": { kind: "CASE", target: { kind: "REFERENCE", caseReference } },
+        },
+      ],
+    },
+  });
+  expect(previews).toBe(1);
+  expect(executions).toBe(0);
+});
+
+test("admission summary identifies rows with the same diagnostic and updates after removal", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openAuthenticated(page);
+  await page.goto("/people");
+  await startPeopleCreation(page);
+  const editor = page.getByRole("dialog").last();
+  await editor.locator('[name="input:principal.issuer"]').fill("https://audit-test.example/");
+  await editor.locator('[name="input:principal.subject"]').fill(`summary-${randomUUID()}`);
+  await editor.locator('[name="input:profile.displayName"]').fill("Grant summary test account");
+
+  const row = (number: number) =>
+    editor.getByRole("group", { name: `Role ${number}`, exact: true });
+  const picker = (number: number) => row(number).getByRole("combobox", { name: "Select case by" });
+  const id = (number: number) => row(number).getByRole("textbox", { name: "Case ID", exact: true });
+  const add = editor.getByRole("button", { name: "Add role", exact: true });
+  const authorScope = async (number: number) => {
+    await row(number).getByRole("radio", { name: "Case reader", exact: true }).check();
+    await row(number).getByRole("radio", { name: "One case", exact: true }).check();
+  };
+  await add.click();
+  for (const number of [1, 2]) {
+    await authorScope(number);
+    await chooseOption(page, picker(number), "ID");
+    await id(number).fill(`bad-id-${number}`);
+  }
+
+  let previews = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/operation.preview") {
+      previews += 1;
+    }
+  });
+  const review = editor.getByRole("button", { name: "Review changes", exact: true });
+  const summary = editor.locator("[data-error-summary]");
+  const idLink = (number: number) =>
+    summary.getByRole("link", {
+      name: `Role ${number}, Case ID — Enter a nonempty case UUID.`,
+      exact: true,
+    });
+  await review.click();
+  await expect(summary.getByRole("listitem")).toHaveCount(2);
+  await expect(summary.getByText("Enter a nonempty case UUID.", { exact: true })).toHaveCount(2);
+  await idLink(1).click();
+  await expect(id(1)).toBeFocused();
+  await idLink(2).click();
+  await expect(id(2)).toBeFocused();
+  const remainingTarget = await idLink(2).getAttribute("href");
+  expect(remainingTarget).toBeTruthy();
+
+  await row(1).getByRole("button", { name: "Remove role", exact: true }).click();
+  await review.click();
+  await expect(summary.getByRole("listitem")).toHaveCount(1);
+  await expect(summary.getByText("Enter a nonempty case UUID.", { exact: true })).toHaveCount(1);
+  await expect(idLink(1)).toHaveAttribute("href", remainingTarget!);
+  await idLink(1).click();
+  await expect(id(1)).toHaveValue("bad-id-2");
+  await expect(id(1)).toBeFocused();
+  expect(previews).toBe(0);
+
+  const reference = (number: number) =>
+    row(number).getByRole("textbox", { name: "Case reference", exact: true });
+  await add.click();
+  await authorScope(2);
+  await chooseOption(page, picker(1), "REFERENCE");
+  for (const number of [1, 2]) {
+    // Structurally valid references with a bad checksum reach Core.
+    await reference(number).fill("CC-0000-0000-0000-0000-01");
+  }
+  const pending = page.waitForResponse(
+    (reply) => new URL(reply.url()).pathname === "/api/operation.preview",
+  );
+  await review.click();
+  const reply = await pending;
+  expect(reply.status()).toBe(200);
+  expect(await reply.json()).toMatchObject({ outcome: { kind: "REJECTED" } });
+  await expect(summary.getByRole("listitem")).toHaveCount(2);
+  await expect(
+    summary.getByText(
+      "Check the complete case reference, including its hyphens and check digits.",
+      { exact: true },
+    ),
+  ).toHaveCount(2);
+  await summary.getByRole("link", { name: /^Role 1, Case reference/u }).click();
+  await expect(reference(1)).toBeFocused();
+  await summary.getByRole("link", { name: /^Role 2, Case reference/u }).click();
+  await expect(reference(2)).toBeFocused();
+  expect(previews).toBe(1);
 });

@@ -1,13 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "./fixtures";
-import { settlePopupTriggerScroll, workspaceSettingsNavigation } from "./workspace-navigation";
+import {
+  chooseOption,
+  settlePopupTriggerScroll,
+  workspaceSettingsNavigation,
+} from "./workspace-navigation";
 import { openAuthenticated } from "./session-helpers";
 import { selectLanguage } from "./localization-support";
 import { openCase } from "./case-workflow";
 import { applyPeople } from "./people-setup";
 import { operationId } from "../src/operation/operationId";
 import { csvExportTransport } from "@contracts/client";
+import { reminderRows, workRequest } from "./work-workflow";
 const download = async (page: Page, button: Locator, filename: string) => {
   await expect(button).toBeEnabled();
   const exporting = page.waitForResponse(
@@ -79,6 +84,258 @@ const rejectParkedDownload = async (
     await page.unroute(routePath);
   }
 };
+
+const readData = <T>(reply: {
+  outcome: { kind: "SUCCEEDED"; data: T } | { kind: "FAILED" | "REJECTED" };
+}): T => {
+  if (reply.outcome.kind !== "SUCCEEDED") {
+    throw new Error(`Expected a successful DATA read, received ${reply.outcome.kind}`);
+  }
+  return reply.outcome.data;
+};
+
+test("Due today keeps an overdue case in its report and both server CSVs", async ({ page }) => {
+  await openAuthenticated(page);
+  await selectLanguage(page, "en");
+  const { caseReference: reference } = await openCase(page, `WORK-${randomUUID().slice(0, 8)}`);
+  const target = { kind: "REFERENCE", caseReference: reference } as const;
+  const before = readData(await workRequest(page, "work.views", {}));
+  const today = before.basis.businessDate;
+  const yesterday = new Date(`${today}T12:00:00Z`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+
+  for (const [action, date] of [
+    ["Earlier deadline", yesterday.toISOString().slice(0, 10)],
+    ["Today's deadline", today],
+  ] as const) {
+    await applyPeople(page, {
+      operationId: operationId(),
+      task: "reminder.create",
+      binding: { kind: "REMINDER", target },
+      inputs: {
+        "input:reminderAction": action,
+        "input:reminderDueDate": date,
+        "input:kind": "DEADLINE",
+      },
+    });
+  }
+
+  await page.goto("/cases");
+  const { caseReference: other } = await openCase(page, `OTHER-${randomUUID().slice(0, 8)}`);
+  await applyPeople(page, {
+    operationId: operationId(),
+    task: "reminder.create",
+    binding: { kind: "REMINDER", target: { kind: "REFERENCE", caseReference: other } },
+    inputs: {
+      "input:reminderAction": "Other case deadline",
+      "input:reminderDueDate": today,
+      "input:kind": "DEADLINE",
+    },
+  });
+
+  const selection = { text: reference, view: "DUE_TODAY", nextActionTiming: "OVERDUE" } as const;
+  const detail = readData(await workRequest(page, "case.get", { target }));
+  expect(detail.work.nextActionTiming).toBe("OVERDUE");
+  expect(detail.attention).toEqual(expect.arrayContaining(["DEADLINE_OVERDUE", "DUE_TODAY"]));
+  expect(detail.attention).not.toContain("OVERDUE");
+
+  for (const view of ["DUE_TODAY", "OVERDUE"] as const) {
+    const listed = readData(
+      await workRequest(page, "case.list", { ...selection, view, limit: 10 }),
+    );
+    expect(listed.items.map((item) => item.caseReference)).toEqual([reference]);
+  }
+  const views = readData(await workRequest(page, "work.views", {}));
+  for (const view of ["DUE_TODAY", "OVERDUE"] as const) {
+    const count = (counts: typeof views.caseViews) =>
+      counts.find((item) => item.view === view)?.count ?? 0;
+    expect(count(views.caseViews)).toBe(count(before.caseViews) + (view === "DUE_TODAY" ? 2 : 1));
+  }
+  const reminders = readData(
+    await workRequest(page, "reminder.list", { target, view: "TODAY", limit: 10 }),
+  );
+  expect(reminders.items.map((item) => item.reminder.dueDate)).toEqual([today]);
+
+  const scoped = readData(
+    await workRequest(page, "work.views", {
+      cases: selection,
+      reminders: { target, view: "OVERDUE", kind: "DEADLINE" },
+    }),
+  );
+  expect(scoped.caseViews).toEqual(
+    expect.arrayContaining([
+      { view: "DUE_TODAY", count: 1 },
+      { view: "OVERDUE", count: 1 },
+    ]),
+  );
+  expect(scoped.reminderViews).toEqual(
+    expect.arrayContaining([
+      { view: "TODAY", count: 1 },
+      { view: "OVERDUE", count: 1 },
+    ]),
+  );
+
+  const zero = readData(
+    await workRequest(page, "work.views", {
+      cases: { ...selection, nextActionTiming: "UPCOMING" },
+      reminders: { target, due: "UPCOMING" },
+    }),
+  );
+  expect(zero.caseViews.find(({ view }) => view === "DUE_TODAY")?.count).toBe(0);
+  expect(zero.reminderViews.find(({ view }) => view === "TODAY")?.count).toBe(0);
+
+  const report = await workRequest(page, "case.summary", { ...selection, limit: 10 });
+  expect(report.outcome).toMatchObject({
+    kind: "SUCCEEDED",
+    data: {
+      counts: {
+        total: 1,
+        nextActionTiming: expect.arrayContaining([{ value: "OVERDUE", count: 1 }]),
+      },
+    },
+  });
+
+  const query = `view=DUE_TODAY&q=${encodeURIComponent(reference)}&nextActionTiming=OVERDUE`;
+  await page.goto(`/cases?${query}`);
+  await expect(
+    page.getByRole("row").getByRole("link", { name: reference, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^Due today/u }).locator(".view-count")).toHaveText(
+    "1",
+  );
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const cases = await download(
+    page,
+    page.getByRole("menuitem", { name: "Case list (CSV)", exact: true }),
+    "claimcore-cases.csv",
+  );
+  expect(cases.request).toEqual({ query: "case.list", selection });
+  expect(cases.text).toContain("nextAction.timing");
+  expect(cases.text.split(reference)).toHaveLength(2);
+
+  await page.goto(`/cases/report?${query}`);
+  await chooseOption(page, page.getByRole("combobox", { name: "Group by" }), "REGISTERED_MONTH");
+  const summary = await download(
+    page,
+    page.getByRole("button", { name: "Export report CSV" }),
+    "claimcore-case-summary.csv",
+  );
+  expect(summary.request).toEqual({
+    query: "case.summary",
+    selection: { ...selection, groupBy: "REGISTERED_MONTH" },
+  });
+  expect(summary.text.trim().split("\n")).toHaveLength(2);
+
+  await page.goto(
+    `/cases?view=DUE_TODAY&q=${encodeURIComponent(reference)}&nextActionTiming=UPCOMING`,
+  );
+  await expect(page.getByRole("tab", { name: /^Due today/u }).locator(".view-count")).toHaveText(
+    "0",
+  );
+
+  await page.goto(
+    `/reminders?view=TODAY&caseReference=${encodeURIComponent(reference)}&kind=DEADLINE`,
+  );
+  await expect(reminderRows(page)).toHaveCount(1);
+  await expect(reminderRows(page)).toContainText("Today's deadline");
+  await expect(page.getByRole("tab", { name: /^Today/u }).locator(".view-count")).toHaveText("1");
+  await page.goto(
+    `/reminders?view=TODAY&caseReference=${encodeURIComponent(reference)}&due=UPCOMING`,
+  );
+  await expect(page.getByRole("tab", { name: /^Today/u }).locator(".view-count")).toHaveText("0");
+});
+
+for (const area of ["case", "reminder"] as const) {
+  test(`${area} queue delivers rows and tab counts together across a concurrent close`, async ({
+    page,
+  }) => {
+    await openAuthenticated(page);
+    await selectLanguage(page, "en");
+    const { caseReference } = await openCase(
+      page,
+      `OBSERVATION-${area}-${randomUUID().slice(0, 8)}`,
+    );
+    const target = { kind: "REFERENCE", caseReference } as const;
+    const before = readData(await workRequest(page, "work.views", {}));
+    await applyPeople(page, {
+      operationId: operationId(),
+      task: "reminder.create",
+      binding: { kind: "REMINDER", target },
+      inputs: {
+        "input:kind": "DEADLINE",
+        "input:reminderAction": "Snapshot deadline",
+        "input:reminderDueDate": before.basis.businessDate,
+      },
+    });
+
+    const isCase = area === "case";
+    const path = isCase ? "/api/case.list" : "/api/reminder.list";
+    const view = isCase ? "DUE_TODAY" : "TODAY";
+    const filter = encodeURIComponent(caseReference);
+    const list = page.locator(isCase ? ".worklist" : ".reminder-queue");
+    const badge = list
+      .getByRole("tab", { name: isCase ? /^Due today/u : /^Today/u })
+      .locator(".view-count");
+    const held = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+
+    await page.goto("/settings");
+    await page.route(`**${path}`, async (route) => {
+      held.resolve();
+      await resume.promise;
+      await route.continue();
+    });
+    try {
+      await page.goto(
+        isCase
+          ? `/cases?view=${view}&q=${filter}`
+          : `/reminders?view=${view}&caseReference=${filter}`,
+      );
+      await held.promise;
+
+      // These labels come from the shell overview. The row count is still unknown.
+      await expect(badge).toHaveText("…");
+      const more = list.getByRole("button", { name: "More views", exact: true });
+      await more.focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("menuitem", { name: isCase ? "Closed" : "Completed", exact: true }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(more).toBeFocused();
+
+      await applyPeople(page, {
+        operationId: operationId(),
+        task: "case.close",
+        binding: { kind: "CASE", target, expectedRevision: 1 },
+        inputs: { "field:outcome": "OTHER" },
+      });
+      const response = page.waitForResponse((reply) => new URL(reply.url()).pathname === path);
+      resume.resolve();
+      expect((await response).ok()).toBe(true);
+      await expect(badge).toHaveText("0");
+      const visible = isCase
+        ? list.getByRole("row").getByRole("link", { name: caseReference, exact: true })
+        : reminderRows(page);
+      await expect(visible).toHaveCount(0);
+      await expect(more).toBeVisible();
+
+      const pageData = isCase
+        ? readData(
+            await workRequest(page, "case.list", {
+              text: caseReference,
+              view: "DUE_TODAY",
+              limit: 1,
+            }),
+          )
+        : readData(await workRequest(page, "reminder.list", { target, view: "TODAY", limit: 1 }));
+      expect(pageData.items).toEqual([]);
+      expect(pageData.viewCounts.find((item) => item.view === view)?.count).toBe(0);
+    } finally {
+      resume.resolve();
+    }
+  });
+}
 
 test("downloads complete filtered CSV bytes for the four existing query selections @engine", async ({
   page,

@@ -294,12 +294,14 @@ let nextAndConflicts =
                                         |> Option.get
                                     OperationHash = CliReplyFixtures.receipt.Position.EntryHash
                                     Subject =
-                                        {
-                                            PartKind = PartKind.Case
-                                            PartId = CaseId.value CliReplyFixtures.snapshot.CaseId
-                                            Revision = CaseFixtures.revision (int64 number)
-                                        }
-                                    Task = TaskId.ofLiteral "case.amendRegistration"
+                                        Some
+                                            {
+                                                PartKind = PartKind.Case
+                                                PartId =
+                                                    CaseId.value CliReplyFixtures.snapshot.CaseId
+                                                Revision = CaseFixtures.revision (int64 number)
+                                                Task = TaskId.ofLiteral "case.amendRegistration"
+                                            }
                                     RecordedAt =
                                         ClaimCore.TestSupport.DomainInputs.workBasis.ObservedAt
                                     RecordedBy =

@@ -74,9 +74,14 @@ let entriesEvidence () =
                             [
                                 TaskInputId.Target InputTarget.Role,
                                 SubmissionValue.Text "CASE_READER"
-                                TaskInputId.Scope, SubmissionValue.Text "CASE"
+                                TaskInputId.Scope,
+                                SubmissionValue.InvalidSelection(
+                                    if selection.IsEmpty then
+                                        Violation.CaseSelectionInvalid
+                                    else
+                                        Violation.CaseIdRequired
+                                )
                             ]
-                            @ selection
                         )
                 }
 
@@ -345,21 +350,24 @@ let associationEvidence () =
 
         witnesses.Add(refused over)
 
-        let link values =
-            move "link.add" (OperationBinding.Link(source, None)) (fields values)
+        let link selection values =
+            fields values
+            |> Map.add (Submissions.input InputTarget.LinkTarget) selection
+            |> move "link.add" (OperationBinding.Link(source, None))
 
         let target name =
             match caseTarget fixture name with
-            | CaseSelector.Id id -> [ InputTarget.LinkTargetId, CaseId.format id ]
+            | CaseSelector.Id id -> SubmissionValue.RelatedCase(CaseSelector.Id id)
             | CaseSelector.Reference _ -> failtest "Positive link witness requires an opened case"
 
         for invalid in
             [
-                [ InputTarget.LinkTargetReference, "not a reference" ]
-                [ InputTarget.LinkTargetId, "not-a-case-id" ]
+                SubmissionValue.RelatedCase(CaseSelector.Reference "not a reference")
+                SubmissionValue.InvalidSelection Violation.CaseIdRequired
+                SubmissionValue.InvalidSelection Violation.RelatedCaseRequired
                 target "DIAG-ASSOCIATIONS"
             ] do
-            let! rejected = link invalid
+            let! rejected = link invalid []
             witnesses.Add(refused rejected)
 
         let! malformedLink =
@@ -371,18 +379,18 @@ let associationEvidence () =
             let! opened = openCase ($"DIAG-LINK-{number}") Map.empty
             accepted opened |> ignore
 
-        let! invalidNote = link (target "DIAG-LINK-1" @ [ InputTarget.LinkNote, "" ])
+        let! invalidNote = link (target "DIAG-LINK-1") [ InputTarget.LinkNote, "" ]
         witnesses.Add(refused invalidNote)
-        let! first = link (target "DIAG-LINK-1")
+        let! first = link (target "DIAG-LINK-1") []
         accepted first |> ignore
-        let! duplicate = link (target "DIAG-LINK-1")
+        let! duplicate = link (target "DIAG-LINK-1") []
         witnesses.Add(refused duplicate)
 
         for number in 2..20 do
-            let! linked = link (target ($"DIAG-LINK-{number}"))
+            let! linked = link (target ($"DIAG-LINK-{number}")) []
             accepted linked |> ignore
 
-        let! limit = link (target "DIAG-LINK-21")
+        let! limit = link (target "DIAG-LINK-21") []
         witnesses.Add(refused limit)
         return List.ofSeq witnesses
     }

@@ -57,16 +57,18 @@ module internal Fold =
             Present = Map.empty
         }
 
-    let resolveFamily state =
+    let private resolveAdmittedFamily state =
         function
-        | CaseSelector.Id id -> Map.tryFind id state.Families
-        | CaseSelector.Reference text ->
-            match CaseReference.parse text with
-            | Error _ -> None
-            | Ok reference ->
-                Map.tryFind (PartKind.Case, CaseReference.identity reference) state.NaturalKeys
-                |> Option.bind CaseId.create
-                |> Option.bind (fun id -> Map.tryFind id state.Families)
+        | ValidatedCaseSelector.Id id -> Map.tryFind id state.Families
+        | ValidatedCaseSelector.Reference reference ->
+            Map.tryFind (PartKind.Case, CaseReference.identity reference) state.NaturalKeys
+            |> Option.bind CaseId.create
+            |> Option.bind (fun id -> Map.tryFind id state.Families)
+
+    let resolveFamily state selector =
+        CaseSelector.admit selector
+        |> Result.toOption
+        |> Option.bind (resolveAdmittedFamily state)
 
     let resolveCase state selector =
         resolveFamily state selector |> Option.map _.Id
@@ -89,7 +91,7 @@ module internal Fold =
                     |> Option.bind CaseId.create
             RelatedCase =
                 fun selector ->
-                    resolveFamily state selector
+                    resolveAdmittedFamily state selector
                     |> Option.filter (fun family ->
                         Access.can
                             principal
@@ -118,15 +120,9 @@ module internal Fold =
         let cases =
             InputSelection.grantTargets inputs
             |> List.choose (fun target ->
-                let selector =
-                    match target with
-                    | GrantTarget.CaseId id -> Some(CaseSelector.Id id)
-                    | GrantTarget.CaseReference reference -> Some(CaseSelector.Reference reference)
-                    | GrantTarget.Installation -> None
-
-                selector
-                |> Option.bind (resolveCase state)
-                |> Option.map (fun id -> GrantTarget.canonical target, id))
+                GrantTarget.selector target
+                |> Option.bind (resolveAdmittedFamily state)
+                |> Option.map (fun family -> target, family.Id))
             |> Map.ofList
 
         {

@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { caseSubject, caseDocumentInput } from "../support/case-document.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 
@@ -10,7 +11,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { CurrentCase } from "../../src/api/service";
 import { OperationEditor } from "../../src/features/operation/OperationEditor";
 import { wireResponse } from "../support/reply.fixtures";
-import { definition, fields } from "../support/service-ui.fixtures";
+import { definition } from "../support/service-ui.fixtures";
 const current: CurrentCase = caseDocumentInput({
   subject: { ...caseSubject, caseId: "20000000-0000-4000-8000-000000000001", revision: 1 },
   actions: [
@@ -68,7 +69,7 @@ it("keeps the bound case identity outside closure inputs and delegates a reviewe
       exact: true,
     }),
   ).toBeNull();
-  expect(screen.getAllByText(fields.caseReference).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(fixtureReference).length).toBeGreaterThan(0);
   await user.click(screen.getByRole("radio", { name: /^Other$/u }));
   await user.click(getButton("Review changes"));
   await waitForReviewConfirm();

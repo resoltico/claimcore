@@ -67,15 +67,13 @@ module ResponseCodecs =
     let financialPosition = ClaimCore.RecordFormat.FinancialCodecs.position decision
 
     let caseFields =
-        (record (fun reference handling registration finance ->
+        (record (fun handling registration finance ->
             {
-                CaseFields.CaseReference = reference
-                Handling = handling
+                CaseFields.Handling = handling
                 Registration = registration
                 Finance = finance
             })
         : Fields<CaseFields, _>)
-        |> field (BusinessField.key BusinessField.CaseReference) _.CaseReference caseReference
         |> field "handling" _.Handling ClaimCore.RecordFormat.HandlingCodecs.value
         |> field "registration" _.Registration registration
         |> field "finance" _.Finance financialPosition
@@ -916,7 +914,7 @@ module ResponseCodecs =
         |> named "ExactCaseReference"
 
     let casesPage =
-        (record (fun items next offers basis exact authorizedScopeEmpty ->
+        (record (fun items next offers basis exact authorizedScopeEmpty counts ->
             {
                 Basis = basis
                 Items = items
@@ -924,6 +922,7 @@ module ResponseCodecs =
                 Offers = offers
                 ExactReference = exact
                 AuthorizedScopeEmpty = authorizedScopeEmpty
+                ViewCounts = counts
             })
         : Fields<CaseSummaryPage, _>)
         |> field "items" _.Items (list 50 caseSummary)
@@ -935,6 +934,7 @@ module ResponseCodecs =
         |> field "basis" _.Basis ResponseScalars.workDateBasis
         |> field "exactReference" _.ExactReference (nullable exactCaseReference)
         |> field "authorizedScopeEmpty" _.AuthorizedScopeEmpty boolean
+        |> field "viewCounts" _.ViewCounts (list CaseView.all.Length ViewCountCodecs.caseCount)
         |> build
         |> named "CasesPage"
 

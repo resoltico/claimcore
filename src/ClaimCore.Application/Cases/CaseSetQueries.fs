@@ -46,12 +46,13 @@ module internal CaseSetQueries =
                         AfterPosition = None
                     }))
 
-    let private scopedCasePage (tx: ReadTx) (query: TransactionPages.CaseQuery) after =
+    let private scopedCasePage pinned (tx: ReadTx) (query: TransactionPages.CaseQuery) after =
         let selected = query.Selection
 
-        ScopedTraversal.page
+        ScopedTraversal.pageByGeneration
+            pinned
             tx
-            "case-traversal"
+            (if pinned then "case-snapshot" else "case-traversal")
             selected.ActorId
             selected.DateBasis.BusinessDate
             (Cursors.decodeCases tx.InstallationId selected.Filter)
@@ -67,7 +68,7 @@ module internal CaseSetQueries =
         principal
         actor
         paused
-        (work: CaseWorkView)
+        ((work: CaseWorkView), hasPendingDueToday)
         next
         latestTransfer
         contributions
@@ -86,7 +87,9 @@ module internal CaseSetQueries =
                 Headline = CaseHeadline.ofCase record.Snapshot.State
                 Stages = CaseStages.outline record.Snapshot.State
                 Attention =
-                    CaseAttention.at work.Basis.BusinessDate (CaseWorkReads.facts record work)
+                    CaseAttention.at
+                        work.Basis.BusinessDate
+                        (CaseWorkReads.facts hasPendingDueToday record work)
                 NextAction =
                     next
                     |> Option.map (fun reminder ->
@@ -94,7 +97,7 @@ module internal CaseSetQueries =
                             CaseNextAction.ReminderId = Reminder.id reminder
                             Action = Reminder.action reminder
                             Due = Reminder.due reminder
-                            DueState = work.Due
+                            Timing = work.NextActionTiming
                         })
                 Responsible = work.Responsible
                 PendingReminders = work.PendingReminders
@@ -263,6 +266,7 @@ module internal CaseSetQueries =
                                         | Ok selection ->
                                             match!
                                                 scopedCasePage
+                                                    (request.ConsistentSnapshot = Some true)
                                                     tx
                                                     selection
                                                     request.Page.AfterCursor
@@ -320,6 +324,16 @@ module internal CaseSetQueries =
                                                                     .Task.FromResult
                                                                     false
 
+                                                        let! counts =
+                                                            if tx.ExportSnapshot then
+                                                                System.Threading.Tasks
+                                                                    .Task.FromResult
+                                                                    []
+                                                            else
+                                                                WorkReads.caseViewCounts
+                                                                    tx
+                                                                    selection.Selection
+
                                                         return
                                                             Outcome.Succeeded
                                                                 {
@@ -327,6 +341,7 @@ module internal CaseSetQueries =
                                                                         selection.Selection
                                                                             .DateBasis
                                                                     Items = items
+                                                                    ViewCounts = counts
                                                                     ExactReference = exact
                                                                     AuthorizedScopeEmpty =
                                                                         authorizedScopeEmpty
@@ -381,6 +396,7 @@ module internal CaseSetQueries =
 
                                         let request =
                                             {
+                                                ConsistentSnapshot = None
                                                 CaseListRequest.Page =
                                                     {
                                                         Limit = summary.Page.Limit

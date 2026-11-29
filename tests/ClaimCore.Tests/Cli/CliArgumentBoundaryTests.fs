@@ -167,6 +167,7 @@ let tests =
                         ControlHints.link (
                             Link.CaseList
                                 {
+                                    ConsistentSnapshot = None
                                     Page = { AfterCursor = None; Limit = 17 }
                                     Filter = filter
                                 }
@@ -354,7 +355,7 @@ let tests =
 
                     Expect.stringContains
                         hint
-                        "<ROLE[@CASE-REF]>"
+                        "<JSON>"
                         "The required collection has an acquisition row"
 
                     for reference in [ "cc-5nrh-cgnq-4tr4-80b2-30"; "cc-0000-0000-0000-0000-98" ] do
@@ -365,8 +366,12 @@ let tests =
                                 .Replace("'<subject>'", "new-person")
                                 .Replace("'<name>'", "'Authored account'")
                                 .Replace(
-                                    "'<ROLE[@CASE-REF]>'",
-                                    CommandGrammar.quoteArgument ("CASE_READER@" + reference)
+                                    "'<JSON>'",
+                                    CommandGrammar.quoteArgument (
+                                        sprintf
+                                            """{"input:role":"CASE_READER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"%s"}}}"""
+                                            reference
+                                    )
                                 )
 
                         let submission = supplied |> words |> preview
@@ -393,11 +398,11 @@ let tests =
                                     [
                                         TaskInputId.Target InputTarget.Role,
                                         InputValue.Text "CASE_READER"
-                                        TaskInputId.Scope, InputValue.Text "CASE"
-                                        TaskInputId.Target(
-                                            InputTarget.Field BusinessField.CaseReference
-                                        ),
-                                        InputValue.Text reference
+                                        TaskInputId.Scope,
+                                        InputValue.GrantScope(
+                                            ClaimCore.TestSupport.Submissions.caseGrantReference
+                                                reference
+                                        )
                                     ]
                             ]
                             "Collection rows retain exact role, scope and reference")

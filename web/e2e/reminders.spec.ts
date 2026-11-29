@@ -541,9 +541,9 @@ test("paid description correction preserves payment, then a closed case accepts 
   ).toHaveCount(0);
   const pending = reminderRows(page);
   await expect(pending).toHaveCount(1);
-  await expect(pending).toContainText(ui("en", "due.INACTIVE.label"));
+  await expect(pending).toContainText(ui("en", "nextActionTiming.INACTIVE.label"));
   await expect(pending.locator("[data-column='timing']")).toHaveText(
-    ui("en", "due.INACTIVE.label"),
+    ui("en", "nextActionTiming.INACTIVE.label"),
   );
   await pending.locator("button[aria-haspopup]").click();
   await expect(page.locator('[data-menu-item="reminder.cancel"]')).toBeVisible();
@@ -582,7 +582,7 @@ test("paid description correction preserves payment, then a closed case accepts 
     revision: 1,
     pendingReminders: 0,
     needsNextAction: false,
-    due: "INACTIVE",
+    nextActionTiming: "INACTIVE",
   });
 });
 test("a single-line action retains raw linebreaks for core refusal instead of silently rewriting pasted text", async ({
@@ -899,7 +899,7 @@ test("published reminder rows show server timing in case and queue views across 
   );
   for (const item of await reminderRows(page).all()) {
     await expect(item.locator("..").locator('th[scope="rowgroup"]')).toContainText(
-      ui("ar", "due.INACTIVE.label"),
+      ui("ar", "nextActionTiming.INACTIVE.label"),
     );
     await expect(item.locator('[data-column="due"] .chip')).toHaveCount(0);
   }
@@ -1075,7 +1075,7 @@ test("@engine exact missing and wrong-parent reminders settle without parent ref
   const { caseReference: first } = await openCase(page, `FOREIGN-${randomUUID().slice(0, 8)}`);
   const foreign = await seedReminder(page, first, "Private foreign reminder", "2026-01-01");
   await page.goto("/cases");
-  const { caseReference: parent } = await openCase(page, `READABLE-${randomUUID().slice(0, 8)}`);
+  const { operationId: parentId } = await openCase(page, `READABLE-${randomUUID().slice(0, 8)}`);
   for (const id of [foreign.operationId, randomUUID()]) {
     const calls = { parent: 0, reminder: 0 };
     const count = (request: Request) => {
@@ -1088,7 +1088,7 @@ test("@engine exact missing and wrong-parent reminders settle without parent ref
       }
     };
     page.on("request", count);
-    await page.goto(`${referencePath(parent)}/reminders/${id}`);
+    await page.goto(`${casePath(parentId)}/reminders/${id}`);
     const selected = page.locator(".selected-reminder");
     await expect(selected.getByRole("alert")).toBeVisible();
     await expect.poll(() => calls).toEqual({ parent: 2, reminder: 2 });

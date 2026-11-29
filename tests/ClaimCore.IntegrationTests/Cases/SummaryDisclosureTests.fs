@@ -94,7 +94,7 @@ let private summaries () =
                     reader
                     {
                         Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture 100))
+                        Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture 100))
                     }
                     true
                 |> Async.AwaitTask

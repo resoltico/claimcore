@@ -32,7 +32,7 @@ const ownerGrants = async (page: Page, active: boolean) => {
             subject: source.ownerSubject,
           }),
         ),
-        inputs: { "input:role": role, "input:scope": "INSTALLATION" },
+        inputs: { "input:role": role, "input:scope": { kind: "INSTALLATION" } },
       });
       changed.push(role);
     }
@@ -50,7 +50,7 @@ const ownerGrants = async (page: Page, active: boolean) => {
               subject: source.ownerSubject,
             }),
           ),
-          inputs: { "input:role": role, "input:scope": "INSTALLATION" },
+          inputs: { "input:role": role, "input:scope": { kind: "INSTALLATION" } },
         });
       }
     }
@@ -198,8 +198,10 @@ test("revocation, disablement and rebinding retire only the affected authority",
       binding: await reviewedPeopleBinding(page, actorId),
       inputs: {
         "input:role": role,
-        "input:scope": "CASE",
-        "field:caseReference": fixture.reference,
+        "input:scope": {
+          kind: "CASE",
+          target: { kind: "REFERENCE", caseReference: fixture.reference },
+        },
       },
     });
   let restoreGrants: () => Promise<void> = () => Promise.resolve();

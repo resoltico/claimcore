@@ -142,6 +142,7 @@ module PersonScreen =
                     LinkRelation.View
                     (Link.CaseList
                         {
+                            ConsistentSnapshot = None
                             Page =
                                 {
                                     AfterCursor = None

@@ -119,7 +119,7 @@ const authorCaseGrant = async (user: ReturnType<typeof userEvent.setup>, locale:
   const reference = screen.getByRole("textbox", {
     name: locale.label,
   });
-  await user.type(reference, "bad reference");
+  await user.type(reference, "CC-0000-0000-0000-0000-01");
   return reference;
 };
 const expectReferenceDescription = (reference: HTMLElement, locale: Locale, invalid: boolean) => {
@@ -186,7 +186,7 @@ it.each(
       }),
     );
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveFocus();
+      expect(reference).toHaveFocus();
     });
     expect(preview).toHaveBeenCalledOnce();
     expect(preview.mock.calls[0]![0].input).toMatchObject({
@@ -196,7 +196,12 @@ it.each(
         expectedRevision: 1,
         actorId: "10000000-0000-4000-8000-000000000001",
       },
-      inputs: { "input:scope": "CASE", "field:caseReference": "bad reference" },
+      inputs: {
+        "input:scope": {
+          kind: "CASE",
+          target: { kind: "REFERENCE", caseReference: "CC-0000-0000-0000-0000-01" },
+        },
+      },
     });
     expect(reference).toHaveAttribute("aria-invalid", "true");
     expectReferenceDescription(reference, locale, true);

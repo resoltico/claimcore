@@ -163,11 +163,14 @@ let internal lifecycle fixture =
                 }
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseReference(CaseReference.format a.Reference)
+                    Scope =
+                        ClaimCore.TestSupport.Submissions.caseGrantReference (
+                            CaseReference.format a.Reference
+                        )
                 }
                 {
                     Role = Role.Auditor
-                    Scope = GrantTarget.CaseId b.CaseId
+                    Scope = GrantTarget.caseId b.CaseId
                 }
             ]
 
@@ -308,11 +311,11 @@ let internal lifecycle fixture =
                 }
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseId a.CaseId
+                    Scope = GrantTarget.caseId a.CaseId
                 }
                 {
                     Role = Role.Auditor
-                    Scope = GrantTarget.CaseId b.CaseId
+                    Scope = GrantTarget.caseId b.CaseId
                 }
             ]
 
@@ -378,13 +381,13 @@ let internal boundary fixture =
                 {
                     Role = Role.CaseReader
                     Scope =
-                        GrantTarget.CaseReference(
+                        ClaimCore.TestSupport.Submissions.caseGrantReference (
                             (CaseReference.format current.Reference).ToLowerInvariant()
                         )
                 }
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId current.CaseId
+                    Scope = GrantTarget.caseId current.CaseId
                 }
             ]
 
@@ -481,7 +484,7 @@ let internal boundary fixture =
                          ([
                              {
                                  Role = Role.Owner
-                                 Scope = GrantTarget.CaseId current.CaseId
+                                 Scope = GrantTarget.caseId current.CaseId
                              }
                          ])
                          |> List.map ClaimCore.TestSupport.Submissions.grant

@@ -45,6 +45,7 @@
     <Compile Include="Codecs/DiagnosticCode.fs" />
     <Compile Include="Codecs/WorkCodecs.fs" />
     <Compile Include="Codecs/ReadRowCodecs.fs" />
+    <Compile Include="Codecs/ViewCountCodecs.fs" />
     <Compile Include="Codecs/ResponseCodecs.fs" />
     <Compile Include="Codecs/PaymentPageCodecs.fs" />
     <Compile Include="Codecs/HumanDocumentCodecs.fs" />
@@ -55,7 +56,6 @@
     <Compile Include="Codecs/CaseTotalsCodecs.fs" />
     <Compile Include="Codecs/ReceiptCodecs.fs" />
     <Compile Include="Codecs/WorkReadCodecs.fs" />
-    <Compile Include="Codecs/ViewCountCodecs.fs" />
     <Compile Include="Codecs/ReplyCodecs.fs" />
     <Compile Include="Codecs/OperationLookupCodecs.fs" />
     <Compile Include="Codecs/HumanOperationCodecs.fs" />

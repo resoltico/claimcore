@@ -297,13 +297,15 @@
     "text": "無法將此帳戶設為此案件的負責人。",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "我負責的",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "已指派給我",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "由您負責的案件。能夠查看案件並不意味著您負責該案件。",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "目前檢視和讀取權限範圍內記錄為指派給您的工作。",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "未分配",
@@ -378,8 +380,9 @@
     "source": "06f9c12509e0"
   },
   "caseOrder.FOLLOW_UP.label": {
-    "text": "下一次跟進",
-    "source": "3fc2f012c68c"
+    "text": "下一步作業",
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "接收日期（最早優先）",
@@ -550,23 +553,23 @@
     "text": "案件工作中的任何值都不會改變。",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "非活動工作",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "已逾期",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "今日到期",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "無待辦提醒",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "即將到期",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "案件視圖",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "跟進狀態",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "下一步作業的時效",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "包括非活動案件工作",
@@ -1029,9 +1033,10 @@
     "text": "更多提醒：{count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "下一次跟進",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "下一步作業日期",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "此打開的案件尚未安排下一事項。",
@@ -1947,7 +1952,7 @@
     "text": "按負責人篩選您可查看的案件。僅有查看權限並不使任何人成為負責人。",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "按最早的待辦提醒為每個案件分類：已逾期、今天、即將到期、無待辦提醒或非活動。提醒隊列中的單條提醒日期使用另一篩選條件。",
     "source": "4ee74c3f8c1a"
   },
@@ -2811,6 +2816,11 @@
     "text": "請輸入非空的案件 UUID。",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "請選擇一個關聯案件，可使用案件編號或 ID。",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "單一案件範圍請選擇案件編號或 ID；所有案件範圍請勿填寫這兩項。",
     "source": "8cd27490b35d"
@@ -2818,6 +2828,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "請輸入非空的案件 UUID。",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "請選擇一個關聯案件，可使用案件編號或 ID。",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "單一案件範圍請選擇案件編號或 ID；所有案件範圍請勿填寫這兩項。",
@@ -3489,6 +3504,11 @@
     "text": "用於識別要移除的關聯。",
     "source": "374c20224541"
   },
+  "field.relatedCase.label": {
+    "text": "關聯案件",
+    "source": "6445a4fbb446",
+    "machineMade": true
+  },
   "field.relatedCaseReference.label": {
     "text": "關聯案件編號",
     "source": "7b16a01cff1f"
@@ -3950,10 +3970,6 @@
     "text": "今天到期的跟進事項",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "無可傳送的提醒",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "摘要電子郵件",
     "source": "81eb0536cde2"
@@ -4029,14 +4045,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "今天到期且尚未完成的跟進事項。",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "無提醒",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "沒有可納入每日摘要的提醒。",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "維運人員",
@@ -4923,6 +4931,36 @@
   "notice.receiptUnavailable": {
     "text": "無法取得收據。請使用原始操作 ID 查詢該操作。",
     "source": "f23e5cdf6158",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "案件篩選條件（JSON）",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "請提供不含分頁欄位的 JSON 物件，作為案件清單的篩選條件。",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "提醒篩選條件（JSON）",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "請提供不含分頁欄位的 JSON 物件，作為提醒清單的篩選條件。",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "維持相同的登記簿狀態",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "如果載入更多結果時登記簿發生變更，請從第一頁重新開始。",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

@@ -9,6 +9,9 @@ type SubmissionValue =
     | Integer of int64
     | Boolean of bool
     | Clear
+    | RelatedCase of CaseSelector
+    | GrantScope of AuthoredGrantScope
+    | InvalidSelection of Violation
     | Rows of Map<TaskInputId, SubmissionValue> list
 
 [<RequireQualifiedAccess>]
@@ -180,6 +183,16 @@ module OperationSubmission =
             | Some issues -> Error(SubmissionProblem.Rejected(Refusal.InvalidInput issues))
             | None -> errors |> List.tryHead |> Option.map Error |> Option.defaultValue (Ok())
 
+    let private selectionIssue input selector =
+        CaseSelector.admit selector
+        |> Result.map ignore
+        |> Result.mapError (issue input)
+
+    let private missingInput input =
+        match input with
+        | TaskInputId.Target InputTarget.LinkTarget -> Violation.RelatedCaseRequired
+        | _ -> Violation.TextRequired
+
     let rec private validate
         (inputs: TaskInputDeclaration list)
         (declaredCollections: TaskCollectionDeclaration list)
@@ -203,11 +216,31 @@ module OperationSubmission =
                 |> List.map (fun input ->
                     match Map.tryFind input.Input values with
                     | None when input.Mode = TaskInputMode.Required ->
-                        Error(issue input.Input Violation.TextRequired)
+                        Error(issue input.Input (missingInput input.Input))
                     | Some SubmissionValue.Clear when
                         not input.Clearable || input.Mode = TaskInputMode.Required
                         ->
                         Error(issue input.Input Violation.TextRequired)
+                    | Some(SubmissionValue.InvalidSelection violation) ->
+                        let target =
+                            match input.Input, violation with
+                            | TaskInputId.Scope, Violation.CaseSelectionInvalid ->
+                                field BusinessField.CaseReference
+                            | TaskInputId.Scope, Violation.CaseIdRequired -> TaskInputId.CaseId
+                            | _ -> input.Input
+
+                        Error(issue target violation)
+                    | Some(SubmissionValue.RelatedCase selector) when
+                        input.Input = target InputTarget.LinkTarget
+                        ->
+                        selectionIssue input.Input selector
+                    | Some(SubmissionValue.GrantScope scope) when input.Input = TaskInputId.Scope ->
+                        match scope with
+                        | AuthoredGrantScope.Installation -> Ok()
+                        | AuthoredGrantScope.Case selector ->
+                            selectionIssue (field BusinessField.CaseReference) selector
+                    | Some(SubmissionValue.RelatedCase _ | SubmissionValue.GrantScope _) ->
+                        Error SubmissionProblem.Shape
                     | Some(SubmissionValue.Rows _) -> Error SubmissionProblem.Shape
                     | Some(SubmissionValue.Text _) when input.Atom <> TaskAtom.Text ->
                         Error SubmissionProblem.Shape
@@ -258,6 +291,17 @@ module OperationSubmission =
             | SubmissionValue.Integer value -> Some(InputValue.Integer value)
             | SubmissionValue.Boolean value -> Some(InputValue.Boolean value)
             | SubmissionValue.Clear -> Some InputValue.Null
+            | SubmissionValue.RelatedCase selector ->
+                CaseSelector.admit selector
+                |> Result.toOption
+                |> Option.map InputValue.RelatedCase
+            | SubmissionValue.GrantScope AuthoredGrantScope.Installation ->
+                Some(InputValue.GrantScope GrantTarget.Installation)
+            | SubmissionValue.GrantScope(AuthoredGrantScope.Case selector) ->
+                CaseSelector.admit selector
+                |> Result.toOption
+                |> Option.map (GrantTarget.Case >> InputValue.GrantScope)
+            | SubmissionValue.InvalidSelection _
             | SubmissionValue.Rows _ -> None
 
         let scalars =
@@ -718,29 +762,62 @@ module SubmissionAssembly =
     let private target input = TaskInputId.Target input
     let private reference = SubmissionDeclarations.caseReferenceInput
 
-    /// Authored selection owns scope. Absence alone permits the installation default.
-    let scope inputs =
-        if Map.containsKey TaskInputId.Scope inputs then
-            inputs
-        else
-            match
-                SubmissionDeclarations.scopeRule
-                    None
-                    (Map.containsKey SubmissionDeclarations.caseIdInput inputs)
-                    (Map.containsKey reference inputs)
-            with
-            | Some rule ->
-                Map.add
-                    SubmissionDeclarations.scopeInput
-                    (SubmissionValue.Text(
-                        if rule.Input.IsSome then
-                            SubmissionDeclarations.caseScope
-                        else
-                            SubmissionDeclarations.installationScope
-                    ))
-                    inputs
-            | None -> inputs // Keep contradictory authored alternatives for visible admission refusal.
+    let private select referenceKey idKey invalid values =
+        match Map.tryFind referenceKey values, Map.tryFind idKey values with
+        | Some(SubmissionValue.Text raw), None -> Ok(CaseSelector.Reference raw)
+        | None, Some(SubmissionValue.Text raw) ->
+            match Guid.TryParseExact(raw, "D") with
+            | true, id ->
+                CaseId.create id
+                |> Option.map (CaseSelector.Id >> Ok)
+                |> Option.defaultValue (Error Violation.CaseIdRequired)
+            | _ -> Error Violation.CaseIdRequired
+        | _ -> Error invalid
 
+    let acquireSelections (declaration: TaskDeclaration) values =
+        let related = target InputTarget.LinkTarget
+
+        let has input =
+            declaration.Inputs |> List.exists (fun item -> item.Input = input)
+
+        let assemble wrap result =
+            match result with
+            | Ok selection -> wrap selection
+            | Error violation -> SubmissionValue.InvalidSelection violation
+
+        if has related && not (Map.containsKey related values) then
+            let reference = target InputTarget.LinkTargetReference
+            let id = target InputTarget.LinkTargetId
+
+            let value =
+                select reference id Violation.RelatedCaseRequired values
+                |> assemble SubmissionValue.RelatedCase
+
+            values |> Map.remove reference |> Map.remove id |> Map.add related value
+        elif has TaskInputId.Scope then
+            let id = SubmissionDeclarations.caseIdInput
+            let selected = Map.containsKey reference values || Map.containsKey id values
+
+            let scope =
+                match Map.tryFind TaskInputId.Scope values with
+                | Some(SubmissionValue.GrantScope _) as existing -> existing
+                | Some(SubmissionValue.Text "INSTALLATION") when not selected ->
+                    Some(SubmissionValue.GrantScope AuthoredGrantScope.Installation)
+                | Some(SubmissionValue.Text "INSTALLATION") ->
+                    Some(SubmissionValue.InvalidSelection Violation.CaseSelectionInvalid)
+                | _ when selected ->
+                    select reference id Violation.CaseSelectionInvalid values
+                    |> assemble (AuthoredGrantScope.Case >> SubmissionValue.GrantScope)
+                    |> Some
+                | existing -> existing
+
+            let values = values |> Map.remove reference |> Map.remove id
+
+            scope
+            |> Option.map (fun value -> Map.add TaskInputId.Scope value values)
+            |> Option.defaultValue values
+        else
+            values
 
     /// Missing selection is a draft placeholder; malformed or competing authored alternatives refuse.
     let caseSelection inputs =
@@ -786,10 +863,7 @@ module SubmissionAssembly =
                 inputs
                 (defaults declaration)
 
-        if declaration.Inputs |> List.exists (fun input -> input.Input = TaskInputId.Scope) then
-            scope values
-        else
-            values
+        acquireSelections declaration values
 
     /// UPDATE seeds are display hints even when a current control cannot edit them.
     /// Only declared non-UPDATE values outside Editable are immutable authored selections.

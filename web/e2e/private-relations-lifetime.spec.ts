@@ -1,3 +1,4 @@
+import { chooseOption } from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
 import type { ResponseFor } from "@contracts/client";
 import { expect, test, type Page } from "./fixtures";
@@ -58,7 +59,7 @@ test("separate browser sessions lose restricted related facts on activation @eng
       operationId: operationId(),
       task: "link.add",
       binding: { kind: "LINK", target: { kind: "ID", caseId: sourceId } },
-      inputs: { "input:relatedCaseId": targetId, "input:linkNote": relation },
+      inputs: { "input:relatedCase": { kind: "ID", caseId: targetId }, "input:linkNote": relation },
     });
     const { issuer, ownerSubject } = await syntheticPrincipals();
     const owner = await selectedActor(operator, { kind: "HUMAN", issuer, subject: ownerSubject });
@@ -73,8 +74,10 @@ test("separate browser sessions lose restricted related facts on activation @eng
         binding: await reviewedPeopleBinding(operator, owner),
         inputs: {
           "input:role": role,
-          "input:scope": caseId === undefined ? "INSTALLATION" : "CASE",
-          ...(caseId === undefined ? {} : { "input:caseId": caseId }),
+          "input:scope":
+            caseId === undefined
+              ? { kind: "INSTALLATION" }
+              : { kind: "CASE", target: { kind: "ID", caseId } },
         },
       });
     await change("people.grant", "CASE_READER", sourceId);
@@ -147,7 +150,7 @@ test("peer erasure removes relationship details from an unchanged source on acti
     operationId: linkId,
     task: "link.add",
     binding: { kind: "LINK", target: source },
-    inputs: { "input:relatedCaseId": peerId, "input:linkNote": privateNote },
+    inputs: { "input:relatedCase": { kind: "ID", caseId: peerId }, "input:linkNote": privateNote },
   });
   await page.goto(casePath(sourceId));
   const workspace = page.locator(".case-workspace");
@@ -160,6 +163,29 @@ test("peer erasure removes relationship details from an unchanged source on acti
   const oldReceipt = await workRequest(page, "operation.get", { operationId: linkId });
   expect(oldReceipt.outcome.kind).toBe("ACCEPTED");
   expect(JSON.stringify(oldReceipt)).toContain(linkId);
+
+  const detachId = operationId();
+  await applyPeople(page, {
+    operationId: detachId,
+    task: "link.remove",
+    binding: { kind: "LINK", target: source, linkId },
+    inputs: {},
+  });
+  const detached = async () => {
+    const history = await workRequest(page, "case.timeline", { target: source });
+    if (history.outcome.kind !== "SUCCEEDED") {
+      throw new Error("Expected readable source Activity.");
+    }
+    return history.outcome.data.items.find((item) => item.operationId === detachId);
+  };
+  expect(await detached()).toMatchObject({ subject: { task: "link.remove", partId: linkId } });
+
+  await applyPeople(page, {
+    operationId: operationId(),
+    task: "link.add",
+    binding: { kind: "LINK", target: source },
+    inputs: { "input:relatedCase": { kind: "ID", caseId: peerId }, "input:linkNote": privateNote },
+  });
 
   const cookies = await authenticateSteward(browser, baseURL);
   const separate = await browser.newContext({ baseURL: baseURL!, ignoreHTTPSErrors: true });
@@ -197,6 +223,7 @@ test("peer erasure removes relationship details from an unchanged source on acti
     expect(history.outcome.kind).toBe("SUCCEEDED");
     expect(JSON.stringify(history)).toContain(linkId);
     expect(JSON.stringify(history)).not.toContain(privateNote);
+    expect(await detached()).toMatchObject({ subject: null, changes: { kind: "WITHHELD" } });
     const receipt = await workRequest(page, "operation.get", { operationId: linkId });
     expect(receipt.outcome.kind).toBe("ACCEPTED");
     expect(JSON.stringify(receipt)).toContain(linkId);
@@ -205,4 +232,99 @@ test("peer erasure removes relationship details from an unchanged source on acti
   } finally {
     await separate.close();
   }
+});
+
+test("corrects a required related-case selection in place and records both alternatives", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await openAuthenticated(page);
+
+  const open = async () => {
+    const caseId = operationId();
+    await applyPeople(page, {
+      operationId: caseId,
+      task: "case.open",
+      binding: { kind: "CASE", expectedRevision: 0 },
+      inputs: {},
+    });
+    const observation = await workRequest(page, "case.get", { target: { kind: "ID", caseId } });
+    if (observation.outcome.kind !== "SUCCEEDED") {
+      throw new Error("A new case should be readable.");
+    }
+    return { caseId, reference: observation.outcome.data.caseReference };
+  };
+
+  const source = await open();
+  const byReference = await open();
+  const byId = await open();
+  await page.goto(casePath(source.caseId));
+
+  let previews = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/operation.preview") {
+      previews += 1;
+    }
+  });
+  const add = () => page.getByRole("button", { name: "Add related case", exact: true }).click();
+  const editor = page.getByRole("dialog");
+  const mode = editor.getByRole("combobox", { name: "Select case by" });
+  const reference = editor.getByRole("textbox", { name: "Related case reference", exact: true });
+  const id = editor.getByRole("textbox", { name: "Related case ID", exact: true });
+  const review = editor.getByRole("button", { name: "Review changes", exact: true });
+  const blank = async (field: typeof reference) => {
+    await review.click();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAccessibleDescription("Choose a related case by reference or ID.");
+    expect(previews).toBe(0);
+  };
+  const record = async (
+    target: { kind: "REFERENCE"; caseReference: string } | { kind: "ID"; caseId: string },
+  ) => {
+    const submitted = page.waitForRequest(
+      (request) => new URL(request.url()).pathname === "/api/operation.preview",
+    );
+    await review.click();
+    expect((await submitted).postDataJSON()).toMatchObject({
+      task: "link.add",
+      inputs: { "input:relatedCase": target },
+    });
+    await editor.locator("[data-confirm-operation]").click();
+    await expect(editor).toHaveCount(0);
+  };
+
+  await add();
+  await blank(reference);
+  await reference.fill(byReference.reference);
+  await chooseOption(page, mode, "ID");
+  await expect(reference).toHaveCount(0);
+  await id.fill(byId.caseId);
+  await id.clear();
+  await blank(id);
+  await chooseOption(page, mode, "REFERENCE");
+  await expect(id).toHaveCount(0);
+  await reference.fill(byReference.reference);
+  await record({ kind: "REFERENCE", caseReference: byReference.reference });
+
+  await add();
+  await chooseOption(page, mode, "ID");
+  await id.fill(byId.caseId);
+  await record({ kind: "ID", caseId: byId.caseId });
+  const current = await workRequest(page, "case.get", {
+    target: { kind: "ID", caseId: source.caseId },
+  });
+  expect(current.outcome).toMatchObject({
+    kind: "SUCCEEDED",
+    data: {
+      relatedCases: {
+        outgoing: expect.arrayContaining([
+          expect.objectContaining({
+            case: expect.objectContaining({ caseId: byReference.caseId }),
+          }),
+          expect.objectContaining({ case: expect.objectContaining({ caseId: byId.caseId }) }),
+        ]),
+      },
+    },
+  });
 });

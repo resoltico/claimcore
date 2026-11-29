@@ -117,7 +117,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
         "input:principal.issuer": "",
         "input:principal.subject": subjectValue,
         "input:profile.displayName": profileName,
-        "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+        "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
       },
     }),
   });
@@ -160,6 +160,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
       exact: true,
     })
     .check();
+  await editor.getByRole("radio", { name: "All cases", exact: true }).check();
   await subject.fill("");
   const first = page.waitForResponse((reply) => reply.url().endsWith("/api/operation.preview"));
   await editor
@@ -216,7 +217,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
       "input:principal.issuer": source.issuer,
       "input:principal.subject": "",
       "input:profile.displayName": profileName,
-      "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+      "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
     },
   });
   await subject.fill(subjectValue);
@@ -258,7 +259,7 @@ test("people refusal preserves authored input through Settings and needs a fresh
       "input:principal.issuer": source.issuer,
       "input:principal.subject": subjectValue,
       "input:profile.displayName": profileName,
-      "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+      "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
     },
   });
   const correctedId = operationId(corrected);

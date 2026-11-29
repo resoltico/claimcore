@@ -18,9 +18,9 @@ let tests =
                 (fun () ->
                     for value in
                         [
-                            """{"query":"case.list","selection":{"view":"MINE"}}"""
+                            """{"query":"case.list","selection":{"view":"MINE","nextActionTiming":"OVERDUE"}}"""
                             """{"query":"case.timeline","selection":{"target":{"kind":"REFERENCE","caseReference":"A"},"filter":"FACTS"}}"""
-                            """{"query":"reminder.list","selection":{"assignment":"MINE","state":"PENDING","due":"TODAY","target":{"kind":"REFERENCE","caseReference":"A"}}}"""
+                            """{"query":"reminder.list","selection":{"assignment":"ASSIGNED_TO_ME","state":"PENDING","due":"TODAY","target":{"kind":"REFERENCE","caseReference":"A"}}}"""
                             """{"query":"people.history","selection":{"actorId":"10000000-0000-4000-8000-000000000001"}}"""
                         ] do
                         Expect.isOk (admit value) "Existing query selection"
@@ -30,6 +30,10 @@ let tests =
                             """{"query":"case.payments","selection":{}}"""
                             """{"query":"case.list","selection":{"cursor":"old"}}"""
                             """{"query":"case.list","selection":{"limit":1}}"""
+                            """{"query":"case.list","selection":{"due":"TODAY"}}"""
+                            """{"query":"case.list","selection":{"assignment":"MINE"}}"""
+                            """{"query":"reminder.list","selection":{"nextActionTiming":"TODAY"}}"""
+                            """{"query":"reminder.list","selection":{"assignment":"MINE"}}"""
                             """{"query":"reminder.list","selection":{"state":"INVALID"}}"""
                             """{"query":"people.history","selection":{},"representation":"CSV"}"""
                         ] do

@@ -481,28 +481,29 @@ module TimelineCodecs =
             | _ -> true)
 
     let private subject =
-        (record (fun kind id revision ->
+        (record (fun kind id revision task ->
             {
                 TimelineSubject.PartKind = kind
                 PartId = id
                 Revision = revision
+                Task = task
             })
         : Fields<TimelineSubject, _>)
         |> field "partKind" _.PartKind (VocabularyCodec.create PartKind.vocabulary)
         |> field "partId" _.PartId uuid
         |> field "revision" _.Revision positiveRevision
+        |> field "task" _.Task TaskVocabulary.codec
         |> build
         |> named "TimelineSubject"
 
     let timelineEntry =
-        (record (fun operation position hash at author task subject changes ->
+        (record (fun operation position hash at author subject changes ->
             {
                 CaseTimelineEntry.OperationId = operation
                 Position = position
                 OperationHash = hash
                 RecordedAt = at
                 RecordedBy = author
-                Task = task
                 Subject = subject
                 Changes = changes
             })
@@ -512,8 +513,7 @@ module TimelineCodecs =
         |> field "operationHash" _.OperationHash LedgerCodecs.hash
         |> field "recordedAt" _.RecordedAt instant
         |> field "recordedBy" _.RecordedBy ActorCodecs.actorRef
-        |> field "task" _.Task TaskVocabulary.codec
-        |> field "subject" _.Subject subject
+        |> field "subject" _.Subject (nullable subject)
         |> field "changes" _.Changes changes
         |> build
         |> named "CaseTimelineEntry"

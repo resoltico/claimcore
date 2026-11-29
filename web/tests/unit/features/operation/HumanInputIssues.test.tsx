@@ -13,7 +13,9 @@ const issue: HumanInputIssue = {
     arguments: [],
   },
 };
-const rejection = (issues: ReadonlyArray<HumanInputIssue>): HumanRejection => ({
+const rejection = (
+  issues: ReadonlyArray<HumanInputIssue>,
+): Extract<HumanRejection, { kind: "INPUT" }> => ({
   kind: "INPUT",
   issues,
   advice: {
@@ -39,6 +41,8 @@ it("keeps an unbound semantic issue visible", () => {
   render(
     <OperationErrors
       model={{
+        task: operationTask("people.admit"),
+        values: {},
         notice: {
           kind: "human",
           advice: value.advice,
@@ -51,36 +55,47 @@ it("keeps an unbound semantic issue visible", () => {
   expect(screen.getByText("Before")).toBeVisible();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
 });
-it("focuses the submitted row key even when its displayed order differs", async () => {
-  const row: HumanInputIssue = {
-    ...issue,
-    input: "input:role",
-    row: 1,
-  };
-  const value = rejection([row]);
-  const projection = projectTaskIssues([row], operationTask("people.admit"), {
+it("distinguishes repeated Core issues by current row label and focuses their stable keys", async () => {
+  const first: HumanInputIssue = { ...issue, input: "input:role", row: 0 };
+  const second: HumanInputIssue = { ...first, row: 1 };
+  const value = rejection([first, second, issue]);
+  const task = operationTask("people.admit");
+  const projection = projectTaskIssues(value.issues, task, {
     peopleGrants: ["original-a", "original-b"],
   });
-  const key = taskRowInputKey("peopleGrants", "original-b", "input:role");
+  const firstKey = taskRowInputKey("peopleGrants", "original-a", "input:role");
+  const secondKey = taskRowInputKey("peopleGrants", "original-b", "input:role");
   render(
     <>
-      <input aria-label="Moved submitted row" name={key} />
+      <input aria-label="Current first row" name={secondKey} />
+      <input aria-label="Current second row" name={firstKey} />
       <OperationErrors
         model={{
-          notice: {
-            kind: "human",
-            advice: value.advice,
+          task,
+          values: {
+            peopleGrants: {
+              kind: "COLLECTION",
+              rows: [
+                { key: "original-b", values: {} },
+                { key: "original-a", values: {} },
+              ],
+            },
           },
+          notice: { kind: "human", advice: value.advice },
           fieldErrors: projection.fields,
           rejection: value,
         }}
       />
     </>,
   );
-  await userEvent.click(screen.getByRole("link"));
-  expect(
-    screen.getByRole("textbox", {
-      name: "Moved submitted row",
-    }),
-  ).toHaveFocus();
+  const user = userEvent.setup();
+  const links = screen.getAllByRole("link");
+  expect(links).toHaveLength(2);
+  expect(links[0]).toHaveAccessibleName("Role 2, Role — Before");
+  expect(links[1]).toHaveAccessibleName("Role 1, Role — Before");
+  expect(screen.getAllByText("Before", { exact: true })).toHaveLength(3);
+  await user.click(links[0]!);
+  expect(screen.getByRole("textbox", { name: "Current second row" })).toHaveFocus();
+  await user.click(links[1]!);
+  expect(screen.getByRole("textbox", { name: "Current first row" })).toHaveFocus();
 });

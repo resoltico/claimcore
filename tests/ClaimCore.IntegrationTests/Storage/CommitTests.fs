@@ -99,8 +99,8 @@ let private lostDigestCompletion drop (database: PostgresFixture.Database) =
         do!
             VerificationSupport.sql
                 database
-                """INSERT INTO claimcore.digest_runs(actor_id,digest_date,claim_id,claimed_at,deadline,started_at)
-                   SELECT $1,DATE '2026-11-22',$2,now,now+interval '1 minute',now
+                """INSERT INTO claimcore.digest_runs(actor_id,scheduled_date,authorized_date,attempt_id,authorized_at,deadline)
+                   SELECT $1,DATE '2026-11-22',DATE '2026-11-22',$2,now,now+interval '1 minute'
                    FROM (SELECT clock_timestamp() AS now) observation"""
                 [| box (id database.Fixture 1); box claim |]
 
@@ -144,10 +144,18 @@ let private lostDigestCompletion drop (database: PostgresFixture.Database) =
             expected
             "An uncertain commit is resolved only by the stored terminal state"
 
-        let! secondStart =
-            DigestStorage.start database.RuntimeSource database.Installation claim token
+        let! attempts =
+            DatabaseSession.read database.RuntimeSource token (fun connection ->
+                DatabaseSession.rows
+                    connection
+                    "SELECT count(*) FROM claimcore.digest_runs WHERE attempt_id=$1"
+                    [| box claim |]
+                    token)
 
-        Expect.isNone secondStart "Neither commit outcome permits another relay submission"
+        Expect.equal
+            (DatabaseSession.value<int64> 0 attempts.Head)
+            1L
+            "Either outcome retains the authorization identity"
     }
 
 let private lostLookup drop (database: PostgresFixture.Database) =

@@ -297,13 +297,15 @@
     "text": "이 계정을 이 청구 건의 담당자로 지정할 수 없습니다.",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "내 담당",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "나에게 배정됨",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "내가 담당하는 청구 건입니다. 청구 건을 볼 수 있다고 해서 담당자가 되는 것은 아닙니다.",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "현재 보기와 읽기 권한의 범위에서 나에게 배정된 것으로 기록된 업무입니다.",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "미지정",
@@ -378,8 +380,9 @@
     "source": "06f9c12509e0"
   },
   "caseOrder.FOLLOW_UP.label": {
-    "text": "다음 후속 조치",
-    "source": "3fc2f012c68c"
+    "text": "다음 조치",
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "접수일(오래된 순)",
@@ -550,23 +553,23 @@
     "text": "청구 건 업무 값이 변경되지 않습니다.",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "비활성 업무",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "기한 초과",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "오늘 기한",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "미완료 후속 조치 없음",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "예정",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "청구 건 보기",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "후속 조치 상태",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "다음 조치 시점",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "비활성 청구 건 업무 포함",
@@ -1029,9 +1033,10 @@
     "text": "추가 후속 조치: {count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "다음 후속 조치",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "다음 조치 날짜",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "진행 중인 이 청구 건에는 다음 조치가 계획되어 있지 않습니다.",
@@ -1947,7 +1952,7 @@
     "text": "볼 수 있는 청구 건을 담당자로 필터링합니다. 보기 권한만으로 담당자가 되지는 않습니다.",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "가장 빠른 미완료 후속 조치를 기준으로 각 청구 건을 기한 초과, 오늘, 예정, 미완료 후속 조치 없음 또는 비활성으로 분류합니다. 개별 후속 조치 대기열의 날짜에는 별도의 필터가 적용됩니다.",
     "source": "4ee74c3f8c1a"
   },
@@ -2811,6 +2816,11 @@
     "text": "비어 있지 않은 청구 건 UUID를 입력하세요.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "참조 번호 또는 ID로 관련 청구 건을 선택하세요.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "청구 건 범위에는 참조 번호 또는 ID 중 하나를 선택하고, 모든 청구 건에는 둘 다 사용하지 마세요.",
     "source": "8cd27490b35d"
@@ -2818,6 +2828,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "비어 있지 않은 청구 건 UUID를 입력하세요.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "참조 번호 또는 ID로 관련 청구 건을 선택하세요.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "청구 건 범위에는 참조 번호 또는 ID 중 하나를 선택하고, 모든 청구 건에는 둘 다 사용하지 마세요.",
@@ -3489,6 +3504,11 @@
     "text": "제거할 연결을 식별합니다.",
     "source": "374c20224541"
   },
+  "field.relatedCase.label": {
+    "text": "관련 청구 건",
+    "source": "6445a4fbb446",
+    "machineMade": true
+  },
   "field.relatedCaseReference.label": {
     "text": "관련 청구 건 참조",
     "source": "7b16a01cff1f"
@@ -3950,10 +3970,6 @@
     "text": "오늘 예정된 후속 조치",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "보낼 알림 없음",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "요약 이메일",
     "source": "81eb0536cde2"
@@ -4029,14 +4045,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "오늘이 예정일인 미완료 후속 조치입니다.",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "비어 있음",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "일일 요약에 포함할 알림이 없었습니다.",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "운영자",
@@ -4923,6 +4931,36 @@
   "notice.receiptUnavailable": {
     "text": "접수 기록을 사용할 수 없습니다. 원래 작업 ID로 작업을 조회하세요.",
     "source": "f23e5cdf6158",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "사건 선택 조건 (JSON)",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "페이지 나누기 필드가 없는 JSON 객체로 사건 목록의 선택 조건을 입력하세요.",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "알림 선택 조건 (JSON)",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "페이지 나누기 필드가 없는 JSON 객체로 알림 목록의 선택 조건을 입력하세요.",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "동일한 등록부 상태 유지",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "추가 결과를 불러오는 중에 등록부가 변경되면 첫 페이지부터 다시 시작하세요.",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

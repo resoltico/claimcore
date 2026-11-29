@@ -1,7 +1,7 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 
 import type { RequestByEndpoint } from "@contracts/client";
-import { fields } from "../support/service-ui.fixtures";
 import { caseDocumentInput } from "../support/case-document.fixtures";
 import { requestText, endpointResponse } from "../support/transport-response.fixtures";
 import { reviewConfirm } from "../support/review-controls";
@@ -80,7 +80,7 @@ const stubReview = (
                   kind: "REVIEW",
                   confirmation: {
                     kind: "CASE_REFERENCE",
-                    reference: fields.caseReference,
+                    reference: fixtureReference,
                   },
                   consequence: task.consequence,
                 },
@@ -201,10 +201,10 @@ it.each([
       const confirmation = screen.getByRole("textbox", {
         name: "Case reference (exact)",
       });
-      await user.type(confirmation, fields.caseReference.toLowerCase());
+      await user.type(confirmation, fixtureReference.toLowerCase());
       expect(reviewConfirm()).toBeDisabled();
       await user.clear(confirmation);
-      await user.type(confirmation, fields.caseReference);
+      await user.type(confirmation, fixtureReference);
     }
     expect(reviewConfirm()).not.toBeDisabled();
     expect(screen.queryByRole("checkbox")).toBeNull();

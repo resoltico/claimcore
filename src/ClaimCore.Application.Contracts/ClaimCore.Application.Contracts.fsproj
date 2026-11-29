@@ -18,13 +18,13 @@
     <Compile Include="Receipts.fs" />
     <Compile Include="Verification.fs" />
     <Compile Include="Timeline.fs" />
+    <Compile Include="ViewCounts.fs" />
     <Compile Include="CasePages.fs" />
     <Compile Include="CaseTotals.fs" />
     <Compile Include="PeoplePages.fs" />
     <Compile Include="WorkReads.fs" />
     <Compile Include="TaskIdentities.fs" />
     <Compile Include="Disclosure.fs" />
-    <Compile Include="ViewCounts.fs" />
     <Compile Include="Replies.fs" />
     <Compile Include="ExportSelection.fs" />
     <Compile Include="EndpointDeclarations.fs" />

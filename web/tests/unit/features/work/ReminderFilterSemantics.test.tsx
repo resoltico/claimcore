@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { stubViewCounts } from "../../../support/dashboard-context.fixtures";
+import { beforeEach, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, screen, waitFor } from "../../../support/presentation-test-support";
 import { mockEndpoint } from "../../../support/endpoint-mocks";
@@ -12,6 +13,8 @@ import {
 } from "../../../support/reminder-selection.fixtures";
 import { navigate } from "../../../../src/routing/navigation";
 import { ReminderQueue } from "../../../../src/features/work/ReminderQueue";
+
+beforeEach(stubViewCounts);
 
 it("shows the owner Pending/active default in manual mode while leaving ordinary missing request fields missing", async () => {
   const reads = mockEndpoint("reminder.list").mockResolvedValue(selectionPage([pendingOpen]));
@@ -59,7 +62,11 @@ it("shows the owner view defaults and preserves an explicit false contrast again
   navigate("/reminders?view=COMPLETED", true);
   render(<ReminderQueue />);
   expect(await screen.findByText("Completed closed reminder")).toBeVisible();
-  expect(reads.mock.calls[0]?.[1]).toEqual({ view: "COMPLETED", limit: 50 });
+  expect(reads.mock.calls[0]?.[1]).toEqual({
+    view: "COMPLETED",
+    consistentSnapshot: true,
+    limit: 50,
+  });
   expect(screen.getByRole("combobox", { name: "Reminder state" })).toHaveTextContent("Any");
   await userEvent.click(
     screen.getByRole("button", { name: /^(?:More filters|Filters \(\d+\))$/u }),
@@ -72,6 +79,7 @@ it("shows the owner view defaults and preserves an explicit false contrast again
   await waitFor(() => {
     expect(reads.mock.calls[1]?.[1]).toEqual({
       view: "COMPLETED",
+      consistentSnapshot: true,
       includeInactive: false,
       limit: 50,
     });
@@ -110,6 +118,7 @@ it("keeps false and Any through a supplied-target page continuation, clear restr
   await waitFor(() => {
     expect(reads.mock.calls.at(-1)?.[1]).toEqual({
       view: "COMPLETED",
+      consistentSnapshot: true,
       state: "ANY",
       includeInactive: false,
       limit: 50,
@@ -125,6 +134,7 @@ it("keeps false and Any through a supplied-target page continuation, clear restr
   await waitFor(() => {
     expect(reads.mock.calls.at(-1)?.[1]).toEqual({
       view: "COMPLETED",
+      consistentSnapshot: true,
       state: "ANY",
       includeInactive: false,
       limit: 50,

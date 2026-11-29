@@ -1,10 +1,10 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 
 import { beforeEach, describe, it, expect, vi } from "vitest";
 import { service } from "../../src/api/service";
 import { initialOperationValues, assembleOperation } from "../../src/operation/operationForm";
 import { operationEntry } from "../../src/protocol/operationCatalog";
-import { fields } from "../support/service-ui.fixtures";
 import { endpoints, consumerContractIdentity } from "@contracts/client";
 import { wireResponse } from "../support/reply.fixtures";
 describe("core act metadata", () => {
@@ -31,7 +31,7 @@ describe("core act metadata", () => {
         { ...close, "field:outcome": "OTHER" },
         {
           kind: "CASE",
-          target: { kind: "REFERENCE", caseReference: fields.caseReference },
+          target: { kind: "REFERENCE", caseReference: fixtureReference },
           expectedRevision: 1,
         },
         "10000000-0000-4000-8000-000000000001",
@@ -41,7 +41,7 @@ describe("core act metadata", () => {
       task: "case.close",
       binding: {
         kind: "CASE",
-        target: { kind: "REFERENCE", caseReference: fields.caseReference },
+        target: { kind: "REFERENCE", caseReference: fixtureReference },
         expectedRevision: 1,
       },
       inputs: { "field:outcome": "OTHER" },

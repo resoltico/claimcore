@@ -168,8 +168,8 @@ it("keeps null timing for terminal and inactive parent observations without gues
   const items = [
     row(1, { kind: "ABSENT", reasonId: "label.none" }, "COMPLETED"),
     row(2, { kind: "ABSENT", reasonId: "label.none" }, "CANCELLED"),
-    row(3, { kind: "CODE", vocabulary: "due", token: "INACTIVE" }),
-    row(4, { kind: "CODE", vocabulary: "due", token: "INACTIVE" }),
+    row(3, { kind: "CODE", vocabulary: "nextActionTiming", token: "INACTIVE" }),
+    row(4, { kind: "CODE", vocabulary: "nextActionTiming", token: "INACTIVE" }),
   ];
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response("reminder.list", documentFor(items))));
   const view = render(<ReminderList filter={{ includeInactive: true }} />);

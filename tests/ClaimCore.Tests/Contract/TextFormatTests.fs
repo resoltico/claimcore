@@ -31,7 +31,7 @@ let private restored (name: string) =
 
     root.ToJsonString()
     |> Text.Encoding.UTF8.GetBytes
-    |> ClaimCore.RecordFormat.CaseRecord.decodeSnapshot
+    |> ClaimCore.RecordFormat.CaseRecord.decodeSnapshot (opened ()).Reference
 
 let private authored name =
     let values =

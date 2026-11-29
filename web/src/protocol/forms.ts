@@ -13,7 +13,12 @@ export type FormCollection = Readonly<{
 }>;
 export type GrantTargetDraft = Readonly<{
   kind: "GRANT_TARGET";
-  selection: { kind: "INSTALLATION" } | { kind: "REFERENCE" | "ID"; text: string };
+  selection: { kind: "INSTALLATION" | "UNSELECTED" } | { kind: "REFERENCE" | "ID"; text: string };
+}>;
+export type RelatedCaseDraft = Readonly<{
+  kind: "RELATED_CASE";
+  mode: "REFERENCE" | "ID";
+  text: string;
 }>;
 export type FormValue =
   | null
@@ -23,7 +28,8 @@ export type FormValue =
   | ReadonlyArray<string>
   | LocalizedAmount
   | FormCollection
-  | GrantTargetDraft;
+  | GrantTargetDraft
+  | RelatedCaseDraft;
 export type FormValues = Readonly<Record<string, FormValue>>;
 export const isLocalizedAmount = (value: FormValue | undefined): value is LocalizedAmount =>
   typeof value === "object" &&
@@ -41,3 +47,8 @@ export const formValueText = (value: FormValue | undefined): string => {
   }
   return typeof value === "object" && value !== null ? "" : String(value ?? "");
 };
+
+export const relatedCaseDraft = (value: FormValue | undefined): RelatedCaseDraft =>
+  typeof value === "object" && value !== null && "kind" in value && value.kind === "RELATED_CASE"
+    ? value
+    : { kind: "RELATED_CASE", mode: "REFERENCE", text: "" };

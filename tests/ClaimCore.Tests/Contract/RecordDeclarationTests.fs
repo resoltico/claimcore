@@ -32,7 +32,7 @@ let private codecs () =
     let actual =
         members ResponseCodecs.caseFields.Definitions ResponseCodecs.caseFields.Schema
 
-    let expected = [ "caseReference"; "handling"; "registration"; "finance" ]
+    let expected = [ "handling"; "registration"; "finance" ]
 
     Expect.equal actual expected "The public view has complete groups"
 

@@ -88,9 +88,10 @@ it.each([
   ).toThrow("Invalid grant selection");
 });
 
-it("derives scope defaults from selector presence and retains malformed CASE text", () => {
+it("requires explicit installation scope and retains an unfinished case selection", () => {
   const task = operationTask("people.grant");
-  expect(submissionDefaults(task, {})).toMatchObject({ "input:scope": "INSTALLATION" });
+  expect(submissionDefaults(task, {})).toEqual({});
+  expect(grantTarget({}).selection.kind).toBe("UNSELECTED");
   expect(submissionDefaults(task, { "input:caseId": "malformed" })).toEqual({
     "input:scope": "CASE",
     "input:caseId": "malformed",
@@ -99,14 +100,24 @@ it("derives scope defaults from selector presence and retains malformed CASE tex
     kind: "GRANT_TARGET",
     selection: { kind: "REFERENCE", text: "" },
   });
-  expect(
+  expect(() =>
     assembleTask(
       "people.grant",
       { "input:role": "CASE_READER", "input:caseId": "malformed" },
       binding,
       id,
-    ).command.inputs,
-  ).toEqual({ "input:role": "CASE_READER", "input:scope": "CASE", "input:caseId": "malformed" });
+    ),
+  ).toThrow(
+    expect.objectContaining({
+      issues: [
+        {
+          input: "input:caseId",
+          row: null,
+          message: { messageId: "diagnostic.CASE_ID_REQUIRED", arguments: [] },
+        },
+      ],
+    }),
+  );
 });
 
 it("uses declared collection scope defaults without overriding an explicit raw case selector", () => {
@@ -122,7 +133,12 @@ it("uses declared collection scope defaults without overriding an explicit raw c
     id,
   );
   expect(result.command.inputs).toMatchObject({
-    "input:grants": [{ "input:role": "CASE_READER", "input:scope": "CASE", "input:caseId": id }],
+    "input:grants": [
+      {
+        "input:role": "CASE_READER",
+        "input:scope": { kind: "CASE", target: { kind: "ID", caseId: id } },
+      },
+    ],
   });
 });
 

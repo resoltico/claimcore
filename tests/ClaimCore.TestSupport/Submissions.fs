@@ -46,21 +46,22 @@ let principal (value: PrincipalKey) =
     ]
     |> Map.ofList
 
+let caseGrantReference raw =
+    CaseReference.parse raw
+    |> Result.map (ValidatedCaseSelector.Reference >> GrantTarget.Case)
+    |> Result.defaultWith (fun problem -> failwithf "Invalid grant reference fixture: %A" problem)
+
 let grant (value: GrantInput) =
-    [
-        text (input InputTarget.Role) (Role.token value.Role)
-        text
-            TaskInputId.Scope
-            (if value.Scope = GrantTarget.Installation then
-                 "INSTALLATION"
-             else
-                 "CASE")
+    let scope =
         match value.Scope with
-        | GrantTarget.CaseReference reference -> text (field BusinessField.CaseReference) reference
-        | GrantTarget.CaseId id -> text TaskInputId.CaseId (CaseId.format id)
-        | GrantTarget.Installation -> ()
-    ]
-    |> Map.ofList
+        | GrantTarget.Installation -> AuthoredGrantScope.Installation
+        | GrantTarget.Case selected -> AuthoredGrantScope.Case(CaseSelector.authored selected)
+
+    Map.ofList
+        [
+            text (input InputTarget.Role) (Role.token value.Role)
+            TaskInputId.Scope, SubmissionValue.GrantScope scope
+        ]
 
 let command (submission: OperationSubmission) =
     match submission.Operation with

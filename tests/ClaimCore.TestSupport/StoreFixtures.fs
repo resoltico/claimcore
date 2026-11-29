@@ -104,8 +104,9 @@ let internal issuedCaseReference (fixture: Fixture) name =
 
 let internal caseGrant fixture name =
     match caseTarget fixture name with
-    | CaseSelector.Id id -> GrantTarget.CaseId id
-    | CaseSelector.Reference reference -> GrantTarget.CaseReference reference
+    | CaseSelector.Id id -> GrantTarget.caseId id
+    | CaseSelector.Reference reference ->
+        ClaimCore.TestSupport.Submissions.caseGrantReference reference
 
 let internal requestAs
     fixture

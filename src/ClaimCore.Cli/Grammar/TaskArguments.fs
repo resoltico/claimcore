@@ -195,6 +195,15 @@ module internal TaskArguments =
             |> Map.ofList
 
         let authored =
+            if CommandGrammar.selectsGrantScope task && options.ContainsKey "--installation" then
+                Map.add
+                    TaskInputId.Scope
+                    (SubmissionValue.Text SubmissionDeclarations.installationScope)
+                    authored
+            else
+                authored
+
+        let authored =
             SubmissionAssembly.withDefaults (TaskRouting.operationDeclaration kind) authored
 
         let authored =
@@ -211,42 +220,7 @@ module internal TaskArguments =
                     if roles.Length < collection.MinimumItems then
                         problems.Add(UsageError.MissingOption name)
 
-                    let grantRow (value: string) =
-                        let split = value.Split([| '@' |], 2)
-
-                        let role =
-                            Role.all
-                            |> List.tryFind (fun role ->
-                                split[0] = Role.token role
-                                || split[0] = CommandGrammar.kebab (Role.token role))
-
-                        let token =
-                            role
-                            |> Option.map Role.token
-                            |> Option.defaultWith (fun () ->
-                                problems.Add(
-                                    UsageError.InvalidChoice(
-                                        name,
-                                        value,
-                                        Role.all |> List.map Role.token
-                                    )
-                                )
-
-                                split[0])
-
-                        [
-                            target InputTarget.Role, SubmissionValue.Text token
-                            TaskInputId.Scope,
-                            SubmissionValue.Text(
-                                if split.Length = 2 then "CASE" else "INSTALLATION"
-                            )
-                            if split.Length = 2 then
-                                target (InputTarget.Field BusinessField.CaseReference),
-                                SubmissionValue.Text split[1]
-                        ]
-                        |> Map.ofList
-
-                    let partyRow (value: string) =
+                    let parseRow (value: string) =
                         let fields =
                             collection.Members
                             |> List.map (fun input -> TaskInputId.token input.Input, input)
@@ -268,6 +242,11 @@ module internal TaskArguments =
                                 denied CollectionProblem.DuplicateMember
                             | JsonFailureReason.TooLarge -> denied CollectionProblem.TooLarge
                             | JsonFailureReason.Schema -> denied CollectionProblem.InvalidMember
+                        | Ok(JsonValue.Object _ as row) when
+                            collection.Collection = TaskCollectionId.PeopleGrants
+                            ->
+                            OperationSubmissionCodecs.readGrantRow collection.Members row
+                            |> Result.defaultWith (fun _ -> denied CollectionProblem.InvalidMember)
                         | Ok(JsonValue.Object values) ->
                             if values |> List.exists (fst >> fields.ContainsKey >> not) then
                                 denied CollectionProblem.UnknownMember
@@ -302,11 +281,6 @@ module internal TaskArguments =
                                     denied CollectionProblem.InvalidMember
                         | Ok _ -> denied CollectionProblem.ExpectedObject
 
-                    let parse =
-                        match collection.Collection with
-                        | TaskCollectionId.PeopleGrants -> grantRow
-                        | TaskCollectionId.Parties -> partyRow
-
                     if roles.Length > collection.MaximumItems then
                         problems.Add(
                             UsageError.InvalidCollectionCount(
@@ -323,7 +297,7 @@ module internal TaskArguments =
                         values
                     else
                         values
-                        |> Map.add collection.Name (SubmissionValue.Rows(List.map parse roles)))
+                        |> Map.add collection.Name (SubmissionValue.Rows(List.map parseRow roles)))
                 authored
 
         let operation =
@@ -341,20 +315,6 @@ module internal TaskArguments =
             Binding = binding
             Inputs = authored
         }
-
-    let rec private scalar =
-        function
-        | SubmissionValue.Text value -> JsonValue.String value
-        | SubmissionValue.Integer value -> JsonValue.Integer value
-        | SubmissionValue.Boolean value -> JsonValue.Boolean value
-        | SubmissionValue.Clear -> JsonValue.Null
-        | SubmissionValue.Rows rows -> JsonValue.Array(rows |> List.map inputs)
-
-    and private inputs values =
-        values
-        |> Map.toList
-        |> List.map (fun (input, value) -> TaskInputId.token input, scalar value)
-        |> JsonValue.Object
 
     /// Offline encodings omit metadata that has not been acquired.
     let write (draft: SubmissionEnvelope<int64 option, Guid option>) =
@@ -412,6 +372,6 @@ module internal TaskArguments =
                      ))
                     :: binding
                 )
-                "inputs", inputs draft.Inputs
+                "inputs", OperationSubmissionCodecs.writeInputs draft.Task draft.Inputs
             ]
         )

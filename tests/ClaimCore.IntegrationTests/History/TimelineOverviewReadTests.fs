@@ -233,7 +233,7 @@ let private fixture () =
                 (ClaimCore.TestSupport.Submissions.grant (
                     {
                         Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId parent
+                        Scope = GrantTarget.caseId parent
                     }
                 )))
         |> ignore

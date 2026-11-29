@@ -53,7 +53,7 @@ let private seedCases fixture (admin: ServiceContext) target =
                     target
                     {
                         Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId opened.CaseId
+                        Scope = GrantTarget.caseId opened.CaseId
                     }
                     true
 

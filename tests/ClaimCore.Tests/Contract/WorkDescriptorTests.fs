@@ -158,7 +158,7 @@ let tests =
                                 ]
                         }
 
-                    let screen = WorkViewsScreen.view counts
+                    let screen = WorkViewsScreen.view WorkViewsRequest.overview counts
 
                     Expect.equal
                         (screen.Regions |> List.map _.Role)
@@ -186,7 +186,6 @@ let tests =
 
                 let facts: CaseFields =
                     {
-                        CaseReference = reference
                         Handling = Handling.Open
                         Registration = DomainInputs.admittedRegistration DomainInputs.registration
                         Finance = FinancialPosition.undecided

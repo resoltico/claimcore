@@ -273,6 +273,7 @@ let internal peopleFieldPresentation () =
             | TaskInputId.ReminderDue
             | TaskInputId.ReminderKindFilter
             | TaskInputId.DeadlineOutcomeFilter
+            | TaskInputId.ConsistentSnapshot
             | TaskInputId.IncludeInactive
             | TaskInputId.SettleOnly
             | TaskInputId.ConfirmRetirement
@@ -292,9 +293,11 @@ let internal peopleFieldPresentation () =
             | TaskInputId.ReminderView
             | TaskInputId.TimelineFilter
             | TaskInputId.Order
-            | TaskInputId.Due
+            | TaskInputId.NextActionTiming
             | TaskInputId.CaseDate _
             | TaskInputId.GroupBy
+            | TaskInputId.CountCases
+            | TaskInputId.CountReminders
             | TaskInputId.Assignment -> "input."
 
         Expect.equal

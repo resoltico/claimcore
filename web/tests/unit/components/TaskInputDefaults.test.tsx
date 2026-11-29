@@ -75,7 +75,7 @@ it("keeps UPDATE seeds dormant while a group is explicitly selected", () => {
   expect(props.onFieldsChange).not.toHaveBeenCalled();
   expect(props.values).toEqual({ "group:decision": "UPDATE" });
 });
-it("acquires generated collection-row defaults even when no optional affordance is supplied", async () => {
+it("leaves grant scope unset when adding an editable collection row", async () => {
   const changed = vi.fn<(input: string, value: FormValue) => void>();
   render(
     <TaskInputs
@@ -101,5 +101,5 @@ it("acquires generated collection-row defaults even when no optional affordance 
   const added = acquired.rows[1]!;
   expect(typeof added.key).toBe("string");
   expect(added.key).not.toBe("existing");
-  expect(added.values).toEqual({ "input:scope": "INSTALLATION" });
+  expect(added.values).toEqual({});
 });

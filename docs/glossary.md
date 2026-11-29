@@ -126,9 +126,10 @@ A reminder has an immutable parent/ID, its own version, action and planned date,
 or Cancelled state. Its creation ID is the accepting operation UUID. Complete-and-plan-next finishes
 one reminder and creates one replacement atomically. Pending includes overdue dates.
 
-Next follow-up is the earliest pending reminder date, with stable ID ties. Case due filters classify
-that minimum; reminder filters classify individual actions. Close/void retain dates for reactivation.
-A missing next action raises attention without blocking work or creating a synthetic reminder.
+The next action is the earliest pending reminder, with stable ID ties. Case filters for Next action
+timing classify that reminder. The case Due today view checks for any pending reminder on the
+business date. Reminder due filters classify individual actions. Closing or voiding retains the
+dates. A missing next action raises attention without creating a reminder.
 
 ## Observation basis
 
@@ -138,7 +139,9 @@ reminders retain their own page's basis until refreshed.
 
 ## Work view and presentation view
 
-A work view is a named selection of readable cases or reminders. Attention explains work needing action;
+A work view is a named selection of readable cases or reminders. Mine requires current assignee
+eligibility on an active, open case. Assigned to me filters on the recorded assignment within read
+scope. Attention explains work needing action;
 a headline describes composite case state, combining lifecycle, status and payment progress. Inactive
 reminder parents report coarse case state without inferring an open/closed status. The recommendation is an offered next action. The HUMAN document carries a Screen of ordered semantic regions containing entries, tables, stages,
 codes, notices or timelines. Human clients render these values generically; DATA remains available

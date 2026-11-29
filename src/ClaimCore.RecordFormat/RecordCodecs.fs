@@ -28,8 +28,6 @@ module internal RecordCodecs =
                     }))
             format
 
-    let private acceptedReference = scalar CaseReference.parse CaseReference.format
-
     let private acceptedGroup group create values =
         members group
         |> List.map (fun (field, kind) ->
@@ -61,38 +59,17 @@ module internal RecordCodecs =
         acceptedGroup RecordGroup.Decision Decision.create Decision.values
         |> named "Decision"
 
-    let private businessFields
-        (fields: Fields<CaseFields, Handling -> Registration -> FinancialPosition -> 'Result>)
-        =
-        fields
+    let caseFields =
+        (record (fun handling registration finance ->
+            {
+                CaseFields.Handling = handling
+                Registration = registration
+                Finance = finance
+            })
+        : Fields<CaseFields, _>)
         |> field "handling" _.Handling HandlingCodecs.value
         |> field "registration" _.Registration registration
         |> field "finance" _.Finance (FinancialCodecs.position decision)
-
-    let caseFields =
-        (record (fun reference handling registration finance ->
-            {
-                CaseFields.CaseReference = reference
-                Handling = handling
-                Registration = registration
-                Finance = finance
-            })
-        : Fields<CaseFields, _>)
-        |> field "caseReference" _.CaseReference acceptedReference
-        |> businessFields
-        |> build
-
-    /// Private compartment values borrow their immutable reference from the public root.
-    let privateCaseFields reference =
-        (record (fun handling registration finance ->
-            {
-                CaseFields.CaseReference = reference
-                Handling = handling
-                Registration = registration
-                Finance = finance
-            })
-        : Fields<CaseFields, _>)
-        |> businessFields
         |> build
 
     let private liveStateWith name codec =
@@ -117,7 +94,5 @@ module internal RecordCodecs =
                     fields
             ]
 
-    let privateLiveState reference =
-        liveStateWith "PrivateCaseState" (privateCaseFields reference)
 
     let liveState = liveStateWith "SnapshotRecord.State" caseFields

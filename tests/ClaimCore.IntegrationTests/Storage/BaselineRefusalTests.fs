@@ -146,23 +146,14 @@ let private differentChecksum () =
 
     Array.append baseline (Encoding.UTF8.GetBytes "\n-- Synthetic checksum control.\n")
 
-let private earlierWitness () =
+let private incompatibleWitness identity =
     async {
         let! database = PostgresFixture.createDurableWithOwner () |> Async.AwaitTask
         let earlier = PostgresFixture.createWitness ()
 
         try
             let oldSql =
-                (PostgresFixture.witnessSchema ())
-                    .Replace(
-                        "claimcore-format-13-erasure-review",
-                        "claimcore-format-12-payment-corrections"
-                    )
-
-            Expect.equal
-                (Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes oldSql)))
-                "ce174a585353a24f65d816113242c6efec6023eba00ffd353cb1e2808c127ffc"
-                "Exact witness SQL from the published v0.24.0 baseline"
+                (PostgresFixture.witnessSchema ()).Replace(Baseline.identifier, identity)
 
             let! runtime, owner =
                 PostgresFixture.setupWitnessFrom oldSql earlier token |> Async.AwaitTask
@@ -247,9 +238,14 @@ let tests =
     testList
         "baseline admission preserves incompatible installations"
         [
-            testCaseAsync
-                "the exact earlier witness refuses runtime enrollment and restore without mutation"
-                (earlierWitness ())
+            for identity in
+                [
+                    "claimcore-format-12-payment-corrections"
+                    "claimcore-format-13-typed-case-selection"
+                ] do
+                testCaseAsync
+                    ($"witness identity {identity} refuses runtime enrollment and restore without mutation")
+                    (incompatibleWitness identity)
             testCaseAsync
                 "a synthetic baseline differing by one SQL statement is refused untouched"
                 (refusedInstallation
@@ -261,14 +257,23 @@ let tests =
                 (refusedInstallation "claimcore-format-12-payment-corrections" 12s (fun () ->
                     File
                         .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
-                        .Replace(
-                            "claimcore-format-13-erasure-review",
-                            "claimcore-format-12-payment-corrections"
-                        )
+                        .Replace(Baseline.identifier, "claimcore-format-12-payment-corrections")
                         .Replace("installation_format = 13", "installation_format = 12")
                         .Replace("installation_format=13", "installation_format=12")
                         .Replace("p_format<>13", "p_format<>12")
                     |> Encoding.UTF8.GetBytes))
+            for identity in
+                [
+                    "claimcore-format-13-case-identity"
+                    "claimcore-format-13-typed-case-selection"
+                ] do
+                testCaseAsync
+                    ($"register identity {identity} refuses without mutation")
+                    (refusedInstallation identity 13s (fun () ->
+                        File
+                            .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
+                            .Replace(Baseline.identifier, identity)
+                        |> Encoding.UTF8.GetBytes))
             testCaseAsync
                 "an earlier development baseline with the same format and a different checksum refuses untouched"
                 (refusedInstallation

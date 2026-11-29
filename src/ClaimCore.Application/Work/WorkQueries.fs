@@ -22,7 +22,7 @@ module internal WorkQueries =
         |> SHA256.HashData
         |> Convert.ToHexStringLower
 
-    let private selection (services: ServiceContext) (tx: ReadTx) actor mine =
+    let private selection (services: ServiceContext) (tx: ReadTx) actor =
         QueryResults.currentActor services.Principal actor
         |> Result.bind (fun _ ->
             match Access.visibility services.Principal actor, actor.Actor with
@@ -34,10 +34,7 @@ module internal WorkQueries =
                         ActorId = requester.ActorId
                         ReadRoles = Access.readRoles services.Principal
                         ForbiddenRoles = Access.invalidRoles services.Principal
-                        Filter =
-                            { CaseListFilter.empty with
-                                Assignment = if mine then Some CaseAssignment.Mine else None
-                            }
+                        Filter = CaseListFilter.empty
                     }
             | _ -> Error(Refusal.Access AccessRefusal.ResourceUnavailable))
 
@@ -117,7 +114,7 @@ module internal WorkQueries =
                                                     return
                                                         match work with
                                                         | Error fault -> Outcome.Failed fault
-                                                        | Ok work ->
+                                                        | Ok(work, _) ->
                                                             Outcome.Succeeded
                                                                 {
                                                                     ReminderRead.Basis = basis
@@ -178,6 +175,99 @@ module internal WorkQueries =
                 return result
         }
 
+    let admitReminderSelection (request: ReminderListRequest) =
+        let text =
+            match request.Text with
+            | None -> Ok None
+            | Some raw ->
+                CaseSearchText.parse raw
+                |> Result.map Some
+                |> Result.mapError (fun issue -> Refusal.invalidInput (InputTarget.Text, issue))
+
+        let selector =
+            request.Target
+            |> Option.map CaseRecords.validateSelector
+            |> Option.defaultValue (Ok())
+
+        Admission.map2 (fun () text -> text) selector text
+
+    let selectReminders
+        (services: ServiceContext)
+        (tx: ReadTx)
+        (request: ReminderListRequest)
+        text
+        : System.Threading.Tasks.Task<Result<WorkStorage.PageQuery, Refusal>> =
+        task {
+            let! actor = AccessReads.access tx services.Principal None
+
+            let! parent =
+                match request.Target with
+                | Some target -> CaseReadContext.find tx target
+                | None -> System.Threading.Tasks.Task.FromResult None
+
+            let! targetActor =
+                match parent with
+                | Some parent -> AccessReads.accessCases tx (services.Principal, [ parent.CaseId ])
+                | None -> System.Threading.Tasks.Task.FromResult actor
+
+            let targetAllowed =
+                match request.Target, parent with
+                | None, _ -> true
+                | Some _, Some parent ->
+                    Access.can
+                        services.Principal
+                        targetActor
+                        Capability.ReadCase
+                        (Scope.Case parent.CaseId)
+                | _ -> false
+
+            return
+                selection services tx actor
+                |> Result.bind (fun selection ->
+                    if not targetAllowed then
+                        Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+                    else
+                        let effective =
+                            ReminderSelection.resolve
+                                (request.View.IsSome || request.DeadlineOutcome.IsSome)
+                                request.State
+                                request.IncludeInactive
+
+                        let query: WorkStorage.PageQuery =
+                            {
+                                Selection =
+                                    { selection with
+                                        Filter =
+                                            { selection.Filter with
+                                                Assignment = request.Assignment
+                                            }
+                                    }
+                                TargetCaseId = parent |> Option.map _.CaseId
+                                State = ReminderStateSelection.state effective.State
+                                Kind = request.Kind |> Option.bind ReminderKindSelection.kind
+                                DeadlineOutcome = request.DeadlineOutcome
+                                View = request.View
+                                Due = request.Due
+                                Text = text
+                                IncludeInactive = effective.IncludeInactive
+                                After = None
+                                Limit = request.Limit
+                            }
+
+                        Ok query)
+        }
+
+    let reminderViewCounts tx (request: ReminderListRequest) (query: WorkStorage.PageQuery) =
+        // Each compared tab supplies a view, so omitted filters use the standard-view defaults.
+        let effective = ReminderSelection.resolve true request.State request.IncludeInactive
+
+        WorkReads.reminderViewCounts
+            tx
+            { query with
+                State = ReminderStateSelection.state effective.State
+                IncludeInactive = effective.IncludeInactive
+            }
+
     let private remindersWith
         finalize
         reject
@@ -189,21 +279,7 @@ module internal WorkQueries =
             if not (QueryResults.validLimit request.Limit) then
                 return! reject services token QueryResults.invalidLimitRefusal
             else
-                let text =
-                    match request.Text with
-                    | None -> Ok None
-                    | Some raw ->
-                        CaseSearchText.parse raw
-                        |> Result.map Some
-                        |> Result.mapError (fun issue ->
-                            Refusal.invalidInput (InputTarget.Text, issue))
-
-                let selector =
-                    request.Target
-                    |> Option.map CaseRecords.validateSelector
-                    |> Option.defaultValue (Ok())
-
-                match Admission.map2 (fun () text -> text) selector text with
+                match admitReminderSelection request with
                 | Error refusal -> return! reject services token refusal
                 | Ok text ->
                     let! result =
@@ -218,71 +294,10 @@ module internal WorkQueries =
                                 Work =
                                     fun tx ->
                                         task {
-                                            let! actor =
-                                                AccessReads.access tx (services.Principal) (None)
-
-                                            let! parent =
-                                                match request.Target with
-                                                | Some target -> CaseReadContext.find tx target
-                                                | None ->
-                                                    System.Threading.Tasks.Task.FromResult None
-
-                                            let! targetActor =
-                                                match parent with
-                                                | Some parent ->
-                                                    AccessReads.accessCases
-                                                        tx
-                                                        (services.Principal, [ parent.CaseId ])
-                                                | None ->
-                                                    System.Threading.Tasks.Task.FromResult actor
-
-                                            let targetAllowed =
-                                                match request.Target, parent with
-                                                | None, _ -> true
-                                                | Some _, Some parent ->
-                                                    Access.can
-                                                        services.Principal
-                                                        targetActor
-                                                        Capability.ReadCase
-                                                        (Scope.Case parent.CaseId)
-                                                | _ -> false
-
-                                            match
-                                                selection
-                                                    services
-                                                    tx
-                                                    actor
-                                                    (request.Assignment = Some CaseAssignment.Mine)
-                                            with
+                                            match! selectReminders services tx request text with
                                             | Error refusal -> return Outcome.Rejected refusal
-                                            | Ok _ when not targetAllowed ->
-                                                return QueryResults.unavailable
-                                            | Ok selection ->
-                                                let selection =
-                                                    { selection with
-                                                        Filter =
-                                                            { selection.Filter with
-                                                                Assignment = request.Assignment
-                                                            }
-                                                    }
-
-                                                let effective =
-                                                    ReminderSelection.resolve
-                                                        (request.View.IsSome
-                                                         || request.DeadlineOutcome.IsSome)
-                                                        request.State
-                                                        request.IncludeInactive
-
-                                                let state =
-                                                    ReminderStateSelection.state effective.State
-
-                                                let kind =
-                                                    request.Kind
-                                                    |> Option.bind ReminderKindSelection.kind
-
-                                                let includeInactive = effective.IncludeInactive
-
-                                                let parentId = parent |> Option.map _.CaseId
+                                            | Ok query ->
+                                                let selection = query.Selection
 
                                                 let binding =
                                                     scope
@@ -291,13 +306,13 @@ module internal WorkQueries =
                                                             string selection.Visibility
                                                             string selection.ReadRoles
                                                             string selection.ForbiddenRoles
-                                                            parentId
+                                                            query.TargetCaseId
                                                             |> Option.map CaseId.format
                                                             |> Option.defaultValue ""
-                                                            state
+                                                            query.State
                                                             |> Option.map ReminderState.token
                                                             |> Option.defaultValue ""
-                                                            kind
+                                                            query.Kind
                                                             |> Option.map ReminderKind.token
                                                             |> Option.defaultValue ""
                                                             request.View
@@ -315,28 +330,20 @@ module internal WorkQueries =
                                                             text
                                                             |> Option.map CaseSearchText.value
                                                             |> Option.defaultValue ""
-                                                            string includeInactive
+                                                            string query.IncludeInactive
                                                         ]
 
-                                                let query: WorkStorage.PageQuery =
-                                                    {
-                                                        Selection = selection
-                                                        TargetCaseId = parentId
-                                                        State = state
-                                                        Kind = kind
-                                                        DeadlineOutcome = request.DeadlineOutcome
-                                                        View = request.View
-                                                        Due = request.Due
-                                                        Text = text
-                                                        IncludeInactive = includeInactive
-                                                        After = None
-                                                        Limit = request.Limit
-                                                    }
-
                                                 let paged =
-                                                    ScopedTraversal.page
+                                                    let pinned =
+                                                        request.ConsistentSnapshot = Some true
+
+                                                    ScopedTraversal.pageByGeneration
+                                                        pinned
                                                         tx
-                                                        "reminder-traversal"
+                                                        (if pinned then
+                                                             "reminder-snapshot"
+                                                         else
+                                                             "reminder-traversal")
                                                         selection.ActorId
                                                         selection.DateBasis.BusinessDate
                                                         (Cursors.decodeReminders
@@ -489,6 +496,13 @@ module internal WorkQueries =
                                                                     })
                                                         |> QueryResults.collect
 
+                                                    let! counts =
+                                                        if tx.ExportSnapshot then
+                                                            System.Threading.Tasks.Task.FromResult
+                                                                []
+                                                        else
+                                                            reminderViewCounts tx request query
+
                                                     return
                                                         items
                                                         |> Result.map (fun items ->
@@ -496,6 +510,7 @@ module internal WorkQueries =
                                                                 ReminderPage.Basis =
                                                                     selection.DateBasis
                                                                 Items = items
+                                                                ViewCounts = counts
                                                                 NextCursor = next
                                                             })
                                                         |> Result.map Outcome.Succeeded

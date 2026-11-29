@@ -116,6 +116,7 @@ module internal ScopedTraversal =
         (readWitness: unit -> System.Threading.Tasks.Task<string>)
         readPage
         proveFirst
+        pinGeneration
         next
         after
         =
@@ -167,9 +168,16 @@ module internal ScopedTraversal =
                     else
                         readBasis ()
 
+                let generationChanged =
+                    pinGeneration
+                    && (continuation
+                        |> Option.exists (fun ((generation, _, _, _), _) ->
+                            generation <> basis.Generation))
+
                 let! witness =
                     task {
                         match continuation with
+                        | Some _ when generationChanged -> return None
                         | None when proveFirst ->
                             let! current = readWitness ()
                             return Some current
@@ -187,8 +195,9 @@ module internal ScopedTraversal =
                     }
 
                 if
-                    continuation
-                    |> Option.exists (fun ((_, _, _, digest), _) -> Some digest <> witness)
+                    generationChanged
+                    || (continuation
+                        |> Option.exists (fun ((_, _, _, digest), _) -> Some digest <> witness))
                 then
                     return Error Refusal.TraversalChanged
                 else
@@ -229,7 +238,19 @@ module internal ScopedTraversal =
                             return Ok(page, Some token)
         }
 
-    let page tx purpose requester date decode encode readWitness readPage next after =
+    let pageByGeneration
+        pin
+        tx
+        purpose
+        requester
+        date
+        decode
+        encode
+        readWitness
+        readPage
+        next
+        after
+        =
         pageWithBasis
             tx
             purpose
@@ -242,6 +263,21 @@ module internal ScopedTraversal =
             readWitness
             (fun _ -> readPage)
             false
+            pin
+            next
+            after
+
+    let page tx purpose requester date decode encode readWitness readPage next after =
+        pageByGeneration
+            false
+            tx
+            purpose
+            requester
+            date
+            decode
+            encode
+            readWitness
+            readPage
             next
             after
 
@@ -258,5 +294,6 @@ module internal ScopedTraversal =
             readWitness
             readPage
             true
+            false
             next
             after

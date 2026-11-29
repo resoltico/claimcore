@@ -7,39 +7,84 @@ open ClaimCore.Json
 module InputMapCodecs =
     open Codec
 
-    let atom =
-        choice
-            "InputAtom"
+    let private selector =
+        BindingCodecs.caseSelector
+        |> interpret
+            (fun path selected ->
+                CaseSelector.admit selected
+                |> Result.mapError (fun _ ->
+                    {
+                        Path = path
+                        Reason = "Invalid retained case selection."
+                    }))
+            CaseSelector.authored
+
+    let private scope =
+        tagged
+            "StoredGrantScope"
             [
-                branch
-                    InputValue.Text
+                unitVariant "INSTALLATION" GrantTarget.Installation
+                variant
+                    "CASE"
+                    GrantTarget.Case
                     (function
-                    | InputValue.Text value -> Some value
+                    | GrantTarget.Case selected -> Some selected
                     | _ -> None)
-                    text
-                branch
-                    InputValue.Integer
-                    (function
-                    | InputValue.Integer value -> Some value
-                    | _ -> None)
-                    (integer -SafeInteger.Maximum SafeInteger.Maximum)
-                branch
-                    InputValue.Boolean
-                    (function
-                    | InputValue.Boolean value -> Some value
-                    | _ -> None)
-                    boolean
-                branch
-                    (fun () -> InputValue.Null)
-                    (function
-                    | InputValue.Null -> Some()
-                    | _ -> None)
-                    nullValue
+                    (record id |> field "target" id selector)
             ]
+
+    let private scalarBranches =
+        [
+            branch
+                InputValue.Text
+                (function
+                | InputValue.Text value -> Some value
+                | _ -> None)
+                text
+            branch
+                InputValue.Integer
+                (function
+                | InputValue.Integer value -> Some value
+                | _ -> None)
+                (integer -SafeInteger.Maximum SafeInteger.Maximum)
+            branch
+                InputValue.Boolean
+                (function
+                | InputValue.Boolean value -> Some value
+                | _ -> None)
+                boolean
+            branch
+                (fun () -> InputValue.Null)
+                (function
+                | InputValue.Null -> Some()
+                | _ -> None)
+                nullValue
+        ]
+
+    let atom = choice "InputAtom" scalarBranches
+
+    let private storedAtom =
+        choice
+            "StoredInputAtom"
+            (scalarBranches
+             @ [
+                 branch
+                     InputValue.RelatedCase
+                     (function
+                     | InputValue.RelatedCase selected -> Some selected
+                     | _ -> None)
+                     selector
+                 branch
+                     InputValue.GrantScope
+                     (function
+                     | InputValue.GrantScope selected -> Some selected
+                     | _ -> None)
+                     scope
+             ])
 
     let private values =
         TaskInputId.all
-        |> List.map (fun input -> input, TaskInputId.token input, true, atom)
+        |> List.map (fun input -> input, TaskInputId.token input, true, storedAtom)
         |> fieldMapWithPresence
 
     let private row collection =
@@ -91,7 +136,7 @@ module InputMapCodecs =
                     Some input,
                     TaskInputId.token input,
                     true,
-                    atom
+                    storedAtom
                     |> map Choice1Of2 (function
                         | Choice1Of2 value -> value
                         | _ -> invalidOp "An input member has its declared scalar type.")))

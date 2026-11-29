@@ -9,7 +9,7 @@ open ClaimCore.Json
 module ViewCountCodecs =
     open Codec
 
-    let private caseCount =
+    let caseCount =
         (record (fun view count ->
             {
                 CaseViewCount.View = view
@@ -21,7 +21,7 @@ module ViewCountCodecs =
         |> build
         |> named "CaseViewCount"
 
-    let private reminderCount =
+    let reminderCount =
         (record (fun view count ->
             {
                 ReminderViewCount.View = view

@@ -2,6 +2,7 @@ namespace ClaimCore.Cli
 
 open System
 open System.Collections.Generic
+open System.Text
 open ClaimCore.CommandLine
 open ClaimCore.Domain
 open ClaimCore.Application.Contracts
@@ -130,6 +131,15 @@ module internal QueryArguments =
                 | TaskInputId.DisclosureCaseId
                 | TaskInputId.Target(InputTarget.OperationId | InputTarget.ReminderId) ->
                     uuid name value |> Option.map Codec.uuid.Write
+                | TaskInputId.CountCases
+                | TaskInputId.CountReminders ->
+                    match
+                        StrictJson.read Limits.MaximumRequestBytes (Encoding.UTF8.GetBytes value)
+                    with
+                    | Ok(JsonValue.Object _ as selection) -> Some selection
+                    | _ ->
+                        problems.Add(UsageError.InvalidValue(flag name, value))
+                        None
                 | TaskInputId.Target InputTarget.Cursor ->
                     let maximum =
                         declaration.Page

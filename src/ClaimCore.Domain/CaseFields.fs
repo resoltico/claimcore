@@ -72,6 +72,7 @@ type InputTarget =
     | AttachmentLength
     | AttachmentDigest
     | LinkId
+    | LinkTarget
     | LinkTargetReference
     | LinkTargetId
     | LinkNote

@@ -13,7 +13,7 @@ open ClaimCore.Application.Contracts
 
 /// Current account labels/availability are batched for the page under its read snapshot.
 module internal CaseWorkReads =
-    let facts (record: StoredCase) (work: CaseWorkView) : CaseWorkFacts =
+    let facts hasPendingDueToday (record: StoredCase) (work: CaseWorkView) : CaseWorkFacts =
         {
             State =
                 record.Snapshot.State
@@ -23,7 +23,8 @@ module internal CaseWorkReads =
                 work.Responsible
                 |> Option.map (fun assigned ->
                     assigned.ActorId, assigned.Availability = ActorAvailability.Available)
-            NextPendingDue = work.FollowUp
+            HasPendingDueToday = hasPendingDueToday
+            NextPendingDue = work.NextActionDate
             PaymentsNeedReview = record.Index.PaymentReview = Some true
             NextDeadlineDue = record.Index.DeadlineDue
             ReportDates = Some(record.ReportDates, record.Index.ReceivedOn)
@@ -114,14 +115,14 @@ module internal CaseWorkReads =
                     let followUp = next |> Option.map Reminder.due
 
                     let due =
-                        CaseDue.at
+                        NextActionTiming.at
                             basis.BusinessDate
                             (CaseState.lifecycle record.Snapshot.State)
                             (fields |> Option.map _.Status)
                             followUp
 
                     let pending = summary |> Option.map _.Pending |> Option.defaultValue 0L
-                    let actionable = due <> CaseDue.Inactive
+                    let actionable = due <> NextActionTiming.Inactive
 
                     let view =
                         {
@@ -178,12 +179,18 @@ module internal CaseWorkReads =
                             CanAssign = false
                             CanCreateReminder = false
                             Responsible = if erased then None else responsible
-                            FollowUp = if erased then None else followUp
+                            NextActionDate = if erased then None else followUp
                             Basis = basis
-                            Due = due
+                            NextActionTiming = due
                         }
 
-                    result <- result |> Result.map (Map.add record.CaseId view)
+                    result <-
+                        result
+                        |> Result.map (
+                            Map.add
+                                record.CaseId
+                                (view, summary |> Option.exists _.HasPendingDueToday)
+                        )
 
             return result
         }

@@ -21,6 +21,12 @@ type internal WitnessPrimary =
     }
 
 module internal WitnessPrimary =
+    let samePrimary (expected: WitnessPrimary) (observed: WitnessPrimary) =
+        observed.Generation = expected.Generation
+        && observed.PrimaryId = expected.PrimaryId
+        && observed.SystemId = expected.SystemId
+        && observed.Timeline = expected.Timeline
+
     let configureDisclosure connection token =
         DatabaseSession.execute connection "SET LOCAL synchronous_commit = 'local'" [||] token
 
@@ -177,11 +183,18 @@ type internal RecoveryWitness(source: NpgsqlDataSource, installationId: Guid) =
             [| box primary.Flushed |]
             token
 
-    member _.AdmitDispatch(primary, date: DateOnly, token) =
+    member _.DispatchOpen(primary, scheduled: DateOnly, token) =
         call
             primary
-            "SELECT claimcore_witness.admit_dispatch($1,$2,$3,$4,$5,$6)"
-            [| box date |]
+            "SELECT claimcore_witness.dispatch_open($1,$2,$3,$4,$5,$6)"
+            [| box scheduled |]
+            token
+
+    member _.AcknowledgeDispatch(primary, scheduled: DateOnly, authorized: DateOnly, token) =
+        call
+            primary
+            "SELECT claimcore_witness.acknowledge_dispatch($1,$2,$3,$4,$5,$6::pg_lsn,$7,$8)"
+            [| box primary.Flushed; box scheduled; box authorized |]
             token
 
     interface IDisposable with
@@ -268,7 +281,7 @@ module internal WitnessRestore =
             SystemId: int64
             Timeline: string
             Required: string option
-            Latest: DateOnly option
+            DispatchDates: (DateOnly * DateOnly) option
             Suppressed: DateOnly option
             Gap: bool
             AlreadyActive: bool
@@ -300,7 +313,7 @@ module internal WitnessRestore =
                                   (SELECT sealed_approval FROM claimcore_witness.transitions t
                                    WHERE t.installation=i.installation AND t.transition=$2),
                                   (d.decision).checkpoint_digest,(d.decision).required_sequence,
-                                  (d.decision).required_hash,(d.decision).required_expiry_ticks,i.credential_floor
+                                  (d.decision).required_hash,(d.decision).required_expiry_ticks,i.credential_floor,i.latest_occurrence
                            FROM claimcore_witness.installations i
                            JOIN claimcore_witness.fence_decisions d ON d.installation=i.installation AND d.transition=$2
                            WHERE i.installation=$1 AND (i.transition=$2 OR (i.transition IS NULL AND generation=$2))"""
@@ -310,13 +323,23 @@ module internal WitnessRestore =
                 return
                     match rows with
                     | [ row ] ->
+                        let dates =
+                            match
+                                DatabaseSession.optional<DateOnly> 17 row,
+                                DatabaseSession.optional<DateOnly> 3 row
+                            with
+                            | None, None -> None
+                            | Some scheduled, Some authorized when scheduled <= authorized ->
+                                Some(scheduled, authorized)
+                            | _ -> raise (RecordCorruptException "Invalid witness dispatch dates.")
+
                         Some
                             {
                                 PrimaryId = DatabaseSession.value 7 row
                                 SystemId = DatabaseSession.value 0 row
                                 Timeline = DatabaseSession.value 1 row
                                 Required = DatabaseSession.optional 2 row
-                                Latest = DatabaseSession.optional 3 row
+                                DispatchDates = dates
                                 Suppressed = DatabaseSession.optional 4 row
                                 Gap = DatabaseSession.value 5 row
                                 AlreadyActive = DatabaseSession.value 6 row

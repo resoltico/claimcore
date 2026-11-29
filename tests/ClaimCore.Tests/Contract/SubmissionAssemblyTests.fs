@@ -142,10 +142,10 @@ let tests =
                         Map.ofList [ SubmissionDeclarations.caseIdInput, SubmissionValue.Clear ]
 
                     Expect.equal
-                        (SubmissionAssembly.scope invalid
+                        (SubmissionAssembly.acquireSelections (declaration "people.grant") invalid
                          |> Map.find SubmissionDeclarations.scopeInput)
-                        (SubmissionValue.Text SubmissionDeclarations.caseScope)
-                        "Malformed case remains case for visible refusal")
+                        (SubmissionValue.InvalidSelection Violation.CaseSelectionInvalid)
+                        "Malformed case remains a visible refusal")
             testCase
                 "authored atoms and explicit defaults retain omission null false zero and empty text"
                 (fun () ->

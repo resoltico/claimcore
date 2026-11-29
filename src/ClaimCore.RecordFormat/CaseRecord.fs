@@ -9,20 +9,13 @@ module CaseRecord =
         |> Option.defaultWith (fun () ->
             invalidArg (nameof snapshot) "A payload requires live case fields.")
 
-    let private codec: Codec<CaseSnapshot> =
+    let private codec reference : Codec<CaseSnapshot> =
         Codec.record (fun caseId revision state ->
-            let view = LiveCase.toState state
-
-            let fields =
-                match state with
-                | LiveCase.Active fields
-                | LiveCase.Voided fields -> fields
-
             {
                 CaseId = caseId
-                Reference = fields.CaseReference
+                Reference = reference
                 Revision = revision
-                State = view
+                State = LiveCase.toState state
             })
         |> Codec.field
             "caseId"
@@ -52,10 +45,10 @@ module CaseRecord =
         match validate snapshot with
         | Error _ -> invalidArg (nameof snapshot) "Invalid accepted case format."
         | Ok { State = CaseState.Erased } -> Array.empty
-        | Ok value -> codec.Write value |> CanonicalWriter.bytes
+        | Ok value -> (codec value.Reference).Write value |> CanonicalWriter.bytes
 
-    let decodeSnapshot bytes =
-        Codec.decode Compartment.MaximumContentBytes codec bytes
+    let decodeSnapshot reference bytes =
+        Codec.decode Compartment.MaximumContentBytes (codec reference) bytes
         |> Result.mapError (fun problem ->
             {
                 Field = problem.Path

@@ -167,23 +167,14 @@ let private ordering () =
         }
 
     let knownCase = CaseId.ofOperationId (T.operation 604)
-    let caseScope = GrantTarget.CaseReference "CC-ZF59-62BK-V5XW-TKKS-32"
+
+    let caseScope =
+        ClaimCore.TestSupport.Submissions.caseGrantReference "CC-ZF59-62BK-V5XW-TKKS-32"
 
     let grantInputs role scope =
         [
             T.text InputTarget.Role (Role.token role)
-            TaskInputId.Scope,
-            InputValue.Text(
-                if scope = GrantTarget.Installation then
-                    "INSTALLATION"
-                else
-                    "CASE"
-            )
-            match scope with
-            | GrantTarget.CaseReference reference ->
-                T.text (InputTarget.Field BusinessField.CaseReference) reference
-            | GrantTarget.CaseId id -> TaskInputId.CaseId, InputValue.Text(CaseId.format id)
-            | GrantTarget.Installation -> ()
+            TaskInputId.Scope, InputValue.GrantScope scope
         ]
         |> T.inputs
 
@@ -545,8 +536,10 @@ let private ordering () =
             |> Option.map (fun caseId ->
                 Map.ofList
                     [
-                        GrantTarget.CaseId caseId, caseId
-                        GrantTarget.CaseReference "CC-ZF59-62BK-V5XW-TKKS-32", caseId
+                        GrantTarget.caseId caseId, caseId
+                        ClaimCore.TestSupport.Submissions.caseGrantReference
+                            "CC-ZF59-62BK-V5XW-TKKS-32",
+                        caseId
                     ])
             |> Option.defaultValue Map.empty
 

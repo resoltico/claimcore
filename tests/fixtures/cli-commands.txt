@@ -13,9 +13,9 @@ case void CC-NVJN-9VCD-PZVY-CKAX-07 --expected-revision 3 --reason Mistake --ope
 case reinstate CC-NVJN-9VCD-PZVY-CKAX-07 --expected-revision 3 --reason Fixed --operation-id 11111111-2222-7333-8444-555555555555
 case erase CC-NVJN-9VCD-PZVY-CKAX-07 --expected-revision 3 --operation-id 11111111-2222-7333-8444-555555555555 --erasure-review-token synthetic-review
 people register --principal-kind HUMAN --issuer https://id.example --subject u1 --operation-id 11111111-2222-7333-8444-555555555555 --name Authored
-people grant 10000000-0000-4000-8000-000000000001 --role CASE_HANDLER --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
+people grant 10000000-0000-4000-8000-000000000001 --role CASE_HANDLER --installation --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
 people grant 10000000-0000-4000-8000-000000000001 --role CASE_READER --case-reference CC-NVJN-9VCD-PZVY-CKAX-07 --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
-people revoke 10000000-0000-4000-8000-000000000001 --role CASE_HANDLER --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
+people revoke 10000000-0000-4000-8000-000000000001 --role CASE_HANDLER --installation --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
 people enable 10000000-0000-4000-8000-000000000001 --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
 people disable 10000000-0000-4000-8000-000000000001 --operation-id 11111111-2222-7333-8444-555555555555 --expected-revision 1
 case get CC-NVJN-9VCD-PZVY-CKAX-07
@@ -42,7 +42,8 @@ reminder cancel CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-
 reminder reopen CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-000000000007 --expected-reminder-revision 3 --due 2027-12-31 --operation-id 11111111-2222-7333-8444-555555555555
 reminder complete-and-plan-next CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-000000000007 --expected-reminder-revision 3 --action Review --due 2027-12-31 --operation-id 11111111-2222-7333-8444-555555555555
 work views
-reminder list --limit 5 --due overdue --assignment mine
+case list --view due-today --next-action-timing overdue
+reminder list --limit 5 --due overdue --assignment assigned-to-me
 reminder get CC-NVJN-9VCD-PZVY-CKAX-07 --reminder-id 10000000-0000-4000-8000-000000000007
 case list --view needs-attention --limit 5
 reminder list --view completed --limit 5
@@ -59,7 +60,7 @@ case summary --responsible-actor b26d20d5-47c5-4522-9c8f-0982c5e08fd8 --view all
 people requests
 people requests submit
 people requests dismiss --principal-kind HUMAN --issuer https://id.example --subject u1
-people admit --principal-kind HUMAN --issuer https://id.example/ --subject admitted --name Authored --contact Contact --role CASE_READER --role CASE_HANDLER@CC-55KW-SSJ4-8HMS-G1BH-73 --operation-id 11111111-2222-7333-8444-555555555555
+people admit --principal-kind HUMAN --issuer https://id.example/ --subject admitted --name Authored --contact Contact --grant {"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}} --grant {"input:role":"CASE_HANDLER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}} --operation-id 11111111-2222-7333-8444-555555555555
 people list --text Name
 note add CC-NVJN-9VCD-PZVY-CKAX-07 --text Contacted --operation-id 11111111-2222-7333-8444-555555555555
 note remove CC-NVJN-9VCD-PZVY-CKAX-07 --note-id 11111111-2222-7333-8444-555555555554 --operation-id 11111111-2222-7333-8444-555555555555

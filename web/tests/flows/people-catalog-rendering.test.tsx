@@ -144,6 +144,7 @@ const authorPeople = async (kind: PeopleInput["task"]) => {
         name: "Case reader",
       }),
     );
+    await user.click(screen.getByRole("radio", { name: "All cases" }));
   }
   if (kind === "people.grant" || kind === "people.revoke") {
     await user.click(
@@ -217,7 +218,7 @@ it.each(examples)(
     if (calls[0]!.input.task === "people.grant" || calls[0]!.input.task === "people.revoke") {
       expect(calls[0]!.input.inputs).toMatchObject({
         "input:role": "CASE_READER",
-        "input:scope": "INSTALLATION",
+        "input:scope": { kind: "INSTALLATION" },
       });
     }
     if (calls[0]!.input.task === "people.enable") {

@@ -58,6 +58,7 @@ let private render language dateBasis value =
         ReminderScreen.document { Basis = dateBasis; Item = value }
         ReminderListScreen.document
             {
+                ConsistentSnapshot = None
                 View = None
                 Target = None
                 State = None
@@ -71,6 +72,7 @@ let private render language dateBasis value =
                 IncludeInactive = None
             }
             {
+                ViewCounts = []
                 Basis = dateBasis
                 Items = [ value ]
                 NextCursor = None
@@ -149,7 +151,7 @@ let tests =
 
                 Expect.equal
                     parent.Value
-                    (PresentedValue.Code("due", "INACTIVE"))
+                    (PresentedValue.Code("nextActionTiming", "INACTIVE"))
                     "The supplied coarse parent state remains unchanged"
 
                 let output =

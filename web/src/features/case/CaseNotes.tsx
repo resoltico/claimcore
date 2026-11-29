@@ -188,15 +188,9 @@ const AllNotes = ({
 const useCaseNoteComposer = (current: CurrentCase) => {
   const { draft, observe, edit, capture } = useInlineNoteDraft();
   const { caseId } = current.subject;
-  const identity = current.screen.regions.find((item) => item.role === "IDENTITY")?.content;
-  const referenceValue =
-    identity?.kind === "ENTRIES"
-      ? identity.entries.find((entry) => entry.key === "caseReference")?.value
-      : undefined;
-  const reference = referenceValue?.kind === "REFERENCE" ? referenceValue.value : null;
   useLayoutEffect(() => {
-    observe(caseId, reference);
-  }, [observe, caseId, reference]);
+    observe(caseId);
+  }, [observe, caseId]);
   const text = draft?.caseId === caseId ? draft.text : "";
   return { text, edit, capture, caseId };
 };

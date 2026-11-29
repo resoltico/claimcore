@@ -132,6 +132,12 @@ type AttachmentReceipt =
         Snapshot: AttachmentDisclosure
     }
 
+type RecordedCaseReceipt =
+    {
+        Reference: CaseReference
+        CaseId: CaseId
+    }
+
 type LinkReceipt =
     {
         Reference: CaseReference
@@ -166,6 +172,7 @@ type ReceiptSubject =
     | Attachment of AttachmentReceipt
     | Party of PartyReceipt
     | Link of LinkReceipt
+    | RecordedCase of RecordedCaseReceipt
 
 type OperationReceipt =
     {

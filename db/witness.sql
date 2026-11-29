@@ -2,7 +2,7 @@
 -- This database and its backups are independent of the ClaimCore register.
 BEGIN;
 CREATE SCHEMA claimcore_witness;
-COMMENT ON SCHEMA claimcore_witness IS 'claimcore-format-13-erasure-review';
+COMMENT ON SCHEMA claimcore_witness IS 'claimcore-format-13-work-digest-authorization';
 REVOKE ALL ON SCHEMA claimcore_witness FROM PUBLIC;
 
 CREATE TABLE claimcore_witness.installations (
@@ -17,10 +17,12 @@ CREATE TABLE claimcore_witness.installations (
     expiry_floor_ticks bigint CHECK (expiry_floor_ticks BETWEEN 0 AND 3155378975999999999),
     credential_floor timestamptz CHECK (credential_floor IS NULL OR isfinite(credential_floor)),
     transition uuid UNIQUE,
+    latest_occurrence date,
     latest_dispatch date,
     suppress_through date,
     CHECK (suppress_through IS NULL OR isfinite(suppress_through)),
-    CHECK (latest_dispatch IS NULL OR isfinite(latest_dispatch))
+    CHECK ((latest_occurrence IS NULL)=(latest_dispatch IS NULL)),
+    CHECK (latest_occurrence IS NULL OR (isfinite(latest_occurrence) AND isfinite(latest_dispatch) AND latest_occurrence<=latest_dispatch))
 );
 
 -- Fencing reserves a transition permanently and records the old branch. The
@@ -105,15 +107,34 @@ RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
     SELECT EXISTS(SELECT FROM acknowledged)
 $$;
 
-CREATE FUNCTION claimcore_witness.admit_dispatch(uuid,uuid,bigint,text,uuid,date)
+CREATE FUNCTION claimcore_witness.dispatch_slot_open(suppressed date,latest date,scheduled date)
+RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
+    SELECT isfinite(scheduled)
+        AND (suppressed IS NULL OR scheduled>suppressed)
+        AND (latest IS NULL OR scheduled>=latest)
+$$;
+
+CREATE FUNCTION claimcore_witness.dispatch_open(uuid,uuid,bigint,text,uuid,date)
+RETURNS boolean LANGUAGE sql SECURITY DEFINER STABLE SET search_path=pg_catalog AS $$
+    SELECT EXISTS (
+        SELECT FROM claimcore_witness.installations
+        WHERE installation=$1 AND generation=$2 AND system_id=$3 AND timeline=$4 AND primary_id=$5
+            AND transition IS NULL
+            AND claimcore_witness.dispatch_slot_open(suppress_through,latest_occurrence,$6)
+    )
+$$;
+
+CREATE FUNCTION claimcore_witness.acknowledge_dispatch(uuid,uuid,bigint,text,uuid,pg_lsn,date,date)
 RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
     WITH admitted AS (
         UPDATE claimcore_witness.installations
-        SET latest_dispatch=$6
+        SET disclosure_lsn=greatest(disclosure_lsn,$6),
+            latest_occurrence=greatest(latest_occurrence,$7),
+            latest_dispatch=greatest(latest_dispatch,$8)
         WHERE installation=$1 AND generation=$2 AND system_id=$3 AND timeline=$4 AND primary_id=$5
-            AND transition IS NULL AND isfinite($6)
-            AND (suppress_through IS NULL OR  $6 > suppress_through)
-            AND (latest_dispatch IS NULL OR  $6 >= latest_dispatch)
+            AND transition IS NULL AND $6>'0/0'::pg_lsn
+            AND isfinite($8) AND $7<=$8
+            AND claimcore_witness.dispatch_slot_open(suppress_through,latest_occurrence,$7)
         RETURNING 1
     )
     SELECT EXISTS(SELECT FROM admitted)
@@ -426,5 +447,6 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA claimcore_witness FROM PUBLIC;
 GRANT USAGE ON SCHEMA claimcore_witness TO claimcore_witness_runtime;
 GRANT EXECUTE ON FUNCTION claimcore_witness.is_active(uuid,uuid,bigint,text,uuid,timestamptz) TO claimcore_witness_runtime;
 GRANT EXECUTE ON FUNCTION claimcore_witness.acknowledge_disclosure(uuid,uuid,bigint,text,uuid,pg_lsn) TO claimcore_witness_runtime;
-GRANT EXECUTE ON FUNCTION claimcore_witness.admit_dispatch(uuid,uuid,bigint,text,uuid,date) TO claimcore_witness_runtime;
+GRANT EXECUTE ON FUNCTION claimcore_witness.dispatch_open(uuid,uuid,bigint,text,uuid,date) TO claimcore_witness_runtime;
+GRANT EXECUTE ON FUNCTION claimcore_witness.acknowledge_dispatch(uuid,uuid,bigint,text,uuid,pg_lsn,date,date) TO claimcore_witness_runtime;
 COMMIT;

@@ -181,6 +181,7 @@ let private monthReporting (database: PostgresFixture.Database) =
             Service.list
                 owner
                 {
+                    ConsistentSnapshot = None
                     Filter = filters
                     Page = { AfterCursor = None; Limit = 20 }
                 }
@@ -208,6 +209,7 @@ let private monthReporting (database: PostgresFixture.Database) =
             Service.list
                 owner
                 {
+                    ConsistentSnapshot = None
                     Filter = received
                     Page = { AfterCursor = None; Limit = 20 }
                 }
@@ -253,7 +255,7 @@ let private monthReporting (database: PostgresFixture.Database) =
                     reader
                     {
                         GrantInput.Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture target))
+                        Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture target))
                     }
                     true
 
@@ -302,7 +304,7 @@ let private monthReporting (database: PostgresFixture.Database) =
                     reader
                     {
                         Role = Role.CaseReader
-                        Scope = GrantTarget.CaseId(CaseFixtures.caseId (id fixture target))
+                        Scope = GrantTarget.caseId (CaseFixtures.caseId (id fixture target))
                     }
                     enabled
 
@@ -854,6 +856,7 @@ let private maximumEnvelope (database: PostgresFixture.Database) =
                 (fun () -> System.Threading.Tasks.Task.FromResult "w")
                 (fun _ _ -> System.Threading.Tasks.Task.FromResult(String('a', length)))
                 false
+                false
                 Some
                 None
 
@@ -1045,6 +1048,7 @@ let private contributionReconciliation (database: PostgresFixture.Database) =
                 Service.list
                     observation
                     {
+                        ConsistentSnapshot = None
                         Filter = CaseListFilter.empty<string>
                         Page = { Limit = 1; AfterCursor = cursor }
                     }
@@ -1198,7 +1202,7 @@ let tests =
                 (run maximumEnvelope)
             testCase "Europe/Riga business date crosses midnight before UTC" (fun () ->
                 let instant = DateTimeOffset(2026, 11, 30, 22, 30, 0, TimeSpan.Zero)
-                let calendar = InstallationCheck.calendar "Europe/Riga"
+                let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve "Europe/Riga"
 
                 let result =
                     CaseReportDates.record

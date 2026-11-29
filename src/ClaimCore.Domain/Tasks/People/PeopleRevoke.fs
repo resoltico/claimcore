@@ -60,12 +60,7 @@ let availability environment (state: Person option) binding =
                 |> Seq.toList)
             |> Set.ofList
 
-    { offered with
-        Seeds =
-            Map.ofList
-                [ TaskInputId.Scope, InputValue.Text(ScopeKind.token ScopeKind.Installation) ]
-        Selections = selections
-    }
+    { offered with Selections = selections }
 
 let decide context environment (state: Person option) binding inputs =
     PersonRules.admit

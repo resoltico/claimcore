@@ -160,6 +160,7 @@ const response = (document: unknown) =>
     },
   });
 afterEach(() => vi.unstubAllGlobals());
+const queueCounts = [{ ...counts.screen.regions[0]!, role: "VIEW_COUNTS" as const }];
 const service = () => {
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation((url) =>
     Promise.try(() => {
@@ -167,11 +168,14 @@ const service = () => {
         case "/api/work.views":
           return response(counts);
         case "/api/case.list":
-          return response(cases);
+          return response({
+            ...cases,
+            screen: { ...cases.screen, regions: [...cases.screen.regions, ...queueCounts] },
+          });
         case "/api/reminder.list":
           return response({
             screen: {
-              regions: [],
+              regions: queueCounts,
             },
             subject: { kind: "LIST" },
             actions: [],

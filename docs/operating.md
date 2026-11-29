@@ -141,7 +141,8 @@ workload and host capacity.
 Use matching service, browser and CLI builds. Initialize an empty database with the current
 [SQL baseline](../db/baseline.sql) and provision a matching independent [recovery
 witness](../db/witness.sql). The [installation format](../src/ClaimCore.RecordFormat/InstallationFormat.fs)
-declares public format 13 and its compatibility identity. The service and owner commands check the
+declares public format 13 with identity `claimcore-format-13-work-digest-authorization`. Earlier development
+format-13 installations require a fresh register and matching witness. The service and owner commands check the
 identity and exact baseline before accessing register data. The identity also binds ledger roots and
 the witness. Restore backups using matching builds and keys. Operator commands report
 `SCHEMA_MISMATCH` for an incompatible register and `WITNESS_MISMATCH` for an incompatible witness.
@@ -460,10 +461,11 @@ bounded batches using UTC. Whole-case erasure leaves trail records until that cu
 
 ## Daily reminder digest
 
-An Owner opts a person in by setting their digest address. Once per business day after the
-configured local time, the host can send one count-only email to each opted-in, enabled person.
-The Reminders link opens the Mine view. Counts use the person's current case access and
-responsibility. The digest is a daily prompt. Consult Reminders for current deadline status.
+An Owner opts a person in by setting their digest address. ClaimCore sends count-only email
+for eligible, nonempty work from the recipient's Reminders **Mine** view. The committed
+authorization samples the current address, access, assignment and reminder state. A change
+committed before authorization affects the message. A change after authorization can race with
+submission to the relay.
 
 Set the following required environment variables together. Leave the group unset to disable delivery.
 Startup reports missing required settings.
@@ -483,14 +485,30 @@ when the relay uses a private trust root. The relay hostname is verified in both
 See [Private configuration](#private-configuration) for file admission. A digest worker consumes
 one additional connection pool slot.
 
-Hosts coordinate one durable attempt per recipient and business day. The database clock fences
-the start and the send has a one-minute attempt budget. The durable outcomes are
-`RELAY_ACCEPTED`, `FAILED_BEFORE_ACCEPTANCE`, `SKIPPED_EMPTY` and `UNKNOWN`. Acceptance confirms
-the relay acknowledged submission. A later worker records expired incomplete claims as unknown.
-ClaimCore does not automatically resend, including after an uncertain acknowledgement. Monitor
-`digest_runs` log summaries for durable outcome counts, in-flight attempts and expired claims. The
-`claimcore_digest_total` counter reports observations from the current process. Neither includes
-recipient addresses or relay replies. Housekeeping prunes claims older than 30 days.
+All digest-enabled hosts for an installation must use the same configured time. Coordinate
+schedule changes across those hosts. The worker checks at startup and periodically. PostgreSQL time
+selects the latest reached occurrence in the installation zone. A repeated wall time uses its
+earlier instant. A skipped wall time uses the first valid instant later that civil date, and a date
+without such an instant has no occurrence. When a rollback crosses midnight, authorization waits
+until the business date reaches the occurrence date again.
+
+After downtime, the latest reached occurrence can be sent before the current day's usual time.
+The authorization business date controls reminder categories and the one-attempt-per-recipient
+daily cap. An authorized attempt covers every occurrence through that date, including the ordinary
+slot on a catch-up day. Empty polls leave the opportunity open for later work.
+
+ClaimCore reserves the attempt and commits count-free disclosure evidence together. The independent
+witness must acknowledge the committed WAL and both dates before SMTP. The send has a one-minute
+budget, and acknowledgement can arrive on a later business date. Durable outcomes are
+`RELAY_ACCEPTED`, `FAILED_BEFORE_ACCEPTANCE` and `UNKNOWN`. Relay acceptance confirms submission
+to the relay. A later worker records expired incomplete authorizations as unknown. ClaimCore never
+automatically resends an authorized attempt.
+
+Monitor `digest_runs` log summaries for durable outcome counts, in-flight attempts and expired
+authorizations. The `claimcore_digest_total` counter reports process observations by outcome. These
+observations exclude recipient information and relay replies. Housekeeping prunes old terminal
+attempts after 30 days, retaining a cutoff against clock rollback and keeping rows at the latest
+authorized date until the floor advances.
 
 ## Database clock
 
@@ -560,7 +578,7 @@ that evidence.
    SET LOCAL synchronous_commit = local;
    SELECT claimcore_witness.fence(:'installation'::uuid, :'generation'::uuid, :'transition'::uuid);
    COMMIT;
-   SELECT generation, system_id, timeline, disclosure_lsn, transition, latest_dispatch, suppress_through,
+   SELECT generation, system_id, timeline, disclosure_lsn, transition, latest_occurrence, latest_dispatch, suppress_through,
           admitted_sequence, encode(admitted_hash, 'hex') AS admitted_hash, expiry_floor_ticks
    FROM claimcore_witness.installations WHERE installation = :'installation'::uuid;
    ```
@@ -632,7 +650,7 @@ that evidence.
    SELECT claimcore_witness.supersede_lost_target(
        :'installation'::uuid, :'lost_transition'::uuid, :'replacement_transition'::uuid);
    COMMIT;
-   SELECT generation, transition, disclosure_lsn, latest_dispatch, suppress_through
+   SELECT generation, transition, disclosure_lsn, latest_occurrence, latest_dispatch, suppress_through
    FROM claimcore_witness.installations WHERE installation = :'installation'::uuid;
    SELECT transition, supersedes, fence_origin, superseded_at, sealed_at, sealed_target
    FROM claimcore_witness.transitions WHERE installation = :'installation'::uuid;
@@ -658,7 +676,8 @@ that evidence.
    current business date with the witness before clearing the pause. If the date changes before the
    command acquires the ledger head, the pause remains active and you can retry with the same handle.
    The worker suppresses dispatch through the later of the reopen business date and the latest
-   date the witness previously admitted. Recovery can skip a digest. Mail relay acceptance can remain unknown.
+   actual authorization day the witness previously admitted, including catch-up sends, even after a
+   recorded WAL gap. Recovery can skip a digest. Mail relay acceptance can remain unknown.
    Restore SMTP egress only after the old hosts have been drained and isolated.
 
 The witness prevents silent loss of acknowledged disclosure evidence under this procedure.

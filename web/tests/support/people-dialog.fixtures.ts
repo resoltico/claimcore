@@ -14,6 +14,7 @@ export const openPersonEditor = async () => {
 export const chooseAdmissionRole = async () => {
   const user = userEvent.setup();
   await user.click(screen.getByRole("radio", { name: "Case reader" }));
+  await user.click(screen.getByRole("radio", { name: "All cases" }));
 };
 
 /** The person dialog has both a header and footer Close action. */

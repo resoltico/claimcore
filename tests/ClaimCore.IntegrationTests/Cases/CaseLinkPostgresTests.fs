@@ -2,6 +2,7 @@ module ClaimCore.IntegrationTests.CaseLinkPostgresTests
 
 open Expecto
 open ClaimCore.Domain
+open ClaimCore.Domain.Changes
 open ClaimCore.Application.Storage
 open ClaimCore.Application.Verification
 open ClaimCore.RecordFormat
@@ -48,8 +49,8 @@ let private links database =
         let related name =
             Map.ofList
                 [
-                    Submissions.input InputTarget.LinkTargetId,
-                    SubmissionValue.Text(CaseId.format (caseId name))
+                    Submissions.input InputTarget.LinkTarget,
+                    SubmissionValue.RelatedCase(CaseSelector.Id(caseId name))
                     Submissions.input InputTarget.LinkNote, SubmissionValue.Text "Same accident"
                 ]
 
@@ -77,11 +78,84 @@ let private links database =
                 "Receipt identifies the created link"
         | _ -> failtest "A link receipt is required"
 
+        let! retainedLink =
+            fixture.Store.Read
+                {
+                    CancellationToken = token
+                    Work =
+                        fun tx ->
+                            OperationStorage.find
+                                tx.Connection
+                                tx.Cipher
+                                (OperationId.create (id fixture 111) |> Option.get)
+                                tx.CancellationToken
+                }
+
+        let retainedLink =
+            retainedLink |> Result.defaultWith (string >> failtest) |> Option.get
+
+        let relatedInput = TaskInputId.Target InputTarget.LinkTarget
+
+        Expect.isFalse
+            (retainedLink.Root.Structure.Retained.Values.ContainsKey relatedInput)
+            "Peer stays out of the permanent header"
+
+        Expect.equal
+            (retainedLink.Inputs
+             |> Option.bind (fun inputs -> Map.tryFind relatedInput inputs.Values))
+            (Some(InputValue.RelatedCase(ValidatedCaseSelector.Id(caseId "LINK-TARGET"))))
+            "Replay reads the typed resolved peer"
+
+        let sourceReference =
+            (succeeded sourceRecord).Snapshot.Reference
+            |> CaseReference.format
+            |> _.ToLowerInvariant()
+            |> CaseSelector.Reference
+
+        let aliasInputs =
+            Map.ofList
+                [
+                    Submissions.input InputTarget.LinkTarget,
+                    SubmissionValue.RelatedCase(
+                        CaseSelector.Reference(
+                            (accepted opened |> caseReceipt).Reference |> CaseReference.format
+                        )
+                    )
+                    Submissions.input InputTarget.LinkNote, SubmissionValue.Text "Same accident"
+                ]
+
+        let! replay =
+            run owner 111 "link.add" (OperationBinding.Link(sourceReference, None)) aliasInputs
+
+        match replay.Outcome with
+        | ExecuteResult.AlreadyAccepted settled ->
+            Expect.equal
+                settled.Position
+                (accepted added).Position
+                "Case aliases settle the original relationship"
+        | other -> failtestf "Expected an accepted retry: %A" other
+
+        let! changed =
+            run
+                owner
+                111
+                "link.add"
+                (OperationBinding.Link(sourceReference, None))
+                (Map.add
+                    (Submissions.input InputTarget.LinkNote)
+                    (SubmissionValue.Text "Different note")
+                    aliasInputs)
+
+        Expect.equal
+            changed.Outcome
+            (ExecuteResult.Rejected Refusal.IdempotencyConflict)
+            "Authorized changed intent conflicts"
+
         let! outgoing = get owner "synthetic-a"
         let! incoming = get owner "LINK-TARGET"
 
         Expect.equal
-            (outgoing.Outgoing |> List.choose _.Case |> List.map _.CaseId)
+            (outgoing.Outgoing |> List.map _.Case |> List.map _.CaseId)
             [ caseId "LINK-TARGET" ]
             "Source shows the current target"
 
@@ -91,7 +165,7 @@ let private links database =
             "Source displays the private note"
 
         Expect.equal
-            (incoming.Incoming |> List.choose _.Case |> List.map _.CaseId)
+            (incoming.Incoming |> List.map _.Case |> List.map _.CaseId)
             [ caseId "synthetic-a" ]
             "Target shows the current source"
 
@@ -120,7 +194,7 @@ let private links database =
                 worker
                 {
                     Role = Role.CaseHandler
-                    Scope = GrantTarget.CaseId((accepted opened |> caseReceipt).CaseId)
+                    Scope = GrantTarget.caseId ((accepted opened |> caseReceipt).CaseId)
                 }
                 true
 
@@ -150,7 +224,7 @@ let private links database =
         let sourceGrant =
             {
                 Role = Role.CaseHandler
-                Scope = GrantTarget.CaseId((succeeded sourceRecord).Snapshot.CaseId)
+                Scope = GrantTarget.caseId ((succeeded sourceRecord).Snapshot.CaseId)
             }
 
         let! grantedSource = grant owner (id fixture 123) worker sourceGrant true
@@ -160,7 +234,7 @@ let private links database =
         let! scopedTarget = get scoped "LINK-TARGET"
 
         Expect.equal
-            (scopedSource.Outgoing |> List.choose _.Case |> List.map _.CaseId)
+            (scopedSource.Outgoing |> List.map _.Case |> List.map _.CaseId)
             [ caseId "LINK-TARGET" ]
             "Scoped access reveals the outgoing link"
 
@@ -172,7 +246,7 @@ let private links database =
         Expect.isTrue scopedSource.CanAdd "A scoped case handler can add links"
 
         Expect.equal
-            (scopedTarget.Incoming |> List.choose _.Case |> List.map _.CaseId)
+            (scopedTarget.Incoming |> List.map _.Case |> List.map _.CaseId)
             [ caseId "synthetic-a" ]
             "Scoped access reveals the incoming link"
 
@@ -188,7 +262,7 @@ let private links database =
         let targetGrant =
             {
                 Role = Role.CaseHandler
-                Scope = GrantTarget.CaseId((accepted opened |> caseReceipt).CaseId)
+                Scope = GrantTarget.caseId ((accepted opened |> caseReceipt).CaseId)
             }
 
         let! sourceBack = grant owner (id fixture 125) worker sourceGrant true
@@ -196,11 +270,69 @@ let private links database =
         let! lostTarget = grant owner (id fixture 126) worker targetGrant false
         acceptedPeople lostTarget
 
+        let! retryHidden =
+            run scoped 111 "link.add" (OperationBinding.Link(sourceReference, None)) aliasInputs
+
+        Expect.equal
+            retryHidden.Outcome
+            refusal
+            "The retained peer must be visible before comparing retry intent"
+
+        let! replacement =
+            run scoped 111 "link.add" (OperationBinding.Link(source, None)) (related "synthetic-a")
+
+        Expect.equal
+            replacement.Outcome
+            refusal
+            "A readable replacement cannot expose the retained peer"
+
+        let! lookup = Service.operationGet scoped { OperationId = id fixture 111 } token
+
+        match lookup.Outcome with
+        | Outcome.Succeeded(OperationLookupResult.Accepted(receipt, _)) ->
+            match receipt.Subject with
+            | ReceiptSubject.RecordedCase evidence ->
+                Expect.equal
+                    evidence.CaseId
+                    (caseId "synthetic-a")
+                    "Only the source case is disclosed"
+
+                Expect.equal
+                    receipt.Position
+                    (accepted added).Position
+                    "Lookup still proves settlement"
+            | other -> failtestf "Expected generic recorded case evidence: %A" other
+        | other -> failtestf "Expected a permitted operation lookup: %A" other
+
+        let! activity =
+            Service.timeline
+                scoped
+                {
+                    Target = source
+                    Filter = None
+                    AfterCursor = None
+                    Limit = 20
+                }
+                token
+
+        let recorded =
+            (succeeded activity).Items
+            |> List.find (fun entry -> OperationId.value entry.OperationId = id fixture 111)
+
+        Expect.isNone recorded.Subject "Activity carries no relationship task or handle"
+
+        Expect.equal
+            recorded.Changes
+            TimelineChanges.Withheld
+            "Private relationship changes are withheld"
+
         let! blind = get scoped "synthetic-a"
-        let link = blind.Outgoing |> List.exactlyOne
-        Expect.isNone link.Case "Blind removal cannot recover the target"
-        Expect.isNone link.Note "Blind removal cannot recover a note"
-        Expect.isTrue link.CanRemove "A source handler can detach a blind relationship"
+        Expect.isEmpty blind.Outgoing "Hidden links do not appear among visible relationships"
+
+        Expect.equal
+            blind.Detach
+            [ LinkId.create (id fixture 111) |> Option.get ]
+            "Only the eligible opaque detach control is disclosed"
 
         let! removed =
             run
@@ -211,6 +343,53 @@ let private links database =
                 Map.empty
 
         accepted removed |> ignore
+
+        let detachActivity requester =
+            task {
+                let! history =
+                    Service.timeline
+                        requester
+                        {
+                            Target = source
+                            Filter = None
+                            AfterCursor = None
+                            Limit = 20
+                        }
+                        token
+
+                return
+                    (succeeded history).Items
+                    |> List.find (fun entry -> OperationId.value entry.OperationId = id fixture 116)
+            }
+
+        let assertWithheldDetach (entry: CaseTimelineEntry) =
+            Expect.isNone entry.Subject "Detached Activity exposes no link task or handle"
+
+            Expect.equal
+                entry.Changes
+                TimelineChanges.Withheld
+                "Detached Activity withholds private detail"
+
+            let rendered = ClaimCore.Presentation.TimelineScreen.item entry |> sprintf "%A"
+
+            Expect.isFalse
+                (rendered.Contains "task.link.remove.label")
+                "Human views do not identify the action"
+
+            Expect.isFalse
+                (rendered.Contains((id fixture 111).ToString("D")))
+                "Human views do not identify the link"
+
+        let! visibleDetach = detachActivity owner
+
+        Expect.equal
+            (visibleDetach.Subject |> Option.map _.Task)
+            (Some(TaskId.ofLiteral "link.remove"))
+            "Readable peer preserves the action"
+
+        let! revokedDetach = detachActivity scoped
+        assertWithheldDetach revokedDetach
+
         let! hidden = get owner "LINK-TARGET"
         Expect.equal hidden.IncomingCount 0L "Removal hides the link in both directions"
 
@@ -262,6 +441,8 @@ let private links database =
             }
 
         do! erase "LINK-TARGET" 119
+        let! erasedDetach = detachActivity owner
+        assertWithheldDetach erasedDetach
         let! erasedTarget = get owner "synthetic-a"
 
         Expect.isEmpty erasedTarget.Outgoing "Target erasure closes the outgoing relationship"
@@ -500,8 +681,8 @@ let private serialErasure (database: PostgresFixture.Database) =
                     (OperationBinding.Link(selector, None))
                     (Map.ofList
                         [
-                            Submissions.input InputTarget.LinkTargetId,
-                            SubmissionValue.Text(CaseId.format destination)
+                            Submissions.input InputTarget.LinkTarget,
+                            SubmissionValue.RelatedCase(CaseSelector.Id destination)
                             Submissions.input InputTarget.LinkNote,
                             SubmissionValue.Text "Synthetic race relationship"
                         ])
@@ -656,8 +837,8 @@ let private scopedErasureReview (database: PostgresFixture.Database) =
                 acceptedPeople result
             }
 
-        do! grantRole 304 requester Role.DataSteward (GrantTarget.CaseId target) true
-        do! grantRole 305 requester Role.DataSteward (GrantTarget.CaseId other) true
+        do! grantRole 304 requester Role.DataSteward (GrantTarget.caseId target) true
+        do! grantRole 305 requester Role.DataSteward (GrantTarget.caseId other) true
         do! grantRole 306 fixture.Owner Role.DataSteward GrantTarget.Installation true
         let steward = core fixture requester
 
@@ -708,8 +889,8 @@ let private scopedErasureReview (database: PostgresFixture.Database) =
                     (OperationBinding.Link(CaseSelector.Id source, None))
                     (Map.ofList
                         [
-                            Submissions.input InputTarget.LinkTargetId,
-                            SubmissionValue.Text(CaseId.format target)
+                            Submissions.input InputTarget.LinkTarget,
+                            SubmissionValue.RelatedCase(CaseSelector.Id target)
                             Submissions.input InputTarget.LinkNote,
                             SubmissionValue.Text "Hidden synthetic relationship"
                         ]))
@@ -755,14 +936,14 @@ let private scopedErasureReview (database: PostgresFixture.Database) =
 
         let! fresh = read steward target
         let reviewed = command 315 target fresh.ErasureReviewToken.Value
-        do! grantRole 316 requester Role.DataSteward (GrantTarget.CaseId target) false
+        do! grantRole 316 requester Role.DataSteward (GrantTarget.caseId target) false
         let! revoked = Service.executeSubmission steward reviewed token
 
         match revoked.Outcome with
         | ExecuteResult.Rejected(Refusal.Access _) -> ()
         | other -> failtestf "Expected revoked authority to refuse: %A" other
 
-        do! grantRole 317 requester Role.DataSteward (GrantTarget.CaseId target) true
+        do! grantRole 317 requester Role.DataSteward (GrantTarget.caseId target) true
         let! erased = Service.executeSubmission steward reviewed token
         let original = accepted erased
         let! foreignRetry = Service.executeSubmission owner reviewed token
@@ -869,8 +1050,8 @@ let private boundedGroups (database: PostgresFixture.Database) =
                             (OperationBinding.Link(caseTarget fixture source, None))
                             (Map.ofList
                                 [
-                                    Submissions.input InputTarget.LinkTargetId,
-                                    SubmissionValue.Text(CaseId.format (caseId target))
+                                    Submissions.input InputTarget.LinkTarget,
+                                    SubmissionValue.RelatedCase(CaseSelector.Id(caseId target))
                                 ]))
                         token
 
@@ -893,7 +1074,7 @@ let private boundedGroups (database: PostgresFixture.Database) =
         let record = succeeded record
 
         let incoming (record: CaseReadModel) =
-            record.RelatedCases.Incoming |> List.choose _.Case |> List.map _.CaseId
+            record.RelatedCases.Incoming |> List.map _.Case |> List.map _.CaseId
 
         Expect.equal
             (incoming record)
@@ -948,7 +1129,7 @@ let private boundedGroups (database: PostgresFixture.Database) =
                         principal
                         {
                             Role = Role.CaseReader
-                            Scope = GrantTarget.CaseId(caseId target)
+                            Scope = GrantTarget.caseId (caseId target)
                         }
                         operation
 

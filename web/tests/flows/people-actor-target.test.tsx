@@ -375,8 +375,10 @@ it("opens a row revocation with the exact supplied principal, role and case hand
     binding: { kind: "PEOPLE", expectedRevision: 1, actorId: firstActor.actor.actorId },
     inputs: {
       "input:role": "CASE_READER",
-      "input:scope": "CASE",
-      "field:caseReference": "CC-NBCN-BQZH-AZX2-0H3Q-75",
+      "input:scope": {
+        kind: "CASE",
+        target: { kind: "REFERENCE", caseReference: "CC-NBCN-BQZH-AZX2-0H3Q-75" },
+      },
     },
   });
   expect(getEndpointMock("people.grants")).toHaveBeenCalledOnce();

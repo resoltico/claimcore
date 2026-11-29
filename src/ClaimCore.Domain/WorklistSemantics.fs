@@ -96,6 +96,7 @@ type CaseWorkFacts =
     {
         State: CaseState<CaseStatus * CaseProgress>
         Responsible: (ActorId * bool) option
+        HasPendingDueToday: bool
         NextPendingDue: CalendarDate option
         PaymentsNeedReview: bool
         NextDeadlineDue: CalendarDate option
@@ -143,7 +144,9 @@ type WorkPredicate =
     | Lifecycle of Lifecycle
     | Status of CaseStatus
     | Progress of CaseProgress
-    | Mine
+    | AssignedToRequester
+    | AssigneeAvailable
+    | PendingDueToday
     | Responsible of ActorId option
     | Unassigned
     | AssigneeUnavailable
@@ -170,6 +173,14 @@ module WorkSelection =
             [
                 WorkSelection.Fact(WorkPredicate.Lifecycle lifecycle)
                 WorkSelection.Fact(WorkPredicate.Status status)
+            ]
+
+    let actionablePersonal =
+        WorkSelection.All
+            [
+                activeOpen
+                WorkSelection.Fact WorkPredicate.AssignedToRequester
+                WorkSelection.Fact WorkPredicate.AssigneeAvailable
             ]
 
     let rec interpret fact =
@@ -212,8 +223,10 @@ module WorkSelection =
                         CaseReportDates.value dates received field)
 
                 CaseDateFilter.matches filter bound date
-            | WorkPredicate.Mine ->
+            | WorkPredicate.AssignedToRequester ->
                 facts.Responsible |> Option.exists (fun (actor, _) -> Some actor = requester)
+            | WorkPredicate.AssigneeAvailable -> facts.Responsible |> Option.exists snd
+            | WorkPredicate.PendingDueToday -> facts.HasPendingDueToday
             | WorkPredicate.Responsible value ->
                 value
                 |> Option.forall (fun expected ->
@@ -247,7 +260,7 @@ module CaseAttention =
             | CaseAttention.DeadlineOverdue ->
                 WorkSelection.Fact(WorkPredicate.NextDeadlineDue ReminderDue.Overdue)
             | CaseAttention.Overdue -> WorkSelection.Fact(WorkPredicate.NextDue ReminderDue.Overdue)
-            | CaseAttention.DueToday -> WorkSelection.Fact(WorkPredicate.NextDue ReminderDue.Today)
+            | CaseAttention.DueToday -> WorkSelection.Fact WorkPredicate.PendingDueToday
             | CaseAttention.NoNextAction -> WorkSelection.Fact WorkPredicate.NoNextDue
             | CaseAttention.Unassigned -> WorkSelection.Fact WorkPredicate.Unassigned
             | CaseAttention.AssigneeUnavailable ->
@@ -300,7 +313,7 @@ module CaseView =
     let plan =
         function
         | CaseView.All -> WorkSelection.All []
-        | CaseView.Mine -> WorkSelection.Fact WorkPredicate.Mine
+        | CaseView.Mine -> WorkSelection.actionablePersonal
         | CaseView.NeedsAttention ->
             WorkSelection.Any(CaseAttention.all |> List.map CaseAttention.plan)
         | CaseView.Overdue -> CaseAttention.plan CaseAttention.Overdue
@@ -356,9 +369,8 @@ module ReminderView =
         | ReminderView.Mine ->
             WorkSelection.All
                 [
-                    WorkSelection.activeOpen
+                    WorkSelection.actionablePersonal
                     WorkSelection.Fact(WorkPredicate.ReminderState ReminderState.Pending)
-                    WorkSelection.Fact WorkPredicate.Mine
                 ]
         | ReminderView.Overdue -> duePlan ReminderDue.Overdue
         | ReminderView.Today -> duePlan ReminderDue.Today

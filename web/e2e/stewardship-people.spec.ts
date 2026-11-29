@@ -359,7 +359,7 @@ const assertHumanOnlyBoundary = async (page: Page, actorId: string) => {
       operationId: mintOperationId(),
       task: "people.grant",
       binding: await reviewedPeopleBinding(page, actorId),
-      inputs: { "input:role": "OWNER", "input:scope": "INSTALLATION" },
+      inputs: { "input:role": "OWNER", "input:scope": { kind: "INSTALLATION" } },
     }),
   });
   const value = response.payload;
@@ -431,7 +431,7 @@ test("browser admits service principals, reaffirms scoped grants and enablement,
       operationId: mintOperationId(),
       task: "people.grant",
       binding: { kind: "PEOPLE", actorId: randomUUID(), expectedRevision: 1 },
-      inputs: { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
+      inputs: { "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } },
     }),
   });
   expect(missing.status).toBe(200);

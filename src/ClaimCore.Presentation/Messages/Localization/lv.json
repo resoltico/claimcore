@@ -297,13 +297,15 @@
     "text": "Šo kontu nevar norādīt kā atbildīgo par šo lietu.",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "Manas",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "Piešķirts man",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "Lietas, par kurām esat atbildīgs. Piekļuve lietas apskatei pati par sevi nenozīmē atbildību par to.",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "Jums piešķirtais darbs pašreizējā skatā un jūsu lasīšanas tiesību ietvaros.",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "Nav atbildīgā",
@@ -379,7 +381,8 @@
   },
   "caseOrder.FOLLOW_UP.label": {
     "text": "Nākamā darbība",
-    "source": "3fc2f012c68c"
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "Saņemts (senākais vispirms)",
@@ -550,23 +553,23 @@
     "text": "Neviena lietas apstrādes vērtība nemainītos.",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "Neaktīvs darbs",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "Termiņš nokavēts",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "Termiņš šodien",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "Nav gaidoša atgādinājuma",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "Gaidāms",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "Lietu skats",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "Turpmākās darbības stāvoklis",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "Nākamās darbības termiņa statuss",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "Iekļaut neaktīvu lietu apstrādi",
@@ -1029,9 +1033,10 @@
     "text": "Papildu atgādinājumi: {count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "Nākamā darbība",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "Nākamās darbības datums",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "Šai atvērtajai lietai nav plānota nākamā darbība.",
@@ -2082,7 +2087,7 @@
     "text": "Filtrēt apskatāmās lietas pēc atbildīgās personas. Piekļuve apskatei pati par sevi nenozīmē atbildību.",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "Klasificēt katru lietu pēc tās agrākā gaidošā atgādinājuma: nokavēts, šodien, gaidāms, nav gaidoša atgādinājuma vai neaktīvs. Atsevišķu atgādinājumu datumiem rindā ir atsevišķs filtrs.",
     "source": "4ee74c3f8c1a"
   },
@@ -2966,6 +2971,11 @@
     "text": "Ievadiet netukšu lietas UUID.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "Izvēlieties saistīto lietu pēc atsauces vai identifikatora.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "Vienas lietas tvērumam izvēlieties atsauci vai ID; visu lietu tvērumam nelietojiet nevienu.",
     "source": "8cd27490b35d"
@@ -2973,6 +2983,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "Ievadiet netukšu lietas UUID.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "Izvēlieties saistīto lietu pēc atsauces vai identifikatora.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "Vienas lietas tvērumam izvēlieties atsauci vai ID; visu lietu tvērumam nelietojiet nevienu.",
@@ -3624,6 +3639,11 @@
     "text": "Norāda noņemamo saiti.",
     "source": "374c20224541"
   },
+  "field.relatedCase.label": {
+    "text": "Saistītā lieta",
+    "source": "6445a4fbb446",
+    "machineMade": true
+  },
   "field.relatedCaseReference.label": {
     "text": "Saistītās lietas atsauce",
     "source": "7b16a01cff1f"
@@ -4085,10 +4105,6 @@
     "text": "Šodienas turpmākās darbības",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "Nav sūtāmu atgādinājumu",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "Kopsavilkuma e-pasts",
     "source": "81eb0536cde2"
@@ -4164,14 +4180,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "Vēl neveiktas turpmākās darbības, kas jāveic šodien.",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "Tukšs",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "Dienas kopsavilkumā nebija iekļaujamu atgādinājumu.",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "Operators",
@@ -4923,6 +4931,36 @@
   "label.latestTransferDate": {
     "text": "Pēdējā pārskaitījuma datums",
     "source": "86ea49748782",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "Lietu atlase (JSON)",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "Norādiet lietu saraksta atlasi kā JSON objektu bez lappušu dalījuma laukiem.",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "Atgādinājumu atlase (JSON)",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "Norādiet atgādinājumu saraksta atlasi kā JSON objektu bez lappušu dalījuma laukiem.",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "Saglabāt to pašu reģistra stāvokli",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "Ja reģistrs mainās, ielādējot vairāk rezultātu, sāciet no pirmās lappuses.",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

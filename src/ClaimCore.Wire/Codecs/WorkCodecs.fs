@@ -117,22 +117,24 @@ module WorkCodecs =
             })
         : Fields<RelatedCaseRead, _>)
         |> field "linkId" _.Id linkId
-        |> field "case" _.Case (nullable relatedCaseTarget)
+        |> field "case" _.Case relatedCaseTarget
         |> field "note" _.Note (nullable noteText)
         |> field "canRemove" _.CanRemove boolean
         |> build
         |> named "RelatedCaseRead"
 
     let relatedCases =
-        (record (fun outgoing incoming incomingCount canAdd ->
+        (record (fun outgoing detach incoming incomingCount canAdd ->
             {
                 RelatedCaseLinks.Outgoing = outgoing
+                Detach = detach
                 Incoming = incoming
                 IncomingCount = incomingCount
                 CanAdd = canAdd
             })
         : Fields<RelatedCaseLinks, _>)
         |> field "outgoing" _.Outgoing (list RelatedCase.MaximumCurrent relatedCase)
+        |> field "detach" _.Detach (list RelatedCase.MaximumCurrent linkId)
         |> field "incoming" _.Incoming (list RelatedCase.MaximumIncomingShown relatedCase)
         |> field "incomingCount" _.IncomingCount (integer 0L JsonValue.MaximumInteger)
         |> field "canAdd" _.CanAdd boolean

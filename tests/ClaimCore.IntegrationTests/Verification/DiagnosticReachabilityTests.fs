@@ -104,6 +104,9 @@ let private completeVocabulary () =
                  | InputTarget.Role
                  | InputTarget.PrincipalKind
                  | InputTarget.Scope
+                 // These labels identify selector alternatives. Input issues target LinkTarget.
+                 | InputTarget.LinkTargetReference
+                 | InputTarget.LinkTargetId
                  | InputTarget.Group RecordGroup.Registration
                  | InputTarget.Group RecordGroup.Decision -> false
                  | _ -> true)

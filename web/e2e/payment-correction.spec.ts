@@ -47,8 +47,9 @@ test("corrects selected payment atomically with both identities in receipt timel
     }
   });
 
-  const chooserPath = actPath(target, "case.correctPayment");
-  const exactPath = actPath(target, "case.correctPayment", {
+  const canonicalTarget = { kind: "ID" as const, caseId: before.outcome.data.caseId };
+  const chooserPath = actPath(canonicalTarget, "case.correctPayment");
+  const exactPath = actPath(canonicalTarget, "case.correctPayment", {
     kind: "CASE",
     paymentId: old.paymentId,
   });
@@ -65,7 +66,8 @@ test("corrects selected payment atomically with both identities in receipt timel
     await expect(editAmount).toBeVisible();
   };
 
-  await page.goto(chooserPath);
+  await page.goto(actPath(target, "case.correctPayment"));
+  await expect(page).toHaveURL((url) => url.pathname + url.search === chooserPath);
   await choose();
   await page.goBack();
   await expect(page).toHaveURL((url) => url.pathname + url.search === chooserPath);

@@ -129,7 +129,7 @@ module Terms =
             sectionTerms
             views CaseView.vocabulary
             views ReminderView.vocabulary
-            rendered CaseDue.vocabulary
+            rendered NextActionTiming.vocabulary
             rendered WorkChoice.vocabulary
             rendered ReminderState.vocabulary
             rendered DigestCountKind.vocabulary

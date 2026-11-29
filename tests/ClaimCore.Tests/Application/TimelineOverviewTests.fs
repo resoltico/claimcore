@@ -44,12 +44,13 @@ let private entry changes =
         Position = EffectPosition.create Sequence.first 0 |> Option.get
         OperationHash = EntryHash.zero
         Subject =
-            {
-                PartKind = PartKind.Work
-                PartId = id 10
-                Revision = Revision.first
-            }
-        Task = TaskId.ofLiteral "work.update"
+            Some
+                {
+                    PartKind = PartKind.Work
+                    PartId = id 10
+                    Revision = Revision.first
+                    Task = TaskId.ofLiteral "work.update"
+                }
         RecordedAt = DateTimeOffset(2026, 11, 5, 0, 0, 0, TimeSpan.Zero)
         RecordedBy = primary
         Changes = changes

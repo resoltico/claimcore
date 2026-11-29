@@ -139,6 +139,14 @@ module CommandGrammar =
 
     let private declaredInputs operation =
         (TaskDeclarations.describe operation).Inputs
+        |> List.collect (fun declaration ->
+            match declaration.Input with
+            | TaskInputId.Target InputTarget.LinkTarget ->
+                [ InputTarget.LinkTargetReference; InputTarget.LinkTargetId ]
+                |> List.map (
+                    TaskInputId.Target >> TaskInputDeclaration.create TaskInputMode.Optional
+                )
+            | _ -> [ declaration ])
         |> List.map (fun declaration ->
             let name = declaration.Input
 
@@ -258,13 +266,9 @@ module CommandGrammar =
     let collectionFlag (definition: CommandCollection) =
         match definition.Collection with
         | TaskCollectionId.Parties -> "--party"
-        | TaskCollectionId.PeopleGrants ->
-            "--" + kebab (inputName (TaskInputId.Target InputTarget.Role))
+        | TaskCollectionId.PeopleGrants -> "--grant"
 
-    let collectionPlaceholder (definition: CommandCollection) =
-        match definition.Collection with
-        | TaskCollectionId.PeopleGrants -> "ROLE[@CASE-REF]"
-        | TaskCollectionId.Parties -> "JSON"
+    let collectionPlaceholder (_: CommandCollection) = "JSON"
 
     let families = operations |> List.map (words >> List.head) |> List.distinct
 
@@ -342,6 +346,9 @@ module CommandGrammar =
             |> List.filter (sourceHasOperand >> not)
             |> List.map (fun suffix -> "--" + kebab (inputName input.Name) + suffix))
 
+    let selectsGrantScope operation =
+        inputs operation |> List.exists (fun input -> input.Name = TaskInputId.Scope)
+
     let optionGrammar operation =
         let flag input = "--" + kebab (inputName input)
 
@@ -358,12 +365,20 @@ module CommandGrammar =
                     None)
 
         let rows = collections operation |> List.map collectionFlag
-        let flags = (named |> List.map (fun input -> flag input.Name)) @ clears @ rows
+
+        let scopeSwitch =
+            if selectsGrantScope operation then
+                [ "--installation" ]
+            else
+                []
+
+        let flags =
+            (named |> List.map (fun input -> flag input.Name)) @ clears @ rows @ scopeSwitch
 
         {
             Known = globalFlags @ flags
             Available = (globalOptions operation |> List.map fst) @ flags
-            Switches = globalSwitches @ clears
+            Switches = globalSwitches @ clears @ scopeSwitch
             Repeated =
                 (named
                  |> List.choose (fun input ->
@@ -395,10 +410,25 @@ module CommandGrammar =
                 && selectsExistingCase operation
             | _ -> false
 
+        let relatedFlags =
+            declarations
+            |> List.filter (fun input ->
+                match input.Name with
+                | TaskInputId.Target(InputTarget.LinkTargetReference | InputTarget.LinkTargetId) ->
+                    true
+                | _ -> false)
+
         let arguments =
             declarations
             |> List.filter (fun input ->
-                not (input.Name = TaskInputId.CaseId && positionalCaseAlternative))
+                not (input.Name = TaskInputId.CaseId && positionalCaseAlternative)
+                && not (List.contains input relatedFlags)
+                && not (
+                    selectsGrantScope operation
+                    && List.contains
+                        input.Name
+                        [ TaskInputId.CaseId; SubmissionDeclarations.caseReferenceInput ]
+                ))
             |> List.choose (fun input ->
                 match input.Argument with
                 | CommandArgument.Implicit
@@ -482,6 +512,14 @@ module CommandGrammar =
         String.concat
             " "
             (words operation
+             @ (if selectsGrantScope operation then
+                    [ "(--installation | --case-id UUID | --case-reference CASE-REFERENCE)" ]
+                else
+                    [])
+             @ (if relatedFlags.IsEmpty then
+                    []
+                else
+                    [ "(--related-case-reference CASE-REFERENCE | --related-case-id UUID)" ])
              @ arguments
              @ repeated
              @ textSources

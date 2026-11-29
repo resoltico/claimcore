@@ -168,7 +168,10 @@ let tests =
                         }
 
                     let description =
-                        CaseDescription.describe fields.CaseReference (Some before) after
+                        CaseDescription.describe
+                            (CaseFixtures.reference "CC-ZQ16-FT6R-54T8-E39K-67")
+                            (Some before)
+                            after
 
                     let changes, _ =
                         ReviewScreen.describePart references id (PartDescription.Case description)
@@ -187,7 +190,10 @@ let tests =
                     let after = caseValue CaseStatus.Closed fields.Finance
 
                     let description =
-                        CaseDescription.describe fields.CaseReference (Some before) after
+                        CaseDescription.describe
+                            (CaseFixtures.reference "CC-ZQ16-FT6R-54T8-E39K-67")
+                            (Some before)
+                            after
 
                     let _, unchanged =
                         ReviewScreen.describePart references id (PartDescription.Case description)
@@ -227,7 +233,7 @@ let tests =
 
                     let description =
                         CaseDescription.describe
-                            fields.CaseReference
+                            (CaseFixtures.reference "CC-ZQ16-FT6R-54T8-E39K-67")
                             (Some(caseValue CaseStatus.Opened finance))
                             (caseValue CaseStatus.Opened changedFinance)
 

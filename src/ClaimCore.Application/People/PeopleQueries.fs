@@ -287,6 +287,8 @@ module internal PeopleQueries =
                                                                             ExecutionEnvironment
                                                                                 .fromStorage
                                                                                 tx
+                                                                                (fun _ -> None)
+                                                                                (fun _ -> None)
                                                                                 services.Principal
                                                                                 requester
                                                                                 maintenance.Active

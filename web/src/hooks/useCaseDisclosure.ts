@@ -7,6 +7,8 @@ import type { CaseSelector, HumanDocument } from "@contracts/client";
 import { diagnosticMessageKeys } from "@contracts/messages";
 import type { Notice } from "../protocol/notices";
 import { useEndpoint } from "./useEndpoint";
+import { casePath, parseRoute } from "../routing/routes";
+import { replaceDisclosureRoute, routeSnapshot } from "../routing/navigation";
 type CaseRead = ReturnType<typeof useEndpoint<typeof apiEndpoints.caseGet>>;
 const caseDocument = (reply: CaseRead["value"]) =>
   reply?.outcome.kind === "SUCCEEDED" ? reply.outcome.document : null;
@@ -39,8 +41,8 @@ const referenceIssue = (target: CaseSelector, reply: CaseRead["value"]): Notice 
   return issue === undefined ? null : { kind: "humanIssues", issues: [issue] };
 };
 
-export const useCaseDisclosure = (target: CaseSelector) => {
-  const query = useEndpoint(apiEndpoints.caseGet, { target });
+export const useCaseDisclosure = (target: CaseSelector, available: boolean) => {
+  const query = useEndpoint(apiEndpoints.caseGet, { target }, available);
   const cache = useEndpointCache()!;
   const admitted = caseDocument(query.value);
   useLayoutEffect(() => {
@@ -48,7 +50,33 @@ export const useCaseDisclosure = (target: CaseSelector) => {
       cache.observeCaseErasure(admitted);
     }
   }, [cache, admitted]);
-  const value = disclosedCase(admitted, cache);
+  const value = available ? disclosedCase(admitted, cache) : null;
+  const route = routeSnapshot();
+  const display = cache.display();
+  useLayoutEffect(() => {
+    if (
+      target.kind === "REFERENCE" &&
+      value?.subject.kind === "CASE" &&
+      !query.loading &&
+      cache.admitsDisplay(display)
+    ) {
+      const requested = parseRoute(new URL(route, location.origin));
+      if (
+        (requested.screen !== "case" && requested.screen !== "caseAct") ||
+        requested.target.kind !== "REFERENCE" ||
+        requested.target.caseReference !== target.caseReference
+      ) {
+        return;
+      }
+      const destination = route.replace(
+        /^\/cases\/reference\/[^/?]+/u,
+        casePath(value.subject.caseId),
+      );
+      if (destination !== route) {
+        replaceDisclosureRoute(destination, route);
+      }
+    }
+  }, [cache, display, query.loading, route, target, value]);
   return {
     value,
     denied:

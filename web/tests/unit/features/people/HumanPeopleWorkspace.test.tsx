@@ -485,7 +485,10 @@ it("binds a selected revocation to the Core case identity without editable role/
   expect(previews[0]).toMatchObject({
     task: "people.revoke",
     binding: { kind: "PEOPLE", actorId, expectedRevision: 1 },
-    inputs: { "input:role": "CASE_READER", "input:scope": "CASE", "input:caseId": caseId },
+    inputs: {
+      "input:role": "CASE_READER",
+      "input:scope": { kind: "CASE", target: { kind: "ID", caseId } },
+    },
   });
 });
 it("acquires admission inputs and ordered role rows through the actual semantic form", async () => {
@@ -594,6 +597,7 @@ it("acquires admission inputs and ordered role rows through the actual semantic 
       name: "Case reader",
     }),
   );
+  await userEvent.click(screen.getByRole("radio", { name: "All cases" }));
   await userEvent.click(
     screen.getByRole("button", {
       name: "Review changes",
@@ -610,7 +614,7 @@ it("acquires admission inputs and ordered role rows through the actual semantic 
       "input:principal.issuer": "https://issuer.example/",
       "input:principal.subject": "new-principal",
       "input:profile.displayName": "Core-authored person",
-      "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+      "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
     },
   });
 });

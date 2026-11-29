@@ -29,7 +29,7 @@ module ExportSelection =
         || filter.View.IsSome
         || filter.ResponsibleActor.IsSome
         || filter.Assignment.IsSome
-        || filter.Due.IsSome
+        || filter.NextActionTiming.IsSome
         || not filter.Dates.IsEmpty
 
     /// Store admitted selection shape and counts without authored values or selector IDs.

@@ -41,7 +41,7 @@ test("successful summary continuation removes previously loaded full history aft
     operationId: operationId(),
     task: "people.grant",
     binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
-    inputs: { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
+    inputs: { "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } },
   });
   const release = Promise.withResolvers<void>();
   const captured = Promise.withResolvers<string>();
@@ -74,7 +74,7 @@ test("successful summary continuation removes previously loaded full history aft
       operationId: operationId(),
       task: "people.revoke",
       binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
-      inputs: { "input:role": "CASE_HANDLER", "input:scope": "INSTALLATION" },
+      inputs: { "input:role": "CASE_HANDLER", "input:scope": { kind: "INSTALLATION" } },
     });
     const refreshed = page.waitForResponse(async (response) => {
       if (new URL(response.url()).pathname !== "/api/case.timeline") {
@@ -107,13 +107,13 @@ test("successful summary continuation removes previously loaded full history aft
       operationId: operationId(),
       task: "people.grant",
       binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
-      inputs: { "input:role": "CASE_HANDLER", "input:scope": "INSTALLATION" },
+      inputs: { "input:role": "CASE_HANDLER", "input:scope": { kind: "INSTALLATION" } },
     });
     await applyPeople(page, {
       operationId: operationId(),
       task: "people.revoke",
       binding: await reviewedPeopleBinding(page, await selectedActor(page, target)),
-      inputs: { "input:role": "CASE_READER", "input:scope": "INSTALLATION" },
+      inputs: { "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } },
     });
   }
 });

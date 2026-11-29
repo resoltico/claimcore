@@ -57,6 +57,7 @@ module Link =
     let remindersForCase target =
         Link.ReminderList
             {
+                ConsistentSnapshot = None
                 View = None
                 Target = Some target
                 State = Some ReminderStateSelection.Any
@@ -81,6 +82,7 @@ module Link =
     let caseList view =
         Link.CaseList
             {
+                ConsistentSnapshot = None
                 Page =
                     {
                         AfterCursor = None
@@ -95,6 +97,7 @@ module Link =
     let reminderList view =
         Link.ReminderList
             {
+                ConsistentSnapshot = None
                 View = Some view
                 Target = None
                 State = None

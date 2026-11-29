@@ -202,7 +202,19 @@ module CaseListScreen =
 
         screen
 
-    let document (value: CaseSummaryPage) =
+    let document filter (value: CaseSummaryPage) =
+        let screen =
+            view value
+            |> WorkViewsScreen.queueCounts
+                { WorkViewsRequest.overview with
+                    Cases = Some filter
+                }
+                {
+                    Basis = value.Basis
+                    CaseViews = value.ViewCounts
+                    ReminderViews = []
+                }
+
         let links =
             value.ExactReference
             |> Option.map (fun value ->
@@ -214,7 +226,7 @@ module CaseListScreen =
 
         HumanDocument.snapshot
             value.Basis
-            (view value)
+            screen
             DocumentSubject.List
             (value.Offers |> List.map (TaskAffordances.installationOffer None))
             links

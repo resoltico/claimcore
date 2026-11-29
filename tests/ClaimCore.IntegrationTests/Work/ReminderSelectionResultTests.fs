@@ -243,7 +243,7 @@ let private pagingAndRights (database: PostgresFixture.Database) service =
             (Outcome.Rejected Refusal.InvalidCursor)
             "Explicit false cannot reuse a true-bound cursor"
 
-        let! counts = Service.workViews service () token
+        let! counts = Service.workViews service WorkViewsRequest.overview token
 
         let counts =
             (read counts).ReminderViews
@@ -296,7 +296,8 @@ let private pagingAndRights (database: PostgresFixture.Database) service =
                 scoped
                 {
                     Role = Role.CaseReader
-                    Scope = GrantTarget.CaseId(CaseId.create (id database.Fixture 10) |> Option.get)
+                    Scope =
+                        GrantTarget.caseId (CaseId.create (id database.Fixture 10) |> Option.get)
                 }
                 true
 
@@ -309,6 +310,55 @@ let private pagingAndRights (database: PostgresFixture.Database) service =
                 token
 
         expectRows database [ 101, "PENDING"; 102, "COMPLETED"; 103, "CANCELLED" ] (read scopedRows)
+
+        let reminderCounts request author =
+            Service.workViews
+                author
+                { WorkViewsRequest.overview with
+                    Reminders = Some request
+                }
+                token
+
+        let scopedService = core database.Fixture scoped
+        let target = caseTarget database.Fixture "STATE-OPEN"
+
+        let selected =
+            { ReminderListRequest.empty with
+                Target = Some target
+                View = Some ReminderView.Completed
+                State = Some ReminderStateSelection.Any
+                Text = Some "Literal reminder 101"
+            }
+
+        let! filtered = reminderCounts selected scopedService
+        let filtered = read filtered
+        Expect.isEmpty filtered.CaseViews "A reminder-only request omits case totals"
+
+        let counts =
+            filtered.ReminderViews
+            |> List.map (fun item -> item.View, item.Count)
+            |> Map.ofList
+
+        Expect.equal
+            counts[ReminderView.Pending]
+            1L
+            "A different tab retains the target and text filter"
+
+        Expect.equal
+            counts[ReminderView.Completed]
+            0L
+            "The selected tab can have a real filtered zero"
+
+        let hidden =
+            { selected with
+                Target = Some(caseTarget database.Fixture "STATE-CLOSED")
+            }
+
+        let! hiddenCounts = reminderCounts hidden scopedService
+        let! hiddenList = Service.reminders scopedService hidden token
+        let unavailable = Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable)
+        Expect.equal hiddenCounts unavailable "Scoped counts do not disclose an unreadable target"
+        Expect.equal hiddenList unavailable "The list refuses the same target"
     }
 
 let private inactiveAndExport (database: PostgresFixture.Database) service =
@@ -389,11 +439,138 @@ let private inactiveAndExport (database: PostgresFixture.Database) service =
         do! export (completed "") [ 102, "COMPLETED"; 104, "COMPLETED"; 105, "COMPLETED" ]
     }
 
+let private queueSnapshots (database: PostgresFixture.Database) service =
+    task {
+        let cases =
+            {
+                Filter =
+                    { CaseListFilter.empty with
+                        View = Some CaseView.All
+                    }
+                Page = { AfterCursor = None; Limit = 1 }
+                ConsistentSnapshot = Some true
+            }
+
+        let reminders =
+            { ReminderListRequest.empty with
+                Target = Some(caseTarget database.Fixture "STATE-OPEN")
+                State = Some ReminderStateSelection.Any
+                Limit = 1
+                ConsistentSnapshot = Some true
+            }
+
+        let! pinnedCases = Service.list service cases token
+        let! pinnedReminders = Service.reminders service reminders token
+        let! liveCases = Service.list service { cases with ConsistentSnapshot = None } token
+
+        let! liveReminders =
+            Service.reminders
+                service
+                { reminders with
+                    ConsistentSnapshot = None
+                }
+                token
+
+        let pinnedCases = read pinnedCases
+        let pinnedReminders = read pinnedReminders
+        Expect.hasLength pinnedCases.Items 1 "The snapshot holds the first case page"
+        Expect.hasLength pinnedReminders.Items 1 "The snapshot holds the first reminder page"
+        let all = pinnedCases.ViewCounts |> List.find (fun item -> item.View = CaseView.All)
+        Expect.equal all.Count 3L "Case tab count covers unpaged membership"
+
+        let completed =
+            pinnedReminders.ViewCounts
+            |> List.find (fun item -> item.View = ReminderView.Completed)
+
+        Expect.equal
+            completed.Count
+            1L
+            "Reminder tab count covers its targeted selection beyond the first page"
+
+        let! opened =
+            Service.executeSubmission
+                service
+                (Submissions.create
+                    "case.reopen"
+                    (id database.Fixture 403)
+                    (Binding.Case(
+                        caseTarget database.Fixture "STATE-CLOSED",
+                        Revision.create 2L |> Option.get
+                    ))
+                    CaseTransitionInputs.reopened)
+                token
+
+        accepted opened |> ignore
+
+        let! changedCases =
+            Service.list
+                service
+                { cases with
+                    Page =
+                        { cases.Page with
+                            AfterCursor = pinnedCases.NextCursor
+                        }
+                }
+                token
+
+        let! changedReminders =
+            Service.reminders
+                service
+                { reminders with
+                    AfterCursor = pinnedReminders.NextCursor
+                }
+                token
+
+        Expect.equal
+            changedCases
+            (Outcome.Rejected Refusal.TraversalChanged)
+            "A Web case continuation cannot append across a register write"
+
+        Expect.equal
+            changedReminders
+            (Outcome.Rejected Refusal.TraversalChanged)
+            "A Web reminder continuation cannot append across a register write"
+
+        let! continuedCases =
+            Service.list
+                service
+                { cases with
+                    ConsistentSnapshot = None
+                    Page =
+                        { cases.Page with
+                            AfterCursor = (read liveCases).NextCursor
+                        }
+                }
+                token
+
+        let! continuedReminders =
+            Service.reminders
+                service
+                { reminders with
+                    ConsistentSnapshot = None
+                    AfterCursor = (read liveReminders).NextCursor
+                }
+                token
+
+        Expect.hasLength
+            (read continuedCases).Items
+            1
+            "Live case consumers retain their membership-bound continuation"
+
+        Expect.hasLength
+            (read continuedReminders).Items
+            1
+            "Live reminder consumers retain their membership-bound continuation"
+    }
+
 [<Tests>]
 let tests =
     testList
         "reminder selection result boundaries"
         [
+            testCaseAsync
+                "queue counts share the row snapshot and bound continuations refuse a changed observation"
+                (run queueSnapshots)
             testCaseAsync
                 "case Core link returns all three actual states while omitted no-view selection stays pending"
                 (run coreLink)

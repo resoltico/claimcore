@@ -25,6 +25,7 @@ let private execute fixture input =
 
 let private request view : ReminderListRequest =
     {
+        ConsistentSnapshot = None
         View = view
         Target = None
         State = None

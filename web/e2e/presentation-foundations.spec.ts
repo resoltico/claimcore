@@ -23,6 +23,7 @@ import { writeFile } from "node:fs/promises";
 import { casePath } from "../src/routing/routes";
 import { timelineDocument, openedTimelineEntry } from "../tests/support/timeline-document.fixtures";
 import {
+  caseReference as fixtureReference,
   caseFields,
   operationId as entryOperationId,
 } from "../tests/support/service-foundation.fixtures";
@@ -32,6 +33,7 @@ import {
   type RequestByEndpoint,
   type ResponseFor,
   type HumanDocument,
+  type RegionRow,
 } from "@contracts/client";
 import { actorRefInput } from "../tests/support/inputs";
 import { contrastRatio } from "../tests/support/themeContrast";
@@ -47,6 +49,30 @@ const presentationBasis = {
   businessDate: "2026-11-04",
   timeZone: "Etc/UTC",
 };
+const viewCountRegion = (role: "RESULTS" | "VIEW_COUNTS", rows: ReadonlyArray<RegionRow>) =>
+  ({
+    role,
+    content: {
+      kind: "TABLE",
+      columns: [
+        {
+          key: "view",
+          labelId: "label.views",
+          prominence: "PRIMARY",
+          joins: null,
+          isMoney: false,
+        },
+        {
+          key: "count",
+          labelId: "label.total",
+          prominence: "SECONDARY",
+          joins: null,
+          isMoney: false,
+        },
+      ],
+      rows,
+    },
+  }) as const;
 const expectChoiceInView = async (option: Locator) => {
   // Match the layout suite's one CSS pixel allowance for fractional scroll offsets.
   await expect
@@ -502,67 +528,37 @@ test("renders core view ordering, counts and row semantics without reconstructin
     businessDate: "2026-11-04",
     timeZone: "Etc/UTC",
   };
+  const queueViewRows = [
+    {
+      key: "overdue",
+      link: { endpoint: "case.list", input: { view: "OVERDUE", limit: 20 } },
+      values: [
+        { kind: "MESSAGE", messageId: "view.OVERDUE.label" },
+        { kind: "COUNT", value: 7 },
+      ],
+    },
+    {
+      key: "attention",
+      link: { endpoint: "case.list", input: { view: "NEEDS_ATTENTION", limit: 20 } },
+      values: [
+        { kind: "MESSAGE", messageId: "view.NEEDS_ATTENTION.label" },
+        { kind: "COUNT", value: 2 },
+      ],
+    },
+  ] as const satisfies ReadonlyArray<RegionRow>;
   await page.route("**/api/work.views", (route) =>
     route.fulfill({
       json: {
         ...humanReadReply("work.views", {
           screen: {
             regions: [
-              {
-                role: "RESULTS",
-                content: {
-                  kind: "TABLE",
-                  columns: [
-                    {
-                      key: "view",
-                      labelId: "label.views",
-                      prominence: "PRIMARY",
-                      joins: null,
-                      isMoney: false,
-                    },
-                    {
-                      key: "count",
-                      labelId: "label.total",
-                      prominence: "SECONDARY",
-                      joins: null,
-                      isMoney: false,
-                    },
-                  ],
-                  rows: [
-                    {
-                      key: "overdue",
-                      link: { endpoint: "case.list", input: { view: "OVERDUE", limit: 20 } },
-                      values: [
-                        {
-                          kind: "MESSAGE",
-                          messageId: "view.OVERDUE.label",
-                        },
-                        {
-                          kind: "COUNT",
-                          value: 7,
-                        },
-                      ],
-                    },
-                    {
-                      key: "attention",
-                      link: {
-                        endpoint: "case.list",
-                        input: { view: "NEEDS_ATTENTION", limit: 20 },
-                      },
-                      values: [
-                        {
-                          kind: "MESSAGE",
-                          messageId: "view.NEEDS_ATTENTION.label",
-                        },
-                        {
-                          kind: "COUNT",
-                          value: 2,
-                        },
-                      ],
-                    },
-                  ],
-                },
-              },
+              viewCountRegion(
+                "RESULTS",
+                queueViewRows.map((row) => ({
+                  ...row,
+                  values: [row.values[0], { kind: "COUNT", value: 0 }],
+                })),
+              ),
             ],
           },
           subject: { kind: "LIST" },
@@ -586,6 +582,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
       json: humanReadReply("case.list", {
         screen: {
           regions: [
+            viewCountRegion("VIEW_COUNTS", queueViewRows),
             {
               role: "RESULTS",
               content: {
@@ -632,7 +629,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
                     values: [
                       {
                         kind: "REFERENCE",
-                        value: caseFields.caseReference,
+                        value: fixtureReference,
                       },
                       {
                         kind: "STATE",
@@ -667,7 +664,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
                     key: "exactReference",
                     labelId: "field.caseReference.label",
                     prominence: "PRIMARY",
-                    value: { kind: "REFERENCE", value: caseFields.caseReference },
+                    value: { kind: "REFERENCE", value: fixtureReference },
                   },
                 ],
               },
@@ -745,6 +742,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
     {
       limit: 50,
       view: "NEEDS_ATTENTION",
+      consistentSnapshot: true,
     },
   ]);
   await expectAccessible(page);
@@ -890,7 +888,28 @@ test("reminder views keep URL state and leave implicit state predicates to the c
       json: {
         ...humanReadReply("reminder.list", {
           screen: {
-            regions: [],
+            regions: [
+              viewCountRegion("VIEW_COUNTS", [
+                {
+                  key: "pending",
+                  prominence: "PRIMARY",
+                  link: { endpoint: "reminder.list", input: { view: "PENDING", limit: 50 } },
+                  values: [
+                    { kind: "MESSAGE", messageId: "view.PENDING.label" },
+                    { kind: "COUNT", value: 4 },
+                  ],
+                },
+                {
+                  key: "completed",
+                  prominence: "SECONDARY",
+                  link: { endpoint: "reminder.list", input: { view: "COMPLETED", limit: 50 } },
+                  values: [
+                    { kind: "MESSAGE", messageId: "view.COMPLETED.label" },
+                    { kind: "COUNT", value: 0 },
+                  ],
+                },
+              ]),
+            ],
           },
           subject: { kind: "LIST" },
           actions: [],
@@ -922,10 +941,10 @@ test("reminder views keep URL state and leave implicit state predicates to the c
   const filter = page.getByRole("searchbox", { name: "Filter this view", exact: true });
   await filter.fill("unsubmitted filter");
   await completed.focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   await expect(
     page.getByRole("tab", {
-      name: "Cancelled 0",
+      name: "Pending 4",
       exact: true,
     }),
   ).toBeFocused();
@@ -939,11 +958,13 @@ test("reminder views keep URL state and leave implicit state predicates to the c
       view: "COMPLETED",
       text: "literal",
       limit: 50,
+      consistentSnapshot: true,
     },
     {
       view: "PENDING",
       text: "literal",
       limit: 50,
+      consistentSnapshot: true,
     },
   ]);
   await expect(filter).toHaveValue("unsubmitted filter");
@@ -1545,6 +1566,7 @@ test("same-requester access loss keeps only the operation identity for authorize
       exact: true,
     })
     .check();
+  await page.getByRole("radio", { name: "All cases", exact: true }).check();
   await page
     .getByRole("button", {
       name: "Review changes",
@@ -1644,7 +1666,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
                   prominence: "PRIMARY",
                   value: {
                     kind: "REFERENCE",
-                    value: caseFields.caseReference,
+                    value: fixtureReference,
                   },
                 },
                 {
@@ -1810,7 +1832,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
           },
           confirmation: {
             kind: "CASE_REFERENCE",
-            reference: caseFields.caseReference,
+            reference: fixtureReference,
           },
         },
         basis,
@@ -1993,11 +2015,13 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       }
       previews += 1;
       expect(operationPreviewRequest.inputs["input:grants"]).toEqual([
-        { "input:role": "OWNER", "input:scope": "INSTALLATION" },
+        { "input:role": "OWNER", "input:scope": { kind: "INSTALLATION" } },
         {
           "input:role": "CASE_READER",
-          "input:scope": "CASE",
-          "field:caseReference": caseFields.caseReference,
+          "input:scope": {
+            kind: "CASE",
+            target: { kind: "REFERENCE", caseReference: fixtureReference },
+          },
         },
       ]);
       const reply = humanReviewEnvelope(
@@ -2071,7 +2095,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
                     prominence: "PRIMARY" as const,
                     value: {
                       kind: "REFERENCE" as const,
-                      value: caseFields.caseReference,
+                      value: fixtureReference,
                     },
                   },
                 ],
@@ -2175,7 +2199,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
               },
               after: {
                 kind: "REFERENCE",
-                value: caseFields.caseReference,
+                value: fixtureReference,
               },
             },
           ],
@@ -2201,6 +2225,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
     const owner = page.getByRole("radio", { name: "Owner", exact: true });
     await owner.click();
     await expect(owner).toBeChecked();
+    await page.getByRole("radio", { name: "All cases", exact: true }).check();
     await page
       .getByRole("button", {
         name: "Add role",
@@ -2227,7 +2252,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       .getByRole("textbox", {
         name: /Case reference/u,
       })
-      .fill(caseFields.caseReference);
+      .fill(fixtureReference);
     await expectAccessible(page);
     expect(reads.filter((url) => url.endsWith("/api/context"))).toHaveLength(1);
     expect(reads.filter((url) => url.endsWith("/api/people.list"))).toHaveLength(1);
@@ -2270,7 +2295,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
         .getByRole("textbox", {
           name: /Case reference/u,
         }),
-    ).toHaveValue(caseFields.caseReference);
+    ).toHaveValue(fixtureReference);
     expect(reads).toEqual(beforeSettingsReads);
     expect(previews).toBe(0);
     expect(writes).toBe(0);
@@ -2289,7 +2314,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       "All cases",
       "Case reader",
       "One case",
-      caseFields.caseReference,
+      fixtureReference,
     ]);
     if (reviewLanguage === "ar") {
       await review.locator("[data-open-settings]").click();
@@ -2798,6 +2823,7 @@ test("People uses core roles and state without row reads and forwards known-zero
   expect(listInputs).toEqual([
     {
       limit: 50,
+      consistentSnapshot: true,
       view: "ALL",
       status: ["OPENED"],
       lifecycle: ["ACTIVE"],

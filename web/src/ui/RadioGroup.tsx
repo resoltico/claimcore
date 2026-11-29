@@ -48,7 +48,9 @@ export const RadioGroup = ({
                 value={option.value}
                 checked={value === option.value}
                 disabled={disabled || hint !== undefined}
-                aria-describedby={hint}
+                aria-describedby={
+                  invalid ? [describedBy, hint].filter(Boolean).join(" ") || undefined : hint
+                }
                 onChange={() => {
                   onChange(option.value);
                 }}

@@ -36,7 +36,7 @@ const ownerGrant = async (page: Page, active: boolean) => {
         subject: source.stewardSubject,
       }),
     ),
-    inputs: { "input:role": "OWNER", "input:scope": "INSTALLATION" },
+    inputs: { "input:role": "OWNER", "input:scope": { kind: "INSTALLATION" } },
   });
 };
 const prepareAdmission = async (page: Page, issuer: string, subject: string) => {
@@ -48,6 +48,7 @@ const prepareAdmission = async (page: Page, issuer: string, subject: string) => 
   await dialog.locator('[name="input:principal.subject"]').fill(subject);
   await dialog.locator('[name="input:profile.displayName"]').fill("Authored uncertain service");
   await dialog.locator('input[type="radio"][value="CASE_READER"]').check();
+  await dialog.locator('input[type="radio"][value="INSTALLATION"]').check();
   const pending = await pauseJsonReply(page, "operation.preview");
   try {
     await dialog.locator('button[type="submit"]').click();
@@ -62,7 +63,7 @@ const prepareAdmission = async (page: Page, issuer: string, subject: string) => 
         "input:principal.issuer": issuer,
         "input:principal.subject": subject,
         "input:profile.displayName": "Authored uncertain service",
-        "input:grants": [{ "input:role": "CASE_READER", "input:scope": "INSTALLATION" }],
+        "input:grants": [{ "input:role": "CASE_READER", "input:scope": { kind: "INSTALLATION" } }],
       },
     });
     return { bytes: captured.bytes, operationId: identity.operationId };
@@ -210,6 +211,13 @@ test("people review and uncertainty survive locale changes while refusal clears 
     await expect(steward.locator("button[data-confirm-operation]")).toBeDisabled();
     expect(writes).toEqual([]);
     await challenge.fill(subject);
+    // Keep this delivery uncertain so the test can exercise the exact retry after revocation.
+    await steward.route("**/api/operation.get", (route) => {
+      const lookup = route.request().postDataJSON() as { operationId?: string };
+      return lookup.operationId === prepared.operationId
+        ? route.abort("connectionfailed")
+        : route.continue();
+    });
     await uncertainAdmission(steward, prepared);
     await expect
       .poll(() => recoveryRecords(steward))

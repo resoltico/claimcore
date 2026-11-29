@@ -56,7 +56,7 @@ let ownerInputs =
             Map.ofList
                 [
                     input InputTarget.Role role
-                    TaskInputId.Scope, InputValue.Text "INSTALLATION"
+                    TaskInputId.Scope, InputValue.GrantScope GrantTarget.Installation
                 ])
 
     InputMap.create values (Map.ofList [ TaskCollectionId.PeopleGrants, rows ])

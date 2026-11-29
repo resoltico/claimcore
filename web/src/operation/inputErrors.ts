@@ -14,5 +14,10 @@ export const inputErrors = (
   if (rejection?.kind === "INPUT") {
     return projectTaskIssues(rejection.issues, task, submittedRows).fields;
   }
-  return localTarget === null ? {} : { [localTarget]: notice };
+  if (localTarget !== null) {
+    return { [localTarget]: notice };
+  }
+  return notice.kind === "humanIssues"
+    ? projectTaskIssues(notice.issues, task, submittedRows).fields
+    : {};
 };

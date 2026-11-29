@@ -466,7 +466,7 @@ let private metadataWithoutPayloadAccess (database: PostgresFixture.Database) =
         let page = read first
 
         Expect.sequenceEqual
-            (page.Items |> List.map _.Subject.PartId)
+            (page.Items |> List.map (fun entry -> (entry.Subject |> Option.get).PartId))
             [ id fixture 711 ]
             "The first page returns the newest attachment"
 
@@ -479,7 +479,7 @@ let private metadataWithoutPayloadAccess (database: PostgresFixture.Database) =
         match continued with
         | Outcome.Succeeded page ->
             Expect.sequenceEqual
-                (page.Items |> List.map _.Subject.PartId)
+                (page.Items |> List.map (fun entry -> (entry.Subject |> Option.get).PartId))
                 [ id fixture 710 ]
                 "The continuation returns the older attachment"
         | other ->
@@ -615,7 +615,7 @@ let private metadataQueries (database: PostgresFixture.Database) =
         let page = (read continued).Items
 
         Expect.equal
-            (page |> List.map (fun entry -> entry.Subject.PartId))
+            (page |> List.map (fun entry -> (entry.Subject |> Option.get).PartId))
             ([ 720..-1..711 ] |> List.map (id fixture))
             "The bounded continuation still covers the ten newest older additions"
 
@@ -623,7 +623,7 @@ let private metadataQueries (database: PostgresFixture.Database) =
             page
             |> List.choose (fun entry ->
                 if entry.Changes = TimelineChanges.Withheld then
-                    Some entry.Subject.PartId
+                    Some (entry.Subject |> Option.get).PartId
                 else
                     None)
             |> Set.ofList

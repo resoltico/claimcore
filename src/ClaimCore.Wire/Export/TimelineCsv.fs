@@ -204,14 +204,18 @@ module TimelineCsv =
             ]
 
     let private rows reference (entry: CaseTimelineEntry) =
-        let act = TaskId.token entry.Task
-        let revision = Revision.format entry.Subject.Revision
+        let metadataValue select =
+            entry.Subject |> Option.map select |> Option.defaultValue ""
+
+        let act = metadataValue (_.Task >> TaskId.token)
+        let revision = metadataValue (_.Revision >> Revision.format)
 
         let reminder =
-            if entry.Subject.PartKind = ClaimCore.Domain.Changes.PartKind.Reminder then
-                entry.Subject.PartId.ToString("D")
-            else
-                ""
+            entry.Subject
+            |> Option.filter (fun subject ->
+                subject.PartKind = ClaimCore.Domain.Changes.PartKind.Reminder)
+            |> Option.map (fun subject -> subject.PartId.ToString("D"))
+            |> Option.defaultValue ""
 
         let nextId, nextRevision = "", ""
 

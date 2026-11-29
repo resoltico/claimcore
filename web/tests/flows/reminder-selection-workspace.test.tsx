@@ -52,7 +52,7 @@ it("composes target assignment due text and state through queue paging and reset
     .mockResolvedValueOnce(page("SECOND-PAGE", null))
     .mockResolvedValue(page(null, null));
   navigate(
-    `/reminders?state=PENDING&due=TODAY&assignment=MINE&q=A%26B&caseId=${target.caseId}&filters=manual`,
+    `/reminders?state=PENDING&due=TODAY&assignment=ASSIGNED_TO_ME&q=A%26B&caseId=${target.caseId}&filters=manual`,
     true,
   );
   const user = userEvent.setup();
@@ -62,7 +62,7 @@ it("composes target assignment due text and state through queue paging and reset
     target,
     state: "PENDING",
     due: "TODAY",
-    assignment: "MINE",
+    assignment: "ASSIGNED_TO_ME",
     text: "A&B",
     limit: 50,
   };

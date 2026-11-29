@@ -13,8 +13,8 @@
     <Compile Include="RecordCodecs.fs" />
     <Compile Include="PartCodecs.fs" />
     <Compile Include="Compartment.fs" />
-    <Compile Include="InputMapCodecs.fs" />
     <Compile Include="BindingCodecs.fs" />
+    <Compile Include="InputMapCodecs.fs" />
     <Compile Include="OperationStructure.fs" />
     <Compile Include="OperationPublicCodecs.fs" />
     <Compile Include="OperationRoot.fs" />

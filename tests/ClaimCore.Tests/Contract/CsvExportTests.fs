@@ -89,12 +89,13 @@ let tests =
                 Position = position
                 OperationHash = hash
                 Subject =
-                    {
-                        PartKind = PartKind.Case
-                        PartId = raw
-                        Revision = Revision.first
-                    }
-                Task = TaskId.ofLiteral "case.open"
+                    Some
+                        {
+                            PartKind = PartKind.Case
+                            PartId = raw
+                            Revision = Revision.first
+                            Task = TaskId.ofLiteral "case.open"
+                        }
                 RecordedAt = entry.RecordedAt
                 RecordedBy = actor
                 Changes = TimelineChanges.Withheld
@@ -263,7 +264,7 @@ let completeByteGoldens =
             Expect.equal
                 caseBytes
                 (expected
-                    "caseId,caseReference,revision,workRevision,state.kind,headline,attention,claimants,insurers,registeredOn,receivedOn,closedOn,daysOpen,outcome,currency,claimed,payable,netPaid,paymentCount,latestTransferDate,responsible.actorId,responsible.displayName.value,responsible.displayName.kind,responsible.availability,nextAction.reminderId,nextAction.action,nextAction.due,nextAction.dueState,pendingReminders,changedAt,basis.businessDate,basis.timeZone"
+                    "caseId,caseReference,revision,workRevision,state.kind,headline,attention,claimants,insurers,registeredOn,receivedOn,closedOn,daysOpen,outcome,currency,claimed,payable,netPaid,paymentCount,latestTransferDate,responsible.actorId,responsible.displayName.value,responsible.displayName.kind,responsible.availability,nextAction.reminderId,nextAction.action,nextAction.due,nextAction.timing,pendingReminders,changedAt,basis.businessDate,basis.timeZone"
                     [
                         "019aa6a0-0000-7000-8000-000000000001"
                         "CC-1FN1-TM2B-BW5Y-TH15-14"
@@ -425,12 +426,13 @@ let completeByteGoldens =
                     Position = position
                     OperationHash = hash
                     Subject =
-                        {
-                            PartKind = PartKind.Case
-                            PartId = raw
-                            Revision = Revision.first
-                        }
-                    Task = TaskId.ofLiteral "case.open"
+                        Some
+                            {
+                                PartKind = PartKind.Case
+                                PartId = raw
+                                Revision = Revision.first
+                                Task = TaskId.ofLiteral "case.open"
+                            }
                     RecordedAt = changed
                     RecordedBy = actor
                     Changes = TimelineChanges.Withheld

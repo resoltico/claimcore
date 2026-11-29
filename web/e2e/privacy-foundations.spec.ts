@@ -92,7 +92,10 @@ test("released and retained marker inventory through withdrawal and erasure @eng
   await record({
     task: "people.grant",
     binding: await reviewedPeopleBinding(page, profileActor),
-    inputs: { "input:role": "CASE_READER", "input:scope": "CASE", "input:caseId": peer },
+    inputs: {
+      "input:role": "CASE_READER",
+      "input:scope": { kind: "CASE", target: { kind: "ID", caseId: peer } },
+    },
   });
   const grant = async (
     task: "people.grant" | "people.revoke",
@@ -104,8 +107,10 @@ test("released and retained marker inventory through withdrawal and erasure @eng
       binding: await reviewedPeopleBinding(page, owner),
       inputs: {
         "input:role": role,
-        "input:scope": scope,
-        ...(scope === "CASE" ? { "input:caseId": caseId } : {}),
+        "input:scope":
+          scope === "CASE"
+            ? { kind: "CASE", target: { kind: "ID", caseId } }
+            : { kind: "INSTALLATION" },
       },
     });
 
@@ -131,7 +136,7 @@ test("released and retained marker inventory through withdrawal and erasure @eng
   await record({
     task: "link.add",
     binding: { kind: "LINK", target },
-    inputs: { "input:relatedCaseId": peer, "input:linkNote": link },
+    inputs: { "input:relatedCase": { kind: "ID", caseId: peer }, "input:linkNote": link },
   });
   await record({
     task: "reminder.create",

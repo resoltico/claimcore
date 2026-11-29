@@ -297,13 +297,15 @@
     "text": "Dieses Konto kann nicht für diesen Fall verantwortlich gemacht werden.",
     "source": "20010096f28e"
   },
-  "assignment.MINE.label": {
-    "text": "Meine Fälle",
-    "source": "f57afb7d275a"
+  "assignment.ASSIGNED_TO_ME.label": {
+    "text": "Mir zugewiesen",
+    "source": "82adb506e0a7",
+    "machineMade": true
   },
-  "assignment.MINE.meaning": {
-    "text": "Fälle, für die Sie verantwortlich sind. Die Berechtigung, einen Fall anzusehen, macht Sie nicht dafür verantwortlich.",
-    "source": "7096ce944bfb"
+  "assignment.ASSIGNED_TO_ME.meaning": {
+    "text": "Vorgänge, die Ihnen laut Register zugewiesen sind, im Rahmen der aktuellen Ansicht und Ihrer Leserechte.",
+    "source": "b09f03943849",
+    "machineMade": true
   },
   "assignment.UNASSIGNED.label": {
     "text": "Nicht zugewiesen",
@@ -378,8 +380,9 @@
     "source": "06f9c12509e0"
   },
   "caseOrder.FOLLOW_UP.label": {
-    "text": "Nächste Wiedervorlage",
-    "source": "3fc2f012c68c"
+    "text": "Nächste Aktion",
+    "source": "365987d015f7",
+    "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
     "text": "Eingegangen (älteste zuerst)",
@@ -550,23 +553,23 @@
     "text": "Kein Wert der Fallbearbeitung würde sich ändern.",
     "source": "e6095e0b5f69"
   },
-  "due.INACTIVE.label": {
+  "nextActionTiming.INACTIVE.label": {
     "text": "Inaktive Bearbeitung",
     "source": "346b4b8084da"
   },
-  "due.OVERDUE.label": {
+  "nextActionTiming.OVERDUE.label": {
     "text": "Überfällig",
     "source": "d660945bc299"
   },
-  "due.TODAY.label": {
+  "nextActionTiming.TODAY.label": {
     "text": "Heute fällig",
     "source": "19e82138c35f"
   },
-  "due.UNSCHEDULED.label": {
+  "nextActionTiming.UNSCHEDULED.label": {
     "text": "Keine ausstehende Wiedervorlage",
     "source": "6b50d5836921"
   },
-  "due.UPCOMING.label": {
+  "nextActionTiming.UPCOMING.label": {
     "text": "Demnächst fällig",
     "source": "5f1a2542e4e4"
   },
@@ -929,9 +932,10 @@
     "text": "Fallansicht",
     "source": "b60903f2b2c4"
   },
-  "input.due.label": {
-    "text": "Nachverfolgungsstatus",
-    "source": "c1275cb81462"
+  "input.nextActionTiming.label": {
+    "text": "Zeitstatus der nächsten Aktion",
+    "source": "c5223a1a88f7",
+    "machineMade": true
   },
   "input.includeInactive.label": {
     "text": "Inaktive Fallbearbeitung einschließen",
@@ -1029,9 +1033,10 @@
     "text": "Weitere Wiedervorlagen: {count}",
     "source": "f38709773c32"
   },
-  "label.nextFollowUp": {
-    "text": "Nächste Wiedervorlage",
-    "source": "3fc2f012c68c"
+  "label.nextActionDate": {
+    "text": "Datum der nächsten Aktion",
+    "source": "650541dbca03",
+    "machineMade": true
   },
   "label.noNextAction": {
     "text": "Für diesen offenen Fall ist kein nächster Schritt geplant.",
@@ -1947,7 +1952,7 @@
     "text": "Sichtbare Fälle nach verantwortlicher Person filtern. Leseberechtigung allein begründet keine Verantwortung.",
     "source": "c1fd9ddc9516"
   },
-  "input.due.rule": {
+  "input.nextActionTiming.rule": {
     "text": "Jeden Fall nach seiner frühesten ausstehenden Wiedervorlage einordnen: überfällig, heute, demnächst, keine ausstehende Wiedervorlage oder inaktiv. Einzelne Wiedervorlagesdaten verwenden einen separaten Filter.",
     "source": "4ee74c3f8c1a"
   },
@@ -2811,6 +2816,11 @@
     "text": "Geben Sie eine nicht leere Fall-UUID ein.",
     "source": "857bfe9e40a1"
   },
+  "diagnostic.RELATED_CASE_REQUIRED": {
+    "text": "Wählen Sie einen verknüpften Fall anhand der Referenz oder ID aus.",
+    "source": "02792c3e87b2",
+    "machineMade": true
+  },
   "diagnostic.CASE_SELECTION_INVALID": {
     "text": "Wählen Sie für einen Fall entweder Referenz oder ID; verwenden Sie bei allen Fällen keines von beiden.",
     "source": "8cd27490b35d"
@@ -2818,6 +2828,11 @@
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "Geben Sie eine nicht leere Fall-UUID ein.",
     "source": "857bfe9e40a1"
+  },
+  "diagnostic.RELATED_CASE_REQUIRED.gui": {
+    "text": "Wählen Sie einen verknüpften Fall anhand der Referenz oder ID aus.",
+    "source": "02792c3e87b2",
+    "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "Wählen Sie für einen Fall entweder Referenz oder ID; verwenden Sie bei allen Fällen keines von beiden.",
@@ -3489,6 +3504,11 @@
     "text": "Kennzeichnet die zu entfernende Verknüpfung.",
     "source": "374c20224541"
   },
+  "field.relatedCase.label": {
+    "text": "Verknüpfter Fall",
+    "source": "6445a4fbb446",
+    "machineMade": true
+  },
   "field.relatedCaseReference.label": {
     "text": "Referenz des verknüpften Falls",
     "source": "7b16a01cff1f"
@@ -3950,10 +3970,6 @@
     "text": "Heute fällige Folgemaßnahmen",
     "source": "e04e8b1f370c"
   },
-  "digestOutcome.SKIPPED_EMPTY.label": {
-    "text": "Keine Erinnerungen zum Senden",
-    "source": "4a763133b808"
-  },
   "field.profile.digestEmail.label": {
     "text": "E-Mail für die Übersicht",
     "source": "81eb0536cde2"
@@ -4029,14 +4045,6 @@
   "digestCount.FOLLOW_UPS_DUE_TODAY.description": {
     "text": "Offene Folgemaßnahmen, die heute fällig sind.",
     "source": "2fdacdd03551"
-  },
-  "digestOutcome.SKIPPED_EMPTY.shortLabel": {
-    "text": "Leer",
-    "source": "c6c094bc0054"
-  },
-  "digestOutcome.SKIPPED_EMPTY.description": {
-    "text": "Es gab keine Erinnerungen für die tägliche Übersicht.",
-    "source": "16408fd9e5b8"
   },
   "label.installationOperator.shortLabel": {
     "text": "Betreiber",
@@ -4923,6 +4931,36 @@
   "notice.receiptUnavailable": {
     "text": "Der Beleg ist nicht verfügbar. Suchen Sie den Vorgang anhand seiner ursprünglichen Vorgangs-ID.",
     "source": "f23e5cdf6158",
+    "machineMade": true
+  },
+  "input.cases.label": {
+    "text": "Fallauswahl (JSON)",
+    "source": "be31164a1edd",
+    "machineMade": true
+  },
+  "input.cases.rule": {
+    "text": "Geben Sie eine Falllistenauswahl als JSON-Objekt ohne Felder zur Seitennavigation an.",
+    "source": "140996d2ccdf",
+    "machineMade": true
+  },
+  "input.reminders.label": {
+    "text": "Erinnerungsauswahl (JSON)",
+    "source": "a18143581948",
+    "machineMade": true
+  },
+  "input.reminders.rule": {
+    "text": "Geben Sie eine Erinnerungslistenauswahl als JSON-Objekt ohne Felder zur Seitennavigation an.",
+    "source": "c7f09f79feec",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.label": {
+    "text": "Gleichen Registerstand beibehalten",
+    "source": "1eee71db4a0b",
+    "machineMade": true
+  },
+  "input.consistentSnapshot.rule": {
+    "text": "Wenn sich das Register beim Laden weiterer Einträge ändert, beginnen Sie erneut auf der ersten Seite.",
+    "source": "6a6641f6f2ee",
     "machineMade": true
   }
 }

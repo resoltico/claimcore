@@ -46,6 +46,36 @@ let sql (database: PostgresFixture.Database) statement parameters =
         return ()
     }
 
+/// Override only digest time inside an owned PostgreSQL fixture.
+let setDigestClock source (instant: System.DateTimeOffset) =
+    task {
+        use! connection = (source: NpgsqlDataSource).OpenConnectionAsync token
+
+        let! _ =
+            DatabaseSession.execute
+                connection
+                """CREATE TABLE IF NOT EXISTS claimcore.digest_test_clock (
+                       singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+                       observed_at timestamptz NOT NULL);
+                   GRANT SELECT ON claimcore.digest_test_clock TO claimcore_runtime;
+                   CREATE OR REPLACE FUNCTION claimcore.digest_observed_at() RETURNS timestamptz
+                   LANGUAGE sql VOLATILE SET search_path=pg_catalog AS
+                   'SELECT observed_at FROM claimcore.digest_test_clock';
+                   """
+                [||]
+                token
+
+        let! _ =
+            DatabaseSession.execute
+                connection
+                """INSERT INTO claimcore.digest_test_clock(observed_at) VALUES ($1)
+                   ON CONFLICT (singleton) DO UPDATE SET observed_at=excluded.observed_at"""
+                [| box instant |]
+                token
+
+        return ()
+    }
+
 let enterMaintenance (database: PostgresFixture.Database) =
     task {
         let! mode =

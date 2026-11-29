@@ -443,12 +443,13 @@ let tests =
                                     Position = change.Stamp.Position
                                     OperationHash = receipt.Position.EntryHash
                                     Subject =
-                                        {
-                                            PartKind = change.Kind
-                                            PartId = change.PartId
-                                            Revision = change.Revision
-                                        }
-                                    Task = review.Task
+                                        Some
+                                            {
+                                                PartKind = change.Kind
+                                                PartId = change.PartId
+                                                Revision = change.Revision
+                                                Task = review.Task
+                                            }
                                     RecordedAt = receipt.RecordedAt
                                     RecordedBy =
                                         receipt.RecordedBy |> AuthorityRef.actor |> Option.get

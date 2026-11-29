@@ -86,9 +86,9 @@ let tests =
 
                 for number, principal, scope in
                     [
-                        7, alicePrincipal, GrantTarget.CaseId parent
+                        7, alicePrincipal, GrantTarget.caseId parent
                         8, bobPrincipal, GrantTarget.Installation
-                        9, servicePrincipal, GrantTarget.CaseId parent
+                        9, servicePrincipal, GrantTarget.caseId parent
                     ] do
                     let! reply =
                         grant

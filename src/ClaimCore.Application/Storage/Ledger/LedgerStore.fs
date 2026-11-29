@@ -121,12 +121,7 @@ type internal LedgerStore
 
                     match committed with
                     | Error failure -> return Error failure
-                    | Ok((), primary) when
-                        primary.Generation = admitted.Generation
-                        && primary.PrimaryId = admitted.PrimaryId
-                        && primary.SystemId = admitted.SystemId
-                        && primary.Timeline = admitted.Timeline
-                        ->
+                    | Ok((), primary) when WitnessPrimary.samePrimary admitted primary ->
                         // The provider has disposed its main connection before any independent wait.
                         let! acknowledged = evidence.Acknowledge(primary, token)
 

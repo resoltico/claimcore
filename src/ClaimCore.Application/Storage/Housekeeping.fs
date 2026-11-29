@@ -19,11 +19,10 @@ module internal Housekeeping =
     let DefaultBatch = 128
     let MaximumBatch = 1000
 
-    let internal prune
+    let private pruneOrdinary
         (source: NpgsqlDataSource)
         installation
         limit
-        dateAt
         (token: CancellationToken)
         =
         if limit < 1 || limit > MaximumBatch then
@@ -68,15 +67,6 @@ module internal Housekeeping =
                             [| box (AccessRequest.cutoff instant); box limit |]
                             token
 
-                    let oldest = ReminderDigest.retainFrom (dateAt instant)
-
-                    let! _ =
-                        DatabaseSession.execute
-                            connection
-                            "DELETE FROM claimcore.digest_runs WHERE digest_date<$1"
-                            [| box oldest |]
-                            token
-
                     let! _ = DisclosureStorage.prune connection instant token
 
                     do! DatabaseSession.commit transaction token
@@ -88,3 +78,32 @@ module internal Housekeeping =
                             AccessRequestsDeleted = DatabaseSession.value<int64> 0 requests.Head
                         }
                 })
+
+    let private pruneDigests source installation limit dateAt token =
+        DatabaseSession.transaction
+            source
+            Data.IsolationLevel.ReadCommitted
+            token
+            (fun connection transaction ->
+                task {
+                    let! _ = Transactions.configure connection Transactions.timeouts token
+                    do! Baseline.requireExpected installation connection token
+                    let! _, observed = Transactions.head connection token
+                    let cutoff = ReminderDigest.retainFrom (dateAt observed)
+
+                    let! _ =
+                        DatabaseSession.execute
+                            connection
+                            "SELECT claimcore.prune_digest_attempts($1,$2)"
+                            [| box cutoff; box limit |]
+                            token
+
+                    do! DatabaseSession.commit transaction token
+                })
+
+    let prune source installation limit dateAt token =
+        task {
+            let! report = pruneOrdinary source installation limit token
+            do! pruneDigests source installation limit dateAt token
+            return report
+        }

@@ -23,12 +23,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 import { render, screen, waitFor } from "../support/presentation-test-support";
 import { mockEndpoint } from "../support/endpoint-mocks";
-import { fields } from "../support/service-ui.fixtures";
 import { peoplePreview } from "../support/people-operation.fixtures";
 import { current } from "../support/presentation-state.fixtures";
 import { useEndpoint } from "../../src/hooks/useEndpoint";
 import { navigate } from "../../src/routing/navigation";
-import { referencePath } from "../../src/routing/routes";
+import { casePath, referencePath } from "../../src/routing/routes";
 import { Dashboard } from "../../src/shell/Dashboard";
 import { service, type ApiResult, type ServiceResponse } from "../../src/api/service";
 beforeEach(() => {
@@ -301,7 +300,7 @@ it("keeps the requested case route while an actual read refusal removes every cu
       ...humanReadReply("case.timeline", timelineDocument()),
     }),
   );
-  navigate(referencePath(fields.caseReference));
+  navigate(casePath(current.subject.caseId));
   const user = userEvent.setup();
   render(
     <>

@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "./service-foundation.fixtures";
 import type { RequestByEndpoint } from "@contracts/client";
 type CaseSubmission = Extract<
   RequestByEndpoint["operation.execute"],
@@ -14,7 +15,7 @@ import { SettingsWorkspace } from "../../src/features/settings/SettingsWorkspace
 import { useRoute } from "../../src/routing/useRoute";
 import type userEvent from "@testing-library/user-event";
 import { OperationEditor } from "../../src/features/operation/OperationEditor";
-import { definition, fields } from "./service-ui.fixtures";
+import { definition } from "./service-ui.fixtures";
 import { taskForCommand } from "../../src/protocol/taskCatalog";
 import { endpointResponse } from "./transport-response.fixtures";
 export const current: CurrentCase = caseDocumentInput({
@@ -88,7 +89,7 @@ export const previewReply = (index = 0): Response => {
               reference:
                 draft.binding.target.kind === "REFERENCE"
                   ? draft.binding.target.caseReference
-                  : fields.caseReference,
+                  : fixtureReference,
             },
             consequence: task.consequence,
           },

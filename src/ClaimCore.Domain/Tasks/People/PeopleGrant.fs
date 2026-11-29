@@ -41,9 +41,6 @@ let availability environment (state: Person option) binding =
         |> List.map Role.token
 
     { offered with
-        Seeds =
-            Map.ofList
-                [ TaskInputId.Scope, InputValue.Text(ScopeKind.token ScopeKind.Installation) ]
         Choices = Map.ofList [ TaskInputId.Target InputTarget.Role, roles ]
     }
 

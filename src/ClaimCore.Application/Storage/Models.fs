@@ -135,6 +135,7 @@ type internal CaseWorkSummary =
         Next: Reminder option
         Pending: int64
         Overdue: int64
+        HasPendingDueToday: bool
     }
 
 /// Financial and work projections are loaded together but retain their independent owners.

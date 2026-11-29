@@ -371,6 +371,10 @@ export const authorDifferentTarget = async () => {
     throw new Error("Admission role required");
   }
   fireEvent.click(role);
+  const installation = screen.queryByRole("radio", { name: "All cases" });
+  if (installation !== null) {
+    fireEvent.click(installation);
+  }
   fireEvent.change(document.querySelector('[name="input:principal.subject"]')!, {
     target: { value: "authored-other" },
   });

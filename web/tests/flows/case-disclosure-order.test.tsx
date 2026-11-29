@@ -1,3 +1,4 @@
+import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { timelineDocument, openedTimelineEntry } from "../support/timeline-document.fixtures";
 import { caseDocumentInput, caseIdentityScreen } from "../support/case-document.fixtures";
 import userEvent from "@testing-library/user-event";
@@ -21,7 +22,7 @@ const deferred = () => {
 const detail = (token = "token", reloadSignal = 0) => (
   <TestSession credential={token}>
     <CaseDetail
-      target={{ kind: "REFERENCE", caseReference: fields.caseReference }}
+      target={{ kind: "REFERENCE", caseReference: fixtureReference }}
       reloadSignal={reloadSignal}
       definition={definition.catalog}
       onBack={vi.fn()}

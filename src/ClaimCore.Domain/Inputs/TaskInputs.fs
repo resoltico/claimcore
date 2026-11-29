@@ -33,16 +33,19 @@ type TaskInputId =
     | TimelineFilter
     | Order
     | Assignment
-    | Due
+    | NextActionTiming
     | ReminderState
     | ReminderDue
     | ReminderKindFilter
     | DeadlineOutcomeFilter
+    | ConsistentSnapshot
     | IncludeInactive
     | SettleOnly
     | ConfirmRetirement
     | CaseDate of CaseDateFilter
     | GroupBy
+    | CountCases
+    | CountReminders
 
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module TaskInputId =
@@ -56,6 +59,7 @@ module TaskInputId =
         | TaskInputId.DeadlineOutcomeFilter -> "deadlineOutcome"
         | TaskInputId.ReminderKindFilter -> "reminderKind"
         | TaskInputId.ReminderDue -> "reminderDue"
+        | TaskInputId.ConsistentSnapshot -> "consistentSnapshot"
         | TaskInputId.IncludeInactive -> "includeInactive"
         | TaskInputId.SettleOnly -> "settleOnly"
         | TaskInputId.ConfirmRetirement -> "confirmRetirement"
@@ -75,10 +79,12 @@ module TaskInputId =
         | TaskInputId.ReminderView -> "reminderView"
         | TaskInputId.TimelineFilter -> "timelineFilter"
         | TaskInputId.Order -> "order"
-        | TaskInputId.Due -> "due"
+        | TaskInputId.NextActionTiming -> "nextActionTiming"
         | TaskInputId.Assignment -> "assignment"
         | TaskInputId.CaseDate date -> CaseDateFilter.token date
         | TaskInputId.GroupBy -> "groupBy"
+        | TaskInputId.CountCases -> "cases"
+        | TaskInputId.CountReminders -> "reminders"
 
     /// Opaque semantic tokens distinguish facts and group inputs from similarly named query controls.
     let token input =
@@ -106,15 +112,18 @@ module TaskInputId =
             TaskInputId.TimelineFilter
             TaskInputId.Order
             TaskInputId.Assignment
-            TaskInputId.Due
+            TaskInputId.NextActionTiming
             TaskInputId.ReminderState
             TaskInputId.ReminderDue
             TaskInputId.ReminderKindFilter
             TaskInputId.DeadlineOutcomeFilter
+            TaskInputId.ConsistentSnapshot
             TaskInputId.IncludeInactive
             TaskInputId.SettleOnly
             TaskInputId.ConfirmRetirement
             TaskInputId.GroupBy
+            TaskInputId.CountCases
+            TaskInputId.CountReminders
             yield! CaseDateFilter.all |> List.map TaskInputId.CaseDate
         ]
 
@@ -145,6 +154,8 @@ type InputValue =
     | Integer of int64
     | Boolean of bool
     | Null
+    | RelatedCase of ValidatedCaseSelector
+    | GrantScope of GrantTarget
 
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module TaskCollectionId =
@@ -168,12 +179,7 @@ module TaskCollectionId =
         | _ -> TaskCollectionId.PeopleGrants
 
     /// Acquisition defaults are explicit submitted values; they never bypass task admission.
-    let defaultValues =
-        function
-        | TaskCollectionId.PeopleGrants ->
-            Map.ofList
-                [ TaskInputId.Scope, InputValue.Text(ScopeKind.token ScopeKind.Installation) ]
-        | TaskCollectionId.Parties -> Map.empty
+    let defaultValues (_: TaskCollectionId) : Map<TaskInputId, InputValue> = Map.empty
 
 /// HUMAN issue targets are semantic identities, with an optional submitted collection row.
 type TaskInputIssue =

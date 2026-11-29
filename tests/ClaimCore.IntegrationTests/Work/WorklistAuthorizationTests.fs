@@ -303,8 +303,8 @@ let tests =
                     "The due date belongs to that reminder"
 
                 Expect.equal
-                    next.DueState
-                    CaseDue.Upcoming
+                    next.Timing
+                    NextActionTiming.Upcoming
                     "Due state uses the snapshot business date"
             | None -> failtest "A pending reminder must have a next action"
         | result -> failtestf "Expected readable scheduled case, got %A" result)

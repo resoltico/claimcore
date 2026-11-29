@@ -31,7 +31,7 @@ type CaseNextAction =
         ReminderId: ReminderId
         Action: ReminderAction
         Due: CalendarDate
-        DueState: CaseDue
+        Timing: NextActionTiming
     }
 
 type CaseSummary =
@@ -75,6 +75,7 @@ type CaseSummaryPage =
         NextCursor: string option
         ExactReference: ExactCaseReference option
         AuthorizedScopeEmpty: bool
+        ViewCounts: CaseViewCount list
     }
 
 type AssigneePage =
