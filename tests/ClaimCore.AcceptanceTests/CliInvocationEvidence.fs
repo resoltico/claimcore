@@ -99,6 +99,11 @@ let private localFailureCodes (source: byte array) =
         match Frames.decode (Encoding.UTF8.GetBytes row) with
         | Ok {
                  Result = FrameResult.LocalFailure failure
+             }
+        | Ok {
+                 Result = FrameResult.PreparationFailure {
+                                                             Cause = PreparationCause.LocalFailure failure
+                                                         }
              } -> Some(CliFailureCode.ofFailure failure |> CliFailureCode.token)
         | _ -> None)
     |> String.concat ","
