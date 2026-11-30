@@ -324,28 +324,55 @@ module PresentedValueCodecs =
         |> build
         |> named "PresentedChange"
 
-    let private unchanged =
-        (record (fun key label ->
+    let private reviewChange =
+        (record (fun key label before after group prominence mode ->
             {
-                PresentedField.Key = key
+                ReviewChange.Key = key
                 LabelId = label
+                Before = before
+                After = after
+                GroupId = group
+                Prominence = defaultArg prominence Prominence.Primary
+                Mode = defaultArg mode ReviewValueMode.Comparison
             })
-        : Fields<PresentedField, _>)
+        : Fields<ReviewChange, _>)
         |> field "key" _.Key key
         |> field "labelId" _.LabelId messageId
+        |> field "before" _.Before value
+        |> field "after" _.After value
+        |> optionalField "groupId" _.GroupId messageId
+        |> optionalField
+            "prominence"
+            (fun value ->
+                if value.Prominence = Prominence.Primary then
+                    None
+                else
+                    Some value.Prominence)
+            (VocabularyCodec.create Prominence.vocabulary)
+        |> optionalField
+            "mode"
+            (fun value ->
+                if value.Mode = ReviewValueMode.Comparison then
+                    None
+                else
+                    Some value.Mode)
+            (VocabularyCodec.create ReviewValueMode.vocabulary)
         |> build
-        |> named "PresentedField"
+        |> named "ReviewChange"
 
     let review =
-        (record (fun changes unchanged notEntered ->
+        (record (fun changes notEntered ->
             {
                 ReviewPresentation.Changes = changes
-                Unchanged = unchanged
                 NotEntered = defaultArg notEntered []
             })
         : Fields<ReviewPresentation, _>)
-        |> field "changes" _.Changes (list MaximumEntries change)
-        |> field "unchanged" _.Unchanged (list MaximumEntries unchanged)
+        |> field
+            "changes"
+            _.Changes
+            (list
+                (MaximumEntries + PeopleAdmission.MaximumGrants * (Capability.all.Length + 1))
+                reviewChange)
         |> optionalField
             "notEntered"
             (fun value ->

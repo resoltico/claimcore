@@ -10,7 +10,7 @@ module ReviewScreen =
     let flatten sections =
         sections |> List.collect (fun (section: Section) -> section.Entries)
 
-    let private changed key label format (change: ValueChange<'value>) =
+    let private changed key label format (change: ValueChange<'value>) : PresentedChange =
         {
             PresentedChange.Key = key
             LabelId = label
@@ -504,6 +504,21 @@ module ReviewScreen =
     let operationReview inputs (review: OperationReview) =
         let creation = (TaskDeclarations.describe (TaskId.token review.Task)).Creates
 
+        let present group (change: PresentedChange) =
+            {
+                ReviewChange.Key = change.Key
+                LabelId = change.LabelId
+                Before = change.Before
+                After = change.After
+                GroupId = group
+                Prominence = Prominence.Primary
+                Mode =
+                    if creation then
+                        ReviewValueMode.After
+                    else
+                        ReviewValueMode.Comparison
+            }
+
         let changes =
             match review.Opening with
             | Some opening ->
@@ -517,6 +532,7 @@ module ReviewScreen =
                 @ (opening.Parties
                    |> List.mapi (fun index part -> partyChanges $"opening.party.{index}." part)
                    |> List.concat)
+                |> List.map (present None)
             | None ->
                 review.Changes
                 |> List.collect (fun part ->
@@ -526,34 +542,154 @@ module ReviewScreen =
                         else
                             part.Description
 
-                    describePart review.References part.PartId description |> fst)
+                    match description with
+                    | PartDescription.Payment payment ->
+                        let entry =
+                            payment.Entry
+                            |> Option.defaultWith (fun () ->
+                                invalidOp "A reviewed payment requires its entry.")
 
-        let changes =
-            changes
-            |> List.filter (fun change ->
-                change.Before <> change.After
-                && (not creation
-                    || match change.After with
-                       | PresentedValue.Absent _ -> false
-                       | _ -> true))
+                        let removed = payment.Removed |> Option.bind _.After = Some true
 
-        let effects =
-            changes
-            |> List.map (fun change ->
-                section
-                    change.LabelId
+                        let group =
+                            if removed then
+                                "label.review.formerPayment"
+                            else
+                                "label.review.recordedPayment"
+
+                        let fact key label value =
+                            {
+                                ReviewChange.Key = part.PartId.ToString("D") + "." + key
+                                LabelId = label
+                                Before = if removed then value else absent
+                                After = if removed then absent else value
+                                GroupId = Some group
+                                Prominence = Prominence.Primary
+                                Mode =
+                                    if removed then
+                                        ReviewValueMode.Before
+                                    else
+                                        ReviewValueMode.After
+                            }
+
+                        [
+                            fact
+                                "paymentId"
+                                "field.paymentId.label"
+                                (PaymentsScreen.identity entry)
+                            fact
+                                "date"
+                                "field.paymentDate.label"
+                                (PresentedValue.Date(PaymentEntry.date entry))
+                            fact
+                                "amount"
+                                "field.paidAmount.label"
+                                (PresentedValue.money (PaymentEntry.money entry))
+                            fact
+                                "direction"
+                                "field.direction.label"
+                                (code PaymentDirection.vocabulary (PaymentEntry.direction entry))
+                            fact
+                                "reference"
+                                "field.reference.label"
+                                (PaymentsScreen.reference entry)
+                            fact
+                                "payee"
+                                "field.payee.label"
+                                (PaymentsScreen.payee review.PaymentPayees entry)
+                            if PaymentsScreen.removedPayee review.PaymentPayees entry then
+                                fact
+                                    "payeeState"
+                                    "field.payee.label"
+                                    (PresentedValue.Message "label.removedPayee")
+                        ]
+                    | _ ->
+                        describePart review.References part.PartId description
+                        |> fst
+                        |> List.map (present None))
+
+        let access =
+            review.PeopleAccess
+            |> Option.toList
+            |> List.collect (fun access ->
+                access.Capabilities
+                |> List.groupBy _.Scope
+                |> List.collect (fun (scope, capabilities) ->
+                    let group =
+                        match scope with
+                        | ReviewedAccessScope.Installation -> "label.review.installationAccess"
+                        | ReviewedAccessScope.SelectedCase _ -> "label.review.selectedCaseAccess"
+                        | ReviewedAccessScope.OtherCaseAssignments ->
+                            "label.review.otherCaseAccess"
+
+                    let key =
+                        match scope with
+                        | ReviewedAccessScope.SelectedCase id -> group + "." + CaseId.format id
+                        | _ -> group
+
+                    let fact key label before after =
+                        {
+                            ReviewChange.Key = key
+                            LabelId = label
+                            Before = before
+                            After = after
+                            GroupId = Some group
+                            Prominence = Prominence.Primary
+                            Mode =
+                                if creation then
+                                    ReviewValueMode.After
+                                else
+                                    ReviewValueMode.Comparison
+                        }
+
+                    let available permitted =
+                        PresentedValue.Message(
+                            if permitted then
+                                "label.review.accessAvailable"
+                            else
+                                "label.review.accessUnavailable"
+                        )
+
                     [
-                        value
-                            (change.Key + ".before")
-                            "label.before"
-                            Prominence.Secondary
-                            change.Before
-                        value (change.Key + ".after") "label.after" Prominence.Primary change.After
-                    ])
+                        match scope with
+                        | ReviewedAccessScope.SelectedCase id ->
+                            let reference =
+                                review.References.Cases
+                                |> List.tryFind (fun value -> value.CaseId = id)
+                                |> Option.map (fun value ->
+                                    PresentedValue.Reference value.Reference)
+                                |> Option.defaultValue (
+                                    PresentedValue.Identifier(CaseId.format id)
+                                )
+
+                            { fact
+                                  (key + ".reference")
+                                  "field.caseReference.label"
+                                  reference
+                                  reference with
+                                Mode = ReviewValueMode.After
+                            }
+                        | _ -> ()
+
+                        for capability in capabilities do
+                            let token = Capability.token capability.Capability
+
+                            fact
+                                (key + "." + token)
+                                ("capability." + token + ".label")
+                                (available capability.Before)
+                                (available capability.After)
+                    ]))
 
         {
-            ReviewDescription.Changes = changes
-            Unchanged = []
-            Effects = effects
-            Basis = review.Context.Basis
+            ReviewPresentation.Changes =
+                changes
+                |> List.filter (fun change ->
+                    (change.Before <> change.After || change.GroupId.IsSome)
+                    && (not creation
+                        || match change.After with
+                           | PresentedValue.Absent _ -> false
+                           | _ -> true))
+                |> fun changes -> changes @ access
+            NotEntered = []
         }

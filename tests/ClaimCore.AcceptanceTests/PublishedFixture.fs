@@ -263,17 +263,8 @@ type Fixture(?corePermits: int) =
     let witness =
         database postgresImage initdbArguments ("witness-" + Guid.NewGuid().ToString("N"))
 
-    let origin = "https://localhost:" + string (FixtureFiles.port ())
-    let backend = "https://localhost:" + string (FixtureFiles.port ())
-
-    let identity =
-        new IdentityServer.Identity(origin, 300, IdentityRealm.workflowAccounts)
-
-    let certificate = FixtureFiles.certificate ()
-    let http = controlClient certificate ignore
     let mutable web: PublishedProcesses.Web option = None
     let mutable commitProxy: CommitReplyProxy.Proxy option = None
-    let proxy = browserRelay origin backend certificate directory
     let mutable completed = false
     let mutable serviceFailureEvidence: string option = None
     let mutable restarts = 0
@@ -289,6 +280,37 @@ type Fixture(?corePermits: int) =
         path
 
     let serviceEnvironment = Dictionary<string, string>()
+
+    let originPort, backendPort, identity, certificate, http, proxy =
+        let owned = ResizeArray<unit -> unit>()
+
+        let hold (resource: #IDisposable) =
+            owned.Insert(0, resource.Dispose)
+            resource
+
+        try
+            let originPort = hold (FixtureFiles.port ())
+            let backendPort = hold (FixtureFiles.port ())
+
+            let identity =
+                new IdentityServer.Identity(originPort.Https, 300, IdentityRealm.workflowAccounts)
+
+            owned.Insert(
+                0,
+                fun () ->
+                    (identity :> IAsyncDisposable).DisposeAsync().AsTask().GetAwaiter().GetResult()
+            )
+
+            let certificate = hold (FixtureFiles.certificate ())
+            let http = hold (controlClient certificate ignore)
+            let proxy = browserRelay originPort.Https backendPort.Https certificate directory
+            originPort, backendPort, identity, certificate, http, proxy
+        with error ->
+            FixtureDisposal.afterFailure error (List.ofSeq owned)
+            reraise ()
+
+    let origin = originPort.Https
+    let backend = backendPort.Https
 
     member _.OpenRuntimeMonitor() =
         task {
@@ -416,7 +438,8 @@ type Fixture(?corePermits: int) =
 
     member _.WithAdditionalWeb(action: (unit -> unit) * (unit -> unit) -> Task<'Value>) =
         task {
-            let additionalBackend = "https://localhost:" + string (FixtureFiles.port ())
+            use additionalPort = FixtureFiles.port ()
+            let additionalBackend = additionalPort.Https
             let settings = Dictionary<string, string>()
 
             for pair in webSettings do
@@ -679,6 +702,8 @@ type Fixture(?corePermits: int) =
                                     postgres.DisposeAsync().AsTask().GetAwaiter().GetResult())
                                 http.Dispose
                                 certificate.Dispose
+                                (backendPort :> IDisposable).Dispose
+                                (originPort :> IDisposable).Dispose
                                 (fun () ->
                                     if not completed then
                                         serviceFailureEvidence

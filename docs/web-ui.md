@@ -53,10 +53,18 @@ motion and forced colours.
 L5 confines form controls to the UI components. L6 protects word wrapping. The browser matrix checks
 control geometry, word integrity, primary emphasis, page offsets, minimum type size, disclosure
 placement, page titles, first-row position and feedback focus. See [Verification](contributing.md#verification).
-Work dialogs center within the usable viewport with a shared 48rem cap and stable top edge. The body
-scrolls when space permits persistent actions. At short heights the entire surface scrolls so the
-actions remain reachable. The [design matrix](../web/e2e/design-matrix.spec.ts) exercises balanced
+Work dialogs center within the usable viewport with a shared 48rem cap and stable top edge. The entire work dialog scrolls at every height, with the header and actions in document flow.
+Anchored completion popovers keep their separate body scroll behavior. The [design matrix](../web/e2e/design-matrix.spec.ts) exercises balanced
 gutters, focus outlines, wheel and keyboard access, and transitions through selection and review.
+Review enters at the heading and the active scroll surface returns to the start. **Return to editing**
+restores the draft and moves focus to its review action. A discard confirmation starts at **Keep
+editing**. Exact confirmation associates the displayed value and mismatch feedback with its input.
+Web keeps route headings in place when workspace feedback appears.
+
+Payment selection shows the transfer date, amount, direction, reference and ID before the choice.
+Each payment choice pairs the action and payment ID in its accessible name. The accessible
+description adds the transfer facts. The review displays the former entry, the entry to record, and any net
+balance changes.
 The [deployment qualification](../web/e2e/deployment-qualification.mjs) checks the framed mark in
 Web and Keycloak using the served SVG and rendered pixels.
 

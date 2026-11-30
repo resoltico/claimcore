@@ -134,7 +134,6 @@ let reviews =
                     [ CaseId.format before.CaseId + ".summary" ]
                     "The core supplies only actual changes"
 
-                Expect.isEmpty delta.Unchanged "Unchanged responsibility stays out of the review"
 
                 let text =
                     OperationText.previewLines
@@ -233,11 +232,8 @@ let reviews =
                      |> List.exists (fun change ->
                          change.Key = CaseId.format before.CaseId + ".claimedAmount"
                          && change.After = PresentedValue.Absent "lifecycle.ERASED.label"))
-                    "Erasure is a real removal, even with an empty historical scalar changes list"
+                    "Erasure is a real removal, even with an empty historical scalar changes list")
 
-                Expect.isFalse
-                    (erased.Unchanged |> List.exists (fun entry -> entry.Key = "claimedAmount"))
-                    "Removed money never becomes unchanged")
             testCase
                 "plain text still escapes LF while admitted narratives retain paragraphs"
                 (fun () ->
@@ -271,6 +267,7 @@ let reviews =
                                         Effects =
                                             [
                                                 {
+                                                    AssignmentChanged = None
                                                     Act = (TaskId.ofLiteral "people.disable")
                                                     Id =
                                                         EffectId.create
@@ -362,9 +359,7 @@ let assignmentIdentity =
         Expect.equal
             delta.Changes
             []
-            "Assignment is an ActorId fact; current profile and availability metadata do not change it"
-
-        Expect.isEmpty delta.Unchanged "The retained assignment needs no review")
+            "Assignment is an ActorId fact; current profile and availability metadata do not change it")
 
 
 [<Tests>]

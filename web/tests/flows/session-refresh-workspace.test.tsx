@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 import { humanReadReply } from "../support/human-read-reply.fixtures";
 import { pendingLookup } from "../support/operation-lookup.fixtures";
@@ -114,13 +115,13 @@ it("masks a prior session’s private uncertain request and recovers only its id
         ...reply.value,
         outcome: {
           kind: "REVIEWED",
-          review: {
+          review: withReviewContext({
             ...reply.value.outcome.review,
             document: {
               ...reply.value.outcome.review.document,
               basis: { kind: "SNAPSHOT", observation: workBasis },
             },
-          },
+          }),
         },
       },
     });

@@ -112,6 +112,7 @@ module internal InteractiveReview =
         (draft: InteractiveDraft)
         (input: OperationSubmission)
         installation
+        observedCase
         token
         =
         task {
@@ -127,15 +128,26 @@ module internal InteractiveReview =
 
             match unpack Api.operationPreview response with
             | Some(RepresentationReply.Human {
+                                                 Outcome = HumanPreviewResult.Reviewed review
+                                             }) when
+                not (
+                    OperationText.reviewComplete draft.Language review
+                    && HumanReview.matchesSubmission input review
+                    && HumanReview.corroboratesCase observedCase review
+                )
+                ->
+                return ExitCode.value ExitCode.Failed
+            | Some(RepresentationReply.Human {
                                                  Outcome = HumanPreviewResult.Reviewed {
                                                                                            Document = {
                                                                                                           Subject = DocumentSubject.Review(confirmation,
-                                                                                                                                           consequence)
+                                                                                                                                           _,
+                                                                                                                                           _)
                                                                                                       }
                                                                                        }
                                              }) when not draft.PreviewOnly ->
                 let consent =
-                    if ConfirmationTarget.requiresExactMatch consequence confirmation then
+                    if ConfirmationTarget.exactText confirmation |> Option.isSome then
                         CliConfirmation.exactConfirmation console draft.Language confirmation
                     else
                         MessageCatalogs.renderCli draft.Language CliMessage.ReviewConfirmation
@@ -280,7 +292,14 @@ module internal InteractiveReview =
     let private reviewDocument newId console transport draft installation document token =
         match allActions document |> List.tryFind (selected draft) with
         | Some action when action.Blocked.IsNone ->
-            review console transport draft (complete newId draft action) installation token
+            review
+                console
+                transport
+                draft
+                (complete newId draft action)
+                installation
+                (HumanReview.observedCase document)
+                token
         | _ -> Task.FromResult(unavailable console draft)
 
     let rec private readPages
@@ -393,7 +412,7 @@ module internal InteractiveReview =
                 |> Option.defaultWith (fun () ->
                     invalidOp "An admitted attachment binding is complete.")
 
-            review console transport draft submission installation token
+            review console transport draft submission installation None token
         | OperationBinding.Reminder(target, Some(id, _)) ->
             readPages
                 newId

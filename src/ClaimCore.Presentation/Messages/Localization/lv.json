@@ -4963,5 +4963,65 @@
     "text": "Ja reģistrs mainās, ielādējot vairāk rezultātu, sāciet no pirmās lappuses.",
     "source": "6a6641f6f2ee",
     "machineMade": true
+  },
+  "label.review.exactInstruction": {
+    "text": "Lai apstiprinātu, ievadiet {target} tieši tā, kā parādīts.",
+    "source": "3241d11f8772",
+    "machineMade": true
+  },
+  "label.review.exactMismatch": {
+    "text": "Vērtība nesakrīt. Ievadiet parādīto vērtību precīzi, ievērojot lielos un mazos burtus.",
+    "source": "bd3b4a2950e3",
+    "machineMade": true
+  },
+  "label.review.acknowledgement": {
+    "text": "Apstipriniet, lai reģistrētu pārskatītās izmaiņas.",
+    "source": "f41997fa36ab",
+    "machineMade": true
+  },
+  "label.review.formerPayment": {
+    "text": "Iepriekšējais maksājuma ieraksts",
+    "source": "d894c701f9ce",
+    "machineMade": true
+  },
+  "label.review.recordedPayment": {
+    "text": "Reģistrējamais maksājuma ieraksts",
+    "source": "2d3401520fe4",
+    "machineMade": true
+  },
+  "label.review.installationAccess": {
+    "text": "Tiesības visā instalācijā",
+    "source": "68f5c846337a",
+    "machineMade": true
+  },
+  "label.review.selectedCaseAccess": {
+    "text": "Tiesības atlasītajā lietā",
+    "source": "5a77abb3aeb3",
+    "machineMade": true
+  },
+  "label.review.otherCaseAccess": {
+    "text": "No piešķīrumiem citās lietās izrietošās tiesības",
+    "source": "e11ffb8a56da",
+    "machineMade": true
+  },
+  "label.review.accessAvailable": {
+    "text": "Pieejams",
+    "source": "e674447337e8",
+    "machineMade": true
+  },
+  "label.review.accessUnavailable": {
+    "text": "Nav pieejams",
+    "source": "ca1844969742",
+    "machineMade": true
+  },
+  "label.review.noAssignmentChange": {
+    "text": "Lomu piešķīrumi paliks nemainīgi.",
+    "source": "a7cb890e5f37",
+    "machineMade": true
+  },
+  "label.review.recordedNoAssignmentChange": {
+    "text": "Pieprasījums ir reģistrēts. Lomu piešķīrumi palika nemainīgi.",
+    "source": "477f33873008",
+    "machineMade": true
   }
 }

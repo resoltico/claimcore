@@ -615,21 +615,10 @@ export const Dashboard = () => {
                   <PhoneActionTarget value={phoneAction}>
                     <OperationFeedback feedback={feedback}>
                       <main className="workspace-main">
-                        <RecoveryBanner />
-                        {businessDate.changedDate === null ? null : (
-                          <BusinessDateNotice
-                            date={businessDate.changedDate}
-                            refresh={businessDate.refresh}
-                          />
-                        )}
-                        <WorkspaceStatus context={context} />
-                        {presentation === null ? null : (
-                          <ScreenView view={presentation} roles={["NOTICE"]} />
-                        )}
                         <div ref={content}>
                           <LinkNavigationContext value={caseNavigation.linkNavigation}>
                             <WorkspaceRoute
-                              key={ownerIdentity}
+                              key={route.screen === "missing" ? "missing" : ownerIdentity}
                               route={route}
                               caseNavigation={caseNavigation}
                               onFind={find.onFind}
@@ -644,6 +633,17 @@ export const Dashboard = () => {
                             />
                           </LinkNavigationContext>
                         </div>
+                        <RecoveryBanner />
+                        {businessDate.changedDate === null ? null : (
+                          <BusinessDateNotice
+                            date={businessDate.changedDate}
+                            refresh={businessDate.refresh}
+                          />
+                        )}
+                        <WorkspaceStatus context={context} />
+                        {presentation === null ? null : (
+                          <ScreenView view={presentation} roles={["NOTICE"]} />
+                        )}
                       </main>
                     </OperationFeedback>
                   </PhoneActionTarget>

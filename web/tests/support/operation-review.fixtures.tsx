@@ -1,3 +1,4 @@
+import { withReviewContext } from "./review-context.fixtures";
 import type { ComponentProps } from "react";
 import { OperationReview } from "../../src/features/operation/OperationReview";
 import { usePresentation } from "../../src/presentation/context";
@@ -7,7 +8,14 @@ export const ReviewDialog = (props: Omit<ComponentProps<typeof OperationReview>,
   const p = usePresentation();
   const { model } = props;
   return (
-    <OperationReview {...props}>
+    <OperationReview
+      {...props}
+      model={{
+        ...model,
+        review:
+          model.review === null ? null : withReviewContext(model.review, model.prepared?.input),
+      }}
+    >
       {(review) =>
         review === null ? null : (
           <WorkDialog

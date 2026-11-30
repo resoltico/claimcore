@@ -297,8 +297,9 @@ let tests =
                     let review = HumanReviewDocument.ofSubmission input core
 
                     let opaque =
-                        Screen.create
-                            [
+                        Screen.create (
+                            review.Document.Screen.Regions
+                            @ [
                                 ScreenEntries.entryRegion
                                     RegionRole.Facts
                                     None
@@ -310,17 +311,187 @@ let tests =
                                             (PresentedValue.Text "CORE_REVIEW_CANARY🪙")
                                     ]
                             ]
+                        )
 
                     let review =
                         { review with
                             Document = { review.Document with Screen = opaque }
-                            Presentation =
-                                {
-                                    Changes = []
-                                    Unchanged = []
-                                    NotEntered = []
+                            Presentation = { Changes = []; NotEntered = [] }
+                        }
+
+                    Expect.isTrue
+                        (OperationText.reviewComplete "en" review)
+                        "Complete supplied review"
+
+                    for requiredRole in [ RegionRole.Identity; RegionRole.Notice ] do
+                        let remaining =
+                            review.Document.Screen.Regions
+                            |> List.filter (fun region -> region.Role <> requiredRole)
+                            |> Screen.create
+
+                        let incomplete =
+                            { review with
+                                Document =
+                                    { review.Document with
+                                        Screen = remaining
+                                    }
+                            }
+
+                        Expect.isFalse
+                            (OperationText.reviewComplete "en" incomplete)
+                            "Missing decision context cannot authorize a native review"
+
+                    Expect.isTrue
+                        (HumanReview.matchesSubmission input review)
+                        "The valid control agrees with the frozen request"
+
+                    for wrong in
+                        [
+                            None
+                            Some(
+                                CaseReference.parse "CC-AH6X-V2NW-BDWH-6WZM-30"
+                                |> Result.toOption
+                                |> Option.get
+                            )
+                        ] do
+                        let regions =
+                            review.Document.Screen.Regions
+                            |> List.map (fun region ->
+                                match region.Role, region.Content with
+                                | RegionRole.Identity, RegionContent.Entries entries ->
+                                    { region with
+                                        Content =
+                                            entries
+                                            |> List.choose (fun entry ->
+                                                if entry.Key <> "reference" then
+                                                    Some entry
+                                                else
+                                                    wrong
+                                                    |> Option.map (fun reference ->
+                                                        { entry with
+                                                            Value =
+                                                                PresentedValue.Reference
+                                                                    reference
+                                                        }))
+                                            |> RegionContent.Entries
+                                    }
+                                | _ -> region)
+                            |> Screen.create
+
+                        let damaged =
+                            { review with
+                                Document =
+                                    { review.Document with
+                                        Screen = regions
+                                    }
+                            }
+
+                        Expect.isFalse
+                            (OperationText.reviewComplete "en" damaged)
+                            "Readable action-only or unrelated subject cannot authorize consent"
+
+                    let pair =
+                        match review.Document.Subject with
+                        | DocumentSubject.Review(_, _, Some pair) -> pair
+                        | _ -> failtest "The fixture must carry a typed case pair."
+
+                    let byReference =
+                        Submissions.create
+                            (TaskId.token input.Task)
+                            input.OperationId
+                            (Binding.Case(
+                                CaseSelector.Reference(CaseReference.format pair.CaseReference),
+                                Revision.first
+                            ))
+                            input.Envelope.Inputs
+
+                    Expect.isTrue
+                        (HumanReview.matchesSubmission byReference review)
+                        "The issued reference also identifies this reviewed case"
+
+                    let otherReference =
+                        CaseReference.parse "CC-AH6X-V2NW-BDWH-6WZM-30" |> required
+
+                    let replaceReference (entry: Entry) =
+                        if entry.Key = "reference" then
+                            { entry with
+                                Value = PresentedValue.Reference otherReference
+                            }
+                        else
+                            entry
+
+                    let changedRegions =
+                        review.Document.Screen.Regions
+                        |> List.map (fun region ->
+                            match region.Role, region.Content with
+                            | RegionRole.Identity, RegionContent.Entries entries ->
+                                { region with
+                                    Content =
+                                        RegionContent.Entries(List.map replaceReference entries)
+                                }
+                            | _ -> region)
+                        |> Screen.create
+
+                    let displacedDocument =
+                        { review.Document with
+                            Screen = changedRegions
+                            Links = [ ReviewIdentity.caseLink otherReference ]
+                        }
+
+                    let changedDisplay =
+                        { review with
+                            Document = displacedDocument
+                        }
+
+                    Expect.isFalse
+                        (OperationText.reviewComplete "en" changedDisplay)
+                        "Changing both display and navigation cannot replace the typed reference"
+
+                    let changePair caseId =
+                        let wrong: CaseRef =
+                            {
+                                CaseId = caseId
+                                CaseReference = otherReference
+                            }
+
+                        let subject =
+                            DocumentSubject.Review(
+                                ConfirmationTarget.Acknowledgement,
+                                Consequence.Stewardship,
+                                Some wrong
+                            )
+
+                        { changedDisplay with
+                            Document =
+                                { displacedDocument with
+                                    Subject = subject
                                 }
                         }
+
+                    let wrongId =
+                        changePair (
+                            Guid.Parse "90000000-0000-4000-8000-000000000001"
+                            |> CaseId.create
+                            |> Option.get
+                        )
+
+                    Expect.isFalse
+                        (OperationText.reviewComplete "en" wrongId)
+                        "The reviewed binding cannot identify another typed case"
+
+                    Expect.isFalse
+                        (HumanReview.matchesSubmission input wrongId)
+                        "The frozen ID cannot identify another typed case"
+
+                    let wrongReference = changePair pair.CaseId
+
+                    Expect.isFalse
+                        (HumanReview.matchesSubmission byReference wrongReference)
+                        "The frozen reference cannot identify another typed case"
+
+                    Expect.isFalse
+                        (HumanReview.corroboratesCase (Some pair) wrongReference)
+                        "The independently observed pair refuses a different reference for its ID"
 
                     let reply =
                         RepresentationReply.Human

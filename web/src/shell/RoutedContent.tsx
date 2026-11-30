@@ -4,13 +4,22 @@ import { Button } from "../ui/Button";
 import { DataTable } from "../ui/DataTable";
 import { SubjectHeader } from "../ui/SubjectHeader";
 import { renderCatalogKey } from "../presentation/messages";
+import { PresentedValue } from "../components/PresentedValue";
 import "../features/case/entry-selection.css";
 import { operationTask } from "../protocol/taskCatalog";
 import type { ServiceResponse, CurrentCase, CaseLinkedReceipt } from "../api/service";
 import { useCaseCreationControl } from "../hooks/useRequesterContext";
 import { hasDocumentSubject } from "../protocol/types";
 import { useEndpointPage } from "../hooks/useEndpointPage";
-import type { Affordance, CaseSelector, EndpointId, RequestByEndpoint } from "@contracts/client";
+import type {
+  Affordance,
+  CaseSelector,
+  EndpointId,
+  RequestByEndpoint,
+  PresentedEntry,
+  RegionContent,
+  RegionRow,
+} from "@contracts/client";
 
 import {
   allActions,
@@ -21,7 +30,7 @@ import type { MutationLockChange } from "../hooks/useWorkspaceMutationLock";
 import type { PeopleHistory as PeopleHistoryType } from "../features/people/PeopleHistory";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import type { useCaseNavigation } from "../routing/useCaseNavigation";
-import { useEffect, useState, useCallback, type ComponentProps } from "react";
+import { useEffect, useState, useCallback, useId, type ComponentProps } from "react";
 import { ViewModule } from "./ViewModule";
 
 import { usePresentation } from "../presentation/context";
@@ -75,10 +84,15 @@ export type EditorCallbacks = {
   committed: (receipt: CaseLinkedReceipt, operationId: string) => void;
 };
 type EditorRoute = Extract<Route, { screen: "caseAct" }>;
+type SelectedEditor = {
+  current: CurrentCase;
+  action: OperationAffordance;
+  entryFacts?: ReadonlyArray<PresentedEntry>;
+};
 type EditorSelectionProps = {
   current: CurrentCase;
   route: EditorRoute;
-  onExact: (value: { current: CurrentCase; action: OperationAffordance }) => void;
+  onExact: (value: SelectedEditor) => void;
   onChoose: (current: CurrentCase, action: OperationAffordance) => void;
   onClose: () => void;
   onUnavailable: () => void;
@@ -153,6 +167,47 @@ const entrySelectionKey = (page: NonNullable<ReturnType<typeof entrySelectionPag
 type EntryPage = NonNullable<ReturnType<typeof entrySelectionPage>>;
 type EntryQuery = ReturnType<typeof useEndpointPage<EntrySelectionSource, Affordance, EntryPage>>;
 
+const rowFacts = (table: Extract<RegionContent, { kind: "TABLE" }>, row: RegionRow) =>
+  table.columns
+    .flatMap<PresentedEntry>(({ key, labelId, prominence }, index) => {
+      const value = row.values[index];
+      return value === undefined || prominence === "DETAIL"
+        ? []
+        : [{ key, labelId, prominence, value }];
+    })
+    .concat(
+      row.detail?.sections?.flatMap(({ entries }) =>
+        entries.filter(({ prominence }) => prominence !== "DETAIL"),
+      ) ?? [],
+    );
+
+const entryFacts = (screen: CurrentCase["screen"], action: OperationAffordance) => {
+  const identity = operationTask(action.task).binding?.identity;
+  const fields: Readonly<Record<string, unknown>> = action.binding;
+  const id = identity === null || identity === undefined ? undefined : fields[identity.memberName];
+  if (id === undefined) {
+    return undefined;
+  }
+  for (const { content } of screen.regions) {
+    if (content.kind === "TABLE") {
+      const row = content.rows.find(({ key }) => key === id);
+      if (row !== undefined) {
+        return rowFacts(content, row);
+      }
+    }
+  }
+  return undefined;
+};
+
+const selectedEditor = (
+  current: CurrentCase,
+  action: OperationAffordance,
+  screen = current.screen,
+): SelectedEditor => {
+  const facts = entryFacts(screen, action);
+  return facts === undefined ? { current, action } : { current, action, entryFacts: facts };
+};
+
 const entrySelection = (page: EntryQuery, current: CurrentCase, route: EditorRoute) => {
   const exact = route.selection?.kind === "selected";
   const matching = page.items.filter((candidate): candidate is OperationAffordance =>
@@ -174,11 +229,55 @@ const entrySelection = (page: EntryQuery, current: CurrentCase, route: EditorRou
 const focusSelectionPrompt = (element: HTMLParagraphElement | null) => {
   if (element !== null) {
     requestAnimationFrame(() => {
-      if (element.isConnected) {
+      const dialog = element.closest('[role="dialog"]');
+      const active = document.activeElement;
+      if (dialog !== null && (active === dialog || !dialog.contains(active))) {
         element.focus();
       }
     });
   }
+};
+
+const EntryChoiceButton = ({
+  action,
+  facts,
+  timeZone,
+  choose,
+}: {
+  action: OperationAffordance;
+  facts: ReadonlyArray<PresentedEntry>;
+  timeZone: string;
+  choose: () => void;
+}) => {
+  const p = usePresentation();
+  const descriptionId = useId();
+  const verb = renderCatalogKey(p, action.shortLabelId ?? action.labelId);
+  const payment = facts.find(({ key }) => key === "paymentId")?.value;
+  const name =
+    payment?.kind === "IDENTIFIER"
+      ? p.text("ui.rowActionLabel", { action: verb, row: payment.value })
+      : undefined;
+  return (
+    <>
+      <span id={descriptionId} className="sr-only">
+        {facts.map(({ key, labelId, value }) => (
+          <span key={key}>
+            {renderCatalogKey(p, labelId)} <PresentedValue value={value} timeZone={timeZone} />{" "}
+          </span>
+        ))}
+      </span>
+      <Button
+        className="data-table-recommended"
+        variant="secondary"
+        compact
+        aria-describedby={descriptionId}
+        {...(name === undefined ? {} : { "aria-label": name })}
+        onPress={choose}
+      >
+        {verb}
+      </Button>
+    </>
+  );
 };
 
 const EntryChoiceRows = ({
@@ -188,9 +287,8 @@ const EntryChoiceRows = ({
   onChoose,
 }: Pick<EditorSelectionProps, "route" | "current" | "onChoose"> & {
   page: EntryPage | null;
-}) => {
-  const p = usePresentation();
-  return page?.screen.regions.map(({ role, content }) => {
+}) =>
+  page?.screen.regions.map(({ role, content }) => {
     if (content.kind !== "TABLE") {
       return null;
     }
@@ -208,23 +306,20 @@ const EntryChoiceRows = ({
           renderControls={(row) => {
             const offered = row.actions?.[0];
             return offered !== undefined && matchesEditorAction(offered, route, current, true) ? (
-              <Button
-                className="data-table-recommended"
-                variant="secondary"
-                compact
-                onPress={() => {
+              <EntryChoiceButton
+                action={offered}
+                facts={rowFacts(content, row)}
+                timeZone={page.basis.timeZone}
+                choose={() => {
                   onChoose(current, offered);
                 }}
-              >
-                {renderCatalogKey(p, offered.shortLabelId ?? offered.labelId)}
-              </Button>
+              />
             ) : null;
           }}
         />
       </div>
     );
   });
-};
 
 export const EntrySelection = ({
   current,
@@ -254,7 +349,7 @@ export const EntrySelection = ({
     if (outdated) {
       revalidate();
     } else if (action !== undefined) {
-      onExact({ current, action });
+      onExact(selectedEditor(current, action, page.page?.screen));
     } else if (unavailable) {
       onUnavailable();
     } else if (exact && !page.loading && page.message === null && page.cursor !== null) {
@@ -332,7 +427,7 @@ const selectCurrentEditor = (current: CurrentCase, route: EditorRoute, direct: b
   const action = allActions(current).find((candidate): candidate is OperationAffordance =>
     matchesEditorAction(candidate, route, current),
   );
-  return action === undefined ? null : { current, action };
+  return action === undefined ? null : selectedEditor(current, action);
 };
 
 const editorEntry = (route: EditorRoute & { act: ActKind }, current: boolean) => {
@@ -373,10 +468,7 @@ const RoutableCaseEditor = ({
   disclosureAvailable: boolean;
   currentForEntry: boolean;
 }) => {
-  const [opened, setOpened] = useState<{
-    current: CurrentCase;
-    action: OperationAffordance;
-  } | null>(null);
+  const [opened, setOpened] = useState<SelectedEditor | null>(null);
   const entry = editorEntry(route, currentForEntry);
   const selection = opened ?? selectCurrentEditor(current, route, entry.direct);
   if (opened === null && selection !== null) {
@@ -410,6 +502,7 @@ const RoutableCaseEditor = ({
       affordance={selection.action}
       binding={selection.action.binding}
       autoReview={entry.autoReview}
+      entryFacts={selection.entryFacts}
       disclosureAvailable={disclosureAvailable}
       onCaseObserved={onObserved}
       onClose={onClose}

@@ -20,7 +20,8 @@ open Npgsql
 /// The admitted runtime owns storage lifetime without exposing provider types.
 type IRuntime =
     inherit IDisposable
-    abstract Housekeep: (DateTimeOffset -> DateOnly) * CancellationToken -> Task<HousekeepingReport>
+    abstract Housekeep: CancellationToken -> Task<HousekeepingReport>
+    abstract Calendar: IBusinessCalendar
 
     abstract RunDigests:
         TimeOnly *
@@ -40,10 +41,10 @@ type private RuntimeResource
         source: NpgsqlDataSource,
         installation: Installation,
         cipher: InstallationCipher,
+        calendar: IBusinessCalendar,
+        civilTime: BusinessTime.Zone,
         witness: (RecoveryWitness * WitnessPrimary) option
     ) =
-
-    let civilTime = BusinessCalendar.civilTimeFor installation.BusinessTimeZone
 
     member _.Store =
         LedgerStore(source, installation, cipher, Transactions.timeouts, ?witness = witness)
@@ -55,7 +56,9 @@ type private RuntimeResource
         | None -> Task.FromResult true
 
     interface IRuntime with
-        member _.Housekeep(dateAt, token) =
+        member _.Calendar = calendar
+
+        member _.Housekeep token =
             task {
                 do!
                     Transactions.settleCredentials
@@ -65,7 +68,12 @@ type private RuntimeResource
                         token
 
                 return!
-                    Housekeeping.prune source installation Housekeeping.DefaultBatch dateAt token
+                    Housekeeping.prune
+                        source
+                        installation
+                        Housekeeping.DefaultBatch
+                        calendar.DateAt
+                        token
             }
 
         member _.RunDigests(time, send, record, token) =
@@ -131,12 +139,12 @@ module Runtime =
     let recoveryReady (runtime: IRuntime) token =
         (runtime :?> RuntimeResource).RecoveryReady token
 
-    let service (runtime: IRuntime) productVersion calendar principal =
+    let service (runtime: IRuntime) productVersion principal =
         Service.create
             productVersion
             runtime.Installation.InstallationId
             (store runtime)
-            calendar
+            runtime.Calendar
             principal
 
     let private openConfigured
@@ -153,8 +161,8 @@ module Runtime =
                 let source = InstallationCheck.dataSource connectionString
                 owned <- Some source
 
-                let! installation, cipher =
-                    InstallationCheck.openRuntime source masterKey cancellationToken
+                let! installation, cipher, calendar, rules =
+                    InstallationCheck.openRuntimeWithCalendar source masterKey cancellationToken
 
                 try
                     let! witness =
@@ -196,7 +204,17 @@ module Runtime =
                             cancellationToken
 
                     return
-                        Ok(new RuntimeResource(source, installation, cipher, witness) :> IRuntime)
+                        Ok(
+                            new RuntimeResource(
+                                source,
+                                installation,
+                                cipher,
+                                calendar,
+                                rules,
+                                witness
+                            )
+                            :> IRuntime
+                        )
                 with error ->
                     (cipher :> IDisposable).Dispose()
                     return raise error

@@ -115,7 +115,7 @@ module internal Baseline =
             | _ -> return raise (InstallationConfigurationException())
         }
 
-    let zone (value: string) =
+    let resolveZone (value: string) =
         let eligible =
             value = "Etc/UTC"
             || TimeZoneInfo.GetSystemTimeZones() |> Seq.exists (fun zone -> zone.Id = value)
@@ -128,18 +128,12 @@ module internal Baseline =
         if not resolved.HasIanaId || resolved.Id <> value then
             raise (OperatorFaultException OperatorFault.TimeZoneInvalid)
 
-        value
+        resolved
 
-    let require connection token =
+    let private requireIdentityAndConfiguration connection token =
         task {
             do! requireIdentity connection token
             let! admitted = installation connection token
-
-            try
-                zone admitted.BusinessTimeZone |> ignore
-            with
-            | :? ArgumentException
-            | :? OperatorFaultException -> raise (InstallationConfigurationException())
 
             if admitted.InstallationId = Guid.Empty then
                 raise (InstallationConfigurationException())
@@ -147,10 +141,32 @@ module internal Baseline =
             return admitted
         }
 
+    let requireWithZone connection token =
+        task {
+            let! admitted = requireIdentityAndConfiguration connection token
+
+            let rules =
+                try
+                    resolveZone admitted.BusinessTimeZone
+                with
+                | :? ArgumentException
+                | :? TimeZoneNotFoundException
+                | :? InvalidTimeZoneException
+                | :? OperatorFaultException -> raise (InstallationConfigurationException())
+
+            return admitted, rules
+        }
+
+    let require connection token =
+        task {
+            let! admitted, _ = requireWithZone connection token
+            return admitted
+        }
+
     /// Assert the admitted configuration in the transaction that will access installation data.
     let requireExpected (expected: Installation) connection token =
         task {
-            let! actual = require connection token
+            let! actual = requireIdentityAndConfiguration connection token
 
             if actual <> expected then
                 raise (InstallationConfigurationException())
@@ -370,7 +386,7 @@ module internal Baseline =
         token
         =
         task {
-            let timeZone = zone timeZone
+            let zone = resolveZone timeZone
 
             return!
                 DatabaseSession.transaction
@@ -405,7 +421,7 @@ module internal Baseline =
                                 let installation =
                                     {
                                         InstallationId = Guid.NewGuid()
-                                        BusinessTimeZone = timeZone
+                                        BusinessTimeZone = zone.Id
                                     }
 
                                 use cipher = InstallationCipher.create installation.InstallationId
@@ -418,7 +434,7 @@ module internal Baseline =
                                         (cipher.Wrap masterKey)
                                         token
 
-                                do! initializeOwner connection installation cipher
+                                do! initializeOwner connection installation cipher zone
                                 do! DatabaseSession.commit transaction token
                                 return initialized installation
                         })
@@ -435,7 +451,7 @@ module internal SchemaAdministration =
             source
             masterKey
             timeZone
-            (fun connection (installation: Installation) cipher ->
+            (fun connection (installation: Installation) cipher _ ->
                 initializeOwner connection installation.InstallationId cipher)
             (fun (installation: Installation) -> installation.InstallationId)
             Baseline.refuseExisting

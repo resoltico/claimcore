@@ -4,27 +4,54 @@ open ClaimCore.Domain
 open ClaimCore.Application.Contracts
 
 module HumanReviewDocument =
-    let private describe task operationId principal binding seeds (review: OperationReview) =
+    let private describe
+        task
+        operationId
+        principal
+        identity
+        binding
+        seeds
+        (review: OperationReview)
+        =
+        let consequence = TaskConsequences.ofTask task
+
         let confirmation =
             match principal, review.Target with
             | Some principal, _ ->
                 (PrincipalKey.toInput principal).Subject |> ConfirmationTarget.principal
+            | None, _ when consequence <> Consequence.Irreversible ->
+                ConfirmationTarget.Acknowledgement
             | None, ReviewTarget.Case(_, reference) -> ConfirmationTarget.CaseReference reference
             | None, (ReviewTarget.Opening | ReviewTarget.Person _) ->
                 ConfirmationTarget.Operation operationId
 
         let screen, presentation =
-            ReviewDocumentParts.describe (Some operationId) principal seeds review
+            ReviewDocumentParts.describe (Some operationId) identity seeds review
+
+        let reviewedCase: CaseRef option =
+            match review.Target with
+            | ReviewTarget.Case(id, reference) ->
+                Some
+                    {
+                        CaseId = id
+                        CaseReference = reference
+                    }
+            | _ -> None
+
+        let links =
+            reviewedCase
+            |> Option.map (_.CaseReference >> ReviewIdentity.caseLink)
+            |> Option.toList
 
         let action = TaskAffordances.offered task (Some binding) seeds [] Map.empty
 
         {
             HumanReview.Document =
                 HumanDocument.create
-                    (DocumentSubject.Review(confirmation, TaskConsequences.ofTask task))
+                    (DocumentSubject.Review(confirmation, consequence, reviewedCase))
                     screen
                     [ action ]
-                    []
+                    links
                     None
                     (ObservationBasis.Snapshot review.Context.Basis)
                     HumanDisclosure.Current
@@ -62,10 +89,16 @@ module HumanReviewDocument =
         then
             invalidArg (nameof submission) "A reviewed admission must have an admitted principal."
 
+        let identity =
+            match review.Binding with
+            | Binding.PeopleNew _ -> OperationSubmission.principalIdentity submission
+            | _ -> principal
+
         describe
             submission.Task
             submission.OperationId
             principal
+            identity
             review.Binding
             (submission.Operation
              |> Result.map (fun operation -> offeredSeeds operation.Inputs)

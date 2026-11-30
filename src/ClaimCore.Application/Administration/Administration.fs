@@ -59,13 +59,11 @@ module internal LedgerAdministration =
         | Ok _, Ok _ -> ()
         | _ -> raise (OperatorFaultException OperatorFault.InitialOwnerInvalid)
 
-        let timeZone = Baseline.zone timeZone
-
         Baseline.initializeWith
             source
             masterKey
             timeZone
-            (fun connection (installation: Installation) cipher ->
+            (fun connection (installation: Installation) cipher zone ->
                 task {
                     let! _ = Transactions.configure connection Transactions.timeouts token
                     let! head, observed = Transactions.head connection token
@@ -73,7 +71,10 @@ module internal LedgerAdministration =
                     let store =
                         LedgerStore(source, installation, cipher, Transactions.timeouts) :> IStore
 
-                    let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve timeZone
+                    let calendar =
+                        BusinessCalendar.calendar
+                            installation.BusinessTimeZone
+                            (BusinessCalendar.civilTime zone)
 
                     let services =
                         Service.create
@@ -134,7 +135,7 @@ module internal LedgerAdministration =
                     (fun connection transaction ->
                         task {
                             do! OwnerAdmission.require connection token
-                            let! installation = Baseline.require connection token
+                            let! installation, zone = Baseline.requireWithZone connection token
 
                             use! cipher =
                                 Baseline.loadCipher
@@ -190,8 +191,9 @@ module internal LedgerAdministration =
                                     productVersion
                                     installation.InstallationId
                                     store
-                                    (ClaimCore.Application.Storage.BusinessCalendar.resolve
-                                        installation.BusinessTimeZone)
+                                    (BusinessCalendar.calendar
+                                        installation.BusinessTimeZone
+                                        (BusinessCalendar.civilTime zone))
                                     input.Principal
 
                             let operation =

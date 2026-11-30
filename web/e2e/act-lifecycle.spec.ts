@@ -328,7 +328,7 @@ test("rejects ambiguous payment links and keeps the chosen removal across reload
       dialog
         .getByRole("row")
         .filter({ hasText: "50.00 EUR" })
-        .getByRole("button", { name: "Remove payment entry", exact: true })
+        .getByRole("button", { name: `Remove payment entry: ${paymentId}`, exact: true })
         .click(),
     1,
   );

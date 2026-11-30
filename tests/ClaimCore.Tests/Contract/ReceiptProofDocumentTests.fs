@@ -48,6 +48,7 @@ let tests =
                         |> List.mapi (fun index act ->
                             {
                                 PeopleReceiptEffect.Act = act
+                                AssignmentChanged = None
                                 Id = EffectId.create template.OperationId index |> Option.get
                                 Position =
                                     EffectPosition.create template.Position.Sequence index

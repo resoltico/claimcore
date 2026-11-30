@@ -11,6 +11,7 @@ import { casePath } from "../src/routing/routes";
 import { downloadAttachment } from "./attachment-workflow";
 
 const boundary = "claimcore-synthetic-attachment-transport";
+const multipart = `multipart/form-data; boundary=${boundary}`;
 const maximum = 26_214_400;
 const previousContract = "3d835c023f4d0fd69e0ebee77be22292f340baae6dfc29542f90095a0c3d3932";
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -58,6 +59,27 @@ const wire = async (page: Page) => {
     });
     return { pending, reply: reply.promise };
   };
+  const holdUpload = (length: number, timeout?: number) => {
+    const transfer = start(
+      "/api/attachment.upload",
+      { "Content-Type": multipart, "Content-Length": length, Expect: "100-continue" },
+      timeout,
+    );
+    const bodyRequested = Promise.withResolvers<void>();
+    transfer.pending.once("continue", bodyRequested.resolve);
+    // Kestrel asks for the body when multipart reading starts, after transfer admission.
+    const admitted = Promise.race([
+      bodyRequested.promise,
+      transfer.reply.then((response) => {
+        response.resume();
+        throw new Error(
+          `Held upload returned HTTP ${response.statusCode} before requesting its body.`,
+        );
+      }),
+    ]);
+    transfer.pending.flushHeaders();
+    return { ...transfer, admitted };
+  };
   const complete = async (path: string, type: string, body: Buffer, contract?: string) => {
     const { pending, reply } = start(path, {
       "Content-Type": type,
@@ -80,10 +102,9 @@ const wire = async (page: Page) => {
       pending.destroy();
     }
   };
-  return { start, complete, access: { installationId: installation, token } };
+  return { start, holdUpload, complete, access: { installationId: installation, token } };
 };
 
-const multipart = `multipart/form-data; boundary=${boundary}`;
 const frame = (
   caseId: string,
   id: string,
@@ -118,7 +139,7 @@ test("published HTTPS qualifies attachment admission, contract refusal and trans
   page,
 }) => {
   await openAuthenticated(page);
-  const { start, complete, access } = await wire(page);
+  const { start, holdUpload, complete, access } = await wire(page);
   const caseId = operationId();
   const opened = await workRequest(
     page,
@@ -254,10 +275,9 @@ test("published HTTPS qualifies attachment admission, contract refusal and trans
 
   const heldId = operationId();
   const held = frame(caseId, heldId, "held.bin", "26214400", hash, bytes);
-  const ingress = start(uploadPath, { "Content-Type": multipart, "Content-Length": held.length });
-  // Observe both possible endings without surfacing intentional client cancellation.
-  void ingress.reply.catch(() => undefined);
+  const ingress = holdUpload(held.length);
   try {
+    await ingress.admitted;
     ingress.pending.write(held.subarray(0, 4096));
     await expect.poll(competing).toBe(429);
     await ordinary("ingress");
@@ -299,7 +319,7 @@ test("published HTTPS qualifies attachment admission, contract refusal and trans
 test("expires a connected upload at the production transfer deadline", async ({ page }) => {
   test.setTimeout(225_000);
   await openAuthenticated(page);
-  const { start, complete, access } = await wire(page);
+  const { holdUpload, complete, access } = await wire(page);
   const caseId = operationId();
   const opened = await workRequest(
     page,
@@ -320,7 +340,7 @@ test("expires a connected upload at the production transfer deadline", async ({ 
   const path = "/api/attachment.upload";
   const competing = async () => (await complete(path, multipart, body.subarray(0, 20))).status;
   const began = performance.now();
-  const transfer = start(path, { "Content-Type": multipart, "Content-Length": body.length }, 0);
+  const transfer = holdUpload(body.length, 0);
   const terminated = transfer.reply.then(
     (response) => {
       response.resume();
@@ -329,13 +349,15 @@ test("expires a connected upload at the production transfer deadline", async ({ 
     (error: unknown) => ({ error }),
   );
   let sent = 4096;
-  transfer.pending.write(body.subarray(0, sent));
-  // Continue sending slowly enough to hold the transfer, at a rate above Kestrel's body minimum.
-  const drip = setInterval(() => {
-    transfer.pending.write(body.subarray(sent, sent + 4096));
-    sent += 4096;
-  }, 1000);
+  let drip: ReturnType<typeof setInterval> | undefined;
   try {
+    await transfer.admitted;
+    transfer.pending.write(body.subarray(0, sent));
+    // Continue sending slowly enough to hold the transfer, above Kestrel's body minimum.
+    drip = setInterval(() => {
+      transfer.pending.write(body.subarray(sent, sent + 4096));
+      sent += 4096;
+    }, 1000);
     await expect.poll(competing).toBe(429);
     const end = await terminated;
     expect(end).toMatchObject({ error: { code: "ECONNRESET" } });

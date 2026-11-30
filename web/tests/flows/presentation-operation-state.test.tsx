@@ -85,7 +85,7 @@ it("finishes an in-flight language load without replaying or replacing the revie
   vi.spyOn(catalogs, "loadLanguage").mockReturnValue(languageReady.promise);
   vi.mocked(globalThis.fetch).mockReturnValueOnce(pending.promise);
   render(editor());
-  await setEditorLanguage(user, "ar");
+  await setEditorLanguage(user, "ar", true);
   await user.click(
     screen.getByRole("button", {
       name: "Review changes",
@@ -165,7 +165,7 @@ it("localizes late validation by diagnostic identity and focuses the unchanged a
   fillRegistrationInputs({
     policyNumber: " ",
   });
-  await setEditorLanguage(user, "lv");
+  await setEditorLanguage(user, "lv", true);
   await user.click(
     screen.getByRole("button", {
       name: "Review changes",

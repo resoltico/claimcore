@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import { expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -10,7 +11,6 @@ const caseId = "00000000-0000-4000-8000-000000000002";
 const review: HumanReview = {
   presentation: {
     changes: [],
-    unchanged: [],
   },
   document: {
     screen: {
@@ -40,7 +40,7 @@ const review: HumanReview = {
             entries: [
               {
                 key: "operationId",
-                labelId: "input.operationId.label",
+                labelId: "field.operationId.label",
                 prominence: "DETAIL",
                 value: {
                   kind: "IDENTIFIER",
@@ -89,7 +89,7 @@ const review: HumanReview = {
 };
 const model = (input: OperationSubmission, value: HumanReview) => ({
   prepared: prepareRequest("operation.execute", input),
-  review: value,
+  review: withReviewContext(value),
   phase: "REVIEWING",
   busy: false,
   confirmed: false,
@@ -139,7 +139,7 @@ it("renders Core review content and requires its exact confirmation target while
   expect(value.confirm).toHaveBeenLastCalledWith(true);
   expect(value.execute).toHaveBeenCalledTimes(1);
 });
-it("resets consent when a new Core review supplies a different target", async () => {
+it("refuses a different challenge for the same reviewed target", async () => {
   const value = model(
     {
       operationId,
@@ -173,7 +173,7 @@ it("resets consent when a new Core review supplies a different target", async ()
   const next: HumanReview = {
     ...review,
     document: {
-      ...review.document,
+      ...value.review.document,
       subject: {
         kind: "REVIEW",
         consequence: "IRREVERSIBLE",
@@ -188,7 +188,7 @@ it("resets consent when a new Core review supplies a different target", async ()
     <OperationReview
       model={{
         ...value,
-        review: next,
+        review: withReviewContext(next),
       }}
     >
       {(parts) =>
@@ -201,7 +201,8 @@ it("resets consent when a new Core review supplies a different target", async ()
       }
     </OperationReview>,
   );
-  expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.getByRole("alert")).toBeVisible();
   expect(view.container.querySelector("[data-confirm-operation]")).toBeDisabled();
   expect(value.execute).not.toHaveBeenCalled();
 });
@@ -213,15 +214,15 @@ it("records a routine review with one consent action", async () => {
       subject: {
         kind: "REVIEW",
         consequence: "ROUTINE",
-        confirmation: { kind: "CASE_REFERENCE", reference: "CC-AH6X-V2NW-BDWH-6WZM-30" },
+        confirmation: { kind: "ACKNOWLEDGEMENT" },
       },
       actions: [
         operationAffordance(
           "case.close",
           {
             kind: "CASE",
-            target: { kind: "REFERENCE", caseReference: "CC-55KW-SSJ4-8HMS-G1BH-73" },
-            expectedRevision: 1,
+            target: { kind: "ID", caseId },
+            expectedRevision: 7,
           },
           {},
           [],

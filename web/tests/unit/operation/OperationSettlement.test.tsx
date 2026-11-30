@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../support/review-context.fixtures";
 import { operationAffordance } from "../../support/affordances.fixtures";
 import type {
   RequestByEndpoint,
@@ -113,7 +114,6 @@ const current: CurrentCase = {
 const review: HumanReview = {
   presentation: {
     changes: [],
-    unchanged: [],
   },
   document: {
     screen: {
@@ -121,10 +121,7 @@ const review: HumanReview = {
     },
     subject: {
       kind: "REVIEW",
-      confirmation: {
-        kind: "CASE_REFERENCE",
-        reference: "CC-JD4P-R4R7-KCG7-3SP4-28",
-      },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -266,7 +263,7 @@ const fixture = async (
         return requestAddress(url).endsWith("preview")
           ? response({
               kind: "REVIEWED",
-              review,
+              review: withReviewContext(review),
             })
           : new Promise<Response>((resolve) => {
               complete = (reply) => {

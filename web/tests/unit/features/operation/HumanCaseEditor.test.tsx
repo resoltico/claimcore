@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import type { RequestByEndpoint, HumanReview, HumanDocument } from "@contracts/client";
 import {
@@ -71,7 +72,6 @@ const current: CurrentCase = {
 const review: HumanReview = {
   presentation: {
     changes: [],
-    unchanged: [],
   },
   document: {
     screen: {
@@ -79,10 +79,7 @@ const review: HumanReview = {
     },
     subject: {
       kind: "REVIEW",
-      confirmation: {
-        kind: "CASE_REFERENCE",
-        reference: "CC-GMMF-PDH9-CG80-8AAY-21",
-      },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -93,7 +90,16 @@ const review: HumanReview = {
         [],
       ),
     ],
-    links: [],
+    links: [
+      {
+        rel: "OPEN_CASE",
+        labelId: "field.caseReference.label",
+        link: {
+          endpoint: "case.get",
+          input: { target: { kind: "REFERENCE", caseReference: "CC-GMMF-PDH9-CG80-8AAY-21" } },
+        },
+      },
+    ],
     history: null,
     nextCursor: null,
     basis,
@@ -159,7 +165,7 @@ it("previews the typed selected payment and preserves selector spelling through 
             outcome: requestAddress(url).endsWith("preview")
               ? {
                   kind: "REVIEWED",
-                  review,
+                  review: withReviewContext(review),
                 }
               : {
                   kind: "ACCEPTED",

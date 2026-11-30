@@ -21,17 +21,38 @@ test("corrects selected payment atomically with both identities in receipt timel
     "Payable amount": "100",
     "Payable currency": "EUR",
   });
-  await completeAct(page, "case.recordPayment", {
-    "Payment date": "2026-09-04",
-    "Paid amount": "100",
-    "Payment currency": "EUR",
-  });
+  for (const bankReference of [
+    "BANK-TRACE-ALPHA",
+    "BANK-TRACE-BRAVO",
+    "BANK-TRACE-BRAVO",
+    null,
+    null,
+  ]) {
+    await completeAct(page, "case.recordPayment", {
+      "Payment date": "2026-09-04",
+      "Paid amount": "100",
+      "Payment currency": "EUR",
+      ...(bankReference === null ? {} : { "External reference": bankReference }),
+    });
+  }
   const target = { kind: "REFERENCE" as const, caseReference: reference };
   const before = await workRequest(page, "case.get", { target });
   if (before.outcome.kind !== "SUCCEEDED" || before.outcome.data.state.kind === "ERASED") {
     throw new Error("Current paid case required");
   }
-  const [old] = before.outcome.data.latestPayments;
+  const listPayments = async () => {
+    const pageOfPayments = await workRequest(page, "case.payments", { target, limit: 20 });
+    if (pageOfPayments.outcome.kind !== "SUCCEEDED") {
+      throw new Error("The payment selection page must be available.");
+    }
+    return pageOfPayments.outcome.data.items.map(({ entry }) => entry);
+  };
+  const recorded = await listPayments();
+  const [unreferenced] = recorded.filter((entry) => entry.reference === null);
+  if (unreferenced === undefined) {
+    throw new Error("A payment with no external reference is required.");
+  }
+  const [old] = recorded.filter((entry) => entry.reference === "BANK-TRACE-BRAVO");
   if (old === undefined) {
     throw new Error("Original accepted payment required");
   }
@@ -49,26 +70,50 @@ test("corrects selected payment atomically with both identities in receipt timel
 
   const canonicalTarget = { kind: "ID" as const, caseId: before.outcome.data.caseId };
   const chooserPath = actPath(canonicalTarget, "case.correctPayment");
-  const exactPath = actPath(canonicalTarget, "case.correctPayment", {
-    kind: "CASE",
-    paymentId: old.paymentId,
-  });
+  const selectionPath = (paymentId: string) =>
+    actPath(canonicalTarget, "case.correctPayment", { kind: "CASE", paymentId });
+  const exactPath = selectionPath(old.paymentId);
   const dialog = page.getByRole("dialog");
   const editAmount = dialog.getByRole("checkbox", { name: "Change Paid amount", exact: true });
-  const choose = async () => {
+  const choose = async (selected = old) => {
     await expect(dialog.getByText("Choose the payment entry to correct.")).toBeVisible();
-    await dialog
-      .getByRole("row")
-      .filter({ hasText: "100.00 EUR" })
-      .getByRole("button", { name: "Correct payment entry", exact: true })
-      .click();
-    await expect(page).toHaveURL((url) => url.pathname + url.search === exactPath);
+    await expect(
+      dialog
+        .locator(".data-table-cell, .data-table-stack")
+        .getByText("BANK-TRACE-ALPHA", { exact: true })
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
+    const options = dialog.getByRole("button", { name: /^Correct payment entry/u });
+    await expect(options).toHaveCount(recorded.length);
+    expect(recorded.filter((entry) => entry.reference === null)).toHaveLength(2);
+    for (const entry of recorded) {
+      await expect(
+        dialog.getByRole("button", {
+          name: `Correct payment entry: ${entry.paymentId}`,
+          exact: true,
+        }),
+      ).toHaveCount(1);
+    }
+    const choice = dialog.getByRole("button", {
+      name: `Correct payment entry: ${selected.paymentId}`,
+      exact: true,
+    });
+    await expect(choice).toHaveAccessibleDescription(new RegExp(selected.paymentId, "u"));
+    if (selected.reference !== null) {
+      await expect(choice).toHaveAccessibleDescription(new RegExp(selected.reference, "u"));
+    }
+    await choice.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(
+      (url) => url.pathname + url.search === selectionPath(selected.paymentId),
+    );
     await expect(editAmount).toBeVisible();
   };
 
   await page.goto(actPath(target, "case.correctPayment"));
   await expect(page).toHaveURL((url) => url.pathname + url.search === chooserPath);
-  await choose();
+  await choose(unreferenced);
   await page.goBack();
   await expect(page).toHaveURL((url) => url.pathname + url.search === chooserPath);
   await choose();
@@ -104,6 +149,8 @@ test("corrects selected payment atomically with both identities in receipt timel
   const review = (await preview.json()) as ResponseFor<"operation.preview", "HUMAN">;
   expect(JSON.stringify(review)).toContain(old.paymentId);
   expect(JSON.stringify(review)).toContain(frozen.operationId);
+  await expect(dialog.getByRole("heading", { name: "Former payment entry" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Payment entry to record" })).toBeVisible();
   expect(previews).toBe(1);
   expect(writes).toBe(0);
   await expectAccessible(page);
@@ -132,14 +179,16 @@ test("corrects selected payment atomically with both identities in receipt timel
     ["REMOVED", old.paymentId],
     ["RECORDED", frozen.operationId],
   ]);
-  const after = await workRequest(page, "case.get", { target });
-  if (after.outcome.kind !== "SUCCEEDED") {
-    throw new Error("Current corrected case required");
-  }
-  expect(after.outcome.data.latestPayments.map((value) => value.paymentId)).toEqual([
-    frozen.operationId,
-  ]);
-  await expect(payments.locator('[data-entry="netPaid.EUR"]')).toContainText("75.00 EUR");
+  const after = await listPayments();
+  expect(new Set(after.map((value) => value.paymentId))).toEqual(
+    new Set([
+      frozen.operationId,
+      ...recorded
+        .filter((value) => value.paymentId !== old.paymentId)
+        .map((value) => value.paymentId),
+    ]),
+  );
+  await expect(payments.locator('[data-entry="netPaid.EUR"]')).toContainText("475.00 EUR");
   await expect(payments.locator('[data-entry="payable"]')).toContainText("100.00 EUR");
   const history = await workRequest(page, "case.timeline", { target, filter: "FACTS", limit: 50 });
   if (history.outcome.kind !== "SUCCEEDED") {

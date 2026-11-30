@@ -1,6 +1,6 @@
 # Coding-agent instructions
 
-Baseline revision: 2026-11-28
+Baseline revision: 2026-11-30
 
 Shared engineering and conduct rules for every project. Apply them in proportion to the task, within the authorized scope and higher-priority instructions. Sections on interfaces, storage, human-language text and the changelog apply wherever the project has such a part; a command-line tool has an interface. Establish project-specific constraints and checks from their sources, not assumptions.
 
@@ -46,6 +46,14 @@ Where incompatible development or prerelease builds share a provisional public n
 Before removing anything, understand what uses it and what it protects; missing search hits or tests do not prove it unused. Keep required protections, and remove what the task demonstrably makes obsolete.
 
 Judge complexity across the whole system, including callers and operators. Keep changes in scope, and report related work outside it.
+
+### Dependency workarounds
+
+When you add a workaround for a verified dependency defect, including a defect-specific pin, patch or configuration change, track it once it is in the codebase. Search the project tracker and the upstream tracker, including closed issues, before filing. Open or update a project issue with the observed failure, affected dependency versions and conditions, workaround locations, upstream report or documented fix, and a check that shows when the workaround can be removed. Link the project issue from the workaround or its owning configuration.
+
+If an existing upstream report or documented fix covers the defect, reference it in the project issue. Otherwise, report the defect through the maintainer’s designated issue channel with a minimal, safe reproduction. Use a private disclosure channel for sensitive defects. Upstream work under this rule is limited to issue reporting. Follow the posting authorization rules for each destination. If a report cannot be filed, keep it ready to file and report the blocker.
+
+Recheck the workaround when upgrading the dependency. Remove the workaround and close the project issue once the check passes without it across the dependency versions the project supports.
 
 ## Ownership and boundaries
 

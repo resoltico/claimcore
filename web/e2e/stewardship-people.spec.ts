@@ -79,8 +79,13 @@ const stewardAct = async (
       exact: true,
     });
     await expect(action).toBeDisabled();
-    await challenge.fill(`${reference}-WRONG`);
-    await expect(action).toBeDisabled();
+    for (const wrong of [reference.toLowerCase(), `${reference}-WRONG`]) {
+      await challenge.fill(wrong);
+      await challenge.press("Enter");
+      await expect(challenge).toHaveAttribute("aria-invalid", "true");
+      await expect(challenge).toHaveAccessibleDescription(/The value does not match/u);
+      await expect(action).toBeDisabled();
+    }
     await challenge.fill(reference);
   }
   await expect(action).toBeEnabled();

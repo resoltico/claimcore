@@ -540,10 +540,7 @@ for (const { language, accent, mode, mobile } of contexts) {
               revision: 3,
             },
           },
-          confirmation: {
-            kind: "CASE_REFERENCE",
-            reference: fixtureReference,
-          },
+          confirmation: { kind: "ACKNOWLEDGEMENT" },
         },
         basis,
         {
@@ -591,12 +588,6 @@ for (const { language, accent, mode, mobile } of contexts) {
                 vocabulary: "reminderState",
                 token: "COMPLETED",
               },
-            },
-          ],
-          unchanged: [
-            {
-              key: "action",
-              labelId: "field.reminderAction.label",
             },
           ],
         },
@@ -688,20 +679,28 @@ for (const { language, accent, mode, mobile } of contexts) {
     const confirm = dialog.locator("[data-confirm-operation]");
     await expect(confirm).toBeEnabled();
     await expect(dialog).toContainText("Call claimant about invoice");
-    const geometry = await dialog.evaluate((element) => ({
-      dialog: {
-        top: element.getBoundingClientRect().top,
-        bottom: element.getBoundingClientRect().bottom,
-      },
-      height: window.innerHeight,
-      width: window.innerWidth,
-    }));
+    const geometry = await dialog.evaluate((element) => {
+      const surface = element.closest(".ui-dialog")!;
+      const frame = surface.getBoundingClientRect();
+      return {
+        dialog: { top: frame.top, bottom: frame.bottom },
+        height: window.innerHeight,
+        width: window.innerWidth,
+        scrollsAsWorkDialog: surface.classList.contains("work-dialog"),
+      };
+    });
     await writeFile(
       testInfo.outputPath("completion-geometry.json"),
       JSON.stringify(geometry, null, 2),
     );
     expect(geometry.dialog.top).toBeGreaterThanOrEqual(0);
     expect(geometry.dialog.bottom).toBeLessThanOrEqual(geometry.height);
+    if (geometry.scrollsAsWorkDialog) {
+      // Compact completion uses the same bounded scroll surface as other work dialogs.
+      await confirm.focus();
+      await expect(confirm).toBeFocused();
+    }
+    await expect(confirm).toBeInViewport();
     const confirmBox = await confirm.boundingBox();
     expect(confirmBox).not.toBeNull();
     expect(confirmBox!.y).toBeGreaterThanOrEqual(geometry.dialog.top);

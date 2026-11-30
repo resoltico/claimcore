@@ -30,7 +30,12 @@ type Props = {
   overlayClassName?: string;
   scrollableBody?: boolean;
   navigationGuard?: boolean;
+  focusClose?: boolean;
   anchorRef?: RefObject<HTMLElement | null>;
+};
+
+const focusKeepEditing = (button: HTMLButtonElement | null) => {
+  button?.focus();
 };
 
 const DialogFooter = ({
@@ -38,18 +43,20 @@ const DialogFooter = ({
   dismissable,
   label,
   close,
+  focusClose,
 }: {
   children: ReactNode;
   dismissable: boolean;
   label: string;
   close: () => void;
+  focusClose: boolean;
 }) => {
   if (children !== undefined) {
     return <footer className="ui-dialog-actions">{children}</footer>;
   }
   return dismissable ? (
     <footer className="ui-dialog-actions">
-      <Button variant="secondary" onPress={close}>
+      <Button variant="secondary" ref={focusClose ? focusKeepEditing : undefined} onPress={close}>
         {label}
       </Button>
     </footer>
@@ -76,14 +83,17 @@ export const Dialog = ({
   className = "",
   overlayClassName = "",
   navigationGuard,
+  focusClose = false,
   anchorRef,
   scrollableBody = anchorRef !== undefined,
 }: Props) => {
   const generatedTitleId = useId();
   const titleId = headingId ?? generatedTitleId;
+  const descriptionId = useId();
   const contents = (
     <AriaDialog
       aria-labelledby={titleId}
+      {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
       data-navigation-guard={navigationGuard === true ? "" : undefined}
     >
       {({ close }) => (
@@ -110,7 +120,9 @@ export const Dialog = ({
               ) : null}
             </div>
             {identity}
-            {description === undefined || anchorRef !== undefined ? null : <p>{description}</p>}
+            {description === undefined || anchorRef !== undefined ? null : (
+              <p id={descriptionId}>{description}</p>
+            )}
           </div>
           <div
             ref={bodyRef}
@@ -119,13 +131,16 @@ export const Dialog = ({
             tabIndex={scrollableBody ? 0 : undefined}
             aria-labelledby={scrollableBody ? titleId : undefined}
           >
-            {anchorRef !== undefined && description !== undefined ? <p>{description}</p> : null}
+            {anchorRef !== undefined && description !== undefined ? (
+              <p id={descriptionId}>{description}</p>
+            ) : null}
             {children}
           </div>
           <DialogFooter
             dismissable={isDismissable && !closeInHeader}
             label={closeLabel}
             close={close}
+            focusClose={focusClose}
           >
             {footer}
           </DialogFooter>

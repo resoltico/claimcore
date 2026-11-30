@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../support/review-context.fixtures";
 import { operationAffordance } from "../../support/affordances.fixtures";
 import type { ResponseFor } from "@contracts/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -121,17 +122,14 @@ const operationReview = {
   operationId: operationInput.operationId,
   outcome: {
     kind: "REVIEWED",
-    review: {
+    review: withReviewContext({
       document: {
         screen: {
           regions: [],
         },
         subject: {
           kind: "REVIEW",
-          confirmation: {
-            kind: "CASE_REFERENCE",
-            reference: "CC-YCPR-QJ79-NN9J-819S-50",
-          },
+          confirmation: { kind: "ACKNOWLEDGEMENT" },
           consequence: "ROUTINE",
         },
         actions: [
@@ -161,9 +159,8 @@ const operationReview = {
       },
       presentation: {
         changes: [],
-        unchanged: [],
       },
-    },
+    }),
   },
 };
 it("sends the same prepared operation bytes for HUMAN review and execution", async () => {

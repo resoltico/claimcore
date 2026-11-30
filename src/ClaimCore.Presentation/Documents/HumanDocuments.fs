@@ -21,6 +21,7 @@ type ObservationBasis =
 
 [<RequireQualifiedAccess>]
 type ConfirmationTarget =
+    | Acknowledgement
     | CaseReference of CaseReference
     | Operation of System.Guid
     | Principal of confirmationText: string
@@ -41,16 +42,14 @@ module ConfirmationTarget =
         else
             ConfirmationTarget.Principal subject
 
-    let text =
+    let exactText =
         function
-        | ConfirmationTarget.CaseReference reference -> CaseReference.format reference
-        | ConfirmationTarget.Operation id -> id.ToString("D")
-        | ConfirmationTarget.Principal text -> text
+        | ConfirmationTarget.Acknowledgement -> None
+        | ConfirmationTarget.CaseReference reference -> Some(CaseReference.format reference)
+        | ConfirmationTarget.Operation id -> Some(id.ToString("D"))
+        | ConfirmationTarget.Principal text -> Some text
 
-    let requiresExactMatch consequence target =
-        match target with
-        | ConfirmationTarget.Principal _ -> true
-        | _ -> consequence = Consequence.Irreversible
+    let text target = exactText target |> Option.get
 
 type RequesterSubject =
     {
@@ -67,7 +66,7 @@ type DocumentSubject =
     | Person of ActorId
     | Requester of RequesterSubject
     | List
-    | Review of ConfirmationTarget * Consequence
+    | Review of ConfirmationTarget * Consequence * CaseRef option
     | Receipt of OperationId
     | Operation of System.Guid
 
@@ -91,6 +90,247 @@ type HumanReview =
         Document: HumanDocument
         Presentation: ReviewPresentation
     }
+
+/// Required identity facts follow the reviewed binding's typed subject.
+module ReviewIdentity =
+    let child =
+        function
+        | Binding.CasePayment(_, _, id) ->
+            Some("paymentId", "field.paymentId.label", OperationId.value id)
+        | Binding.Reminder(_, id, _) ->
+            Some("reminderId", "field.reminderId.label", ReminderId.value id)
+        | Binding.Party(_, id, _) -> Some("partyId", "field.partyId.label", PartyId.value id)
+        | Binding.Note(_, id) -> Some("noteId", "field.noteId.label", NoteId.value id)
+        | Binding.Attachment(_, id) ->
+            Some("attachmentId", "field.attachmentId.label", AttachmentId.value id)
+        | Binding.Link(_, id) -> Some("linkId", "field.linkId.label", LinkId.value id)
+        | _ -> None
+
+    let caseLink reference =
+        NamedLink.create
+            "field.caseReference.label"
+            LinkRelation.OpenCase
+            (Link.CaseGet
+                {
+                    Target = CaseSelector.Reference(CaseReference.format reference)
+                })
+
+    let linkedCaseReference document =
+        match document.Links with
+        | [ {
+                Relation = LinkRelation.OpenCase
+                Link = Link.CaseGet { Target = CaseSelector.Reference raw }
+            } ] -> CaseReference.parse raw |> Result.toOption
+        | _ -> None
+
+    let entries document =
+        match
+            document.Screen.Regions
+            |> List.filter (fun region -> region.Role = RegionRole.Identity)
+        with
+        | [ {
+                Content = RegionContent.Entries entries
+            } ] -> entries
+        | _ -> []
+
+    let value key (entries: Entry list) =
+        match List.filter (fun (entry: Entry) -> entry.Key = key) entries with
+        | [ entry ] -> Some entry.Value
+        | _ -> None
+
+    let childValue document key =
+        document.Screen.Regions
+        |> List.collect (fun region ->
+            match region.Role, region.Content with
+            | RegionRole.Details, RegionContent.Entries entries -> entries
+            | _ -> [])
+        |> value key
+
+    let referenceMatches expected actual =
+        CaseReference.parse expected
+        |> Result.toOption
+        |> Option.exists (fun reference ->
+            CaseReference.identity reference = CaseReference.identity actual)
+
+    let principal entries =
+        match value "principalKind" entries, value "issuer" entries, value "subject" entries with
+        | Some(PresentedValue.Code("principalKind", kind)),
+          Some(PresentedValue.Identifier issuer),
+          Some(PresentedValue.Identifier subject) ->
+            PrincipalKind.vocabulary
+            |> fun vocabulary -> Vocabulary.tryParse vocabulary kind
+            |> Option.bind (fun kind -> PrincipalKey.ofKind kind issuer subject |> Result.toOption)
+        | _ -> None
+
+module HumanReview =
+    let hasReviewedSubject review =
+        match review.Document.Subject, review.Document.Basis, review.Document.Disclosure with
+        | DocumentSubject.Review(ConfirmationTarget.Acknowledgement, consequence, _),
+          ObservationBasis.Snapshot _,
+          HumanDisclosure.Current -> consequence <> Consequence.Irreversible
+        | DocumentSubject.Review(ConfirmationTarget.Principal text, _, _),
+          ObservationBasis.Snapshot _,
+          HumanDisclosure.Current -> (TextDisplay.warning text).CodePoints.IsEmpty
+        | DocumentSubject.Review(_, Consequence.Irreversible, _),
+          ObservationBasis.Snapshot _,
+          HumanDisclosure.Current -> true
+        | _ -> false
+
+    let private reviewedAction review =
+        match review.Document.Actions with
+        | [ action ] -> action.Binding |> Option.map (fun binding -> action.Task, binding)
+        | _ -> None
+
+    let hasRequiredContext review =
+        let document = review.Document
+        let entries = ReviewIdentity.entries document
+        let value key = ReviewIdentity.value key entries
+
+        let exact expected =
+            match document.Subject with
+            | DocumentSubject.Review(confirmation, _, _) -> confirmation = expected
+            | _ -> false
+
+        let hasConsequence =
+            document.Screen.Regions
+            |> List.exists (fun region ->
+                match region.Role, region.Content with
+                | RegionRole.Notice, RegionContent.Notice(_ :: _) -> true
+                | _ -> false)
+
+        let validCase target =
+            match document.Subject with
+            | DocumentSubject.Review(confirmation, _, Some reviewed) ->
+                let selected =
+                    match target with
+                    | CaseSelector.Id id -> id = reviewed.CaseId
+                    | CaseSelector.Reference raw ->
+                        ReviewIdentity.referenceMatches raw reviewed.CaseReference
+
+                selected
+                && ReviewIdentity.linkedCaseReference document = Some reviewed.CaseReference
+                && value "reference" = Some(PresentedValue.Reference reviewed.CaseReference)
+                && (match confirmation with
+                    | ConfirmationTarget.CaseReference reference ->
+                        reference = reviewed.CaseReference
+                    | _ -> true)
+            | _ -> false
+
+        let withoutCase =
+            match document.Subject with
+            | DocumentSubject.Review(_, _, None) -> true
+            | _ -> false
+
+        match reviewedAction review with
+        | Some(_, Binding.CaseNew _) ->
+            withoutCase
+            && value "reference" = Some(PresentedValue.Message "label.caseReferencePending")
+        | Some(task, Binding.PeopleNew _) ->
+            withoutCase
+            && hasConsequence
+            && (ReviewIdentity.principal entries
+                |> Option.exists (fun principal ->
+                    not (OperationSubmission.requiresPrincipalConfirmation task)
+                    || (PrincipalKey.toInput principal).Subject
+                       |> ConfirmationTarget.principal
+                       |> exact))
+        | Some(_, Binding.People(id, _)) ->
+            withoutCase
+            && hasConsequence
+            && (match value "target" with
+                | Some(PresentedValue.Actor actor) -> actor.ActorId = id
+                | _ -> false)
+        | Some(_, binding) ->
+            hasConsequence
+            && (Binding.caseTarget binding |> Option.exists validCase)
+            && (ReviewIdentity.child binding
+                |> Option.forall (fun (key, _, id) ->
+                    ReviewIdentity.childValue document key =
+                        Some(PresentedValue.Identifier(id.ToString("D")))))
+        | None -> false
+
+    /// An authorized case read can independently corroborate the pair supplied by preview.
+    let observedCase document : CaseRef option =
+        match document.Subject with
+        | DocumentSubject.Case(id, _, _) when document.Disclosure = HumanDisclosure.Current ->
+            match
+                ReviewIdentity.entries document
+                |> List.choose (fun entry ->
+                    match entry.Value with
+                    | PresentedValue.Reference reference -> Some reference
+                    | _ -> None)
+            with
+            | [ reference ] ->
+                Some
+                    {
+                        CaseId = id
+                        CaseReference = reference
+                    }
+            | _ -> None
+        | _ -> None
+
+    let corroboratesCase observation review =
+        match observation, review.Document.Subject with
+        | None, _ -> true
+        | Some expected, DocumentSubject.Review(_, _, Some actual) -> expected = actual
+        | _ -> false
+
+    let matchesSubmission (submission: OperationSubmission) review =
+        let matchesTarget (reviewed: CaseRef) selector =
+            match selector with
+            | CaseSelector.Id id -> id = reviewed.CaseId
+            | CaseSelector.Reference raw ->
+                ReviewIdentity.referenceMatches raw reviewed.CaseReference
+
+        let nonTarget binding =
+            let replacement = CaseSelector.Reference ""
+
+            match OperationSubmission.rawBinding binding with
+            | OperationBinding.Case(_, rev, payment, token) ->
+                OperationBinding.Case(replacement, rev, payment, token)
+            | OperationBinding.Work(_, rev) -> OperationBinding.Work(replacement, rev)
+            | OperationBinding.Reminder(_, selected) ->
+                OperationBinding.Reminder(replacement, selected)
+            | OperationBinding.Party(_, selected) -> OperationBinding.Party(replacement, selected)
+            | OperationBinding.Note(_, selected) -> OperationBinding.Note(replacement, selected)
+            | OperationBinding.Attachment(_, selected) ->
+                OperationBinding.Attachment(replacement, selected)
+            | OperationBinding.Link(_, selected) -> OperationBinding.Link(replacement, selected)
+            | other -> other
+
+        match submission.Operation, reviewedAction review, review.Document.Subject with
+        | Ok input,
+          Some(task, binding),
+          DocumentSubject.Review(confirmation, consequence, reviewedCase) ->
+            task = submission.Task
+            && consequence = TaskConsequences.ofTask task
+            && (match
+                    reviewedCase, Binding.caseTarget input.Binding, Binding.caseTarget binding
+                with
+                | Some reviewed, Some authored, Some action ->
+                    matchesTarget reviewed authored && matchesTarget reviewed action
+                | None, None, None -> true
+                | _ -> false)
+            && nonTarget input.Binding = nonTarget binding
+            && (match binding with
+                | Binding.PeopleNew _ ->
+                    let reviewed = ReviewIdentity.principal (ReviewIdentity.entries review.Document)
+                    reviewed = OperationSubmission.principalIdentity submission
+                | _ -> true)
+            && (let required =
+                    match OperationSubmission.principalConfirmation submission with
+                    | Some principal ->
+                        ConfirmationTarget.principal (PrincipalKey.toInput principal).Subject
+                    | None when consequence <> Consequence.Irreversible ->
+                        ConfirmationTarget.Acknowledgement
+                    | None ->
+                        reviewedCase
+                        |> Option.map (_.CaseReference >> ConfirmationTarget.CaseReference)
+                        |> Option.defaultValue (ConfirmationTarget.Operation submission.OperationId)
+
+                confirmation = required)
+        | _ -> false
+
 
 type HumanInputIssue =
     {

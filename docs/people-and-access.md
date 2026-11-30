@@ -119,7 +119,13 @@ Review the target and exact role assignments before recording. Changing the sele
 retarget an existing draft or an uncertain change. Each existing-person change freezes the account
 version you reviewed. A concurrent profile or access change requires a fresh review; it cannot silently
 restore access or erase a newer profile. Every accepted logical change, including a deliberate grant
-reaffirmation, advances the account version once. Exact accepted retries do not advance it.
+reaffirmation, advances the account version once. Exact accepted retries preserve that version.
+
+The review shows effective capabilities for the selected case and the installation. It summarizes
+remaining capabilities from assignments on other cases without listing those cases. Removing a
+case assignment can leave access available through an installation assignment. A repeated request
+can record that the role assignments stayed the same. Authorized receipts and later lookup describe
+the accepted effect as it was recorded.
 
 A disabled account cannot perform protected work. Existing case assignments and recorded changes stay
 recorded; cases may need another responsible person. Keep at least one enabled human owner.

@@ -16,7 +16,7 @@ export const closeReview: HumanReview = {
     screen: { regions: [] },
     subject: {
       kind: "REVIEW",
-      confirmation: { kind: "CASE_REFERENCE", reference: "CC-3PBY-1JRP-Z70W-2VXH-71" },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -37,7 +37,7 @@ export const closeReview: HumanReview = {
     basis,
     disclosure: "CURRENT",
   },
-  presentation: { changes: [], unchanged: [] },
+  presentation: { changes: [] },
 };
 
 export const closeReceipt: HumanDocument = {
@@ -73,7 +73,7 @@ export const openReview: HumanReview = {
     screen: { regions: [] },
     subject: {
       kind: "REVIEW",
-      confirmation: { kind: "CASE_REFERENCE", reference: "CC-55KW-SSJ4-8HMS-G1BH-73" },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [operationAffordance("case.open", { kind: "CASE", expectedRevision: 0 }, {}, [])],
@@ -83,5 +83,5 @@ export const openReview: HumanReview = {
     basis,
     disclosure: "CURRENT",
   },
-  presentation: { changes: [], unchanged: [] },
+  presentation: { changes: [] },
 };

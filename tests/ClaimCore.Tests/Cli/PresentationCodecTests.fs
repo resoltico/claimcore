@@ -141,8 +141,9 @@ let tests =
                     Expect.isError
                         (PresentedValueCodecs.review.Read
                             "$"
-                            (JsonValue.Object [ "changes", JsonValue.Array [] ]))
-                        "Unchanged identity list is required")
+                            (JsonValue.Object
+                                [ "changes", JsonValue.Array []; "unchanged", JsonValue.Array [] ]))
+                        "The retired unchanged list is refused")
             testCase "server builder retains the authoritative typed case change values" (fun () ->
                 let before = Identifier.parse "Authoritative᠎Before" |> CaseBuilders.accepted
                 let after = Identifier.parse "Authoritative👩‍💻After" |> CaseBuilders.accepted
@@ -526,9 +527,7 @@ let primaryPeopleChanges =
 
                 let result = HumanReviewDocument.ofSubmission input value
 
-                let keys =
-                    (result.Presentation.Changes |> List.map _.Key)
-                    @ (result.Presentation.Unchanged |> List.map _.Key)
+                let keys = (result.Presentation.Changes |> List.map _.Key)
 
                 Expect.isFalse
                     (keys

@@ -575,10 +575,25 @@ module ReceiptScreen =
             ]
 
         let message =
-            match act with
-            | Some task when (TaskConsequences.declaration task).Exposure <> TaskExposure.Operator ->
-                "task." + TaskId.token task + ".done"
-            | _ -> "label.recorded"
+            match receipt.Subject with
+            | ReceiptSubject.People item when
+                item.Effects
+                |> List.exists (fun effect -> effect.AssignmentChanged = Some false)
+                && item.Effects
+                   |> List.forall (fun effect -> effect.AssignmentChanged <> Some true)
+                ->
+                "label.review.recordedNoAssignmentChange"
+            | ReceiptSubject.People {
+                                        TargetActor = PeopleTargetDisclosure.Withheld _
+                                    } -> "label.recorded"
+            | _ ->
+                match act with
+                | Some task when
+                    (TaskConsequences.declaration task).Exposure <> TaskExposure.Operator
+                    ->
+                    "task." + TaskId.token task + ".done"
+                | _ -> "label.recorded"
+
 
         Screen.create (
             [

@@ -36,6 +36,7 @@ type PeopleReceiptEffect =
         Act: TaskId
         Id: EffectId
         Position: EffectPosition
+        AssignmentChanged: bool option
     }
 
 [<RequireQualifiedAccess>]

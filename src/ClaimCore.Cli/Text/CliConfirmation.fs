@@ -45,8 +45,15 @@ module internal CliConfirmation =
             |> Encoding.UTF8.GetBytes
             |> console.Write
 
-            console.ReadLine()
-            |> Option.exists (fun answer -> String.Equals(answer, target, StringComparison.Ordinal))
+            match console.ReadLine() with
+            | Some answer when String.Equals(answer, target, StringComparison.Ordinal) -> true
+            | Some _ ->
+                MessageCatalogs.render language "label.review.exactMismatch" Map.empty
+                |> fun text -> Encoding.UTF8.GetBytes(text + "\n")
+                |> console.Write
+
+                false
+            | None -> false
 
     let exactTarget console language target =
         promptForTarget console language (TerminalText.data target) target

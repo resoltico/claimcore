@@ -105,12 +105,14 @@ let private receipt: OperationReceipt =
                         [
                             {
                                 PeopleReceiptEffect.Act = (TaskId.ofLiteral "people.register")
+                                AssignmentChanged = None
                                 Id = EffectId.create (CaseFixtures.operationId id) 0 |> Option.get
                                 Position =
                                     EffectPosition.create (CaseFixtures.sequence 2L) 0 |> Option.get
                             }
                             {
                                 PeopleReceiptEffect.Act = (TaskId.ofLiteral "people.setProfile")
+                                AssignmentChanged = None
                                 Id = EffectId.create (CaseFixtures.operationId id) 1 |> Option.get
                                 Position =
                                     EffectPosition.create (CaseFixtures.sequence 2L) 1 |> Option.get

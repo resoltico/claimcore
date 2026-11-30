@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { allActions } from "../../../../src/operation/affordances";
 import {
   withRecommendation,
@@ -64,7 +65,6 @@ const fixture = () => {
         const review: HumanReview = {
           presentation: {
             changes: [],
-            unchanged: [],
           },
           document: {
             screen: {
@@ -72,10 +72,7 @@ const fixture = () => {
             },
             subject: {
               kind: "REVIEW",
-              confirmation: {
-                kind: "OPERATION",
-                operationId: operationExecuteRequest.operationId,
-              },
+              confirmation: { kind: "ACKNOWLEDGEMENT" },
               consequence: "ROUTINE",
             },
             actions: [
@@ -104,7 +101,7 @@ const fixture = () => {
             operationId: operationExecuteRequest.operationId,
             outcome: {
               kind: "REVIEWED",
-              review,
+              review: withReviewContext(review),
             },
           }),
           {

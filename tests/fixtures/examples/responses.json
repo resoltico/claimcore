@@ -2813,6 +2813,27 @@
               "screen": {
                 "regions": [
                   {
+                    "role": "IDENTITY",
+                    "content": {
+                      "kind": "ENTRIES",
+                      "entries": [
+                        {
+                          "key": "reference",
+                          "labelId": "field.caseReference.label",
+                          "prominence": "PRIMARY",
+                          "value": { "kind": "REFERENCE", "value": "CC-3PBY-1JRP-Z70W-2VXH-71" }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "role": "NOTICE",
+                    "content": {
+                      "kind": "NOTICE",
+                      "notices": [{ "messageId": "task.case.close.meaning", "tone": "INFO" }]
+                    }
+                  },
+                  {
                     "role": "FACTS",
                     "content": {
                       "kind": "ENTRIES",
@@ -2858,21 +2879,32 @@
                   "labelId": "task.case.close.label"
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "rel": "OPEN_CASE",
+                  "labelId": "field.caseReference.label",
+                  "link": {
+                    "endpoint": "case.get",
+                    "input": { "target": { "kind": "REFERENCE", "caseReference": "CC-3PBY-1JRP-Z70W-2VXH-71" } }
+                  }
+                }
+              ],
               "nextCursor": null,
               "history": null,
               "subject": {
                 "kind": "REVIEW",
                 "confirmation": {
-                  "kind": "CASE_REFERENCE",
-                  "reference": "CC-0000-0000-0000-0000-98"
+                  "kind": "ACKNOWLEDGEMENT"
                 },
-                "consequence": "ROUTINE"
+                "consequence": "ROUTINE",
+                "case": {
+                  "caseId": "20000000-0000-7000-8000-000000000001",
+                  "caseReference": "CC-3PBY-1JRP-Z70W-2VXH-71"
+                }
               }
             },
             "presentation": {
-              "changes": [],
-              "unchanged": []
+              "changes": []
             }
           }
         }

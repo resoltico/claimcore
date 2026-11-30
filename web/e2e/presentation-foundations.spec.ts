@@ -1495,7 +1495,6 @@ test("same-requester access loss keeps only the operation identity for authorize
         },
         {
           changes: [],
-          unchanged: [],
         },
       ),
     });
@@ -1830,10 +1829,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
             caseId,
             beforeRevision: 3,
           },
-          confirmation: {
-            kind: "CASE_REFERENCE",
-            reference: fixtureReference,
-          },
+          confirmation: { kind: "ACKNOWLEDGEMENT" },
         },
         basis,
         {
@@ -1854,7 +1850,6 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
               },
             },
           ],
-          unchanged: [],
         },
       ),
     });
@@ -1996,6 +1991,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
         reads.push(request.url());
       }
     });
+    const issuer = "https://issuer.example/";
     let previews = 0;
     let writes = 0;
     page.on("request", (request) => {
@@ -2014,6 +2010,11 @@ for (const reviewLanguage of ["en", "ar"] as const) {
         throw new Error("Expected actual atomic admission.");
       }
       previews += 1;
+      expect(operationPreviewRequest.inputs).toMatchObject({
+        "input:principal.kind": "HUMAN",
+        "input:principal.issuer": issuer,
+        "input:principal.subject": "admission-person",
+      });
       expect(operationPreviewRequest.inputs["input:grants"]).toEqual([
         { "input:role": "OWNER", "input:scope": { kind: "INSTALLATION" } },
         {
@@ -2040,80 +2041,12 @@ for (const reviewLanguage of ["en", "ar"] as const) {
           },
         },
         presentationBasis,
-        {
-          regions: (
-            [
-              {
-                titleId: "task.people.register.label",
-                entries: [
-                  {
-                    key: "register",
-                    labelId: "field.principal.subject.label",
-                    prominence: "PRIMARY" as const,
-                    value: {
-                      kind: "IDENTIFIER" as const,
-                      value: "admission-person",
-                    },
-                  },
-                ],
-              },
-              {
-                titleId: "task.people.setProfile.label",
-                entries: [
-                  {
-                    key: "profile",
-                    labelId: "field.profile.displayName.label",
-                    prominence: "PRIMARY" as const,
-                    value: {
-                      kind: "PARTY" as const,
-                      value: "Admission person",
-                    },
-                  },
-                ],
-              },
-              {
-                titleId: "task.people.grant.label",
-                entries: [
-                  {
-                    key: "owner",
-                    labelId: "field.role.label",
-                    prominence: "PRIMARY" as const,
-                    value: {
-                      kind: "CODE" as const,
-                      vocabulary: "role" as const,
-                      token: "OWNER" as const,
-                    },
-                  },
-                ],
-              },
-              {
-                titleId: "task.people.grant.label",
-                entries: [
-                  {
-                    key: "reader",
-                    labelId: "field.caseReference.label",
-                    prominence: "PRIMARY" as const,
-                    value: {
-                      kind: "REFERENCE" as const,
-                      value: fixtureReference,
-                    },
-                  },
-                ],
-              },
-            ] as const
-          ).map((section) => ({
-            role: "FACTS" as const,
-            titleId: section.titleId,
-            content: {
-              kind: "ENTRIES" as const,
-              entries: section.entries,
-            },
-          })),
-        },
+        { regions: [] },
         {
           changes: [
             {
               key: "enabled",
+              mode: "AFTER",
               labelId: "label.enabled",
               before: {
                 kind: "CODE",
@@ -2128,6 +2061,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
             },
             {
               key: "profileName",
+              mode: "AFTER",
               labelId: "field.profile.displayName.label",
               before: {
                 kind: "ABSENT",
@@ -2140,6 +2074,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
             },
             {
               key: "owner.role",
+              mode: "AFTER",
               labelId: "field.role.label",
               before: {
                 kind: "ABSENT",
@@ -2153,6 +2088,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
             },
             {
               key: "owner.scope",
+              mode: "AFTER",
               labelId: "input.scope.label",
               before: {
                 kind: "ABSENT",
@@ -2166,6 +2102,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
             },
             {
               key: "reader.role",
+              mode: "AFTER",
               labelId: "field.role.label",
               before: {
                 kind: "ABSENT",
@@ -2179,6 +2116,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
             },
             {
               key: "reader.scope",
+              mode: "AFTER",
               labelId: "input.scope.label",
               before: {
                 kind: "ABSENT",
@@ -2192,6 +2130,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
             },
             {
               key: "reader.reference",
+              mode: "AFTER",
               labelId: "field.caseReference.label",
               before: {
                 kind: "ABSENT",
@@ -2201,12 +2140,6 @@ for (const reviewLanguage of ["en", "ar"] as const) {
                 kind: "REFERENCE",
                 value: fixtureReference,
               },
-            },
-          ],
-          unchanged: [
-            {
-              key: "contact",
-              labelId: "field.profile.contact.label",
             },
           ],
         },
@@ -2220,6 +2153,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
     });
     await startPeopleCreation(page);
     await expect(page.locator('[name="input:principal.issuer"]')).toBeEnabled();
+    await page.locator('[name="input:principal.issuer"]').fill(issuer);
     await page.locator('[name="input:principal.subject"]').fill("admission-person");
     await page.locator('[name="input:profile.displayName"]').fill("Admission person");
     const owner = page.getByRole("radio", { name: "Owner", exact: true });
@@ -2306,7 +2240,6 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       })
       .click();
     const review = page.getByRole("dialog");
-    await expect(review.locator("[data-region=FACTS]")).toHaveCount(0);
     await expect(review.locator(".review-values dd")).toHaveText([
       "Yes",
       "Admission person",
@@ -2316,6 +2249,7 @@ for (const reviewLanguage of ["en", "ar"] as const) {
       "One case",
       fixtureReference,
     ]);
+    await expect(review.locator("[data-region=FACTS]")).toHaveCount(0);
     if (reviewLanguage === "ar") {
       await review.locator("[data-open-settings]").click();
       await page

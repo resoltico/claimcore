@@ -112,35 +112,50 @@ module internal ReceiptReads =
                             match target with
                             | None -> return fault
                             | Some target ->
+                                let disclose =
+                                    Access.can
+                                        principal
+                                        access
+                                        Capability.ReadAccess
+                                        Scope.Installation
+
+                                let assertedGrants =
+                                    if disclose then
+                                        StoredEffect.ofOperation record
+                                        |> List.filter (fun entry ->
+                                            match entry.Change.Value with
+                                            | PartValue.Person value -> not value.Grants.IsEmpty
+                                            | _ -> false)
+                                    else
+                                        []
+
+                                let! history = PeopleHistoryReads.describe tx assertedGrants
+
                                 return
                                     Ok(
                                         ReceiptSubject.People
                                             {
                                                 TargetActor =
-                                                    if
-                                                        Access.can
-                                                            principal
-                                                            access
-                                                            Capability.ReadAccess
-                                                            Scope.Installation
-                                                    then
+                                                    if disclose then
                                                         PeopleTargetDisclosure.Disclosed target
                                                     else
                                                         PeopleTargetDisclosure.Withheld id
                                                 Act = declaration.Id
                                                 Effects =
-                                                    record.Changes
-                                                    |> List.map (fun change ->
+                                                    StoredEffect.ofOperation record
+                                                    |> List.map (fun effect ->
                                                         {
                                                             PeopleReceiptEffect.Act =
                                                                 declaration.Id
-                                                            Id =
-                                                                EffectId.create
-                                                                    root.Header.OperationId
-                                                                    (EffectPosition.index
-                                                                        change.Stamp.Position)
-                                                                |> Option.get
-                                                            Position = change.Stamp.Position
+                                                            Id = effect.Id
+                                                            Position = effect.Position
+                                                            AssignmentChanged =
+                                                                Map.tryFind effect.Position history
+                                                                |> Option.map (fun description ->
+                                                                    description.Grants
+                                                                    |> List.exists (fun grant ->
+                                                                        grant.Before
+                                                                        <> grant.After))
                                                         })
                                             }
                                     )

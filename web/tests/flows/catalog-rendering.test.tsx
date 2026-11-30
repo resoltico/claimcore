@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { allActions } from "../../src/operation/affordances";
 import { prefixedInputs } from "../support/submission-inputs";
 import { operationAffordance, requireOperationAffordance } from "../support/affordances.fixtures";
@@ -226,8 +227,9 @@ const presentationChanges = (request: CaseInput): ReviewPresentation["changes"] 
   return [];
 };
 const suppliedPresentation = (request: CaseInput): ReviewPresentation => ({
-  changes: presentationChanges(request),
-  unchanged: [],
+  changes: presentationChanges(request).map((change) =>
+    request.task === "case.open" ? Object.assign(change, { mode: "AFTER" as const }) : change,
+  ),
 });
 const caseReview = (request: CaseInput) => {
   const task = taskForCommand(request);
@@ -238,10 +240,10 @@ const caseReview = (request: CaseInput) => {
       },
       subject: {
         kind: "REVIEW",
-        confirmation: {
-          kind: "CASE_REFERENCE",
-          reference: fixtureReference,
-        },
+        confirmation:
+          request.task === "case.erase"
+            ? { kind: "CASE_REFERENCE", reference: fixtureReference }
+            : { kind: "ACKNOWLEDGEMENT" },
         consequence: task.consequence,
       },
       actions: [
@@ -273,7 +275,7 @@ const caseReview = (request: CaseInput) => {
     operationId: request.operationId,
     outcome: {
       kind: "REVIEWED" as const,
-      review,
+      review: withReviewContext(review),
     },
   };
 };

@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 
@@ -31,12 +32,13 @@ const stubReview = (
         throw new Error("Typed stewardship command required");
       }
       const task = taskForCommand(operationPreviewRequest);
+      const reason = operationPreviewRequest.inputs["input:reason"];
       return Promise.resolve(
         endpointResponse("operation.preview", {
           representation: "HUMAN",
           outcome: {
             kind: "REVIEWED",
-            review: {
+            review: withReviewContext({
               document: {
                 screen: {
                   regions: [
@@ -45,15 +47,15 @@ const stubReview = (
                       content: {
                         kind: "ENTRIES",
                         entries: [
-                          ...("input:reason" in operationPreviewRequest.inputs
+                          ...(typeof reason === "string"
                             ? [
                                 {
                                   key: "reason",
                                   labelId: "field.reason.label",
-                                  prominence: "PRIMARY",
+                                  prominence: "PRIMARY" as const,
                                   value: {
-                                    kind: "TEXT",
-                                    value: operationPreviewRequest.inputs["input:reason"],
+                                    kind: "TEXT" as const,
+                                    value: reason,
                                   },
                                 },
                               ]
@@ -63,9 +65,9 @@ const stubReview = (
                                 {
                                   key: "meaning",
                                   labelId: "label.details",
-                                  prominence: "PRIMARY",
+                                  prominence: "PRIMARY" as const,
                                   value: {
-                                    kind: "MESSAGE",
+                                    kind: "MESSAGE" as const,
                                     messageId: "task.case.erase.meaning",
                                   },
                                 },
@@ -78,10 +80,10 @@ const stubReview = (
                 },
                 subject: {
                   kind: "REVIEW",
-                  confirmation: {
-                    kind: "CASE_REFERENCE",
-                    reference: fixtureReference,
-                  },
+                  confirmation:
+                    act === "case.erase"
+                      ? { kind: "CASE_REFERENCE", reference: fixtureReference }
+                      : { kind: "ACKNOWLEDGEMENT" },
                   consequence: task.consequence,
                 },
                 actions: [
@@ -121,9 +123,8 @@ const stubReview = (
                     },
                   },
                 ],
-                unchanged: [],
               },
-            },
+            }),
           },
         }),
       );

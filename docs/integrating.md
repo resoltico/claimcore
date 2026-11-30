@@ -63,7 +63,15 @@ embed that same document. Its closed subject identifies the resource; screen reg
 continuation, observation basis, disclosure and history describe the current presentation. DATA replies
 retain endpoint-specific automation types. Use the supplied region empty messages, row recommendations,
 view and column prominence, typed state details, review modes, collection labels and presentation
-tones. Creation reviews supply their missing-field labels.
+tones. A REVIEWED response supplies ordered facts with display mode, prominence and optional group
+headings. Its subject supplies an acknowledgement or an exact confirmation target. Creation reviews
+also supply missing-field labels. Before accepting consent, a human client requires a readable
+subject, consequence and confirmation. Opening identifies the pending reference in place of
+a consequence notice. The reviewed action, the typed subject and any selected child must agree
+with the frozen request. For an existing case, `subject.case` carries the case ID and issued
+reference from the same authorized observation. The displayed reference, case link and any exact
+case confirmation must agree with that pair. A current authorized case read can corroborate the
+pair. If the review is incomplete, return to the draft and request a new review.
 
 Use opaque continuations exactly as returned. Cases and Reminders bind the continuation to the
 requester, installation, filter and relevant business date. Changes to the authorized membership
@@ -264,12 +272,17 @@ claimcore help people grant
 
 Review before committing. A preview checks the proposed change without appending it. A review is an
 observation, not a reservation: execution checks access, versions, dates and eligibility again against
-the state used for the write.
+the state used for the write. For interactive exact confirmation, a mistyped value prevents sending
+and prompts for the displayed value. Scripted CLI calls use the task's declared confirmation option
+and report input errors separately from server refusals.
 
 Use one operation ID for one intended change. When a request might have been sent, preserve its exact
 bytes and identity. In the live history, resending those same bytes can confirm or replay the accepted
 operation. Changing its intent while keeping the identity is an idempotency conflict. A new intent
-requires a new identity. The CLI allocates an omitted identity where supported. Follow the
+requires a new identity. Across a contract cut, use a matching client and start with operation
+lookup under the original installation and requester. Retain the pending operation ID and exact
+request. Browser recovery stores settlement identity and requires a fresh review for a new attempt.
+An old client's submission is refused at contract admission. The CLI allocates an omitted identity where supported. Follow the
 [operation lookup procedure](#operation-lookup) before retrying after a restore.
 
 Optional updates distinguish omission from an explicit clear. Use the task's declared controls and
@@ -298,7 +311,9 @@ to change. Amount and currency can be edited independently. Omit an input to kee
 Send null to clear the reference or payee. You can keep a payee removed from the case's party list.
 A changed payee must be a current party on the same case.
 An effective no-op is refused. The accepted operation removes the former entry and records the
-replacement in order. DATA payment page items carry independent correction and removal actions.
+replacement in order. Review shows both entries, their IDs, and per-currency balance changes.
+The DATA review carries the authorized payee labels and retained removed-party status when available.
+DATA payment page items carry independent correction and removal actions.
 
 Use `receivedDate` for the date the office received the claim. Registration facts other than the
 reference are optional. Claimed money is an optional pair. Party rows and edits use the supplied

@@ -26,13 +26,14 @@ module BusinessCalendar =
     let internal civilTimeFor timeZone =
         TimeZoneInfo.FindSystemTimeZoneById timeZone |> civilTime
 
-    let resolve timeZone =
-        let rules = civilTimeFor timeZone
-
+    let internal calendar timeZone rules =
         { new IBusinessCalendar with
             member _.TimeZoneId = timeZone
             member _.DateAt instant = BusinessTime.dateAt rules instant
         }
+
+    let resolve timeZone =
+        calendar timeZone (civilTimeFor timeZone)
 
 module internal InstallationCheck =
     /// Database traffic uses TLS. GSS encryption is never negotiated, so hosts neither need nor probe
@@ -93,7 +94,7 @@ module internal InstallationCheck =
             | _ -> raise (InstallationRefusal RuntimeOpenFault.HeadMismatch)
         }
 
-    let openRuntime (source: NpgsqlDataSource) masterKey token =
+    let openRuntimeWithCalendar (source: NpgsqlDataSource) masterKey token =
         task {
             transport (NpgsqlConnectionStringBuilder source.ConnectionString)
 
@@ -103,7 +104,12 @@ module internal InstallationCheck =
                         do! DatabaseProfile.require connection token
 
                         do! role connection token
-                        let! installation = Baseline.require connection token
+                        let! installation, zone = Baseline.requireWithZone connection token
+                        let rules = BusinessCalendar.civilTime zone
+
+                        let calendar =
+                            BusinessCalendar.calendar installation.BusinessTimeZone rules
+
                         do! head connection token
                         do! Baseline.requireBootstrap installation connection token
 
@@ -114,6 +120,13 @@ module internal InstallationCheck =
                                 masterKey
                                 token
 
-                        return installation, cipher
+                        return installation, cipher, calendar, rules
                     })
+        }
+
+
+    let openRuntime source masterKey token =
+        task {
+            let! installation, cipher, _, _ = openRuntimeWithCalendar source masterKey token
+            return installation, cipher
         }

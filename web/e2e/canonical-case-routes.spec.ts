@@ -1,3 +1,4 @@
+import type { Route } from "@playwright/test";
 import { type ResponseFor, type CaseSelector } from "@contracts/client";
 import { goToView } from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
@@ -180,4 +181,57 @@ test("exact Find admits a case-folded reference and restores shortcut focus", as
   await page.goBack();
   await expect(page).toHaveURL(before);
   await expect(trigger).toBeFocused();
+});
+
+test("missing route keeps its heading and recovery through workspace bootstrap @engine", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openAuthenticated(page);
+
+  for (const refuse of [false, true]) {
+    const held = Promise.withResolvers<void>();
+    const released = Promise.withResolvers<void>();
+    const intercept = async (route: Route) => {
+      held.resolve();
+      await released.promise;
+      if (refuse) {
+        await route.abort("failed");
+      } else {
+        await route.continue();
+      }
+    };
+
+    await page.route("**/api/context", intercept);
+    try {
+      await page.goto("/not-a-claimcore-page", { waitUntil: "domcontentloaded" });
+      await held.promise;
+      const heading = page.locator(".workspace-shell .missing-page h1");
+      await expect(heading).toBeFocused();
+      await expect(page.getByRole("status").filter({ hasText: "Loading…" })).toBeVisible();
+      const loadingPosition = (await heading.boundingBox())!.y;
+      const original = await heading.elementHandle();
+      const response = refuse
+        ? page.waitForEvent("requestfailed", {
+            predicate: (request) => new URL(request.url()).pathname === "/api/context",
+          })
+        : page.waitForResponse((reply) => new URL(reply.url()).pathname === "/api/context");
+      released.resolve();
+      await response;
+      await expect(page.getByRole("status").filter({ hasText: "Loading…" })).toHaveCount(0);
+      if (refuse) {
+        await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+      }
+      await expect(heading).toBeFocused();
+      expect((await heading.boundingBox())!.y).toBeCloseTo(loadingPosition, 0);
+      expect(await original?.evaluate((node) => node === document.activeElement)).toBe(true);
+      await original?.dispose();
+      await expect(
+        page.locator(".missing-page").getByRole("link", { name: "Cases" }),
+      ).toHaveAttribute("href", "/cases");
+    } finally {
+      released.resolve();
+      await page.unroute("**/api/context", intercept);
+    }
+  }
 });

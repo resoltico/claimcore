@@ -185,7 +185,8 @@ let tests =
                         result.Document.Subject
                         (DocumentSubject.Review(
                             ConfirmationTarget.Operation(input.OperationId),
-                            Consequence.Irreversible
+                            Consequence.Irreversible,
+                            None
                         ))
                         "Core confirmation"
 
@@ -212,7 +213,9 @@ let tests =
                         |> HumanDocumentCodecs.document.Write
                         |> fun document -> mutate "document" document wire
 
-                    HumanDocumentCodecs.reviewDocument.Validate "$" unrelated |> accepted |> ignore) // HUMAN uses one structural document grammar, including in reviews.
+                    Expect.isError
+                        (HumanDocumentCodecs.reviewDocument.Read "$" unrelated)
+                        "The shared document must carry a reviewed subject and current observation")
 
             testCase "review rejects a retired context sibling" (fun () ->
                 let input, review, _ = peopleReview ()
@@ -240,6 +243,7 @@ let tests =
                                     Effects =
                                         [
                                             {
+                                                AssignmentChanged = None
                                                 Act = (TaskId.ofLiteral "people.disable")
                                                 Id =
                                                     EffectId.create

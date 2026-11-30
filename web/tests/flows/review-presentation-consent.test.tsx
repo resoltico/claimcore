@@ -1,3 +1,4 @@
+import { prepareRequest } from "../../src/protocol/preparedRequest";
 import { expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import type { HumanReview as Review } from "@contracts/client";
@@ -25,7 +26,6 @@ const reviewed = (labelId: string): Review => ({
         },
       },
     ],
-    unchanged: [],
   },
 });
 it.each([
@@ -35,7 +35,15 @@ it.each([
 ] as const)(
   "requires complete registered presentation before confirming %s",
   async (labelId, complete) => {
-    const prepared = preparedFor("case.close");
+    const { input } = preparedFor("case.close");
+    const [action] = closeReview.document.actions;
+    if (action === undefined || !("binding" in action)) {
+      throw new Error("A reviewed operation is required.");
+    }
+    const prepared = prepareRequest("operation.execute", {
+      ...input,
+      binding: action.binding,
+    } as typeof input);
     const original = prepared.bytes;
     const review = reviewed(labelId);
     const execute = vi.fn().mockResolvedValue(undefined);

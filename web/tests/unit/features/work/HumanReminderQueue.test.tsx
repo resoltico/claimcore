@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { Page } from "../../../../src/ui/Page";
 import { selectRowAction } from "../../../support/workspace-actions";
 import { operationAffordance } from "../../../support/affordances.fixtures";
@@ -32,7 +33,6 @@ const current: HumanDocument = {
 const review: HumanReview = {
   presentation: {
     changes: [],
-    unchanged: [],
   },
   document: {
     screen: {
@@ -40,10 +40,7 @@ const review: HumanReview = {
     },
     subject: {
       kind: "REVIEW",
-      confirmation: {
-        kind: "CASE_REFERENCE",
-        reference: "CC-H2QY-FYHM-KT59-BVXK-77",
-      },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -53,7 +50,7 @@ const review: HumanReview = {
           kind: "REMINDER",
           target: { kind: "ID", caseId },
           reminderId,
-          expectedRevision: 3,
+          expectedRevision: 9,
         },
         {},
         [],
@@ -190,7 +187,7 @@ it("takes one parent read and carries the selected reminder version through revi
         outcome = requestAddress(url).endsWith("preview")
           ? {
               kind: "REVIEWED",
-              review,
+              review: withReviewContext(review),
             }
           : {
               kind: "ACCEPTED",

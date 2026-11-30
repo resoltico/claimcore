@@ -13,6 +13,20 @@ type CapabilityAccess =
 [<RequireQualifiedAccess>]
 type AssigneeSelection = EnabledHumanWithAll of Capability list
 
+[<RequireQualifiedAccess>]
+type ReviewedAccessScope =
+    | Installation
+    | SelectedCase of CaseId
+    | OtherCaseAssignments
+
+type ReviewedCapability =
+    {
+        Scope: ReviewedAccessScope
+        Capability: Capability
+        Before: bool
+        After: bool
+    }
+
 module Access =
     // Roles, principal restrictions and scoped capabilities have one domain owner.
     let policy =
@@ -140,6 +154,63 @@ module Access =
         && (not (humanOnlyCapability capability) || PrincipalKey.isHuman principal)
         && (scoped
             |> Option.exists (List.exists (fun role -> List.contains capability (policy role))))
+
+    /// Report policy consequences without including identities of other assigned cases.
+    let review before after (asserted: ActorGrant list) =
+        let previous = AccessView.ofActor before
+        let proposed = AccessView.ofActor after
+        let enabled view = view.Actor |> Option.exists _.Enabled
+
+        let permits view capability scope =
+            view.Actor
+            |> Option.exists (fun actor -> can actor.Principal view capability scope)
+
+        let selected =
+            asserted
+            |> List.choose (fun grant ->
+                match grant.Scope with
+                | Scope.Case id -> Some id
+                | Scope.Installation -> None)
+            |> Set.ofList
+
+        let capabilities =
+            if enabled previous <> enabled proposed then
+                Capability.all
+            else
+                asserted |> List.collect (_.Role >> policy) |> List.distinct
+
+        let other (view: AccessView) capability =
+            let scoped = { view with Installation = [] }
+
+            scoped.Cases
+            |> Map.exists (fun id _ ->
+                not (Set.contains id selected) && permits scoped capability (Scope.Case id))
+
+        let compare scope permits =
+            capabilities
+            |> List.choose (fun capability ->
+                let earlier = permits previous capability
+                let later = permits proposed capability
+
+                if earlier || later then
+                    Some
+                        {
+                            Scope = scope
+                            Capability = capability
+                            Before = earlier
+                            After = later
+                        }
+                else
+                    None)
+
+        compare ReviewedAccessScope.Installation (fun view capability ->
+            permits view capability Scope.Installation)
+        @ (selected
+           |> Set.toList
+           |> List.collect (fun id ->
+               compare (ReviewedAccessScope.SelectedCase id) (fun view capability ->
+                   permits view capability (Scope.Case id))))
+        @ compare ReviewedAccessScope.OtherCaseAssignments other
 
     let assigneeSelection =
         AssigneeSelection.EnabledHumanWithAll [ Capability.ReadCase; Capability.ManageCaseWork ]

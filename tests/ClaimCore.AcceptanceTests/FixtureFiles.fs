@@ -110,37 +110,79 @@ let private portBounds =
             | _ -> invalid ()
         | _ -> invalid ()
 
-let private portGate = obj ()
-let mutable private nextPort = fst portBounds
+// The public origin and subprocess listener must be known before either can bind.
+// Keep the advisory lock through listener teardown and across restarts. Keep the lock
+// files in place: unlinking one would let another process lock a different inode.
+let private portLocks =
+    lazy
+        let path =
+            Path.Combine("/tmp", "claimcore-acceptance-ports-" + Environment.UserName)
 
-// Keep service listeners out of kernel/Docker dynamic allocation and never reuse a port in this process.
-// Chromium blocks Amanda port 10080, the only restricted port in our candidate range.
+        Directory.CreateDirectory(
+            path,
+            UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+        )
+        |> ignore
+
+        path
+
+type Port internal (number: int, reservation: FileStream) =
+    member _.Number = number
+    member _.Https = "https://localhost:" + number.ToString(CultureInfo.InvariantCulture)
+    member _.Http = "http://localhost:" + number.ToString(CultureInfo.InvariantCulture)
+
+    interface IDisposable with
+        member _.Dispose() = reservation.Dispose()
+
+let private reserve (candidate: int) =
+    let path =
+        Path.Combine(portLocks.Value, candidate.ToString("D", CultureInfo.InvariantCulture))
+
+    let reservation =
+        try
+            Some(
+                new FileStream(
+                    path,
+                    FileStreamOptions(
+                        Mode = FileMode.OpenOrCreate,
+                        Access = FileAccess.ReadWrite,
+                        Share = FileShare.None,
+                        UnixCreateMode = Nullable(UnixFileMode.UserRead ||| UnixFileMode.UserWrite)
+                    )
+                )
+            )
+        with :? IOException as error when error.HResult = 11 || error.HResult = 35 ->
+            // EAGAIN/EWOULDBLOCK on Linux and macOS respectively.
+            None
+
+    reservation
+    |> Option.bind (fun lease ->
+        try
+            use listener = new TcpListener(IPAddress.Loopback, candidate)
+            listener.ExclusiveAddressUse <- true
+            listener.Start()
+            Some(new Port(candidate, lease))
+        with
+        | :? SocketException as error when error.SocketErrorCode = SocketError.AddressAlreadyInUse ->
+            lease.Dispose()
+            None
+        | error ->
+            lease.Dispose()
+            raise error)
+
 let port () =
-    lock portGate (fun () ->
-        let mutable selected = None
+    let first, last = portBounds
 
-        while selected.IsNone && nextPort <= snd portBounds do
-            let candidate = nextPort
-            nextPort <- nextPort + 1
-
-            if
-                candidate <> 10080
-                && (ephemeralRanges.Value
-                    |> Array.forall (fun (first, last) -> candidate < first || candidate > last))
-            then
-                try
-                    use listener = new TcpListener(IPAddress.Loopback, candidate)
-                    listener.ExclusiveAddressUse <- true
-                    listener.Start()
-                    selected <- Some candidate
-                with :? SocketException as error when
-                    error.SocketErrorCode = SocketError.AddressAlreadyInUse ->
-                    ()
-
-        selected
-        |> Option.defaultWith (fun () ->
-            invalidOp "No acceptance service port outside the ephemeral ranges is available."))
-
+    seq { first..last }
+    |> Seq.filter (fun candidate ->
+        // Chromium blocks Amanda port 10080.
+        candidate <> 10080
+        && (ephemeralRanges.Value
+            |> Array.forall (fun (start, finish) -> candidate < start || candidate > finish)))
+    |> Seq.tryPick reserve
+    |> Option.defaultWith (fun () ->
+        invalidOp
+            $"No acceptance service port is available in {first}-{last} outside the ephemeral ranges.")
 
 let certificate () =
     use key = RSA.Create(2048)

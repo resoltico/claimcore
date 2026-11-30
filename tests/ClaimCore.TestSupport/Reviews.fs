@@ -34,9 +34,14 @@ let caseReview task binding (before: CaseSnapshot option) (after: CaseSnapshot) 
 
     {
         OperationReview.ChangesOwnSignInIdentity = false
+        PaymentPayees = []
+        PeopleAccess = None
         Task = task
         Opening = None
-        Target = ReviewTarget.Case(after.CaseId, after.Reference)
+        Target =
+            match binding with
+            | Binding.CaseNew _ -> ReviewTarget.Opening
+            | _ -> ReviewTarget.Case(after.CaseId, after.Reference)
         Binding = binding
         References = { Actors = []; Cases = [] }
         Context = context
@@ -82,6 +87,8 @@ let workReview
 
     {
         OperationReview.ChangesOwnSignInIdentity = false
+        PaymentPayees = []
+        PeopleAccess = None
         Task = task
         Binding = binding
         Opening = None
@@ -122,6 +129,8 @@ let reminderReview
 
     {
         OperationReview.ChangesOwnSignInIdentity = false
+        PaymentPayees = []
+        PeopleAccess = None
         Task = task
         Binding = binding
         Opening = None
@@ -158,6 +167,8 @@ let personReview
     =
     {
         OperationReview.ChangesOwnSignInIdentity = false
+        PaymentPayees = []
+        PeopleAccess = None
         Task = task
         Binding = binding
         Opening = None
