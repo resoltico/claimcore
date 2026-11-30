@@ -117,7 +117,11 @@ test("reversed ranges use the same declared diagnostic on Cases reads and both C
       outcome: {
         kind: "REJECTED",
         rejection: {
-          kind: "REFUSED",
+          diagnostic: {
+            code: "CASE_DATE_RANGE",
+            field: "receivedThrough",
+            action: "CORRECT_INPUT",
+          },
           advice: {
             action: "CORRECT_INPUT",
             message: {

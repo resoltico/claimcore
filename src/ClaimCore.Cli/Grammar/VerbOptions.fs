@@ -54,6 +54,18 @@ module internal VerbOptions =
     /// A terminator protects every following argv token from option interpretation.
     let beforeTerminator arguments = arguments |> List.takeWhile ((<>) "--")
 
+    let requestedFormats arguments =
+        let arguments = beforeTerminator arguments
+
+        [
+            for name, value in List.pairwise arguments do
+                if name = "--format" then
+                    value
+            for argument: string in arguments do
+                if argument.StartsWith("--format=", StringComparison.Ordinal) then
+                    argument.Substring("--format=".Length)
+        ]
+
     let insertOptions added arguments =
         let prefix = beforeTerminator arguments
         prefix @ added @ (arguments |> List.skip prefix.Length)

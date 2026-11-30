@@ -51,6 +51,11 @@ module RemoteServiceCall =
             | _ -> None
         | _ -> None
 
+    let internal acceptsJsonMedia (headers: HttpContentHeaders) =
+        match headers.NonValidated.TryGetValues "Content-Type" with
+        | true, values -> values |> Seq.toList |> HttpJson.acceptsMedia
+        | _ -> false
+
     let internal hostContractIdentity (failure: HostFailure) (response: HttpResponseMessage) =
         if failure.Code = HostFailureCode.ContractMismatch then
             singleton HostFailureReason.ContractIdentityHeader response.Headers
@@ -61,17 +66,7 @@ module RemoteServiceCall =
 
     let internal readResponse frame (response: HttpResponseMessage) cancelled =
         task {
-            let media =
-                response.Content.Headers.ContentType
-                |> Option.ofObj
-                |> Option.exists (fun value ->
-                    String.Equals(
-                        value.MediaType,
-                        "application/json",
-                        StringComparison.OrdinalIgnoreCase
-                    ))
-
-            if not media then
+            if not (acceptsJsonMedia response.Content.Headers) then
                 return invalid frame
             else
                 do! response.Content.LoadIntoBufferAsync(int64 MaximumResponseBytes, cancelled)
@@ -138,12 +133,12 @@ module RemoteServiceCall =
             let upload = Frames.upload frame
             use deadline = HttpRequestDeadline.link client cancelled
 
-            let path =
+            let method, path =
                 match upload with
-                | Some _ -> AttachmentTransport.uploadPath
-                | None -> "/api/" + Api.id endpoint
+                | Some _ -> AttachmentTransport.method, AttachmentTransport.uploadPath
+                | None -> Api.method endpoint, Api.path endpoint
 
-            use request = new HttpRequestMessage(Api.method endpoint, Uri(service, path))
+            use request = new HttpRequestMessage(method, Uri(service, path))
 
             access.InstallationId
             |> Option.iter (fun id ->
@@ -187,6 +182,10 @@ module RemoteServiceCall =
                 else
                     return! readResponse frame response deadline.Token
             with
+            | :? OperationCanceledException when cancelled.IsCancellationRequested ->
+                return
+                    CliReply.local ClientFailure.Cancelled
+                    |> CliReply.forAttempt frame DeliveryState.Uncertain
             | :? HttpRequestException
             | :? OperationCanceledException
             | :? IO.IOException
@@ -213,8 +212,16 @@ module RemoteServiceCall =
         else
             sendBound client access frame beforeSend cancelled
 
+    let private signInCause =
+        function
+        | PreparationCause.Requester RequesterKind.SignInRequired
+        | PreparationCause.LocalFailure CliFailure.AuthenticationFailed -> true
+        | PreparationCause.HostFailure failure -> failure.Code = HostFailureCode.SessionRejected
+        | _ -> false
+
     let signInRequired (reply: CliReply) =
         match reply.Frame.Result with
+        | FrameResult.PreparationFailure value -> signInCause value.Cause
         | FrameResult.HostFailure failure -> failure.Code = HostFailureCode.SessionRejected
         | FrameResult.LocalFailure CliFailure.AuthenticationFailed -> true
         | FrameResult.Reply value ->
@@ -231,67 +238,54 @@ module RemoteServiceCall =
             | _ -> false
         | _ -> false
 
-    /// Preparation uses the same bounded transport admission and preserves structured host failures.
-    let private requester (client: HttpClient) (access: Access) (cancelled: CancellationToken) =
+    /// The context read supplies a scope or a compact preparation cause.
+    let private select scope (client: HttpClient) (access: Access) (cancelled: CancellationToken) =
         task {
             let invocation =
                 Frames.create Api.context ()
                 |> Result.defaultWith (fun _ -> invalidOp "The empty context request must admit.")
 
+            let refuse cause =
+                Error(CliReply.preparation invocation PreparationStep.Context cause)
+
             try
                 let! reply = send client access invocation ignore cancelled
 
-                match reply.Frame.Result with
-                | FrameResult.Reply value ->
-                    match ServiceReply.value Api.context value with
-                    | Some(RepresentationReply.Data(Outcome.Succeeded {
-                                                                          Requester = RequesterState.SignInRequired
-                                                                      })) ->
-                        return Error(CliReply.local ClientFailure.Authentication)
-                    | Some(RepresentationReply.Data(Outcome.Succeeded context)) ->
-                        return Ok(context, reply)
-                    | _ -> return Error(CliReply.local ClientFailure.InvalidResponse)
-                | _ -> return Error reply
+                if cancelled.IsCancellationRequested then
+                    return refuse (PreparationCause.LocalFailure CliFailure.Cancelled)
+                else
+                    match reply.Frame.Result with
+                    | FrameResult.Reply value ->
+                        match ServiceReply.value Api.context value with
+                        | Some(RepresentationReply.Data(Outcome.Succeeded context)) ->
+                            match scope context with
+                            | Some scope -> return Ok scope
+                            | None ->
+                                return
+                                    refuse (
+                                        PreparationCause.Requester(
+                                            RequesterState.kind context.Requester
+                                        )
+                                    )
+                        | Some(RepresentationReply.Data(Outcome.Rejected refusal)) ->
+                            return refuse (CliReply.preparationRefusal refusal)
+                        | Some(RepresentationReply.Data(Outcome.Failed fault)) ->
+                            return refuse (PreparationCause.CoreFault fault)
+                        | _ ->
+                            return refuse (PreparationCause.LocalFailure CliFailure.InvalidResponse)
+                    | _ ->
+                        return Error(CliReply.prepareFrom invocation PreparationStep.Context reply)
             with
+            | :? OperationCanceledException when cancelled.IsCancellationRequested ->
+                return refuse (PreparationCause.LocalFailure CliFailure.Cancelled)
             | :? HttpRequestException
             | :? OperationCanceledException
-            | :? IO.IOException
-            | :? InvalidOperationException -> return Error(CliReply.local ClientFailure.Unavailable)
-        }
-
-    let private select selection client access cancelled =
-        task {
-            match! requester client access cancelled with
-            | Error reply -> return Error reply
-            | Ok(context, reply) ->
-                return
-                    selection context
-                    |> Option.map Ok
-                    |> Option.defaultValue (
-                        Error
-                            { reply with
-                                ExitCode = ExitCode.value ExitCode.Rejected
-                            }
-                    )
+            | :? IO.IOException ->
+                return refuse (PreparationCause.LocalFailure CliFailure.ServiceUnavailable)
         }
 
     let context client access cancelled =
-        select
-            (fun context ->
-                match context.Requester with
-                | RequesterState.Active active -> Some active
-                | _ -> None)
-            client
-            access
-            cancelled
+        select (fun context -> RequesterState.activeScope context.Requester) client access cancelled
 
     let terminationScope client access cancelled =
-        task {
-            match! requester client access cancelled with
-            | Error reply -> return Error reply
-            | Ok(context, _) ->
-                return
-                    context.TerminationScope
-                    |> Option.map Ok
-                    |> Option.defaultValue (Error(CliReply.local ClientFailure.Authentication))
-        }
+        select _.TerminationScope client access cancelled

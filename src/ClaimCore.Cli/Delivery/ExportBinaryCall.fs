@@ -24,15 +24,14 @@ module internal ExportBinaryCall =
         frame
         selection
         (window: ExportPageWindow option)
-        installation
+        (installation: Guid)
         (response: HttpResponseMessage)
         token
         =
         task {
             let headers = response.Content.Headers
-            let media = headers.ContentType |> Option.ofObj |> Option.map _.MediaType
 
-            if media = Some "application/json" then
+            if RemoteServiceCall.acceptsJsonMedia headers then
                 if response.StatusCode <> HttpStatusCode.OK then
                     let! reply = RemoteServiceCall.readResponse frame response token
                     return Error(ExportDownloadFailure.Service reply)
@@ -79,7 +78,10 @@ module internal ExportBinaryCall =
                     response.StatusCode <> HttpStatusCode.OK
                     || not uncached
                     || not validCursor
-                    || not (RemoteServiceCall.confirms installation response)
+                    || RemoteServiceCall.singleton
+                        ExportTransport.installationHeader
+                        response.Headers
+                       <> Some(installation.ToString("D"))
                     || RemoteServiceCall.singleton "Content-Type" headers
                        <> Some ExportTransport.mediaType
                     || RemoteServiceCall.singleton "Content-Encoding" headers <> Some "identity"
@@ -87,7 +89,7 @@ module internal ExportBinaryCall =
                        <> Some(ExportTransport.disposition (ExportTransport.filename selection))
                     || not length.HasValue
                     || length.Value <= 0L
-                    || length.Value > int64 Limits.MaximumResponseBytes
+                    || length.Value > int64 ExportTransport.MaximumObjectBytes
                 then
                     return invalid
                 else
@@ -116,12 +118,17 @@ module internal ExportBinaryCall =
                 try
                     use request =
                         new HttpRequestMessage(
-                            HttpMethod.Post,
+                            ExportTransport.method,
                             Uri(access.Service, ExportTransport.path)
                         )
 
                     request.Headers.Authorization <- access.Authorization
-                    request.Headers.Add("ClaimCore-Installation", installation.ToString("D"))
+
+                    request.Headers.Add(
+                        ExportTransport.installationHeader,
+                        installation.ToString("D")
+                    )
+
                     request.Headers.Add("ClaimCore-Contract", ContractIdentity.value)
 
                     request.Headers.Accept.Add(

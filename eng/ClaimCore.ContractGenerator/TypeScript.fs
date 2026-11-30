@@ -88,16 +88,6 @@ module TypeScript =
         |> String.concat ", "
         |> fun members -> "{ " + members + " }"
 
-    let private profile () =
-        {|
-            maximumResponseBytes = Limits.MaximumResponseBytes
-            maximumRequestBytes = Limits.MaximumRequestBytes
-            maximumInvocationBytes = Limits.MaximumInvocationBytes
-            maximumDepth = StrictJson.MaximumDepth
-            maximumSafeInteger = ClaimCore.Json.JsonValue.MaximumInteger
-        |}
-        |> JsonSerializer.Serialize
-
     let private metadataTypes () =
         let codec = CatalogCodecs.codec
 
@@ -171,7 +161,8 @@ module TypeScript =
             "export const codeTones = "
             + JsonSerializer.Serialize(Tones.codeTones)
             + " as const;"
-            "export const isRepresentable = (value:string):boolean => Array.from(value).every(character => { const scalar=character.codePointAt(0)!; return scalar!==0 && !(scalar>=0xd800&&scalar<=0xdfff) && !(scalar>=0xfdd0&&scalar<=0xfdef) && (scalar&0xffff)<0xfffe; });"
+            "export const isInterchangeText = (value:string):boolean => Array.from(value).every(character => { const scalar=character.codePointAt(0)!; return !(scalar>=0xd800&&scalar<=0xdfff) && !(scalar>=0xfdd0&&scalar<=0xfdef) && (scalar&0xffff)<0xfffe; });"
+            "export const isRepresentable = (value:string):boolean => !value.includes(String.fromCharCode(0)) && isInterchangeText(value);"
             "export const operationSettlement = "
             + (Vocabulary.all ReplyKind.vocabulary
                |> List.map (fun kind ->
@@ -208,18 +199,21 @@ module TypeScript =
             "export type EndpointId = (typeof endpoints)[number][\"id\"];"
             yield! presentationConstants ()
             "export const consumerContractIdentity = " + quote identity + ";"
-            "export const strictByteProfile = " + profile () + " as const;"
+            "export const strictByteProfile = "
+            + (HttpJson.profile |> WireWriter.bytes |> System.Text.Encoding.UTF8.GetString)
+            + " as const;"
             "export const csvExportTransport = "
             + JsonSerializer.Serialize(
                 {|
                     path = ExportTransport.path
-                    method = "POST"
+                    method = ExportTransport.method.Method
                     mediaType = ExportTransport.successMediaType
                     filenames = ExportTransport.filenamesByQuery
+                    installationHeader = ExportTransport.installationHeader
                     completeHeader = ExportTransport.completeHeader
                     completeValue = ExportTransport.completeValue
                     nextHeader = ExportTransport.nextHeader
-                    maximumResponseBytes = Limits.MaximumResponseBytes
+                    maximumResponseBytes = ExportTransport.MaximumObjectBytes
                 |}
             )
             + " as const;"
@@ -236,6 +230,7 @@ module TypeScript =
             "export const attachmentTransport = "
             + JsonSerializer.Serialize(
                 {|
+                    method = AttachmentTransport.method.Method
                     uploadPath = AttachmentTransport.uploadPath
                     downloadPath = AttachmentTransport.downloadPath
                     previewPath = AttachmentTransport.previewPath

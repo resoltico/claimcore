@@ -10,7 +10,7 @@ import {
 import type { ApiResult } from "../protocol/types";
 import { localNotice, type Notice } from "../protocol/notices";
 import { sameOwnerScope, type OwnerScope } from "../protocol/ownerScope";
-import { admitBytes } from "../protocol/schema";
+import { acceptsJsonMedia, admitBytes } from "../protocol/schema";
 import { responseBytes } from "./responseBytes";
 import { withinResponseDeadline } from "./responseDeadline";
 import { sendHttp } from "./transport";
@@ -41,7 +41,7 @@ const jsonFailure = async (
   response: Response,
   signal: AbortSignal,
 ): Promise<ApiResult<CsvOutcome>> => {
-  if (media(response) !== "application/json") {
+  if (!acceptsJsonMedia(response.headers)) {
     void response.body?.cancel().catch(() => undefined);
     return invalid(response.status);
   }
@@ -69,7 +69,7 @@ const csvMetadata = (response: Response, selection: ExportRequest, owner: OwnerS
     response.headers.has(csvExportTransport.nextHeader) ||
     response.headers.get("content-encoding")?.trim().toLowerCase() !== "identity" ||
     !safeDisposition ||
-    response.headers.get("ClaimCore-Installation") !== owner.installationId
+    response.headers.get(csvExportTransport.installationHeader) !== owner.installationId
   ) {
     return null;
   }
@@ -137,7 +137,7 @@ export const requestCsvExport = (
           Accept: "text/csv, application/json",
           "Content-Type": "application/json",
           "ClaimCore-Contract": consumerContractIdentity,
-          "ClaimCore-Installation": owner.installationId,
+          [csvExportTransport.installationHeader]: owner.installationId,
           "X-ClaimCore-Antiforgery": credential,
         },
         body,
@@ -167,9 +167,7 @@ export const csvExportNotice = (result: ApiResult<CsvOutcome>): Notice | null =>
   const { outcome } = result.value.reply;
   switch (outcome.kind) {
     case "REJECTED":
-      return outcome.rejection.kind === "INPUT"
-        ? { kind: "humanIssues", issues: outcome.rejection.issues }
-        : { kind: "human", advice: outcome.rejection.advice };
+      return { kind: "human", advice: outcome.rejection.advice };
     case "FAILED":
       return {
         kind: "human",

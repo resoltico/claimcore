@@ -12,7 +12,7 @@ import {
 import previewResources from "virtual:attachment-preview-resources";
 import { sameOwnerScope, type OwnerScope } from "../protocol/ownerScope";
 import { localNotice, type Notice } from "../protocol/notices";
-import { admitBytes } from "../protocol/schema";
+import { acceptsJsonMedia, admitBytes } from "../protocol/schema";
 import type { ApiResult } from "../protocol/types";
 import { isDisclosureRefused } from "./outcomes";
 import { exactResponseBytes, responseBytes } from "./responseBytes";
@@ -145,7 +145,7 @@ const receive = async (
   signal: AbortSignal,
 ): Promise<ApiResult<TransferOutcome>> => {
   try {
-    if (response.headers.get("content-type")?.split(";", 1)[0] === "application/json") {
+    if (acceptsJsonMedia(response.headers)) {
       const result = await jsonFailure(response, owner, signal);
       return signal.aborted || !current() ? expired : result;
     }
@@ -188,7 +188,7 @@ export const requestAttachment = (
             ? attachmentTransport.downloadMediaType
             : `${attachmentTransport.pngMediaType}, ${attachmentTransport.jpegMediaType}, ${attachmentTransport.pdfMediaType}`;
         const response = await sendHttp(
-          { path, method: "POST" },
+          { path, method: attachmentTransport.method },
           {
             Accept: `${media}, application/json`,
             "Content-Type": "application/json",
@@ -228,9 +228,7 @@ export const attachmentNotice = (result: ApiResult<TransferOutcome>): Notice | n
   }
   const { outcome } = result.value.reply;
   if (outcome.kind === "REJECTED") {
-    return outcome.rejection.kind === "INPUT"
-      ? { kind: "humanIssues", issues: outcome.rejection.issues }
-      : { kind: "human", advice: outcome.rejection.advice };
+    return { kind: "human", advice: outcome.rejection.advice };
   }
   return {
     kind: "human",

@@ -20,14 +20,16 @@ let writeText (output: System.IO.Stream) (value: string) =
     output.Write(Encoding.UTF8.GetBytes value)
     output.Flush()
 
-exception OutputPipeClosed of exn
+exception OutputFailed of exn
 
 /// Tag only stdout failures; stderr and unrelated I/O remain failures.
 let withOutput action =
     try
         action ()
-    with error when ClaimCore.HostSecurity.StandardSinks.isBrokenPipe error ->
-        raise (OutputPipeClosed error)
+    with
+    | :? System.IO.IOException as error -> raise (OutputFailed error)
+    | error when ClaimCore.HostSecurity.StandardSinks.isBrokenPipe error ->
+        raise (OutputFailed error)
 
 let writeOutputBytes output bytes =
     withOutput (fun () -> writeBytes output bytes)

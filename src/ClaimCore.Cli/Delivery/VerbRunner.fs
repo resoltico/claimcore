@@ -5,6 +5,7 @@ open ClaimCore.CommandLine
 open System
 open System.IO
 open System.Threading
+open System.Threading.Tasks
 open ClaimCore.Application.Contracts
 open ClaimCore.Domain
 open ClaimCore.Json
@@ -17,6 +18,7 @@ type internal VerbConsole =
         Output: Stream
         Errors: Stream
         Review: InteractiveConsole
+        ReadConfirmation: (Task<string option> -> string option) option
     }
 
 /// A local publication remains successful if an interrupt races with the completed write.
@@ -38,6 +40,70 @@ module internal VerbRunner =
             reply.Bytes
         else
             ReplyText.bytesForReply prepared.Details prepared.Rendering (Some frame) reply
+
+    let private confirm
+        (io: VerbConsole)
+        (processor: RemoteFrameProcessor)
+        (prepared: PreparedVerb)
+        ask
+        =
+        if prepared.Format = VerbFormat.Json && io.Review.IsInteractive then
+            let ask read =
+                ask
+                    { io.Review with
+                        ReadLine = read
+                        Write = CliDiscovery.writeOutputBytes io.Errors
+                    }
+
+            match io.ReadConfirmation with
+            | Some read -> processor.ConfirmWith(read, ask)
+            | None -> processor.Confirm(io.Review.ReadLine, ask)
+        else
+            ask io.Review
+
+    let private confirmationDeclined
+        (io: VerbConsole)
+        (processor: RemoteFrameProcessor)
+        (prepared: PreparedVerb)
+        frame
+        humanExit
+        =
+        let notice output =
+            CliDiscovery.writeText
+                output
+                (MessageCatalogs.renderCli prepared.Language CliMessage.NotRecorded)
+
+        if prepared.Format = VerbFormat.Json then
+            let reply =
+                CliReply.prepareLocal frame PreparationStep.Confirmation ClientFailure.Cancelled
+
+            processor.Deliver(render prepared frame, reply)
+            notice io.Errors
+            reply.ExitCode
+        else
+            notice (
+                if humanExit = ExitCode.Cancelled then
+                    io.Errors
+                else
+                    io.Output
+            )
+
+            ExitCode.value humanExit
+
+    let private confirmationUsage
+        (io: VerbConsole)
+        processor
+        (prepared: PreparedVerb)
+        arguments
+        frame
+        issue
+        =
+        CliDiscovery.writeText io.Errors (UsageText.render prepared.Language arguments [ issue ])
+
+        if prepared.Format = VerbFormat.Json then
+            confirmationDeclined io processor prepared frame ExitCode.Usage
+        else
+            ExitCode.value ExitCode.Usage
 
     let private readOutput (io: VerbConsole) (processor: RemoteFrameProcessor) prepared token =
         let pageIO =
@@ -167,9 +233,7 @@ module internal VerbRunner =
                     return
                         match error with
                         | ExportFailure.Rejected rejection ->
-                            failure
-                                ExitCode.Rejected
-                                (HumanText.rejection prepared.Details prepared.Rendering rejection)
+                            failure ExitCode.Rejected (advice rejection.Advice)
                         | ExportFailure.Failed fault ->
                             failure ExitCode.Failed (HumanText.fault prepared.Rendering fault)
                         | ExportFailure.LimitExceeded value
@@ -241,16 +305,46 @@ module internal VerbRunner =
             Bytes = Frames.encode frame
             ExitCode = Frames.exitCode frame
             HostContractIdentity = None
+            AfterPublication = None
         }
+
+    let private previewFailure invocation step (response: CliReply) =
+        let cause =
+            match response.Frame.Result with
+            | FrameResult.Reply value ->
+                match ServiceReply.value Api.operationPreview value with
+                | Some(RepresentationReply.Data { Outcome = Outcome.Rejected refusal }) ->
+                    CliReply.preparationRefusal refusal
+                | Some(RepresentationReply.Data { Outcome = Outcome.Failed fault })
+                | Some(RepresentationReply.Human {
+                                                     Outcome = HumanPreviewResult.Failed fault
+                                                 }) -> PreparationCause.CoreFault fault
+                | _ -> PreparationCause.LocalFailure CliFailure.InvalidResponse
+            | _ -> CliReply.preparationCause response
+
+        let step =
+            match response.Frame.Result with
+            | FrameResult.PreparationFailure preparation -> preparation.Step
+            | _ -> step
+
+        CliReply.preparation invocation step cause
+        |> CliReply.withHostContractIdentity response.HostContractIdentity
 
     let private confirmationReference (processor: RemoteFrameProcessor) prepared token =
         task {
             let input = Frames.value Api.operationExecute prepared.Invocation |> Option.get
 
+            let machine = prepared.Format = VerbFormat.Json
+
             let preview =
                 Frames.create Api.operationPreview input
                 |> Result.defaultWith (fun _ -> invalidOp "A prepared operation must preview.")
-                |> Frames.withRepresentation Representation.Human
+                |> Frames.withRepresentation (
+                    if machine then
+                        Representation.Data
+                    else
+                        Representation.Human
+                )
 
             let! dispatched, reply = processor.ExchangePrepared(preview, token)
 
@@ -260,77 +354,82 @@ module internal VerbRunner =
             if prepared.Format = VerbFormat.Text then
                 deliver ()
 
-            let refusal () =
-                if prepared.Format <> VerbFormat.Text then
-                    deliver ()
+            let refusal failure =
+                if machine then
+                    processor.Deliver(render prepared prepared.Invocation, failure)
 
-                Error reply.ExitCode
+                Error failure.ExitCode
 
-            match reply.Frame.Result with
-            | FrameResult.Reply value ->
-                match ServiceReply.value Api.operationPreview value with
-                | Some(RepresentationReply.Human {
-                                                     Outcome = HumanPreviewResult.Reviewed review
-                                                 }) ->
-                    match review.Document.Subject with
-                    | _ when
-                        not (
-                            OperationText.reviewComplete prepared.Language review
-                            && (Frames.value Api.operationExecute prepared.Invocation
-                                |> Option.exists (fun submission ->
-                                    HumanReview.matchesSubmission submission review))
-                        )
-                        ->
-                        return Error(ExitCode.value ExitCode.Failed)
-                    | DocumentSubject.Review(ConfirmationTarget.CaseReference reference,
-                                             Consequence.Irreversible,
-                                             _) ->
-                        match Frames.installationId dispatched with
-                        | Some installation ->
-                            let frozen =
-                                Frames.bindInstallation installation prepared.Invocation
-                                |> Result.defaultWith (fun _ ->
-                                    invalidOp "Preview scope must bind its identical execution.")
-                                |> Frames.freeze
+            let invalid () =
+                CliReply.prepareLocal
+                    prepared.Invocation
+                    PreparationStep.ConfirmationPreview
+                    ClientFailure.InvalidResponse
+                |> refusal
 
-                            return Ok(CaseReference.format reference, frozen)
-                        | None -> return Error(ExitCode.value ExitCode.Failed)
-                    | _ -> return Error(ExitCode.value ExitCode.Failed)
-                | _ -> return refusal ()
-            | _ -> return refusal ()
+            let outcome =
+                match reply.Frame.Result with
+                | FrameResult.Reply value ->
+                    ServiceReply.value Api.operationPreview value
+                    |> Option.map (
+                        RepresentationReply.fold id (HumanReplies.previewSubmission input)
+                    )
+                | _ -> None
+
+            match outcome with
+            | Some {
+                       Outcome = HumanPreviewResult.Reviewed review
+                   } ->
+                match review.Document.Subject with
+                | _ when
+                    not (
+                        OperationText.reviewComplete prepared.Language review
+                        && (Frames.value Api.operationExecute prepared.Invocation
+                            |> Option.exists (fun submission ->
+                                HumanReview.matchesSubmission submission review))
+                    )
+                    ->
+                    return invalid ()
+                | DocumentSubject.Review(ConfirmationTarget.CaseReference reference,
+                                         Consequence.Irreversible,
+                                         _) ->
+                    match Frames.installationId dispatched with
+                    | Some installation ->
+                        let frozen =
+                            Frames.bindInstallation installation prepared.Invocation
+                            |> Result.defaultWith (fun _ ->
+                                invalidOp "Preview scope must bind its identical execution.")
+                            |> Frames.freeze
+
+                        return Ok(CaseReference.format reference, frozen)
+                    | None -> return invalid ()
+                | _ -> return invalid ()
+            | _ when machine ->
+                return
+                    previewFailure prepared.Invocation PreparationStep.ConfirmationPreview reply
+                    |> refusal
+            | _ -> return Error reply.ExitCode
         }
 
     let private attachmentPreflightReply invocation (response: CliReply) =
         match response.Frame.Result with
         | FrameResult.Reply value ->
-            let outcome =
-                match ServiceReply.value Api.operationPreview value with
-                | Some(RepresentationReply.Data {
-                                                    Outcome = Outcome.Succeeded(Previewed.AlreadyAccepted receipt)
-                                                }) -> ExecuteResult.AlreadyAccepted receipt
-                | Some(RepresentationReply.Data { Outcome = Outcome.Rejected refusal }) ->
-                    ExecuteResult.Rejected refusal
-                | Some(RepresentationReply.Data { Outcome = Outcome.Failed fault }) ->
-                    ExecuteResult.Failed fault
-                | _ -> invalidOp "A machine preflight must return a terminal DATA outcome."
+            match ServiceReply.value Api.operationPreview value with
+            | Some(RepresentationReply.Data {
+                                                Outcome = Outcome.Succeeded(Previewed.AlreadyAccepted receipt)
+                                            }) ->
+                let reply =
+                    RepresentationReply.Data
+                        {
+                            ExecuteReply.OperationId = Frames.operationId invocation |> Option.get
+                            Outcome = ExecuteResult.AlreadyAccepted receipt
+                        }
 
-            let reply =
-                RepresentationReply.Data
-                    {
-                        ExecuteReply.OperationId = Frames.operationId invocation |> Option.get
-                        Outcome = outcome
-                    }
-
-            let delivery =
-                match outcome with
-                | ExecuteResult.AlreadyAccepted _ -> DeliveryState.Delivered
-                | _ -> DeliveryState.NotSent
-
-            CliReply.result invocation (Api.operationExecute.Output.Write reply)
-            |> Result.defaultWith (fun _ ->
-                invalidOp "Preflight must preserve the execution reply contract.")
-            |> CliReply.forAttempt invocation delivery
-        | _ -> CliReply.forAttempt invocation DeliveryState.NotSent response
+                CliReply.result invocation (Api.operationExecute.Output.Write reply)
+                |> Result.defaultWith (fun _ ->
+                    invalidOp "The existing receipt must fit the execution contract.")
+            | _ -> previewFailure invocation PreparationStep.AttachmentPreview response
+        | _ -> previewFailure invocation PreparationStep.AttachmentPreview response
 
     let private describeMachineReview
         (io: VerbConsole)
@@ -417,36 +516,42 @@ module internal VerbRunner =
                 else
                     return
                         Error(
-                            if reply.ExitCode = 0 then
-                                ExitCode.value ExitCode.Failed
-                            else
-                                reply.ExitCode
+                            match result with
+                            | Some(RepresentationReply.Human {
+                                                                 Outcome = HumanPreviewResult.AlreadyAccepted _
+                                                             }) -> reply.ExitCode
+                            | _ when reply.ExitCode <> 0 -> reply.ExitCode
+                            | _ -> ExitCode.value ExitCode.Failed
                         )
             else
                 let confirmed =
                     match prepared.Confirmation with
                     | Some value -> String.Equals(value, "yes", StringComparison.Ordinal)
                     | None when io.Review.IsInteractive ->
-                        let prompt =
+                        confirm io processor prepared (fun console ->
+                            match result with
+                            | Some(RepresentationReply.Data review) ->
+                                describeMachineReview io prepared submission dispatched review
+                            | _ -> ()
+
                             MessageCatalogs.renderCli
                                 prepared.Language
                                 CliMessage.ReviewConfirmation
+                            |> System.Text.Encoding.UTF8.GetBytes
+                            |> console.Write
 
-                        match result with
-                        | Some(RepresentationReply.Data review) ->
-                            describeMachineReview io prepared submission dispatched review
-                            CliDiscovery.writeText io.Errors prompt
-                        | _ -> prompt |> System.Text.Encoding.UTF8.GetBytes |> io.Review.Write
-
-                        CliConfirmation.confirmed prepared.Language (io.Review.ReadLine())
+                            CliConfirmation.confirmed prepared.Language (console.ReadLine()))
                     | _ -> false
 
                 if not confirmed then
-                    CliDiscovery.writeText
-                        io.Errors
-                        (MessageCatalogs.renderCli prepared.Language CliMessage.NotRecorded)
-
-                    return Error(ExitCode.value ExitCode.Cancelled)
+                    return
+                        confirmationDeclined
+                            io
+                            processor
+                            prepared
+                            prepared.Invocation
+                            ExitCode.Cancelled
+                        |> Error
                 else
                     return
                         Frames.installationId dispatched
@@ -487,20 +592,42 @@ module internal VerbRunner =
                 CliConfirmation.validate io.Review.IsInteractive prepared |> Option.isSome
                 ->
                 let issue = CliConfirmation.validate io.Review.IsInteractive prepared |> Option.get
-
-                CliDiscovery.writeText
-                    io.Errors
-                    (UsageText.render prepared.Language arguments [ issue ])
-
-                return ExitCode.value ExitCode.Usage
+                return confirmationUsage io processor prepared arguments prepared.Invocation issue
+            | Ok(prepared, None) when
+                prepared.Format = VerbFormat.Json
+                && not io.Review.IsInteractive
+                && prepared.Confirmation.IsNone
+                && CliConfirmation.needsReferencePreview prepared.Invocation
+                ->
+                return
+                    confirmationUsage
+                        io
+                        processor
+                        prepared
+                        arguments
+                        prepared.Invocation
+                        (UsageError.MissingOption "--confirm")
             | Ok(prepared, None) when
                 Frames.value Api.operationExecute prepared.Invocation
                 |> Option.exists (fun input ->
                     CommandGrammar.attachmentTransfer (TaskId.token input.Task))
                 ->
-                match! attachmentReview io processor prepared token with
-                | Ok frame -> return! execute processor prepared frame token
-                | Error exit -> return exit
+                if
+                    prepared.Format = VerbFormat.Json
+                    && not io.Review.IsInteractive
+                    && prepared.Confirmation.IsNone
+                then
+                    return
+                        confirmationDeclined
+                            io
+                            processor
+                            prepared
+                            prepared.Invocation
+                            ExitCode.Usage
+                else
+                    match! attachmentReview io processor prepared token with
+                    | Ok frame -> return! execute processor prepared frame token
+                    | Error exit -> return exit
             | Ok(prepared, None) when prepared.Format = VerbFormat.Csv ->
                 return! exportCsv io processor prepared token
             | Ok(prepared, None) when prepared.All -> return! readOutput io processor prepared token
@@ -518,38 +645,29 @@ module internal VerbRunner =
 
                     match issue with
                     | Some issue ->
-                        CliDiscovery.writeText
-                            io.Errors
-                            (UsageText.render prepared.Language arguments [ issue ])
-
-                        return ExitCode.value ExitCode.Usage
+                        return confirmationUsage io processor prepared arguments frozen issue
                     | None ->
                         if
                             prepared.Confirmation.IsSome
-                            || CliConfirmation.exactTarget io.Review prepared.Language reference
+                            || confirm io processor prepared (fun console ->
+                                CliConfirmation.exactTarget console prepared.Language reference)
                         then
                             return! execute processor prepared frozen token
                         else
-                            CliDiscovery.writeText
-                                io.Output
-                                (MessageCatalogs.renderCli prepared.Language CliMessage.NotRecorded)
-
-                            return ExitCode.value ExitCode.Success
+                            return
+                                confirmationDeclined io processor prepared frozen ExitCode.Success
             | Ok(prepared, None) ->
                 let frame = prepared.Invocation
 
                 let consent =
                     match CliConfirmation.requiredTarget frame, prepared.Confirmation with
                     | Some target, None ->
-                        CliConfirmation.exactConfirmation io.Review prepared.Language target
+                        confirm io processor prepared (fun console ->
+                            CliConfirmation.exactConfirmation console prepared.Language target)
                     | _ -> true
 
                 if not consent then
-                    CliDiscovery.writeText
-                        io.Output
-                        (MessageCatalogs.renderCli prepared.Language CliMessage.NotRecorded)
-
-                    return ExitCode.value ExitCode.Success
+                    return confirmationDeclined io processor prepared frame ExitCode.Success
                 else
                     return! execute processor prepared frame token
         }
@@ -727,7 +845,7 @@ module internal VerbRunner =
 
                         return VerbCompletion.Completed(ExitCode.value ExitCode.Failed)
                     | Error(AttachmentDownloadFailure.Refused(AttachmentTransferFailure.Rejected rejection)) ->
-                        errors (HumanText.rejection false rendering rejection)
+                        errors (HumanText.advice rendering rejection.Advice)
                         return VerbCompletion.Completed(ExitCode.value ExitCode.Rejected)
                     | Error(AttachmentDownloadFailure.Refused(AttachmentTransferFailure.Failed fault)) ->
                         errors (DiagnosticText.faultLines rendering fault)

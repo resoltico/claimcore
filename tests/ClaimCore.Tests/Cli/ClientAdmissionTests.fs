@@ -56,6 +56,26 @@ let private independentByteCases () =
             (sample.GetProperty("valid").GetBoolean())
             (text "id" sample)
 
+let private independentProfileCases () =
+    use document = fixture "tests/fixtures/client-byte-conformance.json"
+
+    for sample in document.RootElement.GetProperty("profileCases").EnumerateArray() do
+        Expect.equal
+            (StrictJson.read Limits.MaximumResponseBytes (payload sample) |> Result.isOk)
+            (sample.GetProperty("valid").GetBoolean())
+            (text "id" sample)
+
+    for sample in document.RootElement.GetProperty("mediaCases").EnumerateArray() do
+        let values =
+            sample.GetProperty("values").EnumerateArray()
+            |> Seq.map (fun item -> item.GetString() |> nonNull)
+            |> Seq.toList
+
+        Expect.equal
+            (HttpJson.acceptsMedia values)
+            (sample.GetProperty("valid").GetBoolean())
+            (sprintf "Singleton JSON content type for %A" values)
+
 let private authoritativeIdentityAdmission () =
     use document = fixture "tests/fixtures/client-byte-conformance.json"
     let mutable count = 0
@@ -319,6 +339,7 @@ let tests =
         [
             testCase "timeline, directory and grant pages enforce their declared bounds" pageBounds
             testCase "independent positive and negative raw bytes" independentByteCases
+            testCase "shared byte profile and singleton media controls" independentProfileCases
             testCase
                 "wire admission leaves authoritative identity policy unchanged"
                 authoritativeIdentityAdmission

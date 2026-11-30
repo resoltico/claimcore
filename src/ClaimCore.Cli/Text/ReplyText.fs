@@ -88,9 +88,22 @@ module internal ReplyText =
     let private replyLines details (rendering: RenderingContext) request (reply: ServiceReply) =
         presenterFor reply.Route.Id details rendering request reply
 
-    let resultLinesWithDetails details (rendering: RenderingContext) request =
+    let rec resultLinesWithDetails details (rendering: RenderingContext) request =
         function
         | FrameResult.Reply reply -> replyLines details rendering request reply
+        | FrameResult.PreparationFailure preparation ->
+            match preparation.Cause with
+            | PreparationCause.Requester state ->
+                [
+                    label rendering (Vocabulary.messageKey RequesterKind.vocabulary state "meaning")
+                ]
+            | PreparationCause.CoreRefusal(code, _) ->
+                [ line rendering (CliMessages.key CliMessage.CodeLabel) code ]
+            | PreparationCause.CoreFault fault -> HumanText.fault rendering fault
+            | PreparationCause.HostFailure failure ->
+                resultLinesWithDetails details rendering request (FrameResult.HostFailure failure)
+            | PreparationCause.LocalFailure failure ->
+                resultLinesWithDetails details rendering request (FrameResult.LocalFailure failure)
         | FrameResult.HostFailure failure ->
             [
                 // The shared host messages advise browser actions; the CLI states its own next step.

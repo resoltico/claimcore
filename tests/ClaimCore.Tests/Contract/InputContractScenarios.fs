@@ -42,7 +42,7 @@ let internal rejectFrames () =
     Expect.isError (ClaimCore.Cli.Frames.admit [| 0xffuy |]) "UTF8 is strict"
 
     Expect.isError
-        (ClaimCore.Cli.Frames.admit (Array.create (Limits.MaximumInvocationBytes + 1) 32uy))
+        (ClaimCore.Cli.Frames.admit (Array.create (ClaimCore.Cli.FrameReader.MaximumBytes + 1) 32uy))
         "Frames are bounded"
 
     let original = bytes "{ \"endpoint\": \"context\", \"input\": { } }"

@@ -223,7 +223,7 @@ npm --prefix web run test:unit -- tests/unit/presentation/presenter.test.ts
 ```
 
 Use `bash eng/verify.sh --fast` at coherent checkpoints. For final qualification, use CI on the delivered
-commit: PRs run Linux x64 and three Chromium shards; main pushes, merge groups and manual dispatch run Linux x64,
+commit: PRs run Linux x64 and five Chromium shards; main pushes, merge groups and manual dispatch run Linux x64,
 Linux musl, macOS ARM64 and all three engines. Use the automatic full main-push result for a release candidate; do not dispatch a duplicate matrix.
 The required Gate includes [Compose restart](../.github/workflows/compose.yml) on full runs and on
 PRs that affect the image build or stack. It also runs weekly and on demand. For a focused local check,
@@ -250,6 +250,15 @@ establish that unrun stages passed. Avoid duplicate full runs solely because bot
 
 Run `bash eng/verify.sh --help` for stage names and supported acceptance selectors.
 The [engineering guide](../eng/README.md) describes the verification tools and hosted checks.
+Run the focused independent consumer with `bash eng/verify.sh automation-contract` from a clean
+checkout. It requires Docker, the pinned .NET, Node and npm toolchains, and Python 3.14.10.
+Set `CLAIMCORE_AUTOMATION_BOOTSTRAP_PYTHON` if that interpreter is installed under a different name.
+The stage installs [pinned Python dependencies](../tests/ClaimCore.AcceptanceTests/AutomationContract/requirements.txt)
+in a temporary environment and provisions the Chromium pinned by Playwright, including Linux browser
+dependencies through the existing browser setup. It builds the Release applications and production Web
+bundle, then runs one published fixture with strict discovery. It sends the synthetic descriptor over stdin. The consumer
+uses direct HTTPS, published JSON schemas and CLI subprocesses, including PTYs. Its handwritten
+assertions are independent of the product codecs.
 
 With current Release applications, acceptance assembly and frontend assets built, select a browser file:
 

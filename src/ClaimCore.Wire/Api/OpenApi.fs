@@ -9,6 +9,22 @@ open ClaimCore.Json
 
 open System.Net.Http
 
+module ApiRouting =
+    [<NoEquality; NoComparison>]
+    type ApiRoute =
+        | Endpoint of Route
+        | Export
+        | Attachment of AttachmentTransfer
+
+    let routes =
+        [
+            for endpoint in Api.all do
+                Api.path endpoint, Api.method endpoint, Endpoint endpoint
+            ExportTransport.path, ExportTransport.method, Export
+            for transfer in AttachmentTransport.all do
+                AttachmentTransport.path transfer, AttachmentTransport.method, Attachment transfer
+        ]
+
 /// JSON and complete-object media share the installation and host failure contracts.
 module OpenApi =
     let private prefix = "#/components/schemas/"
@@ -56,7 +72,7 @@ module OpenApi =
                 "required", JsonValue.Boolean false
                 "description",
                 text
-                    "Select HUMAN documents or DATA projections. Missing selects DATA. Values are case-insensitive; repeated identical selections are allowed, unknown or conflicting selections refuse before dispatch."
+                    "Select HUMAN documents or DATA projections. Missing selects DATA. Send one case-sensitive token. Repeated, coalesced, or unknown selections refuse before dispatch. Binary reads and CSV refuse this field."
                 "schema",
                 object
                     [
@@ -109,6 +125,17 @@ module OpenApi =
                 [
                     "description", text ("HTTP " + code)
                     "content", hostContent status
+                    if status = HostFailureReason.status HostFailureReason.MethodRejected then
+                        "headers",
+                        object
+                            [
+                                "Allow",
+                                object
+                                    [
+                                        "required", JsonValue.Boolean true
+                                        "schema", object [ "type", text "string" ]
+                                    ]
+                            ]
                     if status = HostFailureReason.status HostFailureReason.ContractMismatch then
                         "headers",
                         object
@@ -189,6 +216,15 @@ module OpenApi =
 
     /// CSV success and JSON failure are separate transport media, not semantic representations.
     let private exportOperation =
+        let csvHeader required shape =
+            object
+                [
+                    "x-claimcore-csv-success-only", JsonValue.Boolean true
+                    if required then
+                        "x-claimcore-csv-required", JsonValue.Boolean true
+                    "schema", shape
+                ]
+
         let response =
             object
                 [
@@ -204,38 +240,35 @@ module OpenApi =
                                     object
                                         [
                                             "type", text "integer"
-                                            "minimum", JsonValue.Integer 0L
+                                            "minimum", JsonValue.Integer 1L
                                             "maximum",
-                                            JsonValue.Integer(int64 Limits.MaximumResponseBytes)
+                                            JsonValue.Integer(
+                                                int64 ExportTransport.MaximumObjectBytes
+                                            )
                                         ]
                                 ]
-                            "Content-Encoding",
-                            object
-                                [
-                                    "x-claimcore-csv-success-only", JsonValue.Boolean true
-                                    "schema", object [ "const", text "identity" ]
-                                ]
+                            ExportTransport.installationHeader,
+                            csvHeader true (schema Codec.uuid.Schema)
+                            "Content-Encoding", csvHeader true (object [ "const", text "identity" ])
                             ExportTransport.completeHeader,
-                            object
-                                [
-                                    "x-claimcore-csv-required", JsonValue.Boolean true
-                                    "x-claimcore-csv-success-only", JsonValue.Boolean true
-                                    "schema",
-                                    object
-                                        [
-                                            "type", text "string"
-                                            "enum",
-                                            array
-                                                [
-                                                    text ExportTransport.completeValue
-                                                    text ExportTransport.continuingValue
-                                                ]
-                                        ]
-                                ]
+                            csvHeader
+                                true
+                                (object
+                                    [
+                                        "type", text "string"
+                                        "enum",
+                                        array
+                                            [
+                                                text ExportTransport.completeValue
+                                                text ExportTransport.continuingValue
+                                            ]
+                                    ])
                             ExportTransport.nextHeader,
                             object
                                 [
                                     "x-claimcore-csv-success-only", JsonValue.Boolean true
+                                    "x-claimcore-csv-required-when-continuing",
+                                    JsonValue.Boolean true
                                     "schema",
                                     object
                                         [
@@ -246,12 +279,7 @@ module OpenApi =
                                             )
                                         ]
                                 ]
-                            "Content-Disposition",
-                            object
-                                [
-                                    "x-claimcore-csv-success-only", JsonValue.Boolean true
-                                    "schema", object [ "type", text "string" ]
-                                ]
+                            "Content-Disposition", csvHeader true (object [ "type", text "string" ])
                         ]
                     "content",
                     object
@@ -271,7 +299,7 @@ module OpenApi =
                 array
                     [
                         header "ClaimCore-Contract" true ResponseScalars.digest.Schema
-                        header "ClaimCore-Installation" true Codec.uuid.Schema
+                        header ExportTransport.installationHeader true Codec.uuid.Schema
                         header "X-ClaimCore-Antiforgery" false ResponseScalars.nonempty.Schema
                         header
                             ExportTransport.pageSizeHeader
@@ -504,12 +532,6 @@ module OpenApi =
                 "responses", result
             ]
 
-    let private inspected (endpoint: Route) =
-        endpoint.Token,
-        endpoint.Method.Method.ToLowerInvariant(),
-        operation endpoint,
-        SchemaDefinitions.merge endpoint.InputDefinitions endpoint.OutputDefinitions
-
     let private securitySchemes =
         object
             [
@@ -530,8 +552,6 @@ module OpenApi =
                 "bearerAuth", object [ "type", text "http"; "scheme", text "bearer" ]
             ]
 
-    let private endpoints = Api.all |> List.map inspected
-
     let definitions =
         let roots =
             (Api.all
@@ -543,9 +563,12 @@ module OpenApi =
                 AttachmentTransport.failure.Schema
             ]
 
-        endpoints
+        Api.all
         |> List.fold
-            (fun state (_, _, _, definitions) -> SchemaDefinitions.merge state definitions)
+            (fun state endpoint ->
+                SchemaDefinitions.merge
+                    state
+                    (SchemaDefinitions.merge endpoint.InputDefinitions endpoint.OutputDefinitions))
             (SchemaDefinitions.merge
                 HostFailureCodecs.reply.Definitions
                 ([
@@ -562,6 +585,7 @@ module OpenApi =
         object
             [
                 "openapi", text "3.1.0"
+                "x-claimcore-json-profile", HttpJson.profile
                 "x-claimcore-operation-settlement",
                 object (
                     Vocabulary.all ReplyKind.vocabulary
@@ -573,16 +597,15 @@ module OpenApi =
                 "info", object [ "title", text "ClaimCore"; "version", text "1" ]
                 "paths",
                 object (
-                    endpoints
-                    |> List.map (fun (id, method, operation, _) ->
-                        "/api/" + id, object [ method, operation ])
-                    |> fun paths ->
-                        paths
-                        @ [ ExportTransport.path, object [ "post", exportOperation ] ]
-                        @ (AttachmentTransport.all
-                           |> List.map (fun transfer ->
-                               AttachmentTransport.path transfer,
-                               object [ "post", attachmentOperation transfer ]))
+                    ApiRouting.routes
+                    |> List.map (fun (path, method, target) ->
+                        let declaration =
+                            match target with
+                            | ApiRouting.Endpoint endpoint -> operation endpoint
+                            | ApiRouting.Export -> exportOperation
+                            | ApiRouting.Attachment transfer -> attachmentOperation transfer
+
+                        path, object [ method.Method.ToLowerInvariant(), declaration ])
                 )
                 "components",
                 object

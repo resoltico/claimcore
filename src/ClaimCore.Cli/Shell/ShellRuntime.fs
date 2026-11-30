@@ -85,18 +85,29 @@ module internal ShellRuntime =
             use processor = RemoteFrameProcessor.ForShell(streams, configuration)
 
             use terminal =
-                new ShellTerminal(CliDiscovery.writeText errors, Limits.MaximumInvocationBytes)
+                new ShellTerminal(
+                    CliDiscovery.writeText errors,
+                    ClaimCore.Cli.FrameReader.MaximumBytes
+                )
 
             let console =
                 {
                     Read = fun history prompt -> terminal.Read(history, prompt)
                     Interrupt = terminal.Interrupt
+                    CancelRead = terminal.CancelRead
                     Output = output
                     Errors = errors
                     ReviewInteractive = not Console.IsOutputRedirected
                 }
 
-            let session = ShellSession(TimeProvider.System, console, processor)
+            let session =
+                ShellSession(
+                    TimeProvider.System,
+                    console,
+                    processor,
+                    confirmationStalled =
+                        (fun () -> Environment.Exit(ExitCode.value ExitCode.Cancelled))
+                )
 
             try
                 signals session (fun () -> session.Run().GetAwaiter().GetResult())

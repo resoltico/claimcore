@@ -25,6 +25,7 @@
     <Compile Include="Authentication/CliConfigure.fs" />
     <Compile Include="Delivery/ServiceReply.fs" />
     <Compile Include="Delivery/AttachmentFiles.fs" />
+    <Compile Include="Delivery/FrameReader.fs" />
     <Compile Include="Delivery/Frames.fs" />
     <Compile Include="Recovery/RecoveryJournal.fs" />
     <Compile Include="Grammar/Schemas.fs" />
@@ -35,7 +36,6 @@
     <Compile Include="Grammar/CliInvocation.fs" />
     <Compile Include="Delivery/ClientFailures.fs" />
     <Compile Include="Authentication/PrivateInputs.fs" />
-    <Compile Include="Delivery/FrameReader.fs" />
     <Compile Include="Text/MessageCatalogs.fs" />
     <Compile Include="Text/TerminalText.fs" />
     <Compile Include="Text/ReplyTextFormat.fs" />

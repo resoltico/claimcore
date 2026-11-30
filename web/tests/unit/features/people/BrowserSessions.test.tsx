@@ -543,7 +543,7 @@ it("keeps the earlier same-target identity after a forward read and a lost trans
   transport.mockResolvedValueOnce(response({ kind: "SUCCEEDED", self: true, document }));
   const earlier = screen.getByText(attempt.id).closest("li")!;
   await userEvent.click(
-    within(earlier).getByRole("button", { name: "Resume unconfirmed termination" }),
+    await within(earlier).findByRole("button", { name: "Resume unconfirmed termination" }),
   );
   await userEvent.click(screen.getByRole("dialog").querySelector("footer button")!);
   await screen.findByText("ClaimCore browser sessions ended.");

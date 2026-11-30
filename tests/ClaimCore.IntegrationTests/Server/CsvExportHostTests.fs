@@ -964,7 +964,7 @@ let private expectChanged (response: Net.Http.HttpResponseMessage) =
 
         Expect.equal
             (Codec.decode Limits.MaximumResponseBytes ExportTransport.failure bytes)
-            (Ok(ExportFailure.Rejected(HumanReplies.rejection Refusal.TraversalChanged)))
+            (Ok(ExportFailure.Rejected(HumanReplies.transferRejection Refusal.TraversalChanged)))
             "The changed traversal has a typed refusal"
     }
 

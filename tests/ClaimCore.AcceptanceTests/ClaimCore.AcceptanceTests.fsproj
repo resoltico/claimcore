@@ -29,6 +29,7 @@
     <Compile Include="CliInvocationEvidence.fs" />
     <Compile Include="CliDriverCompletion.fs" />
     <Compile Include="CliCalls.fs" />
+    <Compile Include="AutomationContractTests.fs" />
     <Compile Include="PublishedRestoreTests.fs" />
     <Compile Include="PublishedAttachmentTests.fs" />
     <Compile Include="AcceptanceReceiptObservations.fs" />

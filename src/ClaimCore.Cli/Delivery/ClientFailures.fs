@@ -14,6 +14,7 @@ type CliReply =
         Bytes: byte array
         ExitCode: int
         HostContractIdentity: string option
+        AfterPublication: (unit -> unit) option
     }
 
 module CliReply =
@@ -23,6 +24,7 @@ module CliReply =
             Bytes = Frames.encode frame
             ExitCode = Frames.exitCode frame
             HostContractIdentity = None
+            AfterPublication = None
         }
 
     let private decode (reply: CliReply) = reply.Frame
@@ -37,6 +39,7 @@ module CliReply =
             Bytes = bytes
             ExitCode = Frames.exitCode frame
             HostContractIdentity = None
+            AfterPublication = None
         }
 
     let private initial result =
@@ -128,13 +131,48 @@ module CliReply =
     let forAttempt invocation delivery reply =
         let decoded = decode reply
 
-        frame invocation delivery decoded.Result
+        match decoded.Result with
+        | FrameResult.Reply value when
+            value.Endpoint <> (Frames.endpoint invocation).Id
+            || decoded.OperationId <> Frames.operationId invocation
+            ->
+            invalidArg (nameof invocation) "A service reply cannot be rebound."
+        | _ -> ()
+
+        { encoded (frame invocation delivery decoded.Result) with
+            HostContractIdentity = reply.HostContractIdentity
+            AfterPublication = reply.AfterPublication
+        }
+
+    let preparation invocation step cause =
+        FrameResult.PreparationFailure { Step = step; Cause = cause }
+        |> frame invocation DeliveryState.NotSent
         |> encoded
+
+    let preparationRefusal refusal =
+        PreparationCause.CoreRefusal(DiagnosticCodecs.code refusal, Refusals.action refusal)
+
+    let preparationCause reply =
+        match reply.Frame.Result with
+        | FrameResult.PreparationFailure value -> value.Cause
+        | FrameResult.LocalFailure reason -> PreparationCause.LocalFailure reason
+        | FrameResult.HostFailure failure -> PreparationCause.HostFailure failure
+        | FrameResult.Reply _ -> PreparationCause.LocalFailure CliFailure.InvalidResponse
+
+    let prepareFrom invocation step reply =
+        preparation invocation step (preparationCause reply)
         |> withHostContractIdentity reply.HostContractIdentity
+
+    let prepareLocal invocation step failure =
+        local failure |> prepareFrom invocation step
 
     let unknown reply =
         { decode reply with
             Delivery = DeliveryState.Uncertain
         }
         |> encoded
-        |> withHostContractIdentity reply.HostContractIdentity
+        |> fun changed ->
+            { changed with
+                HostContractIdentity = reply.HostContractIdentity
+                AfterPublication = reply.AfterPublication
+            }

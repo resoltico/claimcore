@@ -39,6 +39,18 @@ let frame endpoint input =
     JsonSerializer.Serialize {| endpoint = endpoint; input = input |}
     |> Encoding.UTF8.GetBytes
 
+let preparationCause step kind (reply: JsonElement) =
+    Expect.equal
+        (reply.GetProperty("delivery").GetString())
+        "NOT_SENT"
+        "Preparation did not dispatch"
+
+    let preparation = reply.GetProperty("result").GetProperty("preparationFailure")
+    Expect.equal (preparation.GetProperty("step").GetString()) step "Preparation step"
+    let cause = preparation.GetProperty("cause")
+    Expect.equal (cause.GetProperty("kind").GetString()) kind "Preparation cause kind"
+    cause
+
 let private deliveryFields exitCode (reply: JsonElement) =
     // Caller consumers require the breaking frame metadata even when values are null.
     reply.GetProperty("endpoint") |> ignore

@@ -71,11 +71,11 @@ module private FrameInvocation =
                 }
 
             match! RemoteServiceCall.terminationScope access.Client target cancelled with
-            | Error reply -> return CliReply.forAttempt frame DeliveryState.NotSent reply
+            | Error reply -> return CliReply.prepareFrom frame PreparationStep.Context reply
             | Ok scope ->
                 match Frames.bindInstallation scope.InstallationId frame with
                 | Error failure ->
-                    return CliReply.local failure |> CliReply.forAttempt frame DeliveryState.NotSent
+                    return CliReply.prepareLocal frame PreparationStep.InstallationBinding failure
                 | Ok bound ->
                     return!
                         RemoteServiceCall.send
@@ -121,20 +121,22 @@ module private FrameInvocation =
                         cancelled
             else
                 match! RemoteServiceCall.context access.Client target cancelled with
-                | Error reply -> return reply |> CliReply.forAttempt frame DeliveryState.NotSent
+                | Error reply -> return CliReply.prepareFrom frame PreparationStep.Context reply
                 | Ok context ->
                     match Frames.bindInstallation context.InstallationId frame with
                     | Error reason ->
                         return
-                            CliReply.local reason |> CliReply.forAttempt frame DeliveryState.NotSent
+                            CliReply.prepareLocal frame PreparationStep.InstallationBinding reason
                     | Ok _ when
                         consent
                         |> Option.exists (fun confirm ->
                             not (confirm access.Configuration.Mode context))
                         ->
                         return
-                            CliReply.local ClientFailure.Cancelled
-                            |> CliReply.forAttempt frame DeliveryState.NotSent
+                            CliReply.prepareLocal
+                                frame
+                                PreparationStep.Confirmation
+                                ClientFailure.Cancelled
                     | Ok bound ->
                         let bound =
                             if
@@ -221,7 +223,7 @@ module private FrameInvocation =
                         |> Result.mapError (fun () -> ClientFailure.RecoveryUnavailable))
                 with
                 | Error problem ->
-                    return CliReply.local problem |> CliReply.forAttempt frame DeliveryState.NotSent
+                    return CliReply.prepareLocal frame PreparationStep.Recovery problem
                 | Ok _ when not (current ()) ->
                     return
                         CliReply.local ClientFailure.Cancelled
@@ -249,23 +251,29 @@ module private FrameInvocation =
                                 beforeSend frame)
                             cancelled
 
-                    if current () then
-                        if definitive reply then
-                            RecoveryJournal.remove directory identity |> ignore
-                        else
-                            let refused =
-                                match reply.Frame.Result with
-                                | FrameResult.Reply value ->
-                                    OperationSettlement.ofReply value.Class =
-                                        OperationSettlement.Refused
-                                | FrameResult.HostFailure failure ->
-                                    failure.Phase = Some ExecutionPhase.NotStarted
-                                | FrameResult.LocalFailure _ -> false
+                    if definitive reply then
+                        return
+                            { reply with
+                                AfterPublication =
+                                    Some(fun () ->
+                                        RecoveryJournal.remove directory identity |> ignore)
+                            }
+                    else
+                        let refused =
+                            match reply.Frame.Result with
+                            | FrameResult.Reply value ->
+                                OperationSettlement.ofReply value.Class =
+                                    OperationSettlement.Refused
+                            | FrameResult.HostFailure failure ->
+                                failure.Phase = Some ExecutionPhase.NotStarted
+                            | _ -> false
 
-                            if reply.Frame.Delivery = DeliveryState.Delivered && refused then
-                                RecoveryJournal.markRefused directory identity |> ignore
+                        if
+                            current () && reply.Frame.Delivery = DeliveryState.Delivered && refused
+                        then
+                            RecoveryJournal.markRefused directory identity |> ignore
 
-                    return reply
+                        return reply
         }
 
     let private authenticated
@@ -301,59 +309,66 @@ module private FrameInvocation =
         }
 
     let invoke holder frame beforeSend consent cancelled =
-        authenticated holder cancelled CliReply.local (fun access token ->
-            let transport =
-                {
-                    Configuration = access.Configuration
-                    Client = access.Client
-                    IsCurrent = access.IsCurrent
-                    Clock = TimeProvider.System
-                    JournalDirectory =
-                        fun () ->
-                            RecoveryJournal.location (fun name ->
-                                Environment.GetEnvironmentVariable name |> Option.ofObj)
-                }
+        authenticated
+            holder
+            cancelled
+            (CliReply.prepareLocal frame PreparationStep.Authentication)
+            (fun access token ->
+                let transport =
+                    {
+                        Configuration = access.Configuration
+                        Client = access.Client
+                        IsCurrent = access.IsCurrent
+                        Clock = TimeProvider.System
+                        JournalDirectory =
+                            fun () ->
+                                RecoveryJournal.location (fun name ->
+                                    Environment.GetEnvironmentVariable name |> Option.ofObj)
+                    }
 
-            task {
-                let! reply =
-                    prepared
-                        access.TransferClient
-                        transport
-                        token
-                        frame
-                        beforeSend
-                        consent
-                        cancelled
+                task {
+                    let! reply =
+                        prepared
+                            access.TransferClient
+                            transport
+                            token
+                            frame
+                            beforeSend
+                            consent
+                            cancelled
 
-                if access.IsCurrent token then
-                    let! renew =
-                        task {
-                            if RemoteServiceCall.signInRequired reply then
-                                return true
-                            else
-                                match reply.Frame.Result with
-                                | FrameResult.Reply value when value.Class = ReplyKind.Rejected ->
-                                    let target: RemoteServiceCall.Access =
-                                        {
-                                            Service = access.Configuration.Service
-                                            InstallationId = None
-                                            Authorization = token.Authorization
-                                        }
+                    if access.IsCurrent token then
+                        let! renew =
+                            task {
+                                if RemoteServiceCall.signInRequired reply then
+                                    return true
+                                else
+                                    match reply.Frame.Result with
+                                    | FrameResult.Reply value when value.Class = ReplyKind.Rejected ->
+                                        let target: RemoteServiceCall.Access =
+                                            {
+                                                Service = access.Configuration.Service
+                                                InstallationId = None
+                                                Authorization = token.Authorization
+                                            }
 
-                                    match!
-                                        RemoteServiceCall.context access.Client target cancelled
-                                    with
-                                    | Error status ->
-                                        return RemoteServiceCall.signInRequired status
-                                    | Ok _ -> return false
-                                | _ -> return false
-                        }
+                                        match!
+                                            RemoteServiceCall.context
+                                                access.Client
+                                                target
+                                                cancelled
+                                        with
+                                        | Error status ->
+                                            return RemoteServiceCall.signInRequired status
+                                        | Ok _ -> return false
+                                    | _ -> return false
+                            }
 
-                    if renew && access.IsCurrent token then
-                        do! access.DiscardTokens cancelled
+                        if renew && access.IsCurrent token then
+                            do! access.DiscardTokens cancelled
 
-                return reply
-            })
+                    return reply
+                })
 
     let private expectedAttachment (selection: AttachmentReadRequest) (listed: CliReply) =
         match listed.Frame.Result with
@@ -384,7 +399,7 @@ module private FrameInvocation =
                         Ok(exact, row.Delivery)
                     | None ->
                         Refusal.Access AccessRefusal.ResourceUnavailable
-                        |> HumanReplies.rejection
+                        |> HumanReplies.transferRejection
                         |> AttachmentTransferFailure.Rejected
                         |> AttachmentDownloadFailure.Refused
                         |> Error
@@ -470,7 +485,12 @@ module private FrameInvocation =
                     if current () && RemoteServiceCall.signInRequired reply then
                         do! access.DiscardTokens cancelled
 
-                    return Error(ExportDownloadFailure.Service reply)
+                    return
+                        Error(
+                            ExportDownloadFailure.Service(
+                                CliReply.prepareFrom frame PreparationStep.Context reply
+                            )
+                        )
                 | Ok _ when not (current ()) -> return local ClientFailure.Cancelled
                 | Ok context when
                     Frames.installationId frame |> Option.exists ((<>) context.InstallationId)
@@ -579,18 +599,28 @@ type RemoteFrameProcessor
 
         task {
             let mutable dispatched = frame
+            let mutable handedOff = false
 
-            let! reply =
-                invoke
-                    frame
-                    (fun prepared ->
-                        dispatched <- prepared
-                        delivery.Prepare prepared
-                        delivery.BeforeDispatch prepared)
-                    consent
-                    stopped
+            try
+                let! reply =
+                    invoke
+                        frame
+                        (fun prepared ->
+                            dispatched <- prepared
+                            delivery.Prepare prepared
+                            delivery.BeforeDispatch prepared
+                            handedOff <- true)
+                        consent
+                        stopped
 
-            return dispatched, CliReply.forAttempt dispatched reply.Frame.Delivery reply
+                return dispatched, CliReply.forAttempt dispatched reply.Frame.Delivery reply
+            with :? OperationCanceledException when not handedOff ->
+                return
+                    dispatched,
+                    CliReply.prepareLocal
+                        dispatched
+                        PreparationStep.Authentication
+                        ClientFailure.Cancelled
         }
 
     let exchange frame consent stopped =
@@ -736,6 +766,9 @@ type RemoteFrameProcessor
     member internal _.Deliver(renderReply, reply) = delivery.WriteWith(renderReply, reply)
     member internal _.Failure(error) = delivery.Failure error
 
+    member internal _.Confirm(readLine, ask) = delivery.Confirm(readLine, ask)
+    member internal _.ConfirmWith(readLine, ask) = delivery.ConfirmWith(readLine, ask)
+    member internal _.TryInterruptConfirmation() = delivery.TryInterruptConfirmation()
     member _.Interrupt() = delivery.Interrupt()
 
     member _.Call(stopped) =
@@ -752,9 +785,21 @@ type RemoteFrameProcessor
             delivery.Failure error
 
     member _.Session(stopped: CancellationToken) =
+        let aggregate prior current =
+            match prior, current with
+            | ExitCode.OutcomeUnknown, _
+            | _, ExitCode.OutcomeUnknown -> ExitCode.OutcomeUnknown
+            | ExitCode.Failed, _
+            | _, ExitCode.Failed -> ExitCode.Failed
+            | ExitCode.Rejected, _
+            | _, ExitCode.Rejected -> ExitCode.Rejected
+            | ExitCode.Success, ExitCode.Success -> ExitCode.Success
+            | _ -> invalidOp "Terminal outcomes cannot be aggregated."
+
         try
             let mutable running = true
-            let mutable exitCode = ExitCode.value ExitCode.Success
+            let mutable completed = ExitCode.Success
+            let mutable terminal = None
 
             while running && not stopped.IsCancellationRequested do
                 delivery.BeginFrame()
@@ -764,22 +809,24 @@ type RemoteFrameProcessor
                 | None -> running <- false
                 | Some reply ->
                     delivery.Write reply
+                    let verdict = Frames.verdict reply.Frame
 
-                    exitCode <- reply.ExitCode
-
-                    if
-                        reply.ExitCode = ExitCode.value ExitCode.OutcomeUnknown
-                        || reply.ExitCode = ExitCode.value ExitCode.Cancelled
-                    then
+                    match verdict with
+                    | ExitCode.Cancelled
+                    | ExitCode.InternalError ->
+                        terminal <- Some verdict
                         running <- false
+                    | ExitCode.OutcomeUnknown when Frames.mayChange reply.Frame ->
+                        terminal <- Some verdict
+                        running <- false
+                    | outcome ->
+                        completed <- aggregate completed outcome
+                        running <- incoming <> InputFrame.TooLarge
 
-                if incoming = InputFrame.TooLarge then
-                    running <- false
-
-            if stopped.IsCancellationRequested then
-                ExitCode.value ExitCode.Cancelled
-            else
-                exitCode
+            match terminal with
+            | Some verdict -> ExitCode.value verdict
+            | None when stopped.IsCancellationRequested -> delivery.Interrupt()
+            | None -> ExitCode.value completed
         with error ->
             delivery.Failure error
 

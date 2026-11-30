@@ -4,6 +4,7 @@ open System
 open System.IO
 open System.Text
 open System.Threading
+open System.Threading.Tasks
 open Expecto
 open ClaimCore.Domain
 open ClaimCore.Application.Contracts
@@ -111,11 +112,94 @@ let private interleaved failing =
     Expect.equal code.Value 4 "Interrupt retains mutation uncertainty."
     completeRecords errors original
 
+let private cancelledConfirmation () =
+    use output = new MemoryStream()
+    use errors = new MemoryStream()
+    let delivery = FrameDelivery(output, errors, "en")
+
+    let entered =
+        TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+    let answer =
+        TaskCompletionSource<string option>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+    let readLine () =
+        entered.SetResult()
+        answer.Task.GetAwaiter().GetResult()
+
+    let result =
+        Task.Run(fun () -> delivery.Confirm(readLine, fun read -> read () = Some "yes"))
+
+    try
+        Expect.isTrue (entered.Task.Wait 5000) "The confirmation is waiting on terminal input"
+
+        Expect.equal
+            (delivery.TryInterruptConfirmation())
+            (Some true)
+            "The first signal claims cancellation"
+
+        Expect.equal
+            (delivery.TryInterruptConfirmation())
+            (Some false)
+            "A repeated signal shares the same publication"
+
+        Expect.isTrue (result.Wait 5000) "Cancellation completes without a terminal answer"
+        Expect.isFalse result.Result "The command cannot take the affirmative path"
+
+        let invocation = frame "operation.execute"
+
+        let cancelled =
+            CliReply.prepareLocal invocation PreparationStep.Confirmation ClientFailure.Cancelled
+
+        delivery.Write cancelled
+
+        Expect.equal
+            (output.ToArray())
+            (Array.append cancelled.Bytes [| 10uy |])
+            "The command owns one complete correlated result"
+
+        Expect.equal
+            (delivery.TryInterruptConfirmation())
+            (Some false)
+            "Cancellation remains owned through publication"
+    finally
+        answer.TrySetResult(Some "yes") |> ignore
+
+let private approvedConfirmation () =
+    use output = new MemoryStream()
+    use errors = new MemoryStream()
+    let delivery = FrameDelivery(output, errors, "en")
+
+    Expect.isTrue
+        (delivery.Confirm((fun () -> Some "yes"), fun read -> read () = Some "yes"))
+        "Consent completes"
+
+    let invocation = frame "operation.execute"
+    delivery.BeginFrame()
+    delivery.BeforeDispatch invocation
+
+    Expect.isNone
+        (delivery.TryInterruptConfirmation())
+        "An accepted confirmation does not claim a later signal"
+
+    Expect.equal (delivery.Interrupt()) 4 "Post-dispatch interruption retains normal recovery"
+
+    Expect.stringContains
+        (Encoding.UTF8.GetString(errors.ToArray()))
+        "claimcore operation get"
+        "Recovery guidance survives"
+
 [<Tests>]
 let tests =
     testList
         "CLI signal delivery serialization"
         [
+            testCase
+                "a signal ends one blocked confirmation without duplicate publication"
+                cancelledConfirmation
+            testCase
+                "a signal after confirmed dispatch uses unresolved delivery"
+                approvedConfirmation
             testCase "signal cannot split a normal retry frame" (fun () -> interleaved false)
             testCase "signal cannot split output-loss failure records" (fun () -> interleaved true)
         ]

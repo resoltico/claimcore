@@ -602,13 +602,22 @@ type private Cut =
     | BeforeSnapshot
     | AwaitingAcknowledgement
 
-let private atCut cut services (observe: ServiceContext -> Task<'reply>) change =
+let private atCutWithCancellation cut services (observe: ServiceContext -> Task<'reply>) change =
     task {
         let arrived =
-            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+            TaskCompletionSource<CancellationToken>(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            )
 
         let resume =
             TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let pause (cancellation: CancellationToken) =
+            task {
+                arrived.TrySetResult cancellation |> ignore
+                do! resume.Task.WaitAsync cancellation
+                cancellation.ThrowIfCancellationRequested()
+            }
 
         let paused =
             services
@@ -621,8 +630,7 @@ let private atCut cut services (observe: ServiceContext -> Task<'reply>) change 
                     member _.Read operation =
                         task {
                             if cut = BeforeSnapshot then
-                                arrived.TrySetResult() |> ignore
-                                do! resume.Task.WaitAsync(operation.CancellationToken)
+                                do! pause operation.CancellationToken
 
                             return! store.Read operation
                         }
@@ -632,8 +640,7 @@ let private atCut cut services (observe: ServiceContext -> Task<'reply>) change 
                             let! recorded = store.RecordDisclosure(event, ct)
 
                             if cut = AwaitingAcknowledgement then
-                                arrived.TrySetResult() |> ignore
-                                do! resume.Task.WaitAsync(ct)
+                                do! pause ct
 
                             return recorded
                         }
@@ -642,14 +649,17 @@ let private atCut cut services (observe: ServiceContext -> Task<'reply>) change 
         let observation = observe paused
 
         try
-            do! arrived.Task.WaitAsync(TimeSpan.FromSeconds 15.)
+            let! cancellation = arrived.Task.WaitAsync(TimeSpan.FromSeconds 15.)
             Expect.isFalse observation.IsCompleted "The response stays private at the barrier"
-            do! change ()
+            do! change cancellation
         finally
             resume.TrySetResult() |> ignore
 
         return! observation
     }
+
+let private atCut cut services observe change =
+    atCutWithCancellation cut services observe (fun _ -> change ())
 
 let private acknowledgementReleasesPool () =
     async {
@@ -942,12 +952,7 @@ let private postgresFailureAtHttpBoundary () =
                         ]
 
                     let call endpoint body =
-                        host.CallResponse(
-                            endpoint,
-                            body,
-                            credential,
-                            representation = Representation.Data
-                        )
+                        host.CallResponse(endpoint, body, credential)
 
                     for endpoint, body, media, _ in requests do
                         use! response = call endpoint body
@@ -1104,9 +1109,24 @@ let private postgresFailureAtHttpBoundary () =
                         let! beforeAbort = allEvents fixture
 
                         do!
-                            atCut cut owner read (fun () ->
-                                aborted.Cancel()
-                                Task.FromResult())
+                            atCutWithCancellation cut owner read (fun requestCancellation ->
+                                task {
+                                    Expect.isFalse
+                                        requestCancellation.IsCancellationRequested
+                                        "The request has not been aborted yet"
+
+                                    let observed =
+                                        TaskCompletionSource(
+                                            TaskCreationOptions.RunContinuationsAsynchronously
+                                        )
+
+                                    use _registration =
+                                        requestCancellation.Register(fun () ->
+                                            observed.TrySetResult() |> ignore)
+
+                                    aborted.Cancel()
+                                    do! observed.Task.WaitAsync(TimeSpan.FromSeconds 15.)
+                                })
 
                         let! afterAbort = allEvents fixture
                         let expected = if cut = BeforeSnapshot then 0 else 1

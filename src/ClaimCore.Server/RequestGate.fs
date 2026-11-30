@@ -134,13 +134,10 @@ module RequestGate =
             String.Equals(supplied, "same-origin", StringComparison.OrdinalIgnoreCase)
 
     let private contentType (context: HttpContext) =
-        match context.Request.ContentType |> Option.ofObj with
-        | None -> false
-        | Some supplied ->
-            let parts = supplied.Split(';', StringSplitOptions.None)
-            let mediaType = (parts[0]).Trim()
-
-            String.Equals(mediaType, "application/json", StringComparison.OrdinalIgnoreCase)
+        context.Request.Headers.ContentType
+        |> Seq.map string
+        |> Seq.toList
+        |> HttpJson.acceptsMedia
 
     let private postShapeWith acceptsMedia origin maximumBytes context =
         if not (trustedConnection origin context) then

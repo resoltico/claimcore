@@ -21,7 +21,7 @@ module internal RouteSupport =
     let markDispatched (context: HttpContext) = context.Items[dispatchKey] <- box false
     let markCompleted (context: HttpContext) = context.Items[dispatchKey] <- box true
 
-    let hostFailure context reason =
+    let private failure context reason =
         HttpHeaders.noStore context
 
         if reason = HostFailureReason.RateLimited then
@@ -33,6 +33,16 @@ module internal RouteSupport =
 
         RequestLog.hostFailure context
         WebWire.hostFailure reason
+
+    let hostFailure context reason =
+        if reason = HostFailureReason.MethodRejected then
+            invalidArg (nameof reason) "Method refusals require an Allow header."
+
+        failure context reason
+
+    let methodRejected (context: HttpContext) first remaining =
+        context.Response.Headers.Allow <- String.concat ", " (first :: remaining)
+        failure context HostFailureReason.MethodRejected
 
     let gateFailure context =
         function
@@ -97,8 +107,15 @@ module internal RouteSupport =
             try
                 do! next.Invoke context
 
-                if context.Response.StatusCode = 405 && not context.Response.HasStarted then
-                    do! (hostFailure context HostFailureReason.MethodRejected).ExecuteAsync context
+                if
+                    context.Response.StatusCode = 405
+                    && not context.Response.HasStarted
+                    && not (RequestLog.hasReply context)
+                then
+                    match context.Response.Headers.Allow |> Seq.map string |> Seq.toList with
+                    | first :: rest when not (String.IsNullOrWhiteSpace first) ->
+                        do! (methodRejected context first rest).ExecuteAsync context
+                    | _ -> ()
             with
             | :? OperationCanceledException as cancelled when
                 StorageFailureLog.clientDisconnected ()

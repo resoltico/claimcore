@@ -145,12 +145,20 @@ type internal ShellTerminal(write: string -> unit, maximumCharacters: int) =
             draft <- ""
             buffer.Clear() |> ignore
             activePrompt <- prompt
-            write prompt
+
+            if prompt.Length > 0 then
+                write prompt
 
             if requested.CurrentCount = 0 then
                 requested.Release() |> ignore
 
             completion.Task)
+
+    member _.CancelRead() =
+        lock gate (fun () ->
+            let hadText = buffer.Length > 0
+            buffer.Clear() |> ignore
+            complete (ShellLine.Interrupted hadText))
 
     member _.Interrupt() =
         lock gate (fun () ->

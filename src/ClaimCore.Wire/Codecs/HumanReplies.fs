@@ -5,6 +5,12 @@ open ClaimCore.Application.Contracts
 open ClaimCore.Presentation
 open ClaimCore.Json
 
+type TransferRejection =
+    {
+        Diagnostic: Refusal
+        Advice: HumanAdvice
+    }
+
 /// Adapt already authorized outcomes to human messages; never load or decide a second result.
 module HumanReplies =
     let private arguments values =
@@ -75,6 +81,23 @@ module HumanReplies =
             HumanAdvice.Message = { message with Arguments = parameters }
             Action = Refusals.action refusal
         }
+
+    let transferRejection refusal =
+        {
+            Diagnostic = refusal
+            Advice = refusalAdvice refusal
+        }
+
+    let transferRejectionCodec =
+        Codec.record (fun diagnostic advice ->
+            {
+                Diagnostic = diagnostic
+                Advice = advice
+            })
+        |> Codec.field "diagnostic" _.Diagnostic DiagnosticCodecs.scopedDiagnostic
+        |> Codec.field "advice" _.Advice PresentedMessageCodecs.advice
+        |> Codec.build
+        |> Codec.named "TransferRejection"
 
     let private inputIssue (issue: InputIssue) =
         let target = TaskInputIssue.ofDomain issue

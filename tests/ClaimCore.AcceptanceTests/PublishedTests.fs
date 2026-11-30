@@ -560,12 +560,10 @@ let private inputBoundaries fixture =
 
     requireWrongStateDelivery environment
 
+    let cause = preparationCause "AUTHENTICATION" "LOCAL_FAILURE" wrongState
+
     Expect.equal
-        (wrongState
-            .GetProperty("result")
-            .GetProperty("localFailure")
-            .GetProperty("code")
-            .GetString())
+        (cause.GetProperty("localFailure").GetProperty("code").GetString())
         "AUTHENTICATION_FAILED"
         "Forged PKCE state refuses"
 

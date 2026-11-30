@@ -210,7 +210,11 @@ let private rendered exampleName customize verify =
     let frame =
         {
             Endpoint = Some(ClaimCore.Tests.CliReplies.endpointId endpoint)
-            OperationId = None
+            OperationId =
+                JsonValue.tryMember "operationId" value
+                |> Option.map (fun operation ->
+                    Codec.uuid.Read "$.operationId" operation
+                    |> Result.defaultWith (string >> failtest))
             Delivery = DeliveryState.Delivered
             Result =
                 FrameResult.Reply(

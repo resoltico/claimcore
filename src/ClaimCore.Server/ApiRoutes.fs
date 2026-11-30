@@ -11,6 +11,7 @@ open ClaimCore.Application
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Antiforgery
 open Microsoft.AspNetCore.Http
+open Microsoft.AspNetCore.Http.Features
 open Microsoft.Extensions.DependencyInjection
 open ClaimCore.Server.Composition
 
@@ -164,29 +165,42 @@ module internal ApiRoutes =
         | true, values when values.Count = 1 -> string values[0] = ContractIdentity.value
         | _ -> false
 
+    let internal withoutRepresentation (context: HttpContext) =
+        not (context.Request.Headers.ContainsKey Representation.HeaderName)
+
+    let private methods =
+        ApiRouting.routes
+        |> List.map (fun (path, method, _) -> path, method.Method)
+        |> Map.ofList
+
     let ingress (context: HttpContext) (next: RequestDelegate) : Task =
         task {
-            if
-                (Option.ofObj context.Request.Path.Value
-                 |> Option.exists (fun path ->
-                     path = ExportTransport.path || (AttachmentTransport.tryPath path).IsSome))
-                && context.Request.Method <> "POST"
-            then
-                do!
-                    (RouteSupport.hostFailure context HostFailureReason.MethodRejected).ExecuteAsync
-                        context
-            else
-                match
-                    Api.all
-                    |> List.tryFind (fun endpoint ->
-                        Some(Api.path endpoint) = Option.ofObj context.Request.Path.Value)
-                with
-                | Some endpoint when context.Request.Method <> (Api.method endpoint).Method ->
+            if context.Request.Path.StartsWithSegments(PathString "/api") then
+                let exactPath =
+                    let path = Option.ofObj context.Request.Path.Value
+
+                    match
+                        context.Features.Get<IHttpRequestFeature>()
+                        |> Option.ofObj
+                        |> Option.map _.RawTarget
+                    with
+                    | Some raw when raw.Length > 0 ->
+                        let query = raw.IndexOf '?'
+                        let target = if query < 0 then raw else raw.Substring(0, query)
+                        if Some target = path then path else None
+                    | _ -> path
+
+                match exactPath |> Option.bind (fun path -> Map.tryFind path methods) with
+                | Some method when context.Request.Method = method -> do! next.Invoke context
+                | Some method ->
+                    do! (RouteSupport.methodRejected context method []).ExecuteAsync context
+                | None ->
                     do!
-                        (RouteSupport.hostFailure context HostFailureReason.MethodRejected)
+                        (RouteSupport.hostFailure context HostFailureReason.EndpointMissing)
                             .ExecuteAsync
                             context
-                | _ -> do! next.Invoke context
+            else
+                do! next.Invoke context
         }
 
     let internal admitPost
@@ -220,11 +234,7 @@ module internal ApiRoutes =
         }
 
     let internal admit (configuration: WebConfiguration) context =
-        admitPost
-            RequestGate.actorPost
-            configuration.RequestGate.MaximumJsonBytes
-            configuration
-            context
+        admitPost RequestGate.actorPost Limits.MaximumRequestBytes configuration context
 
     let private workload endpoint =
         if Api.effect endpoint = EndpointEffect.Read then
@@ -232,16 +242,12 @@ module internal ApiRoutes =
         else
             RequestWorkload.Write
 
-    let private input
-        (handler: ClaimCore.Server.Route)
-        (configuration: WebConfiguration)
-        (context: HttpContext)
-        =
+    let private input (handler: ClaimCore.Server.Route) (context: HttpContext) =
         task {
-            match! HttpBody.readRequest configuration.RequestGate.MaximumJsonBytes context with
+            match! HttpBody.readRequest Limits.MaximumRequestBytes context with
             | Error problem -> return Error(RouteSupport.inputFailure context problem)
             | Ok bytes ->
-                match StrictJson.read configuration.RequestGate.MaximumJsonBytes bytes with
+                match StrictJson.read Limits.MaximumRequestBytes bytes with
                 | Error _ ->
                     return Error(RouteSupport.hostFailure context HostFailureReason.InputInvalid)
                 | Ok value ->
@@ -322,7 +328,7 @@ module internal ApiRoutes =
                             lease.Dispose()
                             raise error
 
-                        match! input handler configuration context with
+                        match! input handler context with
                         | Error result -> return result
                         | Ok prepared ->
                             prepared.OperationId

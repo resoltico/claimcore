@@ -1206,10 +1206,10 @@ let private hostTransfer () =
             "Unavailable preview remains a typed refusal"
 
         match Codec.decode Limits.MaximumResponseBytes AttachmentTransport.failure previewBytes with
-        | Ok(AttachmentTransferFailure.Rejected(ClaimCore.Presentation.HumanRejection.Refused advice)) ->
+        | Ok(AttachmentTransferFailure.Rejected rejection) ->
             Expect.equal
-                advice.Message.MessageId
-                "diagnostic.ATTACHMENT_PREVIEW_UNAVAILABLE"
+                (DiagnosticCodecs.code rejection.Diagnostic)
+                "ATTACHMENT_PREVIEW_UNAVAILABLE"
                 "Preview refusal has its own Core wording"
         | other -> failtestf "Expected preview-unavailable refusal: %A" other
     }

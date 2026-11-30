@@ -41,17 +41,12 @@ module internal ExportRoutes =
             RecordedBy = None
         }
 
-    let private selection configuration (context: HttpContext) =
+    let private selection (context: HttpContext) =
         task {
-            match! HttpBody.readRequest configuration.RequestGate.MaximumJsonBytes context with
+            match! HttpBody.readRequest Limits.MaximumRequestBytes context with
             | Error problem -> return Error(RouteSupport.inputFailure context problem)
             | Ok bytes ->
-                match
-                    Codec.decode
-                        configuration.RequestGate.MaximumJsonBytes
-                        ExportTransport.request
-                        bytes
-                with
+                match Codec.decode Limits.MaximumRequestBytes ExportTransport.request bytes with
                 | Error _ ->
                     return Error(RouteSupport.hostFailure context HostFailureReason.InputInvalid)
                 | Ok value -> return Ok value
@@ -87,19 +82,11 @@ module internal ExportRoutes =
         task {
             HttpHeaders.noStore context
 
-            let representation =
-                match context.Request.Headers.TryGetValue Representation.HeaderName with
-                | true, values -> Some(values |> Seq.map string |> Seq.toList)
-                | _ -> None
-                |> Representation.select
+            let window = pageWindow context
 
-            if Option.ofObj context.Request.Path.Value <> Some ExportTransport.path then
-                return RouteSupport.hostFailure context HostFailureReason.EndpointMissing
-            elif context.Request.Method <> "POST" then
-                return RouteSupport.hostFailure context HostFailureReason.MethodRejected
-            elif not (ApiRoutes.handshake context) then
+            if not (ApiRoutes.handshake context) then
                 return RouteSupport.hostFailure context HostFailureReason.ContractMismatch
-            elif Result.isError representation || Result.isError (pageWindow context) then
+            elif not (ApiRoutes.withoutRepresentation context) || Result.isError window then
                 return RouteSupport.hostFailure context HostFailureReason.InputInvalid
             else
                 match! ApiRoutes.admit configuration context with
@@ -123,10 +110,10 @@ module internal ExportRoutes =
                             lease.Dispose()
                             raise error
 
-                        match! selection configuration context with
+                        match! selection context with
                         | Error result -> return result
                         | Ok selection ->
-                            let window = pageWindow context |> Result.defaultValue None
+                            let window = window |> Result.defaultValue None
 
                             match ApiRoutes.installationBinding context with
                             | None ->
@@ -208,7 +195,8 @@ module internal ExportRoutes =
 
                                                             let! prepared =
                                                                 CsvExport.materializeWindow
-                                                                    Limits.MaximumResponseBytes
+                                                                    ExportTransport
+                                                                        .MaximumObjectBytes
                                                                     page
                                                                     budget.Token
                                                                     (CsvExport.traversalAt
@@ -256,7 +244,7 @@ module internal ExportRoutes =
                                                                         Error(
                                                                             ExportFailure.Rejected(
                                                                                 HumanReplies
-                                                                                    .rejection
+                                                                                    .transferRejection
                                                                                     refusal
                                                                             )
                                                                         )

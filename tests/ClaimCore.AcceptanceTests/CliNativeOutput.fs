@@ -164,16 +164,20 @@ let private noMutation fixture =
         let result =
             run fixture fixture.Environment "call" destination (frame "context" {| |})
 
-        Expect.equal result.ExitCode 0 "Closed stdout on a read ends quietly"
+        Expect.equal result.ExitCode 3 "Closed stdout fails a published structured read"
         Expect.isEmpty result.StandardError "No misleading failure diagnostic"
 
     let missing = Dictionary<string, string>()
     let result = run fixture missing "call" "broken" (frame "context" {| |})
-    Expect.equal result.ExitCode 0 "A closed stdout read does not become an uncertain mutation"
+
+    Expect.equal
+        result.ExitCode
+        3
+        "A closed stdout read fails without implying mutation uncertainty"
 
     for command in [ "help"; "version" ] do
         let result = run fixture missing command "broken" [||]
-        Expect.equal result.ExitCode 0 "Closed discovery stdout is quiet"
+        Expect.equal result.ExitCode 3 "Closed output fails at the root command catcher"
         Expect.isEmpty result.StandardError "No before-dispatch diagnostic"
 
     Expect.isTrue

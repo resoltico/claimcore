@@ -20,7 +20,6 @@ type WebSetting =
     | OidcApiAudience
     | OidcCliClientId
     | OidcServiceClientIds
-    | JsonLimit
     | CorePermits
     | CoreQueue
     | LoginPermits
@@ -66,7 +65,6 @@ module WebSettings =
             WebSetting.OidcApiAudience, "CLAIMCORE_OIDC_API_AUDIENCE"
             WebSetting.OidcServiceClientIds, "CLAIMCORE_OIDC_SERVICE_CLIENT_IDS"
             WebSetting.OidcCliClientId, "CLAIMCORE_OIDC_CLI_CLIENT_ID"
-            WebSetting.JsonLimit, "CLAIMCORE_WEB_MAX_JSON_BYTES"
             WebSetting.CorePermits, "CLAIMCORE_WEB_CORE_PERMITS"
             WebSetting.CoreQueue, "CLAIMCORE_WEB_CORE_QUEUE"
             WebSetting.LoginPermits, "CLAIMCORE_WEB_LOGIN_PERMITS"

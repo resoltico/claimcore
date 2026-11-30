@@ -156,8 +156,8 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` nolasa vienu JSON pieprasījumu no standarta ievades; `batch` nolasa vienu pieprasījumu katrā rindā.\nJa izmaiņas pieprasījumam nav operācijas ID, CLI to izveido un izdrukā.\nPrecīzu formātu un ierobežojumus skatiet docs/integrating.md#cli-use.",
-    "source": "e0e3d82a77d4"
+    "text": "`call` nolasa vienu JSON pieprasījumu no standarta ievades; `batch` nolasa vienu pieprasījumu katrā rindā.\nJa izmaiņas pieprasījumam nav operācijas ID, CLI to izveido un izdrukā.\nPrecīzu formātu un ierobežojumus skatiet docs/integrating.md#cli-use.\nPieprasījuma rezultātu lasiet tā stdout kadrā, bet visas izpildes rezultātu nosakiet pēc batch izejas koda. Ievades beigās prioritāte ir neizlemtiem rezultātiem (4), tad kļūdām (3), atteikumiem (2) un panākumiem (0). Neapstiprināts ieraksts, atcelšana, ievade bez drošas kadra robežas vai izvades kļūme aptur batch. Mašīnlasāmas izvades kļūme dod kodu 3 vai 4, ja ieraksts nav apstiprināts.",
+    "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
     "text": "Komandām izmantojiet {command}.",

@@ -12,15 +12,16 @@ let tests =
         "transport representation negotiation"
         [
             testCase
-                "missing selects DATA and header values normalize without unknown fallback"
+                "missing selects DATA and only one exact token with optional HTTP whitespace is admitted"
                 (fun () ->
                     for header, expected in
                         [
                             None, Ok Representation.Data
-                            Some [ "human" ], Ok Representation.Human
-                            Some [ "dAtA" ], Ok Representation.Data
-                            Some [ " HUMAN\t"; "human" ], Ok Representation.Human
-                            Some [ "DATA, data" ], Ok Representation.Data
+                            Some [ "human" ], Error()
+                            Some [ "dAtA" ], Error()
+                            Some [ " HUMAN\t" ], Ok Representation.Human
+                            Some [ "DATA"; "DATA" ], Error()
+                            Some [ "DATA, data" ], Error()
                             Some [], Error()
                             Some [ "" ], Error()
                             Some [ "SCREEN" ], Error()

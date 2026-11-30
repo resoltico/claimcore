@@ -91,7 +91,7 @@ let private previewInput (body: string) =
     |> Codec.decode Limits.MaximumRequestBytes Api.operationPreview.Input
     |> required
 
-let private previewReply (input: OperationSubmission) =
+let private previewCore (input: OperationSubmission) =
     let binding = (Submissions.command input).Binding
     let snapshot = ResponseExamples.snapshot
 
@@ -104,17 +104,18 @@ let private previewReply (input: OperationSubmission) =
             }
         | None -> snapshot
 
-    let reviewed =
-        Reviews.caseReview
-            input.Task
-            binding
-            (Some snapshot)
-            selected
-            {
-                ProductVersion = "synthetic"
-                Basis = DomainInputs.workBasis
-            }
-        |> HumanReviewDocument.ofSubmission input
+    Reviews.caseReview
+        input.Task
+        binding
+        (Some snapshot)
+        selected
+        {
+            ProductVersion = "synthetic"
+            Basis = DomainInputs.workBasis
+        }
+
+let private previewReply (input: OperationSubmission) =
+    let reviewed = previewCore input |> HumanReviewDocument.ofSubmission input
 
     RepresentationReply.Human
         {
@@ -163,6 +164,148 @@ let tests =
         "reviewed native transport boundaries"
         [
             testCase
+                "JSON ID confirmation preserves correlation and dispatches only a preview"
+                (fun () ->
+                    for answer in [ Some "wrong"; None ] do
+                        let calls = ResizeArray<string>()
+
+                        use handler =
+                            new CliTransportFixture.Handler(fun request ->
+                                task {
+                                    let path = (request.RequestUri |> nonNull).AbsolutePath
+                                    calls.Add path
+
+                                    match path with
+                                    | "/api/context" ->
+                                        return
+                                            reply (contextReply Representation.Data installation)
+                                    | "/api/operation.preview" ->
+                                        let! body =
+                                            (request.Content |> nonNull).ReadAsStringAsync()
+
+                                        let input = previewInput body
+
+                                        let value =
+                                            RepresentationReply.Data
+                                                {
+                                                    PreviewReply.OperationId = input.OperationId
+                                                    Outcome =
+                                                        Outcome.Succeeded(
+                                                            Previewed.Reviewed(previewCore input)
+                                                        )
+                                                }
+
+                                        return
+                                            reply (Codec.encode Api.operationPreview.Output value)
+                                    | _ ->
+                                        return failtest "Declined consent cannot dispatch a write"
+                                })
+
+                        use client = new HttpClient(handler)
+                        use output = new MemoryStream()
+                        use errors = new MemoryStream()
+                        let clock = Clock()
+
+                        use processor =
+                            RemoteFrameProcessor.ForAuthenticatedTest(
+                                {
+                                    Input = Stream.Null
+                                    Output = output
+                                    Errors = errors
+                                },
+                                {
+                                    Configuration = configuration
+                                    Client = client
+                                    IsCurrent = (fun _ -> true)
+                                    Clock = clock
+                                    JournalDirectory = (fun () -> failtest "No journal allocation")
+                                },
+                                token clock
+                            )
+
+                        let operation = OperationIds.fresh ()
+
+                        let io =
+                            {
+                                Output = output
+                                Errors = errors
+                                ReadConfirmation = None
+                                Review =
+                                    {
+                                        IsInteractive = true
+                                        ReadLine = (fun () -> answer)
+                                        Write =
+                                            (fun _ ->
+                                                failtest
+                                                    "Machine confirmation cannot use the human sink")
+                                    }
+                            }
+
+                        let exit =
+                            VerbRunner.run
+                                io
+                                processor
+                                [
+                                    "case"
+                                    "erase"
+                                    "--case-id"
+                                    "10000000-0000-4000-8000-000000000001"
+                                    "--expected-revision"
+                                    "1"
+                                    "--erasure-review-token"
+                                    "1"
+                                    "--operation-id"
+                                    operation.ToString("D")
+                                    "--format"
+                                    "json"
+                                ]
+                                CancellationToken.None
+                            |> sync
+
+                        Expect.equal exit 130 "A declined terminal confirmation is cancellation"
+
+                        Expect.sequenceEqual
+                            calls
+                            [ "/api/context"; "/api/operation.preview" ]
+                            "Only scope acquisition and preview run"
+
+                        let bytes = output.ToArray()
+
+                        Expect.equal
+                            (bytes |> Array.filter ((=) 10uy) |> Array.length)
+                            1
+                            "Exactly one newline-framed result"
+
+                        Expect.equal (Array.last bytes) 10uy "The machine result ends with LF"
+                        let frame = Frames.decode bytes |> required
+
+                        Expect.equal
+                            frame.Endpoint
+                            (Some Api.operationExecute.Id)
+                            "The frame identifies the intended action"
+
+                        Expect.equal
+                            frame.OperationId
+                            (Some operation)
+                            "The frame retains the previewed operation"
+
+                        Expect.equal frame.Delivery DeliveryState.NotSent "The action was not sent"
+
+                        match frame.Result with
+                        | FrameResult.PreparationFailure {
+                                                             Step = PreparationStep.Confirmation
+                                                             Cause = PreparationCause.LocalFailure CliFailure.Cancelled
+                                                         } -> ()
+                        | _ -> failtest "Expected a confirmation preparation result"
+
+                        let guidance = Encoding.UTF8.GetString(errors.ToArray())
+                        Expect.stringContains guidance "to confirm" "The prompt uses stderr"
+
+                        Expect.stringContains
+                            guidance
+                            "Not recorded."
+                            "Cancellation guidance uses stderr")
+            testCase
                 "invalid grant scopes stop ordinary, preview, dry-run and interactive dispatch"
                 (fun () ->
                     let id = "10000000-0000-4000-8000-000000000002"
@@ -205,6 +348,7 @@ let tests =
                                     {
                                         Output = output
                                         Errors = errors
+                                        ReadConfirmation = None
                                         Review =
                                             {
                                                 IsInteractive = interactive
@@ -259,9 +403,9 @@ let tests =
                     for preview, outcome, exit in
                         [
                             Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable),
-                            "REJECTED",
+                            "CORE_REFUSAL",
                             2
-                            Outcome.Failed CoreFault.StoreUnavailable, "FAILED", 3
+                            Outcome.Failed CoreFault.StoreUnavailable, "CORE_FAULT", 3
                         ] do
                         use output = new MemoryStream()
                         use errors = new MemoryStream()
@@ -296,6 +440,7 @@ let tests =
                             {
                                 Output = output
                                 Errors = errors
+                                ReadConfirmation = None
                                 Review =
                                     {
                                         IsInteractive = false
@@ -343,10 +488,20 @@ let tests =
 
                         use document = System.Text.Json.JsonDocument.Parse(ReadOnlyMemory bytes)
 
-                        Expect.stringContains
-                            (document.RootElement.GetRawText())
+                        let preparation =
+                            document.RootElement
+                                .GetProperty("result")
+                                .GetProperty("preparationFailure")
+
+                        Expect.equal
+                            (preparation.GetProperty("step").GetString())
+                            "ATTACHMENT_PREVIEW"
+                            "Step retains its own contract"
+
+                        Expect.equal
+                            (preparation.GetProperty("cause").GetProperty("kind").GetString())
                             outcome
-                            "Terminal outcome survives the mapping")
+                            "Core cause stays distinct")
 
             testCase "a credential retired during preparation refuses without dispatch" (fun () ->
                 let clock = Clock()
@@ -409,7 +564,13 @@ let tests =
                     "No protected call was dispatched"
 
                 match decoded.Result with
-                | FrameResult.LocalFailure CliFailure.AuthenticationFailed -> ()
+                | FrameResult.PreparationFailure {
+                                                     Step = PreparationStep.Context
+                                                     Cause = PreparationCause.Requester RequesterKind.SignInRequired
+                                                 } ->
+                    Expect.isTrue
+                        (RemoteServiceCall.signInRequired response)
+                        "The observed requester state drives renewal"
                 | _ -> failtest "Preparation requires fresh authentication"
 
                 Expect.equal
@@ -616,7 +777,9 @@ let tests =
                             {
                                 Exchange =
                                     (fun frame cancelled -> processor.Exchange(frame, cancelled))
-                                Deliver = fun _ _ -> ()
+                                Deliver =
+                                    fun _ response ->
+                                        processor.Deliver((fun value -> value.Bytes), response)
                             }
 
                         let allocated = Guid.CreateVersion7(clock.GetUtcNow())
@@ -777,6 +940,7 @@ let tests =
                         {
                             Output = output
                             Errors = errors
+                            ReadConfirmation = None
                             Review = console
                         }
 
@@ -993,6 +1157,7 @@ let tests =
                                 {
                                     Output = output
                                     Errors = errors
+                                    ReadConfirmation = None
                                     Review =
                                         {
                                             IsInteractive = false

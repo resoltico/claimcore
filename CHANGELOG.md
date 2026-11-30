@@ -3,7 +3,12 @@
 ## [Unreleased]
 
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Keep matching earlier software and keys for earlier backups and operation lookups.
-- Update server, Web, CLI and [API clients](docs/integrating.md#case-attachment-transfers) together. Current attachment transfers carry a verified delivery expectation.
+- Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together. Use exact paths and singleton headers. Omit the representation header on binary reads and CSV.
+- Update [CLI automation](docs/integrating.md#cli-use) for aggregate batch exits, nonzero incomplete output and correlated `NOT_SENT` preparation failures. Read individual frames for request outcomes.
+- For named JSON verbs, read confirmation guidance on stderr. Cancelled consent produces one correlated `NOT_SENT` frame and exits 130.
+- Remove `CLAIMCORE_WEB_MAX_JSON_BYTES` from deployments. The fixed JSON request cap is 65,536 bytes, and OpenAPI publishes the byte profile.
+- Generic JSON admits escaped U+0000 in names and values. OpenAPI declares the installation binding required on successful CSV responses.
+- Use typed CSV and attachment refusal codes for automation. Attachment transfers still require verified delivery metadata. Wrong-method replies include `Allow`.
 - Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
 - Identify payment entries by reference and payment ID before choosing. Review the former entry, replacement and exact per-currency changes.
 - Review effective capabilities before changing roles. Authorized receipts say when the recorded request left assignments unchanged.

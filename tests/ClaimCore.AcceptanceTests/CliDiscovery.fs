@@ -41,7 +41,8 @@ let private configurationRefusals (fixture: PublishedFixture.Fixture) =
         use document = JsonDocument.Parse result.StandardOutput
 
         let parameters =
-            document.RootElement.GetProperty("result").GetProperty("localFailure")
+            (CliCalls.preparationCause "AUTHENTICATION" "LOCAL_FAILURE" document.RootElement)
+                .GetProperty("localFailure")
 
         Expect.equal
             (parameters.GetProperty("setting").GetString())
@@ -100,7 +101,8 @@ let private missingConfiguration
     use document = JsonDocument.Parse configured.StandardOutput
 
     let parameters =
-        document.RootElement.GetProperty("result").GetProperty("localFailure")
+        (CliCalls.preparationCause "AUTHENTICATION" "LOCAL_FAILURE" document.RootElement)
+            .GetProperty("localFailure")
 
     Expect.equal
         (parameters.GetProperty("setting").GetString())

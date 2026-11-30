@@ -32,28 +32,67 @@ module CliSchemas =
             Schema.Object([ "localFailure", Frames.failureCodec.Schema ], [])
         ]
 
-    let private frame endpoint results =
+    let private frame endpoint delivery results =
         Schema.Object(
             [
                 "endpoint", endpoint
                 "operationId", (Codec.nullable Codec.uuid).Schema
-                "delivery",
-                Schema.OneOf(
-                    [ "NOT_SENT"; "DELIVERED"; "UNCERTAIN" ] |> List.map Schema.Const,
-                    None
-                )
+                "delivery", delivery
                 "result", Schema.OneOf(results, None)
             ],
             []
         )
 
     let response =
+        let delivery =
+            Vocabulary.tokens DeliveryState.vocabulary
+            |> List.map Schema.Const
+            |> fun variants -> Schema.OneOf(variants, None)
+
+        let preparation =
+            Schema.Object([ "preparationFailure", Frames.preparationCodec.Schema ], [])
+
         let endpoints =
             Api.all
-            |> List.map (fun endpoint ->
-                frame (Schema.Const endpoint.Token) (endpoint.OutputSchema :: failures))
+            |> List.collect (fun endpoint ->
+                let token = Schema.Const endpoint.Token
 
-        Schema.OneOf(frame Schema.Null failures :: endpoints, None)
+                [
+                    frame token delivery (endpoint.OutputSchema :: failures)
+                    frame token (Schema.Const "NOT_SENT") [ preparation ]
+                ])
+
+        Schema.OneOf(frame Schema.Null delivery failures :: endpoints, None)
+
+    let framing name =
+        match name with
+        | "invocation"
+        | "response" ->
+            let invocation = name = "invocation"
+
+            JsonValue.Object
+                [
+                    "maximumBytes",
+                    JsonValue.Integer(
+                        int64 (
+                            if invocation then
+                                FrameReader.MaximumBytes
+                            else
+                                Frames.maximumReplyBytes
+                        )
+                    )
+                    "maximumDepth", JsonValue.Integer(int64 Frames.maximumDepth)
+                    "delimiter",
+                    JsonValue.String(
+                        if invocation then
+                            "Batch: LF excluded, CR counts. EOF may end the last frame. Call: entire stdin counts."
+                        else
+                            "One LF after each frame, excluded from the byte limit."
+                    )
+                    "payloadProfile", HttpJson.profile
+                ]
+            |> Some
+        | _ -> None
 
     let internal recoveryList =
         Codec.record (fun records damaged ->
@@ -74,6 +113,8 @@ module CliSchemas =
 
     let definitions =
         SchemaDefinitions.merge OpenApi.definitions Frames.failureCodec.Definitions
+        |> fun definitions ->
+            SchemaDefinitions.merge definitions Frames.preparationCodec.Definitions
         |> fun definitions -> SchemaJson.reachable definitions [ invocation; response ]
 
     /// Named exports are shared by schema admission, help and lookup.

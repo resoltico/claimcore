@@ -4,6 +4,7 @@ open System
 open System.Collections.Generic
 open System.Text
 open System.Text.Json
+open System.Text.RegularExpressions
 
 /// Fixed reasons and paths contain no submitted values or exception messages.
 type Problem = { Path: string; Reason: string }
@@ -25,6 +26,11 @@ module StrictJson =
     [<Literal>]
     let MaximumDepth = 32
 
+    let integerGrammar = "-?(?:0|[1-9][0-9]*)"
+
+    let private integerToken =
+        Regex("\\A" + integerGrammar + "\\z", RegexOptions.CultureInvariant)
+
     exception private ProfileViolation of string
     exception private DuplicateMember
 
@@ -40,8 +46,7 @@ module StrictJson =
 
     let private integer (element: JsonElement) =
         let raw = element.GetRawText()
-        let digits = if raw.StartsWith '-' then raw.Substring 1 else raw
-        let lexical = digits.Length > 0 && digits |> Seq.forall Char.IsAsciiDigit
+        let lexical = integerToken.IsMatch raw
 
         match element.TryGetInt64() with
         | true, value when
@@ -77,7 +82,7 @@ module StrictJson =
         | JsonValueKind.Null -> JsonValue.Null
         | _ -> reject "unsupported JSON value"
 
-    let readClassified maximumBytes (bytes: byte array) =
+    let private readProfile maximumDepth maximumBytes admitRoot (bytes: byte array) =
         let fail kind reason =
             Error
                 {
@@ -94,9 +99,10 @@ module StrictJson =
                 use document =
                     JsonDocument.Parse(
                         ReadOnlyMemory bytes,
-                        JsonDocumentOptions(MaxDepth = MaximumDepth)
+                        JsonDocumentOptions(MaxDepth = maximumDepth)
                     )
 
+                admitRoot document.RootElement
                 Ok(ofElement document.RootElement)
             with
             | DuplicateMember ->
@@ -111,6 +117,29 @@ module StrictJson =
                 fail JsonFailureReason.Schema "document violates the integer-only I-JSON profile"
             | :? InvalidOperationException ->
                 fail JsonFailureReason.Schema "document contains malformed Unicode"
+
+    let readClassifiedWithDepth maximumDepth maximumBytes =
+        readProfile maximumDepth maximumBytes ignore
+
+    let readClassified = readClassifiedWithDepth MaximumDepth
+
+    let readWithDepth maximumDepth maximumBytes bytes =
+        readClassifiedWithDepth maximumDepth maximumBytes bytes
+        |> Result.mapError _.Problem
+
+    /// Check a wrapped member against its own byte allocation before interpreting the envelope.
+    let readEnvelope maximumDepth maximumBytes (memberName: string) maximumMemberBytes bytes =
+        let admitMember (root: JsonElement) =
+            if root.ValueKind = JsonValueKind.Object then
+                match root.TryGetProperty memberName with
+                | true, memberValue when
+                    Encoding.UTF8.GetByteCount(memberValue.GetRawText()) > maximumMemberBytes
+                    ->
+                    reject "wrapped JSON payload exceeds its byte limit"
+                | _ -> ()
+
+        readProfile maximumDepth maximumBytes admitMember bytes
+        |> Result.mapError _.Problem
 
     let read maximumBytes bytes =
         readClassified maximumBytes bytes |> Result.mapError _.Problem

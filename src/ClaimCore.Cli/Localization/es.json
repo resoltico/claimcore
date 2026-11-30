@@ -129,8 +129,8 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` lee una solicitud JSON desde stdin; `batch` lee una solicitud por línea.\nSi una solicitud de cambio no tiene ID de operación, la CLI lo crea y lo imprime.\nConsulta el formato y los límites en docs/integrating.md#cli-use.",
-    "source": "e0e3d82a77d4"
+    "text": "`call` lee una solicitud JSON desde stdin; `batch` lee una solicitud por línea.\nSi una solicitud de cambio no tiene ID de operación, la CLI lo crea y lo imprime.\nConsulta el formato y los límites en docs/integrating.md#cli-use.\nConsulte el resultado de cada solicitud en su trama de stdout y el de toda la ejecución en el código de salida de batch. Al final de la entrada prevalecen los resultados pendientes (4), después los fallos (3), los rechazos (2) y el éxito (0). Una escritura sin confirmar, la cancelación, una trama sin un límite seguro o un fallo de salida detienen el lote. Un fallo de salida legible por máquina devuelve 3, o 4 si hay una escritura sin confirmar.",
+    "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
     "text": "Ejecuta {command} para consultar los comandos.",

@@ -10,7 +10,7 @@ type InputFrame =
 
 module FrameReader =
     [<Literal>]
-    let MaximumBytes = ClaimCore.Wire.Limits.MaximumInvocationBytes
+    let MaximumBytes = 131072
 
     let readDocument (stream: Stream) =
         let buffer = Array.zeroCreate<byte>(MaximumBytes + 1)

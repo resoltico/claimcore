@@ -192,3 +192,31 @@ test("cancelled capture holds the lease until the read ends and skips hashing it
     value: { digest: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" },
   });
 });
+
+test.each([
+  ['Application/JSON; charset="UTF-8"', false, "outcome"],
+  ["application/json", true, "deliveryFailure"],
+  ["application/json; charset=utf-8; charset=utf-8", false, "deliveryFailure"],
+] as const)(
+  "checks JSON bytes and media on an attachment refusal (%s, duplicate=%s)",
+  async (media, duplicate, expected) => {
+    const rejection = {
+      diagnostic: { code: "RESOURCE_UNAVAILABLE", action: "ASK_FOR_ACCESS" },
+      advice: {
+        message: { messageId: "diagnostic.RESOURCE_UNAVAILABLE", arguments: [] },
+        action: "ASK_FOR_ACCESS",
+      },
+    };
+    const body = JSON.stringify({ outcome: { kind: "REJECTED", rejection } });
+    const wire = duplicate ? `{"outcome":null,${body.slice(1)}` : body;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(wire, {
+          headers: { "Content-Type": media, "ClaimCore-Installation": installation },
+        }),
+      ),
+    );
+    expect((await request()).kind).toBe(expected);
+  },
+);

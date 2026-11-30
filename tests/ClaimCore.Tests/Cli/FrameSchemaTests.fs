@@ -57,7 +57,10 @@ let private examples response () =
             | _ -> false
 
         if response then
-            frame["operationId"] <- null
+            match value.TryGetProperty "operationId" with
+            | true, operation -> frame["operationId"] <- JsonNode.Parse(operation.GetRawText())
+            | _ -> frame["operationId"] <- null
+
             frame["delivery"] <- JsonValue.Create "DELIVERED"
             frame["result"] <- JsonNode.Parse(value.GetRawText())
         else

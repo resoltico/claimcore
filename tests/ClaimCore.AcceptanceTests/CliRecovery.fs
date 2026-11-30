@@ -80,7 +80,7 @@ let private relativeRoot (fixture: PublishedFixture.Fixture) =
 
     let failed = 3
 
-    let verify (result: ProcessRunner.Result) =
+    let verify (failureOf: JsonElement -> JsonElement) (result: ProcessRunner.Result) =
         let frame = parse failed result
 
         Expect.equal
@@ -88,7 +88,7 @@ let private relativeRoot (fixture: PublishedFixture.Fixture) =
             "NOT_SENT"
             "An invalid location cannot dispatch a write"
 
-        let failure = frame.GetProperty("result").GetProperty("localFailure")
+        let failure = failureOf frame
 
         Expect.equal
             (failure.GetProperty("code").GetString())
@@ -104,10 +104,13 @@ let private relativeRoot (fixture: PublishedFixture.Fixture) =
             (frame.GetRawText().Contains privatePath)
             "The frame does not expose the configured path"
 
-    invoke fixture environment [ "call" ] source failed |> verify
+    let preparationFailure frame =
+        (preparationCause "RECOVERY" "LOCAL_FAILURE" frame).GetProperty("localFailure")
+
+    invoke fixture environment [ "call" ] source failed |> verify preparationFailure
 
     invoke fixture environment [ "recovery"; "list"; "--format"; "json" ] Array.empty failed
-    |> verify
+    |> verify (fun frame -> frame.GetProperty("result").GetProperty("localFailure"))
 
     let text =
         invoke
@@ -134,7 +137,7 @@ let private relativeRoot (fixture: PublishedFixture.Fixture) =
         "Storage refusal cannot dispatch a write"
 
     Expect.equal
-        (blocked.GetProperty("result").GetProperty("localFailure").GetProperty("code").GetString())
+        ((preparationFailure blocked).GetProperty("code").GetString())
         "RECOVERY_UNAVAILABLE"
         "A real storage failure keeps its storage remedy"
 

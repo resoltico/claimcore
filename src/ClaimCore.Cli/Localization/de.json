@@ -129,8 +129,8 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` liest eine JSON-Anfrage von stdin; `batch` liest eine Anfrage pro Zeile.\nFehlt einer Änderungsanfrage die Vorgangs-ID, erstellt die CLI eine und gibt sie aus.\nFormat und Grenzen: docs/integrating.md#cli-use.",
-    "source": "e0e3d82a77d4"
+    "text": "`call` liest eine JSON-Anfrage von stdin; `batch` liest eine Anfrage pro Zeile.\nFehlt einer Änderungsanfrage die Vorgangs-ID, erstellt die CLI eine und gibt sie aus.\nFormat und Grenzen: docs/integrating.md#cli-use.\nDen Ausgang einer Anfrage zeigt ihr stdout-Frame, den des gesamten Laufs der Exitcode von batch. Am Eingabeende haben ausstehende Ergebnisse (4) Vorrang vor Fehlern (3), Ablehnungen (2) und Erfolg (0). Ein unbestätigter Schreibvorgang, Abbruch, eine fehlende sichere Framegrenze oder ein Ausgabefehler beendet den Stapel. Bei fehlgeschlagener Maschinenausgabe gilt 3, bei unbestätigtem Schreibvorgang 4.",
+    "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
     "text": "Führen Sie {command} aus, um Befehle anzuzeigen.",
