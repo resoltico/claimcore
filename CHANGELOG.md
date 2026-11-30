@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Keep matching earlier software and keys for earlier backups and operation lookups.
+- Update server, Web, CLI and [API clients](docs/integrating.md#case-attachment-transfers) together. Current attachment transfers carry a verified delivery expectation.
+- Use Try preview for eligible attachments. Cancel a pending transfer in Web. A cancelled upload that may have reached the server can be settled by operation ID.
+- CLI download refuses occupied output paths before sign-in. Downloads verify the selected attachment's bytes before creating an output file.
+
 ## [0.25.0] - 2026-11-29
 
 - Start a [fresh format-13 installation](docs/operating.md#install-a-fresh-register). Keep the prior matching build and installation material for old backups or accepted attempts.

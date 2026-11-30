@@ -94,7 +94,7 @@ module AttachmentsScreen =
                                     Target = CaseSelector.Id page.CaseId
                                     AttachmentId = item.AttachmentId
                                 }
-                            Name = item.Name
+                            Delivery = item.Delivery
                         }))
                 page.Items
 

@@ -87,6 +87,7 @@ let internal rolelessAuthorship fixture =
                 member _.RecordDisclosure(event, token) =
                     fixture.Store.RecordDisclosure(event, token)
 
+                member _.KeyAttachment attachment = fixture.Store.KeyAttachment attachment
                 member _.Context query = fixture.Store.Context query
                 member _.Read operation = fixture.Store.Read operation
 

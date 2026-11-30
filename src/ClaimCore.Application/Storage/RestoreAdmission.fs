@@ -243,14 +243,14 @@ module internal RestoreAdmission =
                                 match history with
                                 | Error finding -> return Error finding
                                 | Ok _ when approval.IsNone -> return Ok publication
-                                | Ok state ->
+                                | Ok(state, attachments) ->
                                     let! verified =
                                         Verification.projections
                                             connection
                                             installation.InstallationId
                                             (Replay.familyRows state)
                                             (Replay.peopleRows state)
-                                            state
+                                            attachments
                                             token
 
                                     return verified |> Result.map (fun () -> publication)

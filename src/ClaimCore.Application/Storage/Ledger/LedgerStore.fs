@@ -33,6 +33,8 @@ type internal LedgerStore
         WriteTx(connection, installation, cipher, head, observedAt, drawEntropy, token)
 
     interface IStore with
+        member _.KeyAttachment attachment = cipher.KeyAttachment attachment
+
         member _.Context query =
             Transactions.read source query.CancellationToken (fun connection observedAt ->
                 task {

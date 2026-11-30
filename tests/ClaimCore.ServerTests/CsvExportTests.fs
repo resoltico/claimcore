@@ -285,6 +285,9 @@ let private cancellationLease kind =
 
         let store =
             { new ClaimCore.Application.Storage.IStore with
+                member _.KeyAttachment _ =
+                    invalidOp "Attachment writes are outside this fixture."
+
                 member _.RecordDisclosure(_, _) =
                     Task.FromResult(Error ClaimCore.Application.Storage.StoreFailure.Unavailable)
 
@@ -424,6 +427,9 @@ let cancellationTests =
                 (async {
                     let unavailableStore =
                         { new ClaimCore.Application.Storage.IStore with
+                            member _.KeyAttachment _ =
+                                invalidOp "Attachment writes are outside this fixture."
+
                             member _.RecordDisclosure(_, _) =
                                 Task.FromResult(
                                     Error ClaimCore.Application.Storage.StoreFailure.Unavailable

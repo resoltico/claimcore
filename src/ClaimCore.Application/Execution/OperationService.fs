@@ -321,24 +321,26 @@ module internal OperationService =
                         None
         }
 
-    let private admitted (submission: OperationSubmission) =
+    let private identified (submission: OperationSubmission) =
+        match
+            OperationId.create submission.OperationId,
+            ClaimCore.Domain.Tasks.Registry.find submission.Task,
+            submission.Operation
+        with
+        | _, _, Error refusal -> Error refusal
+        | Some operation, Some selected, Ok input when
+            (Task.declaration selected).Exposure = TaskExposure.Client
+            ->
+            Ok(selected, operation, input)
+        | None, _, _ ->
+            Error(Refusal.invalidInput (InputTarget.OperationId, Violation.OperationIdRequired))
+        | _ -> Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+
+    let private admitted submission =
         // Check syntax before time- and state-dependent decisions; RequestRefusals still loads the current caller.
         match OperationSubmission.deliverySyntax submission with
         | Some issues -> Error(Refusal.InvalidInput issues)
-        | None ->
-            match
-                OperationId.create submission.OperationId,
-                ClaimCore.Domain.Tasks.Registry.find submission.Task,
-                submission.Operation
-            with
-            | _, _, Error refusal -> Error refusal
-            | Some operation, Some selected, Ok input when
-                (ClaimCore.Domain.Tasks.Task.declaration selected).Exposure = TaskExposure.Client
-                ->
-                Ok(selected, operation, input)
-            | None, _, _ ->
-                Error(Refusal.invalidInput (InputTarget.OperationId, Violation.OperationIdRequired))
-            | _ -> Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+        | None -> identified submission
 
     let private uploadRequired =
         Refusal.invalidInput (InputTarget.AttachmentDigest, Violation.AttachmentPayloadRequired)
@@ -355,12 +357,17 @@ module internal OperationService =
                 Some intent)
 
     let attachmentUploadIntent submission =
-        admitted submission
-        |> Result.bind (fun (selected, _, input) ->
-            canonical selected input
-            |> Result.bind (function
-                | _, Some intent -> Ok intent
-                | _ -> Error uploadRequired))
+        // Inspect the typed length before generic input diagnostics can erase its admission kind.
+        match identified submission with
+        | Ok(selected, _, input) when
+            (Task.declaration selected).Execution = TaskExecution.AttachmentUpload
+            ->
+            match AttachmentInputs.declaredLength input.Inputs with
+            | Error problem -> Error problem
+            | Ok _ ->
+                AttachmentInputs.intent input.Inputs
+                |> Result.mapError (fun _ -> AttachmentInputs.AttachmentLengthProblem.Invalid)
+        | _ -> Error AttachmentInputs.AttachmentLengthProblem.Invalid
 
     let private settle (services: ServiceContext) token selected operation binding inputs verified =
         services.Store.Write
@@ -532,7 +539,20 @@ module internal OperationService =
                                     | Some intent, Some payload ->
                                         VerifiedAttachment.verify intent payload
                                         |> Option.map (fun verified ->
-                                            Ok(selected, operation, input, Some verified))
+                                            Ok(
+                                                selected,
+                                                operation,
+                                                input,
+                                                Some
+                                                    {
+                                                        Verified = verified
+                                                        PreviewCandidate =
+                                                            AttachmentPreviewProfile.eligible
+                                                                verified
+                                                        KeyedDigest =
+                                                            services.Store.KeyAttachment verified
+                                                    }
+                                            ))
                                         |> Option.defaultValue (
                                             Error(
                                                 Refusal.invalidInput (

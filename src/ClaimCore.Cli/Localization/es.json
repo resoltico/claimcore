@@ -497,6 +497,21 @@
     "text": "Adjunto guardado.",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "Elija una ruta de salida válida en un directorio existente.",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "La ruta de salida ya existe.",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "No se pudo escribir toda la salida. Puede quedar un archivo parcial.",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "No se pudo guardar el adjunto en el destino seleccionado.",
     "source": "915060f3dc90"

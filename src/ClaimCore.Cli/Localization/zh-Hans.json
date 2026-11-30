@@ -497,6 +497,21 @@
     "text": "附件已保存。",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "请选择现有目录中的有效输出路径。",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "输出路径已存在。",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "无法完整写入输出。可能残留不完整的文件。",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "无法将附件保存到选定位置。",
     "source": "915060f3dc90"

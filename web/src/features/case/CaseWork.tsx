@@ -21,7 +21,7 @@ export const CaseWork = ({
     <div className="case-work">
       <RegionView
         region={
-          region.content.kind === "ENTRIES"
+          region.role !== "ATTACHMENTS" && region.content.kind === "ENTRIES"
             ? {
                 ...region,
                 content: {

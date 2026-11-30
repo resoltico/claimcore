@@ -217,8 +217,15 @@ let private browserShard =
 
 let private run engine =
     task {
-        use fixture = new PublishedFixture.Fixture()
         let spec = specification
+
+        let permits =
+            if spec = Some "attachment-transport.spec.ts" then
+                Some 1
+            else
+                None
+
+        use fixture = new PublishedFixture.Fixture(?corePermits = permits)
 
         let failureReport =
             Environment.GetEnvironmentVariable "CLAIMCORE_TEST_REPORT_DIRECTORY"
@@ -238,6 +245,10 @@ let private run engine =
         let values = Dictionary<string, string>()
         values["CLAIMCORE_WEB_BASE_URL"] <- fixture.Origin
         values["CLAIMCORE_WEB_E2E_BACKEND_URL"] <- fixture.Backend
+
+        values["CLAIMCORE_WEB_E2E_BACKEND_CA_FILE"] <-
+            fixture.Environment["CLAIMCORE_CLI_SERVICE_TRUST_ROOT_FILE"]
+
         values["CLAIMCORE_WEB_E2E_ENGINE"] <- engine
         values["CLAIMCORE_WEB_E2E_REDIRECT_STATE_DIR"] <- fixture.Directory
         values["CLAIMCORE_WEB_E2E_PRIVATE_OUTPUT_DIR"] <- output

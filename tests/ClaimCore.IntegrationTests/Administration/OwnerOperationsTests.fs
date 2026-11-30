@@ -11,6 +11,7 @@ open ClaimCore.Application.Reads
 open ClaimCore.Application.Execution
 open ClaimCore.Application.Verification
 open ClaimCore.Application.Administration
+open ClaimCore.RecordFormat
 open ClaimCore.Wire
 open ClaimCore.Application.Contracts
 open ClaimCore.Application
@@ -34,7 +35,7 @@ let private statusAndModes (database: PostgresFixture.Database) =
 
         Expect.equal
             initial.InstallationFormat
-            13
+            InstallationFormat.Current
             "Fresh installations use the current durable format"
 
         Expect.isFalse initial.Maintenance.Active "Fresh schema is writable"
@@ -425,6 +426,9 @@ let private entryWaitsForAcceptance (database: PostgresFixture.Database) =
             { new IStore with
                 member _.RecordDisclosure(event, token) =
                     database.Fixture.Store.RecordDisclosure(event, token)
+
+                member _.KeyAttachment attachment =
+                    database.Fixture.Store.KeyAttachment attachment
 
                 member _.Context query = database.Fixture.Store.Context query
                 member _.Read operation = database.Fixture.Store.Read operation

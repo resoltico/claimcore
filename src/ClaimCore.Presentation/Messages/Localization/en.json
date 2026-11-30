@@ -1088,7 +1088,7 @@
   "change.ATTACHMENT.recorded": "Attachment change recorded",
   "endpoint.attachment.download.label": "Download",
   "endpoint.attachment.download.meaning": "Save the current attachment to a file.",
-  "endpoint.attachment.preview.label": "Preview",
+  "endpoint.attachment.preview.label": "Try preview",
   "endpoint.attachment.preview.meaning": "View the current attachment inside the workspace.",
   "headline.withDetail": "{state}: {detail}",
   "collection.parties.item": "Party {number}",

@@ -497,6 +497,21 @@
     "text": "附件已儲存。",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "請選擇現有目錄中的有效輸出路徑。",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "輸出路徑已存在。",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "無法完整寫入輸出。可能留有不完整的檔案。",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "無法將附件儲存到選取的位置。",
     "source": "915060f3dc90"

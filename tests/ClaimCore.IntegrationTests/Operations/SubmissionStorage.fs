@@ -14,6 +14,7 @@ let private interceptWrites (store: IStore) intercept =
     { new IStore with
         member _.RecordDisclosure(event, token) = store.RecordDisclosure(event, token)
 
+        member _.KeyAttachment attachment = store.KeyAttachment attachment
         member _.Context query = store.Context query
 
         member _.Read

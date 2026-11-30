@@ -4,6 +4,7 @@ import {
   isAttachmentTransferFailure,
   isHostFailure,
   strictByteProfile,
+  type AttachmentDelivery,
   type AttachmentReadRequest,
   type AttachmentTransferControl,
   type AttachmentTransferFailureReply,
@@ -56,7 +57,19 @@ const uncached = (headers: Headers): boolean => {
     .map((value) => value.trim());
   return directives.includes("no-store") && directives.includes("no-transform");
 };
-const admission = (response: Response, kind: TransferKind, name: string, owner: OwnerScope) => {
+const identified = (headers: Headers, selection: AttachmentReadRequest, owner: OwnerScope) =>
+  selection.target.kind === "ID" &&
+  headers.get(attachmentTransport.caseHeader) === selection.target.caseId &&
+  headers.get(attachmentTransport.attachmentHeader) === selection.attachmentId &&
+  headers.get("ClaimCore-Installation") === owner.installationId;
+
+const admission = (
+  response: Response,
+  kind: TransferKind,
+  selection: AttachmentReadRequest,
+  delivery: AttachmentDelivery,
+  owner: OwnerScope,
+) => {
   const { headers } = response;
   const mediaType = headers.get("content-type");
   const length = admittedLength(headers.get("content-length"));
@@ -65,13 +78,15 @@ const admission = (response: Response, kind: TransferKind, name: string, owner: 
     response.status !== 200 ||
     mediaType === null ||
     !admittedMedia(kind, mediaType) ||
-    length === null ||
+    length !== delivery.length ||
     digest === null ||
+    !identified(headers, selection, owner) ||
     !/^sha-256=:[A-Za-z0-9+/]{43}=:$/u.test(digest) ||
-    headers.get("ClaimCore-Installation") !== owner.installationId ||
     headers.get("content-encoding") !== "identity" ||
     !uncached(headers) ||
-    (kind === "DOWNLOAD" && !admittedName(headers.get("content-disposition"), name))
+    (kind === "DOWNLOAD"
+      ? !admittedName(headers.get("content-disposition"), delivery.name)
+      : headers.has("content-disposition"))
   ) {
     return null;
   }
@@ -101,15 +116,18 @@ const digestBytes = (bytes: Uint8Array<ArrayBuffer>) => crypto.subtle.digest("SH
 const binaryResult = async (
   response: Response,
   metadata: NonNullable<ReturnType<typeof admission>>,
+  expectedDigest: string,
   current: () => boolean,
   signal: AbortSignal,
 ): Promise<ApiResult<TransferOutcome>> => {
   const bytes = await exactResponseBytes(response, metadata.length, signal);
-  const digest = btoa(String.fromCharCode(...new Uint8Array(await digestBytes(bytes))));
+  const hash = new Uint8Array(await digestBytes(bytes));
+  const digest = btoa(String.fromCharCode(...hash));
+  const hexadecimal = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   if (signal.aborted || !current()) {
     return expired;
   }
-  return metadata.digest === `sha-256=:${digest}:`
+  return metadata.digest === `sha-256=:${digest}:` && hexadecimal === expectedDigest
     ? {
         kind: "outcome",
         status: response.status,
@@ -120,7 +138,8 @@ const binaryResult = async (
 const receive = async (
   response: Response,
   kind: TransferKind,
-  name: string,
+  selection: AttachmentReadRequest,
+  delivery: AttachmentDelivery,
   owner: OwnerScope,
   current: () => boolean,
   signal: AbortSignal,
@@ -130,12 +149,12 @@ const receive = async (
       const result = await jsonFailure(response, owner, signal);
       return signal.aborted || !current() ? expired : result;
     }
-    const metadata = admission(response, kind, name, owner);
+    const metadata = admission(response, kind, selection, delivery, owner);
     if (metadata === null) {
       void response.body?.cancel().catch(() => undefined);
       return invalid(response.status);
     }
-    return await binaryResult(response, metadata, current, signal);
+    return await binaryResult(response, metadata, delivery.sha256, current, signal);
   } catch {
     return signal.aborted || !current() ? expired : invalid(response.status);
   }
@@ -144,7 +163,7 @@ const receive = async (
 export const requestAttachment = (
   kind: TransferKind,
   selection: AttachmentReadRequest,
-  name: string,
+  delivery: AttachmentDelivery,
   credential: string,
   owner: OwnerScope,
   currentOwner: () => OwnerScope | null,
@@ -180,7 +199,7 @@ export const requestAttachment = (
           body,
           signal,
         );
-        return await receive(response, kind, name, owner, current, signal);
+        return await receive(response, kind, selection, delivery, owner, current, signal);
       } catch {
         return signal.aborted || !current()
           ? expired
@@ -242,9 +261,10 @@ type AttachmentCapture =
   | { kind: "captured"; value: CapturedAttachment }
   | { kind: "tooLarge"; actualBytes: number }
   | { kind: "changed" }
-  | { kind: "unreadable" };
+  | { kind: "unreadable" }
+  | { kind: "inactive" };
 
-export const captureAttachment = async (file: File): Promise<AttachmentCapture> => {
+const snapshotAttachment = async (file: File, signal: AbortSignal): Promise<AttachmentCapture> => {
   const actualBytes = file.size;
   if (actualBytes > attachmentTransport.maximumFileBytes) {
     return { kind: "tooLarge", actualBytes };
@@ -255,11 +275,57 @@ export const captureAttachment = async (file: File): Promise<AttachmentCapture> 
   } catch {
     return { kind: "unreadable" };
   }
+  if (signal.aborted) {
+    return { kind: "inactive" };
+  }
   if (buffer.byteLength !== actualBytes) {
     return { kind: "changed" };
   }
   const bytes = new Uint8Array(buffer);
   const hash = new Uint8Array(await digestBytes(bytes));
+  if (signal.aborted) {
+    return { kind: "inactive" };
+  }
   const digest = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   return { kind: "captured", value: { file: new File([bytes], file.name), digest } };
+};
+
+let capturing = false;
+const captureListeners = new Set<() => void>();
+
+export const attachmentCaptureBusy = () => capturing;
+
+export const subscribeAttachmentCapture = (listener: () => void) => {
+  captureListeners.add(listener);
+  return () => {
+    captureListeners.delete(listener);
+  };
+};
+
+const captureActivity = (active: boolean) => {
+  capturing = active;
+  for (const listener of captureListeners) {
+    listener();
+  }
+};
+
+export const captureAttachment = async (
+  select: () => File | Promise<File>,
+  signal: AbortSignal,
+): Promise<AttachmentCapture> => {
+  if (capturing || signal.aborted) {
+    return { kind: "inactive" };
+  }
+  captureActivity(true);
+  try {
+    let file: File;
+    try {
+      file = await select();
+    } catch {
+      return { kind: "unreadable" };
+    }
+    return signal.aborted ? { kind: "inactive" } : await snapshotAttachment(file, signal);
+  } finally {
+    captureActivity(false);
+  }
 };

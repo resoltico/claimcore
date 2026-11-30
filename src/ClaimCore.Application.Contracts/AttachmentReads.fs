@@ -11,6 +11,8 @@ type AttachmentReadRequest =
 
 type AttachmentContent =
     {
+        CaseId: CaseId
+        AttachmentId: AttachmentId
         Bytes: VerifiedAttachment
         Preview: AttachmentPreview option
     }
@@ -18,13 +20,15 @@ type AttachmentContent =
 type AttachmentRow =
     {
         AttachmentId: AttachmentId
-        Name: AttachmentName
-        Length: int64
+        Delivery: AttachmentIntent
         RecordedAt: DateTimeOffset
         RecordedBy: ActorRef
         CanWithdraw: bool
         CanPreview: bool
     }
+
+    member row.Name = AttachmentIntent.name row.Delivery
+    member row.Length = AttachmentIntent.length row.Delivery
 
 /// A case can have at most AttachmentLimits.RetainedFiles current attachments.
 type AttachmentPage =

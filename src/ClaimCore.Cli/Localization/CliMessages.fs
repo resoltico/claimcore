@@ -179,6 +179,9 @@ type CliMessage =
     | [<MessageKey("cli.attachment.unresolved")>] AttachmentUnresolved of statusCommand: string
     | [<MessageKey("cli.attachment.saved")>] AttachmentSaved
     | [<MessageKey("cli.attachment.outputFailed")>] AttachmentOutputFailed
+    | [<MessageKey("cli.attachment.destinationOccupied")>] AttachmentDestinationOccupied
+    | [<MessageKey("cli.attachment.destinationInvalid")>] AttachmentDestinationInvalid
+    | [<MessageKey("cli.attachment.possiblePartialFile")>] AttachmentPossiblePartialFile
     | Failure of ClientFailure
 
 /// Rendering and publication inspect the same closed producers; no separate argument-name list exists.

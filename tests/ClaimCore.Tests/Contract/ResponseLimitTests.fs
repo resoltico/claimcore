@@ -449,12 +449,122 @@ let private reminderTimelineLimit () =
             (Codec.decode Limits.MaximumResponseBytes Api.caseTimeline.Output bytes)
             "Both maximal fifty-entry reminder pages decode"
 
+let private attachmentListLimit () =
+    let required =
+        function
+        | Some value -> value
+        | None -> failtest "The attachment fixture must be representable."
+
+    let name = AttachmentName.parse (String('Å', 58) + ".png") |> required
+
+    let delivery =
+        AttachmentIntent.create
+            name
+            26_214_400L
+            (AttachmentDigest.parse (String('f', 64)) |> required)
+        |> required
+
+    let recorder =
+        {
+            ActorRef.ActorId = CaseFixtures.actorId id
+            DisplayName =
+                DisplayName.Named(
+                    PartyName.parse (String(char 1, PartyName.MaximumBytes))
+                    |> Result.defaultWith (fun _ -> failtest "The recorder must be representable.")
+                )
+            PrincipalKind = PrincipalKind.Human
+            Availability = ActorAvailability.Available
+        }
+
+    let page count =
+        {
+            AttachmentPage.Basis = DomainInputs.workBasis
+            CaseId = CaseFixtures.caseId id
+            Reference = CaseFixtures.reference reference
+            Disclosure = CaseFixtures.sequence maximum
+            CanAdd = true
+            // Overestimate the row cost with a full filename, repeated escaped recorder, both
+            // transfer controls, and same-name IDs. Each row uses the maximum file-length digits.
+            Items =
+                List.init count (fun index ->
+                    {
+                        AttachmentRow.AttachmentId =
+                            Guid.Parse(sprintf "a0000000-0000-7000-8000-%012d" index)
+                            |> AttachmentId.create
+                            |> required
+                        Delivery = delivery
+                        RecordedAt = instant
+                        RecordedBy = recorder
+                        CanWithdraw = true
+                        CanPreview = true
+                    })
+        }
+
+    let encode count =
+        let document = AttachmentsScreen.document (page count)
+
+        Codec.encode
+            Api.caseAttachments.Output
+            (RepresentationReply.Human
+                {
+                    Outcome = HumanReadOutcome.Succeeded document
+                })
+
+    let bytes = encode 100
+
+    Expect.isLessThan
+        bytes.Length
+        Limits.MaximumResponseBytes
+        "The complete attachment table fits the existing response byte ceiling."
+
+    match Codec.decode Limits.MaximumResponseBytes Api.caseAttachments.Output bytes with
+    | Ok(RepresentationReply.Human {
+                                       Outcome = HumanReadOutcome.Succeeded document
+                                   }) ->
+        let table =
+            document.Screen.Regions
+            |> List.pick (fun region ->
+                match region.Role, region.Content with
+                | RegionRole.Attachments, RegionContent.Table table -> Some table
+                | _ -> None)
+
+        Expect.hasLength table.Rows 100 "The complete page round-trips without truncation"
+        Expect.isEmpty table.Groups "The attachment table is ungrouped"
+    | other -> failtestf "Expected a complete HUMAN attachment list: %A" other
+
+    Expect.throws (fun () -> encode 101 |> ignore) "Attachment table overproduction refuses"
+
+    let encodeOrdinary count =
+        let attachment =
+            (AttachmentsScreen.document (page count)).Screen.Regions
+            |> List.find (fun region -> region.Role = RegionRole.Attachments)
+
+        Screen.create
+            [
+                { attachment with
+                    Role = RegionRole.Results
+                }
+            ]
+        |> Codec.encode ScreenCodecs.screen
+
+    let ordinary = encodeOrdinary 50
+
+    Expect.isOk
+        (Codec.decode Limits.MaximumResponseBytes ScreenCodecs.screen ordinary)
+        "An ordinary fifty-row table still round-trips"
+
+    Expect.throws (fun () -> encodeOrdinary 51 |> ignore) "Ordinary table overproduction refuses"
+
+
 [<Tests>]
 let tests =
     testList
         "bounded response codecs"
         [
             testCase "people headers and grants have actual bounded codecs" boundedPeople
+            testCase
+                "the complete HUMAN attachment quota fits the response limit"
+                attachmentListLimit
             testCase "maximal full timeline page and view fit the response limit" timelineLimit
             testCase
                 "fifty maximal reminder event contexts fit alongside full differences"

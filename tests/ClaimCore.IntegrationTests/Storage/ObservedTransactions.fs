@@ -21,6 +21,8 @@ type Store(inner: IStore) =
         |> Option.defaultWith (fun () -> invalidOp "No transaction was observed.")
 
     interface IStore with
+        member _.KeyAttachment attachment = inner.KeyAttachment attachment
+
         member _.RecordDisclosure(event, token) = inner.RecordDisclosure(event, token)
 
         member _.Context query =

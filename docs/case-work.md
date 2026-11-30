@@ -196,9 +196,16 @@ supplies a file. Review its saved filename before confirming. The register refus
 that can run programs, such as `.exe`, `.js` and `.msi`. Put a refused file in an archive if the case
 needs it. The register preserves the exact bytes and stores one copy of identical bytes per case.
 Each file can be up to 25 MiB, including empty files. Each case can retain up to 100 distinct files
-and 256 MiB in total. **Preview** is available for verified static PNG and JPEG images and PDFs
-within the supported media profile. The PDF viewer displays pages and static form appearances in a
-read-only view. Use **Download** for the original file if the browser cannot display the preview.
+and 256 MiB in total. **Try preview** is available for static PNG and JPEG images and PDFs that
+match the supported media profile. A preview is ready after the browser decodes the image or renders
+a PDF page. The PDF viewer displays pages and static form appearances in a read-only view.
+**Download** remains available if the preview fails.
+
+Use **Cancel transfer** while ClaimCore reads the selected file or receives a preview or download.
+The picker becomes available when a cancelled file read has finished settling.
+After ClaimCore hands a verified download to the browser, the browser manages the save. You can also
+cancel a confirmed upload. If it has already been sent, check the original operation ID for the
+recorded outcome.
 Same-name files show their attachment IDs. Use **View details** to copy the full ID of any file.
 
 Withdrawal records who acted and when. It hides the selected attachment's details in current
@@ -213,9 +220,10 @@ claimcore attachment download CASE-REFERENCE ATTACHMENT-ID --output ./evidence-c
 claimcore attachment withdraw CASE-REFERENCE ATTACHMENT-ID
 ```
 
-Use `--details` to find the attachment ID in the list. The CLI checks the download name against the
-current authorized list and verifies the complete download before opening the destination. It
-normally publishes atomically from a private staging directory in the
+Use `--details` to find the attachment ID in the list. The CLI refuses an occupied output path
+before authentication, including an existing directory or symlink. It checks the identity, name, size
+and SHA-256 against the current authorized list before publishing the verified bytes. It normally
+publishes atomically from a private staging directory in the
 system temporary area. When the destination is on a different filesystem or the filesystem rejects
 hard links as unsupported, the CLI creates the destination exclusively and writes the verified bytes
 there. Both methods refuse existing entries, including symlinks, and request owner-only permissions.

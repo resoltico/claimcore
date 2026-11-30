@@ -27,7 +27,9 @@ type internal WriteTx
     member _.NewPayloadNonce() =
         System.Security.Cryptography.RandomNumberGenerator.GetBytes 32
 
-    member private _.AppendCore(entry: RetainedOperation, attachment: VerifiedAttachment option) =
+    member private _.AppendCore
+        (entry: RetainedOperation, attachment: AttachmentWritePayload option)
+        =
         task {
             FailureDiagnostics.phase FailurePhase.Append
             let started = System.Diagnostics.Stopwatch.GetTimestamp()
@@ -46,7 +48,7 @@ type internal WriteTx
 
     member this.Append(entry: RetainedOperation) = this.AppendCore(entry, None)
 
-    member this.Append(entry: RetainedOperation, attachment: VerifiedAttachment) =
+    member this.Append(entry: RetainedOperation, attachment: AttachmentWritePayload) =
         this.AppendCore(entry, Some attachment)
 
     member _.ProjectFamily projection =

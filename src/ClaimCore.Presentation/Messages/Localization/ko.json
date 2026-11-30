@@ -4211,8 +4211,9 @@
     "source": "6ff0b4d23f78"
   },
   "endpoint.attachment.preview.label": {
-    "text": "미리 보기",
-    "source": "324b134f57c7"
+    "text": "미리 보기 시도",
+    "source": "ffae6dd64c06",
+    "machineMade": true
   },
   "endpoint.attachment.preview.meaning": {
     "text": "작업 공간에서 현재 첨부 파일을 봅니다.",

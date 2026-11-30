@@ -21,6 +21,13 @@ type internal AttachmentCaptureFailure =
     | Unreadable
     | Changed
 
+[<RequireQualifiedAccess>]
+type internal AttachmentDestinationFailure =
+    | Occupied
+    | Invalid
+    | Io
+    | PossiblePartialFile
+
 module internal AttachmentFiles =
     // The shipped .NET Unix runtime supplies a common stat layout across glibc, musl and Darwin.
     // See src/native/libs/System.Native/pal_io.h in the runtime source.
@@ -47,6 +54,12 @@ module internal AttachmentFiles =
 
     [<DllImport("System.Native", EntryPoint = "SystemNative_FStat")>]
     extern int private status(SafeFileHandle handle, FileStatus& result)
+
+    [<DllImport("System.Native", EntryPoint = "SystemNative_LStat", SetLastError = true)>]
+    extern int private entryStatus(
+        [<MarshalAs(UnmanagedType.LPUTF8Str)>] string path,
+        FileStatus& result
+    )
 
     [<DllImport("libc", EntryPoint = "open")>]
     extern int private openFile([<MarshalAs(UnmanagedType.LPUTF8Str)>] string path, int flags)
@@ -152,6 +165,49 @@ module internal AttachmentFiles =
         | :? ArgumentException
         | :? NotSupportedException -> Error AttachmentCaptureFailure.Unreadable
 
+    let private destinationFailure (error: Exception) =
+        match error with
+        | :? ArgumentException
+        | :? NotSupportedException
+        | :? DirectoryNotFoundException
+        | :? PathTooLongException -> AttachmentDestinationFailure.Invalid
+        | _ -> AttachmentDestinationFailure.Io
+
+    let private expectedFileError (error: Exception) =
+        match error with
+        | :? IOException
+        | :? UnauthorizedAccessException
+        | :? ArgumentException
+        | :? NotSupportedException -> true
+        | _ -> false
+
+    let checkDestination path =
+        try
+            let full = Path.GetFullPath path
+            let target = Path.TrimEndingDirectorySeparator full
+            let mutable entry = Unchecked.defaultof<FileStatus>
+
+            if entryStatus (target, &entry) = 0 then
+                Error AttachmentDestinationFailure.Occupied
+            elif Path.EndsInDirectorySeparator full then
+                Error AttachmentDestinationFailure.Invalid
+            else
+                match Marshal.GetLastPInvokeError() with
+                | 2 ->
+                    let parent = Path.GetDirectoryName target |> nonNull
+                    let attributes = File.GetAttributes parent
+
+                    if attributes.HasFlag FileAttributes.Directory then
+                        Ok target
+                    else
+                        Error AttachmentDestinationFailure.Invalid
+                | 20 -> Error AttachmentDestinationFailure.Invalid
+                | _ -> Error AttachmentDestinationFailure.Io
+        with error when expectedFileError error ->
+            match error with
+            | :? FileNotFoundException -> Error AttachmentDestinationFailure.Invalid
+            | _ -> Error(destinationFailure error)
+
     let private create path =
         new FileStream(
             path,
@@ -187,22 +243,43 @@ module internal AttachmentFiles =
                 && original.Uid = effectiveUser ()
                 && (original.Dev, original.Ino) = (entry.Dev, entry.Ino)
             then
-                unlinkRelative (directory, name, 0) |> ignore
+                unlinkRelative (directory, name, 0) = 0
+            else
+                false
+        else
+            false
 
     let private saveExclusive writeExclusive (target: string) bytes (cancelled: CancellationToken) =
         cancelled.ThrowIfCancellationRequested()
         use directory = directoryHandle (Path.GetDirectoryName target |> nonNull)
-        use output = create target
-        let owned = output.SafeFileHandle
 
-        try
-            // The exclusive create is the publication point on this filesystem.
-            // Complete the bounded write once that point has passed.
-            writeExclusive output bytes
-            Ok()
-        with _ ->
-            removeIncomplete directory (Path.GetFileName target) owned
-            reraise ()
+        let opened =
+            try
+                Ok(create target)
+            with error when expectedFileError error ->
+                let failure =
+                    match checkDestination target with
+                    | Error AttachmentDestinationFailure.Occupied ->
+                        AttachmentDestinationFailure.Occupied
+                    | _ -> destinationFailure error
+
+                Error failure
+
+        match opened with
+        | Error failure -> Error failure
+        | Ok output ->
+            use output = output
+            let owned = output.SafeFileHandle
+
+            try
+                // Finish the bounded write once exclusive creation has published this entry.
+                writeExclusive output bytes
+                Ok()
+            with error when expectedFileError error ->
+                if removeIncomplete directory (Path.GetFileName target) owned then
+                    Error(destinationFailure error)
+                else
+                    Error AttachmentDestinationFailure.PossiblePartialFile
 
     let private stagingDirectory () =
         // Keep the source pathname in an OS temporary directory protected by ownership or
@@ -244,13 +321,19 @@ module internal AttachmentFiles =
             else
                 error = 95)
 
-    let saveWith writeExclusive path (bytes: byte array) (cancelled: CancellationToken) =
+    let saveWith
+        writeExclusive
+        removeStage
+        path
+        (bytes: byte array)
+        (cancelled: CancellationToken)
+        =
         try
             cancelled.ThrowIfCancellationRequested()
             let target = Path.GetFullPath path
 
             match stagingDirectory () with
-            | None -> Error()
+            | None -> Error AttachmentDestinationFailure.Io
             | Some directory ->
                 let temporary = Path.Combine(directory, "payload")
 
@@ -267,18 +350,25 @@ module internal AttachmentFiles =
                         else
                             Error(Marshal.GetLastPInvokeError())
                     finally
-                        File.Delete temporary
-                        Directory.Delete directory
+                        // Staging cleanup cannot turn a completed link into a failed publication.
+                        try
+                            removeStage temporary directory
+                        with error when expectedFileError error ->
+                            ()
 
                 match linked with
                 | Ok() -> Ok()
                 | Error error when canUseExclusiveCreate error ->
                     saveExclusive writeExclusive target bytes cancelled
-                | Error _ -> Error()
-        with
-        | :? IOException
-        | :? UnauthorizedAccessException
-        | :? ArgumentException
-        | :? NotSupportedException -> Error()
+                | Error 17 -> Error AttachmentDestinationFailure.Occupied
+                | Error(2 | 20) -> Error AttachmentDestinationFailure.Invalid
+                | Error _ -> Error AttachmentDestinationFailure.Io
+        with error when expectedFileError error ->
+            Error(destinationFailure error)
 
-    let save path bytes cancelled = saveWith write path bytes cancelled
+    let removeStage temporary directory =
+        File.Delete temporary
+        Directory.Delete directory
+
+    let save path bytes cancelled =
+        saveWith write removeStage path bytes cancelled

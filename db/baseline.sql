@@ -23,7 +23,7 @@
 CREATE EXTENSION pg_trgm WITH SCHEMA public VERSION '1.6';
 
 CREATE SCHEMA claimcore;
-COMMENT ON SCHEMA claimcore IS 'claimcore-format-13-work-digest-authorization';
+COMMENT ON SCHEMA claimcore IS 'claimcore-format-14-attachment-preview-projection';
 REVOKE ALL ON SCHEMA claimcore FROM PUBLIC;
 
 -- PostgreSQL already guarantees well-formed UTF-8 and excludes U+0000. I-JSON also excludes
@@ -43,7 +43,7 @@ CREATE TABLE claimcore.baseline_identity (
 
 CREATE TABLE claimcore.installation (
     singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
-    installation_format smallint NOT NULL CHECK (installation_format = 13),
+    installation_format smallint NOT NULL CHECK (installation_format = 14),
     installation_id uuid NOT NULL
         CHECK (installation_id <> '00000000-0000-0000-0000-000000000000'),
     -- Immutable canonical IANA identifier, validated by the administration tool.
@@ -135,7 +135,7 @@ CREATE TABLE claimcore.ledger (
     sequence bigint PRIMARY KEY CHECK (sequence BETWEEN 1 AND 9007199254740991),
     previous_hash bytea NOT NULL CHECK (octet_length(previous_hash)=32),
     entry_hash bytea NOT NULL UNIQUE CHECK (octet_length(entry_hash)=32),
-    installation_format smallint NOT NULL CHECK (installation_format=13),
+    installation_format smallint NOT NULL CHECK (installation_format=14),
     operation_id uuid NOT NULL UNIQUE CHECK (operation_id<>'00000000-0000-0000-0000-000000000000'),
     actor_id uuid CHECK (actor_id<>'00000000-0000-0000-0000-000000000000'),
     recorded_at timestamptz NOT NULL CHECK (recorded_at BETWEEN TIMESTAMPTZ '0001-01-01T00:00:00Z' AND TIMESTAMPTZ '9999-12-31T23:59:59.999999Z'),
@@ -578,10 +578,11 @@ CREATE CONSTRAINT TRIGGER complete_operation_compartment AFTER INSERT ON claimco
 CREATE CONSTRAINT TRIGGER complete_operation_attachment_blob AFTER INSERT ON claimcore.attachment_blobs DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION claimcore.complete_operation();
 CREATE CONSTRAINT TRIGGER complete_operation_attachment_reference AFTER INSERT ON claimcore.attachment_references DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION claimcore.complete_operation();
 
--- Current list membership is rebuildable and carries no private descriptor.
+-- Current list membership and preview eligibility are rebuildable.
 CREATE TABLE claimcore.case_attachments (
     case_id uuid NOT NULL,
     attachment_id uuid NOT NULL,
+    preview_candidate boolean NOT NULL,
     PRIMARY KEY(case_id,attachment_id),
     FOREIGN KEY(case_id,attachment_id) REFERENCES claimcore.attachment_references(case_id,attachment_id)
 );
@@ -594,7 +595,7 @@ DECLARE head claimcore.ledger_head%ROWTYPE; item jsonb; n integer;
 BEGIN
     SELECT * INTO STRICT head FROM claimcore.ledger_head WHERE singleton FOR UPDATE;
     IF p_sequence<>head.sequence+1 OR p_previous_hash<>head.entry_hash THEN RAISE EXCEPTION 'operation does not extend the current head' USING ERRCODE='CC001'; END IF;
-    IF p_installation IS DISTINCT FROM (SELECT installation_id FROM claimcore.installation) OR p_format<>13
+    IF p_installation IS DISTINCT FROM (SELECT installation_id FROM claimcore.installation) OR p_format<>14
        OR NOT claimcore.json_shape(p_structure,ARRAY['binding','retained']) OR jsonb_typeof(p_structure->'binding') IS DISTINCT FROM 'object' OR jsonb_typeof(p_structure->'retained') IS DISTINCT FROM 'object'
        OR jsonb_typeof(p_effects) IS DISTINCT FROM 'array' OR jsonb_typeof(p_compartments) IS DISTINCT FROM 'array'
        OR jsonb_array_length(p_effects) NOT BETWEEN 1 AND 50 OR jsonb_array_length(p_compartments)>2 THEN
@@ -657,8 +658,9 @@ BEGIN
             -- copied into the permanent effect. Native verification authenticates the contents.
             attachment_link:=p_effects->effect.effect_index->'attachmentLink';
             IF (CASE WHEN jsonb_typeof(attachment_link)='object'
-                     THEN claimcore.json_shape(attachment_link,ARRAY['blobId','length','keyedDigest'])
+                     THEN claimcore.json_shape(attachment_link,ARRAY['blobId','length','keyedDigest','previewCandidate'])
                      ELSE false END) IS NOT TRUE
+               OR jsonb_typeof(attachment_link->'previewCandidate') IS DISTINCT FROM 'boolean'
                OR jsonb_typeof(attachment_link->'blobId') IS DISTINCT FROM 'string'
                OR attachment_link->>'blobId' !~ $uuid$\A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z$uuid$
                OR jsonb_typeof(attachment_link->'length') IS DISTINCT FROM 'number'
@@ -688,7 +690,8 @@ BEGIN
             END IF;
             INSERT INTO claimcore.attachment_references(case_id,attachment_id,operation_sequence,effect_index,blob_id)
               VALUES(effect.aggregate_id,effect.part_id,p_sequence,effect.effect_index,blob_identity);
-            INSERT INTO claimcore.case_attachments(case_id,attachment_id) VALUES(effect.aggregate_id,effect.part_id);
+            INSERT INTO claimcore.case_attachments(case_id,attachment_id,preview_candidate)
+              VALUES(effect.aggregate_id,effect.part_id,(attachment_link->>'previewCandidate')::boolean);
         END IF;
     END LOOP;
     IF p_attachment_payload IS NOT NULL AND NOT consumed_payload THEN

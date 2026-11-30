@@ -170,7 +170,7 @@ const accountPresentation = (
   screen: Screen | undefined,
 ): { caption: Value | undefined; body: Region | undefined } => {
   const account = screen?.regions.find((region) => region.role === "ACCOUNT");
-  if (account?.content.kind !== "ENTRIES") {
+  if (account?.role !== "ACCOUNT" || account.content.kind !== "ENTRIES") {
     return { caption: undefined, body: undefined };
   }
   const { entries } = account.content;

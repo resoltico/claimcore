@@ -635,6 +635,7 @@ let private serialErasure (database: PostgresFixture.Database) =
                     owner
                     |> Service.mapStore (fun store ->
                         { new IStore with
+                            member _.KeyAttachment attachment = store.KeyAttachment attachment
                             member _.Context query = store.Context query
                             member _.Read query = store.Read query
 

@@ -223,6 +223,16 @@ module TypeScript =
                 |}
             )
             + " as const;"
+            "export const attachmentReadDeclarations = "
+            + (AttachmentRead.all
+               |> List.map (fun read ->
+                   {|
+                       kind = Vocabulary.token AttachmentRead.vocabulary read
+                       labelId = (EndpointDeclarations.attachmentRead read).LabelId
+                       required = List.contains read (AttachmentRead.offered false)
+                   |})
+               |> JsonSerializer.Serialize)
+            + " as const;"
             "export const attachmentTransport = "
             + JsonSerializer.Serialize(
                 {|
@@ -242,6 +252,8 @@ module TypeScript =
                     dispositionPrefix = AttachmentTransport.dispositionPrefix
                     maximumPreviewPixels = AttachmentPreviewProfile.MaximumPixels
                     digestHeader = AttachmentTransport.digestHeader
+                    caseHeader = AttachmentTransport.caseHeader
+                    attachmentHeader = AttachmentTransport.attachmentHeader
                     maximumFileBytes = AttachmentLimits.FileBytes
                     deadlineMilliseconds =
                         int AttachmentTransport.transferDeadline.TotalMilliseconds

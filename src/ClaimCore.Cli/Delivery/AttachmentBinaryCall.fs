@@ -33,11 +33,17 @@ module internal AttachmentBinaryCall =
 
     let internal receive
         installation
-        name
+        (selection: AttachmentReadRequest)
+        delivery
         (response: HttpResponseMessage)
         (token: CancellationToken)
         =
         task {
+            let expectedCase =
+                match selection.Target with
+                | CaseSelector.Id id -> Some((CaseId.value id).ToString("D"))
+                | CaseSelector.Reference _ -> None
+
             let headers = response.Content.Headers
             let media = headers.ContentType |> Option.ofObj |> Option.map _.MediaType
 
@@ -76,12 +82,19 @@ module internal AttachmentBinaryCall =
                 response.StatusCode <> HttpStatusCode.OK
                 || RemoteServiceCall.singleton "Content-Type" headers
                    <> Some AttachmentTransport.downloadMediaType
+                || expectedCase.IsNone
+                || RemoteServiceCall.singleton AttachmentTransport.caseHeader response.Headers
+                   <> expectedCase
+                || RemoteServiceCall.singleton AttachmentTransport.attachmentHeader response.Headers
+                   <> Some(AttachmentId.format selection.AttachmentId)
                 || not uncached
                 || not (RemoteServiceCall.confirms installation response)
                 || RemoteServiceCall.singleton "Content-Encoding" headers <> Some "identity"
                 || not (
                     RemoteServiceCall.singleton "Content-Disposition" headers
-                    |> Option.exists ((=) (AttachmentTransport.disposition name))
+                    |> Option.exists (
+                        (=) (AttachmentIntent.name delivery |> AttachmentTransport.disposition)
+                    )
                 )
             then
                 return invalid
@@ -91,9 +104,9 @@ module internal AttachmentBinaryCall =
                     RemoteServiceCall.singleton AttachmentTransport.digestHeader response.Headers
                 with
                 | Some length, Some digest when
-                    digest.Length = 54
-                    && digest.StartsWith("sha-256=:", StringComparison.Ordinal)
-                    && digest.EndsWith ':'
+                    int64 length = AttachmentIntent.length delivery
+                    && digest =
+                        (AttachmentIntent.digest delivery |> AttachmentTransport.contentDigest)
                     ->
                     let bytes = GC.AllocateUninitializedArray<byte> length
                     use! body = response.Content.ReadAsStreamAsync token
@@ -117,7 +130,7 @@ module internal AttachmentBinaryCall =
         (client: HttpClient)
         (access: RemoteServiceCall.Access)
         (selection: AttachmentReadRequest)
-        (name: AttachmentName)
+        (delivery: AttachmentIntent)
         (cancelled: CancellationToken)
         =
         task {
@@ -158,7 +171,7 @@ module internal AttachmentBinaryCall =
                             deadline.Token
                         )
 
-                    return! receive installation name response deadline.Token
+                    return! receive installation selection delivery response deadline.Token
                 with
                 | :? OperationCanceledException when cancelled.IsCancellationRequested ->
                     return Error(AttachmentDownloadFailure.Local ClientFailure.Cancelled)

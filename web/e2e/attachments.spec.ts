@@ -46,11 +46,11 @@ const pdfName = "coloured-pages.pdf";
 const documentPanel = (page: Page) =>
   page.getByRole("region", { name: "Attachments", exact: true });
 const previewDocument = async (row: Locator) => {
-  const preview = row.getByRole("button", { name: "Preview", exact: true });
+  const preview = row.getByRole("button", { name: "Try preview", exact: true });
   await expect(preview).toBeEnabled();
   await preview.click();
   const iframe = row.locator("iframe");
-  await expect(iframe).toHaveAttribute("title", "Preview");
+  await expect(iframe).toHaveAttribute("title", "Try preview");
   return {
     preview,
     iframe,
@@ -434,11 +434,11 @@ test("keeps the PDF pager usable in narrow Arabic and forced colors @engine", as
   await expect(panel.getByRole("button", { name: "اختر ملفًا", exact: true })).toBeVisible();
   await expect(panel.locator('input[type="file"]')).toBeHidden();
   const row = panel.locator(".data-table tbody").filter({ hasText: pdfName });
-  const preview = row.getByRole("button", { name: "معاينة", exact: true });
+  const preview = row.getByRole("button", { name: "جرّب المعاينة", exact: true });
   await preview.focus();
   await page.keyboard.press("Enter");
   const iframe = row.locator("iframe");
-  await expect(iframe).toHaveAttribute("title", "معاينة");
+  await expect(iframe).toHaveAttribute("title", "جرّب المعاينة");
   const close = row.getByRole("button", { name: "إغلاق", exact: true });
   const next = row.getByRole("button", { name: "الصفحة التالية", exact: true });
   const previous = row.getByRole("button", { name: "الصفحة السابقة", exact: true });
@@ -476,6 +476,14 @@ test("paints a filled PDF widget into the canvas without interactive elements @e
     "application/pdf",
     filledWidgetPdf(),
   );
+  // Establish a fresh display admission after setup before testing the viewer.
+  const refreshed = page.waitForResponse(
+    (response) => response.url().endsWith("/api/case.attachments") && response.status() === 200,
+  );
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  await refreshed;
   const controls = await previewDocument(row);
   await expect(controls.status).toHaveText("Page 1 of 1");
   const frame = viewerFrame(page);
@@ -638,7 +646,7 @@ test("keeps Next and Close responsive during heavy PDF rendering @engine", async
 });
 
 const previewImage = async (row: Locator, name: string) => {
-  const preview = row.getByRole("button", { name: "Preview", exact: true });
+  const preview = row.getByRole("button", { name: "Try preview", exact: true });
   await expect(preview).toBeEnabled();
   await preview.focus();
   await preview.press("Enter");
@@ -666,7 +674,7 @@ test("a delayed PDF preview preserves deliberately moved keyboard focus @engine"
     "application/pdf",
     syntheticPdf([redPage]),
   );
-  const preview = row.getByRole("button", { name: "Preview", exact: true });
+  const preview = row.getByRole("button", { name: "Try preview", exact: true });
   const close = row.getByRole("button", { name: "Close", exact: true });
   const frame = row.locator("iframe");
   const rendered = row.getByRole("status");
@@ -724,7 +732,7 @@ for (const transfer of ["preview", "download"] as const) {
     const panel = documentPanel(page);
     const { row } = await upload(page, panel, name, name, "application/pdf", bytes);
     const trigger = row.getByRole("button", {
-      name: transfer === "preview" ? "Preview" : "Download",
+      name: transfer === "preview" ? "Try preview" : "Download",
       exact: true,
     });
     const path = `/api/attachment.${transfer}`;
@@ -804,7 +812,7 @@ for (const [transfer, key] of [
       bytes,
     );
     const trigger = row.getByRole("button", {
-      name: transfer === "preview" ? "Preview" : "Download",
+      name: transfer === "preview" ? "Try preview" : "Download",
       exact: true,
     });
     const close = row.getByRole("button", { name: "Close", exact: true });
@@ -1071,7 +1079,7 @@ test("held Enter closes a PDF preview once before a separate press can reopen it
     "application/pdf",
     syntheticPdf([redPage]),
   );
-  const preview = row.getByRole("button", { name: "Preview", exact: true });
+  const preview = row.getByRole("button", { name: "Try preview", exact: true });
   const close = row.getByRole("button", { name: "Close", exact: true });
   const frame = row.locator("iframe");
   const isPreviewRequest = (request: Request) =>
@@ -1145,7 +1153,9 @@ test("reviews private files, displays native previews and withdraws disclosure @
     "application/octet-stream",
     evidence,
   );
-  await expect(ordinary.row.getByRole("button", { name: "Preview", exact: true })).toHaveCount(0);
+  await expect(ordinary.row.getByRole("button", { name: "Try preview", exact: true })).toHaveCount(
+    0,
+  );
   await download(page, ordinary.row, "evidence.bin", evidence);
   const opaqueBytes = Buffer.from("Opaque evidence with a PNG suffix.");
   const opaque = await upload(
@@ -1156,7 +1166,7 @@ test("reviews private files, displays native previews and withdraws disclosure @
     "image/png",
     opaqueBytes,
   );
-  await expect(opaque.row.getByRole("button", { name: "Preview", exact: true })).toHaveCount(0);
+  await expect(opaque.row.getByRole("button", { name: "Try preview", exact: true })).toHaveCount(0);
   await download(page, opaque.row, "mislabeled.png", opaqueBytes);
 
   await raster.preview.click();
@@ -1178,11 +1188,13 @@ test("reviews private files, displays native previews and withdraws disclosure @
   await noHorizontalOverflow(page, "narrow");
 });
 
-test("same-name attachments expose distinct actions and exact bytes at narrow widths", async ({
+test("same-name attachments require visible IDs and distinct actions at desktop and narrow widths", async ({
   page,
 }) => {
   test.setTimeout(90_000);
-  await page.setViewportSize({ width: 390, height: 844 });
+  const desktop = { width: 1280, height: 900 };
+  const narrow = { width: 390, height: 844 };
+  await page.setViewportSize(desktop);
   await openAuthenticated(page);
   await openCase(page, `ATTACH-SAME-NAME-${randomUUID().slice(0, 8)}`);
   const panel = documentPanel(page);
@@ -1209,6 +1221,91 @@ test("same-name attachments expose distinct actions and exact bytes at narrow wi
     ids.push((await confirm(page, "/api/attachment.upload")).operationId);
   }
   const rows = ids.map((id) => panel.locator(".data-table tbody").filter({ hasText: id }));
+  expect(files[0]!.bytes.length).toBe(files[1]!.bytes.length);
+  expect(files[0]!.bytes.equals(files[1]!.bytes)).toBe(false);
+
+  const expectDiscriminators = async () => {
+    for (const [index, id] of ids.entries()) {
+      const row = rows[index]!;
+      const visibleId = row.getByText(id, { exact: true }).filter({ visible: true });
+      await expect(visibleId.first()).toBeVisible();
+      await expect(
+        row.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }),
+      ).toBeVisible();
+    }
+  };
+  await expectDiscriminators();
+
+  let transfers = 0;
+  let saves = 0;
+  page.on("request", (request) => {
+    if (/\/api\/attachment\.(?:download|preview)$/u.test(request.url())) {
+      transfers++;
+    }
+  });
+  page.on("download", () => {
+    saves++;
+  });
+  const listPath = "**/api/case.attachments";
+  await page.route(listPath, async (route) => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    const reply = (await response.json()) as ResponseFor<"case.attachments", "HUMAN">;
+    if (reply.outcome.kind !== "SUCCEEDED") {
+      throw new Error("Expected an authorized attachment list.");
+    }
+    const { document } = reply.outcome;
+    const regions = document.screen.regions.map((region) => {
+      if (region.role !== "ATTACHMENTS" || region.content.kind !== "TABLE") {
+        return region;
+      }
+      const { columns, rows: returned } = region.content;
+      const identity = columns.findIndex(({ key }) => key === "attachmentId");
+      expect(identity).toBeGreaterThanOrEqual(0);
+      expect(returned.map(({ key }) => key).toSorted()).toEqual(ids.toSorted());
+      const omitIdentity = (_: unknown, index: number) => index !== identity;
+      const withoutIdentityCell = (row: (typeof returned)[number]) => ({
+        ...row,
+        values: row.values.filter(omitIdentity),
+      });
+      return {
+        ...region,
+        content: {
+          ...region.content,
+          columns: columns.filter(omitIdentity),
+          rows: returned.map(withoutIdentityCell),
+        },
+      };
+    });
+    await route.fulfill({
+      response,
+      json: {
+        ...reply,
+        outcome: {
+          ...reply.outcome,
+          document: { ...document, screen: { ...document.screen, regions } },
+        },
+      },
+    });
+  });
+
+  await page.reload();
+  for (const viewport of [desktop, narrow]) {
+    await page.setViewportSize(viewport);
+    await expect(panel.getByRole("alert")).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: /Download|Try preview|Withdraw attachment/u }),
+    ).toHaveCount(0);
+  }
+  expect(transfers).toBe(0);
+  expect(saves).toBe(0);
+  await page.unroute(listPath);
+
+  await page.setViewportSize(desktop);
+  await page.reload();
+  await expectDiscriminators();
+  await page.setViewportSize(narrow);
+  await expectDiscriminators();
+
   for (const [index, id] of ids.entries()) {
     const row = rows[index]!;
     await expect(row).toBeVisible();
@@ -1228,6 +1325,8 @@ test("same-name attachments expose distinct actions and exact bytes at narrow wi
         .digest("hex"),
     ).toBe(files[index]!.digest);
   }
+  expect(transfers).toBe(files.length);
+  expect(saves).toBe(files.length);
   await noHorizontalOverflow(page, "narrow");
   await rows[0]!.getByRole("button", { name: /Withdraw attachment/u }).click();
   await expect(page.getByRole("dialog")).toContainText(ids[0]!);
@@ -1237,7 +1336,7 @@ test("same-name attachments expose distinct actions and exact bytes at narrow wi
   await download(page, remaining, "collision.png", files[1]!.bytes);
 });
 
-test("settles a lost upload acknowledgement with an identity-only recovery record", async ({
+test("settles an upload cancelled after commit with an identity-only recovery record", async ({
   page,
 }) => {
   await openAuthenticated(page);
@@ -1253,6 +1352,8 @@ test("settles a lost upload acknowledgement with an identity-only recovery recor
 
   let operationId: string | null = null;
   let sends = 0;
+  const accepted = Promise.withResolvers<void>();
+  const releaseReply = Promise.withResolvers<void>();
   await page.route("**/api/attachment.upload", async (route) => {
     sends += 1;
     const pending = await recoveryRecords(page);
@@ -1274,7 +1375,9 @@ test("settles a lost upload acknowledgement with an identity-only recovery recor
     expect(reply.outcome.kind).toBe("ACCEPTED");
     expect(reply.operationId).toBe(record["operationId"]);
     ({ operationId } = reply);
-    await route.abort("connectionfailed");
+    accepted.resolve();
+    await releaseReply.promise;
+    await route.abort("connectionfailed").catch(() => undefined);
   });
   const observed = page.waitForResponse(async (response) => {
     if (
@@ -1288,6 +1391,13 @@ test("settles a lost upload acknowledgement with an identity-only recovery recor
     return reply.operationId === operationId && reply.outcome.kind === "ACCEPTED";
   });
   await consent.click();
+  try {
+    await accepted.promise;
+    const cancel = page.getByRole("dialog").getByRole("button", { name: "Cancel transfer" });
+    await cancel.click();
+  } finally {
+    releaseReply.resolve();
+  }
   await observed;
   await expect.poll(() => recoveryRecords(page)).toEqual([]);
   await expect(panel.locator(".data-table tbody")).toHaveCount(1);
@@ -1343,7 +1453,7 @@ test("drops a preview verified after observing withdrawal in another tab", async
   const name = "delayed-preview.png";
   const { row } = await upload(page, panel, name, name, "image/png", png);
   await holdPreviewDigest(page);
-  await row.getByRole("button", { name: "Preview", exact: true }).click();
+  await row.getByRole("button", { name: "Try preview", exact: true }).click();
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-attachment-digest", "held");
 
@@ -1609,4 +1719,562 @@ test("confirmed withdrawal stays hidden through a list fault and a delayed timel
   } finally {
     timeline.resolve();
   }
+});
+
+test("cancel while the upload journal publishes prevents dispatch and allows a separate retry @engine", async ({
+  page,
+}) => {
+  await openAuthenticated(page);
+  const { operationId: caseId } = await openCase(page, `ATTACH-CANCEL-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const pick = panel.locator('input[type="file"]');
+  const input = { name: "cancelled.bin", mimeType: "application/octet-stream", buffer: evidence };
+  await pick.setInputFiles(input);
+
+  await page.evaluate(() => {
+    const original = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete");
+    if (original?.set === undefined || original.get === undefined) {
+      throw new Error("IndexedDB completion setter is unavailable.");
+    }
+    Object.defineProperty(IDBTransaction.prototype, "oncomplete", {
+      configurable: true,
+      get(this: IDBTransaction) {
+        return original.get!.call(this) as IDBTransaction["oncomplete"];
+      },
+      set(this: IDBTransaction, handler: IDBTransaction["oncomplete"]) {
+        if (this.mode === "readwrite" && this.objectStoreNames.contains("attempts")) {
+          Object.defineProperty(IDBTransaction.prototype, "oncomplete", original);
+          this.addEventListener(
+            "complete",
+            (event) => {
+              document.documentElement.dataset["uploadJournal"] = "held";
+              document.addEventListener(
+                "release-upload-journal",
+                () => {
+                  handler?.call(this, event);
+                },
+                { once: true },
+              );
+            },
+            { once: true },
+          );
+        } else {
+          original.set!.call(this, handler);
+        }
+      },
+    });
+  });
+
+  let sends = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/attachment.upload")) {
+      sends++;
+    }
+  });
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("button[data-confirm-operation]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-upload-journal", "held");
+  const journal = await recoveryRecords(page);
+  expect(journal).toHaveLength(1);
+  const unsent = journal[0]!;
+  expect(unsent["act"]).toBe("attachment.add");
+  const cancel = dialog.getByRole("button", { name: "Cancel transfer" });
+  await cancel.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    dialog.getByRole("status").filter({ hasText: "Cancelling the transfer." }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event("release-upload-journal"));
+  });
+  await expect.poll(() => recoveryRecords(page)).toEqual([]);
+  expect(sends).toBe(0);
+  expect(
+    (await workRequest(page, "operation.get", { operationId: String(unsent["operationId"]) }))
+      .outcome.kind,
+  ).not.toBe("ACCEPTED");
+  await expect(panel).not.toContainText(input.name);
+
+  await dialog.getByRole("button", { name: "Review changes", exact: true }).click();
+  const receipt = await confirm(page, "/api/attachment.upload");
+  expect(receipt.operationId).not.toBe(unsent["operationId"]);
+  expect(sends).toBe(1);
+  const listing = await workRequest(page, "case.attachments", { target: { kind: "ID", caseId } });
+  expect(listing.outcome.kind).toBe("SUCCEEDED");
+  await expect(panel).toContainText(input.name);
+});
+
+test("cancels a download before verified browser handoff and accepts the next download @engine", async ({
+  page,
+}) => {
+  await openAuthenticated(page);
+  await openCase(page, `ATTACH-CANCEL-READ-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const { row } = await upload(
+    page,
+    panel,
+    "cancel-read.txt",
+    "cancel-read.txt",
+    "text/plain",
+    evidence,
+  );
+  const held = Promise.withResolvers<void>();
+  const sent = Promise.withResolvers<void>();
+  await page.route(
+    "**/api/attachment.download",
+    async (route) => {
+      sent.resolve();
+      await held.promise;
+      await route.abort().catch(() => undefined);
+    },
+    { times: 1 },
+  );
+  const action = row.getByRole("button", { name: "Download", exact: true });
+  let saves = 0;
+  page.on("download", () => {
+    saves++;
+  });
+  await action.click();
+  await sent.promise;
+  const cancel = panel.getByRole("button", { name: "Cancel transfer" });
+  await cancel.focus();
+  await page.keyboard.press("Enter");
+  held.resolve();
+  await expect(action).toBeFocused();
+  expect(saves).toBe(0);
+  await download(page, row, "cancel-read.txt", evidence);
+  expect(saves).toBe(1);
+});
+
+test("withholds same-name same-size substituted bytes with a self-consistent digest", async ({
+  page,
+}) => {
+  await openAuthenticated(page);
+  await openCase(page, `ATTACH-SUBSTITUTE-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const { row } = await upload(
+    page,
+    panel,
+    "bound.txt",
+    "bound.txt",
+    "text/plain",
+    Buffer.from("abc"),
+  );
+  const substitute = Buffer.from("xyz");
+  let saves = 0;
+  page.on("download", () => {
+    saves++;
+  });
+  await page.route(
+    "**/api/attachment.download",
+    async (route) => {
+      const actual = await route.fetch({ maxRedirects: 0 });
+      expect((await actual.body()).toString()).toBe("abc");
+      await route.fulfill({
+        response: actual,
+        headers: {
+          ...actual.headers(),
+          "content-digest": `sha-256=:${createHash("sha256").update(substitute).digest("base64")}:`,
+        },
+        body: substitute,
+      });
+    },
+    { times: 1 },
+  );
+  await row.getByRole("button", { name: "Download", exact: true }).click();
+  await expect(panel.getByRole("alert")).toBeVisible();
+  expect(saves).toBe(0);
+  await download(page, row, "bound.txt", Buffer.from("abc"));
+  expect(saves).toBe(1);
+});
+
+test("cancels capture before review and discards a late file read @engine", async ({ page }) => {
+  await openAuthenticated(page);
+  await openCase(page, `ATTACH-STOP-CAPTURE-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const pick = panel.locator('input[type="file"]');
+  await page.evaluate(() => {
+    const base = Object.getOwnPropertyDescriptor(Blob.prototype, "arrayBuffer")?.value as
+      ((this: Blob) => Promise<ArrayBuffer>) | undefined;
+    if (base === undefined) {
+      throw new Error("Blob byte reader is unavailable.");
+    }
+    File.prototype.arrayBuffer = async function arrayBuffer(this: File) {
+      if (this.name === "capture-retried.txt") {
+        document.documentElement.dataset["replacementCapture"] = "started";
+      }
+      const bytes = await base.call(this);
+      if (this.name === "capture-cancelled.txt") {
+        document.documentElement.dataset["attachmentCapture"] = "held";
+        await new Promise<void>((resolve) => {
+          document.addEventListener(
+            "release-attachment-capture",
+            () => {
+              resolve();
+            },
+            { once: true },
+          );
+        });
+        document.documentElement.dataset["attachmentCapture"] = "released";
+      }
+      return bytes;
+    };
+  });
+  let sends = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/attachment.upload")) {
+      sends++;
+    }
+  });
+  await pick.setInputFiles({
+    name: "capture-cancelled.txt",
+    mimeType: "text/plain",
+    buffer: evidence,
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-attachment-capture", "held");
+  await panel.getByRole("button", { name: "Cancel transfer" }).click();
+  await expect(
+    panel.getByRole("status").filter({ hasText: "Cancelling the transfer." }),
+  ).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Choose a file" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await pick.setInputFiles({
+    name: "capture-retried.txt",
+    mimeType: "text/plain",
+    buffer: evidence,
+  });
+  await expect(page.locator("html")).not.toHaveAttribute("data-replacement-capture");
+  await expect(panel).not.toContainText("The selected file could not be read.");
+  expect(sends).toBe(0);
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event("release-attachment-capture"));
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-attachment-capture", "released");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await recoveryRecords(page)).toEqual([]);
+  expect(sends).toBe(0);
+  await upload(page, panel, "capture-retried.txt", "capture-retried.txt", "text/plain", evidence);
+  expect(sends).toBe(1);
+});
+
+test("rejects a valid control moved to the wrong same-name row", async ({ page }) => {
+  await openAuthenticated(page);
+  await openCase(page, `ATTACH-ROW-SWAP-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const input = panel.locator('input[type="file"]');
+  const add = async (data: string) => {
+    await input.setInputFiles({
+      name: "same.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(data),
+    });
+    return (await confirm(page, "/api/attachment.upload")).operationId;
+  };
+  const first = await add("aaa");
+  const second = await add("bbb");
+  const firstRow = panel.locator(".data-table tbody").filter({ hasText: first });
+  await expect(firstRow.getByRole("button", { name: /Download/u })).toBeVisible();
+  let sends = 0;
+  let saves = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/attachment.download")) {
+      sends++;
+    }
+  });
+  page.on("download", () => {
+    saves++;
+  });
+
+  const swapped = Promise.withResolvers<void>();
+  await page.route("**/api/case.attachments", async (route) => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    const payload = (await response.json()) as ResponseFor<"case.attachments", "HUMAN">;
+    if (payload.outcome.kind !== "SUCCEEDED") {
+      throw new Error("Expected an authorized attachment list.");
+    }
+    const { document } = payload.outcome;
+    const regions = document.screen.regions.map((region) => {
+      if (region.role !== "ATTACHMENTS" || region.content.kind !== "TABLE") {
+        return region;
+      }
+      const other = region.content.rows.find(({ key }) => key === second);
+      expect(other?.transfers?.length).toBe(1);
+      const rows = region.content.rows.map((row) =>
+        row.key === first ? { ...row, transfers: other?.transfers } : row,
+      );
+      return { ...region, content: { ...region.content, rows } };
+    });
+    await route.fulfill({
+      response,
+      json: {
+        ...payload,
+        outcome: {
+          ...payload.outcome,
+          document: {
+            ...document,
+            screen: { ...document.screen, regions },
+          },
+        },
+      },
+    });
+    swapped.resolve();
+  });
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  await swapped.promise;
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await expect(panel.getByRole("button", { name: /Download/u })).toHaveCount(0);
+  expect(sends).toBe(0);
+  expect(saves).toBe(0);
+});
+
+for (const change of ["preview label on Download", "missing Download"] as const) {
+  test(`rejects ${change} and recovers byte-exact download after a fresh list`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await openAuthenticated(page);
+    await openCase(page, `ATTACH-READ-CONTROLS-${randomUUID().slice(0, 8)}`);
+    const panel = documentPanel(page);
+    const mislabeled = change === "preview label on Download";
+    const name = mislabeled ? "explicit-download.txt" : "unrenderable.pdf";
+    const bytes = Buffer.from(
+      mislabeled ? "Synthetic download" : "%PDF-1.7\nSynthetic broken PDF\n",
+    );
+    await upload(page, panel, name, name, mislabeled ? "text/plain" : "application/pdf", bytes);
+    let transfers = 0;
+    let saves = 0;
+    page.on("request", (request) => {
+      if (/\/api\/attachment\.(?:download|preview)$/u.test(request.url())) {
+        transfers++;
+      }
+    });
+    page.on("download", () => {
+      saves++;
+    });
+
+    const listPath = "**/api/case.attachments";
+    await page.route(listPath, async (route) => {
+      const response = await route.fetch({ maxRedirects: 0 });
+      const payload = (await response.json()) as ResponseFor<"case.attachments", "HUMAN">;
+      if (payload.outcome.kind !== "SUCCEEDED") {
+        throw new Error("Expected an authorized attachment list.");
+      }
+      const { document } = payload.outcome;
+      const regions = document.screen.regions.map((region) => {
+        if (region.role !== "ATTACHMENTS" || region.content.kind !== "TABLE") {
+          return region;
+        }
+        const rows = region.content.rows.map((row) => {
+          const controls = row.transfers ?? [];
+          expect(controls.map(({ kind }) => kind)).toEqual(
+            mislabeled ? ["DOWNLOAD"] : ["DOWNLOAD", "PREVIEW"],
+          );
+          const offered = mislabeled
+            ? controls.map((read) => ({ ...read, labelId: "endpoint.attachment.preview.label" }))
+            : controls.filter(({ kind }) => kind === "PREVIEW");
+          return { ...row, transfers: offered };
+        });
+        return { ...region, content: { ...region.content, rows } };
+      });
+      await route.fulfill({
+        response,
+        json: {
+          ...payload,
+          outcome: {
+            ...payload.outcome,
+            document: { ...document, screen: { ...document.screen, regions } },
+          },
+        },
+      });
+    });
+
+    await page.reload();
+    await expect(panel.getByRole("alert")).toBeVisible();
+    await expect(panel.getByRole("button", { name: /Try preview|Download/u })).toHaveCount(0);
+    expect(transfers).toBe(0);
+    expect(saves).toBe(0);
+
+    await page.unroute(listPath);
+    await page.reload();
+    const row = panel.locator(".data-table tbody").filter({ hasText: name });
+    if (!mislabeled) {
+      await row.getByRole("button", { name: "Try preview", exact: true }).click();
+      await expect(
+        row.getByText("This attachment cannot be previewed.", { exact: true }),
+      ).toBeVisible({ timeout: 24_000 });
+      expect(saves).toBe(0);
+    }
+    await download(page, row, name, bytes);
+    expect(transfers).toBe(mislabeled ? 1 : 2);
+    expect(saves).toBe(1);
+  });
+}
+
+test("rejects an attachment list without a primary filename at compact width", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openAuthenticated(page);
+  await openCase(page, `ATTACH-NAME-LAYOUT-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const name = "same.txt";
+  const files = [Buffer.from("abc"), Buffer.from("def")];
+  const ids: string[] = [];
+  const pick = panel.locator('input[type="file"]');
+  for (const buffer of files) {
+    await pick.setInputFiles({ name, mimeType: "text/plain", buffer });
+    ids.push((await confirm(page, "/api/attachment.upload")).operationId);
+  }
+
+  const rows = ids.map((id) => panel.locator(".data-table tbody").filter({ hasText: id }));
+  const expectCompactIdentity = async () => {
+    for (const [index, id] of ids.entries()) {
+      const row = rows[index]!;
+      await expect(
+        row.getByText(name, { exact: true }).filter({ visible: true }).first(),
+      ).toBeVisible();
+      await expect(row.locator(".data-table-stack").getByText(id, { exact: true })).toBeVisible();
+      await expect(
+        row.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }),
+      ).toBeVisible();
+    }
+  };
+  await expectCompactIdentity();
+
+  let requests = 0;
+  let saves = 0;
+  page.on("request", (request) => {
+    if (/\/api\/attachment\.(?:download|preview)$/u.test(request.url())) {
+      requests++;
+    }
+  });
+  page.on("download", () => {
+    saves++;
+  });
+
+  const listPath = "**/api/case.attachments";
+  await page.route(listPath, async (route) => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    const reply = (await response.json()) as ResponseFor<"case.attachments", "HUMAN">;
+    if (reply.outcome.kind !== "SUCCEEDED") {
+      throw new Error("Expected an authorized attachment list.");
+    }
+    const { document } = reply.outcome;
+    const regions = document.screen.regions.map((region) => {
+      if (region.role !== "ATTACHMENTS" || region.content.kind !== "TABLE") {
+        return region;
+      }
+      const { columns } = region.content;
+      expect(
+        columns.filter(({ prominence }) => prominence === "PRIMARY").map(({ key }) => key),
+      ).toEqual(["attachmentName"]);
+      const demoteFilename = (column: (typeof columns)[number]) =>
+        column.key === "attachmentName" ? { ...column, prominence: "SECONDARY" as const } : column;
+      return { ...region, content: { ...region.content, columns: columns.map(demoteFilename) } };
+    });
+
+    await route.fulfill({
+      response,
+      json: {
+        ...reply,
+        outcome: {
+          ...reply.outcome,
+          document: { ...document, screen: { ...document.screen, regions } },
+        },
+      },
+    });
+  });
+
+  await page.reload();
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: /Download|Try preview|Withdraw attachment/u }),
+  ).toHaveCount(0);
+  expect(requests).toBe(0);
+  expect(saves).toBe(0);
+
+  await page.unroute(listPath);
+  await page.reload();
+  await expectCompactIdentity();
+  for (const [index, id] of ids.entries()) {
+    const saved = page.waitForEvent("download");
+    await rows[index]!.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }).click();
+    const file = await saved;
+    expect(file.suggestedFilename()).toBe(name);
+    expect(await readFile(await file.path())).toEqual(files[index]);
+  }
+  expect(requests).toBe(2);
+  expect(saves).toBe(2);
+});
+
+test("rejects grouping that omits a current attachment and restores every row on readback", async ({
+  page,
+}) => {
+  await openAuthenticated(page);
+  await openCase(page, `ATTACH-GROUP-COVERAGE-${randomUUID().slice(0, 8)}`);
+  const panel = documentPanel(page);
+  const first = Buffer.from("First synthetic file");
+  const second = Buffer.from("Second synthetic file");
+  const third = Buffer.from("Third synthetic file");
+  await upload(page, panel, "first.txt", "first.txt", "text/plain", first);
+  const missing = await upload(page, panel, "second.txt", "second.txt", "text/plain", second);
+  await upload(page, panel, "third.txt", "third.txt", "text/plain", third);
+
+  const listPath = "**/api/case.attachments";
+  const groupedReply = Promise.withResolvers<void>();
+  await page.route(listPath, async (route) => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    const reply = (await response.json()) as ResponseFor<"case.attachments", "HUMAN">;
+    if (reply.outcome.kind !== "SUCCEEDED") {
+      throw new Error("Expected an authorized attachment list.");
+    }
+    const { document } = reply.outcome;
+    const regions = document.screen.regions.map((region) => {
+      if (region.role !== "ATTACHMENTS") {
+        return region;
+      }
+      const { rows, groups } = region.content;
+      expect(rows).toHaveLength(3);
+      expect(groups ?? []).toEqual([]);
+      const rowKeys = rows
+        .map(({ key }) => key)
+        .filter((key) => key !== missing.receipt.operationId);
+      expect(rowKeys).toHaveLength(2);
+      return {
+        ...region,
+        content: {
+          ...region.content,
+          groups: [{ titleId: "section.attachments.label", count: 2, rowKeys }],
+        },
+      };
+    });
+    await route.fulfill({
+      response,
+      json: {
+        ...reply,
+        outcome: {
+          ...reply.outcome,
+          document: { ...document, screen: { ...document.screen, regions } },
+        },
+      },
+    });
+    groupedReply.resolve();
+  });
+
+  await page.reload();
+  await groupedReply.promise;
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await expect(panel.locator(".data-table tbody")).toHaveCount(0);
+  await expect(
+    panel.getByRole("button", { name: /Download|Try preview|Withdraw attachment/u }),
+  ).toHaveCount(0);
+
+  await page.unroute(listPath);
+  await page.reload();
+  const rows = panel.locator(".data-table tbody");
+  await expect(rows).toHaveCount(3);
+  await download(page, rows.filter({ hasText: "second.txt" }), "second.txt", second);
 });

@@ -242,6 +242,7 @@ export type OperationAction =
     }
   | {
       type: "REFUSE";
+      recoveryOnly?: boolean;
       rejection?: HumanRejection | undefined;
       localRows?: TaskSubmission["submittedRows"] | undefined;
       notice: Notice;

@@ -24,14 +24,14 @@ let private setMember name value =
 [<Tests>]
 let tests =
     testList
-        "format 13 operation roots"
+        "format 14 operation roots"
         [
             testCase
-                "independently framed public metadata derives the literal format 13 digest"
+                "independently framed public metadata derives the literal format 14 digest"
                 (fun () ->
                     let record = publicRecord ()
                     let root = record.Root
-                    // Independent Python struct/uuid/hashlib calculation: 595 bytes, .NET UTC ticks below.
+                    // Independent Python struct/uuid/hashlib calculation: 599 bytes, .NET UTC ticks below.
                     Expect.equal
                         root.Header.RecordedAt.UtcTicks
                         639297792000000000L
@@ -39,7 +39,7 @@ let tests =
 
                     Expect.equal
                         (EntryHash.toBytes root.Hash |> Convert.ToHexStringLower)
-                        "cb052f7d180e9ff13846e852c8bf214de6817a44f6d5553adbb798b894f797c7"
+                        "bf1bcd5efe2af25101ea8579cca3d76993240f5068b97ace32a346cc18d804f7"
                         "Literal SHA-256 vector"
 
                     Expect.equal
@@ -60,7 +60,7 @@ let tests =
                     let earlierFormat13 =
                         EntryHash.ofBytes (
                             Convert.FromHexString
-                                "4645e670ebfac8c39e985e042a70a8f8a00bab1806fc6edb122f41c5ac163e6b"
+                                "cb052f7d180e9ff13846e852c8bf214de6817a44f6d5553adbb798b894f797c7"
                         )
                         |> Option.get
 
@@ -72,7 +72,7 @@ let tests =
                             (OperationRoot.effectBytes root)
                             []
                             earlierFormat13)
-                        "An earlier development format-13 root cannot restore"
+                        "The published format-13 root cannot restore"
 
                     let previousGrammar =
                         Convert.FromHexString

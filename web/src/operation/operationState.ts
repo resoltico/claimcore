@@ -335,6 +335,11 @@ const refusalFeedback = (
       : null,
   };
 };
+const recoveryOnlyAfterRefusal = (phase: OperationPhase, action: RefuseAction) =>
+  action.recoveryOnly === true ||
+  (phase.kind === "UNRESOLVED" && phase.recoveryOnly) ||
+  (action.notice.kind === "local" && action.notice.reason === "receiptUnavailable");
+
 const refuse = (state: OperationState, action: RefuseAction): OperationState => {
   if (action.identity !== undefined && !completing(state, action.identity)) {
     return state;
@@ -342,9 +347,7 @@ const refuse = (state: OperationState, action: RefuseAction): OperationState => 
   const source = operationSource(state.delivery.phase);
   const { phase } = state.delivery;
   const sticky = uncertain(phase) || action.uncertain;
-  const recoveryOnly =
-    (phase.kind === "UNRESOLVED" && phase.recoveryOnly) ||
-    (action.notice.kind === "local" && action.notice.reason === "receiptUnavailable");
+  const recoveryOnly = recoveryOnlyAfterRefusal(phase, action);
   const next = {
     ...state,
     delivery: {

@@ -241,6 +241,7 @@ let tests =
             for identity in
                 [
                     "claimcore-format-12-payment-corrections"
+                    "claimcore-format-13-work-digest-authorization"
                     "claimcore-format-13-typed-case-selection"
                 ] do
                 testCaseAsync
@@ -258,13 +259,14 @@ let tests =
                     File
                         .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
                         .Replace(Baseline.identifier, "claimcore-format-12-payment-corrections")
-                        .Replace("installation_format = 13", "installation_format = 12")
-                        .Replace("installation_format=13", "installation_format=12")
-                        .Replace("p_format<>13", "p_format<>12")
+                        .Replace("installation_format = 14", "installation_format = 12")
+                        .Replace("installation_format=14", "installation_format=12")
+                        .Replace("p_format<>14", "p_format<>12")
                     |> Encoding.UTF8.GetBytes))
             for identity in
                 [
                     "claimcore-format-13-case-identity"
+                    "claimcore-format-13-work-digest-authorization"
                     "claimcore-format-13-typed-case-selection"
                 ] do
                 testCaseAsync
@@ -273,6 +275,9 @@ let tests =
                         File
                             .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
                             .Replace(Baseline.identifier, identity)
+                            .Replace("installation_format = 14", "installation_format = 13")
+                            .Replace("installation_format=14", "installation_format=13")
+                            .Replace("p_format<>14", "p_format<>13")
                         |> Encoding.UTF8.GetBytes))
             testCaseAsync
                 "an earlier development baseline with the same format and a different checksum refuses untouched"

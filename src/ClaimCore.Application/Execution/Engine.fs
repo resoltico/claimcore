@@ -32,7 +32,7 @@ type internal DecisionPlan =
         After: AggregateState
         Origins: Map<PartKind * System.Guid, SubjectStamp>
         Changes: PartChange list
-        AttachmentPayload: VerifiedAttachment option
+        AttachmentPayload: AttachmentWritePayload option
     }
 
 [<RequireQualifiedAccess; NoEquality; NoComparison>]
@@ -126,11 +126,11 @@ module internal Engine =
         task {
             match verified, changes with
             | None, _ -> return Ok(changes, None)
-            | Some verified, [ change ] ->
+            | Some payload, [ change ] ->
                 match change.Aggregate, change.Value with
                 | AggregateReference.Family caseId,
                   PartValue.Attachment(AttachmentEffect.Added(true, Some descriptor)) ->
-                    let! matched = AttachmentStorage.findMatch tx caseId verified
+                    let! matched = AttachmentStorage.findMatch tx caseId payload
 
                     let! count, bytes =
                         match matched with
@@ -138,14 +138,7 @@ module internal Engine =
                         | None -> AttachmentStorage.usage tx caseId
 
                     let admit introduces blob payload =
-                        let descriptor =
-                            { descriptor with
-                                Blob = blob
-                                Preview =
-                                    AttachmentPreviewProfile.forName
-                                        (AttachmentIntent.name descriptor.Intent)
-                                        (VerifiedAttachment.bytes verified)
-                            }
+                        let descriptor = { descriptor with Blob = blob }
 
                         let accepted =
                             { change with
@@ -158,14 +151,13 @@ module internal Engine =
                         Ok([ accepted ], payload)
 
                     return
-                        match AttachmentAdmission.decide verified count bytes matched with
+                        match AttachmentAdmission.decide payload.Verified count bytes matched with
                         | AttachmentAdmission.Duplicate id ->
                             Error(ExecutionStop.Refused(Refusal.AttachmentDuplicate id))
                         | AttachmentAdmission.RetainedCapacityReached ->
                             Error(ExecutionStop.Refused Refusal.AttachmentCapacityReached)
-                        | AttachmentAdmission.RetainNew ->
-                            admit true descriptor.Blob (Some verified)
-                        | AttachmentAdmission.Reattach blob -> admit false blob (Some verified)
+                        | AttachmentAdmission.RetainNew -> admit true descriptor.Blob (Some payload)
+                        | AttachmentAdmission.Reattach blob -> admit false blob (Some payload)
                 | _ -> return Error(ExecutionStop.Failed CoreFault.StoreIntegrityError)
             | _ -> return Error(ExecutionStop.Failed CoreFault.StoreIntegrityError)
         }

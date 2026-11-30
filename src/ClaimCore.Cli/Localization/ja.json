@@ -497,6 +497,21 @@
     "text": "添付ファイルを保存しました。",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "既存のディレクトリ内で有効な出力先を指定してください。",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "出力先のパスはすでに存在します。",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "出力を最後まで書き込めませんでした。不完全なファイルが残っている可能性があります。",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "指定した場所に添付ファイルを保存できませんでした。",
     "source": "915060f3dc90"

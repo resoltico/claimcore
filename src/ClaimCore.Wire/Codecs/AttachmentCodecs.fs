@@ -67,12 +67,24 @@ module AttachmentCodecs =
         integer 0L Sequence.Maximum
         |> map (Sequence.create >> Option.get) Sequence.value
 
+    let private digest =
+        patternedText 64 64 "^[0-9a-f]{64}(?![\\s\\S])" None
+        |> map (AttachmentDigest.parse >> Option.get) AttachmentDigest.value
+
+    let delivery =
+        (record (fun name length digest -> AttachmentIntent.create name length digest |> Option.get)
+        : Fields<AttachmentIntent, _>)
+        |> field "name" AttachmentIntent.name name
+        |> field "length" AttachmentIntent.length length
+        |> field "sha256" AttachmentIntent.digest digest
+        |> build
+        |> named "AttachmentDelivery"
+
     let row =
-        (record (fun attachment name length recordedAt recordedBy canWithdraw previewCandidate ->
+        (record (fun attachment delivery recordedAt recordedBy canWithdraw previewCandidate ->
             {
                 AttachmentRow.AttachmentId = attachment
-                Name = name
-                Length = length
+                Delivery = delivery
                 RecordedAt = recordedAt
                 RecordedBy = recordedBy
                 CanWithdraw = canWithdraw
@@ -80,8 +92,7 @@ module AttachmentCodecs =
             })
         : Fields<AttachmentRow, _>)
         |> field "attachmentId" _.AttachmentId id
-        |> field "name" _.Name name
-        |> field "length" _.Length length
+        |> field "delivery" _.Delivery delivery
         |> field "recordedAt" _.RecordedAt instant
         |> field "recordedBy" _.RecordedBy ActorCodecs.actorRef
         |> field "canWithdraw" _.CanWithdraw boolean

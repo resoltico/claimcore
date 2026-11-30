@@ -85,30 +85,34 @@ module internal AttachmentStorage =
             let! rows =
                 DatabaseSession.rows
                     tx.Connection
-                    "SELECT attachment_id FROM claimcore.case_attachments WHERE case_id=$1 ORDER BY attachment_id LIMIT $2"
+                    "SELECT attachment_id,preview_candidate FROM claimcore.case_attachments WHERE case_id=$1 ORDER BY attachment_id LIMIT $2"
                     [| family caseId; box (AttachmentLimits.RetainedFiles + 1L) |]
                     tx.CancellationToken
 
             if int64 rows.Length > AttachmentLimits.RetainedFiles then
                 return corrupt ()
             else
-                let ids =
+                let candidates =
                     rows
-                    |> List.map (
-                        DatabaseSession.value<Guid> 0
-                        >> DatabaseSession.admitted AttachmentId.create
-                    )
+                    |> List.map (fun row ->
+                        let id =
+                            DatabaseSession.value<Guid> 0 row
+                            |> DatabaseSession.admitted AttachmentId.create
 
-                let! changes = currentMany tx caseId ids
+                        id, DatabaseSession.value<bool> 1 row)
+                    |> Map.ofList
+
+                let! changes = currentMany tx caseId (candidates |> Map.keys |> List.ofSeq)
 
                 return
                     changes
-                    |> Map.values
-                    |> Seq.filter (fun change ->
+                    |> Map.toSeq
+                    |> Seq.choose (fun (id, change) ->
                         match change.Value with
-                        | PartValue.Attachment(AttachmentEffect.Added(_, Some _)) -> true
-                        | _ -> false)
-                    |> Seq.sortByDescending _.Stamp.Position
+                        | PartValue.Attachment(AttachmentEffect.Added(_, Some _)) ->
+                            Some(change, candidates[id])
+                        | _ -> None)
+                    |> Seq.sortByDescending (fun (change, _) -> change.Stamp.Position)
                     |> Seq.toList
         }
 
@@ -305,16 +309,13 @@ module internal AttachmentStorage =
                 | _ -> return corrupt ()
         }
 
-    let findMatch (tx: ReadTx) caseId verified =
+    let findMatch (tx: ReadTx) caseId (payload: AttachmentWritePayload) =
         task {
-            let digest =
-                (VerifiedAttachment.bytes verified).ToArray() |> tx.Cipher.AttachmentDigest
-
             let! rows =
                 DatabaseSession.rows
                     tx.Connection
                     (originColumns + " WHERE b.case_id=$1 AND b.digest=$2")
-                    [| family caseId; box digest |]
+                    [| family caseId; box payload.KeyedDigest |]
                     tx.CancellationToken
 
             match rows with
@@ -333,7 +334,7 @@ module internal AttachmentStorage =
 
                 return
                     RetainedAttachmentMatch.verify
-                        verified
+                        payload.Verified
                         descriptor.Blob
                         descriptor
                         current
@@ -474,17 +475,14 @@ module internal AttachmentStorage =
         descriptors
         |> List.forall (fun descriptor ->
             int64 bytes.Length = AttachmentIntent.length descriptor.Intent
-            && digest = AttachmentIntent.digest descriptor.Intent
-            && descriptor.Preview =
-                AttachmentPreviewProfile.forName
-                    (AttachmentIntent.name descriptor.Intent)
-                    (ReadOnlySpan<byte> bytes))
+            && digest = AttachmentIntent.digest descriptor.Intent)
 
     let checkBlobs
         connection
         (cipher: InstallationCipher)
         expected
         (descriptors: Map<CaseId * AttachmentId, AttachmentDescriptor list>)
+        verified
         token
         =
         compareEvidence
@@ -537,6 +535,7 @@ module internal AttachmentStorage =
                                             cipher.AttachmentDigest bytes = digest
                                             && matchesDescriptors descriptors[caseId, id] bytes
                                         then
+                                            verified (caseId, id) bytes
                                             None
                                         else
                                             Some AttachmentEvidenceIssue.Mismatched
@@ -564,7 +563,9 @@ module internal AttachmentStorage =
         =
         task {
             let digest = cipher.AttachmentDigest bytes
-            let envelope = cipher.EncryptBlob(CaseId.value caseId, AttachmentId.value id, bytes)
+
+            let envelope =
+                cipher.EncryptBlob(CaseId.value caseId, AttachmentId.value id, ReadOnlyMemory bytes)
 
             let args =
                 [|
@@ -610,7 +611,7 @@ module internal AttachmentStorage =
             let! rows =
                 DatabaseSession.rows
                     connection
-                    "SELECT case_id,attachment_id FROM claimcore.case_attachments"
+                    "SELECT case_id,attachment_id,preview_candidate FROM claimcore.case_attachments"
                     [||]
                     token
 
@@ -624,8 +625,8 @@ module internal AttachmentStorage =
                         DatabaseSession.value<Guid> 1 row
                         |> DatabaseSession.admitted AttachmentId.create
 
-                    caseId, id)
-                |> Set.ofList
+                    (caseId, id), DatabaseSession.value<bool> 2 row)
+                |> Map.ofList
 
             return actual.Count = rows.Length && actual = expected
         }

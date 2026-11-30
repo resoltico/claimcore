@@ -300,7 +300,9 @@ let private delivery () =
 
         let content =
             {
-                AttachmentContent.Bytes =
+                AttachmentContent.CaseId = CaseId.create installation |> Option.get
+                AttachmentId = AttachmentId.create installation |> Option.get
+                Bytes =
                     VerifiedAttachment.verify
                         intent
                         (ReadOnlyMemory<byte>(Encoding.ASCII.GetBytes "abc"))
@@ -842,17 +844,18 @@ let private maximumKestrelFrame () =
             let digest = "394c345f0b0c63ee652627a62eed069244d35c4d5134e4f07d4eabb51afda47e"
             let partHeader = file ""
 
-            let prefix =
-                manifest (uploadManifest expectedFileLength digest)
+            let prefix declared =
+                manifest (uploadManifest declared digest)
                 + partHeader.Substring(0, partHeader.Length - 2)
                 |> Encoding.ASCII.GetBytes
 
             let suffix = Encoding.ASCII.GetBytes("\r\n" + final)
 
-            let frame length =
-                let bytes = Array.zeroCreate<byte>(prefix.Length + length + suffix.Length)
-                prefix.CopyTo(bytes, 0)
-                suffix.CopyTo(bytes, prefix.Length + length)
+            let frame declared length =
+                let start = prefix declared
+                let bytes = Array.zeroCreate<byte>(start.Length + length + suffix.Length)
+                start.CopyTo(bytes, 0)
+                suffix.CopyTo(bytes, start.Length + length)
                 bytes
 
             use deadline = new CancellationTokenSource(TimeSpan.FromSeconds 25.)
@@ -880,17 +883,17 @@ let private maximumKestrelFrame () =
                     return int response.StatusCode, reply
                 }
 
-            let stream length =
-                new StreamContent(new DeferredBody(Task.CompletedTask, frame length))
+            let stream declared length =
+                new StreamContent(new DeferredBody(Task.CompletedTask, frame declared length))
 
-            let! accepted, acceptedBody = send (stream expectedFileLength) false
+            let! accepted, acceptedBody = send (stream "26214400" expectedFileLength) false
             Expect.equal accepted 200 "Real HTTPS Kestrel admits a chunked exact-maximum file"
 
             Expect.isOk
                 (Codec.decode Limits.MaximumResponseBytes Api.operationExecute.Output acceptedBody)
                 "The body reaches the typed application reply through the production route"
 
-            let! fileOver, fileFailure = send (stream (expectedFileLength + 1)) false
+            let! fileOver, fileFailure = send (stream "26214400" (expectedFileLength + 1)) false
 
             Expect.equal
                 fileOver
@@ -898,6 +901,20 @@ let private maximumKestrelFrame () =
                 "One extra streamed file byte crosses the independent file bound"
 
             Expect.isOk (HostFailureCodecs.decode fileFailure) "Over-file rejection stays typed"
+
+            for declaration, length, expected in
+                [
+                    "26214401", expectedFileLength + 1, 413
+                    "3", expectedFileLength + 1, 413
+                    "3", 4, 400
+                    "99999999999999999999999999999999", 0, 413
+                    "+3", 3, 400
+                    "3.0", 3, 400
+                    "3", 2, 400
+                ] do
+                let! status, reply = send (stream declaration length) false
+                Expect.equal status expected $"Real HTTPS admission for declaration {declaration}"
+                Expect.isOk (HostFailureCodecs.decode reply) "The failure has a typed host reply"
 
             let! frameOver, _ = send (new ByteArrayContent(Array.zeroCreate 26_284_573)) true
 

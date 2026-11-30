@@ -497,6 +497,21 @@
     "text": "Anhang gespeichert.",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "Wählen Sie einen gültigen Ausgabepfad in einem vorhandenen Verzeichnis.",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "Der Ausgabepfad ist bereits belegt.",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "Die Ausgabe konnte nicht vollständig geschrieben werden. Eine unvollständige Datei ist möglicherweise zurückgeblieben.",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "Der Anhang konnte am gewählten Ziel nicht gespeichert werden.",
     "source": "915060f3dc90"

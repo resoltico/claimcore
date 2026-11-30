@@ -145,6 +145,7 @@ let internal assignmentAndDisclosure fixture =
                 member _.RecordDisclosure(event, token) =
                     fixture.Store.RecordDisclosure(event, token)
 
+                member _.KeyAttachment attachment = fixture.Store.KeyAttachment attachment
                 member _.Context query = fixture.Store.Context query
                 member _.Write operation = fixture.Store.Write operation
 

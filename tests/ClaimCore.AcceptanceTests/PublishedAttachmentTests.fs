@@ -2,6 +2,8 @@ module ClaimCore.AcceptanceTests.PublishedAttachmentTests
 
 open System
 open System.IO
+open System.Security.Cryptography
+open System.Threading
 open System.Text
 open System.Text.Json
 open Expecto
@@ -133,7 +135,7 @@ let private qualify () =
             "ID follows the accepting operation"
 
         Expect.equal
-            (current[0].GetProperty("name").GetString())
+            (current[0].GetProperty("delivery").GetProperty("name").GetString())
             "source_evidence.txt"
             "Portable filename"
 
@@ -157,12 +159,85 @@ let private qualify () =
             (UnixFileMode.UserRead ||| UnixFileMode.UserWrite)
             "Complete file is published privately"
 
-        cli download 3 |> ignore
+        let mutable observedContext = 0
+
+        fixture.TransformNextReply(
+            "/api/context",
+            fun bytes ->
+                Interlocked.Increment(&observedContext) |> ignore
+                bytes
+        )
+
+        let directory = Path.Combine(fixture.Directory, "existing-directory")
+        Directory.CreateDirectory directory |> ignore
+        let dangling = Path.Combine(fixture.Directory, "dangling-link")
+        let symlink = Path.Combine(fixture.Directory, "symlink")
+
+        File.CreateSymbolicLink(dangling, Path.Combine(fixture.Directory, "absent"))
+        |> ignore
+
+        File.CreateSymbolicLink(symlink, destination) |> ignore
+
+        for occupied in [ destination; directory; dangling; symlink ] do
+            let result =
+                cli [ "attachment"; "download"; reference; add; "--output"; occupied ] 3
+
+            Expect.stringContains
+                (Encoding.UTF8.GetString result.StandardError)
+                "The output path already exists."
+                "Every occupied entry is refused locally"
+
+        let missing = Path.Combine(fixture.Directory, "missing-directory-output")
+        let directoryForm = missing + string Path.DirectorySeparatorChar
+
+        let invalid =
+            cli [ "attachment"; "download"; reference; add; "--output"; directoryForm ] 3
+
+        Expect.stringContains
+            (Encoding.UTF8.GetString invalid.StandardError)
+            "Choose a valid output path in an existing directory."
+            "Directory-form paths are invalid as file destinations"
+
+        Expect.isFalse
+            (File.Exists missing || Directory.Exists missing)
+            "The stripped path is unused"
+
+        Expect.equal
+            (Volatile.Read(&observedContext))
+            0
+            "Local destination refusals never reach the service"
 
         Expect.sequenceEqual
             (File.ReadAllBytes destination)
             content
-            "Existing destination survives a second download"
+            "Existing destination survives another download"
+
+        let substitute = Array.map (fun value -> value ^^^ 0xB1uy) content
+        let selfConsistent = Convert.ToBase64String(SHA256.HashData substitute)
+        let substituted = Path.Combine(fixture.Directory, "substituted.txt")
+        let mutable substitutions = 0
+
+        fixture.TransformNextReplyWithHeaders(
+            "/api/attachment.download",
+            fun actual ->
+                Expect.equal actual content "The live response really contains the selected bytes"
+                Interlocked.Increment(&substitutions) |> ignore
+                substitute, [ "Content-Digest", "sha-256=:" + selfConsistent + ":" ]
+        )
+
+        cli [ "attachment"; "download"; reference; add; "--output"; substituted ] 2
+        |> ignore
+
+        Expect.equal (Volatile.Read(&substitutions)) 1 "The published CLI received the substitute"
+
+        Expect.equal
+            (Volatile.Read(&observedContext))
+            1
+            "A usable destination passes the context and authorization boundary"
+
+        Expect.isFalse
+            (File.Exists substituted)
+            "Same-size bytes with their own digest cannot publish under the selected name"
 
         let withdrawalArguments =
             [
@@ -239,14 +314,28 @@ let private qualify () =
 
         let original = lookupReceipt fixture add
 
+        let originalText = original.GetRawText()
+
         Expect.isFalse
-            (original.GetRawText().Contains "source_evidence.txt")
+            (originalText.Contains "source_evidence.txt")
             "Fresh receipt masks withdrawn filename"
+
+        let hash = SHA256.HashData content |> Convert.ToHexStringLower
+
+        Expect.isFalse
+            (originalText.Contains hash)
+            "Withdrawn history withholds the delivery digest"
 
         do! fixture.StopAndCaptureWeb(TimeSpan.FromSeconds 30.)
 
+        let logs = Path.Combine(fixture.Directory, "web.stderr")
+
+        Expect.isFalse
+            ((File.ReadAllText logs).Contains hash)
+            "Transfer digests stay out of request logs"
+
         let requestsFor (operationId: string) =
-            File.ReadLines(Path.Combine(fixture.Directory, "web.stderr"))
+            File.ReadLines logs
             |> Seq.filter (fun line -> line.Contains(operationId, StringComparison.Ordinal))
             |> Seq.choose (fun line ->
                 use document = JsonDocument.Parse line

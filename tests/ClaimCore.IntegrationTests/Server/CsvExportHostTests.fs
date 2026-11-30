@@ -188,6 +188,7 @@ let private qualify () =
                 { new IStore with
                     member _.RecordDisclosure(event, token) = store.RecordDisclosure(event, token)
 
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
                     member _.Context query = store.Context query
                     member _.Write operation = store.Write operation
 

@@ -234,19 +234,22 @@ const requestClose = (model: OperationModel, onClose: Props["onClose"]) => {
 };
 const usePreviewReturnFocus = (model: OperationModel) => {
   const preview = useRef<HTMLButtonElement>(null);
-  const previous = useRef(model.phase);
+  const { phase, uploadPending, notice } = model;
+  const previous = useRef({ phase, uploadPending });
   useEffect(() => {
+    const returned = previous.current.phase === "REVIEWING" && notice === null;
+    const cancelled =
+      previous.current.uploadPending && notice?.kind === "local" && notice.reason === "cancelled";
     if (
-      previous.current === "REVIEWING" &&
-      model.phase === "EDITING" &&
-      model.notice === null &&
+      phase === "EDITING" &&
+      (returned || cancelled) &&
       preview.current?.isConnected === true &&
       !preview.current.disabled
     ) {
       preview.current.focus();
     }
-    previous.current = model.phase;
-  }, [model.phase, model.notice]);
+    previous.current = { phase, uploadPending };
+  }, [phase, uploadPending, notice]);
   return preview;
 };
 const EnterOperation = (props: Props) => {
@@ -413,6 +416,26 @@ const OperationFooter = ({
 }) => {
   const p = usePresentation();
   const { model, disclosureAvailable = true } = props;
+  if (model.uploadPending) {
+    return (
+      <>
+        <p role="status">
+          {p.text(
+            model.uploadCancelling
+              ? "ui.attachments.transferStopping"
+              : "ui.attachments.transferPending",
+          )}
+        </p>
+        <Button
+          variant="secondary"
+          isDisabled={model.uploadCancelling}
+          onPress={model.cancelUpload}
+        >
+          {p.text("ui.attachments.cancelTransfer")}
+        </Button>
+      </>
+    );
+  }
   if (review !== null) {
     return review.actions;
   }

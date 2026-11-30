@@ -253,7 +253,7 @@ let private initialize
                 (PostgresFixture.runtimeConnection postgres)
     }
 
-type Fixture() =
+type Fixture(?corePermits: int) =
     let postgresImage, initdbArguments = PostgresBaseline.configuration ()
     let ownedDirectory = FixtureCleanup.OwnedDirectory()
     let directory = ownedDirectory.Path
@@ -319,6 +319,9 @@ type Fixture() =
     member _.Http = http
     member _.Environment = serviceEnvironment
     member _.TransformNextReply(path, rewrite) = proxy.TransformNextReply(path, rewrite)
+
+    member _.TransformNextReplyWithHeaders(path, rewrite) =
+        proxy.TransformNextReplyWithHeaders(path, rewrite)
 
     member _.ArmCommitReplyLoss() =
         commitProxy
@@ -602,6 +605,12 @@ type Fixture() =
                 FixtureFiles.write directory "web.pfx" (server.Export(X509ContentType.Pfx))
 
             webSettings <- webEnvironment directory origin identity proxiedRuntime pfx
+
+            corePermits
+            |> Option.iter (fun value ->
+                webSettings["CLAIMCORE_WEB_CORE_PERMITS"] <-
+                    value.ToString(Globalization.CultureInfo.InvariantCulture))
+
             webSettings["CLAIMCORE_DATA_KEY_FILE"] <- dataKeyFile
             webSettings["CLAIMCORE_WITNESS_CONNECTION_FILE"] <- witnessSettings
             webSettings["CLAIMCORE_WEB_LISTEN_PORT"] <- string (Uri(backend).Port)

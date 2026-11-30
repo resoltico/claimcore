@@ -139,18 +139,18 @@ module ScreenCodecs =
         |> field "steps" _.Steps (list CaseStageKind.all.Length stage)
 
     let private attachmentTransfer =
-        (record (fun kind label request name ->
+        (record (fun kind label request delivery ->
             {
                 Kind = kind
                 LabelId = label
                 Request = request
-                Name = name
+                Delivery = delivery
             })
         : Fields<AttachmentTransferControl, _>)
         |> field "kind" _.Kind (VocabularyCodec.create AttachmentRead.vocabulary)
         |> field "labelId" _.LabelId key
         |> field "request" _.Request AttachmentCodecs.request
-        |> field "name" _.Name AttachmentCodecs.name
+        |> field "delivery" _.Delivery AttachmentCodecs.delivery
         |> build
         |> named "AttachmentTransferControl"
 
@@ -224,7 +224,7 @@ module ScreenCodecs =
         | [] -> None
         | values -> Some values
 
-    let private tableFields =
+    let private tableFields maximumRows maximumGroups =
         (record (fun columns rows groups sections meter ->
             {
                 RegionTable.Columns = columns
@@ -235,8 +235,8 @@ module ScreenCodecs =
             })
         : Fields<RegionTable, _>)
         |> field "columns" _.Columns (list MaximumEntries column)
-        |> field "rows" _.Rows (list 50 row)
-        |> optionalField "groups" (_.Groups >> supplied) (list MaximumEntries rowGroup)
+        |> field "rows" _.Rows (list maximumRows row)
+        |> optionalField "groups" (_.Groups >> supplied) (list maximumGroups rowGroup)
         |> optionalField "sections" (_.Sections >> supplied) (list MaximumEntries section)
         |> optionalField "meter" _.Meter moneyMeter
 
@@ -296,6 +296,15 @@ module ScreenCodecs =
         |> build
         |> named "RegionTimelineEntry"
 
+    let private tableVariant maximumRows maximumGroups =
+        variant
+            (RegionContentKind.token RegionContentKind.Table)
+            RegionContent.Table
+            (function
+            | RegionContent.Table table -> Some table
+            | _ -> None)
+            (tableFields maximumRows maximumGroups)
+
     let private ordinaryContent =
         let tag = RegionContentKind.token
 
@@ -309,13 +318,7 @@ module ScreenCodecs =
                     | RegionContent.Entries entries -> Some entries
                     | _ -> None)
                     (record id |> field "entries" id (list MaximumEntries entry))
-                variant
-                    (tag RegionContentKind.Table)
-                    RegionContent.Table
-                    (function
-                    | RegionContent.Table table -> Some table
-                    | _ -> None)
-                    tableFields
+                tableVariant Paging.MaximumPageSize MaximumEntries
                 variant
                     (tag RegionContentKind.Stages)
                     RegionContent.Stages
@@ -387,7 +390,7 @@ module ScreenCodecs =
         |> build
         |> named "RegionCount"
 
-    let private region =
+    let private regionFields roles body =
         (record (fun role title emptyId count content link actions ->
             {
                 Region.Role = role
@@ -399,18 +402,45 @@ module ScreenCodecs =
                 Content = content
             })
         : Fields<Region, _>)
-        |> field "role" _.Role (VocabularyCodec.create RegionRole.vocabulary)
+        |> field "role" _.Role (VocabularyCodec.select roles RegionRole.vocabulary)
         |> optionalField "titleId" _.TitleId messageId
         |> optionalField "emptyId" _.EmptyId messageId
         |> optionalField "count" _.Count regionCount
-        |> field "content" _.Content content
+        |> field "content" _.Content body
         |> optionalField "link" _.Link link
         |> optionalField
             "actions"
             (fun value -> if value.Actions.IsEmpty then None else Some value.Actions)
             actions
         |> build
-        |> named "Region"
+
+
+    let private region =
+        let isAttachment = (=) RegionRole.Attachments
+
+        let attachment =
+            let body =
+                tagged
+                    "RegionContent.Attachments"
+                    [ tableVariant (int AttachmentLimits.RetainedFiles) 0 ]
+                |> fun codec -> restrict codec.Schema PresentationStructure.content codec
+
+            regionFields isAttachment body |> named "Region.Attachments"
+
+        let ordinary = regionFields (not << isAttachment) content |> named "Region.Ordinary"
+
+        choice
+            "Region"
+            [
+                branch
+                    id
+                    (fun region -> if isAttachment region.Role then Some region else None)
+                    attachment
+                branch
+                    id
+                    (fun region -> if isAttachment region.Role then None else Some region)
+                    ordinary
+            ]
 
     let screen =
         let currentGroup =

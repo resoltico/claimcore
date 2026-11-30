@@ -459,7 +459,7 @@ let private lifecycle (database: PostgresFixture.Database) =
         do!
             sql
                 database
-                "INSERT INTO claimcore.case_attachments(case_id,attachment_id) VALUES($1,$2)"
+                "INSERT INTO claimcore.case_attachments(case_id,attachment_id,preview_candidate) VALUES($1,$2,false)"
                 [| box (CaseId.value attachment.CaseId); box (AttachmentId.value current) |]
 
         let! staleBytes = download owner current
@@ -765,7 +765,10 @@ let private previewEligibility (database: PostgresFixture.Database) =
                 "HUMAN controls bind core-provided availability to the localized binary reads"
 
             for transfer in row.Transfers do
-                Expect.equal (AttachmentName.value transfer.Name) name "Independent expected name"
+                Expect.equal
+                    (AttachmentName.value (AttachmentIntent.name transfer.Delivery))
+                    name
+                    "Independent expected name"
 
                 Expect.equal
                     transfer.Request.Target
@@ -1214,6 +1217,7 @@ let private readAcrossWithdrawal (database: PostgresFixture.Database) =
             owner
             |> Service.mapStore (fun _ ->
                 { new IStore with
+                    member _.KeyAttachment attachment = inner.KeyAttachment attachment
                     member _.Context query = inner.Context query
                     member _.Write operation = inner.Write operation
                     member _.Read operation = inner.Read operation

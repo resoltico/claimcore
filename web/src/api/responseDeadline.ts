@@ -5,7 +5,7 @@ const responseDeadlineMs = 20_000;
 
 /** Transport cancellation bounds consumption; a dispatched mutation remains uncertain. */
 export const withinResponseDeadline = async <T>(
-  work: (signal: AbortSignal) => Promise<ApiResult<T>>,
+  work: (signal: AbortSignal, admit: (value: ApiResult<T>) => void) => Promise<ApiResult<T>>,
   callerSignal?: AbortSignal,
   milliseconds = responseDeadlineMs,
 ): Promise<ApiResult<T>> => {
@@ -14,7 +14,11 @@ export const withinResponseDeadline = async <T>(
   const cancelled = new Promise<ApiResult<T>>((resolve) => {
     notifyCancellation = resolve;
   });
+  let admitted: ApiResult<T> | undefined;
   const cancel = () => {
+    if (admitted !== undefined) {
+      return;
+    }
     notifyCancellation({ kind: "deliveryFailure", notice: localNotice("cancelled") });
     controller.abort();
   };
@@ -29,15 +33,21 @@ export const withinResponseDeadline = async <T>(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const expired = new Promise<ApiResult<T>>((resolve) => {
     timer = setTimeout(() => {
-      resolve({ kind: "deliveryFailure", notice: localNotice("responseTimeout") });
-      controller.abort();
+      if (admitted === undefined) {
+        resolve({ kind: "deliveryFailure", notice: localNotice("responseTimeout") });
+        controller.abort();
+      }
     }, milliseconds);
   });
   let completed = false;
   try {
-    const response = work(controller.signal).then((result) => {
+    const response = work(controller.signal, (value) => {
+      if (!controller.signal.aborted) {
+        admitted = value;
+      }
+    }).then((result) => {
       completed = true;
-      return result;
+      return admitted ?? result;
     });
     return await Promise.race([response, expired, cancelled]);
   } finally {

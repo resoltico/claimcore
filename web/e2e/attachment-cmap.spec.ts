@@ -77,11 +77,11 @@ test("renders Japanese from a relayed CMap and ignores names outside the publish
       /\/assets\/pdf-UniJIS-UCS2-H-[a-f0-9]+\.bcmap$/u.test(new URL(response.url()).pathname) &&
       response.ok(),
   );
-  await row.getByRole("button", { name: "Preview", exact: true }).click();
+  await row.getByRole("button", { name: "Try preview", exact: true }).click();
   expect((await (await cmap).body()).length).toBeGreaterThan(0);
   await expect(row.getByRole("status").filter({ hasText: "Page 1 of 1" })).toBeVisible();
 
-  const frame = row.frameLocator('iframe[title="Preview"]');
+  const frame = row.frameLocator('iframe[title="Try preview"]');
   await expect(frame.locator("html")).toHaveAttribute("data-unlisted-cmap-probe", "sent");
   await expect(frame.locator("html")).not.toHaveAttribute("data-unexpected-cmap", "answered");
   expect(unexpected).toEqual([]);
@@ -131,12 +131,12 @@ test("decodes JPEG 2000 with WASM relayed by the workspace @engine", async ({ pa
       response.ok() &&
       response.request().frame() === page.mainFrame(),
   );
-  await row.getByRole("button", { name: "Preview", exact: true }).click();
+  await row.getByRole("button", { name: "Try preview", exact: true }).click();
   const wasm = await (await decoder).body();
   expect([...wasm.subarray(0, 4)]).toEqual([0x00, 0x61, 0x73, 0x6d]);
   await expect(row.getByRole("status").filter({ hasText: "Page 1 of 1" })).toBeVisible();
 
-  const canvas = row.frameLocator('iframe[title="Preview"]').locator("canvas");
+  const canvas = row.frameLocator('iframe[title="Try preview"]').locator("canvas");
   const [red, green, blue, alpha] = await canvas.evaluate((element) => {
     if (!(element instanceof HTMLCanvasElement)) {
       throw new Error("The PDF viewer did not produce a canvas.");

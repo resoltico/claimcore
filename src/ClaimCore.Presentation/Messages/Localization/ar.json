@@ -4346,8 +4346,9 @@
     "source": "6ff0b4d23f78"
   },
   "endpoint.attachment.preview.label": {
-    "text": "معاينة",
-    "source": "324b134f57c7"
+    "text": "جرّب المعاينة",
+    "source": "ffae6dd64c06",
+    "machineMade": true
   },
   "endpoint.attachment.preview.meaning": {
     "text": "اعرض المرفق الحالي داخل مساحة العمل.",

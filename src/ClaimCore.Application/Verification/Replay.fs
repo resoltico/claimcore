@@ -249,8 +249,14 @@ module internal Replay =
     let attachmentProjection state =
         state.Attachments
         |> Map.toSeq
-        |> Seq.collect (fun (caseId, family) -> family.Current |> Seq.map (fun id -> caseId, id))
-        |> Set.ofSeq
+        |> Seq.collect (fun (caseId, family) ->
+            family.Current
+            |> Seq.map (fun id ->
+                let descriptor = family.Origins[id].Descriptor |> Option.get
+                (caseId, descriptor.Blob), ((caseId, id), AttachmentIntent.name descriptor.Intent)))
+        |> Seq.groupBy fst
+        |> Seq.map (fun (blob, references) -> blob, (references |> Seq.map snd |> List.ofSeq))
+        |> Map.ofSeq
 
     let erasure state =
         Fold.complete state.Fold

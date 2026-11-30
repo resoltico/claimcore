@@ -4,15 +4,40 @@ open System
 open System.Globalization
 open ClaimCore.Domain
 
+[<RequireQualifiedAccess>]
+type AttachmentLengthProblem =
+    | Invalid
+    | TooLarge
+
 let private target = TaskInputId.Target
 
 let private requiredValue violation parse value =
     parse value |> Option.map Ok |> Option.defaultValue (Error violation)
 
-let private length (value: string) =
-    match Int64.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture) with
-    | true, length when length >= 0L && length <= int64 AttachmentLimits.FileBytes -> Some length
-    | _ -> None
+let private limit =
+    AttachmentLimits.FileBytes.ToString(CultureInfo.InvariantCulture)
+
+let length (value: string) =
+    if String.IsNullOrEmpty value || not (Seq.forall Char.IsAsciiDigit value) then
+        Error AttachmentLengthProblem.Invalid
+    else
+        let significant = value.TrimStart '0'
+
+        if significant.Length = 0 then
+            Ok 0L
+        elif
+            significant.Length > limit.Length
+            || (significant.Length = limit.Length
+                && String.CompareOrdinal(significant, limit) > 0)
+        then
+            Error AttachmentLengthProblem.TooLarge
+        else
+            Ok(Int64.Parse(significant, NumberStyles.None, CultureInfo.InvariantCulture))
+
+let declaredLength (inputs: InputMap) =
+    match Map.tryFind (target InputTarget.AttachmentLength) inputs.Values with
+    | Some(InputValue.Text value) -> length value
+    | _ -> Error AttachmentLengthProblem.Invalid
 
 let intent inputs =
     let name =
@@ -24,7 +49,7 @@ let intent inputs =
     let count =
         Parsing.scalar
             InputTarget.AttachmentLength
-            (requiredValue Violation.AttachmentLengthInvalid length)
+            (length >> Result.mapError (fun _ -> Violation.AttachmentLengthInvalid))
             inputs
 
     let digest =

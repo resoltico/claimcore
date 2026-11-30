@@ -247,6 +247,7 @@ let private interruptAroundPublication () =
                         interrupt ()
                         output.Write bytes
                         output.Flush(true))
+                    AttachmentFiles.removeStage
                     path
                     buffer
                     cancelled

@@ -132,23 +132,19 @@ module internal OperationStorage =
     let attachmentParameters
         (cipher: InstallationCipher)
         (entry: RetainedOperation)
-        (attachment: VerifiedAttachment)
+        (payload: AttachmentWritePayload)
         =
         match entry.Changes with
         | [ {
                 Aggregate = AggregateReference.Family caseId
                 Value = PartValue.Attachment(AttachmentEffect.Added(introduces, Some descriptor))
             } ] ->
-            let verified = VerifiedAttachment.intent attachment
+            let verified = VerifiedAttachment.intent payload.Verified
             let length = AttachmentIntent.length descriptor.Intent
 
-            if
-                length <> AttachmentIntent.length verified
-                || AttachmentIntent.digest descriptor.Intent <> AttachmentIntent.digest verified
-            then
+            if descriptor.Intent <> verified then
                 invalidOp "Verified bytes do not agree with the accepted attachment descriptor."
 
-            let bytes = (VerifiedAttachment.bytes attachment).ToArray()
             let blobId = AttachmentId.value descriptor.Blob
 
             let link =
@@ -156,13 +152,20 @@ module internal OperationStorage =
                     [
                         "blobId", JsonValue.String(blobId.ToString("D"))
                         "length", JsonValue.Integer length
+                        "previewCandidate", JsonValue.Boolean payload.PreviewCandidate
                         "keyedDigest",
-                        JsonValue.String(Convert.ToHexStringLower(cipher.AttachmentDigest bytes))
+                        JsonValue.String(Convert.ToHexStringLower payload.KeyedDigest)
                     ]
 
             let binary =
                 if introduces then
-                    box (cipher.EncryptBlob(CaseId.value caseId, blobId, bytes))
+                    box (
+                        cipher.EncryptBlob(
+                            CaseId.value caseId,
+                            blobId,
+                            VerifiedAttachment.memory payload.Verified
+                        )
+                    )
                 else
                     DatabaseSession.nullValue
 

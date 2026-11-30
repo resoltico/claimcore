@@ -13,6 +13,7 @@ open ClaimCore.Cli
 open ClaimCore.CommandLine
 open ClaimCore.Wire
 open ClaimCore.Domain
+open ClaimCore.Application.Contracts
 
 let private expectedName = AttachmentName.parse "Résumé.txt" |> Option.get
 let private disposition = "attachment; filename*=UTF-8''R%C3%A9sum%C3%A9.txt"
@@ -20,10 +21,24 @@ let private bytes = Encoding.UTF8.GetBytes "abc"
 let private digest = "sha-256=:ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=:"
 let private installation = Guid.Parse "f43a4a58-f27a-4f13-9ed1-b102d46f9ce7"
 
+let private selection =
+    {
+        AttachmentReadRequest.Target = CaseSelector.Id(CaseId.create installation |> Option.get)
+        AttachmentId = AttachmentId.create installation |> Option.get
+    }
+
+let private delivery =
+    let hash =
+        AttachmentDigest.parse "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+
+    AttachmentIntent.create expectedName 3L (Option.get hash) |> Option.get
+
 let private response () =
     let message = new HttpResponseMessage(HttpStatusCode.OK)
     message.Content <- new ByteArrayContent(bytes)
     message.Headers.Add("ClaimCore-Installation", installation.ToString("D"))
+    message.Headers.Add("ClaimCore-Case", installation.ToString("D"))
+    message.Headers.Add("ClaimCore-Attachment", installation.ToString("D"))
     message.Headers.Add(AttachmentTransport.digestHeader, digest)
     message.Headers.CacheControl <- CacheControlHeaderValue(NoStore = true, NoTransform = true)
     message.Content.Headers.ContentLength <- int64 bytes.Length
@@ -43,7 +58,7 @@ let private received header change =
         change value
 
         let! result =
-            AttachmentBinaryCall.receive header expectedName value CancellationToken.None
+            AttachmentBinaryCall.receive header selection delivery value CancellationToken.None
             |> Async.AwaitTask
 
         return result
@@ -269,6 +284,26 @@ let tests =
 
                     try
                         let path = Path.Combine(directory.FullName, "contended")
+
+                        Expect.isOk
+                            (AttachmentFiles.checkDestination path)
+                            "The path is absent at precheck"
+
+                        let occupied = Error AttachmentDestinationFailure.Occupied
+
+                        Expect.equal
+                            (AttachmentFiles.checkDestination directory.FullName)
+                            occupied
+                            "An existing directory refuses"
+
+                        let link = Path.Combine(directory.FullName, "dangling")
+                        File.CreateSymbolicLink(link, path) |> ignore
+
+                        Expect.equal
+                            (AttachmentFiles.checkDestination link)
+                            occupied
+                            "A dangling entry refuses"
+
                         use together = new Barrier(2)
                         let candidates = [| Array.create 131_073 9uy; Array.create 131_073 7uy |]
 
@@ -290,6 +325,16 @@ let tests =
                         Expect.hasLength winner 1 "The hard link never replaces a destination"
                         let index, _ = winner[0]
 
+                        Expect.equal
+                            (AttachmentFiles.checkDestination path)
+                            occupied
+                            "A regular entry refuses"
+
+                        Expect.equal
+                            (AttachmentFiles.checkDestination link)
+                            occupied
+                            "A symlink to an existing file refuses"
+
                         Expect.sequenceEqual
                             (File.ReadAllBytes path)
                             candidates[index]
@@ -305,6 +350,36 @@ let tests =
                         Expect.isFalse (File.Exists notWritten) "Cancelled work has no destination"
                     finally
                         directory.Delete true)
+            testCase
+                "a successful hard-link publication survives staging cleanup failure"
+                (fun () ->
+                    if CliIdentity.supportsRemote then
+                        let directory = Directory.CreateTempSubdirectory "claimcore-cleanup-"
+                        let target = Path.Combine(directory.FullName, "published")
+                        let mutable attempted = false
+
+                        try
+                            let save =
+                                AttachmentFiles.saveWith
+                                    (fun _ _ ->
+                                        failtest "Same-volume publication must use the link")
+                                    (fun staged parent ->
+                                        attempted <- true
+                                        AttachmentFiles.removeStage staged parent
+                                        raise (IOException "Synthetic cleanup error"))
+                                    target
+                                    bytes
+                                    CancellationToken.None
+
+                            Expect.isTrue attempted "The test injected a cleanup failure"
+                            Expect.isOk save "Once published, success survives cleanup failure"
+
+                            Expect.equal
+                                (File.ReadAllBytes target)
+                                bytes
+                                "The published bytes remain exact"
+                        finally
+                            directory.Delete true)
             testCase
                 "binary downloads derive the public command and required output help"
                 (fun () ->
@@ -354,6 +429,29 @@ let tests =
                             ))
 
                     Expect.isError wrongDigest "Wrong digest refuses"
+
+                    let! substituted =
+                        received installation (fun value ->
+                            let headers = value.Content.Headers |> Seq.toArray
+                            value.Content <- new ByteArrayContent(Encoding.ASCII.GetBytes "xyz")
+
+                            for header in headers do
+                                value.Content.Headers.TryAddWithoutValidation(
+                                    header.Key,
+                                    header.Value
+                                )
+                                |> ignore
+
+                            value.Headers.Remove "Content-Digest" |> ignore
+
+                            value.Headers.Add(
+                                "Content-Digest",
+                                "sha-256=:Ngi8oeROpsTSaOttsCJgJpiSwLQrhrvx53pvoWw8koI=:"
+                            ))
+
+                    Expect.isError
+                        substituted
+                        "Same-name and same-length bytes with their own digest refuse"
 
                     let! longContent =
                         received installation (fun value ->
@@ -438,6 +536,54 @@ let tests =
                             (File.ReadAllBytes destination)
                             bytes
                             "Existing contents survive a second save"
+
+                        let failed = Path.Combine(directory.FullName, "failed")
+                        let abandoned = Path.Combine(directory.FullName, "abandoned")
+
+                        let failAfterByte (file: FileStream) (data: byte array) =
+                            file.WriteByte data[0]
+                            file.Flush(true)
+                            raise (IOException "Synthetic exclusive write failure")
+
+                        let failedSave =
+                            AttachmentFiles.saveWith
+                                failAfterByte
+                                AttachmentFiles.removeStage
+                                failed
+                                bytes
+                                CancellationToken.None
+
+                        Expect.equal
+                            failedSave
+                            (Error AttachmentDestinationFailure.Io)
+                            "The incomplete owned entry is removed"
+
+                        Expect.isFalse
+                            (File.Exists failed)
+                            "Confirmed cleanup clears the partial entry"
+
+                        let replaced = [| 42uy |]
+
+                        let residual =
+                            AttachmentFiles.saveWith
+                                (fun output buffer ->
+                                    File.Move(failed, abandoned)
+                                    File.WriteAllBytes(failed, replaced)
+                                    failAfterByte output buffer)
+                                AttachmentFiles.removeStage
+                                failed
+                                bytes
+                                CancellationToken.None
+
+                        Expect.equal
+                            residual
+                            (Error AttachmentDestinationFailure.PossiblePartialFile)
+                            "An unconfirmed removal reports the possible partial file"
+
+                        Expect.equal
+                            (File.ReadAllBytes failed)
+                            replaced
+                            "Identity-checked cleanup preserves a competing entry"
                     finally
                         directory.Delete true)
         ]

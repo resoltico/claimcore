@@ -109,6 +109,7 @@ const result = async <K extends EndpointId, R extends Representation>(
   signal: AbortSignal,
   input: RequestByEndpoint[K] | undefined,
   representation: R,
+  admit?: (reply: ApiResult<ServiceResponse<K, R>>) => void,
 ): Promise<ApiResult<ServiceResponse<K, R>>> => {
   const value = await readJson(response, signal);
   const { requiresRepresentation } = endpoints.find((endpoint) => endpoint.id === id)!;
@@ -122,17 +123,25 @@ const result = async <K extends EndpointId, R extends Representation>(
     echoesOperationId(id, input, value) &&
     structurallyValid(id, value)
   ) {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Generated structural admission plus representation and operation correlation establish this endpoint response.
-    return { kind: "outcome", value: value as ServiceResponse<K, R>, status: response.status };
+    const reply = {
+      kind: "outcome",
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Generated structural admission plus representation and operation correlation establish this endpoint response.
+      value: value as ServiceResponse<K, R>,
+      status: response.status,
+    } as const;
+    admit?.(reply);
+    return reply;
   }
   if (isHostFailure(value, response.status)) {
     const retryAfterMs = retryAfterDelay(response);
-    return {
+    const reply = {
       kind: "hostFailure",
       failure: value.hostFailure,
       status: response.status,
       ...(retryAfterMs === null ? {} : { retryAfterMs }),
-    };
+    } as const;
+    admit?.(reply);
+    return reply;
   }
   return { kind: "deliveryFailure", notice: { kind: "invalidHttp", status: response.status } };
 };
@@ -299,7 +308,7 @@ const uploadAttachment = (
   callerSignal: AbortSignal,
 ): Promise<ApiResult<ServiceResponse<"operation.execute">>> =>
   withinResponseDeadline(
-    async (signal) => {
+    async (signal, admit) => {
       if (
         signal.aborted ||
         operationTask(prepared.input.task).execution !== "ATTACHMENT_UPLOAD" ||
@@ -342,7 +351,14 @@ const uploadAttachment = (
             notice: { kind: "invalidHttp", status: response.status },
           };
         }
-        const reply = await result(prepared.endpoint, response, signal, prepared.input, "HUMAN");
+        const reply = await result(
+          prepared.endpoint,
+          response,
+          signal,
+          prepared.input,
+          "HUMAN",
+          admit,
+        );
         if (!signal.aborted && reply.kind === "outcome") {
           observeDate(reply.value);
         }
