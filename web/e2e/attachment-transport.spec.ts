@@ -11,6 +11,7 @@ import { casePath } from "../src/routing/routes";
 import { downloadAttachment } from "./attachment-workflow";
 
 const boundary = "claimcore-synthetic-attachment-transport";
+const multipart = `multipart/form-data; boundary=${boundary}`;
 const maximum = 26_214_400;
 const previousContract = "3d835c023f4d0fd69e0ebee77be22292f340baae6dfc29542f90095a0c3d3932";
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -104,7 +105,6 @@ const wire = async (page: Page) => {
   return { start, holdUpload, complete, access: { installationId: installation, token } };
 };
 
-const multipart = `multipart/form-data; boundary=${boundary}`;
 const frame = (
   caseId: string,
   id: string,
