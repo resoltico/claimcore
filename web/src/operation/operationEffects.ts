@@ -323,26 +323,36 @@ const executeOwnedAttempt = async (
   }
   const owned = record;
   const stillCurrent = () => current() && sameRecoveryScope(scope, owned);
-  const prepared = await journalBeforeSend(journal, owned, stillCurrent, () => {
-    context.handoff();
-    if (context.upload === undefined) {
-      return runNetwork(executing, scope.installationId);
-    }
-    const controller = new AbortController();
-    context.transfers.set(effect.identity.id, controller);
-    return service
-      .uploadAttachment(
-        executing.source.prepared,
-        context.upload,
-        effect.identity.credential,
-        scope.installationId,
-        controller.signal,
-      )
-      .then((reply) => completion(executing, reply))
-      .finally(() => {
-        context.transfers.delete(effect.identity.id);
-      });
-  });
+  const { upload } = context;
+  const signal =
+    upload === undefined ? undefined : context.transfers.get(effect.identity.id)?.signal;
+  const prepared = await journalBeforeSend(
+    journal,
+    owned,
+    () => stillCurrent() && signal?.aborted !== true,
+    () => {
+      context.handoff();
+      if (upload === undefined) {
+        return runNetwork(executing, scope.installationId);
+      }
+      if (signal === undefined) {
+        throw new Error("Attachment upload requires an owned cancellation signal.");
+      }
+      return service
+        .uploadAttachment(
+          executing.source.prepared,
+          upload,
+          effect.identity.credential,
+          scope.installationId,
+          signal,
+        )
+        .then((reply) => ({
+          ...completion(executing, reply),
+          ...(mutationUncertain(reply) ? { recoveryOnly: true } : {}),
+        }));
+    },
+    () => stillCurrent() && signal?.aborted === true,
+  );
   if (prepared.kind === "notSent") {
     return {
       type: "REFUSE",

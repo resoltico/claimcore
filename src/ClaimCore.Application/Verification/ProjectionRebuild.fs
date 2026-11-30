@@ -18,7 +18,11 @@ open ClaimCore.RecordFormat
 /// Prepare from one owner snapshot; only replacement and readback hold the head lock.
 module internal ProjectionRebuild =
     let private attachmentTable =
-        ProjectionWrite.table "case_attachments" "case_id,attachment_id" "$1,$2" ""
+        ProjectionWrite.table
+            "case_attachments"
+            "case_id,attachment_id,preview_candidate"
+            "$1,$2,$3"
+            ""
 
     let private stagedTables
         (cases: Map<CaseId, FamilyProjectionDelta>)
@@ -48,8 +52,9 @@ module internal ProjectionRebuild =
             PartProjections.grantTable, actors |> Seq.collect PartProjections.grantsValues
             attachmentTable,
             attachments
-            |> Seq.map (fun (caseId, id) ->
-                [| box (CaseId.value caseId); box (AttachmentId.value id) |])
+            |> Map.toSeq
+            |> Seq.map (fun ((caseId, id), candidate) ->
+                [| box (CaseId.value caseId); box (AttachmentId.value id); box candidate |])
         ]
 
     let rebuild
@@ -87,7 +92,7 @@ module internal ProjectionRebuild =
 
                                 match scanned with
                                 | Error finding -> return Error finding
-                                | Ok state ->
+                                | Ok(state, attachments) ->
                                     let! frontier =
                                         CheckpointEvidence.frontier
                                             connection
@@ -106,7 +111,7 @@ module internal ProjectionRebuild =
                                                 installation.InstallationId
                                                 cases
                                                 people
-                                                state
+                                                attachments
                                                 token
 
                                         return
@@ -117,6 +122,7 @@ module internal ProjectionRebuild =
                                                 return
                                                     publication,
                                                     state,
+                                                    attachments,
                                                     caseRows,
                                                     peopleRows,
                                                     before
@@ -125,7 +131,7 @@ module internal ProjectionRebuild =
 
             match prepared with
             | Error finding -> return Error finding
-            | Ok(publication, state, _, _, Ok()) ->
+            | Ok(publication, state, _, _, _, Ok()) ->
                 let report =
                     {
                         ProjectionRebuildReport.Position = state.Head
@@ -135,8 +141,8 @@ module internal ProjectionRebuild =
                 return!
                     RegisterMaintenanceStore.confirm source masterKey publication token (Ok report)
 
-            | Ok(publication, state, caseRows, peopleRows, Error before) ->
-                let tables = stagedTables caseRows peopleRows (Replay.attachmentProjection state)
+            | Ok(publication, state, attachments, caseRows, peopleRows, Error before) ->
+                let tables = stagedTables caseRows peopleRows attachments
 
                 let stage connection =
                     task {
@@ -178,7 +184,7 @@ module internal ProjectionRebuild =
                                         publication.Installation.InstallationId
                                         (Ok caseRows)
                                         (Ok peopleRows)
-                                        state
+                                        attachments
                                         token
 
                                 return

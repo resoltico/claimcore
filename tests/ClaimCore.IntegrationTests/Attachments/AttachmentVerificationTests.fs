@@ -41,7 +41,7 @@ let private draft fixture number (payload: byte array) =
 /// Model a previous writer which accepted a structurally correct, byte-verified addition
 /// without checking retained capacity. All ledger, compartment, payload and projection
 /// records use the ordinary accepting code.
-let private acceptAttachment fixture (actor: ServiceContext) number preview payload =
+let private acceptAttachment fixture (actor: ServiceContext) number previewCandidate payload =
     task {
         let submission = draft fixture number payload
         let input = Submissions.command submission
@@ -93,32 +93,17 @@ let private acceptAttachment fixture (actor: ServiceContext) number preview payl
                                     | other -> failtestf "Expected an attachment decision: %A" other
 
                                 let! committed =
-                                    let changes =
-                                        plan.Changes
-                                        |> List.map (fun change ->
-                                            match change.Value with
-                                            | PartValue.Attachment(AttachmentEffect.Added(true,
-                                                                                          Some descriptor)) ->
-                                                { change with
-                                                    Value =
-                                                        PartValue.Attachment(
-                                                            AttachmentEffect.Added(
-                                                                true,
-                                                                Some
-                                                                    { descriptor with
-                                                                        Preview = preview
-                                                                    }
-                                                            )
-                                                        )
-                                                }
-                                            | _ ->
-                                                failtest "Expected an accepted attachment shape.")
-
                                     Engine.commit
                                         tx
                                         { plan with
-                                            Changes = changes
-                                            AttachmentPayload = Some verified
+                                            AttachmentPayload =
+                                                Some
+                                                    {
+                                                        Verified = verified
+                                                        PreviewCandidate = previewCandidate
+                                                        KeyedDigest =
+                                                            tx.Cipher.KeyAttachment verified
+                                                    }
                                         }
 
                                 return
@@ -249,7 +234,7 @@ let private slots (database: PostgresFixture.Database) =
         use cipher = restoredCipher
         let fixture = restoredFixture database cipher
         let actor = core fixture actor.Principal
-        let! excess = acceptAttachment fixture actor 601 None [| 100uy |]
+        let! excess = acceptAttachment fixture actor 601 false [| 100uy |]
 
         do! rejectedByAll database trusted VerificationFinding.AttachmentReferences (Some excess) 2L
     }
@@ -280,7 +265,7 @@ let private bytes (database: PostgresFixture.Database) =
         use cipher = restoredCipher
         let fixture = restoredFixture database cipher
         let actor = core fixture actor.Principal
-        let! excess = acceptAttachment fixture actor 613 None [| 1uy |]
+        let! excess = acceptAttachment fixture actor 613 false [| 1uy |]
 
         do! rejectedByAll database trusted VerificationFinding.AttachmentReferences (Some excess) 2L
     }
@@ -288,31 +273,61 @@ let private bytes (database: PostgresFixture.Database) =
 let private inconsistentPreview (database: PostgresFixture.Database) =
     task {
         let! actor = Attachments.setup database
-        let! trusted, restoredCipher = qualifiedAtBoundary database
+        let! _, restoredCipher = qualifiedAtBoundary database
         use cipher = restoredCipher
         let fixture = restoredFixture database cipher
         let actor = core fixture actor.Principal
 
-        let! added =
-            acceptAttachment fixture actor 620 (Some AttachmentPreview.Png) [| 1uy |]
+        let! added = acceptAttachment fixture actor 620 false [| 1uy |]
+        let! after = checkpoint database
+        let id = Attachments.attachmentGuid fixture 620
+
+        do!
+            sql
+                database
+                "UPDATE claimcore.case_attachments SET preview_candidate=true WHERE attachment_id=$1"
+                [| box (AttachmentId.value id) |]
 
         let! offered =
             Service.previewAttachment
                 actor
                 {
                     Target = Attachments.target
-                    AttachmentId = Attachments.attachmentGuid fixture 620
+                    AttachmentId = id
                 }
                 token
 
         Expect.equal
             (match offered with
-             | Outcome.Failed CoreFault.StoreIntegrityError -> true
+             | Outcome.Rejected Refusal.AttachmentPreviewUnavailable -> true
              | _ -> false)
             true
             "An offered transfer independently rejects inconsistent media evidence"
 
-        do! rejectedByAll database trusted VerificationFinding.AttachmentPayloads (Some added) 2L
+        let! verified =
+            Verification.verify database.OwnerSource database.MasterKey (Some after) token
+
+        match verified with
+        | VerificationResult.Diverged finding ->
+            Expect.equal
+                finding.Finding
+                VerificationFinding.CaseAttachmentsProjection
+                "Only the projection diverges"
+        | _ -> failtest "The wrong projected candidate must be detected"
+
+        let! handle = joinMaintenance database 2L
+
+        let! rebuilt =
+            ProjectionRebuild.rebuild database.OwnerSource database.MasterKey after handle token
+
+        Expect.isOk rebuilt "Rebuild corrects a wrongly offered preview"
+        let! rebuiltAt = checkpoint database
+        Expect.equal rebuiltAt.Position after.Position "Rebuild preserves the accepted ledger head"
+
+        Expect.equal
+            rebuiltAt.Position.Sequence
+            added
+            "The rebuilt projection includes the accepted addition"
     }
 
 let private malformedErasedDigest (database: PostgresFixture.Database) =
@@ -1191,7 +1206,7 @@ let tests =
                 "exact owner repair authenticates bytes and keeps the accepting position"
                 (run repairPayload)
             testCaseAsync
-                "verified bytes reject a sealed descriptor with inconsistent media evidence"
+                "verified bytes reject and rebuild an inconsistent preview projection"
                 (run inconsistentPreview)
             testCaseAsync
                 "attachment listing and timeline continuation succeed without payload-column access"

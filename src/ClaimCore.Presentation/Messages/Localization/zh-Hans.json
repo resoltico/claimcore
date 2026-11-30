@@ -4211,8 +4211,9 @@
     "source": "6ff0b4d23f78"
   },
   "endpoint.attachment.preview.label": {
-    "text": "预览",
-    "source": "324b134f57c7"
+    "text": "尝试预览",
+    "source": "ffae6dd64c06",
+    "machineMade": true
   },
   "endpoint.attachment.preview.meaning": {
     "text": "在工作区内查看当前附件。",

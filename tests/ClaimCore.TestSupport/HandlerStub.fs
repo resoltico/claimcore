@@ -165,6 +165,12 @@ type internal ScriptedStore
     member _.ContextQueries = contexts.ToArray() |> Array.toList
 
     interface IStore with
+        member _.KeyAttachment attachment =
+            VerifiedAttachment.intent attachment
+            |> AttachmentIntent.digest
+            |> AttachmentDigest.value
+            |> System.Convert.FromHexString
+
         member _.Context query =
             contexts.Enqueue query
 
@@ -228,6 +234,12 @@ type Stub() =
     member _.InvocationContext principal =
         let store =
             { new IStore with
+                member _.KeyAttachment attachment =
+                    VerifiedAttachment.intent attachment
+                    |> AttachmentIntent.digest
+                    |> AttachmentDigest.value
+                    |> System.Convert.FromHexString
+
                 member _.Context _ =
                     Task.FromResult(Error StoreFailure.Unavailable)
 

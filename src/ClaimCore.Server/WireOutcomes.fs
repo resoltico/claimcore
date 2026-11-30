@@ -84,17 +84,24 @@ type private CompleteCsvResult
 
 [<Sealed>]
 type private CompleteAttachmentResult
-    (bytes: VerifiedAttachment, mediaType: string, disposition: string option, installation: Guid) =
+    (content: AttachmentContent, mediaType: string, disposition: string option, installation: Guid)
+    =
     interface IResult with
         member _.ExecuteAsync context =
             task {
-                let intent = VerifiedAttachment.intent bytes
-                let memory = VerifiedAttachment.memory bytes
+                let intent = VerifiedAttachment.intent content.Bytes
+                let memory = VerifiedAttachment.memory content.Bytes
                 HttpHeaders.noTransform context
                 context.Response.StatusCode <- StatusCodes.Status200OK
                 context.Response.ContentType <- mediaType
                 context.Response.ContentLength <- int64 memory.Length
                 context.Response.Headers.ContentEncoding <- "identity"
+
+                context.Response.Headers[AttachmentTransport.caseHeader] <-
+                    (CaseId.value content.CaseId).ToString("D")
+
+                context.Response.Headers[AttachmentTransport.attachmentHeader] <-
+                    AttachmentId.format content.AttachmentId
 
                 context.Response.Headers[AttachmentTransport.digestHeader] <-
                     Microsoft.Extensions.Primitives.StringValues(
@@ -137,7 +144,7 @@ module internal WebWire =
                 AttachmentTransport.pdfMediaType, None
             | _ -> invalidOp "An attachment response requires a confirmed transfer media type."
 
-        CompleteAttachmentResult(content.Bytes, mediaType, disposition, installation) :> IResult
+        CompleteAttachmentResult(content, mediaType, disposition, installation) :> IResult
 
     let result status bytes =
         EncodedJsonResult(bytes, status) :> IResult

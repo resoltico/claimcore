@@ -41,7 +41,7 @@ test("a delayed timer cannot keep private views visible past the foreground dead
     "application/pdf",
     syntheticPdf([redPage]),
   );
-  await row.getByRole("button", { name: "Preview", exact: true }).click();
+  await row.getByRole("button", { name: "Try preview", exact: true }).click();
   await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
 
   const history = page.locator(".case-timeline-panel");

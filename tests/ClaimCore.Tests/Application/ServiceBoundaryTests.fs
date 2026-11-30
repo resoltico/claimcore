@@ -44,6 +44,9 @@ type private FailingStore() =
     member val WriteFailure = StoreFailure.Unavailable with get, set
 
     interface IStore with
+        member _.KeyAttachment _ =
+            invalidOp "Attachment writes are outside this fixture."
+
         member _.Context _ =
             calls <- calls + 1
             Task.FromResult(Error StoreFailure.Unavailable)

@@ -2,16 +2,20 @@ import type { Region } from "@contracts/client";
 import { Section } from "../../ui/Section";
 import { FileDrop, type FileSelection } from "../../ui/FileDrop";
 import {
+  attachmentReadDeclarations,
   attachmentTransport,
   clientCompositions,
+  type Affordance,
   type AttachmentTransferControl,
   type CaseSelector,
   type HumanDocument,
+  type PresentedValue,
   type RegionRow,
 } from "@contracts/client";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useMemo,
@@ -21,11 +25,13 @@ import {
   type KeyboardEvent,
 } from "react";
 import {
+  attachmentCaptureBusy,
   attachmentNotice,
   captureAttachment,
   type CapturedAttachment,
   isAttachmentDisclosureRefused,
   requestAttachment,
+  subscribeAttachmentCapture,
 } from "../../api/attachments";
 import { isDisclosureRefused } from "../../api/outcomes";
 import { apiEndpoints, type CurrentCase } from "../../api/service";
@@ -39,6 +45,8 @@ import { usePresentation } from "../../presentation/context";
 import { renderCatalogKey } from "../../presentation/messages";
 import { localNotice, type Notice } from "../../protocol/notices";
 import { ownerScope, type OwnerScope } from "../../protocol/ownerScope";
+import { operationTask } from "../../protocol/taskCatalog";
+import { isCanonicalUuid } from "../../protocol/uuid";
 import { useSessionContext } from "../../session/SessionContext";
 import { TaskControls } from "../../ui/TaskControls";
 import { Button } from "../../ui/Button";
@@ -71,7 +79,8 @@ type Preview = {
   labelId: string;
   focusOrigin: Element | null;
 } & (
-  { kind: "image"; name: string; url: string; error: boolean } | { kind: "pdf"; bytes: ArrayBuffer }
+  | { kind: "image"; name: string; url: string; state: "loading" | "ready" | "failed" }
+  | { kind: "pdf"; bytes: ArrayBuffer }
 );
 type Props = {
   current: CurrentCase;
@@ -83,6 +92,10 @@ type Props = {
   onDisclosureChanged: () => void;
 };
 type Target = Extract<CaseSelector, { kind: "ID" }>;
+type AttachmentTable = Extract<
+  HumanDocument["screen"]["regions"][number]["content"],
+  { kind: "TABLE" }
+>;
 const downloadFile = (bytes: Uint8Array<ArrayBuffer>, mediaType: string, name: string) => {
   const url = URL.createObjectURL(new Blob([bytes], { type: mediaType }));
   const link = document.createElement("a");
@@ -132,8 +145,174 @@ const useAttachmentListRefusal = (
   }, [result, onDisclosureChanged]);
 };
 
-const attachmentListDocument = ({ value }: AttachmentListQuery) =>
-  value?.outcome.kind === "SUCCEEDED" ? value.outcome.document : null;
+const attachmentRegion = (document: HumanDocument | null) =>
+  document?.screen.regions.find(({ role }) => role === "ATTACHMENTS");
+
+const selectsCase = (selection: CaseSelector, target: Target) =>
+  selection.kind === "ID" && selection.caseId === target.caseId;
+
+const admitsAttachmentActions = (
+  actions: ReadonlyArray<Affordance>,
+  target: Target,
+  attachmentId?: string,
+) => {
+  const task =
+    attachmentId === undefined
+      ? clientCompositions.attachmentEntry
+      : clientCompositions.attachmentWithdrawal;
+  return (
+    actions.length <= 1 &&
+    actions.every((action) => {
+      if (action.task !== task || action.binding.kind !== "ATTACHMENT") {
+        return false;
+      }
+      const { binding } = action;
+      const declaration = operationTask(task);
+      const boundId = "attachmentId" in binding ? binding.attachmentId : undefined;
+      return (
+        selectsCase(binding.target, target) &&
+        boundId === attachmentId &&
+        action.labelId === declaration.labelId
+      );
+    })
+  );
+};
+
+const identifiesAttachment = ({ key, labelId }: { key: string; labelId: string }) =>
+  key === "attachmentId" || labelId === "field.attachmentId.label";
+
+const admitsPresentedIdentity = (
+  value: PresentedValue | undefined,
+  attachmentId: string,
+  identityField = false,
+) => {
+  if (value?.kind === "IDENTIFIER") {
+    return value.value === attachmentId;
+  }
+  return !identityField || value?.kind === "ABSENT";
+};
+
+const admitsRowIdentity = (row: RegionRow, columns: AttachmentTable["columns"]) => {
+  const { detail, key, values } = row;
+  const admitsCell = (column: AttachmentTable["columns"][number], index: number) =>
+    admitsPresentedIdentity(values[index], key, identifiesAttachment(column));
+  if (!columns.every(admitsCell)) {
+    return false;
+  }
+  if (detail === undefined) {
+    return true;
+  }
+  const summary = detail.summary?.arguments ?? [];
+  return (
+    summary.every(({ value }) => admitsPresentedIdentity(value, key)) &&
+    [...detail.highlights, ...detail.sections].every(({ entries }) =>
+      entries.every((entry) =>
+        admitsPresentedIdentity(entry.value, key, identifiesAttachment(entry)),
+      ),
+    )
+  );
+};
+
+const admitsAttachmentReads = (controls: ReadonlyArray<AttachmentTransferControl>) => {
+  const labels = new Map(controls.map(({ kind, labelId }) => [kind, labelId]));
+  return (
+    labels.size === controls.length &&
+    attachmentReadDeclarations.every(({ kind, labelId, required }) => {
+      const supplied = labels.get(kind);
+      return supplied === undefined ? !required : supplied === labelId;
+    })
+  );
+};
+
+const admitsAttachmentRow = (
+  row: RegionRow,
+  target: Target,
+  nameIndex: number,
+  lengthIndex: number,
+) => {
+  const transfers = row.transfers ?? [];
+  const name = row.values[nameIndex];
+  const length = row.values[lengthIndex];
+  return (
+    isCanonicalUuid(row.key) &&
+    name?.kind === "NARRATIVE" &&
+    length?.kind === "COUNT" &&
+    admitsAttachmentReads(transfers) &&
+    transfers.every(
+      (control) =>
+        selectsCase(control.request.target, target) &&
+        control.request.attachmentId === row.key &&
+        control.delivery.name === name.value &&
+        control.delivery.length === length.value &&
+        control.delivery.sha256 === transfers[0]?.delivery.sha256,
+    )
+  );
+};
+
+const attachmentRowName = (row: RegionRow) => row.transfers?.[0]?.delivery.name ?? row.key;
+
+const inlineIdentityColumn = (table: AttachmentTable) =>
+  table.columns.findIndex(
+    ({ key, labelId, prominence, joins }) =>
+      key === "attachmentId" &&
+      labelId === "field.attachmentId.label" &&
+      prominence !== "DETAIL" &&
+      joins === null,
+  );
+
+const distinguishesSharedNames = (table: AttachmentTable) => {
+  // Group the admitted canonical filenames exactly as supplied by Core.
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const row of table.rows) {
+    const name = attachmentRowName(row);
+    if (seen.has(name)) {
+      shared.add(name);
+    }
+    seen.add(name);
+  }
+  const identity = inlineIdentityColumn(table);
+  return table.rows.every(
+    (row) => !shared.has(attachmentRowName(row)) || row.values[identity]?.kind === "IDENTIFIER",
+  );
+};
+
+const admitsAttachmentList = (document: HumanDocument, target: Target): boolean => {
+  const content = attachmentRegion(document)?.content;
+  if (
+    document.subject.kind !== "LIST" ||
+    document.attachmentObservation?.caseId !== target.caseId ||
+    content?.kind !== "TABLE" ||
+    !admitsAttachmentActions(document.actions, target)
+  ) {
+    return false;
+  }
+  // DataTable places the compact stack under the first unjoined primary column.
+  const name = content.columns.findIndex(
+    ({ prominence, joins }) => prominence === "PRIMARY" && joins === null,
+  );
+  if (content.columns[name]?.key !== "attachmentName") {
+    return false;
+  }
+  const keys = content.rows.map(({ key }) => key);
+  const length = content.columns.findIndex(({ key }) => key === "attachmentLength");
+  return (
+    new Set(keys).size === keys.length &&
+    content.rows.every(
+      (row) =>
+        admitsAttachmentRow(row, target, name, length) &&
+        admitsAttachmentActions(row.actions ?? [], target, row.key) &&
+        admitsRowIdentity(row, content.columns),
+    ) &&
+    distinguishesSharedNames(content)
+  );
+};
+
+const admitAttachmentDocument = (value: AttachmentListQuery["value"], target: Target) => {
+  const offered = value?.outcome.kind === "SUCCEEDED" ? value.outcome.document : null;
+  const invalid = offered !== null && !admitsAttachmentList(offered, target);
+  return { candidate: invalid ? null : offered, invalid };
+};
 
 const useAttachmentList = (target: Target, available: boolean, onDisclosureChanged: () => void) => {
   const requester = useRequesterContext();
@@ -158,10 +337,10 @@ const useAttachmentList = (target: Target, available: boolean, onDisclosureChang
     owner?.installationId,
   );
   useAttachmentListRefusal(available ? query.result : null, onDisclosureChanged);
-  const candidate = available ? attachmentListDocument(query) : null;
+  const { candidate, invalid } = admitAttachmentDocument(available ? query.value : null, target);
   const sequence = useAttachmentDisclosure(target.caseId, candidate);
   const document = sequence === null || candidate?.disclosure !== "CURRENT" ? null : candidate;
-  return { owner, credential, document, sequence, query };
+  return { owner, credential, document, sequence, query, invalid };
 };
 
 const intakeNotice = (messageId: string, counts: Record<string, number> = {}): Notice => ({
@@ -178,12 +357,9 @@ const intakeNotice = (messageId: string, counts: Record<string, number> = {}): N
   },
 });
 
-const captureSelection = async (file: File | null) => {
-  if (file === null) {
-    return { kind: "unreadable" } as const;
-  }
+const captureSelection = async (select: NonNullable<FileSelection>, signal: AbortSignal) => {
   try {
-    return await captureAttachment(file);
+    return await captureAttachment(select, signal);
   } catch {
     return { kind: "failed" } as const;
   }
@@ -191,7 +367,7 @@ const captureSelection = async (file: File | null) => {
 
 const captureNotice = (
   failure: Exclude<Awaited<ReturnType<typeof captureSelection>>, { kind: "captured" }>,
-): Notice => {
+): Notice | null => {
   switch (failure.kind) {
     case "tooLarge":
       return intakeNotice("label.attachmentFileTooLarge", {
@@ -204,14 +380,8 @@ const captureNotice = (
       return intakeNotice("label.attachmentFileUnreadable");
     case "failed":
       return intakeNotice("fault.CORE_INTERNAL_ERROR");
-  }
-};
-
-const materialize = async (selection: NonNullable<FileSelection>): Promise<File | null> => {
-  try {
-    return await selection();
-  } catch {
-    return null;
+    case "inactive":
+      return null;
   }
 };
 
@@ -227,14 +397,12 @@ const useAttachmentInteraction = (
   const display = useDisplayGeneration();
   const alive = useRef(true);
   const active = useRef<AbortController | null>(null);
-  const picking = useRef<AbortController | null>(null);
   const url = useRef<string | null>(null);
   const generation = useRef(0);
   const [retainedPreview, setRetainedPreview] = useState<Preview | null>(null);
   const preview = retainedPreview?.display === display ? retainedPreview : null;
   const [busyDisplay, setBusyDisplay] = useState<number | null>(null);
   const busy = busyDisplay === display;
-  const [pickerBusy, setPickerBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
 
@@ -267,18 +435,12 @@ const useAttachmentInteraction = (
     (cache.attachmentDisclosure(target.caseId) ?? sequence) === sequence
       ? owner
       : null;
-  const begin = (intake = false) => {
-    if (
-      currentOwner() === null ||
-      (active.current !== null && (!intake || active.current !== picking.current))
-    ) {
+  const begin = (available: boolean) => {
+    if (!available || currentOwner() === null || active.current !== null) {
       return null;
     }
-    active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
-    picking.current = intake ? controller : null;
-    setPickerBusy(!intake);
     setBusyDisplay(display);
     setNotice(null);
     clearRefusal();
@@ -290,8 +452,6 @@ const useAttachmentInteraction = (
       return false;
     }
     active.current = null;
-    picking.current = null;
-    setPickerBusy(false);
     setBusyDisplay(null);
     return true;
   };
@@ -303,7 +463,7 @@ const useAttachmentInteraction = (
     const { bytes, mediaType } = file;
     const {
       kind,
-      name,
+      delivery: { name },
       labelId,
       request: { attachmentId: id },
     } = control;
@@ -318,10 +478,10 @@ const useAttachmentInteraction = (
     }
     const next = URL.createObjectURL(new Blob([bytes], { type: mediaType }));
     url.current = next;
-    setRetainedPreview({ ...presentation, kind: "image", name, url: next, error: false });
+    setRetainedPreview({ ...presentation, kind: "image", name, url: next, state: "loading" });
   };
   const receive = async (control: AttachmentTransferControl, element: Element) => {
-    const request = begin();
+    const request = begin(selectsCase(control.request.target, target));
     if (request === null) {
       return;
     }
@@ -340,7 +500,7 @@ const useAttachmentInteraction = (
     const result = await requestAttachment(
       control.kind,
       control.request,
-      control.name,
+      control.delivery,
       credential,
       owner,
       currentOwner,
@@ -384,7 +544,7 @@ const useAttachmentInteraction = (
     available: () => boolean,
     selected: (value: CapturedAttachment) => void,
   ) => {
-    const request = available() ? begin(true) : null;
+    const request = begin(available() && !attachmentCaptureBusy());
     if (request === null) {
       return;
     }
@@ -394,14 +554,9 @@ const useAttachmentInteraction = (
       }
       return;
     }
-    const file = await materialize(selection);
-    if (request.signal.aborted || currentOwner() === null || !available()) {
-      finish(request);
-      return;
-    }
-    picking.current = null;
-    setPickerBusy(true);
-    const result = await captureSelection(file);
+    const origin = document.activeElement;
+    trigger.current = origin instanceof HTMLElement ? origin : null;
+    const result = await captureSelection(selection, request.signal);
     if (finish(request) && available()) {
       if (result.kind === "captured") {
         selected(result.value);
@@ -410,13 +565,25 @@ const useAttachmentInteraction = (
       }
     }
   };
-  const decodeError = (value: Extract<Preview, { kind: "image" }>) => {
+  const cancel = () => {
+    if (active.current === null) {
+      return;
+    }
+    active.current.abort();
+    active.current = null;
+    setBusyDisplay(null);
+    setNotice(localNotice("cancelled"));
+    trigger.current?.focus();
+  };
+  const decoded = (value: Extract<Preview, { kind: "image" }>, ready: boolean) => {
     if (url.current === value.url) {
-      releaseUrl();
-      setRetainedPreview({ ...value, error: true });
+      if (!ready) {
+        releaseUrl();
+      }
+      setRetainedPreview({ ...value, state: ready ? "ready" : "failed" });
     }
   };
-  return { preview, busy, pickerBusy, notice, receive, choose, close, decodeError };
+  return { preview, busy, notice, receive, choose, close, cancel, decoded };
 };
 type Interaction = ReturnType<typeof useAttachmentInteraction>;
 
@@ -430,7 +597,38 @@ const AttachmentPreview = ({
   const p = usePresentation();
   const unavailable = renderCatalogKey(p, "diagnostic.ATTACHMENT_PREVIEW_UNAVAILABLE");
   const control = useRef<HTMLButtonElement>(null);
+  const image = useRef<HTMLImageElement>(null);
   const { focusOrigin } = preview;
+  const decoded = useEffectEvent((value: Extract<Preview, { kind: "image" }>, ready: boolean) => {
+    interaction.decoded(value, ready);
+  });
+  useEffect(() => {
+    if (preview.kind !== "image" || preview.state !== "loading" || image.current === null) {
+      return;
+    }
+    let current = true;
+    const settle = (ready: boolean) => {
+      if (current) {
+        current = false;
+        decoded(preview, ready);
+      }
+    };
+    const timeout = window.setTimeout(() => {
+      settle(false);
+    }, 20_000);
+    void image.current.decode().then(
+      () => {
+        settle(true);
+      },
+      () => {
+        settle(false);
+      },
+    );
+    return () => {
+      current = false;
+      window.clearTimeout(timeout);
+    };
+  }, [preview]);
   useEffect(() => {
     if (focusOrigin !== null && document.activeElement === focusOrigin) {
       control.current?.focus();
@@ -447,16 +645,15 @@ const AttachmentPreview = ({
         />
       );
     }
-    return preview.error ? (
+    return preview.state === "failed" ? (
       <p role="alert">{unavailable}</p>
     ) : (
-      <img
-        alt={preview.name}
-        src={preview.url}
-        onError={() => {
-          interaction.decodeError(preview);
-        }}
-      />
+      <>
+        <p role="status">
+          {p.text(preview.state === "ready" ? "ui.attachments.previewReady" : "ui.loading")}
+        </p>
+        <img ref={image} hidden={preview.state !== "ready"} alt={preview.name} src={preview.url} />
+      </>
     );
   };
   return (
@@ -538,10 +735,6 @@ const AttachmentControls = ({
     </div>
   );
 };
-type AttachmentTable = Extract<
-  HumanDocument["screen"]["regions"][number]["content"],
-  { kind: "TABLE" }
->;
 const AttachmentPicker = ({
   enabled,
   busy,
@@ -571,8 +764,6 @@ const addOffer = (document: HumanDocument) =>
       action.task === clientCompositions.attachmentEntry &&
       action.blocked === null,
   );
-const attachmentRegion = (document: HumanDocument | null) =>
-  document?.screen.regions.find(({ role }) => role === "ATTACHMENTS");
 
 const AttachmentRows = ({
   table,
@@ -594,13 +785,11 @@ const AttachmentRows = ({
     return null;
   }
   const { preview } = interaction;
-  const identityColumn = table.columns.findIndex(({ key }) => key === "attachmentId");
-  const rowLabel = (row: RegionRow) => {
-    const name = row.transfers?.[0]?.name ?? row.key;
-    return row.values[identityColumn]?.kind === "IDENTIFIER"
-      ? p.text("ui.pairedFacts", { first: name, second: row.key })
+  const identityColumn = inlineIdentityColumn(table);
+  const rowLabel = (row: RegionRow) =>
+    row.values[identityColumn]?.kind === "IDENTIFIER"
+      ? p.text("ui.pairedFacts", { first: attachmentRowName(row), second: row.key })
       : undefined;
-  };
   return (
     <DataTable
       view={table}
@@ -646,6 +835,27 @@ const useCurrentUpload = (
   return { available: () => current.current.enabled, select };
 };
 
+const AttachmentTransferStatus = ({
+  interaction,
+  capturing,
+}: {
+  interaction: Interaction;
+  capturing: boolean;
+}) => {
+  const p = usePresentation();
+  if (interaction.busy) {
+    return (
+      <>
+        <p role="status">{p.text("ui.attachments.transferPending")}</p>
+        <Button variant="secondary" onPress={interaction.cancel}>
+          {p.text("ui.attachments.cancelTransfer")}
+        </Button>
+      </>
+    );
+  }
+  return capturing ? <p role="status">{p.text("ui.attachments.transferStopping")}</p> : null;
+};
+
 const AttachmentWorkspace = ({
   owner,
   target,
@@ -665,7 +875,6 @@ const AttachmentWorkspace = ({
   clearRefusal: () => void;
   props: Props;
 }) => {
-  const p = usePresentation();
   const interaction = useAttachmentInteraction(
     owner,
     target,
@@ -674,6 +883,11 @@ const AttachmentWorkspace = ({
     onRefusal,
     clearRefusal,
   );
+  const capturing = useSyncExternalStore(
+    subscribeAttachmentCapture,
+    attachmentCaptureBusy,
+    attachmentCaptureBusy,
+  );
   const region = attachmentRegion(document);
   const content = region?.content;
   const table = content?.kind === "TABLE" ? content : null;
@@ -681,17 +895,17 @@ const AttachmentWorkspace = ({
   const editing = props.editing || !props.authoringAvailable;
   const upload = useCurrentUpload(!editing, add, props.onAdd);
   return (
-    <div aria-busy={interaction.busy}>
+    <div>
       {add === undefined || !props.authoringAvailable ? null : (
         <AttachmentPicker
           enabled={!editing}
-          busy={interaction.pickerBusy}
+          busy={interaction.busy || capturing}
           choose={(selection) => {
             void interaction.choose(selection, upload.available, upload.select);
           }}
         />
       )}
-      {interaction.busy ? <p role="status">{p.text("ui.loading")}</p> : null}
+      <AttachmentTransferStatus interaction={interaction} capturing={capturing} />
       {interaction.notice === null ? null : (
         <p role="alert">
           <NoticeView value={interaction.notice} />
@@ -730,14 +944,15 @@ const ApplicableAttachments = (props: Props) => {
   const id = useId();
   const { caseId } = props.current.subject;
   const target = useMemo(() => ({ kind: "ID" as const, caseId }), [caseId]);
-  const { owner, credential, document, sequence, query } = useAttachmentList(
+  const { owner, credential, document, sequence, query, invalid } = useAttachmentList(
     target,
     props.disclosureAvailable,
     props.onDisclosureChanged,
   );
   const scope = JSON.stringify([owner, target, credential]);
   const [refusal, setRefusal] = useState<{ scope: string; notice: Notice } | null>(null);
-  const notice = refusal?.scope === scope ? refusal.notice : query.message;
+  const listNotice = invalid ? localNotice("incomplete") : query.message;
+  const notice = refusal?.scope === scope ? refusal.notice : listNotice;
   const region = attachmentRegion(document);
   if (owner === null || (!props.disclosureAvailable && notice === null)) {
     return null;

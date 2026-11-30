@@ -128,18 +128,30 @@ module internal Verification =
                     (Replay.attachmentReferences state)
                     token
 
+            let current = Replay.attachmentProjection state
+            let mutable projection = Map.empty
+
+            let verified blob (bytes: byte array) =
+                for reference, name in Map.tryFind blob current |> Option.defaultValue [] do
+                    let candidate =
+                        (AttachmentPreviewProfile.forName name (ReadOnlySpan<byte> bytes)).IsSome
+
+                    projection <- Map.add reference candidate projection
+
             let! blobs =
                 AttachmentStorage.checkBlobs
                     connection
                     cipher
                     (Replay.attachmentBlobs state)
                     (Replay.attachmentDescriptors state)
+                    verified
                     token
 
             return
                 match references, blobs with
-                | Ok(), result
-                | result, Ok() -> result
+                | Ok(), Ok() -> Ok projection
+                | Error finding, Ok()
+                | Ok(), Error finding -> Error finding
                 | Error link, Error blob ->
                     let order (finding: VerificationDivergence) =
                         finding.Sequence.IsNone,
@@ -202,7 +214,7 @@ module internal Verification =
             | Error finding -> return Error finding
             | Ok state ->
                 let! checkedAttachments = attachments connection cipher state token
-                return checkedAttachments |> Result.map (fun () -> state)
+                return checkedAttachments |> Result.map (fun projection -> state, projection)
         }
 
     let private payments connection families token =
@@ -254,21 +266,17 @@ module internal Verification =
                 return Error(divergence None VerificationFinding.CasePaymentTotalsProjection)
         }
 
-    let private attachmentProjection connection state token =
+    let private attachmentProjection connection expected token =
         task {
             try
-                let! matches =
-                    AttachmentStorage.checkProjection
-                        connection
-                        (Replay.attachmentProjection state)
-                        token
+                let! matches = AttachmentStorage.checkProjection connection expected token
 
                 return require None VerificationFinding.CaseAttachmentsProjection matches
             with :? RecordCorruptException ->
                 return Error(divergence None VerificationFinding.CaseAttachmentsProjection)
         }
 
-    let projections connection installationId families people state token =
+    let projections connection installationId families people attachments token =
         task {
             let! cases = VerificationRows.cases connection installationId families token
 
@@ -294,7 +302,7 @@ module internal Verification =
 
                             match totals with
                             | Error finding -> return Error finding
-                            | Ok() -> return! attachmentProjection connection state token
+                            | Ok() -> return! attachmentProjection connection attachments token
         }
 
     let private finish
@@ -310,14 +318,14 @@ module internal Verification =
 
             match evidence with
             | Error error -> return VerificationResult.Diverged error
-            | Ok() ->
+            | Ok attachments ->
                 let! projections =
                     projections
                         connection
                         installationId
                         (Replay.familyRows state)
                         (Replay.peopleRows state)
-                        state
+                        attachments
                         token
 
                 match projections with

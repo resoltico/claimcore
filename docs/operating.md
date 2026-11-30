@@ -760,7 +760,9 @@ remain ledger metadata. Closing notes, reopening reasons and decision bases are 
 
 Case erasure clears all attachment bytes and private file descriptors, including withdrawn and
 reattached files. Verification checks retained attachment bytes against accepted commitments.
-Projection rebuild repairs the list. Use [exact payload repair](#repair-exact-attachment-payloads)
+Projection rebuild restores list membership and preview eligibility for each current canonical
+filename using the verified bytes. Format 14 stores preview eligibility only in the rebuildable
+projection. Initialize a fresh register and recovery witness with matching binaries. Use [exact payload repair](#repair-exact-attachment-payloads)
 when the accepting record is intact and you have independently retained bytes. Use trusted restore
 for damage to the accepting record or its references. Withdrawn files remain in the database and
 its backups until the applicable erasure and backup retention policies take effect.
@@ -840,7 +842,12 @@ unsettled. Check that change separately.
 The service reserves at most two simultaneous attachment transfers per process and one per
 principal. It refuses excess transfers immediately. The total host deadline is 180 seconds and the
 shipped clients allow 200 seconds. Uploads are buffered within those transfer slots before taking a
-database write permit. Downloads release their read snapshot before sending bytes to the client.
+database write permit. Byte verification, preview classification and the installation-keyed digest
+of the frozen bytes run before that permit. Acceptance reuses the keyed digest for lookup and
+append. Current permissions, retained capacity, and exact equality with a decrypted matching blob
+are checked in the transaction. New ciphertext is sealed there with the transaction’s encryption
+reservation and the accepted case and blob identities. Downloads
+release the read snapshot and read permit before sending bytes to the client.
 
 The maximum upload body is 25 MiB plus the configured JSON cap plus 4,636 bytes for framing.
 The default maximum is 26,284,572 bytes. Multipart boundaries are limited to 70 ASCII characters.

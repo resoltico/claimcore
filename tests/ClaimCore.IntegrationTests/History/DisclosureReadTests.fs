@@ -400,6 +400,7 @@ let private failingAudit beforeAttempt services =
     services
     |> Service.mapStore (fun store ->
         { new IStore with
+            member _.KeyAttachment attachment = store.KeyAttachment attachment
             member _.Context operation = store.Context operation
             member _.Read operation = store.Read operation
             member _.Write operation = store.Write operation
@@ -455,6 +456,7 @@ let private withdrawalBeforeAttachmentRelease (database: PostgresFixture.Databas
             owner
             |> Service.mapStore (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
                     member _.Context operation = store.Context operation
                     member _.Write operation = store.Write operation
                     member _.RecordDisclosure(event, ct) = store.RecordDisclosure(event, ct)
@@ -530,6 +532,7 @@ let private ordinaryCutBeforeAcknowledgement (database: PostgresFixture.Database
             owner
             |> Service.mapStore (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
                     member _.Context operation = store.Context operation
                     member _.Write operation = store.Write operation
                     member _.Read operation = store.Read operation
@@ -611,6 +614,7 @@ let private atCut cut services (observe: ServiceContext -> Task<'reply>) change 
             services
             |> Service.mapStore (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
                     member _.Context operation = store.Context operation
                     member _.Write operation = store.Write operation
 

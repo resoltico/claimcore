@@ -363,7 +363,10 @@ module private FrameInvocation =
                 let caseMatches =
                     match selection.Target with
                     | CaseSelector.Id caseId -> caseId = page.CaseId
-                    | CaseSelector.Reference _ -> true
+                    | CaseSelector.Reference reference ->
+                        CaseReference.parse reference
+                        |> Result.exists (fun selected ->
+                            CaseReference.identity selected = CaseReference.identity page.Reference)
 
                 if not caseMatches then
                     Error(AttachmentDownloadFailure.Local ClientFailure.InvalidResponse)
@@ -378,7 +381,7 @@ module private FrameInvocation =
                                 Target = CaseSelector.Id page.CaseId
                             }
 
-                        Ok(exact, row.Name)
+                        Ok(exact, row.Delivery)
                     | None ->
                         Refusal.Access AccessRefusal.ResourceUnavailable
                         |> HumanReplies.rejection

@@ -217,8 +217,15 @@ let private browserShard =
 
 let private run engine =
     task {
-        use fixture = new PublishedFixture.Fixture()
         let spec = specification
+
+        let permits =
+            if spec = Some "attachment-transport.spec.ts" then
+                Some 1
+            else
+                None
+
+        use fixture = new PublishedFixture.Fixture(?corePermits = permits)
 
         let failureReport =
             Environment.GetEnvironmentVariable "CLAIMCORE_TEST_REPORT_DIRECTORY"

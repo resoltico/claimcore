@@ -623,7 +623,13 @@ let encryptionBudget =
                                 CancellationToken.None
                                 (fun _ ->
                                     task {
-                                        return writing.EncryptBlob(caseId, blobId, plain), false
+                                        return
+                                            writing.EncryptBlob(
+                                                caseId,
+                                                blobId,
+                                                ReadOnlyMemory plain
+                                            ),
+                                            false
                                     })
 
                         let payload = abandoned |> Result.defaultWith (string >> failtest)
@@ -635,7 +641,8 @@ let encryptionBudget =
                             "Business rollback cannot refund a reservation"
 
                         Expect.throws
-                            (fun () -> writing.EncryptBlob(caseId, blobId, plain) |> ignore)
+                            (fun () ->
+                                writing.EncryptBlob(caseId, blobId, ReadOnlyMemory plain) |> ignore)
                             "A spent allowance cannot encrypt twice"
 
                         Expect.throws

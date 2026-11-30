@@ -62,24 +62,42 @@ const attachmentList = (actions: NonNullable<RegionRow["actions"]> = []): HumanD
               joins: null,
               isMoney: false,
             },
+            {
+              key: "attachmentLength",
+              labelId: "field.attachmentLength.label",
+              prominence: "SECONDARY",
+              joins: null,
+              isMoney: false,
+            },
           ],
           rows: [
             {
               key: attachmentId,
               actions,
-              values: [{ kind: "NARRATIVE", value: filename }],
+              values: [
+                { kind: "NARRATIVE", value: filename },
+                { kind: "COUNT", value: 3 },
+              ],
               transfers: [
                 {
                   kind: "DOWNLOAD",
                   labelId: "endpoint.attachment.download.label",
                   request: { target: selected, attachmentId },
-                  name: filename,
+                  delivery: {
+                    name: filename,
+                    length: 3,
+                    sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                  },
                 },
                 {
                   kind: "PREVIEW",
                   labelId: "endpoint.attachment.preview.label",
                   request: { target: selected, attachmentId },
-                  name: filename,
+                  delivery: {
+                    name: filename,
+                    length: 3,
+                    sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                  },
                 },
               ],
             },
@@ -163,6 +181,8 @@ const setup = async () => {
 const headers = {
   "content-type": "application/json",
   "ClaimCore-Installation": testWorkspaceIdentity.installationId,
+  "ClaimCore-Case": selected.caseId,
+  "ClaimCore-Attachment": attachmentId,
 };
 const download = () => userEvent.setup().click(screen.getByRole("button", { name: "Download" }));
 const resourceUnavailable = {
@@ -179,7 +199,10 @@ const resourceUnavailable = {
 } as const;
 const sessionRejected = { hostFailure: { code: "SESSION_REJECTED", phase: "NOT_STARTED" } };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(HTMLImageElement.prototype, "decode");
+});
 
 test.each([
   [200, resourceUnavailable],
@@ -260,6 +283,8 @@ const mockPreview = (digest: () => Promise<ArrayBuffer>, url: string, mediaType 
           "content-length": "3",
           "content-encoding": "identity",
           "ClaimCore-Installation": testWorkspaceIdentity.installationId,
+          "ClaimCore-Case": selected.caseId,
+          "ClaimCore-Attachment": attachmentId,
           "cache-control": "no-store, no-transform",
           "Content-Digest": "sha-256=:ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=:",
         },
@@ -286,16 +311,16 @@ test("opening the same PDF again always replaces the viewer frame", async () => 
   const digest = vi.fn(() => Promise.resolve(hash));
   mockPreview(digest, "blob:unexpected", "application/pdf");
   await setup();
-  const preview = screen.getByRole("button", { name: "Preview" });
+  const preview = screen.getByRole("button", { name: "Try preview" });
   await userEvent.click(preview);
-  const previous = await screen.findByTitle("Preview");
+  const previous = await screen.findByTitle("Try preview");
   await act(async () => {
     fireEvent.click(preview);
     await vi.waitFor(() => {
       expect(digest).toHaveBeenCalledTimes(2);
     });
   });
-  expect(screen.getByTitle("Preview")).not.toBe(previous);
+  expect(screen.getByTitle("Try preview")).not.toBe(previous);
   expect(previous).not.toBeInTheDocument();
 });
 
@@ -321,8 +346,8 @@ test.each(["selection", "owner", "withdrawal", "erasure", "access refusal"] as c
     vi.stubGlobal("MessageChannel", channel);
     const { cache, list, changed, changeOwner, changeSelection } = await setup();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Preview" }));
-    const frame = await screen.findByTitle("Preview");
+    await user.click(screen.getByRole("button", { name: "Try preview" }));
+    const frame = await screen.findByTitle("Try preview");
     if (!(frame instanceof HTMLIFrameElement) || frame.contentWindow === null) {
       throw new Error("Expected an admitted PDF frame.");
     }
@@ -386,7 +411,7 @@ test("discards a valid preview whose digest completes after a newer attachment d
   const hash = vi.fn(() => pendingHash.promise);
   const { create } = mockPreview(hash, "blob:late-preview");
   const { cache } = await setup();
-  await userEvent.setup().click(screen.getByRole("button", { name: "Preview" }));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Try preview" }));
   await waitFor(() => {
     expect(hash).toHaveBeenCalledTimes(1);
   });
@@ -679,7 +704,7 @@ test("confirmed withdrawal masks old attachments and history through a list faul
   expect(timeline.mock.calls.length).toBeGreaterThan(1);
   expect(panel.queryByText(filename)).not.toBeInTheDocument();
   expect(panel.queryByRole("button", { name: "Download" })).not.toBeInTheDocument();
-  expect(panel.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
+  expect(panel.queryByRole("button", { name: "Try preview" })).not.toBeInTheDocument();
   expect(panel.queryByRole("button", { name: "Withdraw attachment" })).not.toBeInTheDocument();
   expect(screen.queryByText(old.historical)).not.toBeInTheDocument();
 
@@ -794,6 +819,10 @@ const mockCaseWithPrivateAttachment = () => {
 };
 
 const mockLivePreview = () => {
+  Object.defineProperty(HTMLImageElement.prototype, "decode", {
+    configurable: true,
+    value: () => Promise.resolve(),
+  });
   const encoded = "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=";
   const hash = Uint8Array.from(atob(encoded), (byte) => byte.charCodeAt(0)).buffer;
   return mockPreview(() => Promise.resolve(hash), "blob:active-attachment").revoke;
@@ -820,7 +849,7 @@ test.each([
     expect(await screen.findByText(receiptName)).toBeVisible();
     expect(cache.attachmentDisclosure(selected.caseId)).toBe(3);
     const revoke = mockLivePreview();
-    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+    await userEvent.click(screen.getByRole("button", { name: "Try preview" }));
     expect(await screen.findByRole("img", { name: filename })).toBeVisible();
 
     caseGet.mockReturnValue(Promise.withResolvers<Awaited<ReturnType<typeof caseGet>>>().promise);
@@ -864,7 +893,7 @@ test.each([
     expect(screen.queryByText(filename)).not.toBeInTheDocument();
     expect(screen.queryByText(historical)).not.toBeInTheDocument();
     expect(screen.queryByText(receiptName)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try preview" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Download" })).not.toBeInTheDocument();
   },
 );
@@ -939,7 +968,7 @@ test("an authoritative first erased timeline page removes attachment disclosure 
   expect(await screen.findByText(filename)).toBeVisible();
   expect(await screen.findByText(receiptName)).toBeVisible();
   const revoke = mockLivePreview();
-  await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+  await userEvent.click(screen.getByRole("button", { name: "Try preview" }));
   expect(await screen.findByRole("img", { name: filename })).toBeVisible();
   expect(timeline).toHaveBeenCalledTimes(1);
 
@@ -1016,4 +1045,323 @@ test("an admitted erased case read masks private data before a delayed live time
   expect(screen.queryByText(historical)).not.toBeInTheDocument();
   expect(screen.queryByText(receiptName)).not.toBeInTheDocument();
   expect(cache.invalidation()).toBe(before + 1);
+});
+
+test.each([
+  { name: "name", delivery: { name: "another.png" } },
+  { name: "length", delivery: { length: 4 } },
+  { name: "digest", delivery: { sha256: "0".repeat(64) } },
+])("withholds attachment actions with inconsistent $name metadata", async ({ delivery }) => {
+  const { cache, list } = await setup();
+  const region = admitted.screen.regions[0]!;
+  if (region.role !== "ATTACHMENTS") {
+    throw new Error("Expected the attachment table.");
+  }
+  const row = region.content.rows[0]!;
+  const [downloadControl, preview] = row.transfers!;
+  const inconsistent = {
+    ...admitted,
+    screen: {
+      regions: [
+        {
+          ...region,
+          content: {
+            ...region.content,
+            rows: [
+              {
+                ...row,
+                transfers: [
+                  downloadControl!,
+                  { ...preview!, delivery: { ...preview!.delivery, ...delivery } },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    },
+  } satisfies HumanDocument;
+
+  list.mockResolvedValueOnce({
+    kind: "outcome",
+    status: 200,
+    value: humanReadReply("case.attachments", inconsistent),
+  });
+  const send = vi.fn();
+  vi.stubGlobal("fetch", send);
+  act(() => {
+    cache.changeDisplay(true);
+  });
+  const panel = within(screen.getByRole("region", { name: /^Attachments$/u }));
+  expect(await panel.findByRole("alert")).toBeVisible();
+  expect(panel.queryByRole("button", { name: "Download" })).not.toBeInTheDocument();
+  expect(panel.queryByRole("button", { name: "Try preview" })).not.toBeInTheDocument();
+  expect(send).not.toHaveBeenCalled();
+});
+
+const otherAttachment = "b0000000-0000-4000-8000-000000000009";
+const otherCase = { kind: "ID", caseId: "b0000000-0000-4000-8000-000000000010" } as const;
+
+const showAttachmentEditor = (content: HumanDocument) => {
+  mockEndpoint("case.get").mockResolvedValue({
+    kind: "outcome",
+    status: 200,
+    value: humanReadReply("case.get", caseWithAttachments),
+  });
+  mockEndpoint("case.attachments").mockResolvedValue({
+    kind: "outcome",
+    status: 200,
+    value: humanReadReply("case.attachments", content),
+  });
+  return render(
+    <CaseDetail
+      target={selected}
+      reloadSignal={0}
+      definition={definition.catalog}
+      onBack={vi.fn()}
+      onAct={vi.fn()}
+    />,
+  );
+};
+
+const observeAttachmentReview = () =>
+  vi.spyOn(service, "preview").mockResolvedValue({
+    kind: "deliveryFailure",
+    notice: { kind: "local", reason: "cancelled" },
+  });
+
+test.each([
+  {
+    name: "Add targeting another case",
+    document: {
+      ...admitted,
+      actions: [operationAffordance("attachment.add", { kind: "ATTACHMENT", target: otherCase })],
+    },
+  },
+  {
+    name: "Add bound to an existing attachment",
+    document: {
+      ...admitted,
+      actions: [
+        operationAffordance("attachment.add", {
+          kind: "ATTACHMENT",
+          target: selected,
+          attachmentId,
+        }),
+      ],
+    },
+  },
+  {
+    name: "Withdraw targeting another attachment",
+    document: attachmentList([
+      operationAffordance("attachment.withdraw", {
+        kind: "ATTACHMENT",
+        target: selected,
+        attachmentId: otherAttachment,
+      }),
+    ]),
+  },
+  {
+    name: "Withdraw targeting another case",
+    document: attachmentList([
+      operationAffordance("attachment.withdraw", {
+        kind: "ATTACHMENT",
+        target: otherCase,
+        attachmentId,
+      }),
+    ]),
+  },
+  {
+    name: "Withdraw advertised with the Add label",
+    document: attachmentList([{ ...withdrawalAction, labelId: "task.attachment.add.label" }]),
+  },
+  {
+    name: "Add advertised with the Withdraw label",
+    document: {
+      ...admitted,
+      actions: [
+        {
+          ...operationAffordance("attachment.add", { kind: "ATTACHMENT", target: selected }),
+          labelId: "task.attachment.withdraw.label",
+        },
+      ],
+    },
+  },
+])("rejects $name before the CaseDetail editor can review", async ({ document }) => {
+  const review = observeAttachmentReview();
+  showAttachmentEditor(document);
+  const panel = within(await screen.findByRole("region", { name: /^Attachments$/u }));
+  expect(await panel.findByRole("alert")).toBeVisible();
+  expect(panel.queryByRole("button", { name: "Choose a file" })).not.toBeInTheDocument();
+  expect(panel.queryByRole("button", { name: "Withdraw attachment" })).not.toBeInTheDocument();
+  expect(review).not.toHaveBeenCalled();
+});
+
+test.each(["ID column", "technical details"] as const)(
+  "rejects a contradictory attachment ID in %s before download handoff",
+  async (placement) => {
+    const region = admitted.screen.regions[0]!;
+    if (region.role !== "ATTACHMENTS") {
+      throw new Error("Expected the attachment table.");
+    }
+    const row = region.content.rows[0]!;
+    const identity = { key: "attachmentId", labelId: "field.attachmentId.label" };
+    const value = { kind: "IDENTIFIER", value: otherAttachment } as const;
+    const column = { ...identity, prominence: "SECONDARY", joins: null, isMoney: false } as const;
+    const detail = {
+      summary: null,
+      highlights: [],
+      sections: [
+        {
+          titleId: "label.technicalDetails",
+          entries: [{ ...identity, prominence: "DETAIL", value }],
+        },
+      ],
+    } as const;
+    const table = {
+      ...region.content,
+      columns:
+        placement === "ID column" ? [...region.content.columns, column] : region.content.columns,
+      rows: [
+        placement === "ID column" ? { ...row, values: [...row.values, value] } : { ...row, detail },
+      ],
+    };
+    const send = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", send);
+    const save = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    showAttachmentEditor({ ...admitted, screen: { regions: [{ ...region, content: table }] } });
+    const panel = within(await screen.findByRole("region", { name: /^Attachments$/u }));
+    expect(await panel.findByRole("alert")).toBeVisible();
+    expect(panel.queryByText(otherAttachment)).not.toBeInTheDocument();
+    expect(panel.queryByRole("button", { name: /Download/u })).not.toBeInTheDocument();
+    expect(panel.queryByRole("button", { name: /View details/u })).not.toBeInTheDocument();
+    expect(send.mock.calls.map(([request]) => request)).not.toContain("/api/attachment.download");
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+
+test("the CaseDetail editor reviews Add for the selected case with a new attachment binding", async () => {
+  const review = observeAttachmentReview();
+  const { webcrypto } = await import("node:crypto");
+  vi.stubGlobal("crypto", webcrypto);
+  const binding = { kind: "ATTACHMENT", target: selected } as const;
+  showAttachmentEditor({ ...admitted, actions: [operationAffordance("attachment.add", binding)] });
+
+  await screen.findByRole("button", { name: "Choose a file" });
+  const input = document.querySelector('input[type="file"]');
+  expect(input).not.toBeNull();
+  const file = new File(["abc"], "sample.txt");
+  Object.defineProperty(file, "arrayBuffer", {
+    value: () => Promise.resolve(Uint8Array.of(97, 98, 99).buffer),
+  });
+  fireEvent.change(input!, { target: { files: { length: 1, 0: file, item: () => file } } });
+  await waitFor(() => {
+    expect(review).toHaveBeenCalledOnce();
+  });
+  expect(review.mock.calls[0]![0].input.binding).toEqual(binding);
+});
+
+test("the CaseDetail editor reviews Withdraw for the containing attachment row", async () => {
+  const review = observeAttachmentReview();
+  showAttachmentEditor(withdrawable);
+  await userEvent.click(await screen.findByRole("button", { name: "Withdraw attachment" }));
+  await waitFor(() => {
+    expect(review).toHaveBeenCalledOnce();
+  });
+  expect(review.mock.calls[0]![0].input.binding).toEqual({
+    kind: "ATTACHMENT",
+    target: selected,
+    attachmentId,
+  });
+});
+
+test("offers Download alone on an authorized read-only row", async () => {
+  const region = admitted.screen.regions[0]!;
+  if (region.role !== "ATTACHMENTS") {
+    throw new Error("Expected the attachment table.");
+  }
+  const row = region.content.rows[0]!;
+  const table = {
+    ...region.content,
+    rows: [{ ...row, transfers: row.transfers?.filter(({ kind }) => kind === "DOWNLOAD") ?? [] }],
+  };
+  showAttachmentEditor({ ...admitted, screen: { regions: [{ ...region, content: table }] } });
+  const panel = within(await screen.findByRole("region", { name: /^Attachments$/u }));
+  expect(await panel.findByRole("button", { name: /^Download$/u })).toBeEnabled();
+  expect(panel.queryByRole("button", { name: /^Try preview$/u })).not.toBeInTheDocument();
+  expect(panel.queryByRole("button", { name: /^Choose a file$/u })).not.toBeInTheDocument();
+  expect(panel.queryByRole("button", { name: /^Withdraw attachment$/u })).not.toBeInTheDocument();
+  expect(panel.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+test.each(["one ID missing", "detail-only ID column"] as const)(
+  "rejects colliding filenames with %s",
+  async (variant) => {
+    const region = admitted.screen.regions[0]!;
+    if (region.role !== "ATTACHMENTS") {
+      throw new Error("Expected the attachment table.");
+    }
+    const first = region.content.rows[0]!;
+    const second = {
+      ...first,
+      key: otherAttachment,
+      transfers: first.transfers!.map(({ kind, labelId, request, delivery }) => ({
+        kind,
+        labelId,
+        request: { target: request.target, attachmentId: otherAttachment },
+        delivery: {
+          name: delivery.name,
+          length: delivery.length,
+          sha256: "cb8379ac2098aa165029e3938a51da0bcecfc008fd6795f401178647f96c5b34",
+        },
+      })),
+    };
+    const table = {
+      ...region.content,
+      columns: [
+        ...region.content.columns,
+        {
+          key: "attachmentId",
+          labelId: "field.attachmentId.label",
+          prominence: variant === "one ID missing" ? "SECONDARY" : "DETAIL",
+          joins: null,
+          isMoney: false,
+        },
+      ],
+      rows: [
+        { ...first, values: [...first.values, { kind: "IDENTIFIER", value: first.key }] },
+        {
+          ...second,
+          values: [
+            ...second.values,
+            variant === "one ID missing"
+              ? { kind: "ABSENT", reasonId: "label.notRecorded" }
+              : { kind: "IDENTIFIER", value: second.key },
+          ],
+        },
+      ],
+    } satisfies typeof region.content;
+    showAttachmentEditor({ ...admitted, screen: { regions: [{ ...region, content: table }] } });
+    const panel = within(await screen.findByRole("region", { name: /^Attachments$/u }));
+    expect(await panel.findByRole("alert")).toBeVisible();
+    expect(panel.queryByRole("button", { name: /Download/u })).not.toBeInTheDocument();
+  },
+);
+
+test.each([
+  { name: "secondary", placement: { prominence: "SECONDARY" } },
+  { name: "joined", placement: { joins: "attachmentLength" } },
+] as const)("rejects a $name filename column before offering transfers", async ({ placement }) => {
+  const region = admitted.screen.regions[0]!;
+  if (region.role !== "ATTACHMENTS") {
+    throw new Error("Expected the attachment table.");
+  }
+  const { columns } = region.content;
+  const changePlacement = (column: (typeof columns)[number]) =>
+    column.key === "attachmentName" ? { ...column, ...placement } : column;
+  const table = { ...region.content, columns: columns.map(changePlacement) };
+  showAttachmentEditor({ ...admitted, screen: { regions: [{ ...region, content: table }] } });
+  const panel = within(await screen.findByRole("region", { name: /^Attachments$/u }));
+  expect(await panel.findByRole("alert")).toBeVisible();
+  expect(panel.queryByRole("button", { name: /Download|Try preview/u })).not.toBeInTheDocument();
 });

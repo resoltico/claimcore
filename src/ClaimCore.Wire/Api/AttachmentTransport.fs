@@ -62,6 +62,8 @@ module AttachmentTransport =
         + "(?:[A-Za-z0-9._-]|%[A-F0-9]{2})+$"
 
     let digestHeader = "Content-Digest"
+    let caseHeader = "ClaimCore-Case"
+    let attachmentHeader = "ClaimCore-Attachment"
     let transferDeadline = TimeSpan.FromSeconds 200.
 
     [<Literal>]

@@ -7,6 +7,21 @@
     "text": "Pielikums saglabāts.",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "Izvēlieties derīgu izvades ceļu esošā direktorijā.",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "Izvades ceļš jau pastāv.",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "Izvadi neizdevās pilnībā ierakstīt. Iespējams, ir palicis nepilnīgs fails.",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "Pielikumu neizdevās saglabāt izvēlētajā vietā.",
     "source": "915060f3dc90"

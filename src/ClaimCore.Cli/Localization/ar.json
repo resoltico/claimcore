@@ -7,6 +7,21 @@
     "text": "تم حفظ المرفق.",
     "source": "866af90b0880"
   },
+  "cli.attachment.destinationInvalid": {
+    "text": "اختر مسار إخراج صالحًا في مجلد موجود.",
+    "source": "d30d123484a7",
+    "machineMade": true
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "مسار الإخراج موجود بالفعل.",
+    "source": "11b981e1c49f",
+    "machineMade": true
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "تعذّرت كتابة المخرجات بالكامل. قد يبقى ملف جزئي.",
+    "source": "89db1c51fd8b",
+    "machineMade": true
+  },
   "cli.attachment.outputFailed": {
     "text": "تعذّر حفظ المرفق في الوجهة المحددة.",
     "source": "915060f3dc90"

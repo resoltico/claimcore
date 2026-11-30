@@ -243,3 +243,7 @@ module AttachmentPreviewProfile =
         match candidate name with
         | Some media -> classify media bytes
         | None -> None
+
+    let eligible verified =
+        let name = VerifiedAttachment.intent verified |> AttachmentIntent.name
+        (forName name (VerifiedAttachment.bytes verified)).IsSome

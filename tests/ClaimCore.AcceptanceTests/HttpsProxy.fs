@@ -57,7 +57,7 @@ let private relay
     (http: HttpClient)
     backend
     (control: RedirectControl.Control)
-    (takeTransform: string -> (byte array -> byte array) option)
+    (takeTransform: string -> (byte array -> byte array * (string * string) list) option)
     (context: HttpContext)
     =
     task {
@@ -129,7 +129,12 @@ let private relay
                 | Some rewrite ->
                     let! bytes = response.Content.ReadAsByteArrayAsync(context.RequestAborted)
 
-                    let rewritten = rewrite bytes
+                    let rewritten, headers = rewrite bytes
+
+                    for key, value in headers do
+                        context.Response.Headers[key] <-
+                            Microsoft.Extensions.Primitives.StringValues value
+
                     context.Response.ContentLength <- Nullable(int64 rewritten.Length)
 
                     do!
@@ -164,7 +169,10 @@ type Proxy
     let control = RedirectControl.Control(directory)
 
     let transforms =
-        System.Collections.Concurrent.ConcurrentDictionary<string, byte array -> byte array>()
+        System.Collections.Concurrent.ConcurrentDictionary<
+            string,
+            byte array -> byte array * (string * string) list
+         >()
 
     let takeTransform (path: string) =
         match transforms.TryRemove path with
@@ -234,9 +242,12 @@ type Proxy
 
     /// A single owned read response may carry retained-format safety controls. Real service
     /// authorization and reads still occur; this is not evidence that admission accepted those values.
-    member _.TransformNextReply(path, rewrite) =
+    member _.TransformNextReplyWithHeaders(path, rewrite) =
         if not (transforms.TryAdd(path, rewrite)) then
             invalidOp "An owned synthetic response transform is already armed for this route."
+
+    member this.TransformNextReply(path, rewrite) =
+        this.TransformNextReplyWithHeaders(path, fun bytes -> rewrite bytes, [])
 
     member _.Start() = application.StartAsync()
     // Fixture routing changes only new requests; dispatched requests retain their chosen host.

@@ -302,7 +302,7 @@ type AttachmentTransferControl =
         Kind: AttachmentRead
         LabelId: string
         Request: AttachmentReadRequest
-        Name: AttachmentName
+        Delivery: AttachmentIntent
     }
 
 type RegionChoice =

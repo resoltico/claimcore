@@ -1208,9 +1208,13 @@ export type MessageArgs = {
   "ui.anyFilter": Readonly<Record<string, never>>;
   "ui.appearance": Readonly<Record<string, never>>;
   "ui.applyFilters": Readonly<Record<string, never>>;
+  "ui.attachments.cancelTransfer": Readonly<Record<string, never>>;
   "ui.attachments.drop": Readonly<Record<string, never>>;
   "ui.attachments.empty": Readonly<Record<string, never>>;
   "ui.attachments.file": Readonly<Record<string, never>>;
+  "ui.attachments.previewReady": Readonly<Record<string, never>>;
+  "ui.attachments.transferPending": Readonly<Record<string, never>>;
+  "ui.attachments.transferStopping": Readonly<Record<string, never>>;
   "ui.before": { readonly "value": string };
   "ui.breadcrumb": Readonly<Record<string, never>>;
   "ui.browserSessions": Readonly<Record<string, never>>;

@@ -90,6 +90,7 @@ module Service =
         mapStore
             (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
                     member _.Context query = store.Context query
                     member _.Read operation = store.Read operation
                     member _.RecordDisclosure(event, token) = store.RecordDisclosure(event, token)
@@ -113,6 +114,8 @@ module Service =
         mapStore
             (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
+
                     member _.Context query =
                         admitted query.CancellationToken (fun () -> store.Context query)
 
@@ -141,6 +144,7 @@ module Service =
         mapStore
             (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
                     member _.Context query = store.Context query
 
                     member _.Read operation =
@@ -243,6 +247,10 @@ module Service =
 
                                                                     return Ok value
                                                                 }
+
+                                                            member _.KeyAttachment _ =
+                                                                invalidOp
+                                                                    "Export cannot prepare attachment writes."
 
                                                             member _.Context _ =
                                                                 invalidOp
@@ -416,6 +424,8 @@ module Service =
         mapStore
             (fun store ->
                 { new IStore with
+                    member _.KeyAttachment attachment = store.KeyAttachment attachment
+
                     member _.Context query =
                         store.Context { query with Credential = evidence }
 

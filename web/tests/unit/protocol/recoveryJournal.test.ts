@@ -96,3 +96,28 @@ it("admits the authored shared operation settlement cases", () => {
     expect(settlement === "RECORDED" || settlement === "NOT_RECORDED").toBe(expected.final);
   }
 });
+
+it.each(["inserted", "existing"] as const)(
+  "cancelling before handoff retires only an unsent marker that was %s",
+  async (publication) => {
+    const committed = Promise.withResolvers<JournalPublication>();
+    const controller = new AbortController();
+    const send = vi.fn(() => Promise.resolve("accepted"));
+    const put = vi.fn(() => committed.promise);
+    const remove = vi.fn(() => Promise.resolve());
+    const journal: RecoveryJournal = { put, remove, list: () => Promise.resolve([]) };
+    const pending = journalBeforeSend(
+      journal,
+      record,
+      () => !controller.signal.aborted,
+      send,
+      () => controller.signal.aborted,
+    );
+    expect(put).toHaveBeenCalledWith(record);
+    controller.abort();
+    committed.resolve(publication);
+    expect(await pending).toEqual({ kind: "notSent", reason: "stale" });
+    expect(send).not.toHaveBeenCalled();
+    expect(remove.mock.calls).toEqual(publication === "inserted" ? [[record]] : []);
+  },
+);

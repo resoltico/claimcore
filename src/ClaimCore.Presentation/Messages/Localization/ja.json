@@ -4211,8 +4211,9 @@
     "source": "6ff0b4d23f78"
   },
   "endpoint.attachment.preview.label": {
-    "text": "プレビュー",
-    "source": "324b134f57c7"
+    "text": "プレビューを試す",
+    "source": "ffae6dd64c06",
+    "machineMade": true
   },
   "endpoint.attachment.preview.meaning": {
     "text": "現在の添付ファイルをワークスペース内で表示します。",

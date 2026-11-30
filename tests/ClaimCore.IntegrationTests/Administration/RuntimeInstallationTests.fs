@@ -385,6 +385,7 @@ let private retargetConfirmation () =
                         member _.RecordDisclosure(event, token) =
                             inner.RecordDisclosure(event, token)
 
+                        member _.KeyAttachment attachment = inner.KeyAttachment attachment
                         member _.Context query = inner.Context query
 
                         member _.Read operation =

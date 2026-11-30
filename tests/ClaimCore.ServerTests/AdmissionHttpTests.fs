@@ -35,6 +35,8 @@ type private HeldReads(storage: IStore) =
     member _.Reads = Volatile.Read(&reads)
 
     interface IStore with
+        member _.KeyAttachment attachment = storage.KeyAttachment attachment
+
         member _.RecordDisclosure(event, token) = storage.RecordDisclosure(event, token)
 
         member _.Context operation =
@@ -214,6 +216,7 @@ let private confirmationBudget () =
                     member _.RecordDisclosure(event, token) =
                         storage.RecordDisclosure(event, token)
 
+                    member _.KeyAttachment attachment = storage.KeyAttachment attachment
                     member _.Context query = storage.Context query
                     member _.Read operation = storage.Read operation
 

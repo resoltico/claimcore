@@ -630,7 +630,7 @@ module internal VerbRunner =
         (processor: RemoteFrameProcessor)
         operation
         arguments
-        token
+        (token: CancellationToken)
         =
         task {
             match Grammar.prepareAttachmentDownload operation arguments with
@@ -651,44 +651,61 @@ module internal VerbRunner =
                     |> String.concat "\n"
                     |> fun text -> CliDiscovery.writeText io.Errors (text + "\n")
 
-                match! processor.Download(selection, token) with
-                | Ok bytes ->
-                    match saveAttachment path bytes token with
-                    | Ok() ->
-                        write io.Output CliMessage.AttachmentSaved
-                        return VerbCompletion.OutputPublished
-                    | Error() ->
-                        write io.Errors CliMessage.AttachmentOutputFailed
+                let refuseDestination failure =
+                    let message =
+                        match failure with
+                        | AttachmentDestinationFailure.Occupied ->
+                            CliMessage.AttachmentDestinationOccupied
+                        | AttachmentDestinationFailure.Invalid ->
+                            CliMessage.AttachmentDestinationInvalid
+                        | AttachmentDestinationFailure.Io -> CliMessage.AttachmentOutputFailed
+                        | AttachmentDestinationFailure.PossiblePartialFile ->
+                            CliMessage.AttachmentPossiblePartialFile
+
+                    write io.Errors message
+                    VerbCompletion.Completed(ExitCode.value ExitCode.Failed)
+
+                token.ThrowIfCancellationRequested()
+
+                match AttachmentFiles.checkDestination path with
+                | Error failure -> return refuseDestination failure
+                | Ok target ->
+                    match! processor.Download(selection, token) with
+                    | Ok bytes ->
+                        match saveAttachment target bytes token with
+                        | Ok() ->
+                            write io.Output CliMessage.AttachmentSaved
+                            return VerbCompletion.OutputPublished
+                        | Error failure -> return refuseDestination failure
+                    | Error(AttachmentDownloadFailure.Access reply) ->
+                        errors (
+                            ReplyText.resultLines rendering None reply.Frame.Result
+                            @ ReplyText.contractIdentityLines rendering reply.HostContractIdentity
+                        )
+
+                        return VerbCompletion.Completed reply.ExitCode
+                    | Error(AttachmentDownloadFailure.Local reason) ->
+                        let reply = CliReply.local reason
+
+                        errors (
+                            ReplyText.resultLines rendering None reply.Frame.Result
+                            @ ReplyText.contractIdentityLines rendering reply.HostContractIdentity
+                        )
+
+                        return VerbCompletion.Completed reply.ExitCode
+                    | Error(AttachmentDownloadFailure.Host(failure, identity)) ->
+                        errors (
+                            ReplyText.resultLines rendering None (FrameResult.HostFailure failure)
+                            @ ReplyText.contractIdentityLines rendering identity
+                        )
+
                         return VerbCompletion.Completed(ExitCode.value ExitCode.Failed)
-                | Error(AttachmentDownloadFailure.Access reply) ->
-                    errors (
-                        ReplyText.resultLines rendering None reply.Frame.Result
-                        @ ReplyText.contractIdentityLines rendering reply.HostContractIdentity
-                    )
-
-                    return VerbCompletion.Completed reply.ExitCode
-                | Error(AttachmentDownloadFailure.Local reason) ->
-                    let reply = CliReply.local reason
-
-                    errors (
-                        ReplyText.resultLines rendering None reply.Frame.Result
-                        @ ReplyText.contractIdentityLines rendering reply.HostContractIdentity
-                    )
-
-                    return VerbCompletion.Completed reply.ExitCode
-                | Error(AttachmentDownloadFailure.Host(failure, identity)) ->
-                    errors (
-                        ReplyText.resultLines rendering None (FrameResult.HostFailure failure)
-                        @ ReplyText.contractIdentityLines rendering identity
-                    )
-
-                    return VerbCompletion.Completed(ExitCode.value ExitCode.Failed)
-                | Error(AttachmentDownloadFailure.Refused(AttachmentTransferFailure.Rejected rejection)) ->
-                    errors (HumanText.rejection false rendering rejection)
-                    return VerbCompletion.Completed(ExitCode.value ExitCode.Rejected)
-                | Error(AttachmentDownloadFailure.Refused(AttachmentTransferFailure.Failed fault)) ->
-                    errors (DiagnosticText.faultLines rendering fault)
-                    return VerbCompletion.Completed(ExitCode.value ExitCode.Failed)
+                    | Error(AttachmentDownloadFailure.Refused(AttachmentTransferFailure.Rejected rejection)) ->
+                        errors (HumanText.rejection false rendering rejection)
+                        return VerbCompletion.Completed(ExitCode.value ExitCode.Rejected)
+                    | Error(AttachmentDownloadFailure.Refused(AttachmentTransferFailure.Failed fault)) ->
+                        errors (DiagnosticText.faultLines rendering fault)
+                        return VerbCompletion.Completed(ExitCode.value ExitCode.Failed)
         }
 
     let runWithCompletion saveAttachment io processor arguments token =

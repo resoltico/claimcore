@@ -315,8 +315,10 @@ operator or actor attribution rather than inferring it from a display name.
 ### Case attachment transfers
 
 Use `case.attachments` to obtain current metadata and typed transfer controls with their Core labels,
-request inputs and expected filenames. The HUMAN list, attachment receipts and timeline expose an
-`attachmentObservation` with the case ID and sequence. Use it to discard older list, receipt and
+request inputs and a `delivery` expectation. Both representations supply the canonical name, byte
+count and lowercase SHA-256. Both list every current attachment the requester can read, up to
+the retained file limit of 100. The HUMAN attachment region uses an ungrouped table. The HUMAN list,
+attachment receipts and timeline expose an `attachmentObservation` with the case ID and sequence. Use it to discard older list, receipt and
 history views after a newer attachment change. A file always belongs to the selected case.
 
 Review `attachment.add` with the normal preview endpoint. Its input includes the operation ID,
@@ -330,13 +332,17 @@ and execution for `attachment.withdraw`. If delivery is uncertain, use `operatio
 original operation ID.
 
 Core declares the binary `attachment.download` and `attachment.preview` actions. Their protected
-POST endpoints take a tagged case selector and attachment ID. Verify the installation, media type,
-full byte count and SHA-256 in `Content-Digest` before giving the file to the caller. Downloads use
+POST endpoints take a tagged case selector and attachment ID. Bind the request to the exact case
+ID and attachment ID from the current authorized list for the confirmed installation. On binary
+success verify `ClaimCore-Installation`, `ClaimCore-Case`, `ClaimCore-Attachment`, media type,
+identity encoding, full byte count and `Content-Digest`. Compare the SHA-256 of the received bytes
+with the independent `delivery.sha256` before releasing them. Downloads use
 `application/octet-stream` and `Content-Disposition: attachment; filename*=UTF-8''<encoded>`.
-Compare the decoded name with the expected canonical name from the authorized attachment list.
+Compare that filename with `delivery.name`. Keep delivery digests out of URLs, logs and recovery journals.
 Eligible previews use `image/png`, `image/jpeg` or `application/pdf` according to the verified bytes.
-The DATA field `previewCandidate` and the HUMAN Preview control reflect the media profile of the
-verified bytes and canonical filename. Browser decoding can still fail. Keep Download available.
+The DATA field `previewCandidate` and the HUMAN **Try preview** control reflect the media profile of the
+verified bytes and canonical filename. Report preview readiness after decoding or rendering.
+Keep Download available if preview fails.
 Use the returned attachment ID to distinguish same-name files. HUMAN row details provide the full
 ID.
 If an accessible file lacks a supported preview, the endpoint returns the typed
@@ -346,7 +352,9 @@ generated OpenAPI contract for the complete request and response grammar.
 A known oversize local file produces CLI usage exit 64 before review or upload. The
 [usage schema](../src/ClaimCore.CommandLine/UsageError.fs) represents this with
 `ATTACHMENT_FILE_TOO_LARGE`, an integer `maximumBytes` and a decimal-string `actualBytes`.
-Server upload admission independently enforces the applicable byte and framing limits.
+Server upload admission independently enforces the byte and framing limits. A valid decimal length
+over 25 MiB, including one outside the host integer range, returns 413. Malformed declarations
+return 400. A complete equal-length body with a wrong digest returns a typed operation refusal.
 
 ## Post a command
 

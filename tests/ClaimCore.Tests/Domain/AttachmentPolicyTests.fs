@@ -219,7 +219,6 @@ let tests =
                         {
                             Blob = blob
                             Intent = VerifiedAttachment.intent one
-                            Preview = None
                         }
 
                     let matchBytes active =
@@ -259,7 +258,6 @@ let tests =
                             blob
                             { descriptor with
                                 Intent = VerifiedAttachment.intent two
-                                Preview = None
                             }
                             None
                             (ReadOnlySpan<byte> [| 97uy |]))
@@ -404,7 +402,6 @@ let tests =
                     {
                         Blob = first
                         Intent = intent 0L |> Option.get
-                        Preview = None
                     }
 
                 let added = AttachmentEffect.Added(true, Some descriptor)

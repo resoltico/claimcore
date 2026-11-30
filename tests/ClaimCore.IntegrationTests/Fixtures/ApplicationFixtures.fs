@@ -61,6 +61,7 @@ type AfterCaseWriteStore(inner: IStore, afterWrite: unit -> Task<unit>) =
     interface IStore with
         member _.RecordDisclosure(event, token) = inner.RecordDisclosure(event, token)
 
+        member _.KeyAttachment attachment = inner.KeyAttachment attachment
         member _.Context query = inner.Context query
 
         member _.Read

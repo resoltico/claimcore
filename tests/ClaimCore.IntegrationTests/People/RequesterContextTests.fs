@@ -249,6 +249,7 @@ let private lockRace (database: PostgresFixture.Database) =
             { new IStore with
                 member _.RecordDisclosure(event, token) = original.RecordDisclosure(event, token)
 
+                member _.KeyAttachment attachment = original.KeyAttachment attachment
                 member _.Context query = original.Context query
                 member _.Read operation = original.Read operation
 
@@ -539,6 +540,7 @@ let private utcExpiry (database: PostgresFixture.Database) =
             Service.mapStore
                 (fun original ->
                     { new IStore with
+                        member _.KeyAttachment attachment = original.KeyAttachment attachment
                         member _.Context request = original.Context request
                         member _.Write request = original.Write request
                         member _.RecordDisclosure(event, ct) = original.RecordDisclosure(event, ct)

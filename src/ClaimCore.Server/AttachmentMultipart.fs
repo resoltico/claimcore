@@ -9,6 +9,7 @@ open Microsoft.AspNetCore.WebUtilities
 open Microsoft.Extensions.Primitives
 open Microsoft.Net.Http.Headers
 open ClaimCore.Domain
+open ClaimCore.Domain.Inputs
 open ClaimCore.Application.Contracts
 open ClaimCore.Json
 open ClaimCore.Wire
@@ -119,6 +120,26 @@ module internal AttachmentMultipart =
 
     let private unreadable = Error BodyProblem.BodyUnreadable
 
+    let private excess (body: Stream) remaining ct =
+        task {
+            let buffer = Array.zeroCreate<byte>(min 8192 (remaining + 1))
+            let mutable available = remaining
+            let mutable more = true
+
+            while more && available >= 0 do
+                let! read =
+                    body.ReadAsync(buffer.AsMemory(0, min buffer.Length (available + 1)), ct)
+
+                more <- read <> 0
+                available <- available - read
+
+            return
+                if available < 0 then
+                    BodyProblem.BodyTooLarge
+                else
+                    BodyProblem.BodyUnreadable
+        }
+
     let read (header: string) manifestLimit admitIntent (body: Stream) (ct: CancellationToken) =
         task {
             try
@@ -155,7 +176,10 @@ module internal AttachmentMultipart =
                         | Error _ -> return unreadable
                         | Ok submission ->
                             match admitIntent submission with
-                            | Error _ -> return unreadable
+                            | Error AttachmentInputs.AttachmentLengthProblem.TooLarge ->
+                                return Error BodyProblem.BodyTooLarge
+                            | Error AttachmentInputs.AttachmentLengthProblem.Invalid ->
+                                return unreadable
                             | Ok intent ->
                                 match! multipart.ReadNextSectionAsync(ct) with
                                 | null -> return unreadable
@@ -182,13 +206,16 @@ module internal AttachmentMultipart =
                                             )
 
                                         if extra <> 0 then
-                                            let problem =
-                                                if length = AttachmentLimits.FileBytes then
-                                                    BodyProblem.BodyTooLarge
-                                                else
-                                                    BodyProblem.BodyUnreadable
+                                            if length = AttachmentLimits.FileBytes then
+                                                return Error BodyProblem.BodyTooLarge
+                                            else
+                                                let! problem =
+                                                    excess
+                                                        file.Body
+                                                        (AttachmentLimits.FileBytes - length - 1)
+                                                        ct
 
-                                            return Error problem
+                                                return Error problem
                                         else
                                             match! multipart.ReadNextSectionAsync(ct) with
                                             | null ->

@@ -30,20 +30,29 @@ open System.Security.Cryptography
 open System.Text
 open ClaimCore.Application
 open ClaimCore.Application.Contracts
+open ClaimCore.Domain
+
+[<NoEquality; NoComparison>]
+type internal AttachmentWritePayload =
+    {
+        Verified: VerifiedAttachment
+        PreviewCandidate: bool
+        KeyedDigest: byte array
+    }
 
 module private CipherEnvelope =
     let ivBytes = 12
     let tagBytes = 16
     let overhead = ivBytes + tagBytes
 
-    let seal (key: byte array) (aad: byte array) (plain: byte array) =
+    let seal (key: byte array) (aad: byte array) (plain: ReadOnlySpan<byte>) =
         let envelope = Array.zeroCreate<byte>(plain.Length + overhead)
         RandomNumberGenerator.Fill(envelope.AsSpan(0, ivBytes))
         use aes = new AesGcm(key, tagBytes)
 
         aes.Encrypt(
             ReadOnlySpan<byte>(envelope, 0, ivBytes),
-            ReadOnlySpan<byte> plain,
+            plain,
             envelope.AsSpan(ivBytes, plain.Length),
             envelope.AsSpan(ivBytes + plain.Length, tagBytes),
             ReadOnlySpan<byte> aad
@@ -98,7 +107,7 @@ type internal InstallationCipher
 
     let identity (generation: Guid) = generation.ToByteArray(true)
 
-    let seal purpose salt aad plain =
+    let seal purpose salt aad (plain: ReadOnlySpan<byte>) =
         let generation = identity active
         let useKey = derive purpose (Array.append generation salt)
 
@@ -108,7 +117,7 @@ type internal InstallationCipher
         finally
             CryptographicOperations.ZeroMemory useKey
 
-    let durableSeal purpose aad plain =
+    let durableSeal purpose aad (plain: ReadOnlySpan<byte>) =
         if System.Threading.Interlocked.Decrement(&remaining) < 0L then
             invalidOp "Durable encryption requires an unused reservation."
 
@@ -168,7 +177,7 @@ type internal InstallationCipher
         let aad =
             CipherEnvelope.associatedData purpose installationId [ requester.ToString("D") ]
 
-        seal "cursor" (RandomNumberGenerator.GetBytes 32) aad plain
+        seal "cursor" (RandomNumberGenerator.GetBytes 32) aad (ReadOnlySpan plain)
         |> System.Buffers.Text.Base64Url.EncodeToString
 
     member _.OpenCursor(purpose, requester: Guid, token: string) =
@@ -196,12 +205,15 @@ type internal InstallationCipher
             HKDF.DeriveKey(HashAlgorithmName.SHA256, master.Bytes, MasterKey.Size, salt, aad)
 
         try
-            CipherEnvelope.seal wrappingKey aad key |> Array.append salt
+            CipherEnvelope.seal wrappingKey aad (ReadOnlySpan key) |> Array.append salt
         finally
             CryptographicOperations.ZeroMemory wrappingKey
 
-    member _.EncryptBlob(caseId, blobId, payload) =
-        durableSeal "attachment" (blob "attachment" caseId blobId) payload
+    member _.EncryptBlob(caseId, blobId, payload: ReadOnlyMemory<byte>) =
+        durableSeal "attachment" (blob "attachment" caseId blobId) payload.Span
+
+    member _.KeyAttachment(attachment: VerifiedAttachment) =
+        HMACSHA256.HashData(ReadOnlySpan<byte> attachmentKey, VerifiedAttachment.bytes attachment)
 
     member _.DecryptBlob(caseId, blobId, payload) =
         decrypt "attachment" (blob "attachment" caseId blobId) payload
@@ -209,20 +221,20 @@ type internal InstallationCipher
     member _.AttachmentDigest(payload: byte array) =
         HMACSHA256.HashData(attachmentKey, payload)
 
-    member _.EncryptCompartment(sequence, ordinal, ownerKind, ownerId, payload) =
+    member _.EncryptCompartment(sequence, ordinal, ownerKind, ownerId, payload: byte array) =
         durableSeal
             "compartment"
             (compartment "compartment" sequence ordinal ownerKind ownerId)
-            payload
+            (ReadOnlySpan payload)
 
     member _.DecryptCompartment(sequence, ordinal, ownerKind, ownerId, payload) =
         decrypt "compartment" (compartment "compartment" sequence ordinal ownerKind ownerId) payload
 
-    member _.EncryptCompartmentSalt(sequence, ordinal, ownerKind, ownerId, salt) =
+    member _.EncryptCompartmentSalt(sequence, ordinal, ownerKind, ownerId, salt: byte array) =
         durableSeal
             "compartment-salt"
             (compartment "compartment-salt" sequence ordinal ownerKind ownerId)
-            salt
+            (ReadOnlySpan salt)
 
     member _.DecryptCompartmentSalt(sequence, ordinal, ownerKind, ownerId, payload) =
         decrypt

@@ -48,6 +48,8 @@ type internal ContextFacts =
     }
 
 type internal IStore =
+    /// Uses the live installation equality key without a transaction or encryption reservation.
+    abstract KeyAttachment: VerifiedAttachment -> byte array
     abstract Context: ContextQuery -> Task<Result<ContextFacts, StoreFailure>>
     abstract Read: ReadOperation<'result> -> Task<Result<'result, StoreFailure>>
 

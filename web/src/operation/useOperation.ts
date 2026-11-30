@@ -27,7 +27,7 @@ import {
   type RecoveryRecord,
   type RecoveryJournal,
 } from "../protocol/recoveryJournal";
-import { useContext, useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import { useContext, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 
 import { prepareRequest } from "../protocol/preparedRequest";
 import type { FormValues, FormValue } from "../protocol/forms";
@@ -196,6 +196,42 @@ const effectMatchesOptions = (requestIdentity: EffectIdentity, options: Options)
   ) &&
   requestIdentity.credential === options.credential &&
   requestIdentity.target === targetKey(options);
+const transferIdentity = (phase: OperationState["delivery"]["phase"], file: File | undefined) => {
+  if (file === undefined) {
+    return null;
+  }
+  if (phase.kind === "PREPARING" || phase.kind === "SUBMITTING") {
+    return phase.effect.id;
+  }
+  return phase.kind === "UNRESOLVED" && phase.pending?.kind === "EXECUTE"
+    ? phase.pending.identity.id
+    : null;
+};
+
+const transferController = (transfers: Map<string, AbortController>, id: string) => {
+  const existing = transfers.get(id);
+  if (existing !== undefined) {
+    return existing;
+  }
+  const controller = new AbortController();
+  transfers.set(id, controller);
+  return controller;
+};
+
+const registerUpload = (
+  transfers: Map<string, AbortController>,
+  effect: { kind: string; identity: EffectIdentity },
+  file: File | undefined,
+) => {
+  if (effect.kind === "EXECUTE" && file !== undefined) {
+    transferController(transfers, effect.identity.id);
+    return () => {
+      transfers.delete(effect.identity.id);
+    };
+  }
+  return () => undefined;
+};
+
 const useEffects = (
   state: OperationState,
   dispatch: React.Dispatch<OperationAction>,
@@ -254,6 +290,8 @@ const useEffects = (
   });
   const reads = useRef(new Map<string, AbortController>());
   const transfers = useRef(new Map<string, AbortController>());
+  const [cancelledTransfer, setCancelledTransfer] = useState<string | null>(null);
+  const transfer = transferIdentity(state.delivery.phase, options.upload);
   useLayoutEffect(() => {
     if (
       !sameOwnerScope(
@@ -330,6 +368,7 @@ const useEffects = (
           effectMatchesOptions(effect.identity, latest.current.options) &&
           latest.current.disclosureRevision === state.disclosed.revision &&
           latest.current.generation === effect.identity.contextGeneration;
+        const finishTransfer = registerUpload(transfers.current, effect, options.upload);
         void runOperationEffect(effect, {
           journal: options.journal,
           scope: options.recoveryScope,
@@ -342,6 +381,7 @@ const useEffects = (
             dispatch({ type: "HANDOFF", identity: effect.identity });
           },
         }).then((action) => {
+          finishTransfer();
           if (effect.kind === "EXECUTE" && alive.current) {
             if (!displayCurrent()) {
               dispatch({ type: "INVALIDATE", refused: true });
@@ -354,6 +394,16 @@ const useEffects = (
       }
     }
   }, [state, dispatch, options, ownerVerified, cache]);
+  return {
+    uploadPending: ownerVerified && transfer !== null,
+    uploadCancelling: transfer !== null && transfer === cancelledTransfer,
+    cancelUpload: () => {
+      if (ownerVerified && transfer !== null) {
+        transferController(transfers.current, transfer).abort();
+        setCancelledTransfer(transfer);
+      }
+    },
+  };
 };
 const useLock = (
   state: OperationState,
@@ -781,7 +831,7 @@ export const useOperation = (supplied: Options) => {
     }
   }, [ownerChanged]);
   useCreationDraftRestore(state, dispatch, options, ownerVerified, requester);
-  useEffects(state, dispatch, options, scopeVerified);
+  const transfer = useEffects(state, dispatch, options, scopeVerified);
   useLock(state, options.onLockChange, ownerChanged);
   const conflictCase = state.disclosed.conflict?.latest?.current;
   useLayoutEffect(() => {
@@ -829,6 +879,7 @@ export const useOperation = (supplied: Options) => {
 
   return {
     ...view,
+    ...transfer,
     task: operationEntry(state.draft.entry),
     bindingSource: state.draft.binding,
     affordance: currentAffordance(state, options),

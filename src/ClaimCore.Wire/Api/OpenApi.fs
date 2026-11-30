@@ -330,6 +330,9 @@ module OpenApi =
                                 "required", JsonValue.Boolean true
                                 "schema", schema Codec.uuid.Schema
                             ]
+                        AttachmentTransport.caseHeader, schema Codec.uuid.Schema |> responseHeader
+                        AttachmentTransport.attachmentHeader,
+                        schema Codec.uuid.Schema |> responseHeader
                         AttachmentTransport.digestHeader,
                         object
                             [

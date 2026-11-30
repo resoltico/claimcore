@@ -88,7 +88,7 @@ module internal AttachmentReads =
 
                     let! authors =
                         changes
-                        |> List.map (_.Stamp.Authority >> ProjectionRows.familyActor)
+                        |> List.map (fst >> _.Stamp.Authority >> ProjectionRows.familyActor)
                         |> List.distinct
                         |> PeopleReads.actorRefs tx
 
@@ -101,7 +101,7 @@ module internal AttachmentReads =
 
                     let rows =
                         changes
-                        |> List.map (fun change ->
+                        |> List.map (fun (change, candidate) ->
                             let author = change.Stamp.Authority |> ProjectionRows.familyActor
 
                             match
@@ -115,12 +115,11 @@ module internal AttachmentReads =
                                 Ok
                                     {
                                         AttachmentRow.AttachmentId = attachment
-                                        Name = AttachmentIntent.name descriptor.Intent
-                                        Length = AttachmentIntent.length descriptor.Intent
+                                        Delivery = descriptor.Intent
                                         RecordedAt = change.Stamp.RecordedAt
                                         RecordedBy = author
                                         CanWithdraw = canEdit
-                                        CanPreview = descriptor.Preview.IsSome
+                                        CanPreview = candidate
                                     }
                             | _ -> Error CoreFault.StoreIntegrityError)
                         |> QueryResults.collect
@@ -188,28 +187,31 @@ module internal AttachmentReads =
                         task {
                             match! descriptor services tx view parent request.AttachmentId with
                             | Error refusal -> return Outcome.Rejected refusal
-                            | Ok descriptor when preview && descriptor.Preview.IsNone ->
-                                return Outcome.Rejected Refusal.AttachmentPreviewUnavailable
                             | Ok descriptor ->
                                 let! bytes = AttachmentStorage.read tx parent.CaseId descriptor
 
-                                let medium = if preview then descriptor.Preview else None
+                                let medium =
+                                    if preview then
+                                        AttachmentPreviewProfile.forName
+                                            (AttachmentIntent.name descriptor.Intent)
+                                            (VerifiedAttachment.bytes bytes)
+                                    else
+                                        None
 
-                                if
-                                    preview
-                                    && AttachmentPreviewProfile.forName
-                                        (AttachmentIntent.name descriptor.Intent)
-                                        (VerifiedAttachment.bytes bytes)
-                                       <> medium
-                                then
-                                    return Outcome.Failed CoreFault.StoreIntegrityError
+                                if preview && medium.IsNone then
+                                    return Outcome.Rejected Refusal.AttachmentPreviewUnavailable
                                 else
                                     return
                                         Outcome.Succeeded(
                                             parent.CaseId,
                                             view.Actor.Actor |> Option.map _.ActorId,
                                             descriptor,
-                                            { Bytes = bytes; Preview = medium }
+                                            {
+                                                CaseId = parent.CaseId
+                                                AttachmentId = request.AttachmentId
+                                                Bytes = bytes
+                                                Preview = medium
+                                            }
                                         )
                         })
 

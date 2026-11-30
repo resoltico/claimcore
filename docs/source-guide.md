@@ -94,7 +94,9 @@ with `FullyQualifiedName~related-case links`.
    [Service](../src/ClaimCore.Application/Service.fs) to
    [AttachmentReads](../src/ClaimCore.Application/Reads/AttachmentReads.fs) and
    [AttachmentStorage](../src/ClaimCore.Application/Storage/AttachmentStorage.fs), which verifies retained
-   bytes. [WireOutcomes](../src/ClaimCore.Server/WireOutcomes.fs) selects the media type declared by
+   bytes. The current list reads the rebuildable preview candidate without fetching payloads.
+   [Verification](../src/ClaimCore.Application/Verification/Verification.fs) derives the projection
+   from authenticated bytes and each current reference's canonical name. [WireOutcomes](../src/ClaimCore.Server/WireOutcomes.fs) selects the media type declared by
    [AttachmentTransport](../src/ClaimCore.Wire/Api/AttachmentTransport.fs).
 3. The browser's [attachment panel](../web/src/features/case/CaseAttachments.tsx) calls
    [attachment transport](../web/src/api/attachments.ts) for preview. The

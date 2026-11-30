@@ -638,6 +638,26 @@
     "text": "清除案件限制",
     "source": "76ab14deda9c"
   },
+  "ui.attachments.cancelTransfer": {
+    "text": "取消传输",
+    "source": "f48e8dc778dc",
+    "machineMade": true
+  },
+  "ui.attachments.previewReady": {
+    "text": "预览已就绪。",
+    "source": "4c10ad6f2a30",
+    "machineMade": true
+  },
+  "ui.attachments.transferPending": {
+    "text": "正在传输附件。",
+    "source": "af3d3c4c4e5e",
+    "machineMade": true
+  },
+  "ui.attachments.transferStopping": {
+    "text": "正在取消传输。",
+    "source": "3dddcab53e5a",
+    "machineMade": true
+  },
   "ui.attachments.file": {
     "text": "选择文件",
     "source": "3e10c3cd6e0d"

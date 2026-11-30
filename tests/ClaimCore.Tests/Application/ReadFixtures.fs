@@ -33,6 +33,9 @@ let calendar =
 
 let private decisionStore =
     { new IStore with
+        member _.KeyAttachment _ =
+            invalidOp "Attachment writes are outside this fixture."
+
         member _.Context _ =
             failtest "Pure decisions must not load requester context"
 

@@ -102,7 +102,13 @@ let private exercise (database: PostgresFixture.Database) =
         let installation = database.Fixture.InstallationId
 
         let link blob length digest =
-            Some(sprintf """{"blobId":"%O","length":%d,"keyedDigest":"%s"}""" blob length digest)
+            Some(
+                sprintf
+                    """{"blobId":"%O","length":%d,"keyedDigest":"%s","previewCandidate":false}"""
+                    blob
+                    length
+                    digest
+            )
 
         let add connection caseId attachment blob introduces length digest data =
             append

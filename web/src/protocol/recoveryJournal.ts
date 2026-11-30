@@ -67,6 +67,7 @@ export const journalBeforeSend = async <T>(
   record: RecoveryRecord,
   current: () => boolean,
   send: () => Promise<T>,
+  cancelledInScope?: () => boolean,
 ): Promise<PreparedDispatch<T>> => {
   if (!current()) {
     return { kind: "notSent", reason: "stale" };
@@ -81,7 +82,13 @@ export const journalBeforeSend = async <T>(
     return { kind: "notSent", reason: "storage" };
   }
   if (!current()) {
-    // A changed actor/installation cannot clear the earlier scope's conservative record.
+    if (publication === "inserted" && cancelledInScope?.() === true) {
+      try {
+        await journal.remove(record);
+      } catch {
+        return { kind: "notSent", reason: "storage" };
+      }
+    }
     return { kind: "notSent", reason: "stale" };
   }
   return { kind: "sent", publication, value: await send() };

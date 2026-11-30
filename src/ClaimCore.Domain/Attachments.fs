@@ -416,7 +416,6 @@ type AttachmentDescriptor =
     {
         Blob: AttachmentId
         Intent: AttachmentIntent
-        Preview: AttachmentPreview option
     }
 
 module AttachmentDescriptor =

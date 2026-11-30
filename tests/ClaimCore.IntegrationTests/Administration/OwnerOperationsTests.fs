@@ -426,6 +426,9 @@ let private entryWaitsForAcceptance (database: PostgresFixture.Database) =
                 member _.RecordDisclosure(event, token) =
                     database.Fixture.Store.RecordDisclosure(event, token)
 
+                member _.KeyAttachment attachment =
+                    database.Fixture.Store.KeyAttachment attachment
+
                 member _.Context query = database.Fixture.Store.Context query
                 member _.Read operation = database.Fixture.Store.Read operation
 

@@ -3463,6 +3463,18 @@
                   "$ref": "#/components/schemas/Uuid"
                 }
               },
+              "ClaimCore-Case": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "x-claimcore-binary-success-only": true
+              },
+              "ClaimCore-Attachment": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "x-claimcore-binary-success-only": true
+              },
               "Content-Digest": {
                 "schema": {
                   "type": "string",
@@ -3606,6 +3618,18 @@
                 "schema": {
                   "$ref": "#/components/schemas/Uuid"
                 }
+              },
+              "ClaimCore-Case": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "x-claimcore-binary-success-only": true
+              },
+              "ClaimCore-Attachment": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "x-claimcore-binary-success-only": true
               },
               "Content-Digest": {
                 "schema": {
@@ -8458,6 +8482,34 @@
           "count"
         ]
       },
+      "AttachmentDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "x-claimcore-maxUtf8Bytes": 120
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 26214400
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "name",
+          "length",
+          "sha256"
+        ]
+      },
       "AttachmentDisclosure": {
         "oneOf": [
           {
@@ -8646,16 +8698,8 @@
           "attachmentId": {
             "$ref": "#/components/schemas/Uuid"
           },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "x-claimcore-maxUtf8Bytes": 120
-          },
-          "length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 26214400
+          "delivery": {
+            "$ref": "#/components/schemas/AttachmentDelivery"
           },
           "recordedAt": {
             "type": "string",
@@ -8676,8 +8720,7 @@
         },
         "required": [
           "attachmentId",
-          "name",
-          "length",
+          "delivery",
           "recordedAt",
           "recordedBy",
           "canWithdraw",
@@ -8702,18 +8745,15 @@
           "request": {
             "$ref": "#/components/schemas/AttachmentReadRequest"
           },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "x-claimcore-maxUtf8Bytes": 120
+          "delivery": {
+            "$ref": "#/components/schemas/AttachmentDelivery"
           }
         },
         "required": [
           "kind",
           "labelId",
           "request",
-          "name"
+          "delivery"
         ]
       },
       "AttachmentTransferFailure": {
@@ -26175,6 +26215,58 @@
         ]
       },
       "Region": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Region.Attachments"
+          },
+          {
+            "$ref": "#/components/schemas/Region.Ordinary"
+          }
+        ]
+      },
+      "Region.Attachments": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "const": "ATTACHMENTS"
+          },
+          "titleId": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "emptyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "count": {
+            "$ref": "#/components/schemas/RegionCount"
+          },
+          "content": {
+            "$ref": "#/components/schemas/RegionContent.Attachments"
+          },
+          "link": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Affordance"
+            },
+            "minItems": 0,
+            "maxItems": 46
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ]
+      },
+      "Region.Ordinary": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -26191,7 +26283,6 @@
               "WORK",
               "NEXT_ACTIONS",
               "NOTES",
-              "ATTACHMENTS",
               "PARTIES",
               "RELATED_CASES",
               "ACTIVITY",
@@ -26264,6 +26355,66 @@
           {
             "$ref": "#/components/schemas/PresentedCodes"
           }
+        ]
+      },
+      "RegionContent.Attachments": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RegionContent.Attachments.TABLE"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "TABLE": "#/components/schemas/RegionContent.Attachments.TABLE"
+          }
+        }
+      },
+      "RegionContent.Attachments.TABLE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "TABLE"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PresentedColumn"
+            },
+            "minItems": 0,
+            "maxItems": 327
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionRow"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "groups": {
+            "type": "array",
+            "items": false,
+            "minItems": 0,
+            "maxItems": 0
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PresentedSection"
+            },
+            "minItems": 0,
+            "maxItems": 327
+          },
+          "meter": {
+            "$ref": "#/components/schemas/PresentedMoneyMeter"
+          }
+        },
+        "required": [
+          "kind",
+          "columns",
+          "rows"
         ]
       },
       "RegionContent.Body": {
