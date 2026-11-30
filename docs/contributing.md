@@ -223,7 +223,7 @@ npm --prefix web run test:unit -- tests/unit/presentation/presenter.test.ts
 ```
 
 Use `bash eng/verify.sh --fast` at coherent checkpoints. For final qualification, use CI on the delivered
-commit: PRs run Linux x64 and three Chromium shards; main pushes, merge groups and manual dispatch run Linux x64,
+commit: PRs run Linux x64 and five Chromium shards; main pushes, merge groups and manual dispatch run Linux x64,
 Linux musl, macOS ARM64 and all three engines. Use the automatic full main-push result for a release candidate; do not dispatch a duplicate matrix.
 The required Gate includes [Compose restart](../.github/workflows/compose.yml) on full runs and on
 PRs that affect the image build or stack. It also runs weekly and on demand. For a focused local check,
