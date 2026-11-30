@@ -16,6 +16,7 @@ type internal ShellConsole =
     {
         Read: bool -> string -> Task<ShellLine>
         Interrupt: unit -> unit
+        CancelRead: unit -> unit
         Output: Stream
         Errors: Stream
         ReviewInteractive: bool
@@ -69,7 +70,14 @@ module internal ShellReviewOutput =
         write, take
 
 type internal ShellSession
-    (clock: TimeProvider, console: ShellConsole, processor: RemoteFrameProcessor, ?saveAttachment) =
+    (
+        clock: TimeProvider,
+        console: ShellConsole,
+        processor: RemoteFrameProcessor,
+        ?saveAttachment,
+        ?confirmationStalled: unit -> unit
+    ) =
+    let confirmationStalled = defaultArg confirmationStalled ignore
     let saveAttachment = defaultArg saveAttachment AttachmentFiles.save
     let gate = obj ()
     let mutable active: CancellationTokenSource option = None
@@ -80,31 +88,71 @@ type internal ShellSession
     let mutable commandInterrupted = false
     let mutable interruptionCode: int option = None
 
+    let mutable confirmationPublished: TaskCompletionSource<unit> option = None
+
+    let boundConfirmation () =
+        let published =
+            TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        confirmationPublished <- Some published
+
+        task {
+            use deadline = new CancellationTokenSource()
+            let timeout = Task.Delay(CliConfirmation.publicationTimeout, clock, deadline.Token)
+            let! finished = Task.WhenAny(published.Task :> Task, timeout)
+
+            if obj.ReferenceEquals(finished, timeout) then
+                if published.TrySetResult() then
+                    confirmationStalled ()
+            else
+                deadline.Cancel()
+        }
+        |> ignore
+
+    let finishConfirmation () =
+        lock gate (fun () ->
+            confirmationPublished
+            |> Option.iter (fun published -> published.TrySetResult() |> ignore)
+
+            confirmationPublished <- None)
+
+    let readReview pending =
+        let line =
+            ShellIdle.read clock (clock.GetTimestamp()) pending (fun () ->
+                processor.DiscardAuthentication CancellationToken.None)
+            |> _.GetAwaiter().GetResult()
+
+        match line with
+        | ShellLine.Text text -> Some text
+        | _ -> None
+
     let reviewConsole =
         let write, question = ShellReviewOutput.create console.Errors
 
         {
             IsInteractive = console.ReviewInteractive
             Write = write
-            ReadLine =
-                fun () ->
-                    let pending = console.Read false (question ())
-
-                    let line =
-                        ShellIdle.read clock (clock.GetTimestamp()) pending (fun () ->
-                            processor.DiscardAuthentication CancellationToken.None)
-                        |> _.GetAwaiter().GetResult()
-
-                    match line with
-                    | ShellLine.Text text -> Some text
-                    | _ -> None
+            ReadLine = fun () -> readReview (console.Read false (question ()))
         }
+
+    let readConfirmation (cancelled: Task<string option>) =
+        // Cancellation and registration share the shell gate. A registered reader
+        // is completed by the terminal before the command can return to the prompt.
+        let pending =
+            lock gate (fun () ->
+                if cancelled.IsCompleted then
+                    None
+                else
+                    Some(console.Read false ""))
+
+        pending |> Option.bind readReview
 
     let verbConsole =
         {
             Output = console.Output
             Errors = console.Errors
             Review = reviewConsole
+            ReadConfirmation = Some readConfirmation
         }
 
     let dispatch words admitted (token: CancellationToken) =
@@ -194,7 +242,12 @@ type internal ShellSession
             | Ok words ->
                 let! code, language = execute words
                 emptyInterrupt <- commandInterrupted
-                status language code
+
+                try
+                    status language code
+                finally
+                    finishConfirmation ()
+
                 return None
             | Error _ ->
                 let language = CliLanguage.effective ()
@@ -224,24 +277,34 @@ type internal ShellSession
             | ShellLine.Text text -> return! submitted text
         }
 
-    member _.Interrupt() =
+    let interrupt stop =
         lock gate (fun () ->
+            if stop then
+                stopping <- true
+
             match active with
             | Some command ->
                 commandInterrupted <- true
-                let code = processor.Interrupt()
 
-                if interruptionCode <> Some(ExitCode.value ExitCode.OutcomeUnknown) then
-                    interruptionCode <- Some code
+                match processor.TryInterruptConfirmation() with
+                | Some true ->
+                    boundConfirmation ()
+                    console.CancelRead()
+                | Some false -> ()
+                | None ->
+                    let code = processor.Interrupt()
 
-                command.Cancel()
-            | None -> promptInterrupts <- promptInterrupts + 1
+                    if interruptionCode <> Some(ExitCode.value ExitCode.OutcomeUnknown) then
+                        interruptionCode <- Some code
 
-            console.Interrupt())
+                    command.Cancel()
+                    console.Interrupt()
+            | None ->
+                promptInterrupts <- promptInterrupts + 1
+                console.Interrupt())
 
-    member this.Stop() =
-        stopping <- true
-        this.Interrupt()
+    member _.Interrupt() = interrupt false
+    member _.Stop() = interrupt true
 
     member _.Run() =
         task {

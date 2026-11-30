@@ -250,6 +250,15 @@ establish that unrun stages passed. Avoid duplicate full runs solely because bot
 
 Run `bash eng/verify.sh --help` for stage names and supported acceptance selectors.
 The [engineering guide](../eng/README.md) describes the verification tools and hosted checks.
+Run the focused independent consumer with `bash eng/verify.sh automation-contract` from a clean
+checkout. It requires Docker, the pinned .NET, Node and npm toolchains, and Python 3.14.10.
+Set `CLAIMCORE_AUTOMATION_BOOTSTRAP_PYTHON` if that interpreter is installed under a different name.
+The stage installs [pinned Python dependencies](../tests/ClaimCore.AcceptanceTests/AutomationContract/requirements.txt)
+in a temporary environment and provisions the Chromium pinned by Playwright, including Linux browser
+dependencies through the existing browser setup. It builds the Release applications and production Web
+bundle, then runs one published fixture with strict discovery. It sends the synthetic descriptor over stdin. The consumer
+uses direct HTTPS, published JSON schemas and CLI subprocesses, including PTYs. Its handwritten
+assertions are independent of the product codecs.
 
 With current Release applications, acceptance assembly and frontend assets built, select a browser file:
 

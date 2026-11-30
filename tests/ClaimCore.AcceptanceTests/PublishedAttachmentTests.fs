@@ -48,7 +48,7 @@ let private qualify () =
             Expect.equal result.ExitCode expected "Published attachment command exit"
             result
 
-        let machine arguments expected outcome delivery =
+        let machineFrame arguments expected delivery =
             let reply = cli (arguments @ [ "--format"; "json" ]) expected |> parse expected
 
             Expect.equal
@@ -61,7 +61,10 @@ let private qualify () =
                 delivery
                 "Execution delivery state"
 
-            require outcome reply
+            reply
+
+        let machine arguments expected outcome delivery =
+            machineFrame arguments expected delivery |> require outcome
 
         let addArguments =
             [
@@ -89,12 +92,28 @@ let private qualify () =
         let duplicateArguments =
             (addArguments |> List.take (addArguments.Length - 1)) @ [ id () ]
 
-        let duplicate = machine duplicateArguments 2 "REJECTED" "NOT_SENT"
+        let expectPreflightRefusal code arguments =
+            let reply = machineFrame arguments 2 "NOT_SENT"
+            let preparation = reply.GetProperty("result").GetProperty("preparationFailure")
 
-        Expect.stringContains
-            (duplicate.GetRawText())
-            "ATTACHMENT_DUPLICATE"
-            "Review refuses before upload"
+            Expect.equal
+                (preparation.GetProperty("step").GetString())
+                "ATTACHMENT_PREVIEW"
+                "The refusal came from review"
+
+            let cause = preparation.GetProperty "cause"
+
+            Expect.equal
+                (cause.GetProperty("kind").GetString())
+                "CORE_REFUSAL"
+                "A Core refusal preserves its kind"
+
+            Expect.equal
+                (cause.GetProperty("diagnostic").GetProperty("code").GetString())
+                code
+                "Review refuses before upload or withdrawal"
+
+        expectPreflightRefusal "ATTACHMENT_DUPLICATE" duplicateArguments
 
         let blockedPath = Path.Combine(fixture.Directory, "blocked evidence.exe")
         let blockedId = id ()
@@ -257,7 +276,8 @@ let private qualify () =
 
         let refusedId = id ()
 
-        machine
+        expectPreflightRefusal
+            "RESOURCE_UNAVAILABLE"
             [
                 "attachment"
                 "withdraw"
@@ -268,10 +288,6 @@ let private qualify () =
                 "--operation-id"
                 refusedId
             ]
-            2
-            "REJECTED"
-            "NOT_SENT"
-        |> ignore
 
         let shell =
             PublishedProcesses.start

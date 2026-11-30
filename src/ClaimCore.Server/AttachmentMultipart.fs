@@ -109,11 +109,11 @@ module internal AttachmentMultipart =
                     && disposition.Parameters.Count = 2
                     && value disposition.Name = Some name
                     && value disposition.FileName = Some filename
-                    && equals contentType.MediaType.Value expectedType
-                    && (contentType.Parameters.Count = 0
-                        || (expectedType = AttachmentTransport.manifestMediaType
-                            && contentType.Parameters.Count = 1
-                            && (value contentType.Charset |> Option.exists (equals "utf-8"))))
+                    && (if expectedType = AttachmentTransport.manifestMediaType then
+                            HttpJson.acceptsMedia [ string media ]
+                        else
+                            equals contentType.MediaType.Value expectedType
+                            && contentType.Parameters.Count = 0)
                 | _ -> false
             | _ -> false
         | _ -> false

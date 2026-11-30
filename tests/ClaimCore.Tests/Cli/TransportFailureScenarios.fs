@@ -387,7 +387,9 @@ let internal preparationFailures () =
     match mismatch with
     | Error reply ->
         match reply.Frame.Result with
-        | FrameResult.HostFailure failure ->
+        | FrameResult.PreparationFailure {
+                                             Cause = PreparationCause.HostFailure failure
+                                         } ->
             Expect.equal
                 failure.Code
                 HostFailureCode.ContractMismatch
@@ -401,6 +403,25 @@ let internal preparationFailures () =
     match check 409 (bytes "{}") with
     | Error reply ->
         match reply.Frame.Result with
-        | FrameResult.LocalFailure CliFailure.InvalidResponse -> ()
+        | FrameResult.PreparationFailure {
+                                             Cause = PreparationCause.LocalFailure CliFailure.InvalidResponse
+                                         } ->
+            Expect.equal reply.ExitCode 3 "Malformed preparation is a definite failure"
         | _ -> failtest "An invalid host body must still refuse at transport admission"
     | Ok _ -> failtest "Malformed context cannot prepare a mutation"
+
+    let coreFault =
+        Codec.encode
+            Api.context.Output
+            (RepresentationReply.Data(Outcome.Failed CoreFault.StoreUnavailable))
+
+    match check 200 coreFault with
+    | Error reply ->
+        match reply.Frame.Result with
+        | FrameResult.PreparationFailure {
+                                             Step = PreparationStep.Context
+                                             Cause = PreparationCause.CoreFault CoreFault.StoreUnavailable
+                                         } ->
+            Expect.equal reply.ExitCode 3 "Preserve the definitive Core fault"
+        | _ -> failtest "A complete failed context cannot degrade to a malformed reply"
+    | Ok _ -> failtest "A Core fault cannot prepare a mutation"

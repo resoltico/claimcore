@@ -19,20 +19,14 @@ module Representation =
     let token = Vocabulary.token vocabulary
     let defaultSelection = Representation.Data
 
-    /// HTTP field values are case-insensitive; conflicting or unsupported selections never fall back.
-    let select header =
-        match header with
+    let select =
+        function
         | None -> Ok defaultSelection
-        | Some values ->
-            let selected =
-                values
-                |> List.collect (fun (value: string) -> value.Split(',') |> Array.toList)
-                |> List.map (fun value ->
-                    value.Trim(' ', '\t').ToUpperInvariant() |> Vocabulary.tryParse vocabulary)
-
-            match selected |> List.distinct with
-            | [ Some representation ] -> Ok representation
-            | _ -> Error()
+        | Some [ value: string ] ->
+            match value.Trim(' ', '\t') |> Vocabulary.tryParse vocabulary with
+            | Some representation -> Ok representation
+            | None -> Error()
+        | Some _ -> Error()
 
 /// The response representation cannot combine a HUMAN document with a DATA projection.
 [<RequireQualifiedAccess>]

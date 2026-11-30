@@ -155,7 +155,8 @@ module internal CsvExport =
                     CaseId = caseId value
                     NextCursor = next value
                 }
-        | Outcome.Rejected refusal -> Error(ExportFailure.Rejected(HumanReplies.rejection refusal))
+        | Outcome.Rejected refusal ->
+            Error(ExportFailure.Rejected(HumanReplies.transferRejection refusal))
         | Outcome.Failed fault -> Error(ExportFailure.Failed fault)
 
     let private noCase _ = None

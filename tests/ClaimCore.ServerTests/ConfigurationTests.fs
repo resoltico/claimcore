@@ -85,7 +85,6 @@ let private catalogue () =
                 "CLAIMCORE_WEB_CORE_PERMITS"
                 "CLAIMCORE_WEB_CORE_QUEUE"
                 "CLAIMCORE_WEB_LOGIN_PERMITS"
-                "CLAIMCORE_WEB_MAX_JSON_BYTES"
                 "CLAIMCORE_OIDC_ISSUER"
                 "CLAIMCORE_OIDC_CLIENT_ID"
                 "CLAIMCORE_OIDC_CLIENT_SECRET_FILE"
@@ -115,7 +114,6 @@ let private limits () =
     configured (fun _ _ ->
         let value = Configuration.load ()
         use _certificates = Configuration.ownCertificates value
-        Expect.equal value.RequestGate.MaximumJsonBytes 65536 "Default bound"
         Expect.equal value.RequestGate.CorePermitLimit 4 "Default permits"
 
         Expect.equal
@@ -125,7 +123,6 @@ let private limits () =
 
         for name, value in
             [
-                "CLAIMCORE_WEB_MAX_JSON_BYTES", "0"
                 "CLAIMCORE_WEB_CORE_PERMITS", "5"
                 "CLAIMCORE_WEB_CORE_QUEUE", "-1"
                 "CLAIMCORE_WEB_CORE_QUEUE", "9"

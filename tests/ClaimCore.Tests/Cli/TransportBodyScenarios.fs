@@ -256,3 +256,60 @@ let internal frameResponseBounds () =
                 frame.Delivery
                 DeliveryState.Uncertain
                 "The frame retains that dispatch occurred without an admitted reply."
+
+let internal frameResponseAtMaximum () =
+    let original =
+        samples "case.get"
+        |> List.find (fun body ->
+            use document = JsonDocument.Parse(ReadOnlyMemory<byte> body)
+
+            document.RootElement.GetProperty("representation").GetString() = "HUMAN"
+            && document.RootElement.GetProperty("outcome").GetProperty("kind").GetString() =
+                "SUCCEEDED")
+
+    let node = System.Text.Json.Nodes.JsonNode.Parse original |> nonNull
+    let data = node["outcome"] |> nonNull
+    let document = data["document"] |> nonNull
+    let screen = document["screen"] |> nonNull
+    let regions = System.Text.Json.Nodes.JsonArray()
+    let values = ResizeArray<System.Text.Json.Nodes.JsonNode>()
+
+    for group in 1..30 do
+        let region =
+            System.Text.Json.Nodes.JsonNode.Parse
+                """{"role":"FACTS","content":{"kind":"ENTRIES","entries":[]}}"""
+            |> nonNull
+
+        let content = region["content"] |> nonNull
+        let entries = (content["entries"] |> nonNull).AsArray()
+
+        for item in 1..40 do
+            let entry =
+                System.Text.Json.Nodes.JsonNode.Parse
+                    """{"key":"fact","labelId":"label.details","prominence":"PRIMARY","value":{"kind":"TEXT","value":""}}"""
+                |> nonNull
+
+            entry["key"] <- System.Text.Json.Nodes.JsonValue.Create(sprintf "fact-%d-%d" group item)
+            values.Add(entry["value"] |> nonNull)
+            entries.Add entry
+
+        regions.Add region
+
+    screen["regions"] <- regions
+    let remaining = 4194304 - (node.ToJsonString() |> bytes).Length
+
+    for index in 0 .. values.Count - 1 do
+        let length =
+            remaining / values.Count + (if index < remaining % values.Count then 1 else 0)
+
+        values[index]["value"] <- System.Text.Json.Nodes.JsonValue.Create(String('x', length))
+
+    let body = node.ToJsonString() |> bytes
+    Expect.equal body.Length 4194304 "The independently authored reply fills the HTTP cap"
+
+    let invocation = frame "case.get" |> Frames.withRepresentation Representation.Human
+    use handler = new Handler(fun _ -> Task.FromResult(response 200 body))
+    let reply = send handler invocation
+    Expect.equal reply.ExitCode 0 "A complete valid maximum-size HTTP reply is deliverable"
+    Expect.isGreaterThan reply.Bytes.Length 4194304 "The response frame needs additional headroom"
+    Expect.isOk (Frames.decode reply.Bytes) "The response codec admits its complete maximum reply"

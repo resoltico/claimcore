@@ -72,6 +72,9 @@ let private serviceReply service installationId caseId (token: AccessToken) stag
             | Ok {
                      Result = FrameResult.HostFailure failure
                  } -> sprintf "HOST_%A" failure.Code
+            | Ok {
+                     Result = FrameResult.PreparationFailure _
+                 } -> "PREPARATION_FAILURE"
             | Ok { Result = FrameResult.LocalFailure _ } -> "LOCAL_FAILURE"
             | Ok { Result = FrameResult.Reply _ } -> "SERVICE_REPLY"
             | Error _ -> "FRAME_INVALID"

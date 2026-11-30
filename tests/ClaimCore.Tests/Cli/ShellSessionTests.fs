@@ -449,7 +449,7 @@ let private downloadPreviewRefusal () =
 
             let download _ _ =
                 Refusal.AttachmentPreviewUnavailable
-                |> HumanReplies.rejection
+                |> HumanReplies.transferRejection
                 |> AttachmentTransferFailure.Rejected
                 |> AttachmentDownloadFailure.Refused
                 |> Error
@@ -484,6 +484,186 @@ let private downloadPreviewRefusal () =
             directory.Delete true
     }
 
+type private PromptObserver(observe: unit -> unit) =
+    inherit MemoryStream()
+
+    override _.Write(bytes: ReadOnlySpan<byte>) =
+        base.Write bytes
+
+        if Encoding.UTF8.GetString(bytes).Contains(" to confirm: ", StringComparison.Ordinal) then
+            observe ()
+
+let private confirmationCommand =
+    "case erase CC-5NRH-CGNQ-4TR4-80B2-30 --expected-revision 8 --erasure-review-token synthetic-review-token --format=json --language en --operation-id 10000000-0000-7000-8000-000000000001"
+
+let private checkConfirmationFrame (frame: FrameReply) =
+    Expect.equal frame.Endpoint (Some Api.operationExecute.Id) "The intended command is correlated"
+
+    Expect.equal
+        frame.OperationId
+        (Some(Guid.Parse "10000000-0000-7000-8000-000000000001"))
+        "The intended operation identity is retained"
+
+    Expect.equal frame.Delivery DeliveryState.NotSent "The cancelled action was unsent"
+
+    match frame.Result with
+    | FrameResult.PreparationFailure {
+                                         Step = PreparationStep.Confirmation
+                                         Cause = PreparationCause.LocalFailure CliFailure.Cancelled
+                                     } -> ()
+    | _ -> failtest "Expected a cancelled confirmation result"
+
+let private interruptConfirmation beforeReader terminate =
+    task {
+        let clock = Clock()
+        use terminal = new Terminal([ ShellLine.Text confirmationCommand ])
+        let mutable onPrompt = ignore
+        use errors = new PromptObserver(fun () -> onPrompt ())
+        let reads = ResizeArray<bool>()
+        let calls = ResizeArray<string>()
+        let console = terminal.Console
+
+        use processor =
+            RemoteFrameProcessor.ForTest(
+                Stream.Null,
+                terminal.Output,
+                errors,
+                (fun frame dispatched _ ->
+                    calls.Add((Frames.endpoint frame).Token)
+                    dispatched ()
+                    Task.FromResult(positive frame)),
+                noDiscard
+            )
+
+        let shell =
+            ShellSession(
+                clock,
+                { console with
+                    Read =
+                        fun history prompt ->
+                            reads.Add history
+                            console.Read history prompt
+                    Errors = errors
+                },
+                processor
+            )
+
+        let interrupt () =
+            if terminate then shell.Stop() else shell.Interrupt()
+
+        if beforeReader then
+            onPrompt <- interrupt
+
+        let running = Task.Run<int>(Func<Task<int>>(fun () -> shell.Run()))
+
+        if not beforeReader then
+            do! terminal.AtRead 2
+            interrupt ()
+
+        if not terminate then
+            do! terminal.AtRead(if beforeReader then 2 else 3)
+            terminal.Submit(ShellLine.Text "context --format=json")
+            terminal.Submit(ShellLine.Text "exit")
+
+        let! code = running.WaitAsync(TimeSpan.FromSeconds 8.)
+        Expect.equal code (if terminate then 130 else 0) "SIGTERM exits, Ctrl-C resumes"
+
+        Expect.sequenceEqual
+            reads
+            [
+                true
+                if not beforeReader then
+                    false
+                if not terminate then
+                    true
+                    true
+            ]
+            "A cancelled confirmation does not register or retain an extra reader"
+
+        Expect.sequenceEqual
+            calls
+            (if terminate then [] else [ "context" ])
+            "Only the next command may dispatch"
+
+        let lines =
+            (text terminal.Output).Split('\n', StringSplitOptions.RemoveEmptyEntries)
+
+        Expect.equal
+            lines.Length
+            (if terminate then 1 else 2)
+            "Exactly one frame per machine command"
+
+        let cancelled =
+            Frames.decode (Encoding.UTF8.GetBytes lines[0])
+            |> Result.defaultWith (string >> failtest)
+
+        checkConfirmationFrame cancelled
+        Expect.stringContains (text errors) "Exit code: 130" "The shell reports cancellation"
+
+        Expect.isFalse
+            ((text errors).Contains("\"localFailure\"", StringComparison.Ordinal))
+            "The status stream has no fallback frame"
+    }
+
+let private interruptWhilePublishing () =
+    task {
+        let clock = Clock()
+        use terminal = new Terminal([ ShellLine.Text confirmationCommand ])
+
+        let entered =
+            TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let release =
+            TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let expired =
+            TaskCompletionSource<unit>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        use output =
+            new ObservedOutput(fun () ->
+                entered.TrySetResult() |> ignore
+                release.Task.GetAwaiter().GetResult())
+
+        use processor =
+            RemoteFrameProcessor.ForTest(
+                Stream.Null,
+                output,
+                terminal.Errors,
+                (fun _ _ _ -> failtest "Cancelled confirmation must never dispatch"),
+                noDiscard
+            )
+
+        let shell =
+            ShellSession(
+                clock,
+                { terminal.Console with
+                    Output = output
+                },
+                processor,
+                confirmationStalled = (fun () -> expired.TrySetResult() |> ignore)
+            )
+
+        let running = Task.Run<int>(Func<Task<int>>(fun () -> shell.Run()))
+
+        try
+            do! terminal.AtRead 2
+            shell.Stop()
+            do! entered.Task.WaitAsync(TimeSpan.FromSeconds 5.)
+            shell.Stop()
+            clock.Advance(CliConfirmation.publicationTimeout)
+            do! expired.Task.WaitAsync(TimeSpan.FromSeconds 5.)
+        finally
+            release.TrySetResult() |> ignore
+
+        let! code = running.WaitAsync(TimeSpan.FromSeconds 5.)
+        Expect.equal code 130 "A cancelled shell terminates"
+
+        let frame =
+            Frames.decode (output.ToArray()) |> Result.defaultWith (string >> failtest)
+
+        checkConfirmationFrame frame
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -495,6 +675,23 @@ let tests =
             }
             testTask "uncertain delivery preserves retry and the shell continues" {
                 do! uncertainContinues ()
+            }
+            for beforeReader in [ true; false ] do
+                for terminate in [ false; true ] do
+                    let signal = if terminate then "SIGTERM" else "SIGINT"
+
+                    let phase =
+                        if beforeReader then
+                            "at prompt publication"
+                        else
+                            "during the read"
+
+                    testTask (signal + " " + phase + " publishes a correlated JSON cancellation") {
+                        do! interruptConfirmation beforeReader terminate
+                    }
+            testTask
+                "confirmation cancellation bounds blocked output and publishes once when released" {
+                do! interruptWhilePublishing ()
             }
             testTask "Ctrl-C cancels the command and a second at the prompt exits" {
                 do! interruptCommand ()

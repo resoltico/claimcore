@@ -69,6 +69,12 @@ export const isDisclosureRefused = (
     return false;
   }
   const { rejection } = outcome;
+  if ("diagnostic" in rejection) {
+    return (
+      rejection.diagnostic.code === "RESOURCE_UNAVAILABLE" ||
+      rejection.diagnostic.code === "NOT_AUTHORIZED"
+    );
+  }
   return "advice" in rejection
     ? rejection.advice.action === "ASK_FOR_ACCESS"
     : rejection.code === "RESOURCE_UNAVAILABLE";

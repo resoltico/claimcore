@@ -1,5 +1,5 @@
 import { strictByteProfile } from "@contracts/client";
-import { admitBytes } from "../protocol/schema";
+import { acceptsJsonMedia, admitBytes } from "../protocol/schema";
 import { getCatalogHttp } from "./transport";
 import { responseBytes } from "./responseBytes";
 import { withinResponseDeadline } from "./responseDeadline";
@@ -17,10 +17,7 @@ export const readCatalog = async (language: string): Promise<unknown> => {
   }
   const result = await withinResponseDeadline(async (signal) => {
     const response = await getCatalogHttp(path, signal);
-    if (
-      !response.ok ||
-      response.headers.get("content-type")?.split(";", 1)[0]?.trim() !== "application/json"
-    ) {
+    if (!response.ok || !acceptsJsonMedia(response.headers)) {
       void response.body?.cancel().catch(() => undefined);
       throw new Error("Language catalog unavailable");
     }

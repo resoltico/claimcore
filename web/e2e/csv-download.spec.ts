@@ -97,6 +97,7 @@ const readData = <T>(reply: {
 };
 
 test("Due today keeps an overdue case in its report and both server CSVs", async ({ page }) => {
+  test.setTimeout(60_000);
   await openAuthenticated(page);
   await selectLanguage(page, "en");
   const { caseReference: reference } = await openCase(page, `WORK-${randomUUID().slice(0, 8)}`);

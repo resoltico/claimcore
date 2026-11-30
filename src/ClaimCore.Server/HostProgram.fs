@@ -50,6 +50,7 @@ let private help () =
         yield!
             WebSettings.required
             |> List.map (fun setting -> "  " + WebSettings.token setting)
+        $"HTTP JSON requests have a fixed {Limits.MaximumRequestBytes}-byte limit (including upload manifests)."
         "Optional settings:"
         yield!
             WebSettings.optional
@@ -88,7 +89,7 @@ let private writeHostFailure context reason =
 let private configureKestrel (configuration: WebConfiguration) (builder: WebApplicationBuilder) =
     builder.WebHost.ConfigureKestrel(fun options ->
         options.AddServerHeader <- false
-        options.Limits.MaxRequestBodySize <- int64 configuration.RequestGate.MaximumJsonBytes
+        options.Limits.MaxRequestBodySize <- int64 Limits.MaximumRequestBytes
 
         options.Listen(
             configuration.Binding.ListenAddress,

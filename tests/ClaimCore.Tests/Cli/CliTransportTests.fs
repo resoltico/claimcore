@@ -39,6 +39,7 @@ let tests =
             testCase
                 "HTTP bodies near the byte cap cannot create oversized reply frames"
                 frameResponseBounds
+            testCase "valid HTTP replies at the byte cap fit CLI framing" frameResponseAtMaximum
             testCase "all result tags select the specified exit" resultExits
             testCase "catalogue methods handshake and exact input bytes are sent" requestBytes
             testCase "all typed service failure phases preserve mutation knowledge" failurePhases

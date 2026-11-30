@@ -331,6 +331,14 @@ module DiagnosticCodecs =
 
     let diagnostic = groupedTaggedOn "code" "DataRejection" diagnosticVariants
 
+    /// Preparation and transfer scopes do not disclose conflicting history or attachment identities.
+    let scopedDiagnostic =
+        diagnosticVariants
+        |> List.filter (fun variant ->
+            variant.Tag <> codeName (nameof Refusal.RevisionConflict)
+            && variant.Tag <> codeName (nameof Refusal.AttachmentDuplicate))
+        |> groupedTaggedOn "code" "ScopedDiagnostic"
+
     let caseActAvailability =
         diagnosticVariants
         |> List.filter (fun variant ->

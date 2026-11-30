@@ -100,7 +100,7 @@ module ContractDiscovery =
         |> Map.ofSeq
         |> JsonSerializer.SerializeToUtf8Bytes
 
-    let private schemaDocument schema (definitions: Map<string, Schema>) =
+    let private schemaDocument name schema (definitions: Map<string, Schema>) =
         use output = new MemoryStream()
         use writer = new Utf8JsonWriter(output)
         Codec.writeSchema "#/components/schemas/" writer schema
@@ -118,6 +118,11 @@ module ContractDiscovery =
 
         components["schemas"] <- schemas
         root["components"] <- components
+
+        CliSchemas.framing name
+        |> Option.iter (fun framing ->
+            root["x-claimcore-cli-framing"] <- JsonNode.Parse(WireWriter.bytes framing))
+
         root.ToJsonString() |> Encoding.UTF8.GetBytes
 
     let private endpointSchema endpoint direction (root: JsonElement) =
@@ -145,7 +150,7 @@ module ContractDiscovery =
 
         match name, Map.tryFind name CliSchemas.named with
         | "openapi", _ -> Some(openapi ())
-        | _, Some(schema, definitions) -> Some(schemaDocument schema definitions)
+        | _, Some(schema, definitions) -> Some(schemaDocument name schema definitions)
         | _ ->
             let separator = name.LastIndexOf '.'
 

@@ -20,7 +20,25 @@ let private withRemote (streams: RemoteStreams) language render action =
     let output = streams.Output
     let errors = streams.Errors
     use processor = new RemoteFrameProcessor(input, output, errors, language, render)
-    let stop () = Environment.Exit(processor.Interrupt())
+    let cancelled = ExitCode.value ExitCode.Cancelled
+
+    // A cancelled confirmation gets a deadline even if its output sink stalls.
+    use confirmationDeadline =
+        new Timer((fun _ -> Environment.Exit cancelled), null, Timeout.Infinite, Timeout.Infinite)
+
+    let stop () =
+        match processor.TryInterruptConfirmation() with
+        | Some true ->
+            try
+                confirmationDeadline.Change(
+                    CliConfirmation.publicationTimeout,
+                    Timeout.InfiniteTimeSpan
+                )
+                |> ignore
+            with :? ObjectDisposedException ->
+                ()
+        | Some false -> ()
+        | None -> Environment.Exit(processor.Interrupt())
 
     let interrupt =
         ConsoleCancelEventHandler(fun _ event ->
@@ -61,12 +79,16 @@ let private remote streams session language render =
 let private verb (output: System.IO.Stream) (errors: System.IO.Stream) arguments =
     let console =
         {
-            IsInteractive = not Console.IsInputRedirected && not Console.IsOutputRedirected
+            IsInteractive =
+                not Console.IsInputRedirected
+                && (VerbOptions.requestedFormats arguments = [ "json" ]
+                    || not Console.IsOutputRedirected)
             ReadLine = fun () -> Console.ReadLine() |> Option.ofObj
             Write =
                 fun bytes ->
-                    output.Write(bytes: byte array)
-                    output.Flush()
+                    withOutput (fun () ->
+                        output.Write(bytes: byte array)
+                        output.Flush())
         }
 
     let io =
@@ -74,6 +96,7 @@ let private verb (output: System.IO.Stream) (errors: System.IO.Stream) arguments
             Output = output
             Errors = errors
             Review = console
+            ReadConfirmation = None
 
         }
 
@@ -169,7 +192,7 @@ let internal run output errors openInput argv =
                 (Array.toList argv)
                 issue
     with
-    | OutputPipeClosed _ -> ExitCode.value ExitCode.Success
+    | OutputFailed _ -> ExitCode.value ExitCode.Failed
     | _ ->
         try
             writeText

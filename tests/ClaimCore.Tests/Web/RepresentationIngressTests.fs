@@ -63,7 +63,6 @@ let tests =
                         SessionAbsolute = TimeSpan.FromHours 1.
                         RequestGate =
                             {
-                                MaximumJsonBytes = Limits.MaximumRequestBytes
                                 CorePermitLimit = 1
                                 CoreQueueLimit = 0
                                 LoginPermitLimit = 1

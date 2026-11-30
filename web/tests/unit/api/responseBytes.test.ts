@@ -1,7 +1,9 @@
+import { isRepresentable, isResponseStructure } from "@contracts/client";
+import conformance from "../../../../tests/fixtures/client-byte-conformance.json";
 import { ReadableStream } from "node:stream/web";
 import { expect, it, vi } from "vitest";
 import { responseBytes } from "../../../src/api/responseBytes";
-import { admitBytes } from "../../../src/protocol/schema";
+import { acceptsJsonMedia, admitBytes } from "../../../src/protocol/schema";
 it("counts actual chunks at the exact boundary and rejects deceptive lengths and giant chunks", async () => {
   const { signal } = new AbortController();
   expect(
@@ -106,7 +108,7 @@ it.each([
       open.repeat(depth - 1) + inner + close.repeat(depth - 1);
     expect(() => parse(nested(31))).not.toThrow();
     expect(() => parse(nested(32))).not.toThrow();
-    expect(() => parse(nested(33))).toThrow("JSON exceeds its structural profile.");
+    expect(() => parse(nested(33))).toThrow("JSON violates its byte profile.");
   },
 );
 it("separates array and object scopes and ignores structural text inside string values", () => {
@@ -136,4 +138,32 @@ it("retains JSON.parse grammar refusal for incomplete strings, braces and non-JS
   for (const source of ['{"a":"unfinished', '{"a":1]', '{"a":1,}', '{"a"\u00a0:1}']) {
     expect(() => parse(source)).toThrow();
   }
+});
+
+it.each(conformance.profileCases)("admits the shared byte profile: $id", ({ text, hex, valid }) => {
+  const bytes = hex === undefined ? new TextEncoder().encode(text) : Buffer.from(hex, "hex");
+  const admit = () => admitBytes(bytes);
+  if (valid) {
+    expect(admit).not.toThrow();
+  } else {
+    expect(admit).toThrow();
+  }
+});
+
+it.each(conformance.mediaCases)(
+  "admits only singleton JSON media: $values",
+  ({ values, valid }) => {
+    const headers = new Headers();
+    for (const value of values) {
+      headers.append("Content-Type", value);
+    }
+    expect(acceptsJsonMedia(headers)).toBe(valid);
+  },
+);
+
+it("keeps escaped NUL in generic objects but refuses it in typed text fields", () => {
+  const value = admitBytes(new TextEncoder().encode('{"a\\u0000b":"a\\u0000b"}'));
+  expect(value).toEqual({ "a\u0000b": "a\u0000b" });
+  expect(isResponseStructure(["jsonObject"], value)).toBe(true);
+  expect(isRepresentable("a\u0000b")).toBe(false);
 });

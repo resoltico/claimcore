@@ -9,6 +9,7 @@ open ClaimCore.Presentation
 
 open System
 open System.IO
+open System.Threading.Tasks
 
 /// The current request stays frozen until its complete reply is flushed.
 type FrameDelivery(output: Stream, errors: Stream, language: string, render: CliReply -> byte array)
@@ -19,6 +20,7 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
     let mutable potentiallyChanged = false
     let mutable dispatched = false
     let mutable pending: Invocation option = None
+    let mutable confirmation: TaskCompletionSource<string option> option = None
 
     let advance action =
         lock gate (fun () ->
@@ -86,17 +88,19 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
             output.Flush())
 
         let uncertainChange =
-            reply.ExitCode = ExitCode.value ExitCode.OutcomeUnknown
+            Frames.verdict reply.Frame = ExitCode.OutcomeUnknown
             && Frames.mayChange reply.Frame
-
-        if uncertainChange then
-            retryFrame ()
 
         lock gate (fun () ->
             potentiallyChanged <- uncertainChange
 
+            if uncertainChange then
+                retryFrame ()
+
             if pending |> Option.exists (Frames.upload >> Option.isSome) then
                 pending <- None)
+
+        reply.AfterPublication |> Option.iter (fun complete -> complete ())
 
     new(output, errors, language) =
         new FrameDelivery(output, errors, language, (fun reply -> reply.Bytes))
@@ -108,13 +112,15 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
             potentiallyChanged <- false
             dispatched <- false
             pending <- None
+            confirmation <- None
             currentLanguage <- language)
 
     member _.BeginFrame() =
         advance (fun () ->
             potentiallyChanged <- false
             dispatched <- false
-            pending <- None)
+            pending <- None
+            confirmation <- None)
 
     member _.Prepare frame =
         advance (fun () ->
@@ -123,8 +129,6 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
 
     member _.BeforeDispatch frame =
         advance (fun () ->
-            potentiallyChanged <- Api.effect (Frames.endpoint frame) <> EndpointEffect.Read
-
             if Frames.reportsIdentity frame && not dispatched then
                 Frames.operationId frame
                 |> Option.iter (fun operation ->
@@ -132,8 +136,48 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
                     errors.Write bytes
                     errors.Flush())
 
+            potentiallyChanged <- Api.effect (Frames.endpoint frame) <> EndpointEffect.Read
             dispatched <- true
             pending <- Some frame)
+
+    member internal _.ConfirmWith
+        (readLine: Task<string option> -> string option, ask: (unit -> string option) -> bool)
+        =
+        let cancelled =
+            TaskCompletionSource<string option>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        advance (fun () ->
+            if potentiallyChanged then
+                invalidOp "Confirmation cannot replace unresolved delivery."
+
+            confirmation <- Some cancelled)
+
+        let approved = ask (fun () -> readLine cancelled.Task)
+
+        lock gate (fun () ->
+            if approved && not cancelled.Task.IsCompleted then
+                confirmation <- None
+                true
+            else
+                // Keep ownership through the decline's output flush, including repeated signals.
+                false)
+
+    member internal this.Confirm(readLine: unit -> string option, ask) =
+        this.ConfirmWith(
+            (fun cancelled ->
+                if cancelled.IsCompleted then
+                    None
+                else
+                    // The standalone console read may remain blocked until the process exits.
+                    let input = Task.Run<string option>(Func<string option>(readLine))
+                    let completed = Task.WhenAny(input, cancelled).GetAwaiter().GetResult()
+                    completed.GetAwaiter().GetResult()),
+            ask
+        )
+
+    member internal _.TryInterruptConfirmation() =
+        lock gate (fun () ->
+            confirmation |> Option.map (fun cancelled -> cancelled.TrySetResult None))
 
     member _.Write(reply: CliReply) = writeWith render reply
     member internal _.WriteWith(renderReply, reply) = writeWith renderReply reply
@@ -153,17 +197,11 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
                 ExitCode.value ExitCode.Cancelled)
 
     member _.Failure(error: exn) =
-        let uncertain, sent, isRead =
-            lock gate (fun () ->
-                potentiallyChanged,
-                dispatched,
-                (pending
-                 |> Option.exists (fun frame ->
-                     Api.effect (Frames.endpoint frame) = EndpointEffect.Read)))
+        let uncertain, sent, frame =
+            lock gate (fun () -> potentiallyChanged, dispatched, pending)
 
         match error with
-        | CliDiscovery.OutputPipeClosed _ when not uncertain && isRead ->
-            ExitCode.value ExitCode.Success
+        | CliDiscovery.OutputFailed _ when not uncertain -> ExitCode.value ExitCode.Failed
         | _ ->
             let reply =
                 if uncertain then
@@ -174,7 +212,7 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
                     CliReply.local ClientFailure.Unexpected
 
             let reply =
-                match pending with
+                match frame with
                 | Some frame ->
                     CliReply.forAttempt
                         frame

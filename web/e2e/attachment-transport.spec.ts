@@ -34,7 +34,6 @@ const wire = async (page: Page) => {
     Cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; "),
     "ClaimCore-Contract": consumerContractIdentity,
     "ClaimCore-Installation": installation,
-    "ClaimCore-Representation": "DATA",
     "X-ClaimCore-Antiforgery": token,
   };
   const start = (
@@ -47,7 +46,11 @@ const wire = async (page: Page) => {
       new URL(path, backend),
       {
         method: "POST",
-        headers: { ...common, ...headers },
+        headers: {
+          ...common,
+          ...(path === "/api/attachment.upload" ? { "ClaimCore-Representation": "DATA" } : {}),
+          ...headers,
+        },
         ca,
         agent: false,
       },

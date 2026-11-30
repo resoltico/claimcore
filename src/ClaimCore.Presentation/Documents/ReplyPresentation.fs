@@ -13,6 +13,28 @@ type RecommendedAction =
     | RefreshPrecondition
     | NoneRequired
 
+[<RequireQualifiedAccess>]
+type RequesterAction =
+    | SignIn
+    | RequestAccess
+    | WaitForAccess
+    | AskForAccess
+    | NoneRequired
+
+module RequesterAction =
+    let vocabulary =
+        Vocabulary.ofUnion<RequesterAction> "requesterAction" TokenCasing.ScreamingSnake None
+
+    let forState =
+        function
+        | RequesterKind.SignInRequired
+        | RequesterKind.FormerIdentity -> RequesterAction.SignIn
+        | RequesterKind.NotRegistered -> RequesterAction.RequestAccess
+        | RequesterKind.AccessPending -> RequesterAction.WaitForAccess
+        | RequesterKind.NoRoles
+        | RequesterKind.Disabled -> RequesterAction.AskForAccess
+        | RequesterKind.Active -> RequesterAction.NoneRequired
+
 module Refusals =
     let private caseAction =
         function

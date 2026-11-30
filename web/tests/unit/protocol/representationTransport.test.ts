@@ -222,3 +222,22 @@ it("refuses a valid DATA operation response or wrong operation echo without disp
     expect(fetch.mock.calls[0]?.[1]?.body).toBe(prepared.bytes);
   }
 });
+
+it.each([
+  ['Application/JSON; charset="UTF-8"', false, "outcome"],
+  ["application/json", true, "deliveryFailure"],
+  ["application/json; charset=utf-16", false, "deliveryFailure"],
+  ["application/json, application/json", false, "deliveryFailure"],
+] as const)(
+  "checks JSON bytes and media on an ordinary reply (%s, duplicate=%s)",
+  async (media, duplicate, expected) => {
+    const body = JSON.stringify(data);
+    const wire = duplicate ? body.replace("{", '{"representation":"DATA",') : body;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(wire, { headers: { "Content-Type": media } })),
+    );
+    const result = await requestEndpoint("case.get", "csrf", input, undefined, undefined, "DATA");
+    expect(result.kind).toBe(expected);
+  },
+);

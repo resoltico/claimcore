@@ -177,7 +177,7 @@ let private verbPreparation () =
         "The allocated identity is reported to the caller"
 
     let raw =
-        StrictJson.read Limits.MaximumInvocationBytes actual.Bytes
+        StrictJson.read ClaimCore.Cli.FrameReader.MaximumBytes actual.Bytes
         |> Result.defaultWith (fun error -> failtestf "Draft JSON: %A" error)
 
     let input = JsonValue.tryMember "input" raw |> Option.get
@@ -336,10 +336,16 @@ let private localizedReplyRendering () =
                 StrictJson.read Limits.MaximumResponseBytes encoded
                 |> Result.defaultWith (string >> failtest)
 
+            let operation = JsonValue.tryMember "operationId" reply
+
             let frame =
                 {
                     Endpoint = Some endpoint.Id
-                    OperationId = None
+                    OperationId =
+                        operation
+                        |> Option.map (fun value ->
+                            Codec.uuid.Read "$.operationId" value
+                            |> Result.defaultWith (string >> failtest))
                     Delivery = DeliveryState.Delivered
                     Result =
                         FrameResult.Reply(
@@ -352,7 +358,7 @@ let private localizedReplyRendering () =
                 JsonValue.Object
                     [
                         "endpoint", JsonValue.String(EndpointIds.token frame.Endpoint.Value)
-                        "operationId", JsonValue.Null
+                        "operationId", defaultArg operation JsonValue.Null
                         "delivery", JsonValue.String "DELIVERED"
                         "result", reply
                     ]

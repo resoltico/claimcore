@@ -31,6 +31,8 @@ module HostRoutes =
         task {
             if not (ApiRoutes.handshake context) then
                 return RouteSupport.hostFailure context HostFailureReason.ContractMismatch
+            elif not (ApiRoutes.withoutRepresentation context) then
+                return RouteSupport.hostFailure context HostFailureReason.InputInvalid
             else
                 let! authenticated =
                     task {
@@ -84,20 +86,29 @@ module HostRoutes =
         task {
             if not (ApiRoutes.handshake context) then
                 return RouteSupport.hostFailure context HostFailureReason.ContractMismatch
+            elif not (ApiRoutes.withoutRepresentation context) then
+                return RouteSupport.hostFailure context HostFailureReason.InputInvalid
             else
                 match configuration.Oidc, RequestGate.credentialMode context with
                 | Some oidc, CredentialMode.BrowserCookie ->
                     let antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>()
 
                     match!
-                        RequestGate.actorPost oidc configuration.Binding 1024 antiforgery context
+                        RequestGate.actorPost
+                            oidc
+                            configuration.Binding
+                            Limits.MaximumRequestBytes
+                            antiforgery
+                            context
                     with
                     | Error reason -> return RouteSupport.gateFailure context reason
                     | Ok _ ->
-                        match! HttpBody.readRequest 1024 context with
+                        match! HttpBody.readRequest Limits.MaximumRequestBytes context with
                         | Error problem -> return RouteSupport.inputFailure context problem
                         | Ok bytes ->
-                            match Codec.decode 1024 Api.logout.Input bytes with
+                            match
+                                Codec.decode Limits.MaximumRequestBytes Api.logout.Input bytes
+                            with
                             | Error _ ->
                                 return
                                     RouteSupport.hostFailure context HostFailureReason.InputInvalid
@@ -187,9 +198,7 @@ module HostRoutes =
                 let! ready = readiness context.RequestAborted
                 context.Response.StatusCode <- if ready then 200 else 503
             | _, ("/health/live" | "/health/ready") ->
-                do!
-                    (RouteSupport.hostFailure context HostFailureReason.MethodRejected).ExecuteAsync
-                        context
+                do! (RouteSupport.methodRejected context "GET" []).ExecuteAsync context
             | _ -> do! next.Invoke context
         }
 
@@ -206,9 +215,7 @@ module HostRoutes =
                 let! ready = readiness context.RequestAborted
                 context.Response.StatusCode <- if ready then 200 else 503
             else
-                do!
-                    (RouteSupport.hostFailure context HostFailureReason.MethodRejected).ExecuteAsync
-                        context
+                do! (RouteSupport.methodRejected context "GET" []).ExecuteAsync context
         }
 
     let identityHealth (context: HttpContext) (next: RequestDelegate) : Task =
@@ -219,10 +226,7 @@ module HostRoutes =
                 HttpHeaders.noStore context
 
                 if not (HttpMethods.IsGet context.Request.Method) then
-                    do!
-                        (RouteSupport.hostFailure context HostFailureReason.MethodRejected)
-                            .ExecuteAsync
-                            context
+                    do! (RouteSupport.methodRejected context "GET" []).ExecuteAsync context
                 else
                     let issuer = context.RequestServices.GetRequiredService<IssuerMetadata>()
 
@@ -240,18 +244,10 @@ module HostRoutes =
             HttpHeaders.noStore context
 
             if context.Request.Path.StartsWithSegments(PathString "/api") then
-                let known =
-                    Api.all
-                    |> List.exists (fun endpoint ->
-                        Some(Api.path endpoint) = Option.ofObj context.Request.Path.Value)
-
-                let reason =
-                    if known then
-                        HostFailureReason.MethodRejected
-                    else
-                        HostFailureReason.EndpointMissing
-
-                do! (RouteSupport.hostFailure context reason).ExecuteAsync context
+                do!
+                    (RouteSupport.hostFailure context HostFailureReason.EndpointMissing)
+                        .ExecuteAsync
+                        context
             elif
                 [ "/assets"; "/locales"; "/auth"; "/health" ]
                 |> List.exists (fun prefix ->
@@ -314,47 +310,29 @@ module HostRoutes =
         withActor
         (application: WebApplication)
         =
-        application.MapPost(
-            ExportTransport.path,
-            Func<HttpContext, Task<IResult>>(ExportRoutes.handle configuration withActor)
-        )
-        |> ignore
+        for path, method, target in ApiRouting.routes do
+            let handler =
+                match target with
+                | ApiRouting.Export -> ExportRoutes.handle configuration withActor
+                | ApiRouting.Attachment transfer ->
+                    fun context ->
+                        task {
+                            do! AttachmentRoutes.handle transfer configuration withActor context
+                            return Results.Empty
+                        }
+                | ApiRouting.Endpoint endpoint ->
+                    match Api.identity endpoint with
+                    | EndpointId.Host HostEndpoint.Session -> session configuration
+                    | EndpointId.Host HostEndpoint.Logout -> logout configuration endSessionEndpoint
+                    | EndpointId.Actor actor ->
+                        ApiRoutes.handle (handlers actor) configuration withActor
 
-        for transfer in AttachmentTransport.all do
-            application.MapPost(
-                AttachmentTransport.path transfer,
-                Func<HttpContext, Task>(AttachmentRoutes.handle transfer configuration withActor)
+            application.MapMethods(
+                path,
+                [| method.Method |],
+                Func<HttpContext, Task<IResult>>(handler)
             )
             |> ignore
-
-        for endpoint in Api.all do
-            let handler =
-                match Api.identity endpoint with
-                | EndpointId.Host HostEndpoint.Session -> session configuration
-                | EndpointId.Host HostEndpoint.Logout -> logout configuration endSessionEndpoint
-                | EndpointId.Actor actor ->
-                    ApiRoutes.handle (handlers actor) configuration withActor
-
-            let exact (context: HttpContext) =
-                if Option.ofObj context.Request.Path.Value <> Some(Api.path endpoint) then
-                    Task.FromResult(
-                        RouteSupport.hostFailure context HostFailureReason.EndpointMissing
-                    )
-                elif context.Request.Method <> ((Api.method endpoint).Method) then
-                    Task.FromResult(
-                        RouteSupport.hostFailure context HostFailureReason.MethodRejected
-                    )
-                else
-                    handler context
-
-            let route =
-                application.MapMethods(
-                    (Api.path endpoint),
-                    [| ((Api.method endpoint).Method) |],
-                    Func<HttpContext, Task<IResult>>(exact)
-                )
-
-            route |> ignore
 
         application
             .MapGet(

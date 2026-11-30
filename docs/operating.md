@@ -849,7 +849,9 @@ are checked in the transaction. New ciphertext is sealed there with the transact
 reservation and the accepted case and blob identities. Downloads
 release the read snapshot and read permit before sending bytes to the client.
 
-The maximum upload body is 25 MiB plus the configured JSON cap plus 4,636 bytes for framing.
+The maximum upload body is 25 MiB plus a 65,536-byte JSON manifest and 4,636 bytes for framing.
+The server uses a fixed 65,536-byte JSON request limit. Remove the former
+`CLAIMCORE_WEB_MAX_JSON_BYTES` setting from deployment configuration. The host ignores it.
 The default maximum is 26,284,572 bytes. Multipart boundaries are limited to 70 ASCII characters.
 Run the configured proxy with at least those transfer sizes and deadlines. Preserve security
 headers, the original host and origin, and identity encoding. Forward downloads and previews

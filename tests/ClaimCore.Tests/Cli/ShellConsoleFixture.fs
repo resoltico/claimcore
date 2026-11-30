@@ -61,14 +61,16 @@ type internal Terminal(lines: ShellLine list) =
         |> fun ready -> ready.WaitAsync(TimeSpan.FromSeconds 5.)
 
     member _.Console =
+        let cancelRead () =
+            lock gate (fun () ->
+                if pending.IsSome then
+                    deliver (ShellLine.Interrupted hadText)
+                    hadText <- false)
+
         {
             Read = read
-            Interrupt =
-                fun () ->
-                    lock gate (fun () ->
-                        if pending.IsSome then
-                            deliver (ShellLine.Interrupted hadText)
-                            hadText <- false)
+            Interrupt = cancelRead
+            CancelRead = cancelRead
             Output = output
             Errors = errors
             ReviewInteractive = true

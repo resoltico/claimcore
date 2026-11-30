@@ -4,6 +4,7 @@ open System
 open ClaimCore.Application.Contracts
 open ClaimCore.Domain
 open ClaimCore.Json
+open System.Net.Http
 open ClaimCore.Presentation
 
 [<RequireQualifiedAccess>]
@@ -14,11 +15,13 @@ type AttachmentTransfer =
 
 [<RequireQualifiedAccess>]
 type AttachmentTransferFailure =
-    | Rejected of HumanRejection
+    | Rejected of TransferRejection
     | Failed of CoreFault
 
 /// Complete attachment transfers are exchange media outside the ordinary JSON endpoint registry.
 module AttachmentTransport =
+    let method = HttpMethod.Post
+
     let all =
         AttachmentTransfer.Upload
         :: (AttachmentRead.all
@@ -107,7 +110,8 @@ module AttachmentTransport =
                     (function
                     | AttachmentTransferFailure.Rejected value -> Some value
                     | _ -> None)
-                    (Codec.record id |> Codec.field "rejection" id HumanDocumentCodecs.rejection)
+                    (Codec.record id
+                     |> Codec.field "rejection" id HumanReplies.transferRejectionCodec)
                 Codec.variant
                     "FAILED"
                     AttachmentTransferFailure.Failed

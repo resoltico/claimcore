@@ -230,7 +230,6 @@ export const browserRequest = (
         ...requestInit,
         headers: {
           "ClaimCore-Contract": fingerprint,
-          "ClaimCore-Representation": "DATA",
           ...requestInit?.headers,
         },
         credentials: "same-origin",
@@ -602,14 +601,29 @@ const contextFailureCode = (status: number, payload: unknown): string => {
 
 /** Raw mutation fixtures bind to the authenticated installation, just like both production clients. */
 export const installationId = async (page: Page, token: string): Promise<string> => {
-  const reply = await browserRequest(page, "/api/context", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-ClaimCore-Antiforgery": token,
-    },
-    body: "{}",
-  });
+  const readContext = () =>
+    browserRequest(page, "/api/context", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-ClaimCore-Antiforgery": token,
+      },
+      body: "{}",
+    });
+  let reply = await readContext();
+  // Workspace hydration can hold the only Core permit before fixture setup reads the scope.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    if (
+      reply.status !== 429 ||
+      !isHostFailure(reply.payload, reply.status) ||
+      reply.payload.hostFailure.code !== "RATE_LIMITED" ||
+      reply.payload.hostFailure.phase !== "NOT_STARTED"
+    ) {
+      break;
+    }
+    await page.waitForTimeout(1_000);
+    reply = await readContext();
+  }
   const contextReply = reply.payload as ResponseFor<"context", "DATA">;
   if (
     reply.status !== 200 ||

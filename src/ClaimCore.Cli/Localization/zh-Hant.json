@@ -129,8 +129,8 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` 從標準輸入讀取一個 JSON 請求；`batch` 每行讀取一個請求。\n如果更改請求沒有操作 ID，CLI 會創建並輸出 ID。\n準確格式和限制見 docs/integrating.md#cli-use。",
-    "source": "e0e3d82a77d4"
+    "text": "`call` 從標準輸入讀取一個 JSON 請求；`batch` 每行讀取一個請求。\n如果更改請求沒有操作 ID，CLI 會創建並輸出 ID。\n準確格式和限制見 docs/integrating.md#cli-use。\n請從 stdout 的各個訊框讀取相應請求的結果，並用 batch 的結束代碼判斷整次執行。輸入結束時，待定結果 (4) 優先於故障 (3)、拒絕 (2) 和成功 (0)。寫入無法確認、操作取消、無法確定安全的訊框邊界或輸出失敗時，批次處理會停止。機器可讀輸出失敗時結束代碼為 3，仍有寫入未確認時為 4。",
+    "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
     "text": "執行 {command} 查看命令。",

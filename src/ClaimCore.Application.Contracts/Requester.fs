@@ -78,6 +78,21 @@ type RequesterState =
     | SignInRequired
 
 module RequesterState =
+    let kind =
+        function
+        | RequesterState.Active _ -> RequesterKind.Active
+        | RequesterState.NoRoles _ -> RequesterKind.NoRoles
+        | RequesterState.Disabled _ -> RequesterKind.Disabled
+        | RequesterState.NotRegistered _ -> RequesterKind.NotRegistered
+        | RequesterState.AccessPending _ -> RequesterKind.AccessPending
+        | RequesterState.FormerIdentity -> RequesterKind.FormerIdentity
+        | RequesterState.SignInRequired -> RequesterKind.SignInRequired
+
+    let activeScope =
+        function
+        | RequesterState.Active context -> Some context
+        | _ -> None
+
     let offersOwnSessionTermination =
         function
         | RequesterState.Active context ->

@@ -36,22 +36,7 @@ module internal InteractiveReview =
     let private hasOption = VerbOptions.hasOption
 
     let private requestedText arguments =
-        let arguments = VerbOptions.beforeTerminator arguments
-
-        let separate =
-            arguments
-            |> List.pairwise
-            |> List.choose (fun (name, value) -> if name = "--format" then Some value else None)
-
-        let assigned =
-            arguments
-            |> List.choose (fun (value: string) ->
-                if value.StartsWith("--format=", StringComparison.Ordinal) then
-                    Some(value.Substring(9))
-                else
-                    None)
-
-        match separate @ assigned with
+        match VerbOptions.requestedFormats arguments with
         | []
         | [ "text" ] -> true
         | _ -> false

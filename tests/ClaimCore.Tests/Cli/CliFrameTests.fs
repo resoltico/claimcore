@@ -62,14 +62,14 @@ let private deliveryKnowledge () =
     try
         lost.Write(CliReply.local ClientFailure.Unavailable)
         failtest "Expected broken output"
-    with :? IOException as error ->
+    with CliDiscovery.OutputFailed _ as error ->
         Expect.equal (lost.Failure error) 4 "Stdout loss retains uncertainty"
 
 let private readOutputFailure () =
-    for dispatched, expected in [ false, "NOT_SENT"; true, "UNCERTAIN" ] do
+    for dispatched in [ false; true ] do
         use output = new BrokenOutput()
         use errors = new MemoryStream()
-        let delivery = ClaimCore.Cli.FrameDelivery(output, errors, "en")
+        let delivery = FrameDelivery(output, errors, "en")
         let invocation = frame "case.get"
         delivery.BeginFrame()
         delivery.Prepare invocation
@@ -80,59 +80,57 @@ let private readOutputFailure () =
         try
             delivery.Write(CliReply.local ClientFailure.Unavailable)
             failtest "Expected output flush failure"
-        with :? IOException as error ->
-            Expect.equal
-                (delivery.Failure error)
-                70
-                "A failed read output remains a definite local failure"
+        with CliDiscovery.OutputFailed _ as error ->
+            Expect.equal (delivery.Failure error) 3 "A failed read output is a definite failure"
 
-        let failure = replyJson (errors.ToArray())
-
-        Expect.equal
-            (failure.GetProperty("delivery").GetString())
-            expected
-            "Read output failure retains actual dispatch facts"
-
-        Expect.equal
-            (failure.GetProperty("endpoint").GetString())
-            "case.get"
-            "Safe failure retains invocation endpoint"
+        Expect.isEmpty (errors.ToArray()) "There is no mutation recovery information for a read"
 
 let private partialOutputKnowledge () =
-    for endpoint, code, knowledge in
-        [ "operation.execute", 4, "UNCERTAIN"; "case.get", 70, "UNCERTAIN" ] do
+    for endpoint, code in [ "operation.execute", 4; "case.get", 3 ] do
         use output = new PartialOutput()
         use errors = new MemoryStream()
-        let delivery = ClaimCore.Cli.FrameDelivery(output, errors, "en")
+        let delivery = FrameDelivery(output, errors, "en")
+        let invocation = frame endpoint
+        let mutable published = false
         delivery.BeginFrame()
-        delivery.BeforeDispatch(frame endpoint)
+        delivery.BeforeDispatch invocation
+
+        let reply =
+            { CliReply.local ClientFailure.Unavailable with
+                AfterPublication = Some(fun () -> published <- true)
+            }
 
         try
-            delivery.Write(CliReply.local ClientFailure.Unavailable)
+            delivery.Write reply
             failtest "Expected partial stdout write failure"
-        with :? IOException as error ->
+        with CliDiscovery.OutputFailed _ as error ->
             Expect.equal
                 (delivery.Failure error)
                 code
                 "Partial output preserves delivery classification"
 
         Expect.equal output.Length 5L "Only a partial frame was written"
-        let failure = replyJson (errors.ToArray())
+        Expect.isFalse published "Recovery cleanup waits for a complete published result"
 
-        Expect.equal
-            (failure.GetProperty("delivery").GetString())
-            knowledge
-            "Stderr safely reports the attempt knowledge"
+        if code = 4 then
+            let failure = replyJson (errors.ToArray())
+
+            Expect.equal
+                (failure.GetProperty("delivery").GetString())
+                "UNCERTAIN"
+                "Safe fallback reports the write"
 
         use brokenErrors = new PartialOutput()
-        let both = ClaimCore.Cli.FrameDelivery(output, brokenErrors, "en")
+        let both = FrameDelivery(output, brokenErrors, "en")
         both.BeginFrame()
-        both.BeforeDispatch(frame endpoint)
+        both.BeforeDispatch invocation
+
+        let lost = CliDiscovery.OutputFailed(IOException "synthetic-both-streams-failed")
 
         Expect.equal
-            (both.Failure(IOException "synthetic-both-streams-failed"))
+            (both.Failure lost)
             code
-            "The exit remains meaningful when stderr also fails"
+            "Both output sinks can fail without changing the verdict"
 
 let private readerBounds () =
     for length, expected in [ FrameReader.MaximumBytes, false; FrameReader.MaximumBytes + 1, true ] do
@@ -194,7 +192,7 @@ let private sessionLines () =
     Expect.equal
         (processor.Session CancellationToken.None)
         3
-        "Session exits with last delivered reply"
+        "The aggregate keeps the definite failure"
 
     Expect.equal invoked 2 "Bad middle frame is rejected independently"
 

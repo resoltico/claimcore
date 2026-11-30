@@ -21,9 +21,34 @@ module DeliveryState =
     let vocabulary =
         Vocabulary.ofUnion<DeliveryState> "delivery" TokenCasing.ScreamingSnake None
 
+[<RequireQualifiedAccess>]
+type PreparationStep =
+    | Authentication
+    | Context
+    | InstallationBinding
+    | Confirmation
+    | Recovery
+    | AttachmentPreview
+    | ConfirmationPreview
+
+[<RequireQualifiedAccess>]
+type PreparationCause =
+    | Requester of RequesterKind
+    | CoreRefusal of code: string * action: RecommendedAction
+    | CoreFault of CoreFault
+    | HostFailure of HostFailure
+    | LocalFailure of CliFailure
+
+type PreparationFailure =
+    {
+        Step: PreparationStep
+        Cause: PreparationCause
+    }
+
 [<RequireQualifiedAccess; NoEquality; NoComparison>]
 type FrameResult =
     | Reply of ServiceReply
+    | PreparationFailure of PreparationFailure
     | HostFailure of HostFailure
     | LocalFailure of CliFailure
 
@@ -53,6 +78,32 @@ type Invocation =
         }
 
 module Frames =
+    let maximumDepth = StrictJson.MaximumDepth + 1
+
+    let private replyDocument endpoint operation delivery result =
+        JsonValue.Object
+            [
+                "endpoint", endpoint
+                "operationId", operation
+                "delivery", delivery
+                "result", result
+            ]
+
+    let maximumReplyBytes =
+        let endpoint =
+            Api.all
+            |> List.map _.Token
+            |> List.maxBy (JsonValue.String >> WireWriter.bytes >> Array.length)
+
+        let example =
+            replyDocument
+                (JsonValue.String endpoint)
+                (JsonValue.String(Guid.Empty.ToString("D")))
+                (JsonValue.String "UNCERTAIN")
+                JsonValue.Null
+
+        Limits.MaximumResponseBytes + (WireWriter.bytes example).Length - 4
+
     let private error path reason = Error { Path = path; Reason = reason }
 
     let private field name (codec: Codec<'value>) document =
@@ -267,10 +318,11 @@ module Frames =
                         })))
 
     let admit bytes =
-        StrictJson.read Limits.MaximumInvocationBytes bytes |> Result.bind admitDocument
+        StrictJson.readWithDepth maximumDepth FrameReader.MaximumBytes bytes
+        |> Result.bind admitDocument
 
     let admitWithReason bytes =
-        StrictJson.readClassified Limits.MaximumInvocationBytes bytes
+        StrictJson.readClassifiedWithDepth maximumDepth FrameReader.MaximumBytes bytes
         |> Result.mapError (fun failure ->
             match failure.Kind with
             | JsonFailureReason.NotJson -> InvalidFrameReason.NotJson
@@ -333,16 +385,22 @@ module Frames =
     let isProvisional (invocation: Invocation) = invocation.Provisional
 
     let encodeInvocation invocation =
-        JsonValue.Object
-            [
-                "endpoint", JsonValue.String(Api.id (endpoint invocation))
-                "input", input invocation
-                yield!
-                    invocation.InstallationId
-                    |> Option.map (fun id -> "installationId", Codec.uuid.Write id)
-                    |> Option.toList
-            ]
-        |> WireWriter.bytes
+        let bytes =
+            JsonValue.Object
+                [
+                    "endpoint", JsonValue.String(Api.id (endpoint invocation))
+                    "input", input invocation
+                    yield!
+                        invocation.InstallationId
+                        |> Option.map (fun id -> "installationId", Codec.uuid.Write id)
+                        |> Option.toList
+                ]
+            |> WireWriter.bytes
+
+        if bytes.Length > FrameReader.MaximumBytes then
+            invalidArg (nameof invocation) "Invocation exceeds its byte limit."
+
+        bytes
 
     let internal terminationRecovery invocation =
         let settle endpoint request =
@@ -429,6 +487,90 @@ module Frames =
                     invalidFrameFailure
             ]
 
+    let private preparationCause =
+        let branch tag construct select field codec =
+            Codec.variant tag construct select (Codec.record id |> Codec.field field id codec)
+
+        let requesterVariants =
+            Vocabulary.entries RequesterKind.vocabulary
+            |> List.map (fun (kind, tag) ->
+                Codec.variant
+                    tag
+                    (fun () -> kind)
+                    (fun candidate -> if candidate = kind then Some() else None)
+                    (Codec.record ()
+                     |> Codec.fixedField
+                         "action"
+                         (Vocabulary.token
+                             RequesterAction.vocabulary
+                             (RequesterAction.forState kind))))
+
+        let refusal =
+            Codec.record (fun code action -> code, action)
+            |> Codec.field
+                "code"
+                fst
+                (Codec.enumeration (DiagnosticCodecs.codes |> List.map (fun code -> code, code)))
+            |> Codec.field "action" snd (Codec.enumeration RecommendedAction.all)
+            |> Codec.build
+
+        Codec.tagged
+            "PreparationCause"
+            [
+                branch
+                    "REQUESTER"
+                    PreparationCause.Requester
+                    (function
+                    | PreparationCause.Requester kind -> Some kind
+                    | _ -> None)
+                    "requester"
+                    (Codec.taggedOn "state" "PreparationRequester" requesterVariants)
+                branch
+                    "CORE_REFUSAL"
+                    (fun (code, action) -> PreparationCause.CoreRefusal(code, action))
+                    (function
+                    | PreparationCause.CoreRefusal(code, action) -> Some(code, action)
+                    | _ -> None)
+                    "diagnostic"
+                    refusal
+                branch
+                    "CORE_FAULT"
+                    PreparationCause.CoreFault
+                    (function
+                    | PreparationCause.CoreFault fault -> Some fault
+                    | _ -> None)
+                    "fault"
+                    DiagnosticCodecs.fault
+                branch
+                    "HOST_FAILURE"
+                    PreparationCause.HostFailure
+                    (function
+                    | PreparationCause.HostFailure failure -> Some failure
+                    | _ -> None)
+                    "hostFailure"
+                    HostFailureCodecs.failure
+                branch
+                    "LOCAL_FAILURE"
+                    PreparationCause.LocalFailure
+                    (function
+                    | PreparationCause.LocalFailure failure -> Some failure
+                    | _ -> None)
+                    "localFailure"
+                    failureCodec
+            ]
+
+    let preparationCodec =
+        Codec.record (fun step cause -> { Step = step; Cause = cause })
+        |> Codec.field
+            "step"
+            _.Step
+            (Vocabulary.ofUnion<PreparationStep> "preparationStep" TokenCasing.ScreamingSnake None
+             |> Vocabulary.entries
+             |> Codec.enumeration)
+        |> Codec.field "cause" _.Cause preparationCause
+        |> Codec.build
+        |> Codec.named "PreparationFailure"
+
     let private knownEndpoint =
         function
         | None -> Ok None
@@ -437,7 +579,7 @@ module Frames =
             | Some endpoint -> Ok(Some endpoint)
             | None -> error "$.endpoint" "unknown endpoint"
 
-    let private readResult target value =
+    let private readResult (target: Route option) value =
         match value with
         | JsonValue.Object [ "hostFailure", failure ] ->
             HostFailureCodecs.failure.Read "$.result.hostFailure" failure
@@ -445,6 +587,9 @@ module Frames =
         | JsonValue.Object [ "localFailure", failure ] ->
             failureCodec.Read "$.result.localFailure" failure
             |> Result.map FrameResult.LocalFailure
+        | JsonValue.Object [ "preparationFailure", failure ] when target.IsSome ->
+            preparationCodec.Read "$.result.preparationFailure" failure
+            |> Result.map FrameResult.PreparationFailure
         | reply ->
             match target with
             | Some endpoint -> ServiceReply.read endpoint reply |> Result.map FrameResult.Reply
@@ -466,23 +611,44 @@ module Frames =
                     | None -> error "$.result" "missing result"
                     | Some result ->
                         readResult endpoint result
-                        |> Result.map (fun result ->
-                            {
-                                Endpoint = endpoint |> Option.map _.Id
-                                OperationId = operation
-                                Delivery = delivered
-                                Result = result
-                            }))
+                        |> Result.bind (fun result ->
+                            match result with
+                            | FrameResult.PreparationFailure _ when
+                                delivered <> DeliveryState.NotSent
+                                ->
+                                error "$.delivery" "preparation failures require NOT_SENT"
+                            | FrameResult.Reply reply when
+                                not (EndpointValues.echoesOperationId operation reply.Typed)
+                                ->
+                                error
+                                    "$.operationId"
+                                    "reply operation ID does not match the frame"
+                            | _ ->
+                                Ok
+                                    {
+                                        Endpoint = endpoint |> Option.map _.Id
+                                        OperationId = operation
+                                        Delivery = delivered
+                                        Result = result
+                                    }))
             | Error problem, _, _
             | _, Error problem, _
             | _, _, Error problem -> Error problem
 
     let decode bytes =
-        StrictJson.read Limits.MaximumResponseBytes bytes |> Result.bind read
+        StrictJson.readEnvelope
+            maximumDepth
+            maximumReplyBytes
+            "result"
+            Limits.MaximumResponseBytes
+            bytes
+        |> Result.bind read
 
     let private resultValue =
         function
         | FrameResult.Reply value -> ServiceReply.json value
+        | FrameResult.PreparationFailure failure ->
+            JsonValue.Object [ "preparationFailure", preparationCodec.Write failure ]
         | FrameResult.HostFailure failure ->
             JsonValue.Object [ "hostFailure", HostFailureCodecs.failure.Write failure ]
         | FrameResult.LocalFailure failure ->
@@ -490,24 +656,28 @@ module Frames =
 
     let encode frame =
         let value =
-            JsonValue.Object
-                [
-                    "endpoint",
-                    (Codec.nullable (Codec.boundedText 1 80))
-                        .Write(frame.Endpoint |> Option.map EndpointIds.token)
-                    "operationId", (Codec.nullable Codec.uuid).Write frame.OperationId
-                    "delivery", delivery.Write frame.Delivery
-                    "result", resultValue frame.Result
-                ]
+            replyDocument
+                ((Codec.nullable (Codec.boundedText 1 80))
+                    .Write(frame.Endpoint |> Option.map EndpointIds.token))
+                ((Codec.nullable Codec.uuid).Write frame.OperationId)
+                (delivery.Write frame.Delivery)
+                (resultValue frame.Result)
 
         match frame.Result with
-        | FrameResult.Reply reply when frame.Endpoint <> Some reply.Endpoint ->
-            invalidArg "frame" "Reply endpoint and typed value differ."
+        | FrameResult.PreparationFailure _ when
+            frame.Endpoint.IsNone || frame.Delivery <> DeliveryState.NotSent
+            ->
+            invalidArg "frame" "Preparation failures require a NOT_SENT attempt."
+        | FrameResult.Reply reply when
+            frame.Endpoint <> Some reply.Endpoint
+            || not (EndpointValues.echoesOperationId frame.OperationId reply.Typed)
+            ->
+            invalidArg "frame" "Reply endpoint or operation does not match the frame."
         | _ -> ()
 
         let bytes = WireWriter.bytes value
 
-        if bytes.Length > Limits.MaximumResponseBytes then
+        if bytes.Length > maximumReplyBytes then
             invalidArg "frame" "Reply frame exceeds its byte limit."
 
         bytes
@@ -542,16 +712,26 @@ module Frames =
             | EndpointEffect.OperationalWrite
             | EndpointEffect.LedgerExecution -> true)
 
-    let exitCode frame =
-        (if frame.Delivery = DeliveryState.Uncertain && mayChange frame then
-             ExitCode.OutcomeUnknown
-         else
-             match frame.Result with
-             | FrameResult.LocalFailure CliFailure.Cancelled -> ExitCode.Cancelled
-             | FrameResult.LocalFailure CliFailure.Internal -> ExitCode.InternalError
-             | FrameResult.LocalFailure(CliFailure.InvalidFrame _ | CliFailure.InvalidResponse | CliFailure.ContractMismatch) ->
-                 ExitCode.Rejected
-             | FrameResult.LocalFailure _
-             | FrameResult.HostFailure _ -> ExitCode.Failed
-             | FrameResult.Reply reply -> ServiceReply.exitCode reply)
-        |> ExitCode.value
+    let verdict frame =
+        if frame.Delivery = DeliveryState.Uncertain && mayChange frame then
+            ExitCode.OutcomeUnknown
+        else
+            match frame.Result with
+            | FrameResult.PreparationFailure failure ->
+                match failure.Cause with
+                | PreparationCause.Requester _
+                | PreparationCause.CoreRefusal _ -> ExitCode.Rejected
+                | PreparationCause.LocalFailure CliFailure.Cancelled -> ExitCode.Cancelled
+                | PreparationCause.LocalFailure CliFailure.Internal -> ExitCode.InternalError
+                | PreparationCause.LocalFailure _
+                | PreparationCause.HostFailure _
+                | PreparationCause.CoreFault _ -> ExitCode.Failed
+            | FrameResult.LocalFailure CliFailure.Cancelled -> ExitCode.Cancelled
+            | FrameResult.LocalFailure CliFailure.Internal -> ExitCode.InternalError
+            | FrameResult.LocalFailure(CliFailure.InvalidFrame _ | CliFailure.InvalidResponse | CliFailure.ContractMismatch) ->
+                ExitCode.Rejected
+            | FrameResult.LocalFailure _
+            | FrameResult.HostFailure _ -> ExitCode.Failed
+            | FrameResult.Reply reply -> ServiceReply.exitCode reply
+
+    let exitCode frame = verdict frame |> ExitCode.value

@@ -5,7 +5,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 default_stages=(lint unit frontend workflows advisories integration acceptance)
 fast_stages=(lint unit frontend)
-valid_stages=("${default_stages[@]}" postgres server browsers acceptance-native acceptance-browser)
+valid_stages=("${default_stages[@]}" postgres server browsers acceptance-native acceptance-browser automation-contract)
 
 if [[ $# -eq 1 && "$1" == --help ]]; then
   printf 'Usage: bash eng/verify.sh [--help | --fast | STAGE ...]\n\n'
@@ -84,7 +84,7 @@ done
 # validates its pinned images and owns its isolated resources.
 for stage in "${stages[@]}"; do
   case "${stage}" in
-    workflows | integration | postgres | server | acceptance | acceptance-native | acceptance-browser)
+    workflows | integration | postgres | server | acceptance | acceptance-native | acceptance-browser | automation-contract)
       if ! command -v docker >/dev/null 2>&1 || ! docker info --format '{{.ServerVersion}}' >/dev/null; then
         echo "Selected stages require a running Docker daemon; start Docker and retry." >&2
         exit 69
@@ -227,6 +227,17 @@ server() {
   done
 }
 
+install_browsers() {
+  restore_node
+  local platform
+  platform="$(uname -s)"
+  if [[ "${platform}" == Linux ]]; then
+    npm --prefix web exec -- playwright install --with-deps "$@"
+  else
+    npm --prefix web exec -- playwright install "$@"
+  fi
+}
+
 browsers() {
   local engines=(chromium firefox webkit)
   if [[ -n "${CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE+x}" ]]; then
@@ -237,14 +248,7 @@ browsers() {
     esac
   fi
   # The history probe needs full Chromium. CLI PKCE uses its headless shell on every shard.
-  restore_node
-  local platform
-  platform="$(uname -s)"
-  if [[ "${platform}" == Linux ]]; then
-    npm --prefix web exec -- playwright install --with-deps "${engines[@]}"
-  else
-    npm --prefix web exec -- playwright install "${engines[@]}"
-  fi
+  install_browsers "${engines[@]}"
 }
 
 acceptance-native() {
@@ -263,6 +267,29 @@ acceptance-native() {
     tests "${project}" Release 40m eng/expecto.acceptance.runsettings "${filter}"
   done
 }
+
+automation-contract() (
+  local python="${CLAIMCORE_AUTOMATION_BOOTSTRAP_PYTHON:-python3.14}"
+  local required=3.14.10
+  if ! command -v "${python}" >/dev/null ||
+    [[ "$("${python}" -c 'import platform; print(platform.python_version())')" != "${required}" ]]; then
+    printf 'The independent consumer requires Python %s. Set CLAIMCORE_AUTOMATION_BOOTSTRAP_PYTHON to that interpreter.\n' "${required}" >&2
+    return 69
+  fi
+  install_browsers chromium
+  local scratch
+  scratch="$(mktemp -d)"
+  trap 'rm -rf -- "${scratch}"' EXIT
+  "${python}" -m venv "${scratch}/venv"
+  export CLAIMCORE_AUTOMATION_CONSUMER_PYTHON="${scratch}/venv/bin/python"
+  "${CLAIMCORE_AUTOMATION_CONSUMER_PYTHON}" -m pip install --disable-pip-version-check --no-deps \
+    -r tests/ClaimCore.AcceptanceTests/AutomationContract/requirements.txt
+  build_native "${acceptance_projects[0]}"
+  build_native src/ClaimCore.Server/ClaimCore.Server.fsproj
+  build_frontend
+  local stage=automation-contract
+  tests "${acceptance_projects[0]}" Release 15m eng/expecto.acceptance.runsettings 'FullyQualifiedName~published independent automation contract'
+)
 
 acceptance-browser() {
   build_native "${acceptance_projects[0]}"

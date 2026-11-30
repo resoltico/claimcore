@@ -206,7 +206,18 @@ afterEach(() => {
 });
 
 test.each([
-  [200, resourceUnavailable],
+  [
+    200,
+    {
+      outcome: {
+        kind: "REJECTED",
+        rejection: {
+          diagnostic: { code: "RESOURCE_UNAVAILABLE", action: "ASK_FOR_ACCESS" },
+          advice: resourceUnavailable.outcome.rejection.advice,
+        },
+      },
+    },
+  ],
   [401, sessionRejected],
 ])(
   "masks stale attachment rows and preserves feedback after a disclosure refusal with status %i",

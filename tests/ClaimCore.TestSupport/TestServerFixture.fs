@@ -47,7 +47,6 @@ let oidc =
 
 let limits =
     {
-        MaximumJsonBytes = 65536
         CorePermitLimit = 4
         CoreQueueLimit = 8
         LoginPermitLimit = 5

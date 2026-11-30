@@ -113,7 +113,8 @@ let private byteBoundaries () =
         Expect.equal problem.Path "$.input" "An oversized prepared body fails at the body limit."
     | Ok _ -> failtest "A compact body beyond the HTTP limit must refuse."
 
-    let excessive = bytes (String.replicate Limits.MaximumInvocationBytes " " + source)
+    let excessive =
+        bytes (String.replicate ClaimCore.Cli.FrameReader.MaximumBytes " " + source)
 
     Expect.isError
         (Frames.admit excessive)
@@ -282,7 +283,8 @@ let boundedFrameReasons =
                 "{\"endpoint\":\"no.such.endpoint\",\"input\":{}}",
                 InvalidFrameReason.UnknownEndpoint
                 "{}", InvalidFrameReason.Schema
-                String('x', Limits.MaximumInvocationBytes + 1), InvalidFrameReason.TooLarge
+                String('x', ClaimCore.Cli.FrameReader.MaximumBytes + 1),
+                InvalidFrameReason.TooLarge
             ]
 
         for source, expected in samples do

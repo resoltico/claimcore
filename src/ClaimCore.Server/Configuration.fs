@@ -16,7 +16,6 @@ open ClaimCore.Server.Composition
 [<NoEquality; NoComparison>]
 type RequestGateLimits =
     {
-        MaximumJsonBytes: int
         CorePermitLimit: int
         CoreQueueLimit: int
         LoginPermitLimit: int
@@ -78,11 +77,6 @@ module Configuration =
 
     let private requestLimits () =
         {
-            MaximumJsonBytes =
-                boundedInt
-                    WebSetting.JsonLimit
-                    Limits.MaximumRequestBytes
-                    Limits.MaximumRequestBytes
             CorePermitLimit =
                 boundedInt
                     WebSetting.CorePermits

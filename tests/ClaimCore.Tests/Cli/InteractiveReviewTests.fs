@@ -1145,6 +1145,7 @@ let reminderReviewDetails =
                                     {
                                         Output = output
                                         Errors = errors
+                                        ReadConfirmation = None
                                         Review = console
                                     }
                                     processor

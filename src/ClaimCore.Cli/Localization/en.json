@@ -37,7 +37,7 @@
   "cli.family.shell": "Run interactive commands with one sign-in",
   "cli.family.version": "Display the product version",
   "cli.family.work": "Responsibility and handling summary",
-  "cli.help.call": "`call` reads one JSON request from stdin; `batch` reads one request per line.\nIf a change request has no operation ID, the CLI creates one and prints it.\nSee docs/integrating.md#cli-use for the exact request format and limits.",
+  "cli.help.call": "`call` reads one JSON request from stdin; `batch` reads one request per line.\nIf a change request has no operation ID, the CLI creates one and prints it.\nSee docs/integrating.md#cli-use for the exact request format and limits.\nUse each stdout frame for its request verdict and the batch exit for the whole run. At EOF, pending work (4) takes precedence over faults (3), refusals (2), and success (0). An uncertain write, cancellation, invalid framing that cannot be resumed, or failed output stops the batch. Failed machine output exits 3, or 4 if a write is unconfirmed.",
   "cli.help.commands": "Run {command} for commands.",
   "cli.help.dryRunUsage": "With --dry-run: {usage}",
   "cli.help.configuration": "Settings are saved in ~/.config/claimcore/profile.json. Environment variables override them.\nSecrets are never saved; supply them through a file.\nRun `claimcore configure --show` to see effective values and their sources.\nSee docs/integrating.md#cli-use.",

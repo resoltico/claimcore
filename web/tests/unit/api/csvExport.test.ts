@@ -143,3 +143,28 @@ it("constructs a Blob only for the current admitted owner and releases its objec
   saveCsvDownload({ bytes, filename: "claimcore-cases.csv" }, owner, () => null);
   expect(create).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  ['Application/JSON; charset="UTF-8"', false, "outcome"],
+  ["application/json", true, "deliveryFailure"],
+  ["application/json; nonsense", false, "deliveryFailure"],
+] as const)(
+  "checks JSON bytes and media on a CSV refusal (%s, duplicate=%s)",
+  async (media, duplicate, expected) => {
+    const rejection = {
+      diagnostic: { code: "TRAVERSAL_CHANGED", action: "READ_CURRENT", target: "cursor" },
+      advice: {
+        message: { messageId: "diagnostic.TRAVERSAL_CHANGED", arguments: [] },
+        action: "READ_CURRENT",
+      },
+    };
+    const body = JSON.stringify({ outcome: { kind: "REJECTED", rejection } });
+    const wire = duplicate ? body.replace("{", '{"outcome":null,') : body;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(wire, { headers: { "Content-Type": media } })),
+    );
+    const result = await requestCsvExport(request, "csrf", owner, () => owner);
+    expect(result.kind).toBe(expected);
+  },
+);

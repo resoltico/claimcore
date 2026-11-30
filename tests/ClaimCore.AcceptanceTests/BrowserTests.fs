@@ -433,12 +433,25 @@ let installationBindingTests =
             "Wrong-register preparation never dispatches"
 
         match refused.Result with
-        | ClaimCore.Cli.FrameResult.HostFailure failure ->
+        | ClaimCore.Cli.FrameResult.PreparationFailure {
+                                                           Step = ClaimCore.Cli.PreparationStep.Context
+                                                           Cause = ClaimCore.Cli.PreparationCause.HostFailure failure
+                                                       } ->
             Expect.equal
                 failure.Code
                 ClaimCore.Wire.HostFailureCode.InstallationMismatch
-                "Original installation is retained"
-        | _ -> failtest "Expected installation mismatch at the published CLI/service boundary."
+                "Preparation retains the host's installation refusal"
+
+            Expect.equal
+                failure.Phase
+                (Some ClaimCore.Wire.ExecutionPhase.NotStarted)
+                "Context reports the original phase"
+
+            Expect.equal
+                refused.Endpoint
+                (Some ClaimCore.Wire.Api.terminateOwnSessions.Id)
+                "Refusal identifies the intended command"
+        | _ -> failtest "Expected a context preparation failure for the foreign installation."
 
         let raw install =
             let input =

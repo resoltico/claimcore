@@ -18,6 +18,8 @@ type internal InteractiveConsole =
     }
 
 module internal CliConfirmation =
+    let publicationTimeout = TimeSpan.FromSeconds 5.
+
     let confirmed language answer =
         let words =
             match language with

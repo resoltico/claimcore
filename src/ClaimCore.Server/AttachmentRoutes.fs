@@ -4,7 +4,6 @@ open System
 open System.Threading
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Http
-open Microsoft.AspNetCore.Http.Features
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.Hosting
 open ClaimCore.Application
@@ -51,13 +50,6 @@ module internal AttachmentRoutes =
             | BodyProblem.BodyUnreadable
             | BodyProblem.BodyCancelled -> HostFailureReason.InputInvalid
 
-    let private uploadLimit maximum (context: HttpContext) =
-        match context.Features.Get<IHttpMaxRequestBodySizeFeature>() |> Option.ofObj with
-        | Some feature when not feature.IsReadOnly ->
-            feature.MaxRequestBodySize <- Nullable(int64 maximum)
-        | Some _ -> invalidOp "Upload body limits must be set before the request body is read."
-        | None -> ()
-
     let private withWorkload workload principal (context: HttpContext) token invoke =
         task {
             let admission = context.RequestServices.GetRequiredService<PrincipalAdmission>()
@@ -84,7 +76,9 @@ module internal AttachmentRoutes =
         (token: CancellationToken)
         =
         task {
-            uploadLimit (AttachmentTransport.maximumUploadBytes manifestLimit) context
+            HttpBody.setTransportLimit
+                (AttachmentTransport.maximumUploadBytes manifestLimit)
+                context
 
             match!
                 AttachmentMultipart.read
@@ -132,6 +126,8 @@ module internal AttachmentRoutes =
         token
         =
         task {
+            HttpBody.setTransportLimit manifestLimit context
+
             match! HttpBody.readWithin manifestLimit context.Request.Body token with
             | Error problem -> return Error(framingFailure token problem)
             | Ok bytes ->
@@ -161,7 +157,7 @@ module internal AttachmentRoutes =
                             | Outcome.Rejected refusal ->
                                 failure (
                                     AttachmentTransferFailure.Rejected(
-                                        HumanReplies.rejection refusal
+                                        HumanReplies.transferRejection refusal
                                     )
                                 )
                             | Outcome.Failed fault ->
@@ -172,7 +168,7 @@ module internal AttachmentRoutes =
         task {
             HttpHeaders.noStore context
 
-            let manifestLimit = configuration.RequestGate.MaximumJsonBytes
+            let manifestLimit = Limits.MaximumRequestBytes
             let upload = transfer = AttachmentTransfer.Upload
 
             let send (result: IResult) = result.ExecuteAsync context
@@ -188,14 +184,15 @@ module internal AttachmentRoutes =
                 else
                     ApiRoutes.admit configuration
 
-            match ApiRoutes.representation context, ApiRoutes.installationBinding context with
-            | _ when
-                Option.ofObj context.Request.Path.Value
-                <> Some(AttachmentTransport.path transfer)
-                ->
-                do! send (RouteSupport.hostFailure context HostFailureReason.EndpointMissing)
-            | _ when context.Request.Method <> "POST" ->
-                do! send (RouteSupport.hostFailure context HostFailureReason.MethodRejected)
+            let representation =
+                if upload then
+                    ApiRoutes.representation context
+                elif ApiRoutes.withoutRepresentation context then
+                    Ok Representation.defaultSelection
+                else
+                    Error()
+
+            match representation, ApiRoutes.installationBinding context with
             | _ when not (ApiRoutes.handshake context) ->
                 do! send (RouteSupport.hostFailure context HostFailureReason.ContractMismatch)
             | Error(), _

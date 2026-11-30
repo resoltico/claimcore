@@ -8,6 +8,7 @@ open System
 open System.IO
 open System.Threading
 open Microsoft.AspNetCore.Http
+open Microsoft.AspNetCore.Http.Features
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.Hosting
 open ClaimCore.Server.Composition
@@ -20,6 +21,19 @@ type BodyProblem =
 
 /// HTTP allocation and transport failure handling; pure payload decoding belongs to Wire.
 module HttpBody =
+    let internal setTransportLimit maximum (context: HttpContext) =
+        match context.Features.Get<IHttpMaxRequestBodySizeFeature>() |> Option.ofObj with
+        | Some feature when not feature.IsReadOnly ->
+            // Kestrel counts HTTP/1 chunk syntax as body bytes. The bounded reader
+            // below counts the admitted entity bytes and has its own deadline.
+            feature.MaxRequestBodySize <-
+                if context.Request.Headers.ContainsKey "Transfer-Encoding" then
+                    Nullable()
+                else
+                    Nullable(int64 maximum)
+        | Some _ -> invalidOp "Set body limits before consuming the request body."
+        | None -> ()
+
     let internal readWithin limit (stream: Stream) (ct: CancellationToken) =
         task {
             if limit < 1 then
@@ -67,6 +81,7 @@ module HttpBody =
 
     let readRequest limit (context: HttpContext) =
         task {
+            setTransportLimit limit context
             let services = context.RequestServices
 
             let stopping =

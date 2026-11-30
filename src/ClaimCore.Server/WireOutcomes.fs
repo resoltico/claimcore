@@ -67,7 +67,7 @@ type private CompleteCsvResult
                         ExportTransport.disposition filename
                     )
 
-                context.Response.Headers["ClaimCore-Installation"] <-
+                context.Response.Headers[ExportTransport.installationHeader] <-
                     Microsoft.Extensions.Primitives.StringValues(installation.ToString("D"))
 
                 context.Response.Headers.CacheControl <- "no-store, no-transform, max-age=0"
@@ -121,7 +121,7 @@ type private CompleteAttachmentResult
 module internal WebWire =
     let csv (bytes: byte array) filename installation nextCursor =
         if
-            bytes.Length > Limits.MaximumResponseBytes
+            bytes.Length > ExportTransport.MaximumObjectBytes
             || not (List.contains filename ExportTransport.filenames)
             || installation = Guid.Empty
         then

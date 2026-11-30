@@ -180,8 +180,8 @@ let private responseLabels () =
             for required in
                 [
                     "Missing selects DATA"
-                    "case-insensitive"
-                    "conflicting selections refuse before dispatch"
+                    "case-sensitive"
+                    "unknown selections refuse before dispatch"
                 ] do
                 Expect.stringContains
                     text

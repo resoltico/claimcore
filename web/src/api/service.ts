@@ -18,7 +18,7 @@ import {
   isEndpointResponse,
 } from "@contracts/client";
 import { operationTask } from "../protocol/taskCatalog";
-import { admitBytes } from "../protocol/schema";
+import { acceptsJsonMedia, admitBytes } from "../protocol/schema";
 import { isHostFailure, isObject } from "../protocol/client";
 export type * from "../protocol/types";
 export { isCurrentCase } from "../protocol/types";
@@ -56,10 +56,7 @@ const businessDateScope = (id: EndpointId): BusinessDateScope =>
   id === apiEndpoints.context ? "REQUESTER" : "RESOURCE";
 const responseLimit = strictByteProfile.maximumResponseBytes;
 const readJson = async (response: Response, signal: AbortSignal): Promise<unknown> => {
-  if (
-    response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() !==
-    "application/json"
-  ) {
+  if (!acceptsJsonMedia(response.headers)) {
     void response.body?.cancel().catch(() => undefined);
     return null;
   }
@@ -330,7 +327,7 @@ const uploadAttachment = (
       const observeDate = captureBusinessDateObserver("RESOURCE", credential);
       try {
         const response = await sendHttp(
-          { path: attachmentTransport.uploadPath, method: "POST" },
+          { path: attachmentTransport.uploadPath, method: attachmentTransport.method },
           {
             Accept: "application/json",
             "ClaimCore-Contract": consumerContractIdentity,

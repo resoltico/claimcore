@@ -6,6 +6,9 @@ The [catalog](../contracts/catalog.json) supplies meanings and choices. `claimco
 verbs and flags from task declarations.
 
 Use matching server, browser and CLI builds. Regenerate integrations when the contract identity changes.
+This wire revision preserves the current installation and recovery formats. Retain pending operation
+IDs and recovery files through the cutover. Check them under their original installation and account
+scope before retrying. Unreadable recovery records still require investigation.
 `claimcore version --json` includes `contractIdentity`, the lowercase SHA-256 identity used in
 the CLI's HTTPS requests. A typed HTTP 409 `CONTRACT_MISMATCH` can include
 `ClaimCore-Host-Contract` with the responding host's identity, including before account admission.
@@ -16,9 +19,38 @@ byte admission; interpretation, ownership and operation correlation remain consu
 strings and check declared Gregorian dates, scalar/UTF-8 bounds and complete pattern consumption. The
 generator refuses unsupported scalar formats and regex syntax rather than emitting an unchecked browser
 pattern. Its supported syntax is deliberately finite; it does not translate arbitrary native regexes.
-The browser checks response structure before observing dates or starting recovery. Its JSON parser
-does not preserve duplicate-member and numeric-lexeme evidence. Timestamp strings retain their
-precision. The native CLI decodes complete replies with its codecs.
+The browser and CLI admit response bytes before applying the endpoint structure. Timestamp strings
+retain their precision.
+
+## HTTP admission
+
+The OpenAPI extension `x-claimcore-json-profile` is part of the API identity. It defines the
+65,536-byte request cap (including upload manifests), the 4,194,304-byte JSON reply cap, and the
+JSON byte profile used by generated TypeScript consumers. The limits include whitespace. An
+otherwise valid body at the cap is admitted. An oversized request returns typed HTTP 413,
+including when no length was declared. An oversized reply cannot settle the request.
+
+Send one UTF-8 JSON document with no leading BOM. Objects and arrays count toward the 32-container
+depth limit, including the root container and empty containers. An attempted 33rd container is
+refused. Strings and decoded member names admit Unicode scalar values except noncharacters.
+An interior U+FEFF in a string is allowed. Escaped U+0000 is allowed in JSON strings and member names. Typed text fields can refuse it. Repeated decoded member names are refused even when
+their escapes differ. Numbers use integer spelling, with no fractional part or exponent, and
+must be in the inclusive range −9,007,199,254,740,991 to 9,007,199,254,740,991. JSON Schema
+applies after byte admission. Field constraints such as `x-claimcore-maxUtf8Bytes` can further
+restrict an otherwise admitted value.
+
+Send a single JSON Content-Type field, either `application/json` or `application/json; charset=utf-8`.
+Media and charset token matching is case-insensitive. A quoted charset is allowed. Repeated,
+comma-coalesced, malformed, unsupported and extra parameters are refused with HTTP 415. Apply the
+same admission to JSON responses. Multipart has its own boundary, part and identity encoding rules.
+
+API paths use exact spelling, including case. Query strings do not change route matching.
+Unknown API paths return typed HTTP 404. Wrong methods return typed HTTP 405 with the supported
+methods in `Allow`. On represented endpoints send at most one `ClaimCore-Representation` field with
+the exact token `HUMAN` or `DATA`. Field names are case-insensitive, and ordinary surrounding
+field whitespace is allowed. Omission selects DATA. Repeated, lowercase and list values are refused.
+CSV, attachment download and preview, and the host session and logout endpoints refuse this field.
+Attachment upload accepts it.
 
 ## Authenticate
 
@@ -357,7 +389,9 @@ Compare that filename with `delivery.name`. Keep delivery digests out of URLs, l
 Eligible previews use `image/png`, `image/jpeg` or `application/pdf` according to the verified bytes.
 The DATA field `previewCandidate` and the HUMAN **Try preview** control reflect the media profile of the
 verified bytes and canonical filename. Report preview readiness after decoding or rendering.
-Keep Download available if preview fails.
+Keep Download available if preview fails. JSON transfer refusals pair the authorized DATA diagnostic
+with HUMAN advice in `outcome.rejection`. Use `diagnostic.code` to distinguish resource access
+refusals from `ATTACHMENT_PREVIEW_UNAVAILABLE`.
 Use the returned attachment ID to distinguish same-name files. HUMAN row details provide the full
 ID.
 If an accessible file lacks a supported preview, the endpoint returns the typed
@@ -537,12 +571,14 @@ to free-text values such as references.
 `POST /api/export` is a separate media contract. Its closed `query` selects `case.list`,
 `case.summary`, `case.timeline`, `reminder.list` or `people.history`; `selection` uses that query's existing filters
 without `cursor` or `limit`. Bounded mode starts a fresh traversal. Supply the normal contract,
-authentication/origin/antiforgery and installation headers. CSV is not a representation token.
+authentication/origin/antiforgery and installation headers. Omit `ClaimCore-Representation` on export requests.
 
 A success is complete UTF-8 `text/csv` with identity content encoding, exact `Content-Length`, a fixed
 safe attachment filename and the confirmed `ClaimCore-Installation`. JSON failures retain typed
-Core refusal/fault meaning or bounded-export resource advice. OpenAPI describes both media bodies.
-Each successful response is buffered before delivery and bounded by the shared response-byte limit.
+Core refusal/fault meaning or bounded-export resource advice. A Core refusal contains
+`outcome.rejection.diagnostic` and `outcome.rejection.advice`. Check `diagnostic.code` for decisions.
+OpenAPI describes both media bodies and identifies headers required for CSV success only, including the installation binding.
+Each successful response is buffered before delivery and bounded by the CSV complete-object limit of 4,194,304 bytes.
 A successful empty list has a CSV header and zero data rows. An ungrouped case report retains
 its explicit overall zero-count row when the selection is empty. A refusal has a JSON body
 and no CSV download or completion headers.
@@ -595,8 +631,30 @@ claimcore schema response
 
 Human verbs, `call`, `batch`, `shell` and recovery commands are documented by their own help topics.
 For structured calls, inspect the invocation and response schemas before writing an adapter. Keep
-stdout machine frames separate from stderr guidance, and consume complete frames rather than partial
-chunks. A shell pipeline closing its output does not establish whether a write was accepted.
+stdout machine frames separate from stderr guidance. Each machine reply ends with LF. Batch input
+has a 131,072-byte allocation per frame excluding LF. A preceding CR counts, and EOF may end the
+last frame. Call counts all stdin bytes against the same allocation. Invocation and response
+schemas publish `x-claimcore-cli-framing`, including the wrapper depth and reply-byte headroom.
+The enclosed service payload follows the HTTP profile, including its outbound re-encoding limit.
+
+An attempted command that cannot obtain a required scope emits `NOT_SENT` with the attempted
+endpoint, any known operation ID and `result.preparationFailure`. Its step and cause distinguish an
+observed requester state and action, Core refusal, Core fault, host failure with its phase, and
+local admission or transport failure. A direct context read can successfully report a requester
+who cannot send the attempted action. The selected requester is checked again at execution.
+For named JSON verbs, confirmation guidance goes to stderr. Declining or abandoning consent emits
+one correlated `NOT_SENT` frame with step `CONFIRMATION` and exits 130. This includes handled SIGINT and SIGTERM while the confirmation prompt is active.
+In the shell, Ctrl-C returns to the command prompt after publishing the frame. SIGTERM publishes the
+frame before exiting when stdout is available.
+
+Use individual frames for per-request outcomes. At clean EOF batch returns 4 for pending or
+unresolved results, 3 for a definite fault, 2 for a refusal, or 0 for completed success, in that
+order. An empty batch completes with 0. A pending operation lookup does not stop later frames.
+An uncertain write, cancellation, unexpected internal failure, output failure, or an oversized
+line without a bounded delimiter stops processing. Earlier complete frames remain readable. A
+closed or incomplete machine stdout causes failure. An unconfirmed write preserves exit 4 and
+recovery guidance. Otherwise failed output exits 3, pre-dispatch cancellation exits 130, and
+an unexpected internal failure exits 70.
 
 Third-party clients should validate their own inputs and admit complete replies against the current
 contracts. Preserve integer spelling/precision and the declared UTF-8 byte profile; the OpenAPI

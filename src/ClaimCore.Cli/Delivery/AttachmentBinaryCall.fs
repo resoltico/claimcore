@@ -45,14 +45,13 @@ module internal AttachmentBinaryCall =
                 | CaseSelector.Reference _ -> None
 
             let headers = response.Content.Headers
-            let media = headers.ContentType |> Option.ofObj |> Option.map _.MediaType
 
             let uncached =
                 response.Headers.CacheControl
                 |> Option.ofObj
                 |> Option.exists (fun cache -> cache.NoStore && cache.NoTransform)
 
-            if media = Some "application/json" then
+            if RemoteServiceCall.acceptsJsonMedia headers then
                 do! response.Content.LoadIntoBufferAsync(int64 Limits.MaximumResponseBytes, token)
                 let! bytes = response.Content.ReadAsByteArrayAsync token
 
@@ -142,7 +141,7 @@ module internal AttachmentBinaryCall =
                 try
                     use request =
                         new HttpRequestMessage(
-                            HttpMethod.Post,
+                            AttachmentTransport.method,
                             Uri(access.Service, AttachmentTransport.downloadPath)
                         )
 

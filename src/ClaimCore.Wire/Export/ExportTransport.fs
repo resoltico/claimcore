@@ -4,10 +4,11 @@ open ClaimCore.Domain
 open ClaimCore.Application.Contracts
 open ClaimCore.Presentation
 open ClaimCore.Json
+open System.Net.Http
 
 [<RequireQualifiedAccess>]
 type ExportFailure =
-    | Rejected of HumanRejection
+    | Rejected of TransferRejection
     | Failed of CoreFault
     | LimitExceeded of HumanAdvice
     | ProcessingTimeout of HumanAdvice
@@ -18,11 +19,18 @@ type ExportPageWindow = { Limit: int; After: string option }
 
 /// A successful complete document is encoded directly as CSV; only failures have JSON grammar.
 module ExportTransport =
+    let method = HttpMethod.Post
+
     open Codec
     let token = "export"
     let path = "/api/" + token
     let mediaType = "text/csv; charset=utf-8"
     let successMediaType = "text/csv"
+
+    [<Literal>]
+    let MaximumObjectBytes = 4194304
+
+    let installationHeader = "ClaimCore-Installation"
     let pageSizeHeader = "ClaimCore-Export-Page-Size"
     let afterHeader = "ClaimCore-Export-After"
     let completeHeader = "ClaimCore-Export-Complete"
@@ -87,7 +95,7 @@ module ExportTransport =
                     (function
                     | ExportFailure.Rejected value -> Some value
                     | _ -> None)
-                    (record id |> field "rejection" id HumanDocumentCodecs.rejection)
+                    (record id |> field "rejection" id HumanReplies.transferRejectionCodec)
                 variant
                     "FAILED"
                     ExportFailure.Failed
