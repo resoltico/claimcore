@@ -232,7 +232,7 @@ it.each([
   "checks JSON bytes and media on an ordinary reply (%s, duplicate=%s)",
   async (media, duplicate, expected) => {
     const body = JSON.stringify(data);
-    const wire = duplicate ? body.replace("{", '{"representation":"DATA",') : body;
+    const wire = duplicate ? `{"representation":"DATA",${body.slice(1)}` : body;
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(new Response(wire, { headers: { "Content-Type": media } })),

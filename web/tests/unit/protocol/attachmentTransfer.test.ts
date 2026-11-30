@@ -208,7 +208,7 @@ test.each([
       },
     };
     const body = JSON.stringify({ outcome: { kind: "REJECTED", rejection } });
-    const wire = duplicate ? body.replace("{", '{"outcome":null,') : body;
+    const wire = duplicate ? `{"outcome":null,${body.slice(1)}` : body;
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
