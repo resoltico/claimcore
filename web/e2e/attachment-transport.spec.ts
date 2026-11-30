@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { request } from "node:https";
 import type { IncomingMessage } from "node:http";
 import { consumerContractIdentity, strictByteProfile, type ResponseFor } from "@contracts/client";
@@ -17,10 +18,12 @@ const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex
 const wire = async (page: Page) => {
   const publicOrigin = new URL(page.url()).origin;
   const backend = new URL(process.env["CLAIMCORE_WEB_E2E_BACKEND_URL"]!);
+  const caFile = process.env["CLAIMCORE_WEB_E2E_BACKEND_CA_FILE"];
   // This test bypasses the synthetic relay to control the actual Kestrel socket.
-  if (backend.protocol !== "https:" || !["localhost", "127.0.0.1"].includes(backend.hostname)) {
-    throw new Error("Expected the published loopback HTTPS fixture.");
+  if (backend.protocol !== "https:" || backend.hostname !== "localhost" || caFile === undefined) {
+    throw new Error("Expected the published loopback HTTPS fixture and its trust root.");
   }
+  const ca = await readFile(caFile);
   const token = await sessionToken(page);
   const installation = await installationId(page, token);
   const cookies = await page.context().cookies(publicOrigin);
@@ -44,7 +47,7 @@ const wire = async (page: Page) => {
       {
         method: "POST",
         headers: { ...common, ...headers },
-        rejectUnauthorized: false,
+        ca,
         agent: false,
       },
       reply.resolve,
