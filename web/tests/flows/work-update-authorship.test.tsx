@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import {
   caseSubject,
   caseDocumentInput,
@@ -292,7 +293,7 @@ it("closed-case summary succeeds without reauthoring its unavailable assignee", 
         screen: { regions: [] },
         subject: {
           kind: "REVIEW",
-          confirmation: { kind: "CASE_REFERENCE", reference: "CC-VM34-E7HP-NXSN-15B1-79" },
+          confirmation: { kind: "ACKNOWLEDGEMENT" },
           consequence: "ROUTINE",
         },
         actions: [],
@@ -301,14 +302,14 @@ it("closed-case summary succeeds without reauthoring its unavailable assignee", 
         nextCursor: null,
         basis: closed.basis,
         disclosure: "CURRENT",
-      };
+      } as const;
       if (requestAddress(url) === "/api/operation.preview") {
         return reply("operation.preview", {
           representation: "HUMAN",
           operationId: request.operationId,
           outcome: {
             kind: "REVIEWED",
-            review: { document, presentation: { changes: [], unchanged: [] } },
+            review: withReviewContext({ document, presentation: { changes: [] } }, request),
           },
         });
       }

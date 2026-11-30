@@ -1,3 +1,4 @@
+import { withReviewContext } from "./review-context.fixtures";
 import { operationAffordance, reviewSeeds } from "./affordances.fixtures";
 import type { HumanReview } from "@contracts/client";
 import { workBasis } from "./inputs";
@@ -13,16 +14,26 @@ const basis = { kind: "SNAPSHOT", observation: workBasis } as const;
 /** Interaction fixtures borrow only declared binding metadata; independent policy and rendering oracles live in their focused tests. */
 export const peopleReview = (input: PeopleInput): HumanReview => {
   const task = taskForCommand(input);
+  let confirmation: Extract<
+    HumanReview["document"]["subject"],
+    { kind: "REVIEW" }
+  >["confirmation"] = {
+    kind: "ACKNOWLEDGEMENT",
+  };
+  if (
+    input.task === "people.admit" &&
+    typeof input.inputs["input:principal.subject"] === "string"
+  ) {
+    confirmation = { kind: "PRINCIPAL", confirmationText: input.inputs["input:principal.subject"] };
+  } else if (task.consequence === "IRREVERSIBLE") {
+    confirmation = { kind: "OPERATION", operationId: input.operationId };
+  }
   return {
     document: {
       screen: { regions: [] },
       subject: {
         kind: "REVIEW",
-        confirmation:
-          input.task === "people.admit" &&
-          typeof input.inputs["input:principal.subject"] === "string"
-            ? { kind: "PRINCIPAL", confirmationText: input.inputs["input:principal.subject"] }
-            : { kind: "OPERATION", operationId: input.operationId },
+        confirmation,
         consequence: task.consequence,
       },
       actions: [operationAffordance(input.task, input.binding, reviewSeeds(input.inputs), [])],
@@ -32,7 +43,7 @@ export const peopleReview = (input: PeopleInput): HumanReview => {
       basis,
       disclosure: "CURRENT",
     },
-    presentation: { changes: [], unchanged: [] },
+    presentation: { changes: [] },
   };
 };
 export const peoplePreview = () =>
@@ -46,7 +57,10 @@ export const peoplePreview = () =>
       value: {
         representation: "HUMAN",
         operationId: prepared.input.operationId,
-        outcome: { kind: "REVIEWED", review: peopleReview(prepared.input as PeopleInput) },
+        outcome: {
+          kind: "REVIEWED",
+          review: withReviewContext(peopleReview(prepared.input as PeopleInput)),
+        },
       },
     });
   });

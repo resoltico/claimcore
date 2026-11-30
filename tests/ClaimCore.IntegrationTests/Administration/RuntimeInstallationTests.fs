@@ -263,12 +263,7 @@ let private retarget () =
                 do!
                     refused (fun () ->
                         task {
-                            let! _ =
-                                runtime.Housekeep(
-                                    (fun instant ->
-                                        System.DateOnly.FromDateTime instant.UtcDateTime),
-                                    token
-                                ) in
+                            let! _ = runtime.Housekeep token in
 
                             return ()
                         })

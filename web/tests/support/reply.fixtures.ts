@@ -1,3 +1,4 @@
+import { withReviewContext } from "./review-context.fixtures";
 import { installationActions, requesterLinks, activeRequester } from "./human-requester.fixtures";
 import {
   type DocumentSubject,
@@ -83,10 +84,7 @@ const caseReview: HumanReview = {
     screen: empty,
     subject: {
       kind: "REVIEW",
-      confirmation: {
-        kind: "CASE_REFERENCE",
-        reference: "CC-55KW-SSJ4-8HMS-G1BH-73",
-      },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -105,7 +103,6 @@ const caseReview: HumanReview = {
   },
   presentation: {
     changes: [],
-    unchanged: [],
   },
 };
 const peopleReview: HumanReview = {
@@ -113,10 +110,7 @@ const peopleReview: HumanReview = {
     screen: empty,
     subject: {
       kind: "REVIEW",
-      confirmation: {
-        kind: "OPERATION",
-        operationId,
-      },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -130,7 +124,6 @@ const peopleReview: HumanReview = {
   },
   presentation: {
     changes: [],
-    unchanged: [],
   },
 };
 type Subject = "CASE" | "PEOPLE";
@@ -258,7 +251,7 @@ const replies: Replies = {
     operationId,
     outcome: {
       kind: "REVIEWED",
-      review: subject === "CASE" ? caseReview : peopleReview,
+      review: withReviewContext(subject === "CASE" ? caseReview : peopleReview),
     },
   }),
   "operation.get": () => ({

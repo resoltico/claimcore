@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 import {
   installationActions,
@@ -71,10 +72,11 @@ it.each(["CASE", "PEOPLE"] as const)(
           : operationPreviewRequest.operationId,
         outcome: {
           kind: "REVIEWED",
-          review:
+          review: withReviewContext(
             operationPreviewRequest.binding.kind === "CASE"
               ? closeReview
               : peopleReview(operationPreviewRequest as Parameters<typeof peopleReview>[0]),
+          ),
         },
       };
       return Promise.resolve(

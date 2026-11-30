@@ -65,16 +65,18 @@ module ReceiptCodecs =
         |> field "snapshot" _.Snapshot disclosure
 
     let private peopleEffect =
-        (record (fun act id position ->
+        (record (fun act id position assignmentChanged ->
             {
                 PeopleReceiptEffect.Act = act
                 Id = id
                 Position = position
+                AssignmentChanged = assignmentChanged
             })
         : Fields<PeopleReceiptEffect, _>)
         |> field "act" _.Act (TaskVocabulary.forSubject ActSubject.People)
         |> field "id" _.Id LedgerCodecs.effectId
         |> field "position" _.Position LedgerCodecs.effectPosition
+        |> optionalField "assignmentChanged" _.AssignmentChanged boolean
         |> build
         |> named "PeopleReceiptEffect"
 

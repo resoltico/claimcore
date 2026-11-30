@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { act, fireEvent, within } from "@testing-library/react";
 import { service } from "../../../../src/api/service";
 import { operationAffordance } from "../../../support/affordances.fixtures";
@@ -609,7 +610,7 @@ const mockWithdrawalReview = () =>
         operationId: prepared.input.operationId,
         outcome: {
           kind: "REVIEWED",
-          review: {
+          review: withReviewContext({
             ...closeReview,
             document: {
               ...closeReview.document,
@@ -617,11 +618,11 @@ const mockWithdrawalReview = () =>
                 ...closeReview.document.subject,
                 kind: "REVIEW",
                 consequence: "STEWARDSHIP",
-                confirmation: { kind: "CASE_REFERENCE", reference: "CC-3PBY-1JRP-Z70W-2VXH-71" },
+                confirmation: { kind: "ACKNOWLEDGEMENT" },
               },
               actions: [withdrawalAction],
             },
-          },
+          }),
         },
       },
     }),

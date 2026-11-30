@@ -10,6 +10,7 @@ open System
 open System.Threading
 open Npgsql
 open ClaimCore.Application.Contracts
+open ClaimCore.Domain
 
 module internal RegisterMaintenanceStore =
     let read connection token =
@@ -228,7 +229,7 @@ module internal RegisterMaintenanceStore =
                     do! OwnerAdmission.require connection token
                     let! _ = Transactions.configure connection Transactions.timeouts token
                     let! position, observed = Transactions.head connection token
-                    let! installation = Baseline.require connection token
+                    let! installation, zone = Baseline.requireWithZone connection token
 
                     use! _cipher =
                         Baseline.loadCipher connection installation.InstallationId masterKey token
@@ -240,9 +241,7 @@ module internal RegisterMaintenanceStore =
                         if pending then
                             match reopening with
                             | Some(generation, target, date) when
-                                (BusinessCalendar.resolve installation.BusinessTimeZone).DateAt
-                                    observed
-                                    =
+                                BusinessTime.dateAt (BusinessCalendar.civilTime zone) observed =
                                     date
                                 ->
                                 let! cleared =

@@ -1,3 +1,4 @@
+import { withReviewContext } from "./review-context.fixtures";
 import { operationAffordance, reviewSeeds } from "./affordances.fixtures";
 import type {
   DocumentSubject,
@@ -26,7 +27,7 @@ export const humanReviewEnvelope = (
     operationId: command.operationId,
     outcome: {
       kind: "REVIEWED",
-      review: {
+      review: withReviewContext({
         document: {
           screen,
           subject: {
@@ -47,7 +48,7 @@ export const humanReviewEnvelope = (
           disclosure: "CURRENT",
         },
         presentation,
-      },
+      }),
     },
   } as ResponseFor<"operation.preview", "HUMAN">;
   if (operationPreviewReply.representation !== "HUMAN") {

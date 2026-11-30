@@ -55,7 +55,7 @@ const review: HumanReview = {
     subject: {
       kind: "REVIEW",
       consequence: "ROUTINE",
-      confirmation: { kind: "CASE_REFERENCE", reference: "CC-55KW-SSJ4-8HMS-G1BH-73" },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
     },
     actions: [
       operationAffordance(
@@ -81,6 +81,13 @@ const review: HumanReview = {
                 value: "CC-55KW-SSJ4-8HMS-G1BH-73",
               }),
             ],
+          },
+        },
+        {
+          role: "NOTICE",
+          content: {
+            kind: "NOTICE",
+            notices: [{ messageId: "task.case.correct.meaning", tone: "INFO" }],
           },
         },
         details([
@@ -139,13 +146,13 @@ const peopleReviewModel = (kind: "INSTALLATION" | "CASE") => {
       ...closeReview.document,
       subject: {
         kind: "REVIEW",
-        confirmation: { kind: "OPERATION", operationId },
+        confirmation: { kind: "ACKNOWLEDGEMENT" },
         consequence: "ROUTINE",
       },
       actions: [
         operationAffordance(
           "people.grant",
-          { kind: "PEOPLE", expectedRevision: 1, actorId: "10000000-0000-4000-8000-000000000099" },
+          { kind: "PEOPLE", expectedRevision: 1, actorId: "10000000-0000-7000-8000-000000000001" },
           {},
           [],
         ),
@@ -240,11 +247,6 @@ it.each(localized)(
                 after: { kind: "PARTY", value: "KEEP" },
               },
             ],
-            unchanged: [
-              { key: "registration", labelId: "group.registration.label" },
-              { key: "decision", labelId: "group.decision.label" },
-              { key: "payment", labelId: "group.payment.label" },
-            ],
           },
         })}
       />,
@@ -334,13 +336,13 @@ it("shows Core profile changes rather than recomputing proposed values from auth
       ...closeReview.document,
       subject: {
         kind: "REVIEW",
-        confirmation: { kind: "OPERATION", operationId },
+        confirmation: { kind: "ACKNOWLEDGEMENT" },
         consequence: "ROUTINE",
       },
       actions: [
         operationAffordance(
           "people.setProfile",
-          { kind: "PEOPLE", expectedRevision: 1, actorId: "10000000-0000-4000-8000-000000000099" },
+          { kind: "PEOPLE", expectedRevision: 1, actorId: "10000000-0000-7000-8000-000000000001" },
           {},
           [],
         ),
@@ -364,7 +366,6 @@ it("shows Core profile changes rather than recomputing proposed values from auth
           after: { kind: "TEXT", value: "Core proposed contact" },
         },
       ],
-      unchanged: [],
     },
   };
   render(<ReviewDialog model={model(input, proposed)} />);

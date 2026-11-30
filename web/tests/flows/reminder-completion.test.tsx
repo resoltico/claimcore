@@ -1,4 +1,4 @@
-import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
+import { withReviewContext } from "../support/review-context.fixtures";
 import { within } from "@testing-library/react";
 import { Page } from "../../src/ui/Page";
 import { selectRowAction } from "../support/workspace-actions";
@@ -146,12 +146,12 @@ const setup = () => {
         operationId: prepared.input.operationId,
         outcome: {
           kind: "REVIEWED",
-          review: {
+          review: withReviewContext({
             document: {
               screen: { regions: [] },
               subject: {
                 kind: "REVIEW",
-                confirmation: { kind: "CASE_REFERENCE", reference: fixtureReference },
+                confirmation: { kind: "ACKNOWLEDGEMENT" },
                 consequence: "ROUTINE",
               },
               actions: [
@@ -161,7 +161,7 @@ const setup = () => {
                     kind: "REMINDER",
                     target: { kind: "ID", caseId: current.subject.caseId },
                     reminderId,
-                    expectedRevision: 0,
+                    expectedRevision: 3,
                   },
                   {},
                   [],
@@ -182,9 +182,8 @@ const setup = () => {
                   after: { kind: "CODE", vocabulary: "reminderState", token: "COMPLETED" },
                 },
               ],
-              unchanged: [],
             },
-          },
+          }),
         },
       },
     }),

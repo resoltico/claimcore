@@ -1,4 +1,4 @@
-import { caseReference as fixtureReference } from "../support/service-foundation.fixtures";
+import { withReviewContext } from "../support/review-context.fixtures";
 import {
   caseSubject,
   caseDocumentInput,
@@ -82,12 +82,12 @@ const preview = () => {
     representation: "HUMAN",
     outcome: {
       kind: "REVIEWED",
-      review: {
+      review: withReviewContext({
         document: {
           screen: { regions: [] },
           subject: {
             kind: "REVIEW",
-            confirmation: { kind: "CASE_REFERENCE", reference: fixtureReference },
+            confirmation: { kind: "ACKNOWLEDGEMENT" },
             consequence: task.consequence,
           },
           actions: [
@@ -117,9 +117,8 @@ const preview = () => {
               after: { kind: "PARTY", value: reviewCanary },
             },
           ],
-          unchanged: [],
         },
-      },
+      }),
     },
   });
 };

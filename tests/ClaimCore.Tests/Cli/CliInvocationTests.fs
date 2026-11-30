@@ -538,6 +538,8 @@ let private peoplePreviewFrame
     let review =
         {
             OperationReview.ChangesOwnSignInIdentity = false
+            PaymentPayees = []
+            PeopleAccess = None
             Task = input.Task
             Binding = (Submissions.command input).Binding
             Opening = None

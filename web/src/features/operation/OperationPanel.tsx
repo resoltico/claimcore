@@ -5,7 +5,7 @@ import { useReviewEntry } from "./useReviewEntry";
 import { SubjectHeader } from "../../ui/SubjectHeader";
 import { Entries } from "../../ui/regions/Entries";
 import { DateEntryDraftContext } from "../../components/DateEntryDraftContext";
-import type { HumanDocument } from "@contracts/client";
+import type { HumanDocument, PresentedEntry } from "@contracts/client";
 import { useSettingsDetour } from "../../hooks/SettingsDetourContext";
 import { IconButton } from "../../ui/IconButton";
 import { Button } from "../../ui/Button";
@@ -123,6 +123,7 @@ type Props = Omit<OperationFormProps, "onAct" | "model"> & {
   model: OperationModel;
   disclosureAvailable?: boolean;
   open?: boolean;
+  entryFacts?: ReadonlyArray<PresentedEntry> | undefined;
   person?: HumanDocument;
   completionAnchor?: React.RefObject<HTMLElement | null>;
 };
@@ -146,6 +147,7 @@ const DiscardDialog = ({ model, onClose, pending, setPending }: DialogProps) => 
   return (
     <Dialog
       navigationGuard
+      focusClose
       title={p.text("ui.changeActTitle")}
       closeLabel={p.text("ui.keepEditing")}
       description={p.text(description)}
@@ -482,6 +484,17 @@ const useCompletionAnchor = ({ model, disclosureAvailable, completionAnchor }: P
     : completionAnchor;
 };
 
+const EditorEntryFacts = ({ props }: { props: Props }) => {
+  if (
+    props.entryFacts === undefined ||
+    props.current === null ||
+    !hasCurrentDisclosure(props.model, props.disclosureAvailable)
+  ) {
+    return null;
+  }
+  return <Entries entries={props.entryFacts} timeZone={props.current.basis.observation.timeZone} />;
+};
+
 export const OperationPanel = (props: Props) => {
   const { model, disclosureAvailable = true, open = true } = props;
   const p = usePresentation();
@@ -505,6 +518,7 @@ export const OperationPanel = (props: Props) => {
       <OperationReview
         model={model}
         paused={!props.offered.includes(model.entry.kind)}
+        current={hasCurrentDisclosure(model, disclosureAvailable) ? props.current : null}
         showsSubject={props.current !== null && model.task.subject === "CASE"}
       >
         {(review) => (
@@ -564,6 +578,7 @@ export const OperationPanel = (props: Props) => {
               />
             }
           >
+            {review === null ? <EditorEntryFacts props={props} /> : null}
             <OperationSurface props={{ ...props, ...selection, formId }} review={review} />
             <FreshPrecondition model={model} />
           </WorkDialog>

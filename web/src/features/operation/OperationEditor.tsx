@@ -121,6 +121,7 @@ export const OperationEditor = (props: OperationEditorProps) => {
         model={model}
         current={current}
         offered={offered}
+        entryFacts={props.entryFacts}
         disclosureAvailable={props.disclosureAvailable !== false}
         onClose={navigation.close}
       />

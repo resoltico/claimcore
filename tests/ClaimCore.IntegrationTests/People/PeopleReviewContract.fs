@@ -292,7 +292,7 @@ let internal grantReviewTarget fixture =
                 (id fixture 12)
                 target
                 {
-                    Role = Role.CaseRegistrar
+                    Role = Role.CaseReader
                     Scope = GrantTarget.Installation
                 }
                 true
@@ -354,6 +354,24 @@ let internal assertGrantRevocation fixture (review: OperationReview) =
             "The current profile remains available"
     | _ -> failtest "Person description required"
 
+    let access =
+        review.PeopleAccess
+        |> Option.defaultWith (fun () -> failtest "Missing effective access review.")
+
+    let selected = ReviewedAccessScope.SelectedCase(CaseFixtures.caseId (id fixture 10))
+
+    Expect.equal access.AssignmentChanged (Some true) "The scoped assignment is removed"
+
+    Expect.contains
+        access.Capabilities
+        {
+            Scope = selected
+            Capability = Capability.ReadCase
+            Before = true
+            After = true
+        }
+        "An installation assignment still grants access to the selected case"
+
     let target =
         match review.Target with
         | ReviewTarget.Person actor -> actor |> Option.map _.ActorId
@@ -395,7 +413,7 @@ let internal peopleGrantReview fixture =
             (set
                 [
                     {
-                        Role = Role.CaseRegistrar
+                        Role = Role.CaseReader
                         Scope = Scope.Installation
                     }
                     {
@@ -404,6 +422,68 @@ let internal peopleGrantReview fixture =
                     }
                 ])
             "Preview changes neither the touched nor inherited grants"
+
+        let owner = core fixture fixture.Owner
+        let! revoked = Service.executeSubmission owner input CancellationToken.None
+        acceptedPeople revoked
+
+        let! access = inspectPeople fixture target CancellationToken.None
+
+        Expect.isTrue
+            (Access.can
+                target
+                (access |> Result.defaultWith (string >> failtest))
+                Capability.ReadCase
+                (Scope.Case(CaseFixtures.caseId (id fixture 10))))
+            "Readback confirms that access survives the scoped revocation"
+
+        let! repeated =
+            personSubmission
+                fixture.Store
+                (id fixture 15)
+                target
+                None
+                "people.revoke"
+                (Submissions.grant
+                    {
+                        Role = Role.CaseReader
+                        Scope = caseGrant fixture "review-case"
+                    })
+
+        let! preview, _ = peopleReview fixture fixture.Owner repeated
+
+        match preview.Outcome with
+        | Outcome.Succeeded(Previewed.Reviewed review) ->
+            Expect.equal
+                (review.PeopleAccess |> Option.bind _.AssignmentChanged)
+                (Some false)
+                "A fresh repeat is a recorded assertion with no assignment change"
+        | _ -> failtest "The repeat must remain reviewable."
+
+        let requireRecorded (receipt: OperationReceipt) =
+            match receipt.Subject with
+            | ReceiptSubject.People subject ->
+                Expect.equal
+                    (subject.Effects |> List.map _.AssignmentChanged)
+                    [ Some false ]
+                    "The retained effect is described against its historical predecessor."
+            | _ -> failtest "Expected a people receipt."
+
+        let! recorded = Service.executeSubmission owner repeated CancellationToken.None
+        requireRecorded (accepted recorded)
+
+        let! exact = Service.executeSubmission owner repeated CancellationToken.None
+
+        match exact.Outcome with
+        | ExecuteResult.AlreadyAccepted receipt -> requireRecorded receipt
+        | _ -> failtest "The exact retry must settle the same operation."
+
+        let! lookup =
+            Service.operationGet owner { OperationId = repeated.OperationId } CancellationToken.None
+
+        match lookup.Outcome with
+        | Outcome.Succeeded(OperationLookupResult.Accepted(receipt, _)) -> requireRecorded receipt
+        | _ -> failtest "Lookup must return the retained effect."
     }
 
 let internal peopleReviewRechecks fixture =

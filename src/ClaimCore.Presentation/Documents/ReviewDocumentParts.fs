@@ -16,7 +16,16 @@ module internal ReviewDocumentParts =
                     Prominence.Primary
                     (PresentedValue.Message("task." + TaskId.token review.Task + ".label"))
                 match principal, review.Target with
-                | Some principal, _ -> yield! ScreenEntries.principalIdentity principal
+                | Some principal, _ ->
+                    let kind, _, _ = PrincipalKey.parts principal
+
+                    ScreenEntries.value
+                        "principalKind"
+                        "field.principal.kind.label"
+                        Prominence.Primary
+                        (ScreenEntries.code PrincipalKind.vocabulary kind)
+
+                    yield! ScreenEntries.principalIdentity principal
                 | None, ReviewTarget.Case(_, reference) ->
                     ScreenEntries.value
                         "reference"
@@ -36,13 +45,34 @@ module internal ReviewDocumentParts =
                         Prominence.Primary
                         (ScreenEntries.optional PresentedValue.Actor actor)
                 match review.Binding with
-                | Binding.Attachment(_, attachmentId) ->
-                    ScreenEntries.value
-                        "attachmentId"
-                        "field.attachmentId.label"
-                        Prominence.Secondary
-                        (PresentedValue.Identifier(AttachmentId.format attachmentId))
+                | Binding.Reminder(_, reminder, _) ->
+                    let selected =
+                        review.Changes
+                        |> List.tryPick (fun part ->
+                            match part.Description with
+                            | PartDescription.Reminder description when
+                                part.PartId = ReminderId.value reminder
+                                ->
+                                description.Plans.Before
+                            | _ -> None)
+
+                    match selected with
+                    | Some plan ->
+                        ScreenEntries.value
+                            "reminderAction"
+                            "field.reminderAction.label"
+                            Prominence.Primary
+                            (PresentedValue.Text(ReminderAction.format plan.Action))
+
+                        ScreenEntries.value
+                            "reminderDueDate"
+                            "field.reminderDueDate.label"
+                            Prominence.Secondary
+                            (PresentedValue.Date plan.Due)
+                    | None -> ()
                 | _ -> ()
+
+
             ]
 
         let identity =
@@ -81,13 +111,6 @@ module internal ReviewDocumentParts =
             | Binding.Link _
             | Binding.Note _ -> []
 
-        let sections =
-            described.Effects
-            @ (if described.Unchanged.IsEmpty then
-                   []
-               else
-                   [ ScreenEntries.section "label.unchanged" described.Unchanged ])
-
         let operationIdentity =
             operationId
             |> Option.map (fun (operationId: System.Guid) ->
@@ -100,26 +123,41 @@ module internal ReviewDocumentParts =
 
         let partIdentities =
             review.Changes
-            |> List.map (fun part ->
-                ScreenEntries.partIdentity (PartDescription.kind part.Description) part.PartId)
+            |> List.choose (fun part ->
+                match part.Description with
+                | PartDescription.Payment _ -> None
+                | _ ->
+                    Some(
+                        ScreenEntries.partIdentity
+                            (PartDescription.kind part.Description)
+                            part.PartId
+                    ))
 
-        let details =
-            operationIdentity
-            @ partIdentities
-            @ reviewedVersion
-            @ (sections |> List.collect _.Entries |> List.filter ScreenEntries.technical)
+        let childIdentity =
+            ReviewIdentity.child review.Binding
+            |> Option.map (fun (key, label, id) ->
+                ScreenEntries.value
+                    key
+                    label
+                    Prominence.Detail
+                    (PresentedValue.Identifier(id.ToString("D"))))
+            |> Option.toList
 
-        let facts =
-            sections
-            |> List.map (fun section ->
-                { section with
-                    Entries = section.Entries |> List.filter (ScreenEntries.technical >> not)
-                })
+        let details = operationIdentity @ childIdentity @ partIdentities @ reviewedVersion
 
         let notices =
             [
                 match review.Target with
                 | ReviewTarget.Opening -> ()
+                | ReviewTarget.Person _ when
+                    review.PeopleAccess
+                    |> Option.exists (fun access -> access.AssignmentChanged = Some false)
+                    ->
+                    {
+                        MessageId = "label.review.noAssignmentChange"
+                        Reason = None
+                        Tone = NoticeTone.Info
+                    }
                 | _ ->
                     {
                         MessageId = PresentationKeys.consequence review.Task
@@ -150,7 +188,6 @@ module internal ReviewDocumentParts =
                                None
                                (RegionContent.Notice notices)
                        ])
-                @ ScreenEntries.factRegions facts
                 @ (if details.IsEmpty then
                        []
                    else
@@ -187,17 +224,7 @@ module internal ReviewDocumentParts =
                         | _ -> true))
                 |> List.map (fun input -> TaskInputPresentation.messageKey input.Input "label")
 
-        let presentation: ReviewPresentation =
-            {
-                Changes = described.Changes
-                NotEntered = notEntered
-                Unchanged =
-                    described.Unchanged
-                    |> List.map (fun entry ->
-                        {
-                            PresentedField.Key = entry.Key
-                            LabelId = entry.LabelId
-                        })
-            }
-
-        screen, presentation
+        screen,
+        { described with
+            NotEntered = notEntered
+        }

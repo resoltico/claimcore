@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import {
   caseSubject,
   caseDocumentInput,
@@ -389,17 +390,14 @@ it("seeds the bounded conflict range, pages its issued cursor, and explicitly re
           representation: "HUMAN",
           outcome: {
             kind: "REVIEWED",
-            review: {
+            review: withReviewContext({
               document: {
                 screen: {
                   regions: [],
                 },
                 subject: {
                   kind: "REVIEW",
-                  confirmation: {
-                    kind: "CASE_REFERENCE",
-                    reference: "CC-55KW-SSJ4-8HMS-G1BH-73",
-                  },
+                  confirmation: { kind: "ACKNOWLEDGEMENT" },
                   consequence: task.consequence,
                 },
                 actions: [
@@ -438,9 +436,8 @@ it("seeds the bounded conflict range, pages its issued cursor, and explicitly re
                     },
                   },
                 ],
-                unchanged: [],
               },
-            },
+            }),
           },
         }),
       );

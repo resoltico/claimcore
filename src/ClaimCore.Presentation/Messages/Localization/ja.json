@@ -4963,5 +4963,65 @@
     "text": "追加の読み込み中に登録簿が変更された場合は、最初のページからやり直してください。",
     "source": "6a6641f6f2ee",
     "machineMade": true
+  },
+  "label.review.exactInstruction": {
+    "text": "確認するには、{target} を表示どおりに入力してください。",
+    "source": "3241d11f8772",
+    "machineMade": true
+  },
+  "label.review.exactMismatch": {
+    "text": "値が一致しません。大文字と小文字を区別し、表示どおりに入力してください。",
+    "source": "bd3b4a2950e3",
+    "machineMade": true
+  },
+  "label.review.acknowledgement": {
+    "text": "確認して、レビューした変更を記録してください。",
+    "source": "f41997fa36ab",
+    "machineMade": true
+  },
+  "label.review.formerPayment": {
+    "text": "以前の支払記録",
+    "source": "d894c701f9ce",
+    "machineMade": true
+  },
+  "label.review.recordedPayment": {
+    "text": "記録する支払",
+    "source": "2d3401520fe4",
+    "machineMade": true
+  },
+  "label.review.installationAccess": {
+    "text": "インストール全体の権限",
+    "source": "68f5c846337a",
+    "machineMade": true
+  },
+  "label.review.selectedCaseAccess": {
+    "text": "選択した案件での権限",
+    "source": "5a77abb3aeb3",
+    "machineMade": true
+  },
+  "label.review.otherCaseAccess": {
+    "text": "他の案件への割り当てによる権限",
+    "source": "e11ffb8a56da",
+    "machineMade": true
+  },
+  "label.review.accessAvailable": {
+    "text": "利用可能",
+    "source": "e674447337e8",
+    "machineMade": true
+  },
+  "label.review.accessUnavailable": {
+    "text": "利用不可",
+    "source": "ca1844969742",
+    "machineMade": true
+  },
+  "label.review.noAssignmentChange": {
+    "text": "ロールの割り当ては変わりません。",
+    "source": "a7cb890e5f37",
+    "machineMade": true
+  },
+  "label.review.recordedNoAssignmentChange": {
+    "text": "リクエストを記録しました。ロールの割り当ては変わりませんでした。",
+    "source": "477f33873008",
+    "machineMade": true
   }
 }

@@ -81,11 +81,13 @@ let internal people =
         [
             {
                 PeopleReceiptEffect.Act = (TaskId.ofLiteral "people.register")
+                AssignmentChanged = None
                 Id = EffectId.create receipt.OperationId 0 |> Option.get
                 Position = EffectPosition.create receipt.Position.Sequence 0 |> Option.get
             }
             {
                 PeopleReceiptEffect.Act = (TaskId.ofLiteral "people.setProfile")
+                AssignmentChanged = None
                 Id = EffectId.create receipt.OperationId 1 |> Option.get
                 Position = EffectPosition.create receipt.Position.Sequence 1 |> Option.get
             }

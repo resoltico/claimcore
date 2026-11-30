@@ -35,6 +35,7 @@ module HumanDocumentCodecs =
         tagged
             "ConfirmationTarget"
             [
+                unitVariant "ACKNOWLEDGEMENT" ConfirmationTarget.Acknowledgement
                 variant
                     "CASE_REFERENCE"
                     ConfirmationTarget.CaseReference
@@ -118,11 +119,15 @@ module HumanDocumentCodecs =
                 "REVIEW"
                 DocumentSubject.Review
                 (function
-                | DocumentSubject.Review(a, b) -> Some(a, b)
+                | DocumentSubject.Review(a, b, c) -> Some(a, b, c)
                 | _ -> None)
-                (record (fun a b -> a, b)
-                 |> field "confirmation" fst confirmation
-                 |> field "consequence" snd (VocabularyCodec.create Consequence.vocabulary))
+                (record (fun a b c -> a, b, c)
+                 |> field "confirmation" (fun (a, _, _) -> a) confirmation
+                 |> field
+                     "consequence"
+                     (fun (_, b, _) -> b)
+                     (VocabularyCodec.create Consequence.vocabulary)
+                 |> optionalField "case" (fun (_, _, c) -> c) ResponseCodecs.caseRef)
             variant
                 "RECEIPT"
                 DocumentSubject.Receipt
@@ -222,6 +227,7 @@ module HumanDocumentCodecs =
         |> field "document" _.Document document
         |> field "presentation" _.Presentation PresentedValueCodecs.review
         |> build
+        |> refine HumanReview.hasReviewedSubject
         |> named "HumanReview"
 
     let private row =

@@ -41,6 +41,27 @@ module PaymentsScreen =
                                 }
                         })
 
+    let reference entry =
+        PaymentEntry.reference entry
+        |> optional (Identifier.format >> PresentedValue.Identifier)
+
+    let identity entry =
+        PresentedValue.Identifier(OperationId.format (PaymentEntry.id entry))
+
+    let payee (payees: PaymentPayee list) entry =
+        PaymentEntry.payee entry
+        |> optional (fun party ->
+            payees
+            |> List.tryFind (fun payee -> payee.Id = party)
+            |> Option.bind _.Name
+            |> Option.map PresentedValue.Party
+            |> Option.defaultValue (PresentedValue.Identifier(PartyId.format party)))
+
+    let removedPayee (payees: PaymentPayee list) entry =
+        PaymentEntry.payee entry
+        |> Option.exists (fun party ->
+            payees |> List.exists (fun payee -> payee.Id = party && payee.Removed))
+
     let tableWithControls
         select
         controls
@@ -71,6 +92,18 @@ module PaymentsScreen =
                     Prominence.Secondary
                     false
                     (select >> PaymentEntry.direction >> code PaymentDirection.vocabulary)
+                column
+                    "reference"
+                    "field.reference.label"
+                    Prominence.Secondary
+                    false
+                    (select >> reference)
+                column
+                    "paymentId"
+                    "field.paymentId.label"
+                    Prominence.Secondary
+                    false
+                    (select >> identity)
             ]
 
         let table =
@@ -79,7 +112,8 @@ module PaymentsScreen =
                 (fun row ->
                     let entry = select row
 
-                    Some
+                    PaymentEntry.payee entry
+                    |> Option.map (fun _ ->
                         {
                             Summary = None
                             Highlights = []
@@ -89,49 +123,19 @@ module PaymentsScreen =
                                         "label.technicalDetails"
                                         [
                                             value
-                                                "reference"
-                                                "field.reference.label"
-                                                Prominence.Detail
-                                                (PaymentEntry.reference entry
-                                                 |> optional (
-                                                     Identifier.format >> PresentedValue.Identifier
-                                                 ))
-                                            match PaymentEntry.payee entry with
-                                            | None -> ()
-                                            | Some party ->
-                                                let payee =
-                                                    payees
-                                                    |> List.tryFind (fun payee -> payee.Id = party)
-
+                                                "payee"
+                                                "field.payee.label"
+                                                Prominence.Secondary
+                                                (payee payees entry)
+                                            if removedPayee payees entry then
                                                 value
-                                                    "payee"
+                                                    "payeeState"
                                                     "field.payee.label"
-                                                    Prominence.Detail
-                                                    (match payee with
-                                                     | Some payee ->
-                                                         optional PresentedValue.Party payee.Name
-                                                     | None ->
-                                                         PresentedValue.Identifier(
-                                                             PartyId.format party
-                                                         ))
-
-                                                if payee |> Option.exists _.Removed then
-                                                    value
-                                                        "payeeState"
-                                                        "field.payee.label"
-                                                        Prominence.Detail
-                                                        (PresentedValue.Message
-                                                            "label.removedPayee")
-                                            value
-                                                "paymentId"
-                                                "field.paymentId.label"
-                                                Prominence.Detail
-                                                (PresentedValue.Identifier(
-                                                    OperationId.format (PaymentEntry.id entry)
-                                                ))
+                                                    Prominence.Secondary
+                                                    (PresentedValue.Message "label.removedPayee")
                                         ]
                                 ]
-                        })
+                        }))
                 definitions
                 controls
                 entries
@@ -234,6 +238,9 @@ module PaymentsScreen =
                 []
                 differences
 
+        let columns, identifier =
+            table.Columns |> List.partition (fun column -> column.Key <> "paymentId")
+
         { table with
             Meter = None
             Sections =
@@ -259,7 +266,7 @@ module PaymentsScreen =
                                        balance.Net.After)
                            ]))
             Columns =
-                table.Columns
+                columns
                 @ [
                     {
                         Key = "change"
@@ -269,15 +276,13 @@ module PaymentsScreen =
                         Recorded = true
                         Joins = None
                     }
-                    {
-                        Key = "paymentId"
-                        LabelId = "field.paymentId.label"
-                        Prominence = Prominence.Primary
-                        IsMoney = false
-                        Recorded = true
-                        Joins = None
-                    }
                 ]
+                @ (identifier
+                   |> List.map (fun column ->
+                       { column with
+                           Prominence = Prominence.Primary
+                           Recorded = true
+                       }))
             Rows =
                 List.map2
                     (fun row difference ->
@@ -288,15 +293,10 @@ module PaymentsScreen =
 
                         { row with
                             Values =
-                                row.Values
+                                (row.Values |> List.take columns.Length)
                                 @ [
                                     PresentedValue.Message direction
-                                    PresentedValue.Identifier(
-                                        difference
-                                        |> PaymentDifference.entry
-                                        |> PaymentEntry.id
-                                        |> OperationId.format
-                                    )
+                                    difference |> PaymentDifference.entry |> identity
                                 ]
                         })
                     table.Rows

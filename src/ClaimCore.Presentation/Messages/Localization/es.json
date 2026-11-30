@@ -4963,5 +4963,65 @@
     "text": "Si el registro cambia al cargar más resultados, vuelve a empezar por la primera página.",
     "source": "6a6641f6f2ee",
     "machineMade": true
+  },
+  "label.review.exactInstruction": {
+    "text": "Escriba {target} exactamente para confirmar.",
+    "source": "3241d11f8772",
+    "machineMade": true
+  },
+  "label.review.exactMismatch": {
+    "text": "El valor no coincide. Escriba exactamente el valor mostrado, respetando las mayúsculas y minúsculas.",
+    "source": "bd3b4a2950e3",
+    "machineMade": true
+  },
+  "label.review.acknowledgement": {
+    "text": "Confirme para registrar el cambio revisado.",
+    "source": "f41997fa36ab",
+    "machineMade": true
+  },
+  "label.review.formerPayment": {
+    "text": "Asiento de pago anterior",
+    "source": "d894c701f9ce",
+    "machineMade": true
+  },
+  "label.review.recordedPayment": {
+    "text": "Asiento de pago que se registrará",
+    "source": "2d3401520fe4",
+    "machineMade": true
+  },
+  "label.review.installationAccess": {
+    "text": "Facultades en toda la instalación",
+    "source": "68f5c846337a",
+    "machineMade": true
+  },
+  "label.review.selectedCaseAccess": {
+    "text": "Facultades para el expediente seleccionado",
+    "source": "5a77abb3aeb3",
+    "machineMade": true
+  },
+  "label.review.otherCaseAccess": {
+    "text": "Facultades concedidas por asignaciones en otros expedientes",
+    "source": "e11ffb8a56da",
+    "machineMade": true
+  },
+  "label.review.accessAvailable": {
+    "text": "Disponible",
+    "source": "e674447337e8",
+    "machineMade": true
+  },
+  "label.review.accessUnavailable": {
+    "text": "No disponible",
+    "source": "ca1844969742",
+    "machineMade": true
+  },
+  "label.review.noAssignmentChange": {
+    "text": "Las asignaciones de roles seguirán igual.",
+    "source": "a7cb890e5f37",
+    "machineMade": true
+  },
+  "label.review.recordedNoAssignmentChange": {
+    "text": "Se registró la solicitud. Las asignaciones de roles siguieron igual.",
+    "source": "477f33873008",
+    "machineMade": true
   }
 }

@@ -14097,6 +14097,9 @@
       "ConfirmationTarget": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/ConfirmationTarget.ACKNOWLEDGEMENT"
+          },
+          {
             "$ref": "#/components/schemas/ConfirmationTarget.CASE_REFERENCE"
           },
           {
@@ -14109,11 +14112,24 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
+            "ACKNOWLEDGEMENT": "#/components/schemas/ConfirmationTarget.ACKNOWLEDGEMENT",
             "CASE_REFERENCE": "#/components/schemas/ConfirmationTarget.CASE_REFERENCE",
             "OPERATION": "#/components/schemas/ConfirmationTarget.OPERATION",
             "PRINCIPAL": "#/components/schemas/ConfirmationTarget.PRINCIPAL"
           }
         }
+      },
+      "ConfirmationTarget.ACKNOWLEDGEMENT": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ACKNOWLEDGEMENT"
+          }
+        },
+        "required": [
+          "kind"
+        ]
       },
       "ConfirmationTarget.CASE_REFERENCE": {
         "type": "object",
@@ -15711,6 +15727,9 @@
               "STEWARDSHIP",
               "IRREVERSIBLE"
             ]
+          },
+          "case": {
+            "$ref": "#/components/schemas/CaseRef"
           }
         },
         "required": [
@@ -20482,6 +20501,17 @@
           },
           "changesOwnSignInIdentity": {
             "type": "boolean"
+          },
+          "paymentPayees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentPayee"
+            },
+            "minItems": 0,
+            "maxItems": 2
+          },
+          "peopleAccess": {
+            "$ref": "#/components/schemas/ReviewedPeopleAccess"
           }
         },
         "required": [
@@ -22627,6 +22657,9 @@
           },
           "position": {
             "$ref": "#/components/schemas/EffectPosition"
+          },
+          "assignmentChanged": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -24880,27 +24913,6 @@
           "labelId",
           "prominence",
           "value"
-        ]
-      },
-      "PresentedField": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "key": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
-          },
-          "labelId": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
-            "minLength": 1,
-            "maxLength": 256
-          }
-        },
-        "required": [
-          "key",
-          "labelId"
         ]
       },
       "PresentedMessage": {
@@ -28539,6 +28551,55 @@
           "after"
         ]
       },
+      "ReviewChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "labelId": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "before": {
+            "$ref": "#/components/schemas/PresentedValue"
+          },
+          "after": {
+            "$ref": "#/components/schemas/PresentedValue"
+          },
+          "groupId": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "prominence": {
+            "enum": [
+              "PRIMARY",
+              "SECONDARY",
+              "DETAIL"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "BEFORE",
+              "AFTER",
+              "COMPARISON"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "labelId",
+          "before",
+          "after"
+        ]
+      },
       "ReviewPresentation": {
         "type": "object",
         "additionalProperties": false,
@@ -28546,18 +28607,10 @@
           "changes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PresentedChange"
+              "$ref": "#/components/schemas/ReviewChange"
             },
             "minItems": 0,
-            "maxItems": 327
-          },
-          "unchanged": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PresentedField"
-            },
-            "minItems": 0,
-            "maxItems": 327
+            "maxItems": 951
           },
           "notEntered": {
             "type": "array",
@@ -28572,8 +28625,7 @@
           }
         },
         "required": [
-          "changes",
-          "unchanged"
+          "changes"
         ]
       },
       "ReviewTarget": {
@@ -28653,6 +28705,124 @@
         "required": [
           "kind",
           "actor"
+        ]
+      },
+      "ReviewedAccessScope": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ReviewedAccessScope.INSTALLATION"
+          },
+          {
+            "$ref": "#/components/schemas/ReviewedAccessScope.SELECTED_CASE"
+          },
+          {
+            "$ref": "#/components/schemas/ReviewedAccessScope.OTHER_CASE_ASSIGNMENTS"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "INSTALLATION": "#/components/schemas/ReviewedAccessScope.INSTALLATION",
+            "SELECTED_CASE": "#/components/schemas/ReviewedAccessScope.SELECTED_CASE",
+            "OTHER_CASE_ASSIGNMENTS": "#/components/schemas/ReviewedAccessScope.OTHER_CASE_ASSIGNMENTS"
+          }
+        }
+      },
+      "ReviewedAccessScope.INSTALLATION": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "INSTALLATION"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "ReviewedAccessScope.OTHER_CASE_ASSIGNMENTS": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "OTHER_CASE_ASSIGNMENTS"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "ReviewedAccessScope.SELECTED_CASE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "SELECTED_CASE"
+          },
+          "caseId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "required": [
+          "kind",
+          "caseId"
+        ]
+      },
+      "ReviewedCapability": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/ReviewedAccessScope"
+          },
+          "capability": {
+            "enum": [
+              "READ_CASE",
+              "READ_HISTORY",
+              "READ_HISTORY_FULL",
+              "MANAGE_CASE_WORK",
+              "REGISTER",
+              "DECIDE",
+              "RECORD_PAYMENT",
+              "CLOSE",
+              "STEWARD",
+              "MANAGE_ACCESS",
+              "READ_ACCESS",
+              "READ_DISCLOSURE_TRAIL"
+            ]
+          },
+          "before": {
+            "type": "boolean"
+          },
+          "after": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scope",
+          "capability",
+          "before",
+          "after"
+        ]
+      },
+      "ReviewedPeopleAccess": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assignmentChanged": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewedCapability"
+            },
+            "minItems": 0,
+            "maxItems": 600
+          }
+        },
+        "required": [
+          "capabilities"
         ]
       },
       "RuntimeContext": {

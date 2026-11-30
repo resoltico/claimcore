@@ -693,7 +693,7 @@ module internal RestoreAdmission =
                 DatabaseSession.read source token (fun connection ->
                     task {
                         do! OwnerAdmission.require connection token
-                        let! installation = Baseline.require connection token
+                        let! installation, zone = Baseline.requireWithZone connection token
                         let! pending = RegisterMaintenanceStore.reopenPending connection token
                         let! primary = WitnessPrimary.read connection token
 
@@ -711,14 +711,10 @@ module internal RestoreAdmission =
                                     [||]
                                     token
 
-                            let calendar =
-                                ClaimCore.Application.Storage.BusinessCalendar.resolve
-                                    installation.BusinessTimeZone
-
                             let date =
-                                calendar.DateAt(
-                                    DatabaseSession.instant 0 (List.exactlyOne current)
-                                )
+                                BusinessTime.dateAt
+                                    (BusinessCalendar.civilTime zone)
+                                    (DatabaseSession.instant 0 (List.exactlyOne current))
 
                             return Some(installation.InstallationId, primary, date)
                         else

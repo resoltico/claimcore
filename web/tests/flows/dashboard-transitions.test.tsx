@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { casesBreadcrumb, workspaceSignOut } from "../support/workspace-actions";
 import { withRecommendation, operationAffordance } from "../support/affordances.fixtures";
 import {
@@ -276,7 +277,7 @@ it("returns an accepted open operation to Dashboard through its committed transi
             ...reply.value,
             outcome: {
               kind: "REVIEWED",
-              review: {
+              review: withReviewContext({
                 ...reply.value.outcome.review,
                 document: {
                   ...reply.value.outcome.review.document,
@@ -285,7 +286,7 @@ it("returns an accepted open operation to Dashboard through its committed transi
                     observation: workBasis,
                   },
                 },
-              },
+              }),
             },
           }),
         );

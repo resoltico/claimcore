@@ -9,10 +9,10 @@ open ClaimCore.Application.Storage
 
 /// Historical rights/profile facts are accepted values; current labels are independently resolved.
 module internal PeopleHistoryReads =
-    let read (tx: ReadTx) (entries: StoredEffect list) =
+    let describe (tx: ReadTx) (entries: StoredEffect list) =
         task {
             if entries.IsEmpty then
-                return Ok []
+                return Map.empty
             else
                 let targets =
                     entries
@@ -77,6 +77,23 @@ module internal PeopleHistoryReads =
 
                     people <- Map.add id after people
 
+                return descriptions |> Seq.map (fun pair -> pair.Key, pair.Value) |> Map.ofSeq
+        }
+
+    let read (tx: ReadTx) (entries: StoredEffect list) =
+        task {
+            if entries.IsEmpty then
+                return Ok []
+            else
+                let! descriptions = describe tx entries
+
+                let targets =
+                    entries
+                    |> List.choose (fun entry ->
+                        match entry.Change.Aggregate with
+                        | AggregateReference.Person id -> Some id
+                        | _ -> None)
+
                 let mutable labels = Map.empty
 
                 let ids =
@@ -101,8 +118,8 @@ module internal PeopleHistoryReads =
                             raise (RecordCorruptException "People history has a foreign aggregate.")
 
                     let description =
-                        match descriptions.TryGetValue entry.Position with
-                        | true, value -> value
+                        match Map.tryFind entry.Position descriptions with
+                        | Some value -> value
                         | _ ->
                             raise (
                                 RecordCorruptException

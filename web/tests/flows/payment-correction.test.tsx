@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { selectRowAction } from "../support/workspace-actions";
 import { useState } from "react";
 import type {
@@ -59,7 +60,7 @@ const review = (): HumanReview => ({
   document: {
     subject: {
       kind: "REVIEW",
-      confirmation: { kind: "CASE_REFERENCE", reference: "CC-GDYV-P6QS-C8KA-H2Z3-20" },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     screen: { regions: [] },
@@ -79,7 +80,6 @@ const review = (): HumanReview => ({
         after: paid("40"),
       },
     ],
-    unchanged: [],
   },
 });
 const receipt = (operationId: string): HumanDocument => ({
@@ -176,7 +176,7 @@ it("selects the exact payment row, confirms frozen correction bytes and renders 
         return Promise.resolve(
           endpointResponse("operation.preview", {
             representation: "HUMAN",
-            outcome: { kind: "REVIEWED", review: review() },
+            outcome: { kind: "REVIEWED", review: withReviewContext(review()) },
           }),
         );
       }

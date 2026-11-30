@@ -4,6 +4,7 @@ open System
 open System.Threading
 open ClaimCore.Domain
 open ClaimCore.Domain.Changes
+open ClaimCore.Domain.Aggregates
 open ClaimCore.Domain.Tasks
 open ClaimCore.Domain.Inputs
 open ClaimCore.Application
@@ -222,6 +223,8 @@ module internal OperationService =
                                 Changes = []
                                 Opening = Some(Registry.openCase.Preview facts)
                                 ChangesOwnSignInIdentity = false
+                                PaymentPayees = []
+                                PeopleAccess = None
                                 Context = ServiceContext.runtime services tx.ObservedAt
                             }
                     ),
@@ -280,6 +283,48 @@ module internal OperationService =
                     let! references =
                         ChangeReferenceReads.read tx plan.Changes.Head.Aggregate descriptions
 
+                    let! payees =
+                        match target with
+                        | ReviewTarget.Case(id, _) ->
+                            let payments =
+                                descriptions
+                                |> List.choose (fun part ->
+                                    match part.Description with
+                                    | PartDescription.Payment description -> description.Entry
+                                    | _ -> None)
+
+                            PaymentStorage.payees tx.Connection id payments tx.CancellationToken
+                        | _ -> System.Threading.Tasks.Task.FromResult []
+
+                    let peopleAccess =
+                        match plan.Before, plan.After with
+                        | AggregateState.Person before, AggregateState.Person after ->
+                            let assignments =
+                                descriptions
+                                |> List.collect (fun part ->
+                                    match part.Description with
+                                    | PartDescription.Person person -> person.Grants
+                                    | _ -> [])
+
+                            Some
+                                {
+                                    AssignmentChanged =
+                                        if assignments.IsEmpty then
+                                            None
+                                        else
+                                            Some(
+                                                assignments
+                                                |> List.exists (fun grant ->
+                                                    grant.Before <> grant.After)
+                                            )
+                                    Capabilities =
+                                        Access.review
+                                            (before |> Option.map Person.access)
+                                            (after |> Option.map Person.access)
+                                            (assignments |> List.map _.Grant)
+                                }
+                        | _ -> None
+
                     let changesOwnSignInIdentity =
                         plan.Frame.Requester.Actor
                         |> Option.exists (fun actor ->
@@ -315,6 +360,8 @@ module internal OperationService =
                                     Changes = descriptions
                                     Opening = None
                                     ChangesOwnSignInIdentity = changesOwnSignInIdentity
+                                    PaymentPayees = payees
+                                    PeopleAccess = peopleAccess
                                     Context = ServiceContext.runtime services tx.ObservedAt
                                 }
                         ),

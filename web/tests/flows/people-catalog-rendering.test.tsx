@@ -1,3 +1,4 @@
+import { withReviewContext } from "../support/review-context.fixtures";
 import { operationAffordance } from "../support/affordances.fixtures";
 import { taskDefinitions, type HumanDocument, type RequestByEndpoint } from "@contracts/client";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
@@ -86,7 +87,7 @@ const peoplePreview = (parsed: PeopleInput) =>
     operationId: parsed.operationId,
     outcome: {
       kind: "REVIEWED",
-      review: peopleReview(parsed),
+      review: withReviewContext(peopleReview(parsed)),
     },
   });
 const peopleTransport = (calls: Dispatch<PeopleInput>[]) =>

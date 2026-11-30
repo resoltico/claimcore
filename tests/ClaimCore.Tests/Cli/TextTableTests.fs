@@ -137,6 +137,45 @@ let tests =
                     wide
                     [ "999,999,999,999,999,999.9999 EUR" ]
                     "The reserved maximum width retains the complete amount")
+            testCase
+                "redirected Arabic payment identities stay complete at 32 and 100 columns"
+                (fun () ->
+                    let paymentId = "01a1dffe-778b-7000-8000-000000000003"
+
+                    let columns =
+                        [
+                            column "payment" "field.paymentId.label" Prominence.Primary 0
+                            column "money" "field.paidAmount.label" Prominence.Primary 1
+                        ]
+
+                    let values =
+                        [
+                            [
+                                PresentedValue.Identifier paymentId
+                                PresentedValue.money (DomainInputs.money "25" "EUR")
+                            ]
+                        ]
+
+                    for width in [ 32; 100 ] do
+                        let heading, rows =
+                            TextTable.page
+                                (RenderingContext.forLanguage "ar")
+                                (options width false)
+                                columns
+                                values
+
+                        let text = String.concat "\n" (heading :: rows values)
+
+                        Expect.stringContains
+                            text
+                            paymentId
+                            "The former payment ID is copyable in full"
+
+                        Expect.stringContains text "EUR" "The money unit survives"
+
+                        Expect.isFalse
+                            (text.Contains(char 27))
+                            "Redirected text has no ANSI escape")
             testCase "truncation never splits an escape or a grapheme" (fun () ->
                 let escaped = TerminalText.data "A\u001bB\u202eC"
 

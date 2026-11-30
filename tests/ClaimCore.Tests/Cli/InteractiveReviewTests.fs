@@ -922,6 +922,8 @@ let reminderReviewDetails =
                             let core =
                                 {
                                     OperationReview.ChangesOwnSignInIdentity = false
+                                    PaymentPayees = []
+                                    PeopleAccess = None
                                     Task =
                                         TaskId.ofLiteral (
                                             if compound then

@@ -1,3 +1,4 @@
+import { withReviewContext } from "./review-context.fixtures";
 import { operationAffordance } from "./affordances.fixtures";
 import type { PreparedRequest } from "../../src/protocol/preparedRequest";
 import { recoveryOptions } from "./recovery.fixtures";
@@ -36,16 +37,6 @@ export const preview = (
     throw new Error("This fixture reviews an authored OPEN or CLOSE command.");
   }
   const source = input.task === "case.open" ? openReview : closeReview;
-  const confirmation =
-    input.task === "case.open"
-      ? { kind: "OPERATION" as const, operationId: input.operationId }
-      : {
-          kind: "CASE_REFERENCE" as const,
-          reference:
-            input.binding.target.kind === "REFERENCE"
-              ? input.binding.target.caseReference
-              : "CC-3PBY-1JRP-Z70W-2VXH-71",
-        };
   return {
     kind: "outcome",
     status: 200,
@@ -54,14 +45,14 @@ export const preview = (
       operationId: input.operationId,
       outcome: {
         kind: "REVIEWED",
-        review: {
+        review: withReviewContext({
           ...source,
           document: {
             ...source.document,
             subject: {
               kind: "REVIEW",
               consequence: "ROUTINE",
-              confirmation,
+              confirmation: { kind: "ACKNOWLEDGEMENT" },
             },
             actions: [
               operationAffordance(
@@ -80,7 +71,7 @@ export const preview = (
               ),
             ],
           },
-        },
+        }),
       },
     },
   };

@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { fireEvent } from "@testing-library/react";
 import { selectRowAction } from "../../../support/workspace-actions";
 import { openPersonEditor } from "../../../support/people-dialog.fixtures";
@@ -231,7 +232,6 @@ it("uses a bound person task and renders the current Core people outcome after a
         const review: HumanReview = {
           presentation: {
             changes: [],
-            unchanged: [],
           },
           document: {
             screen: {
@@ -239,10 +239,7 @@ it("uses a bound person task and renders the current Core people outcome after a
             },
             subject: {
               kind: "REVIEW",
-              confirmation: {
-                kind: "OPERATION",
-                operationId: operationExecuteRequest.operationId,
-              },
+              confirmation: { kind: "ACKNOWLEDGEMENT" },
               consequence: "ROUTINE",
             },
             actions: [
@@ -263,7 +260,7 @@ it("uses a bound person task and renders the current Core people outcome after a
         return response(
           {
             kind: "REVIEWED",
-            review,
+            review: withReviewContext(review),
           },
           operationExecuteRequest.operationId,
         );

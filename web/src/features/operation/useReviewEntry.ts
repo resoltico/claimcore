@@ -2,6 +2,9 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 import { sameRequest } from "../../operation/operationDelivery";
 import type { EffectIdentity } from "../../operation/operationTypes";
 
+const scrollOwner = (body: HTMLDivElement): HTMLElement =>
+  body.closest<HTMLElement>(".work-dialog") ?? body;
+
 type Reading = {
   identity: EffectIdentity;
   entered: boolean;
@@ -19,6 +22,7 @@ export const useReviewEntry = (
   const attached = useRef<Reading | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
   const heading = useRef<HTMLElement | null>(null);
+  const resizeObserver = useRef<ResizeObserver | null>(null);
   const authoring = useRef(0);
   const frame = useRef<number | null>(null);
   const detachIntent = useRef<(() => void) | null>(null);
@@ -45,7 +49,7 @@ export const useReviewEntry = (
       return;
     }
     // Move the owned body during commit. Deferred heading focus must yield to real input.
-    node.scrollTop = record.entered ? record.position : 0;
+    scrollOwner(node).scrollTop = record.entered ? record.position : 0;
     const surface = node.closest('[role="dialog"]') ?? node;
     const authoredEntry = () => {
       record.entered = true;
@@ -74,7 +78,7 @@ export const useReviewEntry = (
       ) {
         return;
       }
-      node.scrollTop = record.entered ? record.position : 0;
+      scrollOwner(node).scrollTop = record.entered ? record.position : 0;
       if (!record.entered && heading.current?.isConnected === true) {
         heading.current.focus({ preventScroll: true });
       }
@@ -89,24 +93,41 @@ export const useReviewEntry = (
       return;
     }
     if (node.querySelector("form.operation-form") !== null) {
-      authoring.current = node.scrollTop;
+      authoring.current = scrollOwner(node).scrollTop;
     } else if (attached.current?.node === node) {
-      attached.current.position = node.scrollTop;
+      attached.current.position = scrollOwner(node).scrollTop;
     }
   }, []);
   const bodyRef = useCallback(
     (node: HTMLDivElement | null) => {
       cancel();
+      resizeObserver.current?.disconnect();
+      resizeObserver.current = null;
       if (body.current !== null) {
         scroll();
-        body.current.removeEventListener("scroll", scroll);
+        (body.current.closest(".work-dialog") ?? body.current).removeEventListener(
+          "scroll",
+          scroll,
+          true,
+        );
       }
       if (attached.current !== null) {
         attached.current.node = null;
       }
       body.current = node;
       if (node !== null) {
-        node.addEventListener("scroll", scroll);
+        const owner = scrollOwner(node);
+        owner.addEventListener("scroll", scroll, true);
+        if (owner !== node && typeof ResizeObserver !== "undefined") {
+          const preserveFocus = () => {
+            const active = document.activeElement;
+            if (active instanceof HTMLElement && owner.contains(active)) {
+              active.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+          };
+          resizeObserver.current = new ResizeObserver(preserveFocus);
+          resizeObserver.current.observe(owner);
+        }
         enter();
       }
     },
@@ -119,7 +140,7 @@ export const useReviewEntry = (
     current.current = { identity, visible, editing };
     if (editing && body.current !== null && attached.current !== null) {
       cancel();
-      body.current.scrollTop = authoring.current;
+      scrollOwner(body.current).scrollTop = authoring.current;
       attached.current = null;
     } else {
       enter();

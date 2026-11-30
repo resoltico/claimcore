@@ -5,6 +5,12 @@ open ClaimCore.Domain
 
 open System
 
+type ReviewedPeopleAccess =
+    {
+        AssignmentChanged: bool option
+        Capabilities: ReviewedCapability list
+    }
+
 /// Reviews describe accepted part changes, independently of task-specific command representations.
 type OperationReview =
     {
@@ -16,6 +22,8 @@ type OperationReview =
         Opening: ClaimCore.Domain.Changes.OpeningReview option
         Context: RuntimeContext
         ChangesOwnSignInIdentity: bool
+        PaymentPayees: PaymentPayee list
+        PeopleAccess: ReviewedPeopleAccess option
     }
 
 [<RequireQualifiedAccess>]

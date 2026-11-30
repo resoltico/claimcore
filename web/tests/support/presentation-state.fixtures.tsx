@@ -1,4 +1,4 @@
-import { caseReference as fixtureReference } from "./service-foundation.fixtures";
+import { withReviewContext } from "./review-context.fixtures";
 import type { RequestByEndpoint } from "@contracts/client";
 type CaseSubmission = Extract<
   RequestByEndpoint["operation.execute"],
@@ -79,18 +79,12 @@ export const previewReply = (index = 0): Response => {
     representation: "HUMAN",
     outcome: {
       kind: "REVIEWED",
-      review: {
+      review: withReviewContext({
         document: {
           screen: { regions: [] },
           subject: {
             kind: "REVIEW",
-            confirmation: {
-              kind: "CASE_REFERENCE",
-              reference:
-                draft.binding.target.kind === "REFERENCE"
-                  ? draft.binding.target.caseReference
-                  : fixtureReference,
-            },
+            confirmation: { kind: "ACKNOWLEDGEMENT" },
             consequence: task.consequence,
           },
           actions: [
@@ -111,8 +105,8 @@ export const previewReply = (index = 0): Response => {
           basis: current.basis,
           disclosure: "CURRENT",
         },
-        presentation: { changes: [], unchanged: [] },
-      },
+        presentation: { changes: [] },
+      }),
     },
   });
 };
@@ -147,6 +141,7 @@ const languageControl = (language: string): HTMLInputElement => {
 export const setEditorLanguage = async (
   user: ReturnType<typeof userEvent.setup>,
   language: string,
+  catalogPending = false,
 ) => {
   const open = document.querySelector<HTMLButtonElement>("[data-open-settings]");
   if (open === null) {
@@ -155,10 +150,21 @@ export const setEditorLanguage = async (
   await user.click(open);
   const control = await waitFor(() => languageControl(language));
   await user.click(control);
+  if (!catalogPending) {
+    await waitFor(() => {
+      if (document.documentElement.lang !== language) {
+        throw new Error(`The editor catalog did not switch to ${language}.`);
+      }
+    });
+  }
   const back = document.querySelector<HTMLButtonElement>("[data-return-workspace]");
   if (back === null) {
     throw new Error("Expected Settings return action.");
   }
   await user.click(back);
-  await screen.findByRole("dialog");
+  await waitFor(() => {
+    if (document.querySelector('[role="dialog"] [data-open-settings]') === null) {
+      throw new Error("The same work dialog did not return after Settings.");
+    }
+  });
 };

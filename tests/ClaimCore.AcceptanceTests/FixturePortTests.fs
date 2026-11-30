@@ -1,32 +1,83 @@
 module ClaimCore.AcceptanceTests.FixturePortTests
 
+open System
+open System.Diagnostics
+open System.IO
 open System.Net
 open System.Net.Sockets
+open System.Text
+open ClaimCore.TestSupport
 open Expecto
+
+let private name =
+    "fixture port reservations survive process boundaries and listener restart"
+
+let private childMarker = "CLAIMCORE_PORT_RESERVATION_PROBE"
+
+let private probe port =
+    let start =
+        ProcessStartInfo(
+            nonNull Environment.ProcessPath,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        )
+
+    for argument in [ "--filter"; "FullyQualifiedName~" + name; "--minimum-expected-tests"; "1" ] do
+        start.ArgumentList.Add argument
+
+    let temporary =
+        Directory.CreateDirectory(
+            Path.Combine("/tmp", "cc-port-" + Guid.NewGuid().ToString("N")[..11]),
+            UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+        )
+
+    start.Environment["TMPDIR"] <- temporary.FullName
+    start.Environment[childMarker] <- "1"
+    start.Environment["CLAIMCORE_ACCEPTANCE_PORT_RANGE"] <- $"{port}-{port}"
+
+    try
+        BoundedProcess.run start None 8192 15000
+    finally
+        temporary.Delete true
+
+let private assertUnavailable port =
+    let result = probe port
+
+    let output =
+        Encoding.UTF8.GetString result.StandardOutput
+        + Encoding.UTF8.GetString result.StandardError
+
+    Expect.notEqual result.ExitCode 0 "Another process cannot reserve this port"
+
+    Expect.stringContains
+        output
+        $"No acceptance service port is available in {port}-{port}"
+        "The child reached the allocator and reported exhaustion"
 
 [<Tests>]
 let tests =
-    testCase
-        "owned service ports avoid browser restrictions, dynamic allocation and concurrent fixture reuse"
-        (fun () ->
-            // Cross the restricted port even when this test runs alone from a cold allocator.
-            let allocated = [| 1..96 |] |> Array.Parallel.map (fun _ -> FixtureFiles.port ())
+    testCase name (fun () ->
+        if Environment.GetEnvironmentVariable childMarker = "1" then
+            use reservation = FixtureFiles.port ()
+            Expect.notEqual reservation.Number 10080 "Chromium can navigate to the origin"
+        else
+            let port =
+                use reservation = FixtureFiles.port ()
+                let port = reservation.Number
+                assertUnavailable port
 
-            Expect.equal
-                (Set.ofArray allocated |> Set.count)
-                allocated.Length
-                "Concurrent fixtures receive distinct ports"
+                for _ in 1..2 do
+                    use listener = new TcpListener(IPAddress.Loopback, port)
+                    listener.ExclusiveAddressUse <- true
+                    listener.Start()
 
-            for value in allocated do
-                Expect.notEqual
-                    value
-                    10080
-                    "Chromium must be able to navigate to every service port"
+                port
 
-                Expect.isTrue
-                    (value >= 10000 && value < 32768)
-                    "Service ports exclude the container dynamic range"
+            let result = probe port
+            Expect.equal result.ExitCode 0 "Teardown releases the reservation for another process"
 
-                use listener = new TcpListener(IPAddress.Loopback, value)
-                listener.ExclusiveAddressUse <- true
-                listener.Start())
+            use outside = new TcpListener(IPAddress.Loopback, port)
+            outside.ExclusiveAddressUse <- true
+            outside.Start()
+            assertUnavailable port)

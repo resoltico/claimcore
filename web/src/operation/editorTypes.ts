@@ -2,7 +2,7 @@ import type { OperationAffordance } from "./affordances";
 import type { MutationLockChange } from "../hooks/useWorkspaceMutationLock";
 import type { CurrentCase, ProductMetadata, CaseLinkedReceipt } from "../api/service";
 import type { FormValues } from "../protocol/forms";
-import type { OperationBinding } from "@contracts/client";
+import type { OperationBinding, PresentedEntry } from "@contracts/client";
 import type { ActKind } from "./metadata";
 export type OperationEditorProps = {
   affordance?: OperationAffordance;
@@ -10,6 +10,7 @@ export type OperationEditorProps = {
   current: CurrentCase | null;
   initialAct: ActKind;
   prefill?: FormValues;
+  entryFacts?: ReadonlyArray<PresentedEntry> | undefined;
   autoReview?: boolean;
   binding?: OperationBinding;
   disclosureAvailable?: boolean;

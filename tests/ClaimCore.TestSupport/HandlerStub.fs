@@ -118,6 +118,7 @@ let peopleReceipt (request: OperationSubmission) =
                         [
                             {
                                 Act = request.Task
+                                AssignmentChanged = None
                                 Id = EffectId.create original.OperationId 0 |> Option.get
                                 Position =
                                     EffectPosition.create original.Position.Sequence 0 |> Option.get

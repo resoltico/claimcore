@@ -61,6 +61,8 @@ let reminderCreationReview =
                         Basis = DomainInputs.workBasis
                     }
                 ChangesOwnSignInIdentity = false
+                PaymentPayees = []
+                PeopleAccess = None
                 Changes =
                     [
                         {
@@ -124,6 +126,8 @@ let noteCreationReview =
                         Basis = DomainInputs.workBasis
                     }
                 ChangesOwnSignInIdentity = false
+                PaymentPayees = []
+                PeopleAccess = None
                 Changes =
                     [
                         {
@@ -146,7 +150,7 @@ let noteCreationReview =
             [ "field.noteText.label" ]
             "The initial removal marker is a creation default"
 
-        Expect.isEmpty result.Unchanged "Unchanged values do not enter the review")
+    )
 
 [<Tests>]
 let tests =

@@ -85,36 +85,40 @@ let private operation (request: string) =
         | _ -> None)
     |> Option.get
 
-let private previewReply id irreversible =
-    let reviewed =
-        ResponseExamples.samples Api.operationPreview.Token
-        |> List.pick (fun bytes ->
-            match Codec.decode Limits.MaximumResponseBytes Api.operationPreview.Output bytes with
-            | Ok(RepresentationReply.Human {
-                                               Outcome = HumanPreviewResult.Reviewed review
-                                           }) -> Some review
-            | _ -> None)
+let private previewInput (body: string) =
+    body
+    |> Encoding.UTF8.GetBytes
+    |> Codec.decode Limits.MaximumRequestBytes Api.operationPreview.Input
+    |> required
+
+let private previewReply (input: OperationSubmission) =
+    let binding = (Submissions.command input).Binding
+    let snapshot = ResponseExamples.snapshot
+
+    let selected =
+        match Binding.caseTarget binding with
+        | Some(CaseSelector.Id id) -> { snapshot with CaseId = id }
+        | Some(CaseSelector.Reference reference) ->
+            { snapshot with
+                Reference = CaseReference.parse reference |> required
+            }
+        | None -> snapshot
 
     let reviewed =
-        if irreversible then
-            { reviewed with
-                Document =
-                    { reviewed.Document with
-                        Subject =
-                            DocumentSubject.Review(
-                                ConfirmationTarget.CaseReference(
-                                    DomainInputs.reference "CC-55KW-SSJ4-8HMS-G1BH-73"
-                                ),
-                                Consequence.Irreversible
-                            )
-                    }
+        Reviews.caseReview
+            input.Task
+            binding
+            (Some snapshot)
+            selected
+            {
+                ProductVersion = "synthetic"
+                Basis = DomainInputs.workBasis
             }
-        else
-            reviewed
+        |> HumanReviewDocument.ofSubmission input
 
     RepresentationReply.Human
         {
-            OperationId = id
+            OperationId = input.OperationId
             Outcome = HumanPreviewResult.Reviewed reviewed
         }
     |> Codec.encode Api.operationPreview.Output
@@ -537,7 +541,7 @@ let tests =
                                                 .ReadAsStringAsync()
 
                                         bodies.Add(path, body)
-                                        return reply (previewReply (operation body) false)
+                                        return reply (previewReply (previewInput body))
                                     | "/api/operation.execute" ->
                                         let! body =
                                             (request.Content
@@ -730,7 +734,7 @@ let tests =
                                         (installation.ToString("D"))
                                         "Review is installation-bound"
 
-                                    return reply (previewReply (operation body) true)
+                                    return reply (previewReply (previewInput body))
                                 | "/api/operation.execute" ->
                                     executions <- executions + 1
                                     return failtest "Changed installation must not execute"
@@ -923,10 +927,7 @@ let tests =
                                                             failtest
                                                                 "Accepted HUMAN fixture required"
                                                 else
-                                                    return
-                                                        reply (
-                                                            previewReply input.OperationId true
-                                                        )
+                                                    return reply (previewReply input)
                                             elif path = "/api/operation.execute" then
                                                 executions <- executions + 1
 
@@ -1225,7 +1226,7 @@ let tests =
                                         (request.Content |> Option.ofObj |> Option.get)
                                             .ReadAsStringAsync()
 
-                                    return reply (previewReply (operation body) false)
+                                    return reply (previewReply (previewInput body))
                             })
 
                     use client = new HttpClient(handler)

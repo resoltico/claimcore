@@ -19,8 +19,10 @@ let private bodyFraming =
         (async {
             let directory = Directory.CreateTempSubdirectory "claimcore-relay-"
             use certificate = FixtureFiles.certificate ()
-            let backend = "http://localhost:" + string (FixtureFiles.port ())
-            let origin = "https://localhost:" + string (FixtureFiles.port ())
+            use backendPort = FixtureFiles.port ()
+            let backend = backendPort.Http
+            use originPort = FixtureFiles.port ()
+            let origin = originPort.Https
             let csv = Encoding.UTF8.GetBytes "reference,action\r\nSYNTHETIC,'+α reminder\r\n"
             let original = Encoding.UTF8.GetBytes "{}"
             let rewritten = Encoding.UTF8.GetBytes "{\"owned\":\"expanded α\"}"
@@ -155,9 +157,10 @@ let private forwardingLifetime =
             let directory = Directory.CreateTempSubdirectory "claimcore-relay-"
             use certificate = FixtureFiles.certificate ()
             use leaf = FixtureFiles.serverCertificate certificate
-            let backendPort = FixtureFiles.port ()
-            let backend = "https://localhost:" + string backendPort
-            let origin = "https://localhost:" + string (FixtureFiles.port ())
+            use backendPort = FixtureFiles.port ()
+            let backend = backendPort.Https
+            use originPort = FixtureFiles.port ()
+            let origin = originPort.Https
 
             let entered =
                 TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
@@ -171,7 +174,7 @@ let private forwardingLifetime =
             builder.WebHost.ConfigureKestrel(fun options ->
                 options.Listen(
                     IPAddress.Loopback,
-                    backendPort,
+                    backendPort.Number,
                     fun endpoint -> endpoint.UseHttps(leaf) |> ignore
                 ))
             |> ignore

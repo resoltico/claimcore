@@ -71,7 +71,7 @@ let tests =
                 (fun () ->
                     for action, expected in
                         [
-                            (fun () -> Baseline.zone "private-invalid-zone" |> ignore),
+                            (fun () -> Baseline.resolveZone "private-invalid-zone" |> ignore),
                             OperatorFault.TimeZoneInvalid
                         ] do
                         let mutable actual = None

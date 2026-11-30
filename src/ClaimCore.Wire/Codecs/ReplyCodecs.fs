@@ -116,9 +116,65 @@ module ReplyCodecs =
                     (record id |> field "actor" id (nullable ActorCodecs.actorRef))
             ]
 
+    let private reviewedScope =
+        tagged
+            "ReviewedAccessScope"
+            [
+                unitVariant "INSTALLATION" ReviewedAccessScope.Installation
+                variant
+                    "SELECTED_CASE"
+                    ReviewedAccessScope.SelectedCase
+                    (function
+                    | ReviewedAccessScope.SelectedCase id -> Some id
+                    | _ -> None)
+                    (record id |> field "caseId" id ResponseScalars.caseId)
+                unitVariant "OTHER_CASE_ASSIGNMENTS" ReviewedAccessScope.OtherCaseAssignments
+            ]
+
+    let private reviewedCapability =
+        (record (fun scope capability before after ->
+            {
+                ReviewedCapability.Scope = scope
+                Capability = capability
+                Before = before
+                After = after
+            })
+        : Fields<ReviewedCapability, _>)
+        |> field "scope" _.Scope reviewedScope
+        |> field "capability" _.Capability (VocabularyCodec.create Capability.vocabulary)
+        |> field "before" _.Before boolean
+        |> field "after" _.After boolean
+        |> build
+        |> named "ReviewedCapability"
+
+    let private reviewedAccess =
+        (record (fun changed capabilities ->
+            {
+                ReviewedPeopleAccess.AssignmentChanged = changed
+                Capabilities = capabilities
+            })
+        : Fields<ReviewedPeopleAccess, _>)
+        |> optionalField "assignmentChanged" _.AssignmentChanged boolean
+        |> field
+            "capabilities"
+            _.Capabilities
+            (list ((PeopleAdmission.MaximumGrants + 2) * Capability.all.Length) reviewedCapability)
+        |> build
+        |> named "ReviewedPeopleAccess"
+
     let review =
         (record
-            (fun task target references binding changes opening context changesOwnSignInIdentity ->
+            (fun
+                task
+                target
+                references
+                binding
+                changes
+                opening
+                context
+                changesOwnSignInIdentity
+                payees
+                access ->
                 {
                     OperationReview.Task = task
                     Target = target
@@ -128,6 +184,8 @@ module ReplyCodecs =
                     Opening = opening
                     Context = context
                     ChangesOwnSignInIdentity = defaultArg changesOwnSignInIdentity false
+                    PaymentPayees = defaultArg payees []
+                    PeopleAccess = access
                 })
         : Fields<OperationReview, _>)
         |> field "task" _.Task TaskVocabulary.codec
@@ -141,6 +199,15 @@ module ReplyCodecs =
             "changesOwnSignInIdentity"
             (fun review -> if review.ChangesOwnSignInIdentity then Some true else None)
             boolean
+        |> optionalField
+            "paymentPayees"
+            (fun review ->
+                if review.PaymentPayees.IsEmpty then
+                    None
+                else
+                    Some review.PaymentPayees)
+            (list 2 PaymentCodecs.payee)
+        |> optionalField "peopleAccess" _.PeopleAccess reviewedAccess
         |> build
         |> named "OperationReview"
 

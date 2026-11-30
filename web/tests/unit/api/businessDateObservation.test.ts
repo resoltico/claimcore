@@ -230,7 +230,10 @@ it("observes core document dates from reviewed and accepted operations under the
   captureBusinessDateObserver(
     "RESOURCE",
     "current",
-  )({ representation: "HUMAN", outcome: { kind: "REVIEWED", review: { document } } });
+  )({
+    representation: "HUMAN",
+    outcome: { kind: "REVIEWED", review: { document } },
+  });
   expect(observed).toHaveBeenLastCalledWith("2026-11-10");
   const later = { basis: { kind: "SNAPSHOT", observation: { businessDate: "2026-11-11" } } };
   captureBusinessDateObserver(

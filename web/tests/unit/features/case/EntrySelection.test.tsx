@@ -127,11 +127,13 @@ it.each(["manual choice", "exact match on a later page"])(
       return;
     }
     expect(await screen.findByText("Choose the payment entry to correct.")).toBeVisible();
-    expect(await screen.findByText("Eligible entry")).toBeVisible();
+    expect(await screen.findByRole("cell", { name: "Eligible entry" })).toBeVisible();
     expect(screen.queryByText("Ineligible entry")).not.toBeInTheDocument();
     expect(screen.queryByText("Foreign entry")).not.toBeInTheDocument();
     expect(onExact).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: /^Correct/u }));
+    const choose = screen.getByRole("button", { name: /^Correct/u });
+    expect(choose).toHaveAccessibleDescription(/Eligible entry/u);
+    await userEvent.click(choose);
     expect(onChoose).toHaveBeenCalledWith(current, action);
     expect(onExact).not.toHaveBeenCalled();
     expect(fetcher).toHaveBeenCalledTimes(1);

@@ -4,6 +4,10 @@
 
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Keep matching earlier software and keys for earlier backups and operation lookups.
 - Update server, Web, CLI and [API clients](docs/integrating.md#case-attachment-transfers) together. Current attachment transfers carry a verified delivery expectation.
+- Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
+- Identify payment entries by reference and payment ID before choosing. Review the former entry, replacement and exact per-currency changes.
+- Review effective capabilities before changing roles. Authorized receipts say when the recorded request left assignments unchanged.
+- Review returns focus to a visible heading. Discard confirmation starts at Keep editing, and exact confirmation explains mismatches before submission.
 - Use Try preview for eligible attachments. Cancel a pending transfer in Web. A cancelled upload that may have reached the server can be settled by operation ID.
 - CLI download refuses occupied output paths before sign-in. Downloads verify the selected attachment's bytes before creating an output file.
 

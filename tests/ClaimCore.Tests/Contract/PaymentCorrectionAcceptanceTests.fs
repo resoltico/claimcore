@@ -134,6 +134,8 @@ let private fixture () =
     let review =
         {
             OperationReview.ChangesOwnSignInIdentity = false
+            PaymentPayees = []
+            PeopleAccess = None
             Task = TaskId.ofLiteral "case.correctPayment"
             Opening = None
             Target = ReviewTarget.Case(before.Id, before.Reference)

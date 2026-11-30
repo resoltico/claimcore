@@ -1,3 +1,4 @@
+import { withReviewContext } from "../../../support/review-context.fixtures";
 import { prefixedInputs } from "../../../support/submission-inputs";
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import type { RequestByEndpoint, HumanDocument, HumanReview } from "@contracts/client";
@@ -45,7 +46,6 @@ const current: HumanDocument = {
 const review: HumanReview = {
   presentation: {
     changes: [],
-    unchanged: [],
   },
   document: {
     screen: {
@@ -53,10 +53,7 @@ const review: HumanReview = {
     },
     subject: {
       kind: "REVIEW",
-      confirmation: {
-        kind: "CASE_REFERENCE",
-        reference: "CC-JD4P-R4R7-KCG7-3SP4-28",
-      },
+      confirmation: { kind: "ACKNOWLEDGEMENT" },
       consequence: "ROUTINE",
     },
     actions: [
@@ -285,7 +282,7 @@ it("keeps the selected revision until explicit rebase and retains the new basis 
             : response(
                 {
                   kind: "REVIEWED",
-                  review,
+                  review: withReviewContext(review),
                 },
                 operationExecuteRequest.operationId,
               );

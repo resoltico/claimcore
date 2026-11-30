@@ -46,7 +46,8 @@ module internal ActorAccess =
                 return Some result
         }
 
-type private RuntimeResource(storage: ClaimCore.Application.IRuntime, calendar: IBusinessCalendar) =
+type private RuntimeResource(storage: ClaimCore.Application.IRuntime) =
+    let calendar = storage.Calendar
     let capacity = AdmissionLease.limiter AdmissionPolicy.sessions 0
 
     let gate =
@@ -93,11 +94,7 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime, calendar: 
     interface IRuntime with
         member _.WithActor(principal, cancellation, action) =
             let forActor actor =
-                ClaimCore.Application.Runtime.service
-                    storage
-                    BuildIdentity.current.Version
-                    calendar
-                    actor
+                ClaimCore.Application.Runtime.service storage BuildIdentity.current.Version actor
 
             task {
                 let! admitted =
@@ -122,7 +119,7 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime, calendar: 
                 | None -> return raise (OperationCanceledException(token))
                 | Some lease ->
                     use _lease = lease
-                    return! storage.Housekeep(calendar.DateAt, token)
+                    return! storage.Housekeep token
             }
 
         member _.RunDigests(time, send, record, token) =
@@ -166,26 +163,7 @@ module internal Runtime =
 
             match opened with
             | Error error -> return Error error
-            | Ok storage ->
-                try
-                    return
-                        Ok(
-                            new RuntimeResource(
-                                storage,
-                                ClaimCore.Application.Storage.BusinessCalendar.resolve
-                                    storage.Installation.BusinessTimeZone
-                            )
-                            :> IRuntime
-                        )
-                with
-                | :? TimeZoneNotFoundException
-                | :? InvalidTimeZoneException ->
-                    try
-                        storage.Dispose()
-                    with _ ->
-                        ()
-
-                    return Error RuntimeOpenFault.InstallationInvalid
+            | Ok storage -> return Ok(new RuntimeResource(storage) :> IRuntime)
         }
 
     let openConnection connection masterKey token =

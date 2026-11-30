@@ -225,6 +225,8 @@ module internal TextTable =
                         | PresentedValue.Money _
                         | PresentedValue.MoneyTotal _ ->
                             TextDescriptorValue.cellIn timeZone rendering entry.Value
+                        | PresentedValue.Identifier _ when entry.Prominence = Prominence.Primary ->
+                            TextDescriptorValue.cellIn timeZone rendering entry.Value
                         | _ ->
                             truncate
                                 options.Width
@@ -276,6 +278,10 @@ module internal TextTable =
                         let value = definition.Read row
 
                         match value with
+                        | PresentedValue.Identifier _ when
+                            definition.Prominence = Prominence.Primary
+                            ->
+                            TextDescriptorValue.cellIn timeZone rendering value |> width
                         | PresentedValue.Reference _
                         | PresentedValue.Date _
                         | PresentedValue.DateWithCode _

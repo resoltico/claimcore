@@ -273,8 +273,18 @@ module internal VerbRunner =
                                                      Outcome = HumanPreviewResult.Reviewed review
                                                  }) ->
                     match review.Document.Subject with
+                    | _ when
+                        not (
+                            OperationText.reviewComplete prepared.Language review
+                            && (Frames.value Api.operationExecute prepared.Invocation
+                                |> Option.exists (fun submission ->
+                                    HumanReview.matchesSubmission submission review))
+                        )
+                        ->
+                        return Error(ExitCode.value ExitCode.Failed)
                     | DocumentSubject.Review(ConfirmationTarget.CaseReference reference,
-                                             Consequence.Irreversible) ->
+                                             Consequence.Irreversible,
+                                             _) ->
                         match Frames.installationId dispatched with
                         | Some installation ->
                             let frozen =
@@ -382,8 +392,18 @@ module internal VerbRunner =
             let reviewed =
                 match result with
                 | Some(RepresentationReply.Human {
-                                                     Outcome = HumanPreviewResult.Reviewed _
-                                                 }) -> true
+                                                     Outcome = HumanPreviewResult.Reviewed review
+                                                 }) ->
+                    match review.Document.Subject with
+                    | _ when
+                        not (
+                            OperationText.reviewComplete prepared.Language review
+                            && HumanReview.matchesSubmission submission review
+                        )
+                        ->
+                        false
+                    | DocumentSubject.Review(ConfirmationTarget.Acknowledgement, _, _) -> true
+                    | _ -> invalidOp "The attachment preflight requires acknowledgement."
                 | Some(RepresentationReply.Data {
                                                     Outcome = Outcome.Succeeded(Previewed.Reviewed _)
                                                 }) -> true
@@ -395,7 +415,13 @@ module internal VerbRunner =
                     processor.Deliver(render prepared prepared.Invocation, terminal)
                     return Error terminal.ExitCode
                 else
-                    return Error reply.ExitCode
+                    return
+                        Error(
+                            if reply.ExitCode = 0 then
+                                ExitCode.value ExitCode.Failed
+                            else
+                                reply.ExitCode
+                        )
             else
                 let confirmed =
                     match prepared.Confirmation with

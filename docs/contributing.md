@@ -318,6 +318,14 @@ worlds. Use the Firefox acceptance checks when evaluating a bump. See the
 [upstream accessible-name issue](https://github.com/microsoft/playwright/issues/43967).
 Keep actual authentication, CSP, origin/antiforgery, erasure, private-file and disclosure controls intact.
 
+Published acceptance uses host port reservations for public origins and subprocess listeners
+that require their addresses in advance. The fixture holds the reservation through restart and
+teardown. The cross-process test exercises contention and an occupied listener.
+
+Axe and the browser accessibility tree verify structure, focus and accessible names or
+descriptions. Record screen-reader speech and participant comprehension as separate observations
+when qualifying human workflows.
+
 ## Releases
 
 Versioning, tags and publication require owner authorization. The release publishes the tagged

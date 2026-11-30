@@ -546,14 +546,6 @@ type EntryDefinition<'reply> =
         Read: 'reply -> PresentedValue
     }
 
-type ReviewDescription =
-    {
-        Changes: PresentedChange list
-        Unchanged: Entry list
-        Effects: Section list
-        Basis: WorkDateBasis
-    }
-
 [<RequireQualifiedAccess>]
 type PresentedBoolean =
     | False
@@ -570,11 +562,29 @@ module PresentedBoolean =
         else
             PresentedBoolean.False
 
-type PresentedField = { Key: string; LabelId: string }
+[<RequireQualifiedAccess>]
+type ReviewValueMode =
+    | Before
+    | After
+    | Comparison
+
+module ReviewValueMode =
+    let vocabulary =
+        Vocabulary.ofUnion<ReviewValueMode> "reviewValueMode" TokenCasing.ScreamingSnake None
+
+type ReviewChange =
+    {
+        Key: string
+        LabelId: string
+        Before: PresentedValue
+        After: PresentedValue
+        GroupId: string option
+        Prominence: Prominence
+        Mode: ReviewValueMode
+    }
 
 type ReviewPresentation =
     {
-        Changes: PresentedChange list
-        Unchanged: PresentedField list
+        Changes: ReviewChange list
         NotEntered: string list
     }

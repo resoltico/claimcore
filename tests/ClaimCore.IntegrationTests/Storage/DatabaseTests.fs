@@ -519,7 +519,7 @@ let tests =
             testCase "only canonical IANA zones pass initialization" (fun () ->
                 for zone in [ "US/Eastern"; "Europe/Riga "; "UTC"; "Eastern Standard Time" ] do
                     Expect.throws
-                        (fun () -> Baseline.zone zone |> ignore)
+                        (fun () -> Baseline.resolveZone zone |> ignore)
                         "Canonical IANA zone required")
             testCaseAsync
                 "public administration opens one source and refuses foreign schemas untouched"

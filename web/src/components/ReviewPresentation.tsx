@@ -1,34 +1,45 @@
-import type { PresentedChange, ReviewPresentation as Presentation } from "@contracts/client";
+import { Fragment } from "react";
+import type { ReviewPresentation as Presentation } from "@contracts/client";
 import { usePresentation } from "../presentation/context";
 import { renderCatalogKey } from "../presentation/messages";
 import { PresentedValue } from "./PresentedValue";
 
-const identifier = (entry: PresentedChange) =>
-  entry.before.kind === "IDENTIFIER" || entry.after.kind === "IDENTIFIER";
-
-/** The supplied order and before/after values are authoritative, including explicit absence. */
+/** Core orders the facts and identifies each group and its prominence. */
 export const ReviewPresentation = ({
   value,
   timeZone,
   technical = false,
-  creation = false,
 }: {
   value: Presentation;
   timeZone: string;
   technical?: boolean;
-  creation?: boolean;
 }) => {
   const p = usePresentation();
-  return (
-    <dl className="review-values">
-      {value.changes
-        .filter((entry) => identifier(entry) === technical)
-        .map((entry) => (
+  const groups: { id: string | undefined; changes: Presentation["changes"][number][] }[] = [];
+  for (const change of value.changes) {
+    if ((change.prominence === "DETAIL") !== technical) {
+      continue;
+    }
+    const previous = groups.at(-1);
+    if (previous !== undefined && previous.id === change.groupId) {
+      previous.changes.push(change);
+    } else {
+      groups.push({ id: change.groupId, changes: [change] });
+    }
+  }
+  return groups.map(({ id, changes }) => (
+    <Fragment key={changes[0]!.key}>
+      {id === undefined ? null : <h3>{renderCatalogKey(p, id)}</h3>}
+      <dl className="review-values">
+        {changes.map((entry) => (
           <div key={entry.key}>
             <dt>{renderCatalogKey(p, entry.labelId)}</dt>
-            {creation ? (
+            {entry.mode === "AFTER" || entry.mode === "BEFORE" ? (
               <dd>
-                <PresentedValue value={entry.after} timeZone={timeZone} />
+                <PresentedValue
+                  value={entry.mode === "BEFORE" ? entry.before : entry.after}
+                  timeZone={timeZone}
+                />
               </dd>
             ) : (
               <dd className="review-comparison">
@@ -47,6 +58,7 @@ export const ReviewPresentation = ({
             )}
           </div>
         ))}
-    </dl>
-  );
+      </dl>
+    </Fragment>
+  ));
 };

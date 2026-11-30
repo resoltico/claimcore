@@ -191,6 +191,8 @@ let private run words (answer: string option) =
                             let review =
                                 {
                                     OperationReview.ChangesOwnSignInIdentity = false
+                                    PaymentPayees = []
+                                    PeopleAccess = None
                                     Task = people.Task
                                     Binding = (Submissions.command people).Binding
                                     Opening = None
@@ -242,6 +244,7 @@ let private run words (answer: string option) =
                                                 Effects =
                                                     [
                                                         {
+                                                            AssignmentChanged = None
                                                             Act = kind
                                                             Id =
                                                                 EffectId.create

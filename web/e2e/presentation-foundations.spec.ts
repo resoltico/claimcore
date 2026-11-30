@@ -1495,7 +1495,6 @@ test("same-requester access loss keeps only the operation identity for authorize
         },
         {
           changes: [],
-          unchanged: [],
         },
       ),
     });
@@ -1830,10 +1829,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
             caseId,
             beforeRevision: 3,
           },
-          confirmation: {
-            kind: "CASE_REFERENCE",
-            reference: fixtureReference,
-          },
+          confirmation: { kind: "ACKNOWLEDGEMENT" },
         },
         basis,
         {
@@ -1854,7 +1850,6 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
               },
             },
           ],
-          unchanged: [],
         },
       ),
     });
@@ -2201,12 +2196,6 @@ for (const reviewLanguage of ["en", "ar"] as const) {
                 kind: "REFERENCE",
                 value: fixtureReference,
               },
-            },
-          ],
-          unchanged: [
-            {
-              key: "contact",
-              labelId: "field.profile.contact.label",
             },
           ],
         },

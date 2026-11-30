@@ -70,6 +70,7 @@ let peopleReceipt =
                         [
                             {
                                 Act = (TaskId.ofLiteral "people.provisionOwner")
+                                AssignmentChanged = None
                                 Id = EffectId.create receipt.OperationId 0 |> Option.get
                                 Position = EffectPosition.create position.Sequence 0 |> Option.get
                             }
@@ -143,6 +144,8 @@ let preview: PreviewReply =
                 Previewed.Reviewed
                     {
                         OperationReview.ChangesOwnSignInIdentity = false
+                        PaymentPayees = []
+                        PeopleAccess = None
                         Task = TaskId.ofLiteral "case.void"
                         Opening = None
                         Target = ReviewTarget.Case(snapshot.CaseId, reference)

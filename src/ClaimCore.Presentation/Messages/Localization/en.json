@@ -1213,5 +1213,17 @@
   "input.reminders.label": "Reminder selection (JSON)",
   "input.reminders.rule": "Supply a reminder list selection as a JSON object without paging fields.",
   "input.consistentSnapshot.label": "Keep the same register state",
-  "input.consistentSnapshot.rule": "If the register changes while loading more, start again from the first page."
+  "input.consistentSnapshot.rule": "If the register changes while loading more, start again from the first page.",
+  "label.review.exactInstruction": "Type {target} exactly to confirm.",
+  "label.review.exactMismatch": "The value does not match. Type the value shown exactly, including its capitalization.",
+  "label.review.acknowledgement": "Confirm to record the reviewed change.",
+  "label.review.formerPayment": "Former payment entry",
+  "label.review.recordedPayment": "Payment entry to record",
+  "label.review.installationAccess": "Installation-wide capabilities",
+  "label.review.selectedCaseAccess": "Capabilities for the selected case",
+  "label.review.otherCaseAccess": "Capabilities from assignments on other cases",
+  "label.review.accessAvailable": "Available",
+  "label.review.accessUnavailable": "Unavailable",
+  "label.review.noAssignmentChange": "The role assignments will stay the same.",
+  "label.review.recordedNoAssignmentChange": "The request was recorded. The role assignments stayed the same."
 }
