@@ -941,7 +941,8 @@ let private postgresFailureAtHttpBoundary () =
                             "attachment.preview", attachmentBody, "application/pdf", transferFault
                         ]
 
-                    let call endpoint body = host.CallResponse(endpoint, body, credential)
+                    let call endpoint body =
+                        host.CallResponse(endpoint, body, credential)
 
                     for endpoint, body, media, _ in requests do
                         use! response = call endpoint body
