@@ -271,8 +271,10 @@ acceptance-native() {
 automation-contract() (
   local python="${CLAIMCORE_AUTOMATION_BOOTSTRAP_PYTHON:-python3.14}"
   local required=3.14.10
+  local version
   if ! command -v "${python}" >/dev/null ||
-    [[ "$("${python}" -c 'import platform; print(platform.python_version())')" != "${required}" ]]; then
+    ! version="$("${python}" -c 'import platform; print(platform.python_version())')" ||
+    [[ "${version}" != "${required}" ]]; then
     printf 'The independent consumer requires Python %s. Set CLAIMCORE_AUTOMATION_BOOTSTRAP_PYTHON to that interpreter.\n' "${required}" >&2
     return 69
   fi
