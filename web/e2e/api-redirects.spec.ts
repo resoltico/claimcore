@@ -13,7 +13,14 @@ for (const status of [301, 302, 303, 307, 308]) {
     await openAuthenticated(page);
     await openCase(page, `REDIRECT-${randomUUID().slice(0, 8)}`);
     await startClose(page);
-    await reviewDraft(page);
+    const { operationId } = await reviewDraft(page);
+    // Keep this journey on the manual replay path. Automatic settlement has separate coverage.
+    await page.route("**/api/operation.get", (route) => {
+      const lookup = route.request().postDataJSON() as { operationId?: string };
+      return lookup.operationId === operationId
+        ? route.abort("connectionfailed")
+        : route.continue();
+    });
     await redirectResponse.arm("/api/operation.execute", status);
     await page.getByRole("dialog").locator("button[data-confirm-operation]").click();
     await expect(
@@ -34,12 +41,19 @@ for (const status of [301, 302, 303, 307, 308]) {
         exact: true,
       }),
     ).toBeVisible();
+    const replayed = page.waitForResponse((response) =>
+      response.url().endsWith("/api/operation.execute"),
+    );
     await page
       .getByRole("button", {
         name: "Send again",
         exact: true,
       })
       .click();
+    const replay = await replayed;
+    expect(replay.request().postDataJSON()).toMatchObject({ operationId });
+    expect(await replay.json()).toMatchObject({ outcome: { kind: "ALREADY_ACCEPTED" } });
+    await page.unroute("**/api/operation.get");
     await expectCaseReadsSettled(page);
     await expect(page.locator("#case-detail-title")).toBeVisible();
     expect((await redirectResponse.evidence()).originals).toBe(1);
