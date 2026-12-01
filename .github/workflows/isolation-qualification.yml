@@ -1,0 +1,43 @@
+name: Isolation qualification
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolation-qualification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  consumer:
+    name: Independent automation consumer
+    if: github.head_ref == 'codex/live-service-isolation' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
+        with:
+          browser-acceptance: "true"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c467a1 # v6
+        with:
+          python-version: "3.14.10"
+      - run: bash eng/verify.sh automation-contract
+
+  field:
+    name: Streaming Compose field qualification
+    if: github.head_ref == 'codex/live-service-isolation' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
+        with:
+          browser-acceptance: "true"
+      - run: bash .github/qualification/run-live-isolation.sh
