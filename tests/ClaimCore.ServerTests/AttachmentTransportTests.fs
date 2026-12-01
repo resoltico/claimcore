@@ -572,6 +572,7 @@ let private authenticatedTransferLimit () =
         let! third = browserTransfer host "pressure-third"
         let origin = TestServerFixture.origin
         let admission = host.Services.GetRequiredService<AttachmentTransferAdmission>()
+        let server = host.Services.GetRequiredService<IServer>() :?> TestServer
 
         let principal subject =
             PrincipalKey.human TestServerFixture.oidc.Issuer.AbsoluteUri subject
@@ -614,18 +615,14 @@ let private authenticatedTransferLimit () =
         let withheld =
             TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
 
-        let hold credentials (cancelled: CancellationTokenSource) =
+        let hold credentials body (cancelled: CancellationTokenSource) =
             task {
                 try
-                    let! _ =
-                        send
-                            credentials
-                            (new DeferredBody(withheld.Task, Array.empty))
-                            cancelled.Token
-
+                    let! _ = directUpload server credentials body ignore cancelled.Token
                     return false
-                with :? OperationCanceledException ->
-                    return true
+                with
+                | :? OperationCanceledException
+                | :? IOException -> return true
             }
 
         let frame = Encoding.ASCII.GetBytes "incomplete frame"
@@ -633,12 +630,17 @@ let private authenticatedTransferLimit () =
         let secondKey = principal "pressure-second"
         use releaseFirst = new CancellationTokenSource()
         use releaseSecond = new CancellationTokenSource()
-        let waitingFirst = hold first releaseFirst
-        let waitingSecond = hold second releaseSecond
+        use bodyFirst = new DeferredBody(withheld.Task, Array.empty)
+        use bodySecond = new DeferredBody(withheld.Task, Array.empty)
+        let waitingFirst = hold first bodyFirst releaseFirst
+        let waitingSecond = hold second bodySecond releaseSecond
 
         try
-            do! waitForSlot firstKey false
-            do! waitForSlot secondKey false
+            // A server-side body read independently observes admission without trying to acquire a slot.
+            do!
+                Task
+                    .WhenAll(bodyFirst.ReadStarted, bodySecond.ReadStarted)
+                    .WaitAsync(TimeSpan.FromSeconds 5.)
 
             use retryDeadline = new CancellationTokenSource(TimeSpan.FromSeconds 5.)
             let! excess = send third (new ChunkedBody(frame)) retryDeadline.Token
@@ -1048,6 +1050,18 @@ let private hostTransfer () =
             transmit installation (new ChunkedBody(encode operation body)) CancellationToken.None
 
         let admission = host.Services.GetRequiredService<AttachmentTransferAdmission>()
+        let server = host.Services.GetRequiredService<IServer>() :?> TestServer
+        let browser = { Cookie = cookies; Token = token }
+
+        let directBody body cancellation =
+            directUpload
+                server
+                browser
+                body
+                (fun request ->
+                    request.Headers["ClaimCore-Installation"] <-
+                        database.InstallationId.ToString("D"))
+                cancellation
 
         let actor =
             PrincipalKey.human issuer.AbsoluteUri "synthetic-human"
@@ -1075,22 +1089,21 @@ let private hostTransfer () =
         let withheld =
             TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
 
+        use stalledBody = new DeferredBody(withheld.Task, Array.empty)
+
         let stalled =
             task {
                 try
-                    let! _ =
-                        transmit
-                            database.InstallationId
-                            (new DeferredBody(withheld.Task, Array.empty))
-                            cancelled.Token
-
+                    let! _ = directBody stalledBody cancelled.Token
                     return false
-                with :? OperationCanceledException ->
-                    return true
+                with
+                | :? OperationCanceledException
+                | :? IOException -> return true
             }
 
         try
-            do! waitForSlot false
+            do! stalledBody.ReadStarted.WaitAsync(TimeSpan.FromSeconds 5.)
+            Expect.isFalse (slotAvailable ()) "A server-side body read holds the transfer slot"
             let! competing, _ = upload (Guid.CreateVersion7()) "abc" database.InstallationId
 
             Expect.equal
@@ -1191,14 +1204,11 @@ let private hostTransfer () =
 
         use slowDeadline = new CancellationTokenSource(TimeSpan.FromSeconds 35.)
 
-        let slowUpload =
-            transmit
-                database.InstallationId
-                (new DeferredBody(release.Task, encode operation "abc"))
-                slowDeadline.Token
+        use slowBody = new DeferredBody(release.Task, encode operation "abc")
+        let slowUpload = directBody slowBody slowDeadline.Token
 
         try
-            do! waitForSlot false
+            do! slowBody.ReadStarted.WaitAsync(TimeSpan.FromSeconds 5.)
             do! Task.Delay(TimeSpan.FromSeconds 21., slowDeadline.Token)
 
             Expect.isFalse
@@ -1207,17 +1217,21 @@ let private hostTransfer () =
         finally
             release.TrySetResult() |> ignore
 
-        let! status, bytes = slowUpload
+        let! completed = slowUpload
+        use responseBody = completed.Response.Body
+        use output = new MemoryStream()
+        do! responseBody.CopyToAsync(output, slowDeadline.Token)
 
         Expect.equal
-            status
-            HttpStatusCode.OK
+            completed.Response.StatusCode
+            200
             "Complete authenticated multipart is admitted within its own deadline"
 
-        match decode operation bytes with
+        match decode operation (output.ToArray()) with
         | ExecuteResult.Accepted _ -> ()
         | result -> failtestf "Expected upload acceptance: %A" result
 
+        do! waitForSlot true
         let! _, replay = upload operation "abc" database.InstallationId
 
         match decode operation replay with

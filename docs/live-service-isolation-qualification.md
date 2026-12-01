@@ -518,3 +518,10 @@ also check the definite application 503 and its closed storage-dependency field,
 distinguish the witness admission 503 from an operation lookup result. The final review
 changes after the passing field snapshot consist of these test assertions, the direct CSV
 capacity regression, this report and removal of the temporary runner files.
+
+The next [regular Server run](https://github.com/resoltico/claimcore/actions/runs/46587546908/job/142437282644)
+discovered 167 cases and passed 166, with one cancelled attachment fixture and zero skips.
+The fixture polled by taking the same transfer permit as the upload. The revised tests
+observe an actual server-side body read before checking concurrent refusals. Both
+attachment regressions then passed locally with zero skips. The two updated published
+diagnostic and restore cases also passed locally with zero skips.
