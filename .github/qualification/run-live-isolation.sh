@@ -12,7 +12,7 @@ cleanup() {
   if [[ -f "$run/streaming.env" ]]; then
     "${compound[@]}" down --volumes > "$run/teardown.log" 2>&1 || outcome=1
   fi
-  rm -r -- "$run"
+  sudo rm -r -- "$run" || outcome=1
   exit "$outcome"
 }
 trap cleanup EXIT

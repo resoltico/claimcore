@@ -131,7 +131,7 @@ try {
   const tooLarge = await https(endpoint("/api/attachment.upload"), {method:"POST",headers:{"Content-Length":"26284573"}});
   assert.equal(tooLarge.status,413);
   note("oversize_edge",summary(tooLarge));
-  const earlier = execFileSync("git", ["show","b81f78fcc:contracts/client.ts"], {cwd:root,encoding:"utf8"}).match(/consumerContractIdentity = "([0-9a-f]{64})"/)[1];
+  const earlier = "e4fcab8adecab9ff767c56963699943d187ba4a21e0f3c5d3d44a6be29f19a0b";
   assert.notEqual(earlier,contract);
   const mismatch = await https(endpoint("/api/session"), {headers:{"ClaimCore-Contract":earlier}});
   assert.equal(mismatch.status,409);
