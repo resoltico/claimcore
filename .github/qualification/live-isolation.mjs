@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { request } from "node:https";
 import { spawn, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
@@ -19,7 +19,7 @@ const origin = new URL("https://localhost:28457");
 const issuer = new URL("https://identity.localhost:29457/realms/claimcore");
 const ca = readFileSync(cfg + "/ca.pem");
 const contract = readFileSync(root + "/contracts/client.ts", "utf8").match(/consumerContractIdentity = "([0-9a-f]{64})"/)[1];
-const realm = JSON.parse(readFileSync(cfg + "/identity/realm/claimcore.json"));
+const realm = JSON.parse(readFileSync(run + "/realm.private"));
 const service = realm.clients.find((client) => client.clientId === "claimcore-service");
 const secretFile = cfg + "/qualification-client.secret";
 writeFileSync(secretFile, service.secret + "\n", { mode: 0o600 });
@@ -49,6 +49,12 @@ function https(url, {method = "GET", headers = {}, body, limit = 9000} = {}) {
 function note(name, observed) {
   console.log(JSON.stringify({name,...observed}));
 }
+
+const safeError = (error) => ({
+  type:error?.name,
+  code:typeof error?.code==="string"&&/^[A-Z_]{1,36}$/.test(error.code)?error.code:null,
+  line:String(error?.stack??"").split("\n").find(line=>line.includes("live-isolation.mjs"))?.match(/live-isolation\.mjs:(\d+)/)?.[1]??null
+});
 
 const summary = (reply) => {
   const record = {status:reply.status, ms:reply.ms};
@@ -175,7 +181,7 @@ try {
   const ownerContext = await web.request.post(endpoint("/api/context").toString(), {headers:ownerHeaders,data:{}});
   assert.equal(ownerContext.status(),200);
   const ownerData=(await ownerContext.json()).outcome.data;
-  const installation=ownerData.installationId??ownerData.terminationScope.installationId;
+  const installation=ownerData.requester.installationId;
   assert.ok(installation);
   async function csv() {
     const response=await web.request.post(endpoint("/api/export").toString(), {
@@ -197,7 +203,6 @@ try {
   assert.deepEqual(exportResult,{status:200,identity:true,exactLength:true,installation:true});
   note("streaming_csv",exportResult);
 
-  try {
   const generatedOperation = () => {
     const bytes = randomBytes(16);
     bytes.writeUIntBE(Date.now(), 0, 6);
@@ -230,6 +235,7 @@ try {
   const opened=await resultBody(await post("operation.execute",open),"ACCEPTED");
   const target={kind:"ID",caseId:opened.subject.caseId};
 
+  try {
   const maximumFileBytes=26214400;
   const bytes=Buffer.alloc(maximumFileBytes,0x71);
   const digest=createHash("sha256").update(bytes).digest("hex");
@@ -377,13 +383,16 @@ try {
     assert.ok(passed<declared);
     assert.equal(reused.status,200);
     assert.equal(reused.data.length,declared);
+    const delivery=records(docker("logs","--no-color","--no-log-prefix","web"))
+      .filter(record=>record.endpoint==="export"&&record.interruption==="TransferDeadline");
+    assert.ok(delivery.length>0);
+    note("csv_host_abort",{reason:delivery.at(-1).interruption,cleanupCompleted:true});
   } finally {
     clearInterval(slowProgress);
     slow.destroy();
   }
   } catch(error) {
-    note("transfer_cut_failed",{error:error?.name,code:error?.code??null,
-      line:(String(error?.stack??"").split("\n").find(x=>x.includes("field.mjs"))??"").match(/field.mjs:(\d+)/)?.[1]??null});
+    note("transfer_cut_failed",safeError(error));
     process.exitCode=1;
   }
 
@@ -447,12 +456,136 @@ try {
   try { assert.equal((await apiContext(bearer)).status,200); note("collector_stopped",{api:200}); }
   finally { docker("start","collector"); }
 
-  docker("stop","web");
-  const stopped=await https(endpoint("/health/live"));
-  assert.equal(stopped.status,502);
-  note("normal_stop",{edge:stopped.status,hostExit:execFileSync("docker",["inspect",docker("ps","-aq","web"),"--format","{{.State.ExitCode}}"],{encoding:"utf8",timeout:10000}).trim()});
-  docker("start","web");
-  note("restart",await settleHealth({ready:200,identity:200},45000));
+  const query = (...args) => ["exec","-T","-u","postgres","postgres","psql","-U","postgres","-d","claimcore","-XqAt","-v","ON_ERROR_STOP=1",...args];
+  const sql = (statement) => docker(...query("-c",statement));
+  const until = async (probe,timeout=5000) => {
+    const expiry=performance.now()+timeout;
+    do {
+      if (await probe()) return;
+      await sleep(100);
+    } while (performance.now()<expiry);
+    throw new Error("observation did not arrive");
+  };
+  const idOfWeb = () => docker("ps","-aq","web");
+  const signalWeb = (id, signal) =>
+    exec("docker",["kill","--signal",signal,id],{timeout:10000});
+  const restart = async () => {
+    docker("start","web");
+    return settleHealth({ready:200,identity:200},45000);
+  };
+  const providerWaiting = () => sql(
+    "SELECT EXISTS(SELECT FROM pg_stat_activity WHERE usename='claimcore_runtime' AND wait_event_type='Lock' AND query LIKE 'SELECT sequence,entry_hash,observed_at FROM claimcore.lock_ledger_head%')"
+  )==="t";
+  async function withPendingWrite(cut) {
+    const writer=spawn("docker",[...dc,...query()],{cwd:root,stdio:["pipe","pipe","ignore"]});
+    let locked=false;
+    writer.stdout.on("data",chunk=>{if(chunk.toString().includes("head-held"))locked=true;});
+    writer.stdin.on("error",()=>{});
+    let pending;
+    try {
+      writer.stdin.write("BEGIN; SELECT sequence FROM claimcore.ledger_head WHERE singleton FOR UPDATE; SELECT 'head-held';\n");
+      await until(()=>locked);
+      const submission={...open,operationId:generatedOperation()};
+      pending=post("operation.execute",submission,48000).then(reply=>({reply}),error=>({error}));
+      await until(providerWaiting,3500);
+      await cut(submission.operationId,pending,()=>writer.stdin.end("COMMIT;\n"));
+    } finally {
+      if(!writer.stdin.destroyed&&!writer.stdin.writableEnded)writer.stdin.end("ROLLBACK;\n");
+      await new Promise(resolve=>writer.exitCode!==null?resolve():writer.once("exit",resolve));
+    }
+  }
+
+  try {
+    await withPendingWrite(async(operation,pending,commit)=>{
+      const webId=idOfWeb();
+      const stop=exec("docker",[...dc,"stop","web"],{timeout:45000});
+      stop.catch(()=>{});
+      await sleep(550);
+      commit();
+      const result=await pending;
+      assert.ok(result.reply);
+      await resultBody(result.reply,"ACCEPTED");
+      await stop;
+      const exit=execFileSync("docker",["inspect",webId,"--format","{{.State.ExitCode}}"],{encoding:"utf8",timeout:10000}).trim();
+      assert.equal(exit,"0");
+      assert.equal((await https(endpoint("/health/live"))).status,502);
+      await restart();
+      await resultBody(await post("operation.get",{operationId:operation}),"ACCEPTED");
+      note("admitted_normal_compose_stop",{providerWaitObserved:true,exit:0,delivery:"ACCEPTED",settlement:"ACCEPTED"});
+    });
+
+    await withPendingWrite(async(operation,pending,commit)=>{
+      await signalWeb(idOfWeb(),"KILL");
+      commit();
+      const result=await pending;
+      assert.equal(result.reply?.status(),502);
+      await restart();
+      await resultBody(await post("operation.get",{operationId:operation}),"PENDING");
+      note("admitted_forced_stop",{providerWaitObserved:true,edge:502,settlement:"PENDING"});
+    });
+
+    await withPendingWrite(async(operation,pending,commit)=>{
+      const webId=idOfWeb();
+      await signalWeb(webId,"STOP");
+      try {
+        const result=await pending;
+        assert.equal(result.reply?.status(),504);
+      } finally {
+        await signalWeb(webId,"CONT");
+        commit();
+      }
+      const edgeFailure=records(docker("logs","--no-color","--no-log-prefix","proxy")).findLast(record=>record.status===504);
+      assert.ok(edgeFailure?.edgeRequestId);
+      await until(()=>records(docker("logs","--no-color","--no-log-prefix","web"))
+        .some(record=>record.edgeRequestId===edgeFailure.edgeRequestId&&record.operationId===operation));
+      note("upstream_gateway_correlation",{edge:504,providerWaitObserved:true,exactTrustedId:true});
+    });
+  } catch(error) {
+    note("settlement_cut_failed",safeError(error));
+    process.exitCode=1;
+    if(docker("ps","-q","web")==="") await restart();
+  }
+
+  try {
+    const actorId=ownerData.requester.actorId;
+    const profile=await resultBody(await post("people.grants",{actorId,limit:1}),"SUCCEEDED");
+    const mutate=async(task,binding,inputs)=>resultBody(await post("operation.execute",{
+      task,operationId:generatedOperation(),binding,inputs
+    }),"ACCEPTED");
+    await mutate("people.setProfile",{kind:"PEOPLE",actorId,expectedRevision:profile.revision},{
+      "input:profile.displayName":"Synthetic qualification owner",
+      "input:profile.digestEmail":"synthetic@example.invalid"
+    });
+    await mutate("work.update",{kind:"WORK",target,expectedRevision:0},{"field:responsibleActor":actorId});
+    await mutate("reminder.create",{kind:"REMINDER",target},{
+      "input:reminderAction":"Synthetic deadline",
+      "input:reminderDueDate":ownerData.requester.businessDate,
+      "input:kind":"DEADLINE"
+    });
+    const relayAcks=()=>docker("logs","--no-color","--no-log-prefix","relay")
+      .split("\n").filter(line=>line==="acknowledgement").length;
+    const before=relayAcks();
+    const fault=run+"/relay/fault";
+    writeFileSync(fault,"close-acknowledgement\n",{mode:0o644});
+    try {
+      docker("stop","web");
+      await restart();
+      await until(()=>relayAcks()===before+1,15000);
+      await until(()=>sql("SELECT count(*) FROM claimcore.digest_runs WHERE outcome='UNKNOWN'")==="1",20000);
+      const priorSamples=records(docker("logs","--no-color","--no-log-prefix","web")).filter(record=>record.kind==="digest_runs").length;
+      docker("stop","web");
+      await restart();
+      await until(()=>records(docker("logs","--no-color","--no-log-prefix","web")).filter(record=>record.kind==="digest_runs").length>priorSamples,12000);
+      assert.equal(relayAcks(),before+1);
+      assert.equal(sql("SELECT count(*) FROM claimcore.digest_runs WHERE outcome='UNKNOWN'"),"1");
+      note("smtp_no_resend",{finalAcknowledgementsLost:1,durable:"UNKNOWN",secondSweep:true,resent:false});
+    } finally {
+      unlinkSync(fault);
+    }
+  } catch(error) {
+    note("relay_cut_failed",safeError(error));
+    process.exitCode=1;
+  }
   assert.equal((await webApi()).authenticated,true);
   const hostLogs=docker("logs","--no-color","--no-log-prefix","web");
   const edgeLogs=docker("logs","--no-color","--no-log-prefix","proxy");
@@ -466,8 +599,7 @@ try {
   assert.ok(records(edgeLogs).some(record=>ids.has(record.edgeRequestId)));
   note("trusted_edge_correlation",{match:true});
 } catch(error) {
-  console.error(JSON.stringify({failure: error?.name, code: error?.code ?? null, deadline: error?.message==="probe deadline", expected: error?.expected ?? null,
-    line:String(error?.stack ?? "").split("\n").find(x=>x.includes("field.mjs"))?.match(/field.mjs:(\d+)/)?.[1] ?? null}));
+  console.error(JSON.stringify({failure:safeError(error)}));
   process.exitCode=1;
 } finally {
   await browser.close();

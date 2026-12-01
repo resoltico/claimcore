@@ -10,7 +10,11 @@ compound=(docker compose --env-file "$run/config/compose.env" --env-file "$run/s
 cleanup() {
   local outcome=$?
   if [[ -f "$run/streaming.env" ]]; then
-    "${compound[@]}" down --volumes > "$run/teardown.log" 2>&1 || outcome=1
+    if "${compound[@]}" down --volumes > "$run/teardown.log" 2>&1; then
+      printf '%s\n' '{"name":"compose_teardown","success":true}'
+    else
+      outcome=1
+    fi
   fi
   sudo rm -r -- "$run" || outcome=1
   exit "$outcome"
@@ -22,9 +26,11 @@ bash eng/verify.sh browsers
 dotnet publish src/ClaimCore.Cli/ClaimCore.Cli.fsproj -c Release --self-contained false \
   -p:ClaimCoreCliReleaseRid=linux-x64 -p:RestoreLockedMode=true --output "$run/cli"
 bash eng/source-archive.sh SOURCE.tar.gz
-sha256sum SOURCE.tar.gz "$QUALIFICATION_CLI" "$run/cli/claimcore.dll"
+git rev-parse HEAD HEAD^{tree}
+sha256sum SOURCE.tar.gz deployment/Dockerfile "$QUALIFICATION_CLI" "$run/cli/claimcore.dll"
 "$QUALIFICATION_CLI" version --json
 bash deployment/configure-local.sh "$run/config" "Synthetic qualification owner" Etc/UTC 28457 29457
+sudo install -m 600 -o "$(id -u)" -g "$(id -g)" "$run/config/identity/realm/claimcore.json" "$run/realm.private"
 mkdir -m 700 "$run/proxy" "$run/relay"
 bash deployment/streaming/configure-correlation.sh "$run/correlation"
 cp "$run/config/web/"{ca.pem,server.key,server.pem} "$run/proxy/"
@@ -42,8 +48,20 @@ printf '127.0.0.1 identity.localhost\n' | sudo tee -a /etc/hosts >/dev/null
 "${compound[@]}" up -d --no-build
 web=$("${compound[@]}" ps -q web)
 docker inspect "$web" --format '{{.Image}}'
+docker cp "$web:/app/claimcore-server.dll" "$run/host.dll"
+docker cp "$web:/app/wwwroot/index.html" "$run/web.html"
+sha256sum "$run/host.dll" "$run/web.html"
 result=0
-timeout -k 5s 12m node .github/qualification/live-isolation.mjs > "$run/field.private.log" 2>&1 || result=$?
+timeout -k 5s 12m node --input-type=module - > "$run/field.private.log" 2>&1 <<'JS' || result=$?
+try {
+  await import("./.github/qualification/live-isolation.mjs");
+} catch (error) {
+  const match=String(error?.stack??"").match(/live-isolation\.mjs:(\d+)/);
+  const code=typeof error?.code==="string"&&/^[A-Z_]{1,36}$/.test(error.code)?error.code:null;
+  console.error(JSON.stringify({failure:{type:error?.name,code,line:match?.[1]??null}}));
+  process.exitCode=1;
+}
+JS
 # Only emit the harness's closed summaries. Provider output and browser diagnostics stay in the fixture.
 awk '/^\{"(name|failure)":/' "$run/field.private.log"
 exit "$result"
