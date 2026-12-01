@@ -766,13 +766,18 @@ const qualify = async (origin, provider, ca) => {
     progress("restart");
     writePriorRealm(origin, "Replacement realm import must be skipped");
     compose("restart", "identity", "web");
+    progress("restart-readiness");
     await awaitReady(origin, ca);
+    progress("restart-issuer");
     await awaitReady(provider, ca, "/realms/claimcore/.well-known/openid-configuration");
+    await awaitReady(origin, ca, "/health/identity");
+    progress("restart-login");
     await verifyProviderTheme(browser, origin, provider, languages);
     await verifyPriorRealm(browser, origin, provider);
     process.stdout.write(
       "The imported stock-theme realm retained its existing display name despite a conflicting import file.\n",
     );
+    progress("restart-session");
     await owner(context, origin, fingerprint, csrf);
     await session(context, origin, fingerprint);
     progress("logout");
@@ -874,6 +879,7 @@ try {
   await awaitReady(origin, ca);
   const provider = `https://identity.localhost:${identityPort}`;
   await awaitReady(provider, ca, "/realms/claimcore/.well-known/openid-configuration");
+  await awaitReady(origin, ca, "/health/identity");
   progress("owner-login");
   await qualify(origin, provider, ca);
   progress("qualified");

@@ -525,3 +525,11 @@ The fixture polled by taking the same transfer permit as the upload. The revised
 observe an actual server-side body read before checking concurrent refusals. Both
 attachment regressions then passed locally with zero skips. The two updated published
 diagnostic and restore cases also passed locally with zero skips.
+
+The next [native acceptance run](https://github.com/resoltico/claimcore/actions/runs/46589134845/job/142444067944)
+discovered 52 cases and passed 51 with zero skips. The fresh Compose browser case
+reported its restart stage as the only failure. The fixture waited for local readiness
+and for discovery from the runner. Web's own issuer observation now has an independent
+lifetime, so the browser fixture also waits for the host's identity health before opening
+the login flow. Closed restart markers distinguish local readiness, issuer health, login,
+and session recovery.
