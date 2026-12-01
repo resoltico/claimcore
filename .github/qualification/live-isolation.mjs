@@ -336,10 +336,25 @@ try {
     }
   }
   note("csv_seeded",{notes:420,elapsedMs:Math.round(performance.now()-datasetStarted)});
+  // Reproduce slow downstream backpressure independently of the runner's socket autotuning.
+  // Change only the disposable Web and edge network namespaces and restore their limits.
+  const bufferLimits=[];
+  function networkSysctl(pid,...args) {
+    return execFileSync("sudo",["nsenter","--target",pid,"--net","sysctl",...args],{timeout:10000}).toString().trim();
+  }
+  for(const name of ["web","proxy"]) {
+    const pid=execFileSync("docker",["inspect",docker("ps","-q",name),"--format","{{.State.Pid}}"],{encoding:"utf8",timeout:10000}).trim();
+    assert.match(pid,/^[1-9]\d*$/);
+    for(const key of ["net.ipv4.tcp_wmem","net.ipv4.tcp_rmem"]) {
+      bufferLimits.push({pid,key,original:networkSysctl(pid,"-n",key)});
+    }
+  }
+  try {
+  for(const {pid,key} of bufferLimits) networkSysctl(pid,"-w",key+"=4096 32768 65536");
   const csvSelection=JSON.stringify({query:"case.timeline",selection:{target}});
   const csvHeaders={...protectedHeaders,"Content-Type":"application/json","Content-Length":String(Buffer.byteLength(csvSelection))};
   const slow=await new Promise((resolve,reject)=>{
-    const req=request(endpoint("/api/export"),{method:"POST",headers:csvHeaders,ca,lookup,servername:origin.hostname},resolve);
+    const req=request(endpoint("/api/export"),{method:"POST",headers:csvHeaders,ca,lookup,servername:origin.hostname,agent:false},resolve);
     req.on("error",reject);
     req.setTimeout(50000,()=>req.destroy(new Error("CSV probe timeout")));
     req.end(csvSelection);
@@ -355,7 +370,7 @@ try {
     slow.once("aborted",()=>{incomplete=true;resolve();});
     slow.once("error",()=>{incomplete=true;resolve();});
   });
-  const slowProgress=setInterval(()=>{const chunk=slow.read(1024); if(chunk)passed+=chunk.length;},400);
+  const slowProgress=setInterval(()=>{const chunk=slow.read(8192); if(chunk)passed+=chunk.length;},250);
   try {
     await sleep(900);
     const extra=await https(endpoint("/api/export"),{method:"POST",headers:csvHeaders,body:csvSelection,limit:5000});
@@ -364,6 +379,8 @@ try {
     assert.equal(extra.status,429);
     assert.equal(control.status,200);
     await sleep(30500);
+    const progressed=passed;
+    assert.ok(progressed>0&&progressed<declared);
     clearInterval(slowProgress);
     slow.on("data",chunk=>passed+=chunk.length);
     slow.resume();
@@ -375,7 +392,7 @@ try {
       if(reused.status===200)break;
       await sleep(250);
     }
-    note("csv_deadline",{incomplete,bytesConsumed:passed,declaredBytes:declared,
+    note("csv_deadline",{incomplete,progressedBeforeDrain:progressed,bytesConsumed:passed,declaredBytes:declared,
       observedMs:Math.round(performance.now()-csvStart),reuse:reused.status,
       reuseProbeMs:Math.round(performance.now()-reuseStart),
       completeRetry:reused.data.length===declared});
@@ -390,6 +407,9 @@ try {
   } finally {
     clearInterval(slowProgress);
     slow.destroy();
+  }
+  } finally {
+    for(const {pid,key,original} of bufferLimits) networkSysctl(pid,"-w",key+"="+original);
   }
   } catch(error) {
     note("transfer_cut_failed",safeError(error));

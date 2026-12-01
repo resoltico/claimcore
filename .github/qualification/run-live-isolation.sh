@@ -52,7 +52,8 @@ docker cp "$web:/app/claimcore-server.dll" "$run/host.dll"
 docker cp "$web:/app/wwwroot/index.html" "$run/web.html"
 sha256sum "$run/host.dll" "$run/web.html"
 result=0
-timeout -k 5s 12m node --input-type=module - > "$run/field.private.log" 2>&1 <<'JS' || result=$?
+# Only emit closed summaries. Provider output and browser diagnostics stay in the fixture.
+timeout -k 5s 12m node --input-type=module - 2>&1 <<'JS' | tee "$run/field.private.log" | awk '/^\{"(name|failure)":/ { print; fflush() }' || result=$?
 try {
   await import("./.github/qualification/live-isolation.mjs");
 } catch (error) {
@@ -62,6 +63,4 @@ try {
   process.exitCode=1;
 }
 JS
-# Only emit the harness's closed summaries. Provider output and browser diagnostics stay in the fixture.
-awk '/^\{"(name|failure)":/' "$run/field.private.log"
 exit "$result"
