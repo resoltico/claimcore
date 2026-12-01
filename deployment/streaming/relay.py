@@ -75,7 +75,7 @@ class Server(socketserver.TCPServer):
         print("connection-ended", flush=True)
 
 
-tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+tls = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
 tls.minimum_version = ssl.TLSVersion.TLSv1_2
 tls.load_cert_chain("/relay/server.pem", "/relay/server.key")
 with Server(("0.0.0.0", 1465), Relay) as relay:

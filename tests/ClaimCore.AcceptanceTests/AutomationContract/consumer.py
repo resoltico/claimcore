@@ -159,11 +159,18 @@ def terminal_cli(args, answer, environment=env, *, interrupt=None, before_signal
             slave = None
             try:
                 guidance = b""
-                if answer == b"\x04" or interrupt is not None:
-                    guidance = before_signal(child)
+                if answer == b"\x04":
+                    guidance = wait_for_prompt(child)
+                    # .NET reads terminal input in noncanonical mode. A Ctrl-D sent
+                    # before that transition can be consumed by the PTY line discipline.
+                    deadline = time.monotonic() + 5
+                    while termios.tcgetattr(master)[3] & termios.ICANON:
+                        assert child.poll() is None and time.monotonic() < deadline, "terminal read did not start"
+                        time.sleep(0.01)
                 if answer is not None:
                     os.write(master, answer)
                 if interrupt is not None:
+                    guidance += before_signal(child)
                     child.send_signal(interrupt)
                 stdout, stderr = child.communicate(timeout=45 if interrupt is None else 8)
             except BaseException:

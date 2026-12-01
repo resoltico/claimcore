@@ -347,3 +347,50 @@ and virtualization processes and launching the app again. Desktop reported runni
 The Engine's health probe still timed out, so removal of the independent run's Docker
 fixtures and recovery of the pre-existing stack could not be verified after that last
 restart. No Docker settings, user images or user volumes were purged.
+
+## GitHub-hosted Linux x64 qualification
+
+The public review branch runs the regular ClaimCore CI and a separate, read-only qualification
+workflow on GitHub's Ubuntu 24.04 x64 runners. The separate workflow runs the Python consumer
+against the published fixture and the fault probes through the shipped streaming Compose
+stack. Neither workflow publishes the artifacts or deploys the stack outside its runner.
+
+The [first complete hosted attempt](https://github.com/resoltico/claimcore/actions/runs/46577431176)
+built the standard pinned image and started the disposable stack. The field driver stopped before
+its assertions. The independent consumer discovered one test, reached the live HTTP and CLI
+assertions, and timed out at the terminal EOF probe. It had passed the new failure-code, phase
+and status controls. The [regular CI run](https://github.com/resoltico/claimcore/actions/runs/46577431090)
+reported eight failures in 1,318 pure tests and one failure in 166 Server tests, with zero skipped.
+The old cases still expected HTTP 200 for a definite store-unavailable result or expected all
+non-200 OpenAPI responses to be a host-only reference. The exact-limit HTTPS fixture used an
+unavailable test store. The regular Compose smoke also expected a response body from the
+snapshot-only identity health route. These checks were updated to verify their respective
+boundaries. The local Release build and the 15 focused pure cases and one exact-limit Server
+case then passed with zero skipped.
+
+The reconsidered wire identity is
+`403aee214b4af76f90ff23cf7a5d83648fb00b728835c86bf012829a9debc4a7`.
+The [second independent consumer attempt](https://github.com/resoltico/claimcore/actions/runs/46578597138)
+again reached the EOF probe and timed out. Waiting for the prompt alone left a race with
+the .NET terminal mode change. The probe now waits until its PTY leaves canonical mode before
+sending Ctrl-D. The updated regular Linux x64 pure, Server and Web suites passed.
+
+The second streaming run built and started the standard image and matched local CLI from a
+single runner checkout. The baseline reached all five green health endpoints. The 25 MiB slow
+upload reached acceptance after 14.5 seconds, a competing upload returned 429 and the API
+stayed at 200. A progressing attachment download held its slot. A competing download was
+refused, then a later download verified all 25 MiB and the original SHA-256 after slot reuse.
+The 3.4 MB CSV fit through the runner's socket queues before the competing request, which
+returned 200. That run did not establish CSV saturation, its deadline or permit reuse.
+The next probe constrains TCP buffer autotuning in only the disposable Web and edge network
+namespaces to make that cut repeatable. It preserves the shipped application and edge budgets.
+
+The same run verified primary and witness isolation, same-cookie recovery after a real
+session-table lock, issuer recovery and the collector interruption. It observed a real
+PostgreSQL waiter before stopping the Web container. The admitted operation returned ACCEPTED
+and stayed accepted after restart, and Web exited 0. Killing Web during another observed
+waiter produced an edge 502 and a PENDING lookup after restart. Suspending Web during an
+observed waiter produced a 504 with the exact trusted request ID subsequently recorded by
+Web. The real digest worker lost its relay's final acknowledgement, recorded durable UNKNOWN
+and made no second send on the next sweep after restart. Five secret canaries were absent
+from the Web and edge logs and disposable Compose teardown succeeded.
