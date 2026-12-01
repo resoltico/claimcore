@@ -23,7 +23,7 @@ jobs:
       - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
         with:
           browser-acceptance: "true"
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c467a1 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14.10"
       - run: bash eng/verify.sh automation-contract
