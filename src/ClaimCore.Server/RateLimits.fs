@@ -23,7 +23,9 @@ type internal DynamicIngress() =
             ConcurrencyLimiterOptions(PermitLimit = AdmissionPolicy.ingress, QueueLimit = 0)
         )
 
-    member _.Acquire() = limiter.AttemptAcquire(1)
+    member _.Acquire() =
+        use _wait = AdmissionLease.observeWait AdmissionGate.Ingress
+        limiter.AttemptAcquire(1)
 
     interface IDisposable with
         member _.Dispose() = limiter.Dispose()
@@ -46,13 +48,13 @@ type internal AuthenticationAdmission(stopping: CancellationToken) =
                 not (AuthMiddleware.interactiveRequest context.Request.Path)
                 && RequestGate.credentialMode context <> CredentialMode.Bearer
 
-            let limiter =
+            let gate, limiter =
                 if AuthMiddleware.interactiveRequest context.Request.Path then
-                    interactive
+                    AdmissionGate.Interactive, interactive
                 elif queued then
-                    cookie
+                    AdmissionGate.Cookie, cookie
                 else
-                    bearer
+                    AdmissionGate.Bearer, bearer
 
             let client = context.RequestAborted
 
@@ -61,6 +63,8 @@ type internal AuthenticationAdmission(stopping: CancellationToken) =
 
             let! acquired =
                 task {
+                    use _wait = AdmissionLease.observeWait gate
+
                     if Volatile.Read(&disposed) <> 0 then
                         return None
                     else
@@ -103,7 +107,14 @@ type internal AuthenticationAdmission(stopping: CancellationToken) =
             match acquired with
             | None -> return None
             | Some lease ->
-                use owner = AdmissionLease.once lease.Dispose
+                let active = AdmissionLease.observeWork gate
+
+                use owner =
+                    AdmissionLease.once (fun () ->
+                        try
+                            lease.Dispose()
+                        finally
+                            active.Dispose())
 
                 let activeClient = context.RequestAborted
 
@@ -148,6 +159,7 @@ module internal RateLimits =
             use lease = limiter.Acquire()
 
             if lease.IsAcquired then
+                use _active = AdmissionLease.observeWork AdmissionGate.Ingress
                 do! next.Invoke context
             else
                 do! busy context
@@ -201,6 +213,7 @@ module internal RateLimits =
     let configure (limits: RequestGateLimits) (services: IServiceCollection) =
         services.AddSingleton<DynamicIngress>() |> ignore
         services.AddSingleton<AttachmentTransferAdmission>() |> ignore
+        services.AddSingleton<CsvDeliveryAdmission>() |> ignore
 
         services.AddSingleton<AuthenticationAdmission>(fun provider ->
             new AuthenticationAdmission(

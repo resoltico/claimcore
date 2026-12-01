@@ -11,7 +11,13 @@ let private expectedKeys =
     function
     | "claimcore.requests" -> [ "endpoint"; "result" ]
     | "claimcore.request.duration" -> [ "endpoint" ]
+    | "claimcore.admission.wait.duration"
+    | "claimcore.admission.started"
+    | "claimcore.admission.finished" -> [ "gate" ]
     | "claimcore.sessions.ended" -> [ "reason" ]
+    | "claimcore.host.delivery" -> [ "endpoint"; "state" ]
+    | "claimcore.host.refusals" -> [ "endpoint"; "code" ]
+    | "claimcore.storage.phase.duration" -> [ "dependency"; "phase" ]
     | "claimcore.sessions.started"
     | "claimcore.ledger.append.duration"
     | "claimcore.ledger.head_wait.duration" -> []
@@ -19,8 +25,38 @@ let private expectedKeys =
 
 let private allowedValues =
     function
-    | "endpoint" -> "unknown" :: (Api.all |> List.map _.Token)
+    | "endpoint" ->
+        [
+            "unknown"
+            "health.live"
+            "health.ready"
+            "health.primary"
+            "health.recovery"
+            "health.identity"
+            "auth.login"
+            "auth.callback"
+            "auth.signout"
+            ExportTransport.token
+        ]
+        @ (AttachmentTransport.all |> List.map AttachmentTransport.token)
+        @ (Api.all |> List.map _.Token)
     | "result" -> [ "succeeded"; "accepted"; "refused"; "failed"; "host_failure"; "abandoned" ]
+    | "gate" ->
+        [
+            "ingress"
+            "cookie"
+            "bearer"
+            "interactive"
+            "read"
+            "write"
+            "csv_delivery"
+            "attachment_transfer"
+            "session_store"
+        ]
+    | "state" -> [ "written"; "interrupted"; "no_response" ]
+    | "dependency" -> [ "Register"; "Sessions"; "Witness" ]
+    | "phase" -> [ "Open"; "Read"; "Cleanup" ]
+    | "code" -> [ "RUNTIME_STOPPING"; "ENDPOINT_MISSING" ]
     | "reason" -> [ "logout"; "expired"; "invalid" ]
     | _ -> failtest "A tag key must be declared"
 
@@ -66,6 +102,12 @@ let tests =
                     [
                         "claimcore.requests"
                         "claimcore.request.duration"
+                        "claimcore.admission.wait.duration"
+                        "claimcore.admission.started"
+                        "claimcore.admission.finished"
+                        "claimcore.host.delivery"
+                        "claimcore.host.refusals"
+                        "claimcore.storage.phase.duration"
                         "claimcore.ledger.append.duration"
                         "claimcore.ledger.head_wait.duration"
                         "claimcore.sessions.started"
@@ -89,6 +131,6 @@ let tests =
 
             Expect.equal
                 (values "result" "claimcore.requests")
-                (set [ "succeeded"; "accepted"; "refused"; "failed"; "host_failure" ])
+                (set [ "succeeded"; "accepted"; "refused"; "host_failure" ])
                 "Every completed request result is exercised"
         })

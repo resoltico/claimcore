@@ -4,30 +4,75 @@ open System
 open System.Threading
 open System.Threading.Tasks
 
-/// Each permit owns the probe through provider cleanup, even if cancellation is ignored.
+/// A component owns one observation through provider cleanup. HTTP only reads the snapshot.
 [<Sealed>]
-type Readiness(probe: CancellationToken -> Task<bool>, stopping: CancellationToken) =
-    let permits =
-        new SemaphoreSlim(AdmissionPolicy.readiness, AdmissionPolicy.readiness)
+type internal Readiness
+    (probe: CancellationToken -> Task<bool>, stopping: CancellationToken, clock: TimeProvider) =
+    let interval = TimeSpan.FromSeconds 2.
+    let budget = TimeSpan.FromSeconds 2.
+    let freshness = TimeSpan.FromSeconds 6.
+    let sync = obj ()
+    let mutable activeSince = None
+    let mutable successfulAt = None
 
-    member _.Check(aborted: CancellationToken) =
+    member _.Snapshot =
+        lock sync (fun () ->
+            let age = successfulAt |> Option.map clock.GetElapsedTime
+
+            not stopping.IsCancellationRequested
+            && Option.exists (fun elapsed -> elapsed < freshness) age
+            && Option.forall (fun started -> clock.GetElapsedTime started < budget) activeSince,
+            age)
+
+    member this.IsReady = fst this.Snapshot
+
+    member _.Observe() =
         task {
-            if aborted.IsCancellationRequested || stopping.IsCancellationRequested then
-                return false
-            elif not (permits.Wait 0) then
-                return false
-            else
-                try
-                    try
-                        use linked =
-                            CancellationTokenSource.CreateLinkedTokenSource(aborted, stopping)
+            let admitted =
+                lock sync (fun () ->
+                    if activeSince.IsSome || stopping.IsCancellationRequested then
+                        None
+                    else
+                        let started = clock.GetTimestamp()
+                        activeSince <- Some started
+                        Some started)
 
-                        linked.CancelAfter(TimeSpan.FromSeconds 2.)
-                        linked.Token.ThrowIfCancellationRequested()
-                        let! ready = probe linked.Token
-                        return ready && not linked.IsCancellationRequested
-                    with _ ->
-                        return false
-                finally
-                    permits.Release() |> ignore
+            match admitted with
+            | None -> ()
+            | Some started ->
+                use deadline = new CancellationTokenSource(budget, clock)
+
+                use linked =
+                    CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, stopping)
+
+                let! succeeded =
+                    task {
+                        try
+                            return! probe linked.Token
+                        with _ ->
+                            return false
+                    }
+
+                lock sync (fun () ->
+                    successfulAt <-
+                        if
+                            succeeded
+                            && not linked.IsCancellationRequested
+                            && clock.GetElapsedTime started < budget
+                        then
+                            Some(clock.GetTimestamp())
+                        else
+                            None
+
+                    activeSince <- None)
+        }
+
+    member this.Run() =
+        task {
+            try
+                while not stopping.IsCancellationRequested do
+                    do! this.Observe()
+                    do! Task.Delay(interval, clock, stopping)
+            with :? OperationCanceledException when stopping.IsCancellationRequested ->
+                ()
         }

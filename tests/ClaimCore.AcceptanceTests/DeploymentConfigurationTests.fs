@@ -15,6 +15,10 @@ let private stages =
             "owner-context"
             "first-case"
             "restart"
+            "restart-readiness"
+            "restart-issuer"
+            "restart-login"
+            "restart-session"
             "logout"
             "qualified"
         ]

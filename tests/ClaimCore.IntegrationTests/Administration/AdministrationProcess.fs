@@ -120,7 +120,7 @@ let requireDiagnostics (errors: string) =
 
         Expect.equal
             (value.EnumerateObject() |> Seq.map _.Name |> Set.ofSeq)
-            (set [ "kind"; "attempt"; "correlation"; "phase"; "classification" ])
+            (set [ "kind"; "attempt"; "correlation"; "dependency"; "phase"; "classification" ])
             "Closed safe diagnostic fields"
 
         Expect.equal (value.GetProperty("kind").GetString()) "storageFailure" "Diagnostic channel"
@@ -132,6 +132,11 @@ let requireDiagnostics (errors: string) =
 
         guid "attempt"
         guid "correlation"
+
+        Expect.contains
+            [ "Register"; "Sessions"; "Witness" ]
+            (value.GetProperty("dependency").GetString() |> nonNull)
+            "Bounded dependency"
 
         Expect.contains
             [

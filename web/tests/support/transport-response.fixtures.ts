@@ -28,8 +28,18 @@ const operationEcho = (endpoint: string): object => {
   }
   return echo;
 };
+const responseStatus = (reply: unknown): number => {
+  const { outcome } = isObject(reply) ? reply : {};
+  const { kind, fault } = isObject(outcome) ? outcome : {};
+  const { code } = isObject(fault) ? fault : {};
+  return kind === "FAILED" && code === "CORE_STORE_UNAVAILABLE" ? 503 : 200;
+};
 /** Serialize a complete authored current envelope, correlating only the captured request identity. */
-export const endpointResponse = (endpoint: string, reply: unknown, status = 200): Response =>
+export const endpointResponse = (
+  endpoint: string,
+  reply: unknown,
+  status = responseStatus(reply),
+): Response =>
   new Response(
     new ReadableStream<Uint8Array>(
       {

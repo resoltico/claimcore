@@ -11,12 +11,20 @@ open System.Threading
 open ClaimCore.Application
 open ClaimCore.Server
 
+[<RequireQualifiedAccess>]
+type internal ActorAdmissionFailure =
+    | Stopping
+    | WitnessBusy
+    | WitnessUnavailable
+    | WitnessInactive
+
 /// A case-work host receives actor-bound operations and a bounded shutdown operation.
 type internal IRuntime =
     inherit IDisposable
 
     abstract WithActor:
-        PrincipalKey * CancellationToken * (ServiceContext -> Task<'Value>) -> Task<'Value option>
+        PrincipalKey * CancellationToken * (ServiceContext -> Task<'Value>) ->
+            Task<Result<'Value, ActorAdmissionFailure>>
 
     abstract Housekeep: CancellationToken -> Task<ClaimCore.Application.HousekeepingReport>
     abstract Sessions: ClaimCore.Application.ISessionStore
@@ -30,20 +38,23 @@ type internal IRuntime =
         CancellationToken ->
             Task<DigestRunSummary>
 
+    abstract InstallationId: Guid
     abstract BusinessTimeZone: string
     abstract Ready: CancellationToken -> Task<bool>
     abstract RecoveryReady: CancellationToken -> Task<bool>
+    abstract Accepting: bool
+    abstract BeginStop: unit -> unit
     abstract Shutdown: TimeSpan -> Task<ShutdownOutcome>
 
 module internal ActorAccess =
     let run (gate: RuntimeLeases) forActor principal action =
         task {
             match gate.Acquire() with
-            | None -> return None
+            | None -> return Error ActorAdmissionFailure.Stopping
             | Some lease ->
                 use _lease = lease
                 let! result = action (forActor principal)
-                return Some result
+                return Ok result
         }
 
 type private RuntimeResource(storage: ClaimCore.Application.IRuntime) =
@@ -60,14 +71,19 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime) =
     let sessionAction action =
         task {
             match gate.Acquire() with
-            | None -> return invalidOp "Runtime leases are closed."
+            | None -> return raise (RuntimeStoppingException())
             | Some lease ->
                 use _lease = lease
-                use admission = capacity.AttemptAcquire 1
+
+                use admission =
+                    use _wait = AdmissionLease.observeWait AdmissionGate.SessionStore
+                    capacity.AttemptAcquire 1
 
                 if not admission.IsAcquired then
                     return raise (AdmissionRejectedException())
                 else
+                    use _active = AdmissionLease.observeWork AdmissionGate.SessionStore
+                    use _dependency = ClaimCore.Application.Runtime.sessionDiagnostics ()
                     return! action storage.Sessions
         }
 
@@ -93,24 +109,32 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime) =
 
     interface IRuntime with
         member _.WithActor(principal, cancellation, action) =
-            let forActor actor =
-                ClaimCore.Application.Runtime.service storage BuildIdentity.current.Version actor
-
             task {
-                let! admitted =
-                    ActorAccess.run gate forActor principal (fun core ->
-                        task {
-                            let! active =
-                                ClaimCore.Application.Runtime.recoveryReady storage cancellation
+                match gate.Acquire() with
+                | None -> return Error ActorAdmissionFailure.Stopping
+                | Some lease ->
+                    use _lease = lease
 
-                            if not active then
-                                return None
-                            else
-                                let! reply = action core
-                                return Some reply
-                        })
+                    let! witness =
+                        ClaimCore.Application.Runtime.witnessAdmission storage cancellation
 
-                return Option.flatten admitted
+                    match witness with
+                    | Storage.WitnessAdmission.Busy ->
+                        return Error ActorAdmissionFailure.WitnessBusy
+                    | Storage.WitnessAdmission.Unavailable ->
+                        return Error ActorAdmissionFailure.WitnessUnavailable
+                    | Storage.WitnessAdmission.Inactive ->
+                        return Error ActorAdmissionFailure.WitnessInactive
+                    | Storage.WitnessAdmission.Active ->
+                        let forActor =
+                            ClaimCore.Application.Runtime.service
+                                storage
+                                BuildIdentity.current.Version
+
+                        return!
+                            ActorAccess.run gate forActor principal (fun core ->
+                                cancellation.ThrowIfCancellationRequested()
+                                action core)
             }
 
         member _.Housekeep token =
@@ -133,6 +157,8 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime) =
 
         member _.Sessions = sessions
 
+        member _.InstallationId = storage.Installation.InstallationId
+
         member _.BusinessTimeZone = calendar.TimeZoneId
 
         member _.Ready token =
@@ -150,9 +176,12 @@ type private RuntimeResource(storage: ClaimCore.Application.IRuntime) =
                 | None -> return false
                 | Some lease ->
                     use _lease = lease
-                    return! ClaimCore.Application.Runtime.recoveryReady storage token
+                    let! witness = ClaimCore.Application.Runtime.observeWitness storage token
+                    return witness = Storage.WitnessAdmission.Active
             }
 
+        member _.Accepting = gate.IsOpen
+        member _.BeginStop() = gate.Stop() |> ignore
         member _.Shutdown bound = gate.Shutdown bound
         member _.Dispose() = gate.Stop() |> ignore
 

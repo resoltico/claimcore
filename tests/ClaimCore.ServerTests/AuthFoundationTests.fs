@@ -11,6 +11,7 @@ open System.Security.Claims
 open System.Net
 open System.Net.Http
 open System.Threading.Tasks
+open System.Threading
 open Microsoft.AspNetCore.Authentication
 open Microsoft.AspNetCore.Authentication.Cookies
 open Microsoft.AspNetCore.Authentication.JwtBearer
@@ -176,14 +177,12 @@ let private middlewareConfiguration () =
 
 let private middlewarePolicy () =
     let configuration = middlewareConfiguration ()
+    let builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder()
+    builder.Services.AddDataProtection() |> ignore
+    AuthMiddleware.configure configuration (TimeSpan.FromHours(8.)) builder.Services
 
-    let services = ServiceCollection()
-    services.AddLogging() |> ignore
-    services.AddDataProtection() |> ignore
-
-    AuthMiddleware.configure configuration (TimeSpan.FromHours(8.)) services
-
-    use provider = services.BuildServiceProvider()
+    use host = builder.Build()
+    let provider = host.Services
 
     let bearer =
         provider
@@ -239,6 +238,7 @@ let private pushedLanguage () =
         let pushed = configuration.Issuer.AbsoluteUri + "/par"
         let reference = "urn:ietf:params:oauth:request_uri:synthetic"
         let observed = ResizeArray<string option>()
+        let mutable stallBody = false
 
         use backchannel =
             { new HttpMessageHandler() with
@@ -264,16 +264,33 @@ let private pushedLanguage () =
                             observed.Add(Some "ar")
                         | _ -> failtest "The pushed language was not the single expected value."
 
-                        return
-                            new HttpResponseMessage(
-                                HttpStatusCode.Created,
-                                Content =
-                                    new StringContent(
-                                        $"""{{"request_uri":"{reference}","expires_in":60}}""",
-                                        Encoding.UTF8,
-                                        "application/json"
-                                    )
-                            )
+                        if stallBody then
+                            let stream =
+                                { new MemoryStream() with
+                                    override _.ReadAsync
+                                        (buffer: byte array, offset, count, token: CancellationToken) =
+                                        task {
+                                            do! Task.Delay(Timeout.Infinite, token)
+                                            return 0
+                                        }
+                                }
+
+                            return
+                                new HttpResponseMessage(
+                                    HttpStatusCode.Created,
+                                    Content = new StreamContent(stream)
+                                )
+                        else
+                            return
+                                new HttpResponseMessage(
+                                    HttpStatusCode.Created,
+                                    Content =
+                                        new StringContent(
+                                            $"""{{"request_uri":"{reference}","expires_in":60}}""",
+                                            Encoding.UTF8,
+                                            "application/json"
+                                        )
+                                )
                     }
             }
 
@@ -307,11 +324,25 @@ let private pushedLanguage () =
                         nonNull options.Configuration
                     )
 
-                options.Backchannel <- new HttpClient(backchannel, false)
+                options.Backchannel <-
+                    new HttpClient(
+                        new AuthMiddleware.IdentityBackchannel(
+                            backchannel,
+                            TimeSpan.FromMilliseconds 150.
+                        )
+                    )
         )
         |> ignore
 
         use application = builder.Build()
+
+        application.Use(
+            Func<HttpContext, RequestDelegate, Task>(
+                RouteSupport.handleFailures TextWriter.Null application.Lifetime.ApplicationStopping
+            )
+        )
+        |> ignore
+
         application.UseAuthentication() |> ignore
 
         application.MapGet(
@@ -352,6 +383,21 @@ let private pushedLanguage () =
             observed
             [ None; Some "ar" ]
             "The backchannel omits absent language and carries Arabic exactly once"
+
+        stallBody <- true
+        use! interrupted = browser.GetAsync "/challenge"
+
+        Expect.equal
+            interrupted.StatusCode
+            HttpStatusCode.ServiceUnavailable
+            "Stalled PAR body has a temporary browser-facing failure"
+
+        let! body = interrupted.Content.ReadAsByteArrayAsync()
+
+        Expect.equal
+            (HostFailureCodecs.decode body)
+            (Ok(HostFailureCodecs.ofReason HostFailureReason.IdentityProviderUnavailable))
+            "Temporary PAR failure keeps its declared body"
     }
 
 let private capturedRecoveryPage () =
@@ -438,6 +484,350 @@ let private exclusiveCredentialMode () =
         CredentialMode.BrowserCookie
         "Server-side browser cookie only"
 
+let private codeExchangeForm () =
+    new FormUrlEncodedContent(
+        [ Collections.Generic.KeyValuePair("grant_type", "authorization_code") ]
+    )
+
+let private backchannelOutcomes () =
+    task {
+        for method, status, expected in
+            [
+                HttpMethod.Get, HttpStatusCode.OK, None
+                HttpMethod.Post, HttpStatusCode.BadRequest, None
+                HttpMethod.Post,
+                HttpStatusCode.ServiceUnavailable,
+                Some OidcDependencyFailure.Unavailable
+                HttpMethod.Post, HttpStatusCode.NotFound, Some OidcDependencyFailure.Untrusted
+            ] do
+            let transport =
+                { new HttpMessageHandler() with
+                    override _.SendAsync(_, _) =
+                        let response = new HttpResponseMessage(status)
+
+                        if status = HttpStatusCode.BadRequest then
+                            response.Content <- new StringContent("{\"error\":\"invalid_grant\"}")
+
+                        Task.FromResult response
+                }
+
+            use client = new HttpClient(new AuthMiddleware.IdentityBackchannel(transport))
+            use request = new HttpRequestMessage(method, Uri "https://issuer.example.test")
+
+            if method = HttpMethod.Post then
+                request.Content <- codeExchangeForm ()
+
+            let! actual =
+                task {
+                    try
+                        use! response = client.SendAsync request
+
+                        Expect.equal
+                            response.StatusCode
+                            status
+                            "An admitted status reaches the framework"
+
+                        return None
+                    with error ->
+                        match OidcDependencyException.tryFind error with
+                        | Some failure -> return Some failure
+                        | None -> return raise error
+                }
+
+            Expect.equal
+                actual
+                expected
+                "The HTTP handler preserves credential refusal and dependency outcomes"
+    }
+
+let private responseBodyControls () =
+    task {
+        let requestBudget = TimeSpan.FromMilliseconds 100.
+
+        for mode, expected in
+            [
+                "stalled", Some OidcDependencyFailure.Unavailable
+                "truncated", Some OidcDependencyFailure.Unavailable
+                "oversized", Some OidcDependencyFailure.Untrusted
+                "invalid_grant", None
+            ] do
+            let transport =
+                { new HttpMessageHandler() with
+                    override _.SendAsync(_, _) =
+                        let response =
+                            if mode = "invalid_grant" then
+                                new HttpResponseMessage(
+                                    HttpStatusCode.BadRequest,
+                                    Content =
+                                        new StringContent(
+                                            "{\"error\":\"invalid_grant\"}",
+                                            Encoding.UTF8,
+                                            "application/json"
+                                        )
+                                )
+                            else
+                                let stream =
+                                    { new MemoryStream() with
+                                        override _.ReadAsync
+                                            (
+                                                buffer: byte array,
+                                                offset,
+                                                count,
+                                                token: CancellationToken
+                                            ) =
+                                            if mode = "stalled" then
+                                                task {
+                                                    do! Task.Delay(Timeout.Infinite, token)
+                                                    return 0
+                                                }
+                                            else
+                                                Task.FromResult 0
+                                    }
+
+                                let content = new StreamContent(stream)
+
+                                content.Headers.ContentLength <-
+                                    Nullable(if mode = "oversized" then 65537L else 12L)
+
+                                new HttpResponseMessage(HttpStatusCode.OK, Content = content)
+
+                        Task.FromResult response
+                }
+
+            use client =
+                new HttpClient(new AuthMiddleware.IdentityBackchannel(transport, requestBudget))
+
+            let! actual =
+                task {
+                    try
+                        use form = codeExchangeForm ()
+                        use! response = client.PostAsync("https://issuer.example.test/token", form)
+
+                        Expect.equal
+                            response.StatusCode
+                            HttpStatusCode.BadRequest
+                            "An authentic rejected grant reaches the protocol handler"
+
+                        return None
+                    with error ->
+                        match OidcDependencyException.tryFind error with
+                        | Some failure -> return Some failure
+                        | None -> return raise error
+                }
+
+            Expect.equal actual expected mode
+    }
+
+let private callbackTokenExchange () =
+    task {
+        let config = middlewareConfiguration ()
+        let assets = Directory.CreateTempSubdirectory("claimcore-callback-body-")
+
+        use _cleanup =
+            { new IDisposable with
+                member _.Dispose() = assets.Delete true
+            }
+
+        ClaimCore.TestSupport.TestServerFixture.publishedInventory assets.FullName []
+        let inventory = PublicAssets.Inventory assets.FullName
+        let mutable reply = "invalid_grant"
+        let mutable exchanges = 0
+
+        let upstream =
+            { new HttpMessageHandler() with
+                override _.SendAsync(request, _) =
+                    Expect.equal request.Method HttpMethod.Post "Callback exchanges a code by POST"
+                    exchanges <- exchanges + 1
+
+                    if reply = "stall" then
+                        let stream =
+                            { new MemoryStream() with
+                                override _.ReadAsync
+                                    (_: byte array, _, _, token: CancellationToken)
+                                    =
+                                    task {
+                                        do! Task.Delay(Timeout.Infinite, token)
+                                        return 0
+                                    }
+                            }
+
+                        Task.FromResult(
+                            new HttpResponseMessage(
+                                HttpStatusCode.OK,
+                                Content = new StreamContent(stream)
+                            )
+                        )
+                    else
+                        let status, json =
+                            if reply = "empty_success" then
+                                HttpStatusCode.OK, "{}"
+                            elif reply = "bad_id_token" then
+                                HttpStatusCode.OK,
+                                """{"token_type":"Bearer","access_token":"synthetic","id_token":"not-a-jwt"}"""
+                            elif reply = "compact_invalid_json" then
+                                HttpStatusCode.OK,
+                                """{"token_type":"Bearer","access_token":"synthetic","id_token":"eyJhbGciOiJSUzI1NiJ9.bm90LWpzb24.YQ"}"""
+                            else
+                                HttpStatusCode.BadRequest, $"""{{"error":"{reply}"}}"""
+
+                        let body = new StringContent(json, Encoding.UTF8, "application/json")
+                        Task.FromResult(new HttpResponseMessage(status, Content = body))
+            }
+
+        let builder =
+            WebApplication.CreateBuilder(WebApplicationOptions(WebRootPath = assets.FullName))
+
+        builder.WebHost.UseTestServer() |> ignore
+
+        builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider()
+        |> ignore
+
+        builder.Services.AddSingleton inventory |> ignore
+        AuthMiddleware.configure config (TimeSpan.FromHours 8.) builder.Services
+
+        builder.Services.Configure<OpenIdConnectOptions>(
+            OpenIdConnectDefaults.AuthenticationScheme,
+            fun (options: OpenIdConnectOptions) ->
+                let metadata =
+                    OpenIdConnectConfiguration(
+                        Issuer = config.Issuer.AbsoluteUri,
+                        AuthorizationEndpoint = config.Issuer.AbsoluteUri + "/authorize",
+                        TokenEndpoint = config.Issuer.AbsoluteUri + "/token"
+                    )
+
+                options.Configuration <- metadata
+
+                options.ConfigurationManager <-
+                    Microsoft.IdentityModel.Protocols.StaticConfigurationManager<_>(metadata)
+
+                options.Backchannel <-
+                    new HttpClient(
+                        new AuthMiddleware.IdentityBackchannel(
+                            upstream,
+                            TimeSpan.FromMilliseconds 150.
+                        )
+                    )
+        )
+        |> ignore
+
+        use app = builder.Build()
+        app.UseAuthentication() |> ignore
+
+        app.MapGet(
+            "/challenge",
+            Func<HttpContext, Task>(fun context ->
+                context.ChallengeAsync(
+                    OpenIdConnectDefaults.AuthenticationScheme,
+                    AuthenticationProperties(RedirectUri = "/")
+                ))
+        )
+        |> ignore
+
+        do! app.StartAsync()
+        use browser = app.GetTestClient()
+        browser.BaseAddress <- Uri "https://claimcore.example.test"
+
+        for response, expected in
+            [
+                "invalid_grant", HttpStatusCode.Unauthorized
+                "invalid_client", HttpStatusCode.ServiceUnavailable
+                "unknown_error", HttpStatusCode.ServiceUnavailable
+                "empty_success", HttpStatusCode.ServiceUnavailable
+                "bad_id_token", HttpStatusCode.ServiceUnavailable
+                "compact_invalid_json", HttpStatusCode.ServiceUnavailable
+                "temporarily_unavailable", HttpStatusCode.ServiceUnavailable
+                "stall", HttpStatusCode.ServiceUnavailable
+            ] do
+            reply <- response
+            use! start = browser.GetAsync "/challenge"
+
+            Expect.equal
+                start.StatusCode
+                HttpStatusCode.Redirect
+                "Challenge establishes signed callback state"
+
+            let parameters = QueryHelpers.ParseQuery((nonNull start.Headers.Location).Query)
+            let state = parameters["state"].ToString()
+
+            let cookies =
+                start.Headers.GetValues("Set-Cookie")
+                |> Seq.map (fun line -> line.Split(';')[0])
+                |> String.concat "; "
+
+            use callback =
+                new HttpRequestMessage(
+                    HttpMethod.Get,
+                    "/signin-oidc?code=synthetic&state=" + Uri.EscapeDataString state
+                )
+
+            callback.Headers.Add("Cookie", cookies)
+            use! response = browser.SendAsync callback
+            let! document = response.Content.ReadAsByteArrayAsync()
+
+            Expect.equal
+                response.StatusCode
+                expected
+                "Callback recovery distinguishes invalid grants and provider stalls"
+
+            Expect.sequenceEqual
+                document
+                inventory.Recovery
+                "The browser receives only the fixed recovery page"
+
+        Expect.equal exchanges 8 "Every callback reached the real token-exchange path"
+    }
+
+let private backchannelCancellation () =
+    task {
+        for stopHost in [ false; true ] do
+            use clientAbort = new CancellationTokenSource()
+            use stopping = new CancellationTokenSource()
+
+            let entered =
+                TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+            let transport =
+                { new HttpMessageHandler() with
+                    override _.SendAsync(_, token) =
+                        task {
+                            entered.TrySetResult() |> ignore
+                            do! Task.Delay(Timeout.Infinite, token)
+                            return new HttpResponseMessage()
+                        }
+                }
+
+            use client =
+                new HttpClient(
+                    new AuthMiddleware.IdentityBackchannel(transport, stopping = stopping.Token)
+                )
+
+            use form = codeExchangeForm ()
+
+            let waiting =
+                client.PostAsync("https://issuer.example.test/token", form, clientAbort.Token)
+
+            do! entered.Task.WaitAsync(TimeSpan.FromSeconds 2.)
+            if stopHost then stopping.Cancel() else clientAbort.Cancel()
+
+            try
+                use! _response = waiting
+                failtest "A cancelled backchannel cannot produce a normal response"
+            with error ->
+                if stopHost then
+                    Expect.equal
+                        (AuthDependencyFailure.tryFind error)
+                        (Some HostFailureReason.RuntimeStopping)
+                        "Host stop remains distinct from an issuer outage"
+                else
+                    Expect.isTrue
+                        (error :? OperationCanceledException)
+                        "Client cancellation remains cancellation"
+
+                    Expect.isNone
+                        (AuthDependencyFailure.tryFind error)
+                        "Client cancellation is not a dependency failure"
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -449,6 +839,16 @@ let tests =
             testCase "bearer principal uses explicit client classification" accessTokenIdentity
             testCase "verified provider email needs a unique boolean claim" emailHintVerification
             testCase "middleware pins OIDC and JWT validation policy" middlewarePolicy
+            testCaseTask
+                "identity backchannel preserves wire and outage outcomes"
+                backchannelOutcomes
+            testCaseTask "identity backchannel bounds the body after headers" responseBodyControls
+            testCaseTask
+                "identity backchannel distinguishes client abort and shutdown"
+                backchannelCancellation
+            testCaseTask
+                "callback exchange serves typed recovery for grant refusal and body timeout"
+                callbackTokenExchange
             testCaseTask "PAR sends the checked language on the private backchannel" pushedLanguage
             testCaseTask
                 "OIDC failure serves the captured recovery document after disk replacement"

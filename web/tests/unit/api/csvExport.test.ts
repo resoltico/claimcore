@@ -90,7 +90,7 @@ it("retains typed late query failures instead of exposing an earlier successful 
     "fetch",
     vi.fn().mockResolvedValue(
       new Response(JSON.stringify(failure), {
-        status: 200,
+        status: 503,
         headers: { "Content-Type": "application/json" },
       }),
     ),

@@ -32,24 +32,19 @@ module internal ExportBinaryCall =
             let headers = response.Content.Headers
 
             if RemoteServiceCall.acceptsJsonMedia headers then
-                if response.StatusCode <> HttpStatusCode.OK then
-                    let! reply = RemoteServiceCall.readResponse frame response token
-                    return Error(ExportDownloadFailure.Service reply)
-                else
-                    do!
-                        response.Content.LoadIntoBufferAsync(
-                            int64 Limits.MaximumResponseBytes,
-                            token
-                        )
+                do! response.Content.LoadIntoBufferAsync(int64 Limits.MaximumResponseBytes, token)
+                let! bytes = response.Content.ReadAsByteArrayAsync token
 
-                    let! bytes = response.Content.ReadAsByteArrayAsync token
-
+                match StrictJson.read Limits.MaximumResponseBytes bytes with
+                | Ok value when ApplicationReplyHttp.matchesStatus (int response.StatusCode) value ->
                     return
-                        match
-                            Codec.decode Limits.MaximumResponseBytes ExportTransport.failure bytes
-                        with
+                        match ExportTransport.failure.Read "$" value with
                         | Ok failure -> Error(ExportDownloadFailure.Export failure)
                         | Error _ -> invalid
+                | Ok _ ->
+                    let! reply = RemoteServiceCall.readResponse frame response token
+                    return Error(ExportDownloadFailure.Service reply)
+                | Error _ -> return invalid
             else
                 let next = RemoteServiceCall.singleton ExportTransport.nextHeader response.Headers
 

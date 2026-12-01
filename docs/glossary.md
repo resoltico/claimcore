@@ -7,6 +7,8 @@ precedence over region defaults.
 
 ## Language review
 
+The translated host messages for session storage, logout settlement, shutdown and witness failures are agent-authored and await fluent review.
+
 English is the source. All eight translated languages have current authored catalogs. Release
 qualification requires complete, current translations in every offered language. During development,
 coverage checks require English, Latvian and Arabic and warn for other languages. Browser catalog

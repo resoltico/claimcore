@@ -3,6 +3,7 @@ import {
   consumerContractIdentity,
   isAttachmentTransferFailure,
   isHostFailure,
+  matchesApplicationReplyStatus,
   strictByteProfile,
   type AttachmentDelivery,
   type AttachmentReadRequest,
@@ -101,7 +102,7 @@ const jsonFailure = async (
     await responseBytes(response, strictByteProfile.maximumResponseBytes, signal),
   );
   if (
-    response.status === 200 &&
+    matchesApplicationReplyStatus(value, response.status) &&
     response.headers.get("ClaimCore-Installation") === owner.installationId &&
     isAttachmentTransferFailure(value)
   ) {

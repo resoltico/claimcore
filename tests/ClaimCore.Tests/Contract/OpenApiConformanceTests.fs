@@ -39,7 +39,7 @@ let private parser () =
 
 let private child (name: string) (node: JsonNode) = node[name] |> nonNull
 
-let private schema (document: JsonNode) endpoint response =
+let private schema (document: JsonNode) endpoint responseStatus =
     let op =
         document
         |> child "paths"
@@ -47,10 +47,9 @@ let private schema (document: JsonNode) endpoint response =
         |> child (((Api.method endpoint).Method).ToLowerInvariant())
 
     let selected =
-        if response then
-            op |> child "responses" |> child "200"
-        else
-            op |> child "requestBody"
+        match responseStatus with
+        | Some status -> op |> child "responses" |> child status
+        | None -> op |> child "requestBody"
         |> child "content"
         |> child "application/json"
         |> child "schema"
@@ -81,7 +80,15 @@ let private corpus response filename () =
             |> Option.get
 
         if response || Api.id endpoint <> "session" then
-            let selected = schema document endpoint response
+            let responseStatus =
+                if response then
+                    match example.TryGetProperty "status" with
+                    | true, status -> Some(string (status.GetInt32()))
+                    | _ -> Some "200"
+                else
+                    None
+
+            let selected = schema document endpoint responseStatus
             let value = example.GetProperty "value"
 
             let expected =
@@ -153,10 +160,13 @@ let private responseStatuses () =
         |> child "responses"
 
     for status in statuses do
+        let response = responses |> child (string status)
+
         let selected =
-            responses
-            |> child (string status)
-            |> sharedResponse document
+            (if status = 503 then
+                 response
+             else
+                 sharedResponse document response)
             |> child "content"
             |> child "application/json"
             |> child "schema"
@@ -232,7 +242,7 @@ let private sharedFailures () =
                 (Set.add "200" expected)
                 "Every endpoint retains the failure statuses"
 
-            for status in expected do
+            for status in Set.remove "503" expected do
                 let reference = responses[status] |> nonNull
 
                 Expect.equal
@@ -241,6 +251,19 @@ let private sharedFailures () =
                     "Host responses contain only the reference"
 
                 sharedResponse document reference |> ignore
+
+            let unavailable =
+                responses["503"]
+                |> nonNull
+                |> child "content"
+                |> child "application/json"
+                |> child "schema"
+                |> child "oneOf"
+
+            Expect.equal
+                (unavailable.AsArray().Count)
+                2
+                "503 declares distinct host and application responses"
 
 let private attachments () =
     let document = JsonNode.Parse(emitted ()) |> nonNull
@@ -307,7 +330,27 @@ let private attachments () =
                 """{"outcome":{"kind":"FAILED","fault":{"code":"CORE_STORE_UNAVAILABLE","action":"RETRY_SAFE","messageId":"fault.CORE_STORE_UNAVAILABLE"}}}"""
 
         use success = JsonDocument.Parse """{"outcome":{"kind":"SUCCEEDED","data":[]}}"""
-        Expect.isTrue (evaluate validator refused.RootElement) "Typed faults remain bounded JSON."
+
+        Expect.isFalse
+            (evaluate validator refused.RootElement)
+            "Temporary faults cannot use the binary success status."
+
+        let unavailable =
+            operation path |> child "responses" |> child "503" |> child "content"
+
+        Expect.equal
+            (unavailable.AsObject() |> Seq.map _.Key |> Seq.toList)
+            [ "application/json" ]
+            "503 never carries binary media"
+
+        root["allOf"] <-
+            JsonArray((unavailable |> child "application/json" |> child "schema").DeepClone())
+
+        let failure = Utf8SchemaValidation.build (root.ToJsonString())
+
+        Expect.isTrue
+            (evaluate failure refused.RootElement)
+            "The temporary failure schema accepts the typed fault."
 
         Expect.isFalse
             (evaluate validator success.RootElement)

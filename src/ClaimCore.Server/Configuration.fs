@@ -221,6 +221,7 @@ module Configuration =
                 ClaimCore.Application.Runtime.supportsCapacity
                     (AdmissionPolicy.minimumPoolCapacity configuredLimits.CorePermitLimit)
                     configuredConnection
+                && ClaimCore.Application.Runtime.supportsWitnessCapacity witnessConnection
             with :? ArgumentException ->
                 false
 

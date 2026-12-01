@@ -912,6 +912,26 @@
     "text": "Das Ergebnis konnte nicht übermittelt werden.",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "Der Speicher für Browsersitzungen ist vorübergehend nicht verfügbar. Versuchen Sie es erneut.",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "Die Abmeldung konnte nicht bestätigt werden. Versuchen Sie erneut, sich abzumelden.",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "Der Dienst wird beendet. Versuchen Sie es erneut, sobald er verfügbar ist.",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "Der Wiederherstellungszeuge ist vorübergehend nicht verfügbar. Versuchen Sie es erneut.",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "Der Wiederherstellungszeuge hat diese Registergeneration nicht bestätigt.",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "Sie sind abgemeldet. Melden Sie sich erneut an.",
     "source": "94e410fdef27"

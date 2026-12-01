@@ -912,6 +912,26 @@
     "text": "No se pudo entregar el resultado.",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "El almacenamiento de sesiones del navegador no está disponible temporalmente. Vuelve a intentarlo.",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "No se pudo confirmar el cierre de sesión. Vuelve a intentar cerrar la sesión.",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "El servicio se está deteniendo. Vuelve a intentarlo cuando esté disponible.",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "El testigo de recuperación no está disponible temporalmente. Vuelve a intentarlo.",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "El testigo de recuperación no verificó esta generación del registro.",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "Has cerrado sesión. Inicia sesión de nuevo.",
     "source": "94e410fdef27"

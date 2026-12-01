@@ -42,6 +42,8 @@ type internal RuntimeLeases(close: unit -> unit) =
         )
         |> ignore
 
+    member _.IsOpen = lock sync (fun () -> not closing)
+
     member _.Acquire() =
         lock sync (fun () ->
             if closing then

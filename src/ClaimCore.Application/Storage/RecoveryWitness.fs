@@ -97,16 +97,26 @@ module internal WitnessCluster =
                 raise (OperatorFaultException OperatorFault.WitnessMismatch)
         }
 
+[<RequireQualifiedAccess>]
+type WitnessAdmission =
+    | Active
+    | Inactive
+    | Busy
+    | Unavailable
+
 /// No case, actor, or disclosure content enters these calls.
 type internal RecoveryWitness(source: NpgsqlDataSource, installationId: Guid) =
-    let admission = new SemaphoreSlim(4, 4)
+    static let workloadCapacity = 4
+    let admission = new SemaphoreSlim(workloadCapacity, workloadCapacity)
+    let observation = new SemaphoreSlim(1, 1)
 
-    let call primary sql extra (token: CancellationToken) =
+    let call (permits: SemaphoreSlim) primary sql extra (token: CancellationToken) =
         task {
+            use _dependency = FailureDiagnostics.within StorageDependency.Witness
             token.ThrowIfCancellationRequested()
 
-            if not (admission.Wait(0)) then
-                return false
+            if not (permits.Wait(0)) then
+                return WitnessAdmission.Busy
             else
                 use deadline = CancellationTokenSource.CreateLinkedTokenSource token
                 deadline.CancelAfter(TimeSpan.FromSeconds 1.)
@@ -135,7 +145,7 @@ type internal RecoveryWitness(source: NpgsqlDataSource, installationId: Guid) =
                                                 ct
 
                                         if not independent then
-                                            return false
+                                            return WitnessAdmission.Inactive
                                         else
                                             let! result =
                                                 DatabaseSession.rows
@@ -155,43 +165,68 @@ type internal RecoveryWitness(source: NpgsqlDataSource, installationId: Guid) =
                                             do! DatabaseSession.commit tx ct
 
                                             return
-                                                DatabaseSession.value<bool>
-                                                    0
-                                                    (List.exactlyOne result)
+                                                if
+                                                    DatabaseSession.value<bool>
+                                                        0
+                                                        (List.exactlyOne result)
+                                                then
+                                                    WitnessAdmission.Active
+                                                else
+                                                    WitnessAdmission.Inactive
                                     })
                     with
                     | _ when token.IsCancellationRequested ->
                         return raise (OperationCanceledException(token))
-                    | error ->
+                    | (:? NpgsqlException | :? TimeoutException | :? OperationCanceledException | :? IO.IOException | :? AdministrationOutcomeUnknownException) as error ->
                         FailureDiagnostics.report error
-                        return false
+                        return WitnessAdmission.Unavailable
                 finally
-                    admission.Release() |> ignore
+                    permits.Release() |> ignore
         }
 
-    member _.IsActive(primary, token) =
+    let active operation =
+        task {
+            let! result = operation
+            return result = WitnessAdmission.Active
+        }
+
+    static member WorkloadCapacity = workloadCapacity
+
+    member private _.Check(permits, primary, token) =
         call
+            permits
             primary
             "SELECT claimcore_witness.is_active($1,$2,$3,$4,$5,$6)"
             [| DatabaseSession.parameter primary.CredentialFloor |]
             token
 
+    member this.Observe(primary, token) = this.Check(observation, primary, token)
+    member this.Admission(primary, token) = this.Check(admission, primary, token)
+
+    member this.IsActive(primary, token) = active (this.Admission(primary, token))
+
     member _.Acknowledge(primary, token) =
-        call
+        active
+        <| call
+            admission
             primary
             "SELECT claimcore_witness.acknowledge_disclosure($1,$2,$3,$4,$5,$6::pg_lsn)"
             [| box primary.Flushed |]
             token
 
     member _.DispatchOpen(primary, scheduled: DateOnly, token) =
-        call
+        active
+        <| call
+            admission
             primary
             "SELECT claimcore_witness.dispatch_open($1,$2,$3,$4,$5,$6)"
             [| box scheduled |]
             token
 
     member _.AcknowledgeDispatch(primary, scheduled: DateOnly, authorized: DateOnly, token) =
-        call
+        active
+        <| call
+            admission
             primary
             "SELECT claimcore_witness.acknowledge_dispatch($1,$2,$3,$4,$5,$6::pg_lsn,$7,$8)"
             [| box primary.Flushed; box scheduled; box authorized |]
@@ -203,6 +238,7 @@ type internal RecoveryWitness(source: NpgsqlDataSource, installationId: Guid) =
                 source.Dispose()
             finally
                 admission.Dispose()
+                observation.Dispose()
 
 module internal WitnessEnrollment =
     let enroll (source: NpgsqlDataSource) (witness: NpgsqlDataSource) installation token =

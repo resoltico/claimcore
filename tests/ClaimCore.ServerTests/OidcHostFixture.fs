@@ -143,6 +143,10 @@ type Host
         |> ignore
 
         HostRoutes.publicAssets files application |> ignore
+
+        application.Use(Func<HttpContext, RequestDelegate, Task>(HostRoutes.publicDocument files))
+        |> ignore
+
         RateLimits.authentication application
         application.UseRateLimiter() |> ignore
         application.UseAuthorization() |> ignore
@@ -158,10 +162,11 @@ type Host
         HostRoutes.map
             files
             web
+            HandlerStub.operationId
             None
             (defaultArg handlers ClaimCore.Server.ApiRoutes.route)
             (fun principal _ action ->
-                task { let! value = action (forActor principal) in return Some value })
+                task { let! value = action (forActor principal) in return Ok value })
             application
 
         authenticationRoutes application configuration

@@ -30,7 +30,13 @@ type private EncodedJsonResult(bytes: byte array, status: int) =
 
 [<Sealed>]
 type private CompleteCsvResult
-    (bytes: byte array, filename: string, installation: Guid, nextCursor: string option) =
+    (
+        bytes: byte array,
+        filename: string,
+        installation: Guid,
+        nextCursor: string option,
+        budget: TimeSpan
+    ) =
     interface IResult with
         member _.ExecuteAsync context =
             task {
@@ -39,13 +45,28 @@ type private CompleteCsvResult
                         .GetRequiredService<IHostApplicationLifetime>()
                         .ApplicationStopping
 
+                use deadline = new CancellationTokenSource(budget)
+
                 use cancellation =
                     CancellationTokenSource.CreateLinkedTokenSource(
                         context.RequestAborted,
-                        stopping
+                        stopping,
+                        deadline.Token
                     )
 
-                stopping.ThrowIfCancellationRequested()
+                let interrupt () =
+                    let cause =
+                        if stopping.IsCancellationRequested then
+                            DeliveryInterruption.HostStopping
+                        elif context.RequestAborted.IsCancellationRequested then
+                            DeliveryInterruption.ClientDisconnected
+                        else
+                            DeliveryInterruption.TransferDeadline
+
+                    RequestLog.interrupted cause context
+                    context.Abort()
+
+                use _cut = cancellation.Token.Register(Action interrupt)
                 HttpHeaders.noTransform context
                 context.Response.StatusCode <- StatusCodes.Status200OK
                 context.Response.ContentType <- ExportTransport.mediaType
@@ -72,13 +93,12 @@ type private CompleteCsvResult
 
                 context.Response.Headers.CacheControl <- "no-store, no-transform, max-age=0"
 
-                if not (StorageFailureLog.clientDisconnected ()) then
-                    try
-                        do! context.Response.Body.WriteAsync(bytes, cancellation.Token)
-                    with :? OperationCanceledException as error when
-                        error.CancellationToken = cancellation.Token
-                        && StorageFailureLog.clientDisconnected () ->
-                        context.RequestAborted.ThrowIfCancellationRequested()
+                try
+                    cancellation.Token.ThrowIfCancellationRequested()
+                    do! context.Response.Body.WriteAsync(bytes, cancellation.Token)
+                    do! context.Response.CompleteAsync()
+                with :? OperationCanceledException when cancellation.IsCancellationRequested ->
+                    ()
             }
             :> Task
 
@@ -119,7 +139,7 @@ type private CompleteAttachmentResult
             :> Task
 
 module internal WebWire =
-    let csv (bytes: byte array) filename installation nextCursor =
+    let csvWithBudget budget (bytes: byte array) filename installation nextCursor =
         if
             bytes.Length > ExportTransport.MaximumObjectBytes
             || not (List.contains filename ExportTransport.filenames)
@@ -127,7 +147,10 @@ module internal WebWire =
         then
             invalidArg "bytes" "A complete bounded CSV response requires declared metadata."
 
-        CompleteCsvResult(bytes, filename, installation, nextCursor) :> IResult
+        CompleteCsvResult(bytes, filename, installation, nextCursor, budget) :> IResult
+
+    let csv bytes filename installation nextCursor =
+        csvWithBudget (TimeSpan.FromSeconds 30.) bytes filename installation nextCursor
 
     let attachment transfer (content: AttachmentContent) installation =
         let name = content.Bytes |> VerifiedAttachment.intent |> AttachmentIntent.name
@@ -155,7 +178,7 @@ module internal WebWire =
         if bytes.Length > Limits.MaximumResponseBytes then
             invalidOp "The encoded response exceeds the response limit."
 
-        result 200 bytes
+        result (ApplicationReplyHttp.statusFor value) bytes
 
     let hostFailure reason =
         HostFailureCodecs.encode reason |> result (HostFailureReason.status reason)

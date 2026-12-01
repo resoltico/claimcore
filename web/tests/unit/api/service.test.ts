@@ -120,6 +120,33 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
+it("requires HTTP 503 for a definite store-unavailable body", async () => {
+  const body = {
+    outcome: {
+      kind: "FAILED",
+      fault: {
+        code: "CORE_STORE_UNAVAILABLE",
+        action: "RETRY_SAFE",
+        messageId: "fault.CORE_STORE_UNAVAILABLE",
+      },
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(body), {
+          status: 503,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(reply(body)),
+  );
+  expect((await service.session(new AbortController().signal)).kind).toBe("outcome");
+  expect((await service.session(new AbortController().signal)).kind).toBe("deliveryFailure");
+});
+
 it("checks the typed execute operation echo before accepting delivery", async () => {
   const matching = {
     representation: "HUMAN",

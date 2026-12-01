@@ -572,6 +572,7 @@ let private authenticatedTransferLimit () =
         let! third = browserTransfer host "pressure-third"
         let origin = TestServerFixture.origin
         let admission = host.Services.GetRequiredService<AttachmentTransferAdmission>()
+        let server = host.Services.GetRequiredService<IServer>() :?> TestServer
 
         let principal subject =
             PrincipalKey.human TestServerFixture.oidc.Issuer.AbsoluteUri subject
@@ -614,18 +615,14 @@ let private authenticatedTransferLimit () =
         let withheld =
             TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
 
-        let hold credentials (cancelled: CancellationTokenSource) =
+        let hold credentials body (cancelled: CancellationTokenSource) =
             task {
                 try
-                    let! _ =
-                        send
-                            credentials
-                            (new DeferredBody(withheld.Task, Array.empty))
-                            cancelled.Token
-
+                    let! _ = directUpload server credentials body ignore cancelled.Token
                     return false
-                with :? OperationCanceledException ->
-                    return true
+                with
+                | :? OperationCanceledException
+                | :? IOException -> return true
             }
 
         let frame = Encoding.ASCII.GetBytes "incomplete frame"
@@ -633,12 +630,17 @@ let private authenticatedTransferLimit () =
         let secondKey = principal "pressure-second"
         use releaseFirst = new CancellationTokenSource()
         use releaseSecond = new CancellationTokenSource()
-        let waitingFirst = hold first releaseFirst
-        let waitingSecond = hold second releaseSecond
+        use bodyFirst = new DeferredBody(withheld.Task, Array.empty)
+        use bodySecond = new DeferredBody(withheld.Task, Array.empty)
+        let waitingFirst = hold first bodyFirst releaseFirst
+        let waitingSecond = hold second bodySecond releaseSecond
 
         try
-            do! waitForSlot firstKey false
-            do! waitForSlot secondKey false
+            // A server-side body read independently observes admission without trying to acquire a slot.
+            do!
+                Task
+                    .WhenAll(bodyFirst.ReadStarted, bodySecond.ReadStarted)
+                    .WaitAsync(TimeSpan.FromSeconds 5.)
 
             use retryDeadline = new CancellationTokenSource(TimeSpan.FromSeconds 5.)
             let! excess = send third (new ChunkedBody(frame)) retryDeadline.Token
@@ -816,13 +818,17 @@ let private maximumKestrelFrame () =
             =
             task {
                 let! accepted = action (stub.InvocationContext principal)
-                return Some accepted
+                return Ok accepted
             }
 
         application.MapPost(
             "/api/attachment.upload",
             Func<HttpContext, Task>(
-                AttachmentRoutes.handle AttachmentTransfer.Upload configuration invoke
+                AttachmentRoutes.handle
+                    AttachmentTransfer.Upload
+                    configuration
+                    HandlerStub.operationId
+                    invoke
             )
         )
         |> ignore
@@ -887,11 +893,23 @@ let private maximumKestrelFrame () =
                 new StreamContent(new DeferredBody(Task.CompletedTask, frame declared length))
 
             let! accepted, acceptedBody = send (stream "26214400" expectedFileLength) false
-            Expect.equal accepted 200 "Real HTTPS Kestrel admits a chunked exact-maximum file"
 
-            Expect.isOk
-                (Codec.decode Limits.MaximumResponseBytes Api.operationExecute.Output acceptedBody)
-                "The body reaches the typed application reply through the production route"
+            Expect.equal
+                accepted
+                503
+                "Real HTTPS Kestrel admits a chunked exact-maximum file to the unavailable test store"
+
+            let result =
+                Codec.decode Limits.MaximumResponseBytes Api.operationExecute.Output acceptedBody
+                |> Result.defaultWith (string >> failtest)
+
+            match result with
+            | RepresentationReply.Data {
+                                           Outcome = ExecuteResult.Failed CoreFault.StoreUnavailable
+                                       } -> ()
+            | _ ->
+                failtest
+                    "The exact-limit file reaches the application and retains the typed store failure"
 
             let! fileOver, fileFailure = send (stream "26214400" (expectedFileLength + 1)) false
 
@@ -940,10 +958,42 @@ let private hostTransfer () =
         let issuer = ClaimCore.TestSupport.TestServerFixture.oidc.Issuer
         use! database = OidcCoreFixture.createFor issuer.AbsoluteUri "synthetic-human"
 
+        let mutable cut = None
+        let mutable withholdAcknowledgement = false
+
+        let actorWithWriteCut principal =
+            database.Actor principal
+            |> Service.mapStore (fun store ->
+                { new ClaimCore.Application.Storage.IStore with
+                    member _.KeyAttachment value = store.KeyAttachment value
+                    member _.Context operation = store.Context operation
+                    member _.Read operation = store.Read operation
+
+                    member _.RecordDisclosure(event, ct) =
+                        if withholdAcknowledgement then
+                            Task.FromResult(
+                                Error ClaimCore.Application.Storage.StoreFailure.Unavailable
+                            )
+                        else
+                            store.RecordDisclosure(event, ct)
+
+                    member _.Write operation =
+                        task {
+                            match cut with
+                            | Some(arrived: TaskCompletionSource, resume: TaskCompletionSource) ->
+                                cut <- None
+                                arrived.TrySetResult() |> ignore
+                                do! resume.Task
+                            | None -> ()
+
+                            return! store.Write operation
+                        }
+                })
+
         use host =
             new ClaimCore.TestSupport.TestServerFixture.Host(
                 true,
-                forActor = database.Actor,
+                forActor = actorWithWriteCut,
                 installationId = database.InstallationId
             )
 
@@ -1000,6 +1050,18 @@ let private hostTransfer () =
             transmit installation (new ChunkedBody(encode operation body)) CancellationToken.None
 
         let admission = host.Services.GetRequiredService<AttachmentTransferAdmission>()
+        let server = host.Services.GetRequiredService<IServer>() :?> TestServer
+        let browser = { Cookie = cookies; Token = token }
+
+        let directBody body cancellation =
+            directUpload
+                server
+                browser
+                body
+                (fun request ->
+                    request.Headers["ClaimCore-Installation"] <-
+                        database.InstallationId.ToString("D"))
+                cancellation
 
         let actor =
             PrincipalKey.human issuer.AbsoluteUri "synthetic-human"
@@ -1027,22 +1089,21 @@ let private hostTransfer () =
         let withheld =
             TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
 
+        use stalledBody = new DeferredBody(withheld.Task, Array.empty)
+
         let stalled =
             task {
                 try
-                    let! _ =
-                        transmit
-                            database.InstallationId
-                            (new DeferredBody(withheld.Task, Array.empty))
-                            cancelled.Token
-
+                    let! _ = directBody stalledBody cancelled.Token
                     return false
-                with :? OperationCanceledException ->
-                    return true
+                with
+                | :? OperationCanceledException
+                | :? IOException -> return true
             }
 
         try
-            do! waitForSlot false
+            do! stalledBody.ReadStarted.WaitAsync(TimeSpan.FromSeconds 5.)
+            Expect.isFalse (slotAvailable ()) "A server-side body read holds the transfer slot"
             let! competing, _ = upload (Guid.CreateVersion7()) "abc" database.InstallationId
 
             Expect.equal
@@ -1143,14 +1204,11 @@ let private hostTransfer () =
 
         use slowDeadline = new CancellationTokenSource(TimeSpan.FromSeconds 35.)
 
-        let slowUpload =
-            transmit
-                database.InstallationId
-                (new DeferredBody(release.Task, encode operation "abc"))
-                slowDeadline.Token
+        use slowBody = new DeferredBody(release.Task, encode operation "abc")
+        let slowUpload = directBody slowBody slowDeadline.Token
 
         try
-            do! waitForSlot false
+            do! slowBody.ReadStarted.WaitAsync(TimeSpan.FromSeconds 5.)
             do! Task.Delay(TimeSpan.FromSeconds 21., slowDeadline.Token)
 
             Expect.isFalse
@@ -1159,17 +1217,21 @@ let private hostTransfer () =
         finally
             release.TrySetResult() |> ignore
 
-        let! status, bytes = slowUpload
+        let! completed = slowUpload
+        use responseBody = completed.Response.Body
+        use output = new MemoryStream()
+        do! responseBody.CopyToAsync(output, slowDeadline.Token)
 
         Expect.equal
-            status
-            HttpStatusCode.OK
+            completed.Response.StatusCode
+            200
             "Complete authenticated multipart is admitted within its own deadline"
 
-        match decode operation bytes with
+        match decode operation (output.ToArray()) with
         | ExecuteResult.Accepted _ -> ()
         | result -> failtestf "Expected upload acceptance: %A" result
 
+        do! waitForSlot true
         let! _, replay = upload operation "abc" database.InstallationId
 
         match decode operation replay with
@@ -1177,6 +1239,68 @@ let private hostTransfer () =
         | result -> failtestf "Expected repeat upload to replay: %A" result
 
         Expect.equal database.EntryCount (before + 1) "Retries record one operation"
+
+        let disconnectedOperation = Guid.CreateVersion7()
+
+        let arrived =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let resume =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let differentBytes = "xyz"
+
+        let differentDigest =
+            Encoding.UTF8.GetBytes differentBytes
+            |> System.Security.Cryptography.SHA256.HashData
+            |> Convert.ToHexStringLower
+
+        let disconnectedFrame =
+            manifest (
+                (uploadOperation database.CaseId disconnectedOperation)
+                    .Replace("Arrival Photo.jpg", "Second Photo.jpg")
+                    .Replace(abcDigest, differentDigest)
+            )
+            + file differentBytes
+            + final
+            |> Encoding.UTF8.GetBytes
+
+        use disconnected = new CancellationTokenSource()
+        cut <- Some(arrived, resume)
+        host.ClearLog()
+
+        let inFlight =
+            transmit database.InstallationId (new ChunkedBody(disconnectedFrame)) disconnected.Token
+
+        try
+            do! arrived.Task.WaitAsync(TimeSpan.FromSeconds 5.)
+            disconnected.Cancel()
+        finally
+            resume.TrySetResult() |> ignore
+
+        try
+            let! _ = inFlight
+            failtest "A disconnected client did not receive a normal response."
+        with :? OperationCanceledException ->
+            ()
+
+        do! waitForSlot true
+
+        Expect.equal
+            database.EntryCount
+            (before + 2)
+            "An upload already dispatched can settle after disconnect"
+
+        use settlementLogDeadline = new CancellationTokenSource(TimeSpan.FromSeconds 5.)
+
+        while not (host.Log.Contains "\"outcome\":\"ACCEPTED\"") do
+            do! Task.Delay(10, settlementLogDeadline.Token)
+
+        Expect.stringContains
+            host.Log
+            "\"outcome\":\"ACCEPTED\""
+            "The host records settlement before attempting delivery"
+
 
         let selector =
             AttachmentTransport.request.Write
@@ -1196,6 +1320,21 @@ let private hostTransfer () =
             "Verified media"
 
         Expect.sequenceEqual saved [ 97uy; 98uy; 99uy ] "Protected download preserves exact bytes"
+
+        withholdAcknowledgement <- true
+        use! denied = host.CallResponse("attachment.download", selector, token)
+        withholdAcknowledgement <- false
+        let! withheldBytes = denied.Content.ReadAsByteArrayAsync()
+
+        Expect.equal
+            denied.StatusCode
+            HttpStatusCode.ServiceUnavailable
+            "Storage loss after actor admission is a typed 503"
+
+        Expect.equal
+            (Codec.decode Limits.MaximumResponseBytes AttachmentTransport.failure withheldBytes)
+            (Ok(AttachmentTransferFailure.Failed CoreFault.StoreUnavailable))
+            "Missing acknowledgement withholds protected bytes"
 
         use! preview = host.CallResponse("attachment.preview", selector, token)
         let! previewBytes = preview.Content.ReadAsByteArrayAsync()

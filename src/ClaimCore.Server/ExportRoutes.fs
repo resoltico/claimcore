@@ -92,219 +92,255 @@ module internal ExportRoutes =
                 match! ApiRoutes.admit configuration context with
                 | Error reason -> return RouteSupport.gateFailure context reason
                 | Ok principal ->
-                    let admission = context.RequestServices.GetRequiredService<PrincipalAdmission>()
-
-                    let! lease =
-                        admission.Acquire(
-                            AuthenticatedPrincipals.key principal,
-                            RequestWorkload.Read,
-                            context.RequestAborted
-                        )
-
-                    match lease with
-                    | None -> return RouteSupport.hostFailure context HostFailureReason.RateLimited
-                    | Some lease ->
-                        try
-                            context.RequestServices.GetRequiredService<RequestCapacity>().Own lease
-                        with error ->
-                            lease.Dispose()
-                            raise error
-
-                        match! selection context with
-                        | Error result -> return result
-                        | Ok selection ->
+                    match! selection context with
+                    | Error result -> return result
+                    | Ok selection ->
+                        match ApiRoutes.installationBinding context with
+                        | None ->
+                            return RouteSupport.hostFailure context HostFailureReason.InputInvalid
+                        | Some installation ->
                             let window = window |> Result.defaultValue None
+                            let principalKey = AuthenticatedPrincipals.key principal
 
-                            match ApiRoutes.installationBinding context with
+                            let delivery =
+                                context.RequestServices.GetRequiredService<CsvDeliveryAdmission>()
+
+                            match delivery.TryAcquire principalKey with
                             | None ->
                                 return
-                                    RouteSupport.hostFailure context HostFailureReason.InputInvalid
-                            | Some installation ->
-                                let stopping =
+                                    RouteSupport.hostFailure context HostFailureReason.RateLimited
+                            | Some reservation ->
+                                try
                                     context.RequestServices
-                                        .GetRequiredService<IHostApplicationLifetime>()
-                                        .ApplicationStopping
+                                        .GetRequiredService<RequestCapacity>()
+                                        .Own
+                                        reservation
+                                with error ->
+                                    reservation.Dispose()
+                                    raise error
 
-                                use budget =
-                                    CancellationTokenSource.CreateLinkedTokenSource(
-                                        context.RequestAborted,
-                                        stopping
+                                let admission =
+                                    context.RequestServices.GetRequiredService<PrincipalAdmission>()
+
+                                let! lease =
+                                    admission.Acquire(
+                                        principalKey,
+                                        RequestWorkload.Read,
+                                        context.RequestAborted
                                     )
 
-                                budget.CancelAfter(processingBudget)
-                                RouteSupport.markDispatched context
-
-                                let! result =
-                                    withActor
-                                        (AuthenticatedPrincipals.key principal)
-                                        budget.Token
-                                        (fun services ->
-                                            task {
-                                                if
-                                                    not (
-                                                        Service.matchesInstallation
-                                                            services
-                                                            installation
-                                                    )
-                                                then
-                                                    return
-                                                        Error
-                                                            HostFailureReason.InstallationMismatch
-                                                else
-                                                    let services =
-                                                        AuthenticatedPrincipals.serviceContext
-                                                            principal
-                                                            services
-                                                        |> Service.withReadCancellation
-                                                            budget.Token
-
-                                                    let continuation =
-                                                        window
-                                                        |> Option.map (fun page ->
-                                                            let digest =
-                                                                ExportTransport.request.Write
-                                                                    selection
-                                                                |> CanonicalWriter.bytes
-                                                                |> System.Security.Cryptography
-                                                                    .SHA256.HashData
-                                                                |> Convert.ToHexStringLower
-
-                                                            {
-                                                                ExportContinuationRequest.SelectionDigest =
-                                                                    digest
-                                                                    + ":"
-                                                                    + page.Limit.ToString(
-                                                                        CultureInfo
-                                                                            .InvariantCulture
-                                                                    )
-                                                                After = page.After
-                                                            })
-
-                                                    let materialize snapshot after seal =
-                                                        task {
-                                                            let page =
-                                                                window
-                                                                |> Option.map (fun value ->
-                                                                    { value with After = after })
-
-                                                            let limit =
-                                                                window
-                                                                |> Option.map _.Limit
-                                                                |> Option.defaultValue
-                                                                    Paging.MaximumPageSize
-
-                                                            let! prepared =
-                                                                CsvExport.materializeWindow
-                                                                    ExportTransport
-                                                                        .MaximumObjectBytes
-                                                                    page
-                                                                    budget.Token
-                                                                    (CsvExport.traversalAt
-                                                                        limit
-                                                                        snapshot
-                                                                        selection)
-
-                                                            return
-                                                                prepared
-                                                                |> Result.map (fun document ->
-                                                                    {
-                                                                        ExportCandidate.Body =
-                                                                            {
-                                                                                Bytes =
-                                                                                    document.Bytes
-                                                                                NextCursor =
-                                                                                    Option.map
-                                                                                        seal
-                                                                                        document
-                                                                                            .NextCursor
-                                                                            }
-                                                                        RowCount =
-                                                                            document.RowCount
-                                                                        Manifest =
-                                                                            document.Manifest
-                                                                        CaseId = document.CaseId
-                                                                    })
-                                                        }
-
-                                                    let! document =
-                                                        task {
-                                                            try
-                                                                match!
-                                                                    Service.export
-                                                                        services
-                                                                        selection
-                                                                        continuation
-                                                                        budget.Token
-                                                                        materialize
-                                                                with
-                                                                | Outcome.Succeeded result ->
-                                                                    return result
-                                                                | Outcome.Rejected refusal ->
-                                                                    return
-                                                                        Error(
-                                                                            ExportFailure.Rejected(
-                                                                                HumanReplies
-                                                                                    .transferRejection
-                                                                                    refusal
-                                                                            )
-                                                                        )
-                                                                | Outcome.Failed fault ->
-                                                                    return
-                                                                        Error(
-                                                                            ExportFailure.Failed
-                                                                                fault
-                                                                        )
-                                                            with
-                                                            | :? OperationCanceledException when
-                                                                StorageFailureLog
-                                                                    .clientDisconnected ()
-                                                                ->
-                                                                return
-                                                                    raise (
-                                                                        OperationCanceledException(
-                                                                            context.RequestAborted
-                                                                        )
-                                                                    )
-                                                            | :? OperationCanceledException ->
-                                                                return
-                                                                    Error(
-                                                                        ExportFailure
-                                                                            .ProcessingTimeout
-                                                                            ExportAdvice
-                                                                                .processingTimeout
-                                                                    )
-                                                        }
-
-                                                    RouteSupport.markCompleted context
-
-                                                    return
-                                                        match document with
-                                                        | Error failure -> Ok(failureReply failure)
-                                                        | Ok document ->
-                                                            Ok
-                                                                {
-                                                                    RouteReply.Response =
-                                                                        RouteBody.Csv(
-                                                                            document,
-                                                                            ExportTransport
-                                                                                .filename
-                                                                                selection,
-                                                                            installation
-                                                                        )
-                                                                    RecordedBy = None
-                                                                }
-
-                                            })
-
-                                match result with
+                                match lease with
                                 | None ->
                                     return
-                                        failure
+                                        RouteSupport.hostFailure
                                             context
-                                            (ExportFailure.Failed
-                                                ClaimCore.Application.Contracts
-                                                    .CoreFault.StoreUnavailable)
-                                | Some(Error reason) ->
-                                    return RouteSupport.hostFailure context reason
-                                | Some(Ok reply) -> return RouteSupport.actorReply reply context
+                                            HostFailureReason.RateLimited
+                                | Some provider ->
+                                    use _provider = provider
+
+                                    let stopping =
+                                        context.RequestServices
+                                            .GetRequiredService<IHostApplicationLifetime>()
+                                            .ApplicationStopping
+
+                                    use budget =
+                                        CancellationTokenSource.CreateLinkedTokenSource(
+                                            context.RequestAborted,
+                                            stopping
+                                        )
+
+                                    budget.CancelAfter(processingBudget)
+
+                                    let! result =
+                                        withActor
+                                            (AuthenticatedPrincipals.key principal)
+                                            budget.Token
+                                            (fun services ->
+                                                task {
+                                                    if
+                                                        not (
+                                                            Service.matchesInstallation
+                                                                services
+                                                                installation
+                                                        )
+                                                    then
+                                                        return
+                                                            Error
+                                                                HostFailureReason
+                                                                    .InstallationMismatch
+                                                    else
+                                                        let services =
+                                                            AuthenticatedPrincipals.serviceContext
+                                                                principal
+                                                                services
+                                                            |> Service.withReadCancellation
+                                                                budget.Token
+
+                                                        let continuation =
+                                                            window
+                                                            |> Option.map (fun page ->
+                                                                let digest =
+                                                                    ExportTransport.request.Write
+                                                                        selection
+                                                                    |> CanonicalWriter.bytes
+                                                                    |> System.Security
+                                                                        .Cryptography
+                                                                        .SHA256.HashData
+                                                                    |> Convert.ToHexStringLower
+
+                                                                {
+                                                                    ExportContinuationRequest.SelectionDigest =
+                                                                        digest
+                                                                        + ":"
+                                                                        + page.Limit.ToString(
+                                                                            CultureInfo
+                                                                                .InvariantCulture
+                                                                        )
+                                                                    After = page.After
+                                                                })
+
+                                                        let materialize snapshot after seal =
+                                                            task {
+                                                                let page =
+                                                                    window
+                                                                    |> Option.map (fun value ->
+                                                                        { value with
+                                                                            After = after
+                                                                        })
+
+                                                                let limit =
+                                                                    window
+                                                                    |> Option.map _.Limit
+                                                                    |> Option.defaultValue
+                                                                        Paging.MaximumPageSize
+
+                                                                let! prepared =
+                                                                    CsvExport.materializeWindow
+                                                                        ExportTransport
+                                                                            .MaximumObjectBytes
+                                                                        page
+                                                                        budget.Token
+                                                                        (CsvExport.traversalAt
+                                                                            limit
+                                                                            snapshot
+                                                                            selection)
+
+                                                                return
+                                                                    prepared
+                                                                    |> Result.map (fun document ->
+                                                                        {
+                                                                            ExportCandidate.Body =
+                                                                                {
+                                                                                    Bytes =
+                                                                                        document
+                                                                                            .Bytes
+                                                                                    NextCursor =
+                                                                                        Option.map
+                                                                                            seal
+                                                                                            document
+                                                                                                .NextCursor
+                                                                                }
+                                                                            RowCount =
+                                                                                document.RowCount
+                                                                            Manifest =
+                                                                                document.Manifest
+                                                                            CaseId =
+                                                                                document.CaseId
+                                                                        })
+                                                            }
+
+                                                        RouteSupport.markDispatched context
+
+                                                        let! document =
+                                                            task {
+                                                                try
+                                                                    match!
+                                                                        Service.export
+                                                                            services
+                                                                            selection
+                                                                            continuation
+                                                                            budget.Token
+                                                                            materialize
+                                                                    with
+                                                                    | Outcome.Succeeded result ->
+                                                                        return result
+                                                                    | Outcome.Rejected refusal ->
+                                                                        return
+                                                                            Error(
+                                                                                ExportFailure
+                                                                                    .Rejected(
+                                                                                        HumanReplies
+                                                                                            .transferRejection
+                                                                                            refusal
+                                                                                    )
+                                                                            )
+                                                                    | Outcome.Failed fault ->
+                                                                        return
+                                                                            Error(
+                                                                                ExportFailure
+                                                                                    .Failed
+                                                                                    fault
+                                                                            )
+                                                                with
+                                                                | :? OperationCanceledException when
+                                                                    StorageFailureLog
+                                                                        .clientDisconnected ()
+                                                                    ->
+                                                                    return
+                                                                        raise (
+                                                                            OperationCanceledException(
+                                                                                context
+                                                                                    .RequestAborted
+                                                                            )
+                                                                        )
+                                                                | :? OperationCanceledException ->
+                                                                    return
+                                                                        Error(
+                                                                            ExportFailure
+                                                                                .ProcessingTimeout
+                                                                                ExportAdvice
+                                                                                    .processingTimeout
+                                                                        )
+                                                            }
+
+                                                        RouteSupport.markCompleted context
+
+                                                        return
+                                                            match document with
+                                                            | Error failure ->
+                                                                Ok(failureReply failure)
+                                                            | Ok document ->
+                                                                Ok
+                                                                    {
+                                                                        RouteReply.Response =
+                                                                            RouteBody.Csv(
+                                                                                document,
+                                                                                ExportTransport
+                                                                                    .filename
+                                                                                    selection,
+                                                                                installation
+                                                                            )
+                                                                        RecordedBy = None
+                                                                    }
+
+                                                })
+
+                                    match result with
+                                    | Error refusal ->
+                                        return RouteSupport.actorAdmission context refusal
+                                    | Ok(Error reason) ->
+                                        return RouteSupport.hostFailure context reason
+                                    | Ok(Ok reply) ->
+                                        let result = RouteSupport.actorReply reply context
+                                        // The request scope also covers failures before result execution.
+                                        // A finished write releases the permit before request teardown.
+                                        return
+                                            { new IResult with
+                                                member _.ExecuteAsync deliveryContext =
+                                                    task {
+                                                        use _delivery = reservation
+                                                        do! result.ExecuteAsync deliveryContext
+                                                    }
+                                                    :> Task
+                                            }
         }

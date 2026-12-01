@@ -16,9 +16,21 @@ export type SessionState =
   | { kind: "loading"; epoch: number }
   | { kind: "anonymous"; token: string | null; message: Notice | null; epoch: number }
   | { kind: "authenticated"; token: string; epoch: number }
-  | { kind: "failure"; message: Notice; epoch: number };
+  | { kind: "failure"; message: Notice; epoch: number }
+  | { kind: "signingOut"; message: Notice | null; epoch: number };
 
 type SessionResponse = ServiceResponse<typeof apiEndpoints.session>;
+
+type LogoutResponse = ServiceResponse<typeof apiEndpoints.sessionLogout>;
+
+const completedLogout = (result: ApiResult<LogoutResponse>) =>
+  result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED"
+    ? result.value.outcome.data
+    : null;
+
+const needsLogoutRefresh = (result: ApiResult<LogoutResponse>): boolean =>
+  result.kind === "hostFailure" &&
+  (result.failure.code === "SESSION_REJECTED" || result.failure.code === "ANTIFORGERY_REJECTED");
 
 const snapshot = (result: ApiResult<SessionResponse>): SessionSnapshot | null =>
   result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED"
@@ -53,12 +65,41 @@ const nextEpoch = (epoch: { current: number }): number => {
   return epoch.current;
 };
 
+const pendingLogoutKey = "claimcore.logoutPending";
+
+const storedLogoutPending = (): boolean => {
+  try {
+    return window.sessionStorage.getItem(pendingLogoutKey) === "true";
+  } catch {
+    return false;
+  }
+};
+
+const storeLogoutPending = (pending: boolean): void => {
+  try {
+    if (pending) {
+      window.sessionStorage.setItem(pendingLogoutKey, "true");
+    } else {
+      window.sessionStorage.removeItem(pendingLogoutKey);
+    }
+  } catch {
+    // The active tab still withholds protected views.
+  }
+};
+
+const unconfirmedLogout: Notice = {
+  kind: "diagnostic",
+  diagnostic: { code: "LOGOUT_UNCONFIRMED", phase: null },
+};
+
 export const useSession = () => {
   const [state, setState] = useState<SessionState>({ kind: "loading", epoch: 0 });
   const epoch = useRef(0);
   const requestSerial = useRef(0);
   const read = useRef<AbortController | null>(null);
   const signingOut = useRef(false);
+  const logoutPending = useRef(storedLogoutPending());
+  const logoutToken = useRef<string | null>(null);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (signingOut.current) {
@@ -74,9 +115,20 @@ export const useSession = () => {
     }
     const value = snapshot(result);
     const next = stateFor(value, value === null ? resultNotice(result) : null, nextEpoch(epoch));
-    setState(next);
-    if (next.kind === "authenticated") {
-      resetSignIn();
+    if (logoutPending.current && next.kind === "authenticated") {
+      logoutToken.current = next.token;
+      setState({ kind: "signingOut", message: unconfirmedLogout, epoch: next.epoch });
+    } else if (logoutPending.current && next.kind === "anonymous") {
+      logoutPending.current = false;
+      logoutToken.current = null;
+      storeLogoutPending(false);
+      markSignedOut();
+      setState({ ...next, message: unconfirmedLogout });
+    } else {
+      setState(next);
+      if (next.kind === "authenticated") {
+        resetSignIn();
+      }
     }
   }, []);
 
@@ -89,27 +141,40 @@ export const useSession = () => {
   }, [refresh]);
 
   const logout = async (): Promise<void> => {
-    if (state.kind !== "authenticated" || signingOut.current) {
+    const token = state.kind === "authenticated" ? state.token : logoutToken.current;
+    if (token === null || signingOut.current) {
       return;
     }
     signingOut.current = true;
+    logoutPending.current = true;
+    logoutToken.current = token;
+    storeLogoutPending(true);
     const requestId = ++requestSerial.current;
     read.current?.abort();
-    const result = await service.logout(state.token).finally(() => {
+    setState({ kind: "signingOut", message: null, epoch: nextEpoch(epoch) });
+    const result = await service.logout(token).finally(() => {
       signingOut.current = false;
     });
     if (requestSerial.current !== requestId) {
       return;
     }
-    const data =
-      result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED"
-        ? result.value.outcome.data
-        : null;
+    const data = completedLogout(result);
     const logoutEpoch = nextEpoch(epoch);
     if (data === null) {
-      setState(stateFor(null, resultNotice(result), logoutEpoch));
+      if (needsLogoutRefresh(result)) {
+        await refresh();
+        return;
+      }
+      setState({
+        kind: "signingOut",
+        message: result.kind === "deliveryFailure" ? unconfirmedLogout : resultNotice(result),
+        epoch: logoutEpoch,
+      });
       return;
     }
+    logoutPending.current = false;
+    logoutToken.current = null;
+    storeLogoutPending(false);
     const message =
       data.kind === "LOCAL_ONLY" && data.reason !== "NO_PROVIDER_SESSION"
         ? {

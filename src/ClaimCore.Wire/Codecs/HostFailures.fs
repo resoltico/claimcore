@@ -32,6 +32,15 @@ module HostFailureReason =
             HostFailureCode.BodyTooLarge, 413, Some ExecutionPhase.NotStarted
         | HostFailureReason.SessionRejected ->
             HostFailureCode.SessionRejected, 401, Some ExecutionPhase.NotStarted
+        | HostFailureReason.SessionStoreUnavailable ->
+            HostFailureCode.SessionStoreUnavailable, 503, Some ExecutionPhase.NotStarted
+        | HostFailureReason.LogoutUnconfirmed -> HostFailureCode.LogoutUnconfirmed, 503, None
+        | HostFailureReason.RuntimeStopping ->
+            HostFailureCode.RuntimeStopping, 503, Some ExecutionPhase.NotStarted
+        | HostFailureReason.WitnessUnavailable ->
+            HostFailureCode.WitnessUnavailable, 503, Some ExecutionPhase.NotStarted
+        | HostFailureReason.WitnessInactive ->
+            HostFailureCode.WitnessInactive, 503, Some ExecutionPhase.NotStarted
         | HostFailureReason.IdentityProviderUnavailable ->
             HostFailureCode.IdentityProviderUnavailable, 503, Some ExecutionPhase.NotStarted
         | HostFailureReason.IdentityProviderUntrusted ->

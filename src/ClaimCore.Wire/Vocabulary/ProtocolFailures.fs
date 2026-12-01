@@ -12,6 +12,11 @@ type HostFailureReason =
     | MediaTypeRejected
     | BodyTooLarge
     | SessionRejected
+    | SessionStoreUnavailable
+    | LogoutUnconfirmed
+    | RuntimeStopping
+    | WitnessUnavailable
+    | WitnessInactive
     | IdentityProviderUnavailable
     | IdentityProviderUntrusted
     | MethodRejected

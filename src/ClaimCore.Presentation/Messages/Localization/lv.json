@@ -912,6 +912,26 @@
     "text": "Rezultātu neizdevās nogādāt.",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "Pārlūka sesiju krātuve īslaicīgi nav pieejama. Mēģiniet vēlreiz.",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "Neizdevās apstiprināt izrakstīšanos. Mēģiniet izrakstīties vēlreiz.",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "Pakalpojums tiek apturēts. Mēģiniet vēlreiz, kad tas ir pieejams.",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "Atkopšanas liecinieks īslaicīgi nav pieejams. Mēģiniet vēlreiz.",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "Atkopšanas liecinieks neapstiprināja šo reģistra paaudzi.",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "Jūs esat izrakstīts. Piesakieties vēlreiz.",
     "source": "94e410fdef27"

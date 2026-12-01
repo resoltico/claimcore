@@ -13,6 +13,7 @@ open ClaimCore.Application.Storage
 open ClaimCore.Application.Reads
 open ClaimCore.Application.Execution
 open ClaimCore.Application.Verification
+open ClaimCore.Server
 open ClaimCore.Server.Composition
 
 let private token = CancellationToken.None
@@ -69,7 +70,7 @@ let private closedAdmission (runtime: ClaimCore.Server.Composition.IRuntime) key
         try
             let! _ = (runtime.Sessions.Retrieve(key, token) |> SessionResults.payload)
             ()
-        with :? InvalidOperationException ->
+        with :? RuntimeStoppingException ->
             rejected <- true
 
         Expect.isTrue rejected "Shutdown refuses new session users"

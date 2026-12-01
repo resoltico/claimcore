@@ -146,6 +146,7 @@ services:
       timeout: 10s
       retries: 30
       start_period: 45s
+    stop_grace_period: 40s
     restart: unless-stopped
 
 networks:

@@ -2,6 +2,10 @@ module ClaimCore.ServerTests.CsvExportTests
 
 open System
 open System.Text
+open System.IO
+open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.DependencyInjection
+open Microsoft.Extensions.Hosting
 open System.Threading
 open System.Threading.Tasks
 open Expecto
@@ -47,11 +51,106 @@ let private run maximum pages =
         return result, List.rev requests
     }
 
+let private deliveryCapacity () =
+    let gate = CsvDeliveryAdmission()
+
+    let principal subject =
+        PrincipalKey.human "https://synthetic.invalid/" subject
+        |> Result.defaultWith (string >> failtest)
+
+    let first = principal "first"
+    let second = principal "second"
+    let third = principal "third"
+
+    let acquire owner =
+        gate.TryAcquire owner
+        |> Option.defaultWith (fun () -> failtest "Expected a CSV permit")
+
+    use firstLease = acquire first
+    Expect.isNone (gate.TryAcquire first) "One principal cannot occupy both delivery permits"
+    use _secondLease = acquire second
+    Expect.isNone (gate.TryAcquire third) "Two distinct holders consume the process delivery budget"
+    firstLease.Dispose()
+    use _thirdLease = acquire third
+    Expect.isNone (gate.TryAcquire first) "Reusing one permit preserves the process budget"
+
+let private totalDeliveryBudget () =
+    task {
+        use stopping = new CancellationTokenSource()
+
+        let lifetime =
+            { new IHostApplicationLifetime with
+                member _.ApplicationStarted = CancellationToken.None
+                member _.ApplicationStopping = stopping.Token
+                member _.ApplicationStopped = CancellationToken.None
+                member _.StopApplication() = stopping.Cancel()
+            }
+
+        use services =
+            ServiceCollection()
+                .AddSingleton<IHostApplicationLifetime>(lifetime)
+                .BuildServiceProvider()
+
+        let cut = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let finish =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let mutable bytesWritten = 0
+
+        use stream =
+            { new MemoryStream() with
+                override _.WriteAsync(data: ReadOnlyMemory<byte>, token: CancellationToken) =
+                    let wait =
+                        task {
+                            use _observe = token.Register(fun () -> cut.TrySetResult() |> ignore)
+
+                            while not token.IsCancellationRequested do
+                                bytesWritten <- bytesWritten + 1
+                                do! Task.Delay 5
+
+                            // Provider completion is deliberately independent of the cancellation signal.
+                            do! finish.Task
+                            token.ThrowIfCancellationRequested()
+                        }
+
+                    ValueTask(wait)
+            }
+
+        let context = DefaultHttpContext()
+        context.RequestServices <- services
+        context.Response.Body <- stream
+
+        let result =
+            WebWire.csvWithBudget
+                (TimeSpan.FromMilliseconds 100.)
+                (bytes "header\r\n")
+                "claimcore-cases.csv"
+                (Guid.NewGuid())
+                None
+
+        let delivery = result.ExecuteAsync context
+
+        try
+            do! cut.Task.WaitAsync(TimeSpan.FromSeconds 2.)
+            Expect.isGreaterThan bytesWritten 0 "The simulated writer had made progress"
+            Expect.isFalse delivery.IsCompleted "The deadline cannot abandon the response writer"
+        finally
+            finish.TrySetResult() |> ignore
+
+        do! delivery.WaitAsync(TimeSpan.FromSeconds 2.)
+        Expect.isFalse stopping.IsCancellationRequested "The delivery has its own total bound"
+    }
+
 [<Tests>]
 let tests =
     testList
         "bounded CSV materialization"
         [
+            testCase "CSV permits bound each principal and the process" deliveryCapacity
+            testCaseTask
+                "progressing CSV delivery expires and waits for writer cleanup"
+                totalDeliveryBudget
             testCaseAsync
                 "empty authorized selection is header-only and starts without a cursor"
                 (async {

@@ -912,6 +912,26 @@
     "text": "无法传送结果。",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "浏览器会话存储暂时不可用。请重试。",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "无法确认是否已退出登录。请重试退出登录。",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "服务正在停止。请在服务可用时重试。",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "恢复见证暂时不可用。请重试。",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "恢复见证未验证此登记册代次。",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "您已退出登录。请重新登录。",
     "source": "94e410fdef27"

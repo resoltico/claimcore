@@ -158,11 +158,19 @@ def terminal_cli(args, answer, environment=env, *, interrupt=None, before_signal
             os.close(slave)
             slave = None
             try:
+                guidance = b""
+                if answer == b"\x04":
+                    guidance = wait_for_prompt(child)
+                    # .NET reads terminal input in noncanonical mode. A Ctrl-D sent
+                    # before that transition can be consumed by the PTY line discipline.
+                    deadline = time.monotonic() + 5
+                    while termios.tcgetattr(master)[3] & termios.ICANON:
+                        assert child.poll() is None and time.monotonic() < deadline, "terminal read did not start"
+                        time.sleep(0.01)
                 if answer is not None:
                     os.write(master, answer)
-                guidance = b""
                 if interrupt is not None:
-                    guidance = before_signal(child)
+                    guidance += before_signal(child)
                     child.send_signal(interrupt)
                 stdout, stderr = child.communicate(timeout=45 if interrupt is None else 8)
             except BaseException:
@@ -185,6 +193,46 @@ def success_frame(result, code):
 def note(label):
     print(f"PASS {label}", flush=True)
 
+
+def host_status_schema(status):
+    response = schema_components["responses"][f"Host{status}"]
+    schema = response["content"]["application/json"]["schema"]
+    return Validator({**schema, "components": schema_components})
+
+
+for code, expected_phase in (
+    ("SESSION_STORE_UNAVAILABLE", "NOT_STARTED"),
+    ("LOGOUT_UNCONFIRMED", None),
+    ("RUNTIME_STOPPING", "NOT_STARTED"),
+    ("WITNESS_UNAVAILABLE", "NOT_STARTED"),
+    ("WITNESS_INACTIVE", "NOT_STARTED"),
+):
+    envelope = {"hostFailure": {"code": code, "phase": expected_phase}}
+    assert host_status_schema(503).is_valid(envelope)
+    assert not host_status_schema(500).is_valid(envelope)
+    wrong = {"hostFailure": {"code": code, "phase": "STARTED_UNCONFIRMED"}}
+    assert not host_status_schema(503).is_valid(wrong)
+note("new host refusals agree with status and authoritative phase")
+
+def endpoint_status_schema(endpoint, method, status):
+    entry = contract["paths"][endpoint][method]["responses"][str(status)]
+    if "$ref" in entry:
+        entry = schema_components["responses"][entry["$ref"].rsplit("/", 1)[1]]
+    schema = entry["content"]["application/json"]["schema"]
+    return Validator({**schema, "components": schema_components}, format_checker=FormatChecker())
+
+
+temporary_reply = {"outcome": {"kind": "FAILED", "fault": {
+    "code": "CORE_STORE_UNAVAILABLE",
+    "messageId": "fault.CORE_STORE_UNAVAILABLE",
+    "action": "RETRY_SAFE",
+}}}
+assert endpoint_status_schema("/api/session", "get", 503).is_valid(temporary_reply)
+assert not endpoint_status_schema("/api/session", "get", 200).is_valid(temporary_reply)
+assert endpoint_status_schema("/api/session", "get", 503).is_valid({
+    "hostFailure": {"code": "SESSION_STORE_UNAVAILABLE", "phase": "NOT_STARTED"},
+})
+note("HTTP 503 keeps application failure separate from a pre-invocation host refusal")
 
 context = outcome(http("context", {}))["data"]
 installation = context.get("installationId") or context["terminationScope"]["installationId"]
@@ -225,7 +273,8 @@ note("API-3 declared and chunked request bounds, BYTE-1 HTTP lexical controls")
 for endpoint, allowed in (
     ("case.get", "POST"), ("session", "GET"), ("session.logout", "POST"), ("export", "POST"),
     ("attachment.upload", "POST"), ("attachment.download", "POST"), ("attachment.preview", "POST"),
-    ("/health/live", "GET"), ("/health/ready", "GET"), ("/health/recovery", "GET"), ("/health/identity", "GET"),
+    ("/health/live", "GET"), ("/health/ready", "GET"), ("/health/primary", "GET"),
+    ("/health/recovery", "GET"), ("/health/identity", "GET"),
     ("/attachment-preview/viewer", "GET, HEAD"),
 ):
     result = http(endpoint, method="GET" if allowed == "POST" else "POST")
@@ -235,7 +284,7 @@ for endpoint, allowed in (
 for alias in ("CASE.GET", "missing", "case.get/", "%63ase.get"):
     host(http(alias, method="GET"), 404, "ENDPOINT_MISSING")
 assert outcome(http("case.get?test=1", missing), "REJECTED")["rejection"]["code"] == "RESOURCE_UNAVAILABLE"
-note("API-4 exact paths, query handling and 12 Allow controls")
+note("API-4 exact paths, query handling and 13 Allow controls")
 
 wrong = http("case.get", missing, headers=(("ClaimCore-Contract", "9810a217c7712f84c76f102f2d9868629c26bf8b85180fd3fa310515300bee9c"),))
 host(wrong, 409, "CONTRACT_MISMATCH")

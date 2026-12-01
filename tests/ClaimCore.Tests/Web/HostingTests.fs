@@ -88,13 +88,17 @@ let tests =
 
                     let! refused = call (fun () -> Task.FromResult()) |> Async.AwaitTask
 
-                    Expect.isNone refused "New calls never acquire an actor"
+                    Expect.equal
+                        refused
+                        (Error ActorAdmissionFailure.Stopping)
+                        "New calls never acquire an actor"
+
                     Expect.equal factoryCalls 1 "Closed admission never invokes the actor factory"
 
                     finish.SetResult expected
                     let! outcome = running |> Async.AwaitTask
 
-                    Expect.equal outcome (Some expected) "Admitted acceptance survives shutdown"
+                    Expect.equal outcome (Ok expected) "Admitted acceptance survives shutdown"
 
                     let! shutdown = stopping |> Async.AwaitTask
                     Expect.equal shutdown ShutdownOutcome.Drained "Admitted work drained"

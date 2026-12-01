@@ -171,6 +171,14 @@ module TypeScript =
                |> Map.ofList
                |> JsonSerializer.Serialize)
             + " as const;"
+            "const temporaryApplicationFault = "
+            + quote ApplicationReplyHttp.temporaryFault
+            + ";"
+            "const failedApplicationReply = " + quote ApplicationReplyHttp.failed + ";"
+            "const temporaryApplicationStatus = "
+            + string ApplicationReplyHttp.temporaryStatus
+            + ";"
+            """export const matchesApplicationReplyStatus = (value:unknown,status:number):boolean => { const object = (part:unknown):part is { readonly outcome?: unknown; readonly kind?: unknown; readonly fault?: unknown; readonly code?: unknown } => typeof part==="object"&&part!==null&&!Array.isArray(part); const result = object(value)&&"outcome" in value ? value.outcome : value; const temporary = object(result)&&result.kind===failedApplicationReply&&object(result.fault)&&result.fault.code===temporaryApplicationFault; return status===(temporary?temporaryApplicationStatus:200); };"""
             "const hostFailures = "
             + (HostFailureReason.all
                |> List.map (fun reason ->

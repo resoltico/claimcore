@@ -151,16 +151,89 @@ module OpenApi =
                             ]
                 ])
 
-    let private withHostResponses success =
+    let private requires name shape =
+        object
+            [
+                "type", text "object"
+                "required", array [ text name ]
+                "properties", object [ name, shape ]
+            ]
+
+    let private temporaryReply =
+        let details =
+            object
+                [
+                    "allOf",
+                    array
+                        [
+                            requires "kind" (object [ "const", text ApplicationReplyHttp.failed ])
+                            requires
+                                "fault"
+                                (requires
+                                    "code"
+                                    (object [ "const", text ApplicationReplyHttp.temporaryFault ]))
+                        ]
+                ]
+
+        object [ "anyOf", array [ details; requires "outcome" details ] ]
+
+    let private applicationSchema output temporary =
+        object
+            [
+                "allOf",
+                array
+                    [
+                        schema output
+                        if temporary then
+                            temporaryReply
+                        else
+                            object [ "not", temporaryReply ]
+                    ]
+            ]
+
+    let private applicationContent output =
+        object [ "application/json", object [ "schema", applicationSchema output false ] ]
+
+    let private withHostResponses output success =
         let failures =
             hostResponses
-            |> List.map (fun (code, name, _) ->
-                code, object [ "$ref", text ("#/components/responses/" + name) ])
+            |> List.map (fun (code, name, response) ->
+                if name = "Host" + string ApplicationReplyHttp.temporaryStatus then
+                    let admitted =
+                        JsonValue.tryMember "content" response
+                        |> Option.bind (JsonValue.tryMember "application/json")
+                        |> Option.bind (JsonValue.tryMember "schema")
+                        |> Option.get
+
+                    code,
+                    object
+                        [
+                            "description", text ("HTTP " + code)
+                            "content",
+                            object
+                                [
+                                    "application/json",
+                                    object
+                                        [
+                                            "schema",
+                                            object
+                                                [
+                                                    "oneOf",
+                                                    array
+                                                        [ admitted; applicationSchema output true ]
+                                                ]
+                                        ]
+                                ]
+                        ]
+                else
+                    code, object [ "$ref", text ("#/components/responses/" + name) ])
 
         object (("200", success) :: failures)
 
     let private responses output =
-        withHostResponses (object [ "description", text "HTTP 200"; "content", content output ])
+        withHostResponses
+            output
+            (object [ "description", text "HTTP 200"; "content", applicationContent output ])
 
     let private operation (endpoint: Route) =
         let parameters = [ header "ClaimCore-Contract" true ResponseScalars.digest.Schema ]
@@ -287,7 +360,8 @@ module OpenApi =
                             ExportTransport.successMediaType,
                             object [ "schema", object [ "type", text "string" ] ]
                             "application/json",
-                            object [ "schema", schema ExportTransport.failure.Schema ]
+                            object
+                                [ "schema", applicationSchema ExportTransport.failure.Schema false ]
                         ]
                 ]
 
@@ -318,13 +392,7 @@ module OpenApi =
                         "required", JsonValue.Boolean true
                         "content", content ExportTransport.request.Schema
                     ]
-                "responses",
-                object (
-                    ("200", response)
-                    :: (hostResponses
-                        |> List.map (fun (code, name, _) ->
-                            code, object [ "$ref", text ("#/components/responses/" + name) ]))
-                )
+                "responses", withHostResponses ExportTransport.failure.Schema response
             ]
 
     let private attachmentBinaryResponse transfer =
@@ -382,7 +450,7 @@ module OpenApi =
                 "content",
                 object (
                     ("application/json",
-                     object [ "schema", schema AttachmentTransport.failure.Schema ])
+                     object [ "schema", applicationSchema AttachmentTransport.failure.Schema false ])
                     :: (media |> List.map (fun mediaType -> mediaType, object []))
                 )
             ]
@@ -477,8 +545,9 @@ module OpenApi =
 
         let result =
             if upload then
-                withHostResponses (
-                    object
+                withHostResponses
+                    Api.operationExecute.Output.Schema
+                    (object
                         [
                             "description", text "HTTP 200"
                             "headers",
@@ -491,11 +560,12 @@ module OpenApi =
                                             "schema", schema Codec.uuid.Schema
                                         ]
                                 ]
-                            "content", content Api.operationExecute.Output.Schema
-                        ]
-                )
+                            "content", applicationContent Api.operationExecute.Output.Schema
+                        ])
             else
-                withHostResponses (attachmentBinaryResponse transfer)
+                withHostResponses
+                    AttachmentTransport.failure.Schema
+                    (attachmentBinaryResponse transfer)
 
         object
             [

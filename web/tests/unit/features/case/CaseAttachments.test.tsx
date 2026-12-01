@@ -250,7 +250,7 @@ test("keeps download focused and retries by keyboard after a typed store fault",
           },
         },
       }),
-      { headers },
+      { headers, status: 503 },
     );
   const held = Promise.withResolvers<Response>();
   const fetch = vi

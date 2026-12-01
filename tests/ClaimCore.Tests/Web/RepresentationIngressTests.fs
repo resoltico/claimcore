@@ -163,7 +163,7 @@ let tests =
                                 principal
 
                         let! result = work services
-                        return Some result
+                        return Ok result
                     }
 
                 let send (values: string list) =

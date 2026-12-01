@@ -14,6 +14,15 @@ open Microsoft.AspNetCore.Authentication.Cookies
 open Microsoft.AspNetCore.DataProtection
 open Microsoft.AspNetCore.Http
 
+[<RequireQualifiedAccess>]
+type internal SessionInterruption =
+    | Unavailable
+    | LogoutUnconfirmed
+
+type internal SessionInterruptedException(reason: SessionInterruption) =
+    inherit Exception("Browser session work was interrupted.")
+    member _.Reason = reason
+
 type internal BrowserSignInRejectedException() =
     inherit Exception("Browser sign-in proof was refused.")
 
@@ -149,6 +158,11 @@ type internal OidcTicketStore
         | :? ObjectDisposedException -> ()
 
     let unavailable () = report "OIDC_SESSION_UNAVAILABLE"
+
+    let whenUnavailable reason =
+        unavailable ()
+        SessionInterruptedException(reason)
+
     let unreadable () = report "OIDC_SESSION_UNREADABLE"
 
     let principal (ticket: AuthenticationTicket) =
@@ -201,10 +215,8 @@ type internal OidcTicketStore
             with
             | :? System.Security.Authentication.AuthenticationException ->
                 return raise (BrowserSignInRejectedException())
-            | :? AdmissionRejectedException as error -> return raise error
-            | _ ->
-                unavailable ()
-                return raise (InvalidOperationException "OIDC session storage unavailable.")
+            | error when Runtime.isSessionStoreUnavailable error ->
+                return raise (whenUnavailable SessionInterruption.Unavailable)
         }
 
     let renew key (ticket: AuthenticationTicket) token =
@@ -225,9 +237,8 @@ type internal OidcTicketStore
                     )
 
                 WebMetrics.sessionChanges changes
-            with _ ->
-                unavailable ()
-                return raise (InvalidOperationException "OIDC session storage unavailable.")
+            with error when Runtime.isSessionStoreUnavailable error ->
+                return raise (whenUnavailable SessionInterruption.Unavailable)
         }
 
     let retrieve key token : Task<AuthenticationTicket | null> =
@@ -262,11 +273,8 @@ type internal OidcTicketStore
                         WebMetrics.sessionChanges changes
                         unreadable ()
                         return null
-            with
-            | :? AdmissionRejectedException as error -> return raise error
-            | _ ->
-                unavailable ()
-                return null
+            with error when Runtime.isSessionStoreUnavailable error ->
+                return raise (whenUnavailable SessionInterruption.Unavailable)
         }
 
     let remove key token =
@@ -274,9 +282,8 @@ type internal OidcTicketStore
             try
                 let! changes = storage.Remove(key, SessionEndReason.Logout, token)
                 WebMetrics.sessionChanges changes
-            with _ ->
-                unavailable ()
-                return raise (InvalidOperationException "OIDC session storage unavailable.")
+            with error when Runtime.isSessionStoreUnavailable error ->
+                return raise (whenUnavailable SessionInterruption.LogoutUnconfirmed)
         }
 
     let withContext (context: HttpContext) token action =
@@ -287,7 +294,13 @@ type internal OidcTicketStore
             return! action linked.Token
         }
 
-    member _.StartFlow token = storage.StartFlow token
+    member _.StartFlow token =
+        task {
+            try
+                return! storage.StartFlow token
+            with error when Runtime.isSessionStoreUnavailable error ->
+                return raise (whenUnavailable SessionInterruption.Unavailable)
+        }
 
     interface ITicketStore with
         member _.StoreAsync(ticket) = store ticket CancellationToken.None

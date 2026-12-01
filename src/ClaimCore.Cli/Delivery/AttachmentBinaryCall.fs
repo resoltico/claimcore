@@ -56,17 +56,16 @@ module internal AttachmentBinaryCall =
                 let! bytes = response.Content.ReadAsByteArrayAsync token
 
                 return
-                    if
-                        response.StatusCode = HttpStatusCode.OK
+                    match StrictJson.read Limits.MaximumResponseBytes bytes with
+                    | Ok value when
+                        ApplicationReplyHttp.matchesStatus (int response.StatusCode) value
                         && RemoteServiceCall.confirms installation response
-                    then
-                        StrictJson.read Limits.MaximumResponseBytes bytes
-                        |> Result.bind (AttachmentTransport.failure.Read "$")
-                        |> function
-                            | Ok failure -> Error(AttachmentDownloadFailure.Refused failure)
-                            | Error _ -> invalid
-                    else
-                        match HostFailureCodecs.decode bytes with
+                        ->
+                        match AttachmentTransport.failure.Read "$" value with
+                        | Ok failure -> Error(AttachmentDownloadFailure.Refused failure)
+                        | Error _ -> invalid
+                    | Ok value ->
+                        match HostFailureCodecs.reply.Read "$" value with
                         | Ok failure when
                             HostFailureCodecs.matchesStatus (int response.StatusCode) failure
                             ->
@@ -77,6 +76,7 @@ module internal AttachmentBinaryCall =
                                 )
                             )
                         | _ -> invalid
+                    | Error _ -> invalid
             elif
                 response.StatusCode <> HttpStatusCode.OK
                 || RemoteServiceCall.singleton "Content-Type" headers

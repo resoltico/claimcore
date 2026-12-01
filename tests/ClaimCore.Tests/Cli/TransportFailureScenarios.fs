@@ -415,7 +415,7 @@ let internal preparationFailures () =
             Api.context.Output
             (RepresentationReply.Data(Outcome.Failed CoreFault.StoreUnavailable))
 
-    match check 200 coreFault with
+    match check 503 coreFault with
     | Error reply ->
         match reply.Frame.Result with
         | FrameResult.PreparationFailure {
@@ -425,3 +425,41 @@ let internal preparationFailures () =
             Expect.equal reply.ExitCode 3 "Preserve the definitive Core fault"
         | _ -> failtest "A complete failed context cannot degrade to a malformed reply"
     | Ok _ -> failtest "A Core fault cannot prepare a mutation"
+
+[<Tests>]
+let applicationStatusTests =
+    testCase "CLI verifies status before admitting a definite operation failure" (fun () ->
+        let invocation = frame "operation.execute"
+
+        let outcome =
+            samples "operation.execute"
+            |> List.find (fun body ->
+                use document = JsonDocument.Parse(ReadOnlyMemory<byte> body)
+                let value = document.RootElement.GetProperty("outcome")
+
+                value.GetProperty("kind").GetString() = "FAILED"
+                && value.GetProperty("fault").GetProperty("code").GetString() =
+                    "CORE_STORE_UNAVAILABLE")
+
+        for status in [ 503; 200 ] do
+            use handler =
+                new Handler(fun _ ->
+                    Task.FromResult(response status (echoedBody invocation outcome)))
+
+            let answer = send handler invocation
+            let wire = Frames.decode answer.Bytes |> CaseBuilders.accepted
+
+            match status, wire.Result with
+            | 503, FrameResult.Reply admitted ->
+                Expect.equal
+                    (Frames.outcome (ServiceReply.json admitted))
+                    (Some "FAILED")
+                    "Definite failure stays an application result"
+
+                Expect.equal answer.ExitCode 3 "The application failure keeps its exit"
+            | 200, FrameResult.LocalFailure CliFailure.InvalidResponse ->
+                Expect.equal
+                    wire.Delivery
+                    DeliveryState.Uncertain
+                    "A mismatched status cannot settle a dispatched operation"
+            | _ -> failtest "Unexpected application status classification")

@@ -288,79 +288,72 @@ module internal ApiRoutes =
             HttpHeaders.noStore context
 
             let selection = representation context
+            let binding = installationBinding context
 
-            if not (handshake context) then
+            let requiresBinding =
+                Api.requiresInstallation endpoint
+                || context.Request.Headers.ContainsKey "ClaimCore-Installation"
+
+            match selection with
+            | _ when not (handshake context) ->
                 return RouteSupport.hostFailure context HostFailureReason.ContractMismatch
-            elif Result.isError selection then
+            | Error() -> return RouteSupport.hostFailure context HostFailureReason.InputInvalid
+            | Ok _ when requiresBinding && binding.IsNone ->
                 return RouteSupport.hostFailure context HostFailureReason.InputInvalid
-            else
-                let representation =
-                    match selection with
-                    | Ok value -> value
-                    | Error() -> invalidOp "Representation must be admitted before dispatch."
-
+            | Ok representation ->
                 match! admit configuration context with
                 | Error reason -> return RouteSupport.gateFailure context reason
                 | Ok principal ->
-                    let admission = context.RequestServices.GetRequiredService<PrincipalAdmission>()
+                    match! input handler context with
+                    | Error result -> return result
+                    | Ok prepared ->
+                        prepared.OperationId
+                        |> Option.iter (fun id -> RequestLog.operation id context)
 
-                    let principalKey = AuthenticatedPrincipals.key principal
+                        let admission =
+                            context.RequestServices.GetRequiredService<PrincipalAdmission>()
 
-                    let! lease =
-                        if phasedLookup then
-                            // Ingress remains held through response writing. A lookup acquires database
-                            // capacity only while executing a provider phase.
-                            Task.FromResult(Some(AdmissionLease.once ignore))
-                        else
-                            admission.Acquire(
-                                principalKey,
-                                workload endpoint,
-                                context.RequestAborted
-                            )
+                        let principalKey = AuthenticatedPrincipals.key principal
 
-                    match lease with
-                    | None -> return RouteSupport.hostFailure context HostFailureReason.RateLimited
-                    | Some lease ->
-                        // DI releases this after result writing, not at the Task<IResult> boundary.
-                        try
-                            context.RequestServices.GetRequiredService<RequestCapacity>().Own lease
-                        with error ->
-                            lease.Dispose()
-                            raise error
+                        let! lease =
+                            if phasedLookup then
+                                Task.FromResult(Some(AdmissionLease.once ignore))
+                            else
+                                admission.Acquire(
+                                    principalKey,
+                                    workload endpoint,
+                                    context.RequestAborted
+                                )
 
-                        match! input handler context with
-                        | Error result -> return result
-                        | Ok prepared ->
-                            prepared.OperationId
-                            |> Option.iter (fun id -> RequestLog.operation id context)
-
-                            RouteSupport.markDispatched context
+                        match lease with
+                        | None ->
+                            return RouteSupport.hostFailure context HostFailureReason.RateLimited
+                        | Some lease ->
+                            try
+                                context.RequestServices.GetRequiredService<RequestCapacity>().Own
+                                    lease
+                            with error ->
+                                lease.Dispose()
+                                raise error
 
                             let cancellation =
-                                if Api.effect endpoint <> EndpointEffect.Read then
-                                    System.Threading.CancellationToken.None
-                                else
+                                if Api.effect endpoint = EndpointEffect.Read then
                                     context.RequestAborted
+                                else
+                                    System.Threading.CancellationToken.None
 
-                            let binding = installationBinding context
-
-                            let suppliedBinding =
-                                context.Request.Headers.ContainsKey "ClaimCore-Installation"
-
-                            if
-                                (Api.requiresInstallation endpoint || suppliedBinding)
-                                && binding.IsNone
-                            then
-                                RouteSupport.markCompleted context
-
-                                return
-                                    RouteSupport.hostFailure context HostFailureReason.InputInvalid
-                            else
-                                let! result =
-                                    withActor
-                                        (AuthenticatedPrincipals.key principal)
-                                        cancellation
-                                        (fun core ->
+                            let! result =
+                                withActor principalKey context.RequestAborted (fun core ->
+                                    task {
+                                        if
+                                            requiresBinding
+                                            && not (
+                                                binding
+                                                |> Option.exists (Service.matchesInstallation core)
+                                            )
+                                        then
+                                            return Error HostFailureReason.InstallationMismatch
+                                        else
                                             let core =
                                                 AuthenticatedPrincipals.serviceContext
                                                     principal
@@ -392,48 +385,24 @@ module internal ApiRoutes =
                                                 else
                                                     core
 
-                                            task {
-                                                if
-                                                    (Api.requiresInstallation endpoint
-                                                     || suppliedBinding)
-                                                    && not (
-                                                        binding
-                                                        |> Option.exists (
-                                                            Service.matchesInstallation core
-                                                        )
-                                                    )
-                                                then
-                                                    return
-                                                        Error
-                                                            HostFailureReason.InstallationMismatch
-                                                else
-                                                    try
-                                                        let! reply =
-                                                            prepared.Invoke
-                                                                (Result.defaultValue
-                                                                    Representation.Data
-                                                                    selection)
-                                                                (Some core)
-                                                                cancellation
-                                                                (fun () ->
-                                                                    RouteSupport.markCompleted
-                                                                        context)
+                                            try
+                                                RouteSupport.markDispatched context
 
-                                                        return Ok reply
-                                                    with :? WorkloadAdmissionRejectedException ->
-                                                        return Error HostFailureReason.RateLimited
-                                            })
+                                                let! reply =
+                                                    prepared.Invoke
+                                                        representation
+                                                        (Some core)
+                                                        cancellation
+                                                        (fun () ->
+                                                            RouteSupport.markCompleted context)
 
-                                match result with
-                                | Some(Error reason) ->
-                                    RouteSupport.markCompleted context
-                                    return RouteSupport.hostFailure context reason
-                                | Some(Ok reply) -> return RouteSupport.actorReply reply context
-                                | None ->
-                                    RouteSupport.markCompleted context
+                                                return Ok reply
+                                            with :? WorkloadAdmissionRejectedException ->
+                                                return Error HostFailureReason.RateLimited
+                                    })
 
-                                    let! reply =
-                                        prepared.Invoke representation None cancellation ignore
-
-                                    return RouteSupport.actorReply reply context
+                            match result with
+                            | Ok(Error reason) -> return RouteSupport.hostFailure context reason
+                            | Ok(Ok reply) -> return RouteSupport.actorReply reply context
+                            | Error refusal -> return RouteSupport.actorAdmission context refusal
         }

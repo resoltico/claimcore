@@ -58,6 +58,10 @@ type private SlowBody() =
 type private StoreProbe(storage: IStore) =
     let tokens = ConcurrentBag<CancellationToken>()
     let mutable ignoreCancellation = false
+    let mutable contextRelease: Task option = None
+
+    member _.ContextRelease
+        with set value = contextRelease <- value
 
     member _.IgnoreCancellation
         with set value = ignoreCancellation <- value
@@ -71,15 +75,22 @@ type private StoreProbe(storage: IStore) =
         member _.RecordDisclosure(event, token) = storage.RecordDisclosure(event, token)
 
         member _.Context query =
-            if ignoreCancellation then
-                tokens.Add query.CancellationToken
+            task {
+                match contextRelease with
+                | Some waiting -> do! waiting
+                | None -> ()
 
-                storage.Context
-                    { query with
-                        CancellationToken = CancellationToken.None
-                    }
-            else
-                storage.Context query
+                if ignoreCancellation then
+                    tokens.Add query.CancellationToken
+
+                    return!
+                        storage.Context
+                            { query with
+                                CancellationToken = CancellationToken.None
+                            }
+                else
+                    return! storage.Context query
+            }
 
         member _.Read operation =
             if ignoreCancellation then
@@ -270,12 +281,14 @@ let private qualify () =
                         .WhenAll(firstBody.Entered, secondBody.Entered)
                         .WaitAsync(TimeSpan.FromSeconds 5.)
 
-                do!
-                    awaitCondition
-                        "Both noisy requests actually hold ordinary-read capacity while their bodies are incomplete"
-                        (fun () -> admission.ActiveReads = 2L)
+                Expect.equal admission.ActiveReads 0L "Incomplete bodies do not hold provider work"
 
-                let refusing =
+                Expect.equal
+                    admission.ActivePartitions
+                    0
+                    "Incomplete bodies do not retain provider partitions"
+
+                let! samePrincipal, _ =
                     send
                         host
                         noisy
@@ -284,71 +297,53 @@ let private qualify () =
                         (json "{}")
                         CancellationToken.None
 
-                let statusInput =
-                    JsonSerializer.Serialize
-                        {|
-                            operationId = OperationIds.fresh ()
-                        |}
+                Expect.equal
+                    samePrincipal
+                    200
+                    "A complete request by the same principal still reaches storage"
 
-                let looking =
+                let! lookupStatus, lookupBytes =
                     send
                         host
                         noisy
                         fixture.InstallationId
                         "operation.get"
-                        (json statusInput)
+                        (json (
+                            JsonSerializer.Serialize
+                                {|
+                                    operationId = OperationIds.fresh ()
+                                |}
+                        ))
                         CancellationToken.None
 
-                do!
-                    awaitCondition
-                        "Ordinary reads and lookup both enter the principal FIFO"
-                        (fun () -> admission.QueuedReads = 2L)
-
-                for _ in 1..3 do
-
-                    let! readStatus, readBytes =
-                        send
-                            host
-                            normal
-                            fixture.InstallationId
-                            "case.list"
-                            (json "{\"limit\":1}")
-                            CancellationToken.None
-
-
-                    Expect.equal
-                        readStatus
-                        200
-                        "Another actual principal retains ordinary-read capacity"
-
-                    use listing = JsonDocument.Parse readBytes
-
-                    Expect.equal
-                        (listing.RootElement
-                            .GetProperty("outcome")
-                            .GetProperty("data")
-                            .GetProperty("items")
-                            .GetArrayLength())
-                        1
-                        "The normal reader observes the independently created PostgreSQL case"
-
-
-                let! rejected, _ = refusing
+                Expect.equal lookupStatus 200 "Incomplete input does not hold lookup's read budget"
+                use lookup = JsonDocument.Parse lookupBytes
 
                 Expect.equal
-                    rejected
-                    429
-                    "Queued ordinary reads expire while both slow bodies retain their permits"
+                    (lookup.RootElement.GetProperty("outcome").GetProperty("kind").GetString())
+                    "PENDING"
+                    "The lookup retains its independently observed settlement"
 
-                let! status, statusBytes = looking
+                let! readStatus, readBytes =
+                    send
+                        host
+                        normal
+                        fixture.InstallationId
+                        "case.list"
+                        (json "{\"limit\":1}")
+                        CancellationToken.None
 
-                Expect.equal status 429 "Lookup cannot bypass the held ordinary-read budget"
-                use passive = JsonDocument.Parse statusBytes
+                Expect.equal readStatus 200 "Another principal still reaches ordinary reads"
+                use listing = JsonDocument.Parse readBytes
 
                 Expect.equal
-                    (passive.RootElement.GetProperty("hostFailure").GetProperty("code").GetString())
-                    "RATE_LIMITED"
-                    "Pressure returns a host refusal rather than a fabricated operation answer"
+                    (listing.RootElement
+                        .GetProperty("outcome")
+                        .GetProperty("data")
+                        .GetProperty("items")
+                        .GetArrayLength())
+                    1
+                    "The normal reader observes the independently created PostgreSQL case"
             finally
                 firstBody.Release()
                 secondBody.Release()
@@ -597,8 +592,11 @@ let private qualify () =
                     "All pool waiters release their partition and workload ownership"
                     (fun () -> admission.ActiveReads = 0L && admission.ActivePartitions = 0)
 
-            let bodies = Array.init 4 (fun _ -> new SlowBody())
+            let release =
+                TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
             let principalRequests = ResizeArray<Task<int * byte array>>()
+            probe.ContextRelease <- Some release.Task
 
             try
                 for index in 0..3 do
@@ -610,15 +608,13 @@ let private qualify () =
                             cookie
                             fixture.InstallationId
                             "context"
-                            bodies[index]
+                            (json "{}")
                             CancellationToken.None
                     )
 
-                    do! bodies[index].Entered.WaitAsync(TimeSpan.FromSeconds 5.)
-
                     do!
                         awaitCondition
-                            "The next distinct slow body has reached actual workload admission"
+                            "The next distinct principal has acquired workload capacity"
                             (fun () -> admission.ActiveReads = int64 (index + 1))
 
                 Expect.equal
@@ -629,7 +625,7 @@ let private qualify () =
                 Expect.equal
                     admission.ActivePartitions
                     4
-                    "Only the actual slow-body holders remain resident"
+                    "Only admitted provider holders remain resident"
 
                 for _ in 1..80 do
                     let! cookie = login host ("bounded-churn-" + Guid.NewGuid().ToString("N"))
@@ -672,22 +668,19 @@ let private qualify () =
                     429
                     "Lookup cannot bypass the process read budget during principal churn"
             finally
-                for body in bodies do
-                    body.Release()
+                probe.ContextRelease <- None
+                release.TrySetResult() |> ignore
 
             let! principalResults = Task.WhenAll(principalRequests)
 
             Expect.isTrue
                 (principalResults |> Array.forall (fst >> (=) 200))
-                "Admitted synthetic identities reach the independent actor-policy boundary after body completion"
+                "Admitted synthetic identities reach the independent actor-policy boundary after release"
 
             do!
                 awaitCondition
                     "Principal churn and actual HTTP cleanup leave no retained identities"
                     (fun () -> admission.ActivePartitions = 0)
-
-            for body in bodies do
-                body.Dispose()
 
         finally
             database.Fixture.Dispose()

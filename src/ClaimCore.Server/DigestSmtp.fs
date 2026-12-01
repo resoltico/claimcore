@@ -34,6 +34,16 @@ module internal DigestSmtp =
 
             options
 
+    let private measure stage (run: unit -> Threading.Tasks.Task<'result>) =
+        task {
+            let start = Diagnostics.Stopwatch.GetTimestamp()
+
+            try
+                return! run ()
+            finally
+                WebMetrics.relay stage (Diagnostics.Stopwatch.GetElapsedTime start)
+        }
+
     let send
         (configuration: DigestSmtpConfiguration)
         (recipient: string)
@@ -62,15 +72,28 @@ module internal DigestSmtp =
             let mutable submitting = false
 
             try
-                do! client.ConnectAsync(configuration.Host, configuration.Port, secure, ct)
+                do!
+                    measure "greeting" (fun () ->
+                        task {
+                            do!
+                                client.ConnectAsync(
+                                    configuration.Host,
+                                    configuration.Port,
+                                    secure,
+                                    ct
+                                )
+                        })
 
                 match configuration.Credentials with
                 | None -> ()
-                | Some(user, password) -> do! client.AuthenticateAsync(user, password, ct)
+                | Some(user, password) ->
+                    do!
+                        measure "authentication" (fun () ->
+                            task { do! client.AuthenticateAsync(user, password, ct) })
 
                 ct.ThrowIfCancellationRequested()
                 submitting <- true
-                let! _ = client.SendAsync(SendRequest(message), ct)
+                let! _ = measure "submission" (fun () -> client.SendAsync(SendRequest(message), ct))
                 return DigestRelayResult.Accepted
             with
             | :? SmtpCommandException as error when

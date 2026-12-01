@@ -50,10 +50,14 @@ type private RuntimeResource
         LedgerStore(source, installation, cipher, Transactions.timeouts, ?witness = witness)
         :> IStore
 
-    member _.RecoveryReady token =
+    member _.WitnessAdmission observation token =
         match witness with
-        | Some(store, primary) -> store.IsActive(primary, token)
-        | None -> Task.FromResult true
+        | Some(store, primary) ->
+            if observation then
+                store.Observe(primary, token)
+            else
+                store.Admission(primary, token)
+        | None -> Task.FromResult WitnessAdmission.Active
 
     interface IRuntime with
         member _.Calendar = calendar
@@ -134,10 +138,31 @@ module Runtime =
         let settings = NpgsqlConnectionStringBuilder connectionString
         settings.Pooling && settings.MaxPoolSize >= required
 
+    let sessionDiagnostics () =
+        FailureDiagnostics.within StorageDependency.Sessions
+
+    let isSessionStoreUnavailable (error: exn) =
+        match error with
+        | :? PostgresException as postgres when
+            postgres.SqlState = PostgresErrorCodes.QueryCanceled
+            || postgres.SqlState = PostgresErrorCodes.LockNotAvailable
+            ->
+            true
+        | :? NpgsqlException as provider -> provider.IsTransient
+        | :? TimeoutException
+        | :? IO.IOException -> true
+        | _ -> false
+
+    let supportsWitnessCapacity connectionString =
+        supportsCapacity (RecoveryWitness.WorkloadCapacity + 1) connectionString
+
     let internal store (runtime: IRuntime) = (runtime :?> RuntimeResource).Store
 
-    let recoveryReady (runtime: IRuntime) token =
-        (runtime :?> RuntimeResource).RecoveryReady token
+    let witnessAdmission (runtime: IRuntime) token =
+        (runtime :?> RuntimeResource).WitnessAdmission false token
+
+    let observeWitness (runtime: IRuntime) token =
+        (runtime :?> RuntimeResource).WitnessAdmission true token
 
     let service (runtime: IRuntime) productVersion principal =
         Service.create

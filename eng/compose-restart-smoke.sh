@@ -398,9 +398,9 @@ verify_cold_identity_dependency() {
   "${compose[@]}" restart web
   wait_for_web
   status="$(curl --silent --show-error --max-time 12 --cacert "${config}/ca.pem" \
-    --output "${work}/identity-dependency.json" --write-out '%{http_code}' "${url}/health/identity")"
+    --output "${work}/identity-dependency.response" --write-out '%{http_code}' "${url}/health/identity")"
   [[ "${status}" == 503 ]]
-  grep -Fq 'IDENTITY_PROVIDER_UNAVAILABLE' "${work}/identity-dependency.json"
+  [[ ! -s "${work}/identity-dependency.response" ]]
   status="$(curl --silent --show-error --max-time 12 --cacert "${config}/ca.pem" \
     --output "${work}/identity-login.json" --write-out '%{http_code}' "${url}/auth/login")"
   [[ "${status}" == 503 ]]

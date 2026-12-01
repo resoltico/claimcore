@@ -14,12 +14,19 @@ open System.Threading.Tasks
 open Microsoft.AspNetCore.Http
 open ClaimCore.Server.Composition
 
+[<RequireQualifiedAccess>]
+type internal DeliveryInterruption =
+    | ClientDisconnected
+    | HostStopping
+    | TransferDeadline
+    | WriteFailed
+
 [<NoEquality; NoComparison>]
 type internal RequestLogEntry =
     {
         Endpoint: string
-        MetricEndpoint: EndpointId option
-        CsvExport: bool
+        mutable HostReason: HostFailureReason option
+        mutable Interruption: DeliveryInterruption option
         mutable MetricResult: RequestMetricResult
         mutable Outcome: string
         mutable Classified: bool
@@ -30,26 +37,42 @@ type internal RequestLogEntry =
 module internal RequestLog =
     let private key = obj ()
 
-    let start endpoint (context: HttpContext) =
-        let csvExport = Option.ofObj context.Request.Path.Value = Some ExportTransport.path
+    let private paths =
+        ApiRouting.routes
+        |> List.map (fun (path, _, target) ->
+            let endpoint =
+                match target with
+                | ApiRouting.Export -> ExportTransport.token
+                | ApiRouting.Attachment transfer -> AttachmentTransport.token transfer
+                | ApiRouting.Endpoint endpoint -> Api.identity endpoint |> EndpointIds.token
 
-        let entry =
+            path, endpoint)
+        |> Map.ofList
+
+    let private endpoint path =
+        match Map.tryFind path paths with
+        | Some name -> Some name
+        | None ->
+            match path with
+            | "/health/live" -> Some "health.live"
+            | "/health/ready" -> Some "health.ready"
+            | "/health/primary" -> Some "health.primary"
+            | "/health/recovery" -> Some "health.recovery"
+            | "/health/identity" -> Some "health.identity"
+            | "/auth/login" -> Some "auth.login"
+            | "/signin-oidc" -> Some "auth.callback"
+            | "/signout-oidc"
+            | "/signout-callback-oidc" -> Some "auth.signout"
+            | _ when path = "/api" || path.StartsWith("/api/", StringComparison.Ordinal) ->
+                Some "unknown"
+            | _ -> None
+
+    let private start name (context: HttpContext) =
+        let value =
             {
-                Endpoint =
-                    if csvExport then
-                        ExportTransport.token
-                    else
-                        match
-                            Option.ofObj context.Request.Path.Value
-                            |> Option.bind AttachmentTransport.tryPath
-                        with
-                        | Some transfer -> AttachmentTransport.token transfer
-                        | None ->
-                            endpoint
-                            |> Option.map EndpointIds.token
-                            |> Option.defaultValue "unknown"
-                MetricEndpoint = endpoint
-                CsvExport = csvExport
+                Endpoint = name
+                HostReason = None
+                Interruption = None
                 MetricResult = RequestMetricResult.HostFailure
                 Outcome = "HOST_FAILURE"
                 Classified = false
@@ -57,8 +80,8 @@ module internal RequestLog =
                 OperationId = None
             }
 
-        context.Items[key] <- entry
-        entry
+        context.Items[key] <- value
+        value
 
     let private entry (context: HttpContext) =
         match context.Items.TryGetValue key with
@@ -74,6 +97,18 @@ module internal RequestLog =
             value.Classified <- true
             value.Outcome <- "HOST_FAILURE"
             value.MetricResult <- RequestMetricResult.HostFailure)
+
+    let hostReason reason context =
+        if not (hasReply context) then
+            hostFailure context
+
+        entry context |> Option.iter (fun value -> value.HostReason <- Some reason)
+
+    let interrupted cause context =
+        entry context
+        |> Option.iter (fun value ->
+            if value.Interruption.IsNone then
+                value.Interruption <- Some cause)
 
     let abandoned context =
         entry context
@@ -128,44 +163,123 @@ module internal RequestLog =
         with _ ->
             ()
 
-    let middleware (sink: TextWriter) (context: HttpContext) (next: RequestDelegate) : Task =
+    let private correlationHeader = "ClaimCore-Edge-Request"
+    let private credentialHeader = "ClaimCore-Edge-Token"
+
+    let private isHex length (value: string) =
+        value.Length = length
+        && (value
+            |> Seq.forall (fun ch -> (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f')))
+
+    let loadEdgeCredential () =
+        match
+            Environment.GetEnvironmentVariable "CLAIMCORE_EDGE_CORRELATION_FILE"
+            |> Option.ofObj
+        with
+        | None -> None
+        | Some path ->
+            match PrivateInputs.text 128 path with
+            | Ok secret when isHex 64 (secret.Trim()) -> Some(Convert.FromHexString(secret.Trim()))
+            | _ -> invalidOp "The edge correlation credential file is invalid."
+
+    let edgeRequestId (credential: byte array option) (context: HttpContext) =
+        let singleton name =
+            match context.Request.Headers.TryGetValue name with
+            | true, values when values.Count = 1 -> Option.ofObj values[0]
+            | _ -> None
+
+        match credential, singleton credentialHeader, singleton correlationHeader with
+        | Some expected, Some supplied, Some requestId when isHex 64 supplied && isHex 32 requestId ->
+            if
+                System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                    expected,
+                    Convert.FromHexString supplied
+                )
+            then
+                Some requestId
+            else
+                None
+        | _ -> None
+
+    let middlewareWithEdge
+        credential
+        (sink: TextWriter)
+        (context: HttpContext)
+        (next: RequestDelegate)
+        : Task =
         task {
             let correlation = Guid.NewGuid()
+            let edge = edgeRequestId credential context
             use _correlation = ClaimCore.Application.Runtime.correlate correlation
 
-            if context.Request.Path.StartsWithSegments(PathString "/api") then
-                let endpoint =
-                    Api.all
-                    |> List.tryFind (fun e ->
-                        Some(Api.path e) = Option.ofObj context.Request.Path.Value)
-                    |> Option.map _.Id
-
-                let value = start endpoint context
+            match context.Request.Path.Value |> Option.ofObj |> Option.bind endpoint with
+            | None -> do! next.Invoke context
+            | Some name ->
+                let value = start name context
                 let started = Stopwatch.GetTimestamp()
 
                 try
-                    do! next.Invoke context
+                    try
+                        do! next.Invoke context
+
+                        if
+                            not (
+                                value.Interruption.IsSome
+                                || context.RequestAborted.IsCancellationRequested
+                            )
+                        then
+                            do! context.Response.CompleteAsync()
+                    with error ->
+                        interrupted DeliveryInterruption.WriteFailed context
+                        return raise error
                 finally
                     let elapsed = Stopwatch.GetElapsedTime started
-                    let duration = elapsed.TotalMilliseconds
+                    let responseStarted = context.Response.HasStarted
 
-                    if value.CsvExport then
-                        WebMetrics.csvExport value.MetricResult elapsed
-                    else
-                        WebMetrics.request value.MetricEndpoint value.MetricResult elapsed
+                    let delivery =
+                        if not responseStarted then
+                            "no_response"
+                        elif
+                            value.Interruption.IsSome
+                            || context.RequestAborted.IsCancellationRequested
+                        then
+                            "interrupted"
+                        else
+                            "written"
+
+                    if
+                        not value.Classified
+                        && delivery = "written"
+                        && context.Response.StatusCode < 400
+                    then
+                        value.Outcome <- "SUCCEEDED"
+                        value.MetricResult <- RequestMetricResult.Succeeded
+
+                    WebMetrics.request value.Endpoint value.MetricResult elapsed
+                    WebMetrics.delivery value.Endpoint delivery
+                    value.HostReason |> Option.iter (WebMetrics.refusal value.Endpoint)
 
                     let line =
                         JsonSerializer.Serialize
                             {|
                                 correlation = correlation
+                                edgeRequestId = edge |> Option.toObj
                                 endpoint = value.Endpoint
                                 outcome = value.Outcome
+                                hostCode =
+                                    value.HostReason
+                                    |> Option.map HostFailureReason.code
+                                    |> Option.toObj
+                                responseStarted = responseStarted
                                 status =
-                                    if value.MetricResult = RequestMetricResult.Abandoned then
-                                        Nullable()
-                                    else
+                                    if responseStarted then
                                         Nullable(context.Response.StatusCode)
-                                durationMs = duration
+                                    else
+                                        Nullable()
+                                delivery = delivery
+                                interruption =
+                                    value.Interruption |> Option.map string |> Option.toObj
+                                durationMs = elapsed.TotalMilliseconds
                                 actorId =
                                     value.ActorId |> Option.map ActorId.value |> Option.toNullable
                                 operationId =
@@ -178,9 +292,10 @@ module internal RequestLog =
                         sink.WriteLine line
                     with _ ->
                         ()
-            else
-                do! next.Invoke context
         }
+
+    let middleware sink context next =
+        middlewareWithEdge None sink context next
 
 /// Framework failures can occur before or after the owned request delegate.
 /// Retain only the same safe exception representation, never framework state or formatted text.

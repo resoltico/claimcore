@@ -29,8 +29,8 @@ let private evaluates (schema: JsonSchema) bytes =
     use value = JsonDocument.Parse(bytes: byte array)
     schema.Evaluate(value.RootElement, EvaluationOptions(RequireFormatValidation = true)).IsValid
 
-let private resolvedResponse (document: JsonNode) status (response: JsonNode) =
-    if status = "200" then
+let private resolvedResponse (document: JsonNode) (response: JsonNode) =
+    if not (response.AsObject().ContainsKey "$ref") then
         response
     else
         let pointer = response |> child "$ref" |> fun value -> value.GetValue<string>()
@@ -59,7 +59,7 @@ let private statuses () =
         let selected =
             responses
             |> child (string status)
-            |> resolvedResponse document (string status)
+            |> resolvedResponse document
             |> child "content"
             |> child "application/json"
             |> child "schema"
@@ -134,7 +134,7 @@ let private fixedDescriptions () =
     for path in (document |> child "paths").AsObject() do
         for operation in (nonNull path.Value).AsObject() do
             for entry in (nonNull operation.Value |> child "responses").AsObject() do
-                let response = resolvedResponse document entry.Key (nonNull entry.Value)
+                let response = resolvedResponse document (nonNull entry.Value)
 
                 Expect.equal
                     (response |> child "description" |> fun value -> value.GetValue<string>())

@@ -912,6 +912,26 @@
     "text": "結果を届けられませんでした。",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "ブラウザーのセッションストアは一時的に利用できません。もう一度お試しください。",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "サインアウトを確認できませんでした。もう一度サインアウトしてください。",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "サービスを停止しています。利用可能になってからもう一度お試しください。",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "復旧ウィットネスは一時的に利用できません。もう一度お試しください。",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "復旧ウィットネスはこの台帳の世代を確認できませんでした。",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "サインアウトしています。再度サインインしてください。",
     "source": "94e410fdef27"

@@ -30,6 +30,7 @@ open ClaimCore.Application.Reads
 open ClaimCore.Application.Execution
 open ClaimCore.Application.Verification
 open ClaimCore.Server
+open ClaimCore.Server.Composition
 open ClaimCore.TestSupport.HandlerStub
 
 let origin = Uri "https://localhost:5443"
@@ -147,7 +148,7 @@ let private pipeline files (application: WebApplication) sink readiness =
     |> ignore
 
     application.Use(
-        Func<HttpContext, RequestDelegate, Task>(HostRoutes.health (fun _ -> readiness ()))
+        Func<HttpContext, RequestDelegate, Task>(HostRoutes.health (fun () -> readiness ()))
     )
     |> ignore
 
@@ -335,12 +336,13 @@ type Host
     let application = builder.Build()
 
     do
-        pipeline files application sink (fun () -> Task.FromResult ready)
+        pipeline files application sink (fun () -> ready)
         application.MapPost("/__test/login", RequestDelegate(login sessions)) |> ignore
 
         HostRoutes.map
             files
             (configuration certificate)
+            installationId
             (Some(Uri "https://issuer.example.test/logout"))
             (if forActor.IsSome then
                  ClaimCore.Server.ApiRoutes.route
@@ -349,7 +351,7 @@ type Host
             (fun principal _ action ->
                 task {
                     if not facade.RuntimeAvailable then
-                        return None
+                        return Error ActorAdmissionFailure.Stopping
                     else
                         facade.Principal <- Some principal
 
@@ -359,7 +361,7 @@ type Host
                             | None -> facade.InvocationContext principal
 
                         let! result = action actor
-                        return Some result
+                        return Ok result
                 })
             application
 

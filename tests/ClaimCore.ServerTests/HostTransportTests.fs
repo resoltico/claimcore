@@ -249,7 +249,8 @@ let private outcomes () =
                 let! status, response =
                     host.Call("operation.execute", body "operation.execute", token)
 
-                Expect.equal status 200 "Outcomes stay typed"
+                let expectedStatus = if tag = "FAILED" then 503 else 200
+                Expect.equal status expectedStatus "Only the definite dependency failure uses 503"
 
                 Expect.isOk (Codec.decode 100000 Api.operationExecute.Output response) "Schema"
 
@@ -557,25 +558,12 @@ let private closedRuntime () =
 
             for endpoint in [ "context"; "operation.preview"; "operation.execute" ] do
                 let! status, response = host.Call(endpoint, body endpoint, token)
-                Expect.equal status 200 "Closed runtime returns a typed failure"
-                use document = JsonDocument.Parse response
-                let outcome = document.RootElement.GetProperty("outcome")
+                Expect.equal status 503 "Closed runtime refuses before invocation"
 
                 Expect.equal
-                    (outcome.GetProperty("kind").GetString())
-                    "FAILED"
-                    "Definite refusal to start"
-
-                Expect.equal
-                    (outcome.GetProperty("fault").GetProperty("code").GetString())
-                    "CORE_STORE_UNAVAILABLE"
-                    "Preserved public fault"
-
-                if endpoint <> "context" then
-                    Expect.equal
-                        (document.RootElement.GetProperty("operationId").GetGuid())
-                        operationId
-                        "Unavailable reply retains the original ID"
+                    (HostFailureCodecs.decode response)
+                    (Ok(HostFailureCodecs.ofReason HostFailureReason.RuntimeStopping))
+                    "The refusal declares that execution did not start"
 
             Expect.isNone host.HandlerStub.Principal "Denied work never invokes the actor factory"
             Expect.isEmpty host.HandlerStub.Calls "No core call after runtime leases close"

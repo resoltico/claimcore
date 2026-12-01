@@ -1,0 +1,29 @@
+# Synthetic TLS relay for local fault qualification. No relay port is published.
+services:
+  web:
+    environment:
+      CLAIMCORE_DIGEST_SMTP_HOST: relay
+      CLAIMCORE_DIGEST_SMTP_PORT: "1465"
+      CLAIMCORE_DIGEST_SMTP_TLS: IMPLICIT
+      CLAIMCORE_DIGEST_SMTP_CA_CERT_FILE: /etc/claimcore/runtime/ca.pem
+      CLAIMCORE_DIGEST_FROM: qualification@example.invalid
+      CLAIMCORE_DIGEST_TIME: "00:00"
+
+  relay:
+    image: python:3.14.10-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d
+    command: [python, -u, /fixture/relay.py]
+    read_only: true
+    mem_limit: 64m
+    volumes:
+      - type: bind
+        source: ${CLAIMCORE_STREAMING_DIR:?}/relay.py
+        target: /fixture/relay.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${CLAIMCORE_RELAY_DIR:?}
+        target: /relay
+        read_only: true
+        bind:
+          create_host_path: false
