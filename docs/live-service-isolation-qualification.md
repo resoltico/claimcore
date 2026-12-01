@@ -394,3 +394,27 @@ observed waiter produced a 504 with the exact trusted request ID subsequently re
 Web. The real digest worker lost its relay's final acknowledgement, recorded durable UNKNOWN
 and made no second send on the next sweep after restart. Five secret canaries were absent
 from the Web and edge logs and disposable Compose teardown succeeded.
+
+The second field run checked tree `fcb013b55e1f2793d6561d156c450e4f189d9cc6` from the
+synthetic PR merge checkout `9de4fff81c1f53ea50ebf78c04f1757191f63450`. Its source archive SHA-256
+was `e925ef3d76e6034e33dc511446c4a198be1c0ad826a69a9d3ffbac5cc326a2b6`.
+
+| Output of that build | SHA-256 |
+| --- | --- |
+| Standard runtime image | `7ecf02fda69ce5f66f3fae31c88f81f745c961786e7bfb7012d3f60649184ca3` |
+| Host assembly | `d41af688f60cf77859ede37b27eda3a448e54aedd1d5734dbc1dac84b2ac173c` |
+| CLI apphost | `f486137ee2b4f0d4c47ee4288826d7e394e8a67ea0c5a2261680a4f53ef75c22` |
+| CLI assembly | `89ed36212ada09d743db2d5de34c63cd1921236aec4e0d125abe9786475fb045` |
+| Web index | `3d332d67bcdca80980db810f30a766f0113b9a8b6eb9c6907a84ca76f9b55f4f` |
+
+The [third independent consumer attempt](https://github.com/resoltico/claimcore/actions/runs/46579884621/job/142411450681)
+passed one discovered test with zero skips. The consumer completed all 14 groups and
+independently admitted 84 JSON replies. Its local Desktop retry ended during fixture startup
+and did not reach consumer assertions. A later bounded probe of the earlier disposable
+Desktop Compose project again timed out before it could verify teardown.
+
+Constraining socket autotuning alone still allowed the CSV to complete at the host
+before its receiver drained it. The next cut shapes the disposable Web-to-edge link.
+This holds the actual producer and leaves the server and proxy configuration untouched.
+The relay's TLS floor was also verified independently. TLS 1.0 and 1.1 connections
+were refused and TLS 1.2 reached the synthetic greeting.

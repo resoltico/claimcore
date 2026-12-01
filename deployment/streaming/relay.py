@@ -66,7 +66,9 @@ class Server(socketserver.TCPServer):
         connection, address = super().get_request()
         try:
             connection.settimeout(75)
-            return tls.wrap_socket(connection, server_side=True), address
+            context = tls
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            return context.wrap_socket(connection, server_side=True), address
         except OSError:
             connection.close()
             raise
@@ -76,7 +78,6 @@ class Server(socketserver.TCPServer):
 
 
 tls = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-tls.minimum_version = ssl.TLSVersion.TLSv1_2
 tls.load_cert_chain("/relay/server.pem", "/relay/server.key")
 with Server(("0.0.0.0", 1465), Relay) as relay:
     relay.serve_forever()
