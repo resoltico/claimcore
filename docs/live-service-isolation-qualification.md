@@ -464,5 +464,57 @@ The independent consumer discovered and passed one test with zero skips, complet
 14 groups and independently admitting 84 JSON replies. The matching regular qualification
 passed 1,318 pure tests, 166 Server tests and 1,491 Web tests across 244 files.
 The prior hosted attempts, local fallback and Docker Desktop failures are retained above.
-The final branch removes the one-off workflow and updates this report. These changes do
-not alter the qualified application, contracts, relay or deployment configuration.
+The report and one-off workflow cleanup are separate from the qualified application,
+contracts, relay and deployment configuration.
+
+### Sequential paging follow-up and final product build
+
+The next [full PostgreSQL check](https://github.com/resoltico/claimcore/actions/runs/46583551965/job/142424059981)
+found 491 cases, with 485 passed, six failures and zero skipped. Three administration
+checks needed to include the new closed dependency field, the session drain check needed
+the typed shutdown refusal, and the HTTP pressure check expected incomplete bodies to
+take provider permits. The remaining failure reproduced a 429 between sequential CSV
+pages. The final result now releases its reservation as soon as the host writer completes.
+The request scope covers earlier failures. The provider lease still ends before delivery.
+
+A [new run](https://github.com/resoltico/claimcore/actions/runs/46585532782) rebuilt the
+standard image and reran the shipped fault matrix. The three targeted PostgreSQL tests
+passed with zero skips, including sequential paged CSV, real pool and relation pressure,
+and session drain. The independent published consumer again passed one test with zero skips,
+14 groups and 84 JSON replies. Two local Server cases passed with zero skips. They check
+same-principal and process-wide CSV admission and retention through actual writer cleanup.
+
+The passing checkout was `59edc38339cea543a797fcf6b470c01a83284928`, with review head
+`a8d038fde8c646ffcd622277eeed54073b5e7ff2` and source tree
+`595088ffd1cea83c9a3e9565889038ea0d428ece`.
+
+| Matched build input or output | SHA-256 |
+| --- | --- |
+| Source archive | `961849344db5d65b5c1afe62ced94dca4ffbd8010e947349ee651207aa2ff1be` |
+| Pinned Dockerfile | `cd1e72b80fa08d1ae3630f4bc83e2d63abb37f386c4e70bccea0de211adef70e` |
+| Standard runtime image | `8430f1a7d75dbf7c7323663062be5d5528452b2ab678f16de4de7b97f0157ca8` |
+| Host assembly | `6ec76eb8b2ce925b623e25510b44c924c963e4e151df9e670c29ded8824d90bc` |
+| CLI apphost | `f486137ee2b4f0d4c47ee4288826d7e394e8a67ea0c5a2261680a4f53ef75c22` |
+| CLI assembly | `a898529eabc27ca6c91f35e11745d108e74f2368df1d5e3bc6f3b468aac5d589` |
+| Web index | `3d332d67bcdca80980db810f30a766f0113b9a8b6eb9c6907a84ca76f9b55f4f` |
+
+The repeated fault matrix passed the same controls. The 25 MiB slow upload was accepted
+in 14.3 s. Under CSV backpressure, a competing export still returned 429 and the
+ordinary API returned 200. The host logged the deadline after 31.537 s of total request
+lifetime. The receiver observed truncation with 1,452,650 of 3,408,817 bytes, and the
+same slot then delivered a complete retry in 1.431 s. The paused SMTP acknowledgement
+held for 2.341 s while the API stayed green. Loss of that acknowledgement was durable
+as UNKNOWN and the next sweep made no send. The normal and forced stop, post-restart
+lookup, 504 correlation, privacy canaries and hosted Compose teardown all passed again.
+
+The local Docker Engine recovered long enough to remove the earlier named disposable
+Compose stack and its synthetic configuration. Its containers, networks and volumes
+were verified absent. The focused local PostgreSQL seed fixtures created during this
+qualification were also removed.
+
+The [full PostgreSQL rerun](https://github.com/resoltico/claimcore/actions/runs/46585532639/job/142430677507)
+passed all 491 discovered cases with zero skips. The published acceptance assertions
+also check the definite application 503 and its closed storage-dependency field, and
+distinguish the witness admission 503 from an operation lookup result. The final review
+changes after the passing field snapshot consist of these test assertions, the direct CSV
+capacity regression, this report and removal of the temporary runner files.
