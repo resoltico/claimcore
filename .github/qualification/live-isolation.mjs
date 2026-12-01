@@ -336,21 +336,24 @@ try {
     }
   }
   note("csv_seeded",{notes:420,elapsedMs:Math.round(performance.now()-datasetStarted)});
-  // Reproduce slow downstream backpressure independently of the runner's socket autotuning.
-  // Change only the disposable Web and edge network namespaces and restore their limits.
-  const bufferLimits=[];
-  function networkSysctl(pid,...args) {
-    return execFileSync("sudo",["nsenter","--target",pid,"--net","sysctl",...args],{timeout:10000}).toString().trim();
+  // Limit the disposable Web-to-edge path. The edge and host retain their
+  // shipped response deadlines, buffering settings and admission budgets.
+  function network(pid,...args) {
+    return execFileSync("sudo",["nsenter","--target",pid,"--net",...args],{timeout:10000}).toString().trim();
   }
-  for(const name of ["web","proxy"]) {
-    const pid=execFileSync("docker",["inspect",docker("ps","-q",name),"--format","{{.State.Pid}}"],{encoding:"utf8",timeout:10000}).trim();
-    assert.match(pid,/^[1-9]\d*$/);
-    for(const key of ["net.ipv4.tcp_wmem","net.ipv4.tcp_rmem"]) {
-      bufferLimits.push({pid,key,original:networkSysctl(pid,"-n",key)});
-    }
-  }
+  const webPid=execFileSync("docker",["inspect",docker("ps","-q","web"),"--format","{{.State.Pid}}"],{encoding:"utf8",timeout:10000}).trim();
+  const proxyIp=execFileSync("docker",["inspect",docker("ps","-q","proxy"),"--format","{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}"],{encoding:"utf8",timeout:10000}).trim();
+  assert.match(webPid,/^[1-9]\d*$/);
+  assert.match(proxyIp,/^\d{1,3}(\.\d{1,3}){3}$/);
+  const [{dev}]=JSON.parse(network(webPid,"ip","-j","route","get",proxyIp));
+  assert.match(dev,/^eth\d+$/);
+  const writeBuffer="net.ipv4.tcp_wmem";
+  const original=network(webPid,"sysctl","-n",writeBuffer);
+  let shaped=false;
   try {
-  for(const {pid,key} of bufferLimits) networkSysctl(pid,"-w",key+"=4096 32768 65536");
+  network(webPid,"sysctl","-w",writeBuffer+"=4096 32768 65536");
+  network(webPid,"tc","qdisc","replace","dev",dev,"root","tbf","rate","400kbit","burst","32kb","latency","150ms");
+  shaped=true;
   const csvSelection=JSON.stringify({query:"case.timeline",selection:{target}});
   const csvHeaders={...protectedHeaders,"Content-Type":"application/json","Content-Length":String(Buffer.byteLength(csvSelection))};
   const slow=await new Promise((resolve,reject)=>{
@@ -385,6 +388,22 @@ try {
     slow.on("data",chunk=>passed+=chunk.length);
     slow.resume();
     await Promise.race([ended,sleep(8000)]);
+    const receivedMs=Math.round(performance.now()-csvStart);
+    assert.equal(incomplete,true);
+    assert.ok(passed<declared);
+
+    let hostAbort;
+    const waitForCleanup=performance.now()+5000;
+    do {
+      hostAbort=records(docker("logs","--no-color","--no-log-prefix","web")).findLast(record=>
+        record.endpoint==="export"&&record.interruption==="TransferDeadline");
+      if (!hostAbort) await sleep(100);
+    } while(!hostAbort&&performance.now()<waitForCleanup);
+    assert.ok(hostAbort);
+    note("csv_host_abort",{reason:hostAbort.interruption,cleanupCompleted:true,requestMs:Math.round(hostAbort.durationMs)});
+
+    network(webPid,"tc","qdisc","del","dev",dev,"root");
+    shaped=false;
     let reused;
     const reuseStart=performance.now();
     for(let i=0;i<8;i++){
@@ -393,23 +412,17 @@ try {
       await sleep(250);
     }
     note("csv_deadline",{incomplete,progressedBeforeDrain:progressed,bytesConsumed:passed,declaredBytes:declared,
-      observedMs:Math.round(performance.now()-csvStart),reuse:reused.status,
-      reuseProbeMs:Math.round(performance.now()-reuseStart),
+      observedMs:receivedMs,reuse:reused.status,reuseProbeMs:Math.round(performance.now()-reuseStart),
       completeRetry:reused.data.length===declared});
-    assert.equal(incomplete,true);
-    assert.ok(passed<declared);
     assert.equal(reused.status,200);
     assert.equal(reused.data.length,declared);
-    const delivery=records(docker("logs","--no-color","--no-log-prefix","web"))
-      .filter(record=>record.endpoint==="export"&&record.interruption==="TransferDeadline");
-    assert.ok(delivery.length>0);
-    note("csv_host_abort",{reason:delivery.at(-1).interruption,cleanupCompleted:true});
   } finally {
     clearInterval(slowProgress);
     slow.destroy();
   }
   } finally {
-    for(const {pid,key,original} of bufferLimits) networkSysctl(pid,"-w",key+"="+original);
+    try { if(shaped) network(webPid,"tc","qdisc","del","dev",dev,"root"); }
+    finally { network(webPid,"sysctl","-w",writeBuffer+"="+original); }
   }
   } catch(error) {
     note("transfer_cut_failed",safeError(error));
