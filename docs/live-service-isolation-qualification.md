@@ -420,7 +420,49 @@ The relay's TLS floor was also verified independently. TLS 1.0 and 1.1 connectio
 were refused and TLS 1.2 reached the synthetic greeting.
 
 The first link-shaping attempt used an interface also carrying provider traffic. The
-CSV request returned a short response at the materialization budget and did not reach
-delivery. The revised cut selects only traffic from the HTTPS listener to the shipped
+CSV response failed the expected length at 15.5 seconds, consistent with hitting
+the materialization budget before delivery. The revised cut selects only traffic from the HTTPS listener to the shipped
 proxy. It also checks the media type and declared length before starting its delivery
 clock.
+
+### Passing hosted run
+
+The [streaming Compose fault run and independent consumer](https://github.com/resoltico/claimcore/actions/runs/46582364150)
+both passed. The runner used the normal pinned Dockerfile and shipped evaluation, streaming
+and relay Compose configuration with synthetic inputs. The PR merge checkout was
+`b8c7619e7718816b49787c8782ef8f6ebc4d32bb`, with review head
+`c297477518c28a6509093357b687988f148e49fa` and source tree
+`8078670de7b2c2fa914604fa2a120696bcb55332`.
+
+| Build input or output | SHA-256 |
+| --- | --- |
+| Source archive | `fc4df9591caf94d8a1804cf63db6269fb0830d6f4b8c2109f1c879359a589dc7` |
+| Pinned Dockerfile | `cd1e72b80fa08d1ae3630f4bc83e2d63abb37f386c4e70bccea0de211adef70e` |
+| Standard runtime image | `9799edc4afc099052f29f0f1029fbddb6b3d5f6cfb77bac47da2782845612909` |
+| Host assembly | `d41af688f60cf77859ede37b27eda3a448e54aedd1d5734dbc1dac84b2ac173c` |
+| CLI apphost | `f486137ee2b4f0d4c47ee4288826d7e394e8a67ea0c5a2261680a4f53ef75c22` |
+| CLI assembly | `e357363895935927096987bf1d76e35668ae2df6804ea4d1238184dad1cff192` |
+| Web index | `3d332d67bcdca80980db810f30a766f0113b9a8b6eb9c6907a84ca76f9b55f4f` |
+
+| Fault or control | Observation |
+| --- | --- |
+| Baseline and boundary controls | Five health endpoints returned 200. Authenticated browser, published CLI and bearer API worked. Wrong host returned 403, oversize framing 413, and the previous contract 409. |
+| Progressing exact-limit attachment upload | Accepted 26,214,400 bytes in 14.4 s. A competing upload returned 429 while the API returned 200. |
+| Progressing attachment download | The first download read 24,576 bytes before the client disconnected. A competing download was refused with 429. After cleanup the slot was reused and all 26,214,400 bytes and the original SHA-256 matched. |
+| CSV delivery during backpressure | The response declared 3,408,817 bytes. A competing export by the same principal returned 429 and the ordinary API returned 200. The client consumed 1,114,112 bytes during paced reads. |
+| CSV abort, cleanup and receiver handling | The host recorded `TransferDeadline` after 31.656 s of total request lifetime, including materialization. The receiver observed an incomplete object with 1,448,554 bytes by 34.270 s after headers. After removal of the network cut the next export reused the slot, returned 200 and delivered the declared length in 1.535 s. The separate regression holds ownership if writer cleanup outlasts the deadline. |
+| Primary freeze | Liveness, independent recovery health and the browser shell returned 200. Local readiness and primary health returned 503. All five health endpoints recovered. |
+| Witness freeze and disclosure | Liveness, primary health and the authenticated browser session stayed available. Bearer API and export refused with `WITNESS_UNAVAILABLE/NOT_STARTED` and the CLI exited 3. Witness and readiness recovered after unpause. |
+| Session interruption and recovery | Two requests waiting on a real session-table lock returned typed `SESSION_STORE_UNAVAILABLE/NOT_STARTED`. The browser shell still returned 200. The original cookie remained authenticated after recovery. |
+| Issuer and collector isolation | The paused issuer degraded only identity health and new login, with a typed login 503. Identity health recovered. A bearer API call succeeded with the collector stopped, and the collector was restarted. Independent endpoint-specific issuer and collector gauge controls are recorded above. |
+| Admitted write at Compose stop | A real PostgreSQL waiter was observed before stop. The write returned ACCEPTED, the host exited 0, and the operation remained ACCEPTED after restart. |
+| Forced stop and gateway correlation | Killing Web during another observed waiter caused an edge 502 and a PENDING lookup after restart. A separate suspension after upstream receipt caused a 504 with the exact request ID later logged by Web. |
+| SMTP final acknowledgement | The real SMTP acknowledgement was held for 2.353 s, during which the API returned 200. The cut then dropped the acknowledgement. PostgreSQL recorded durable UNKNOWN and the next digest sweep after restart sent nothing. |
+| Privacy and cleanup | Five credential canaries were absent from the host and edge logs. The runner removed its disposable Compose stack and volumes. |
+
+The independent consumer discovered and passed one test with zero skips, completing all
+14 groups and independently admitting 84 JSON replies. The matching regular qualification
+passed 1,318 pure tests, 166 Server tests and 1,491 Web tests across 244 files.
+The prior hosted attempts, local fallback and Docker Desktop failures are retained above.
+The final branch removes the one-off workflow and updates this report. These changes do
+not alter the qualified application, contracts, relay or deployment configuration.
