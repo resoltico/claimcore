@@ -330,5 +330,17 @@ module internal ExportRoutes =
                                         return RouteSupport.actorAdmission context refusal
                                     | Ok(Error reason) ->
                                         return RouteSupport.hostFailure context reason
-                                    | Ok(Ok reply) -> return RouteSupport.actorReply reply context
+                                    | Ok(Ok reply) ->
+                                        let result = RouteSupport.actorReply reply context
+                                        // The request scope also covers failures before result execution.
+                                        // A finished write releases the permit before request teardown.
+                                        return
+                                            { new IResult with
+                                                member _.ExecuteAsync deliveryContext =
+                                                    task {
+                                                        use _delivery = reservation
+                                                        do! result.ExecuteAsync deliveryContext
+                                                    }
+                                                    :> Task
+                                            }
         }
