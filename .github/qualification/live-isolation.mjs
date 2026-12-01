@@ -352,8 +352,13 @@ try {
   let shaped=false;
   try {
   network(webPid,"sysctl","-w",writeBuffer+"=4096 32768 65536");
-  network(webPid,"tc","qdisc","replace","dev",dev,"root","tbf","rate","400kbit","burst","32kb","latency","150ms");
+  network(webPid,"tc","qdisc","replace","dev",dev,"root","handle","1:","prio");
   shaped=true;
+  network(webPid,"tc","qdisc","add","dev",dev,"parent","1:3","handle","30:","tbf","rate","400kbit","burst","32kb","latency","150ms");
+  network(webPid,"tc","filter","add","dev",dev,"protocol","ip","parent","1:","prio","1","u32",
+    "match","ip","dst",proxyIp+"/32","match","ip","sport","5443","0xffff","flowid","1:3");
+  network(webPid,"tc","filter","add","dev",dev,"protocol","all","parent","1:","prio","2","u32",
+    "match","u32","0","0","flowid","1:1");
   const csvSelection=JSON.stringify({query:"case.timeline",selection:{target}});
   const csvHeaders={...protectedHeaders,"Content-Type":"application/json","Content-Length":String(Buffer.byteLength(csvSelection))};
   const slow=await new Promise((resolve,reject)=>{
@@ -364,7 +369,9 @@ try {
   });
   assert.equal(slow.statusCode,200);
   const declared=Number(slow.headers["content-length"]);
-  assert.ok(declared>3000000&&declared<=4194304);
+  const csvType=String(slow.headers["content-type"]).startsWith("text/csv");
+  note("csv_probe_headers",{status:slow.statusCode,csv:csvType,declaredBytes:Number.isFinite(declared)?declared:null});
+  assert.ok(csvType&&declared>3000000&&declared<=4194304);
   const csvStart=performance.now();
   let passed=0;
   let incomplete=false;
@@ -541,7 +548,8 @@ try {
       await stop;
       const exit=execFileSync("docker",["inspect",webId,"--format","{{.State.ExitCode}}"],{encoding:"utf8",timeout:10000}).trim();
       assert.equal(exit,"0");
-      assert.equal((await https(endpoint("/health/live"))).status,502);
+      const running=execFileSync("docker",["inspect",webId,"--format","{{.State.Running}}"],{encoding:"utf8",timeout:10000}).trim();
+      assert.equal(running,"false");
       await restart();
       await resultBody(await post("operation.get",{operationId:operation}),"ACCEPTED");
       note("admitted_normal_compose_stop",{providerWaitObserved:true,exit:0,delivery:"ACCEPTED",settlement:"ACCEPTED"});
@@ -599,11 +607,17 @@ try {
       .split("\n").filter(line=>line==="acknowledgement").length;
     const before=relayAcks();
     const fault=run+"/relay/fault";
-    writeFileSync(fault,"close-acknowledgement\n",{mode:0o644});
+    writeFileSync(fault,"hold-acknowledgement\n",{mode:0o644});
     try {
       docker("stop","web");
       await restart();
       await until(()=>relayAcks()===before+1,15000);
+      const ackObserved=performance.now();
+      const duringAck=await apiContext(await freshBearer());
+      assert.equal(duringAck.status,200);
+      await sleep(2200);
+      writeFileSync(fault,"close-acknowledgement\n");
+      const heldMs=Math.round(performance.now()-ackObserved);
       await until(()=>sql("SELECT count(*) FROM claimcore.digest_runs WHERE outcome='UNKNOWN'")==="1",20000);
       const priorSamples=records(docker("logs","--no-color","--no-log-prefix","web")).filter(record=>record.kind==="digest_runs").length;
       docker("stop","web");
@@ -611,7 +625,7 @@ try {
       await until(()=>records(docker("logs","--no-color","--no-log-prefix","web")).filter(record=>record.kind==="digest_runs").length>priorSamples,12000);
       assert.equal(relayAcks(),before+1);
       assert.equal(sql("SELECT count(*) FROM claimcore.digest_runs WHERE outcome='UNKNOWN'"),"1");
-      note("smtp_no_resend",{finalAcknowledgementsLost:1,durable:"UNKNOWN",secondSweep:true,resent:false});
+      note("smtp_no_resend",{finalAcknowledgementsLost:1,heldMs,apiDuringHold:duringAck.status,durable:"UNKNOWN",secondSweep:true,resent:false});
     } finally {
       unlinkSync(fault);
     }

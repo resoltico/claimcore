@@ -418,3 +418,9 @@ before its receiver drained it. The next cut shapes the disposable Web-to-edge l
 This holds the actual producer and leaves the server and proxy configuration untouched.
 The relay's TLS floor was also verified independently. TLS 1.0 and 1.1 connections
 were refused and TLS 1.2 reached the synthetic greeting.
+
+The first link-shaping attempt used an interface also carrying provider traffic. The
+CSV request returned a short response at the materialization budget and did not reach
+delivery. The revised cut selects only traffic from the HTTPS listener to the shipped
+proxy. It also checks the media type and declared length before starting its delivery
+clock.
