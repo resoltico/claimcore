@@ -80,7 +80,7 @@ let private openFrameForDate operationId reference receivedDate =
 let private openFrame operationId reference =
     openFrameForDate operationId reference "2026-09-02"
 
-let private bearer
+let private bearerResponse
     (fixture: PublishedFixture.Fixture)
     (token: string)
     (installation: string)
@@ -98,14 +98,16 @@ let private bearer
         request.Content <- new StringContent(input, Encoding.UTF8, "application/json")
         use! response = fixture.Http.SendAsync request
 
-        Expect.equal
-            (int response.StatusCode)
-            200
-            "Retained service bearer reaches the Core boundary"
-
         let! bytes = response.Content.ReadAsByteArrayAsync()
         use document = JsonDocument.Parse bytes
-        return document.RootElement.GetProperty("outcome").Clone()
+        return int response.StatusCode, document.RootElement.Clone()
+    }
+
+let private bearer fixture token installation endpoint input =
+    task {
+        let! status, reply = bearerResponse fixture token installation endpoint input
+        Expect.equal status 200 "Retained service bearer reaches the Core boundary"
+        return reply.GetProperty "outcome"
     }
 
 let private checkLookupCapacity
@@ -136,13 +138,11 @@ let private checkLookupCapacity
 
         let! _ = hold.ExecuteScalarAsync()
 
+        let requestId id =
+            JsonSerializer.Serialize {| operationId = id |}
+
         let get id =
-            bearer
-                fixture
-                bearerToken
-                installation
-                "operation.get"
-                (JsonSerializer.Serialize {| operationId = id |})
+            bearer fixture bearerToken installation "operation.get" (requestId id)
 
         let expired () =
             Guid.CreateVersion7(DateTimeOffset.UtcNow.AddMinutes(-11.))
@@ -167,19 +167,35 @@ let private checkLookupCapacity
                     )
 
                 let! _ = command.ExecuteNonQueryAsync()
-                let! withdrawn = (get (expired ())).WaitAsync(TimeSpan.FromSeconds 3.)
+
+                let! status, withdrawn =
+                    (bearerResponse
+                        fixture
+                        bearerToken
+                        installation
+                        "operation.get"
+                        (requestId (expired ())))
+                        .WaitAsync(TimeSpan.FromSeconds 8.)
+
+                Expect.equal status 503 "The locked witness refuses before actor invocation"
+                let failure = withdrawn.GetProperty "hostFailure"
 
                 Expect.equal
-                    (withdrawn.GetProperty("kind").GetString())
-                    "FAILED"
-                    "An expired published lookup with a stalled witness cannot claim final absence"
-
-                use! ready = fixture.Http.GetAsync(fixture.Origin + "/health/ready")
+                    (failure.GetProperty("code").GetString())
+                    "WITNESS_UNAVAILABLE"
+                    "An expired lookup cannot claim final absence when witness admission fails"
 
                 Expect.equal
-                    (int ready.StatusCode)
+                    (failure.GetProperty("phase").GetString())
+                    "NOT_STARTED"
+                    "The preliminary witness refusal has a definite phase"
+
+                use! live = fixture.Http.GetAsync(fixture.Origin + "/health/live")
+
+                Expect.equal
+                    (int live.StatusCode)
                     200
-                    "The published local readiness route still works"
+                    "The published process stays live during the witness fault"
 
                 do! lockTransaction.RollbackAsync()
             }

@@ -69,10 +69,21 @@ let private qualify () =
 
                 Expect.equal
                     (int response.StatusCode)
-                    200
-                    "A known pre-commit storage failure has one public operation reply"
+                    503
+                    "A definite temporary store failure uses the declared status"
 
-                Expect.stringContains body "FAILED" "Failure remains definite before COMMIT"
+                use document = JsonDocument.Parse body
+                let outcome = document.RootElement.GetProperty "outcome"
+
+                Expect.equal
+                    (outcome.GetProperty("kind").GetString())
+                    "FAILED"
+                    "The fault is definite"
+
+                Expect.equal
+                    (outcome.GetProperty("fault").GetProperty("code").GetString())
+                    "CORE_STORE_UNAVAILABLE"
+                    "The published client can distinguish the typed application fault"
 
                 Expect.isFalse
                     (body.Contains canary)
@@ -145,8 +156,21 @@ let private qualify () =
 
                 Expect.equal
                     (value.EnumerateObject() |> Seq.map _.Name |> Set.ofSeq)
-                    (set [ "kind"; "phase"; "classification"; "attempt"; "correlation" ])
+                    (set
+                        [
+                            "kind"
+                            "phase"
+                            "classification"
+                            "attempt"
+                            "correlation"
+                            "dependency"
+                        ])
                     "Closed production diagnostic fields"
+
+                Expect.equal
+                    (value.GetProperty("dependency").GetString())
+                    "Register"
+                    "Register failure"
 
                 Expect.equal
                     (value.GetProperty("phase").GetString())

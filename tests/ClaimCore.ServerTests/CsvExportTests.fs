@@ -51,6 +51,29 @@ let private run maximum pages =
         return result, List.rev requests
     }
 
+let private deliveryCapacity () =
+    let gate = CsvDeliveryAdmission()
+
+    let principal subject =
+        PrincipalKey.human "https://synthetic.invalid/" subject
+        |> Result.defaultWith (string >> failtest)
+
+    let first = principal "first"
+    let second = principal "second"
+    let third = principal "third"
+
+    let acquire owner =
+        gate.TryAcquire owner
+        |> Option.defaultWith (fun () -> failtest "Expected a CSV permit")
+
+    use firstLease = acquire first
+    Expect.isNone (gate.TryAcquire first) "One principal cannot occupy both delivery permits"
+    use _secondLease = acquire second
+    Expect.isNone (gate.TryAcquire third) "Two distinct holders consume the process delivery budget"
+    firstLease.Dispose()
+    use _thirdLease = acquire third
+    Expect.isNone (gate.TryAcquire first) "Reusing one permit preserves the process budget"
+
 let private totalDeliveryBudget () =
     task {
         use stopping = new CancellationTokenSource()
@@ -124,6 +147,7 @@ let tests =
     testList
         "bounded CSV materialization"
         [
+            testCase "CSV permits bound each principal and the process" deliveryCapacity
             testCaseTask
                 "progressing CSV delivery expires and waits for writer cleanup"
                 totalDeliveryBudget
