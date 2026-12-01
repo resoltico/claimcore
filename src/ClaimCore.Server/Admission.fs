@@ -1,6 +1,9 @@
 namespace ClaimCore.Server
 
 open System
+open System.Diagnostics
+open System.Collections.Generic
+open ClaimCore.Application
 open System.Threading
 open System.Threading.RateLimiting
 open ClaimCore.Domain
@@ -14,23 +17,27 @@ module internal AdmissionPolicy =
     let bearerAuthentication = 2
     let interactiveAuthentication = 2
     let sessions = 4
-    let readiness = 2
+    let primaryObservation = 1
     let housekeeping = 1
     let digest = 1
     let maximumCorePermits = 4
     let attachmentTransfers = 2
+    let csvDeliveries = 2
     let attachmentTransferDeadline = TimeSpan.FromSeconds 180.
 
     let maximumQueuedWriters = 8
 
     let maximumPartitions = 64
-    // Every concurrently admitted storage user, including both readiness probes, needs a pool slot.
+    // The witness observes its own pool. This count covers primary work only.
     let minimumPoolCapacity permits =
-        2 * permits + sessions + readiness + housekeeping
+        2 * permits + sessions + primaryObservation + housekeeping
 
 /// Capacity rejection before an action must not be mistaken for an invalid or expired ticket.
 type internal AdmissionRejectedException() =
     inherit Exception("Authentication storage admission is busy.")
+
+type internal RuntimeStoppingException() =
+    inherit Exception("The runtime has closed admission.")
 
 /// No action callback has started when a workload permit cannot be acquired.
 type internal WorkloadAdmissionRejectedException() =
@@ -40,6 +47,18 @@ type internal WorkloadAdmissionRejectedException() =
 type internal RequestWorkload =
     | Read
     | Write
+
+[<RequireQualifiedAccess>]
+type internal AdmissionGate =
+    | Ingress
+    | Cookie
+    | Bearer
+    | Interactive
+    | Read
+    | Write
+    | CsvDelivery
+    | AttachmentTransfer
+    | SessionStore
 
 module internal AdmissionLease =
     let once release =
@@ -60,6 +79,71 @@ module internal AdmissionLease =
             )
         )
 
+    let private wait =
+        Service.metrics.CreateHistogram<double>("claimcore.admission.wait.duration", "s")
+
+    let private started =
+        Service.metrics.CreateCounter<int64>("claimcore.admission.started")
+
+    let private finished =
+        Service.metrics.CreateCounter<int64>("claimcore.admission.finished")
+
+    let private gates =
+        [
+            AdmissionGate.Ingress, "ingress"
+            AdmissionGate.Cookie, "cookie"
+            AdmissionGate.Bearer, "bearer"
+            AdmissionGate.Interactive, "interactive"
+            AdmissionGate.Read, "read"
+            AdmissionGate.Write, "write"
+            AdmissionGate.CsvDelivery, "csv_delivery"
+            AdmissionGate.AttachmentTransfer, "attachment_transfer"
+            AdmissionGate.SessionStore, "session_store"
+        ]
+        |> Seq.mapi (fun index (gate, name) ->
+            gate, (index, KeyValuePair<string, obj>("gate", name)))
+        |> Map.ofSeq
+
+    let private activity = Array.zeroCreate<int64> gates.Count
+    let private tag gate = snd gates[gate]
+
+    let private _active =
+        let snapshot () =
+            gates
+            |> Map.toSeq
+            |> Seq.map (fun (_, (index, labels)) ->
+                System.Diagnostics.Metrics.Measurement<int64>(
+                    Volatile.Read(&activity[index]),
+                    labels
+                ))
+
+        Service.metrics.CreateObservableGauge<int64>(
+            "claimcore.admission.active",
+            Func<IEnumerable<System.Diagnostics.Metrics.Measurement<int64>>>(snapshot)
+        )
+
+    let private measure action =
+        try
+            action ()
+        with _ ->
+            ()
+
+    let observeWait workload =
+        let start = Stopwatch.GetTimestamp()
+
+        once (fun () ->
+            measure (fun () ->
+                wait.Record(Stopwatch.GetElapsedTime(start).TotalSeconds, tag workload)))
+
+    let observeWork gate =
+        let index, labels = gates[gate]
+        Interlocked.Increment(&activity[index]) |> ignore
+        measure (fun () -> started.Add(1L, labels))
+
+        once (fun () ->
+            Interlocked.Decrement(&activity[index]) |> ignore
+            measure (fun () -> finished.Add(1L, labels)))
+
 /// Minimal API results execute after the handler returns. The request scope owns their permit.
 type internal RequestCapacity() =
     let mutable owned: IDisposable option = None
@@ -74,25 +158,38 @@ type internal RequestCapacity() =
             owned |> Option.iter _.Dispose()
             owned <- None
 
-/// A complete transfer has one process slot and exclusive use of its principal's transfer slot.
-type internal AttachmentTransferAdmission() =
+/// Delivery has a process limit and one in-flight object per principal.
+type internal DeliveryAdmission(limit: int, gate: AdmissionGate) =
     let sync = obj ()
     let mutable owners: Set<PrincipalKey> = Set.empty
 
     member _.TryAcquire(principal) =
-        lock sync (fun () ->
-            if
-                owners.Count >= AdmissionPolicy.attachmentTransfers
-                || Set.contains principal owners
-            then
-                None
-            else
-                owners <- Set.add principal owners
+        use _wait = AdmissionLease.observeWait gate
 
-                Some(
-                    AdmissionLease.once (fun () ->
-                        lock sync (fun () -> owners <- Set.remove principal owners))
-                ))
+        let acquired =
+            lock sync (fun () ->
+                if owners.Count >= limit || Set.contains principal owners then
+                    false
+                else
+                    owners <- Set.add principal owners
+                    true)
+
+        if acquired then
+            let active = AdmissionLease.observeWork gate
+
+            Some(
+                AdmissionLease.once (fun () ->
+                    lock sync (fun () -> owners <- Set.remove principal owners)
+                    active.Dispose())
+            )
+        else
+            None
+
+type internal AttachmentTransferAdmission() =
+    inherit DeliveryAdmission(AdmissionPolicy.attachmentTransfers, AdmissionGate.AttachmentTransfer)
+
+type internal CsvDeliveryAdmission() =
+    inherit DeliveryAdmission(AdmissionPolicy.csvDeliveries, AdmissionGate.CsvDelivery)
 
 [<NoEquality; NoComparison>]
 type private PrincipalPartition =
@@ -187,6 +284,13 @@ type internal PrincipalAdmission(permits, queuedWriters) =
 
     member _.Acquire(principal, kind, token: CancellationToken) =
         task {
+            let gate =
+                match kind with
+                | RequestWorkload.Read -> AdmissionGate.Read
+                | RequestWorkload.Write -> AdmissionGate.Write
+
+            use _wait = AdmissionLease.observeWait gate
+
             match reserve (principal, kind) with
             | None -> return None
             | Some(partition, owner) ->
@@ -207,6 +311,8 @@ type internal PrincipalAdmission(permits, queuedWriters) =
                             let! lease = (workload kind).AcquireAsync(1, waiting.Token)
 
                             if lease.IsAcquired then
+                                let observation = AdmissionLease.observeWork gate
+
                                 return
                                     Some(
                                         AdmissionLease.once (fun () ->
@@ -214,7 +320,8 @@ type internal PrincipalAdmission(permits, queuedWriters) =
                                                 lease.Dispose()
                                             finally
                                                 principalLease.Dispose()
-                                                owner.Dispose())
+                                                owner.Dispose()
+                                                observation.Dispose())
                                     )
                             else
                                 lease.Dispose()

@@ -220,7 +220,9 @@ module internal DatabaseSession =
             let! connection =
                 task {
                     try
-                        return! source.OpenConnectionAsync(token)
+                        return!
+                            FailureDiagnostics.measured FailurePhase.Open (fun () ->
+                                source.OpenConnectionAsync(token).AsTask())
                     with error ->
                         FailureDiagnostics.report error
                         return raise error
@@ -233,7 +235,11 @@ module internal DatabaseSession =
                     try
                         let! started = connection.BeginTransactionAsync(isolation, options, token)
                         transaction <- Some started
-                        let! result = action connection started
+
+                        let! result =
+                            FailureDiagnostics.measured FailurePhase.Read (fun () ->
+                                action connection started)
+
                         return Ok result
                     with error ->
                         FailureDiagnostics.report error
@@ -244,11 +250,16 @@ module internal DatabaseSession =
                             )
                 }
 
-            match transaction with
-            | Some transaction -> do! FailureDiagnostics.cleanup transaction.DisposeAsync
-            | None -> ()
+            do!
+                FailureDiagnostics.measured FailurePhase.Cleanup (fun () ->
+                    task {
+                        match transaction with
+                        | Some transaction ->
+                            do! FailureDiagnostics.cleanup transaction.DisposeAsync
+                        | None -> ()
 
-            do! FailureDiagnostics.cleanup connection.DisposeAsync
+                        do! FailureDiagnostics.cleanup connection.DisposeAsync
+                    })
 
             match outcome with
             | Ok result -> return result

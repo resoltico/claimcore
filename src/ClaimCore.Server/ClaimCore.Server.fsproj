@@ -31,6 +31,7 @@
     <Compile Include="TlsCertificate.fs" />
     <Compile Include="WebBinding.fs" />
     <Compile Include="Metrics.fs" />
+    <Compile Include="MetricExport.fs" />
     <Compile Include="Security.fs" />
     <Compile Include="SessionKeys.fs" />
     <Compile Include="DigestConfiguration.fs" />
@@ -40,11 +41,11 @@
     <Compile Include="HttpBody.fs" />
     <Compile Include="Headers.fs" />
     <Compile Include="PublicAssets.fs" />
+    <Compile Include="RequestLog.fs" />
     <Compile Include="AuthMiddleware.fs" />
     <Compile Include="NativeCatalog.fs" />
     <Compile Include="RequestGate.fs" />
     <Compile Include="AttachmentMultipart.fs" />
-    <Compile Include="RequestLog.fs" />
     <Compile Include="WireOutcomes.fs" />
     <Compile Include="Routes.fs" />
     <Compile Include="RouteSupport.fs" />

@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Keep matching earlier software and keys for earlier backups and operation lookups.
-- Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together. Use exact paths and singleton headers. Omit the representation header on binary reads and CSV.
+- Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together for typed host failures and exact paths and headers. Omit the representation header on binary reads and CSV.
 - Update [CLI automation](docs/integrating.md#cli-use) for aggregate batch exits, nonzero incomplete output and correlated `NOT_SENT` preparation failures. Read individual frames for request outcomes.
 - For named JSON verbs, read confirmation guidance on stderr. Cancelled consent produces one correlated `NOT_SENT` frame and exits 130.
 - Remove `CLAIMCORE_WEB_MAX_JSON_BYTES` from deployments. The fixed JSON request cap is 65,536 bytes, and OpenAPI publishes the byte profile.
@@ -15,6 +15,9 @@
 - Review returns focus to a visible heading. Discard confirmation starts at Keep editing, and exact confirmation explains mismatches before submission.
 - Use Try preview for eligible attachments. Cancel a pending transfer in Web. A cancelled upload that may have reached the server can be settled by operation ID.
 - CLI download refuses occupied output paths before sign-in. Downloads verify the selected attachment's bytes before creating an output file.
+- Browser workspace documents load during authentication pressure. A session storage interruption keeps sign-in state distinct from an expired session or unconfirmed logout.
+- Readiness requires fresh primary and witness observations within their deadlines. Diagnose each component separately and allow the documented shutdown grace.
+- CSV reserves capacity before buffering, releases storage before delivery and bounds the total write. The streaming TLS profile correlates gateway and host logs.
 
 ## [0.25.0] - 2026-11-29
 

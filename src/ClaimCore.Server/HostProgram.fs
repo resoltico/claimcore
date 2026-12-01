@@ -44,7 +44,7 @@ let private help () =
         "  ClaimCore.Server version         Show the compiled product version"
         "  ClaimCore.Server version --json  Show compiled release identity as JSON"
         "  ClaimCore.Server probe live      Probe this configured listener without opening a runtime"
-        "  ClaimCore.Server probe ready     Probe database reachability and current schema"
+        "  ClaimCore.Server probe ready     Probe fresh primary and witness observations"
         "  ClaimCore.Server probe recovery  Probe independent recovery admission"
         "Required settings (credentials are private file paths):"
         yield!
@@ -174,6 +174,7 @@ let internal configuredBuilder
     AuthMiddleware.configure oidc configuration.SessionAbsolute builder.Services
 
     RateLimits.configure configuration.RequestGate builder.Services
+    MetricExport.configure builder.Services
 
     builder.Services.AddHostedService<HousekeepingService>(fun _ ->
         new HousekeepingService(
@@ -211,7 +212,13 @@ let private configureRoutes
     )
     |> ignore
 
-    application.Use(Func<HttpContext, RequestDelegate, Task>(RequestLog.middleware Console.Error))
+    let edgeCredential = RequestLog.loadEdgeCredential ()
+
+    application.Use(
+        Func<HttpContext, RequestDelegate, Task>(
+            RequestLog.middlewareWithEdge edgeCredential Console.Error
+        )
+    )
     |> ignore
 
     application.Use(
@@ -228,21 +235,54 @@ let private configureRoutes
 
     let publicFiles = HostRoutes.publicAssets files application
 
-    let readiness = Readiness(runtime.Ready, application.Lifetime.ApplicationStopping)
-
-    application.Use(Func<HttpContext, RequestDelegate, Task>(HostRoutes.health readiness.Check))
+    application.Use(Func<HttpContext, RequestDelegate, Task>(HostRoutes.publicDocument publicFiles))
     |> ignore
 
-    let recovery =
-        Readiness(runtime.RecoveryReady, application.Lifetime.ApplicationStopping)
+    let stopping = application.Lifetime.ApplicationStopping
+
+    let observe probe =
+        Readiness(probe, stopping, TimeProvider.System)
+
+    let primary = observe runtime.Ready
+    let recovery = observe runtime.RecoveryReady
+    let issuer = application.Services.GetRequiredService<IssuerMetadata>()
+
+    let identity =
+        observe (fun token ->
+            task {
+                let! result = issuer.GetFresh token
+                return Result.isOk result
+            })
+
+    application.Lifetime.ApplicationStarted.Register(fun () ->
+        for observation in [ primary; recovery; identity ] do
+            Task.Run(Func<Task>(fun () -> observation.Run())) |> ignore)
+    |> ignore
+
+    let snapshot dependency (observation: Readiness) =
+        let ready, age = observation.Snapshot
+        age |> Option.iter (WebMetrics.observationAge dependency)
+        ready
 
     application.Use(
-        Func<HttpContext, RequestDelegate, Task>(HostRoutes.recoveryHealth recovery.Check)
+        Func<HttpContext, RequestDelegate, Task>(
+            HostRoutes.health (fun () -> runtime.Accepting && primary.IsReady && recovery.IsReady)
+        )
     )
     |> ignore
 
-    application.Use(Func<HttpContext, RequestDelegate, Task>(HostRoutes.identityHealth))
-    |> ignore
+    for dependency, path, observation in
+        [
+            "primary", "/health/primary", primary
+            "witness", "/health/recovery", recovery
+            "identity", "/health/identity", identity
+        ] do
+        application.Use(
+            Func<HttpContext, RequestDelegate, Task>(
+                HostRoutes.componentHealth path (fun () -> snapshot dependency observation)
+            )
+        )
+        |> ignore
 
     application.Use(Func<HttpContext, RequestDelegate, Task>(RateLimits.ingress))
     |> ignore
@@ -257,6 +297,7 @@ let private configureRoutes
     HostRoutes.map
         publicFiles
         configuration
+        runtime.InstallationId
         None
         ClaimCore.Server.ApiRoutes.route
         (fun principal cancellation action -> runtime.WithActor(principal, cancellation, action))
@@ -306,6 +347,8 @@ let internal withShutdown work shutdown reportShutdown =
             return Unchecked.defaultof<_>
     }
 
+let private shutdownBudget = TimeSpan.FromSeconds 30.
+
 let private runAsync (ct: CancellationToken) =
     task {
         let configuration = Configuration.load ()
@@ -322,13 +365,35 @@ let private runAsync (ct: CancellationToken) =
 
         let! runtime = openRuntime configuration ct
 
+        let stopped =
+            TaskCompletionSource<int64>(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let beginStop () =
+            let now = System.Diagnostics.Stopwatch.GetTimestamp()
+            runtime.BeginStop()
+            stopped.TrySetResult now |> ignore
+
+        let remaining started =
+            max TimeSpan.Zero (shutdownBudget - System.Diagnostics.Stopwatch.GetElapsedTime started)
+
+        use _stop = ct.Register(Action beginStop)
+
         let work () =
             task {
                 try
                     ct.ThrowIfCancellationRequested()
                     let builder = configuredBuilder assets configuration oidc runtime
                     builder.Services.AddSingleton files |> ignore
-                    use application = builder.Build()
+
+                    builder.Services.Configure<HostOptions>(fun (options: HostOptions) ->
+                        options.ShutdownTimeout <- shutdownBudget)
+                    |> ignore
+
+                    let application = builder.Build()
+
+                    use _hostStop =
+                        application.Lifetime.ApplicationStopping.Register(Action beginStop)
+
                     configureRoutes files configuration runtime application
 
                     Console.WriteLine(
@@ -338,8 +403,12 @@ let private runAsync (ct: CancellationToken) =
 
                     do! (application :> IHost).RunAsync(ct)
                     return 0
-                with :? OperationCanceledException when ct.IsCancellationRequested ->
-                    return 0
+                with
+                | :? OperationCanceledException when ct.IsCancellationRequested -> return 0
+                | error ->
+                    // Keep the primary failure visible even if the drain watchdog wins.
+                    RequestLog.reportException Console.Error error
+                    return raise error
             }
 
         let reportShutdown =
@@ -348,10 +417,31 @@ let private runAsync (ct: CancellationToken) =
             | ShutdownOutcome.BoundExpired -> report WebStartupProblem.RuntimeDrainBoundExpired
             | ShutdownOutcome.TeardownFailed -> report WebStartupProblem.RuntimeTeardownFailed
 
-        let! result, shutdown =
-            withShutdown work (fun () -> runtime.Shutdown(TimeSpan.FromSeconds 30.)) reportShutdown
+        use watchdog = new CancellationTokenSource()
 
-        return if shutdown = ShutdownOutcome.Drained then result else 3
+        let host =
+            withShutdown
+                work
+                (fun () ->
+                    beginStop ()
+                    runtime.Shutdown(remaining stopped.Task.Result))
+                reportShutdown
+
+        let deadline =
+            task {
+                let! started = stopped.Task.WaitAsync(watchdog.Token)
+                do! Task.Delay(remaining started, watchdog.Token)
+            }
+
+        let! completed = Task.WhenAny(host :> Task, deadline)
+
+        if obj.ReferenceEquals(completed, host) || host.IsCompleted then
+            watchdog.Cancel()
+            let! result, shutdown = host
+            return if shutdown = ShutdownOutcome.Drained then result else 3
+        else
+            reportShutdown ShutdownOutcome.BoundExpired
+            return 3
     }
 
 let private run () =
@@ -373,6 +463,8 @@ let private dispatch arguments =
     | [ "probe"; "live" ] -> WebProbe.run "/health/live" |> _.GetAwaiter().GetResult()
     | [ "probe"; "ready" ] -> WebProbe.run "/health/ready" |> _.GetAwaiter().GetResult()
     | [ "probe"; "recovery" ] -> WebProbe.run "/health/recovery" |> _.GetAwaiter().GetResult()
+    | [ "probe"; "primary" ] -> WebProbe.run "/health/primary" |> _.GetAwaiter().GetResult()
+    | [ "probe"; "identity" ] -> WebProbe.run "/health/identity" |> _.GetAwaiter().GetResult()
     | [ "help" ]
     | [ "--help" ] ->
         help ()

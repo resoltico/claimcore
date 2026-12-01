@@ -133,9 +133,18 @@ let private limits () =
             Environment.SetEnvironmentVariable(name, null))
 
 let private poolCapacity () =
-    configured (fun _ connection ->
-        for settings in [ "Host=localhost;Maximum Pool Size=14"; "Host=localhost;Pooling=false" ] do
-            File.WriteAllText(connection, settings)
+    configured (fun directory connection ->
+        let witness = Path.Combine(directory, "witness.connection")
+        File.WriteAllText(witness, "Host=localhost;Maximum Pool Size=5")
+        File.SetUnixFileMode(witness, UnixFileMode.UserRead ||| UnixFileMode.UserWrite)
+
+        Environment.SetEnvironmentVariable(
+            WebSettings.token WebSetting.WitnessConnectionFile,
+            witness
+        )
+
+        let rejects path (settings: string) description =
+            File.WriteAllText(path, settings)
             let mutable refused = false
 
             try
@@ -145,11 +154,23 @@ let private poolCapacity () =
             with WebStartupException WebStartupProblem.PoolCapacityInsufficient ->
                 refused <- true
 
-            Expect.isTrue
-                refused
-                "The default resource budgets require a real pool with fifteen connections, including housekeeping"
+            Expect.isTrue refused description
 
-        File.WriteAllText(connection, "Host=localhost;Maximum Pool Size=15")
+        rejects
+            connection
+            "Host=localhost;Maximum Pool Size=13"
+            "Fourteen primary slots are required"
+
+        rejects connection "Host=localhost;Pooling=false" "The primary must pool"
+        File.WriteAllText(connection, "Host=localhost;Maximum Pool Size=14")
+
+        rejects
+            witness
+            "Host=localhost;Maximum Pool Size=4"
+            "The witness needs a fifth slot for observation"
+
+        File.WriteAllText(witness, "Host=localhost;Maximum Pool Size=5")
+
         let configured = Configuration.load ()
         use _certificates = Configuration.ownCertificates configured
         ())

@@ -23,6 +23,12 @@ type HousekeepingReport =
     }
 
 
+[<RequireQualifiedAccess>]
+type StorageDependency =
+    | Register
+    | Sessions
+    | Witness
+
 /// A bounded diagnostic value. It deliberately has no exception, message, SQL or user-data field.
 [<RequireQualifiedAccess>]
 type FailurePhase =
@@ -50,6 +56,7 @@ type FailureDiagnostic =
     {
         Correlation: Guid
         RequestCorrelation: Guid option
+        Dependency: StorageDependency
         Phase: FailurePhase
         Classification: FailureClass
         Methods: string array

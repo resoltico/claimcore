@@ -24,6 +24,7 @@ type DigestRelayResult =
 type DigestRunSummary =
     {
         InFlight: int64
+        OldestUnsettledAge: TimeSpan option
         Expired: int64
         Terminal: Map<DigestOutcome, int64>
     }

@@ -219,13 +219,29 @@ let private storageFailure () =
             )
             :> ITicketStore
 
-        let! found = store.RetrieveAsync "synthetic"
-        Expect.isNull found "Database I/O failure authenticates nobody"
+        let assertInterruption expected (work: Task) =
+            task {
+                try
+                    do! work
+                    failtest "A provider failure cannot produce a normal ticket outcome."
+                with :? SessionInterruptedException as error ->
+                    Expect.equal error.Reason expected "The provider failure retains its meaning"
+            }
+
+        do! assertInterruption SessionInterruption.Unavailable (store.RetrieveAsync "synthetic")
+        do! assertInterruption SessionInterruption.Unavailable (store.StoreAsync(ticket ()))
+
+        do!
+            assertInterruption
+                SessionInterruption.Unavailable
+                (store.RenewAsync("synthetic", ticket ()))
+
+        do! assertInterruption SessionInterruption.LogoutUnconfirmed (store.RemoveAsync "synthetic")
 
         Expect.sequenceEqual
             diagnostics
-            [ "OIDC_SESSION_UNAVAILABLE" ]
-            "Database failure has a safe distinct diagnostic"
+            (List.replicate 4 "OIDC_SESSION_UNAVAILABLE")
+            "Each database failure has a safe distinct diagnostic"
     }
 
 let private requestAbort () =
@@ -260,8 +276,12 @@ let private requestAbort () =
         let waiting = store.RetrieveAsync("synthetic", context, CancellationToken.None)
         Expect.isFalse waiting.IsCompleted "An active request awaits the actual storage operation"
         aborted.Cancel()
-        let! found = waiting
-        Expect.isNull found "Request abort fails authentication closed"
+
+        try
+            let! _ = waiting
+            failtest "Request abortion is not an authoritative absence."
+        with :? OperationCanceledException ->
+            ()
 
         Expect.isTrue
             observed.IsCancellationRequested

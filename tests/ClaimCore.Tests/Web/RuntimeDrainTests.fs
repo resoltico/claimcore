@@ -92,7 +92,7 @@ let tests =
                     let stopping = gate.Stop()
                     finish.SetResult 42
                     let! result = running |> Async.AwaitTask
-                    Expect.equal result (Some 42) "Callback result survives failed teardown"
+                    Expect.equal result (Ok 42) "Callback result survives failed teardown"
                     let! outcome = stopping.WaitAsync(TimeSpan.FromSeconds 2.) |> Async.AwaitTask
 
                     Expect.equal

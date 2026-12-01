@@ -58,6 +58,10 @@ module internal DigestService =
                             kind = "digest_runs"
                             inFlight = summary.InFlight
                             expired = summary.Expired
+                            oldestUnsettledSeconds =
+                                summary.OldestUnsettledAge
+                                |> Option.map _.TotalSeconds
+                                |> Option.toNullable
                             outcomes = outcomes
                         |}
                     )

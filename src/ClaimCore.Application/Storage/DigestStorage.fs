@@ -294,7 +294,8 @@ module internal DigestStorage =
                     DatabaseSession.rows
                         connection
                         """WITH clock AS MATERIALIZED (SELECT claimcore.digest_observed_at() AS now)
-                           SELECT outcome, outcome IS NULL AND deadline<=clock.now AS expired,count(*)
+                           SELECT outcome, outcome IS NULL AND deadline<=clock.now AS expired,count(*),
+                                  max(greatest(0,extract(epoch from (clock.now-authorized_at))))::double precision
                            FROM claimcore.digest_runs,clock GROUP BY outcome,expired"""
                         [||]
                         token
@@ -305,6 +306,15 @@ module internal DigestStorage =
                         (fun state row ->
                             let count = DatabaseSession.value<int64> 2 row
 
+                            let unsettled =
+                                { state with
+                                    OldestUnsettledAge =
+                                        max
+                                            state.OldestUnsettledAge
+                                            (DatabaseSession.optional<double> 3 row
+                                             |> Option.map TimeSpan.FromSeconds)
+                                }
+
                             match DatabaseSession.optional<string> 0 row with
                             | Some outcome ->
                                 { state with
@@ -312,10 +322,11 @@ module internal DigestStorage =
                                         Map.add (decodeOutcome outcome) count state.Terminal
                                 }
                             | None when DatabaseSession.value<bool> 1 row ->
-                                { state with Expired = count }
-                            | None -> { state with InFlight = count })
+                                { unsettled with Expired = count }
+                            | None -> { unsettled with InFlight = count })
                         {
                             InFlight = 0L
+                            OldestUnsettledAge = None
                             Expired = 0L
                             Terminal = Map.empty
                         }

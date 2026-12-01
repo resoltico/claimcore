@@ -4,6 +4,7 @@ open System
 open System.Diagnostics
 open System.Threading.Tasks
 open Expecto
+open ClaimCore.Server.Composition
 open Npgsql
 open ClaimCore.Domain
 open ClaimCore.Application
@@ -1234,7 +1235,10 @@ let private qualifyWitnessedRestore
                         token
             )
 
-        Expect.isNone waiting "A stalled witness cannot produce a conclusive absence"
+        Expect.equal
+            (Result.map ignore waiting)
+            (Error ActorAdmissionFailure.WitnessUnavailable)
+            "A stalled witness cannot produce a conclusive absence"
 
         Expect.isLessThan
             elapsed.Elapsed
@@ -1252,7 +1256,7 @@ let private qualifyWitnessedRestore
                 fun services -> Service.operationGet services unsettled token
             )
 
-        match beforeExpiry |> Option.map _.Outcome with
+        match beforeExpiry |> Result.toOption |> Option.map _.Outcome with
         | Some(Outcome.Succeeded(OperationLookupResult.Pending _)) -> ()
         | other -> failtestf "The operation starts pending on the original branch: %A" other
 
@@ -1591,7 +1595,11 @@ let private qualifyWitnessedRestore
                         fun _ -> failtest "Fenced actor work must never enter the callback"
                     )
 
-                Expect.isNone blocked "The original host admits no actor during supersession"
+                Expect.equal
+                    (Result.map ignore blocked)
+                    (Error ActorAdmissionFailure.WitnessInactive)
+                    "The original host admits no actor during supersession"
+
                 do! runDigest database.OwnerSource host (dispatchDate.AddDays 1) 12
                 let! fencedSends = sent ()
                 Expect.equal fencedSends 1L "The fenced host makes no additional relay attempt"
@@ -2017,7 +2025,7 @@ let private qualifyWitnessedRestore
             "The lookup is still before ordinary time-based expiry"
 
         Expect.equal
-            (expired |> Option.map _.Outcome)
+            (expired |> Result.toOption |> Option.map _.Outcome)
             (Some(Outcome.Succeeded OperationLookupResult.NotAccepted))
             "The inherited frontier makes the formerly pending operation's absence final"
 
@@ -2074,11 +2082,10 @@ let private qualifyWitnessedRestore
                 fun services -> Service.executeSubmission services extensionDraft token
             )
 
-        Expect.isSome
-            extension
-            "The admitted active target extends the ledger before the next restore"
-
-        extension.Value |> accepted |> ignore
+        extension
+        |> Result.defaultWith (fun _ -> failtest "The active target must admit the extension")
+        |> accepted
+        |> ignore
 
         do!
             probeGapAndProcessKills

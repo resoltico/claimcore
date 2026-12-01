@@ -81,7 +81,27 @@ module AccessTokens =
 
     let internal fromResponseAt clock observedUtc observedTimestamp (response: TokenResponse) =
         if response.IsError then
-            Error AccessFailure.OidcTokenUnavailable
+            let rejected =
+                (response.HttpStatusCode = System.Net.HttpStatusCode.BadRequest
+                 || response.HttpStatusCode = System.Net.HttpStatusCode.Unauthorized)
+                && response.ErrorType = ResponseErrorType.Protocol
+                && (match response.Error with
+                    | "invalid_grant"
+                    | "invalid_client"
+                    | "unauthorized_client"
+                    | "access_denied" -> true
+                    | _ -> false)
+                && (response.Raw
+                    |> Option.ofObj
+                    |> Option.exists (fun raw ->
+                        System.Text.Encoding.UTF8.GetByteCount raw <= MaximumResponseBytes))
+
+            Error(
+                if rejected then
+                    AccessFailure.OidcGrantInvalid
+                else
+                    AccessFailure.OidcTokenUnavailable
+            )
         elif
             response.Raw
             |> Option.ofObj

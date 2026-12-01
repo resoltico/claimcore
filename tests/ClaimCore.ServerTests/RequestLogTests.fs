@@ -51,10 +51,15 @@ let private canaryLog () =
                     "endpoint"
                     "outcome"
                     "status"
+                    "responseStarted"
+                    "delivery"
+                    "interruption"
+                    "hostCode"
                     "durationMs"
                     "actorId"
                     "operationId"
                     "correlation"
+                    "edgeRequestId"
                 ])
             "Closed field set"
 
@@ -62,6 +67,15 @@ let private canaryLog () =
             (entry.RootElement.GetProperty("correlation").GetGuid())
             Guid.Empty
             "Internal request correlation"
+
+        Expect.isTrue
+            (entry.RootElement.GetProperty("responseStarted").GetBoolean())
+            "Written response headers"
+
+        Expect.equal
+            (entry.RootElement.GetProperty("delivery").GetString())
+            "written"
+            "Host delivery is recorded independently"
 
         Expect.isFalse (host.Log.Contains canary) "No case reference"
         host.ClearLog()
@@ -145,11 +159,74 @@ let private actorIdentity () =
     }
     |> _.GetAwaiter().GetResult()
 
+let private edgeCorrelation () =
+    let credential = Array.init 32 byte
+    let token = Convert.ToHexStringLower credential
+    let context = Microsoft.AspNetCore.Http.DefaultHttpContext()
+    context.Request.Headers["ClaimCore-Edge-Request"] <- "0123456789abcdef0123456789abcdef"
+
+    Expect.isNone
+        (RequestLog.edgeRequestId (Some credential) context)
+        "An untrusted edge cannot inject a key"
+
+    context.Request.Headers["ClaimCore-Edge-Token"] <- token
+
+    Expect.equal
+        (RequestLog.edgeRequestId (Some credential) context)
+        (Some "0123456789abcdef0123456789abcdef")
+        "Matching credential admits the closed edge identifier"
+
+    context.Request.Headers["ClaimCore-Edge-Request"] <- "synthetic-case-canary"
+
+    Expect.isNone
+        (RequestLog.edgeRequestId (Some credential) context)
+        "Case or free text cannot enter correlation"
+
+let private activityAfterCollectorRestart () =
+    task {
+        let endpoint = System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0)
+        use first = new System.Net.Sockets.UdpClient(endpoint)
+        let address = (nonNull first.Client.LocalEndPoint) :?> System.Net.IPEndPoint
+
+        let receiveGauge (collector: System.Net.Sockets.UdpClient) value =
+            task {
+                use limit = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds 3.)
+                let expected = $"claimcore.admission.active:{value}|g|#gate:csv_delivery"
+                let mutable received = false
+
+                while not received do
+                    let! datagram = collector.ReceiveAsync limit.Token
+                    received <- Encoding.UTF8.GetString(datagram.Buffer) = expected
+            }
+
+        use export =
+            new MetricExport("127.0.0.1", address.Port, TimeSpan.FromMilliseconds 40.)
+
+        do! export.StartAsync System.Threading.CancellationToken.None
+
+        use held = AdmissionLease.observeWork AdmissionGate.CsvDelivery
+        do! receiveGauge first 1
+        first.Dispose()
+
+        // Lose datagrams while the collector is absent. The lease spans the interruption.
+        do! Task.Delay 150
+        use replacement = new System.Net.Sockets.UdpClient(address)
+        do! receiveGauge replacement 1
+
+        held.Dispose()
+        do! receiveGauge replacement 0
+        do! export.StopAsync System.Threading.CancellationToken.None
+    }
+
 [<Tests>]
 let tests =
     testList
         "request log"
         [
+            testCaseTask
+                "active admission snapshot recovers across a collector interruption"
+                activityAfterCollectorRestart
+            testCase "edge correlation admits only authenticated identifiers" edgeCorrelation
             testCase "closed request lines and exception stacks never contain the canary" canaryLog
             testCase "replayed authors are not misidentified as current callers" actorIdentity
         ]

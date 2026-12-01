@@ -78,3 +78,21 @@ module HostFailureCodecs =
 
     let decode bytes =
         Codec.decode Limits.MaximumResponseBytes reply bytes
+
+/// Status is delivery metadata. The admitted endpoint body still determines settlement.
+module ApplicationReplyHttp =
+    let temporaryStatus = 503
+    let temporaryFault = CoreFault.token CoreFault.StoreUnavailable
+    let failed = ReplyKind.token ReplyKind.Failed
+
+    let statusFor (value: JsonValue) =
+        let outcome = JsonValue.tryMember "outcome" value |> Option.defaultValue value
+
+        let temporary =
+            JsonValue.tryMember "kind" outcome = Some(JsonValue.String failed)
+            && (JsonValue.tryMember "fault" outcome |> Option.bind (JsonValue.tryMember "code")) =
+                Some(JsonValue.String temporaryFault)
+
+        if temporary then temporaryStatus else 200
+
+    let matchesStatus status value = statusFor value = status

@@ -13,7 +13,10 @@ const session = (data: Record<string, unknown>) =>
     },
   });
 
-beforeEach(() => vi.stubGlobal("fetch", vi.fn()));
+beforeEach(() => {
+  window.sessionStorage.clear();
+  vi.stubGlobal("fetch", vi.fn());
+});
 
 const unsuccessful = [
   [
@@ -76,8 +79,8 @@ it.each(unsuccessful)(
       await result.current.logout();
     });
     expect(result.current.state).toMatchObject({
-      kind: "failure",
-      epoch: previousEpoch + 1,
+      kind: "signingOut",
+      epoch: previousEpoch + 2,
       message,
     });
     expect("token" in result.current.state).toBe(false);
@@ -142,26 +145,43 @@ it("does not send a credential from an anonymous session", async () => {
   });
 });
 
-it("shows logout transport failure as retriable and clears it after a session refresh", async () => {
+it("withholds the authenticated workspace until a retried logout is confirmed", async () => {
   const fetch = vi.mocked(globalThis.fetch);
   fetch.mockResolvedValueOnce(session({ authenticated: true, antiforgeryToken: "token" }));
-  const { result } = renderHook(() => useSession());
+  const { result, unmount } = renderHook(() => useSession());
   await waitFor(() => {
     expect(result.current.state.kind).toBe("authenticated");
   });
   fetch.mockRejectedValueOnce(new Error("Synthetic delivery loss"));
-  await result.current.logout();
+  await act(() => result.current.logout());
+  const message = {
+    kind: "diagnostic",
+    diagnostic: { code: "LOGOUT_UNCONFIRMED", phase: null },
+  };
+  expect(result.current.state).toMatchObject({ kind: "signingOut", message });
+  expect("token" in result.current.state).toBe(false);
+
+  unmount();
+  fetch.mockResolvedValueOnce(session({ authenticated: true, antiforgeryToken: "fresh" }));
+  const resumed = renderHook(() => useSession());
   await waitFor(() => {
-    expect(result.current.state).toMatchObject({ kind: "failure" });
+    expect(resumed.result.current.state).toMatchObject({ kind: "signingOut", message });
   });
-  fetch.mockResolvedValueOnce(session({ authenticated: false, antiforgeryToken: "fresh" }));
-  await result.current.refresh();
-  await waitFor(() => {
-    expect(result.current.state).toMatchObject({
-      kind: "anonymous",
-      token: "fresh",
-      message: null,
-    });
+
+  fetch.mockResolvedValueOnce(
+    endpointResponse("session.logout", {
+      outcome: {
+        kind: "SUCCEEDED",
+        data: { kind: "LOCAL_ONLY", reason: "NO_PROVIDER_SESSION" },
+        view: { regions: [] },
+      },
+    }),
+  );
+  await act(() => resumed.result.current.logout());
+  expect(resumed.result.current.state).toMatchObject({
+    kind: "anonymous",
+    token: null,
+    message: null,
   });
 });
 

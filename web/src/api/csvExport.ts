@@ -4,6 +4,7 @@ import {
   strictByteProfile,
   isCsvExportFailure,
   isHostFailure,
+  matchesApplicationReplyStatus,
   type ExportRequest,
   type ExportFailureReply,
 } from "@contracts/client";
@@ -48,7 +49,7 @@ const jsonFailure = async (
   const value = admitBytes(
     await responseBytes(response, strictByteProfile.maximumResponseBytes, signal),
   );
-  if (response.status === 200 && isCsvExportFailure(value)) {
+  if (matchesApplicationReplyStatus(value, response.status) && isCsvExportFailure(value)) {
     return { kind: "outcome", status: response.status, value: { kind: "FAILED", reply: value } };
   }
   if (isHostFailure(value, response.status)) {

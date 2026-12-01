@@ -816,13 +816,17 @@ let private maximumKestrelFrame () =
             =
             task {
                 let! accepted = action (stub.InvocationContext principal)
-                return Some accepted
+                return Ok accepted
             }
 
         application.MapPost(
             "/api/attachment.upload",
             Func<HttpContext, Task>(
-                AttachmentRoutes.handle AttachmentTransfer.Upload configuration invoke
+                AttachmentRoutes.handle
+                    AttachmentTransfer.Upload
+                    configuration
+                    HandlerStub.operationId
+                    invoke
             )
         )
         |> ignore
@@ -940,10 +944,42 @@ let private hostTransfer () =
         let issuer = ClaimCore.TestSupport.TestServerFixture.oidc.Issuer
         use! database = OidcCoreFixture.createFor issuer.AbsoluteUri "synthetic-human"
 
+        let mutable cut = None
+        let mutable withholdAcknowledgement = false
+
+        let actorWithWriteCut principal =
+            database.Actor principal
+            |> Service.mapStore (fun store ->
+                { new ClaimCore.Application.Storage.IStore with
+                    member _.KeyAttachment value = store.KeyAttachment value
+                    member _.Context operation = store.Context operation
+                    member _.Read operation = store.Read operation
+
+                    member _.RecordDisclosure(event, ct) =
+                        if withholdAcknowledgement then
+                            Task.FromResult(
+                                Error ClaimCore.Application.Storage.StoreFailure.Unavailable
+                            )
+                        else
+                            store.RecordDisclosure(event, ct)
+
+                    member _.Write operation =
+                        task {
+                            match cut with
+                            | Some(arrived: TaskCompletionSource, resume: TaskCompletionSource) ->
+                                cut <- None
+                                arrived.TrySetResult() |> ignore
+                                do! resume.Task
+                            | None -> ()
+
+                            return! store.Write operation
+                        }
+                })
+
         use host =
             new ClaimCore.TestSupport.TestServerFixture.Host(
                 true,
-                forActor = database.Actor,
+                forActor = actorWithWriteCut,
                 installationId = database.InstallationId
             )
 
@@ -1178,6 +1214,68 @@ let private hostTransfer () =
 
         Expect.equal database.EntryCount (before + 1) "Retries record one operation"
 
+        let disconnectedOperation = Guid.CreateVersion7()
+
+        let arrived =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let resume =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        let differentBytes = "xyz"
+
+        let differentDigest =
+            Encoding.UTF8.GetBytes differentBytes
+            |> System.Security.Cryptography.SHA256.HashData
+            |> Convert.ToHexStringLower
+
+        let disconnectedFrame =
+            manifest (
+                (uploadOperation database.CaseId disconnectedOperation)
+                    .Replace("Arrival Photo.jpg", "Second Photo.jpg")
+                    .Replace(abcDigest, differentDigest)
+            )
+            + file differentBytes
+            + final
+            |> Encoding.UTF8.GetBytes
+
+        use disconnected = new CancellationTokenSource()
+        cut <- Some(arrived, resume)
+        host.ClearLog()
+
+        let inFlight =
+            transmit database.InstallationId (new ChunkedBody(disconnectedFrame)) disconnected.Token
+
+        try
+            do! arrived.Task.WaitAsync(TimeSpan.FromSeconds 5.)
+            disconnected.Cancel()
+        finally
+            resume.TrySetResult() |> ignore
+
+        try
+            let! _ = inFlight
+            failtest "A disconnected client did not receive a normal response."
+        with :? OperationCanceledException ->
+            ()
+
+        do! waitForSlot true
+
+        Expect.equal
+            database.EntryCount
+            (before + 2)
+            "An upload already dispatched can settle after disconnect"
+
+        use settlementLogDeadline = new CancellationTokenSource(TimeSpan.FromSeconds 5.)
+
+        while not (host.Log.Contains "\"outcome\":\"ACCEPTED\"") do
+            do! Task.Delay(10, settlementLogDeadline.Token)
+
+        Expect.stringContains
+            host.Log
+            "\"outcome\":\"ACCEPTED\""
+            "The host records settlement before attempting delivery"
+
+
         let selector =
             AttachmentTransport.request.Write
                 {
@@ -1196,6 +1294,21 @@ let private hostTransfer () =
             "Verified media"
 
         Expect.sequenceEqual saved [ 97uy; 98uy; 99uy ] "Protected download preserves exact bytes"
+
+        withholdAcknowledgement <- true
+        use! denied = host.CallResponse("attachment.download", selector, token)
+        withholdAcknowledgement <- false
+        let! withheldBytes = denied.Content.ReadAsByteArrayAsync()
+
+        Expect.equal
+            denied.StatusCode
+            HttpStatusCode.ServiceUnavailable
+            "Storage loss after actor admission is a typed 503"
+
+        Expect.equal
+            (Codec.decode Limits.MaximumResponseBytes AttachmentTransport.failure withheldBytes)
+            (Ok(AttachmentTransferFailure.Failed CoreFault.StoreUnavailable))
+            "Missing acknowledgement withholds protected bytes"
 
         use! preview = host.CallResponse("attachment.preview", selector, token)
         let! previewBytes = preview.Content.ReadAsByteArrayAsync()

@@ -25,8 +25,6 @@ type internal MemoryTokenSession
 
     let expired (grant: AuthorizationGrant) (token: CancellationToken) =
         task {
-            Volatile.Write(&current, null)
-
             match grant.Refresh with
             | None -> return! obtain token
             | Some _ ->
@@ -36,7 +34,10 @@ type internal MemoryTokenSession
                     return Ok renewed.Access
                 | Error _ when token.IsCancellationRequested ->
                     return Error AccessFailure.OidcTokenUnavailable
-                | Error _ -> return! obtain token
+                | Error AccessFailure.OidcGrantInvalid ->
+                    Volatile.Write(&current, null)
+                    return! obtain token
+                | Error failure -> return Error failure
         }
 
     member _.IsCurrent(access: AccessToken) =

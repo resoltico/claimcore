@@ -912,6 +912,26 @@
     "text": "결과를 전달할 수 없습니다.",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "브라우저 세션 저장소를 일시적으로 사용할 수 없습니다. 다시 시도하세요.",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "로그아웃을 확인할 수 없습니다. 다시 로그아웃하세요.",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "서비스가 중지 중입니다. 서비스를 사용할 수 있을 때 다시 시도하세요.",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "복구 감시자를 일시적으로 사용할 수 없습니다. 다시 시도하세요.",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "복구 감시자가 이 등록부 세대를 확인하지 못했습니다.",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "로그아웃되었습니다. 다시 로그인하세요.",
     "source": "94e410fdef27"

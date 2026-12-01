@@ -36,13 +36,6 @@ module RemoteServiceCall =
         with :? ArgumentException ->
             invalid frame
 
-    let private readReply frame bytes =
-        encode frame (fun () ->
-            StrictJson.read MaximumResponseBytes bytes
-            |> Result.mapError (fun _ -> CliFailure.InvalidResponse)
-            |> Result.bind (CliReply.result frame)
-            |> Result.defaultWith (fun _ -> invalid frame))
-
     let internal singleton (header: string) (headers: HttpHeaders) =
         match headers.TryGetValues header with
         | true, values ->
@@ -72,15 +65,17 @@ module RemoteServiceCall =
                 do! response.Content.LoadIntoBufferAsync(int64 MaximumResponseBytes, cancelled)
                 let! bytes = response.Content.ReadAsByteArrayAsync cancelled
 
-                if bytes.Length > MaximumResponseBytes then
-                    return invalid frame
-                elif response.StatusCode = HttpStatusCode.OK then
-                    return readReply frame bytes
-                else
-                    match HostFailureCodecs.decode bytes with
-                    | Ok failure when
-                        HostFailureCodecs.matchesStatus (int response.StatusCode) failure
-                        ->
+                let status = int response.StatusCode
+
+                match StrictJson.read MaximumResponseBytes bytes with
+                | Ok value when ApplicationReplyHttp.matchesStatus status value ->
+                    return
+                        encode frame (fun () ->
+                            CliReply.result frame value
+                            |> Result.defaultWith (fun _ -> invalid frame))
+                | Ok value ->
+                    match HostFailureCodecs.reply.Read "$" value with
+                    | Ok failure when HostFailureCodecs.matchesStatus status failure ->
                         return
                             encode frame (fun () ->
                                 CliReply.serviceFailure frame failure
@@ -88,6 +83,7 @@ module RemoteServiceCall =
                                     hostContractIdentity failure response
                                 ))
                     | _ -> return invalid frame
+                | Error _ -> return invalid frame
         }
 
     let internal confirms (installation: Guid) (response: HttpResponseMessage) =
@@ -173,14 +169,15 @@ module RemoteServiceCall =
                         deadline.Token
                     )
 
-                if
+                let! reply = readResponse frame response deadline.Token
+
+                match reply.Frame.Result with
+                | FrameResult.Reply _ when
                     upload.IsSome
-                    && response.StatusCode = HttpStatusCode.OK
                     && not (access.InstallationId |> Option.exists (fun id -> confirms id response))
-                then
+                    ->
                     return invalid frame
-                else
-                    return! readResponse frame response deadline.Token
+                | _ -> return reply
             with
             | :? OperationCanceledException when cancelled.IsCancellationRequested ->
                 return

@@ -18,8 +18,13 @@ open ClaimCore.Server.Composition
 
 module internal RouteSupport =
     let private dispatchKey = obj ()
-    let markDispatched (context: HttpContext) = context.Items[dispatchKey] <- box false
-    let markCompleted (context: HttpContext) = context.Items[dispatchKey] <- box true
+
+    type private Invocation =
+        | Invoked
+        | Settled
+
+    let markDispatched (context: HttpContext) = context.Items[dispatchKey] <- Invoked
+    let markCompleted (context: HttpContext) = context.Items[dispatchKey] <- Settled
 
     let private failure context reason =
         HttpHeaders.noStore context
@@ -31,7 +36,7 @@ module internal RouteSupport =
             context.Response.Headers[HostFailureReason.ContractIdentityHeader] <-
                 ContractIdentity.value
 
-        RequestLog.hostFailure context
+        RequestLog.hostReason reason context
         WebWire.hostFailure reason
 
     let hostFailure context reason =
@@ -39,6 +44,15 @@ module internal RouteSupport =
             invalidArg (nameof reason) "Method refusals require an Allow header."
 
         failure context reason
+
+    let actorAdmission context =
+        function
+        | ActorAdmissionFailure.Stopping -> hostFailure context HostFailureReason.RuntimeStopping
+        | ActorAdmissionFailure.WitnessBusy -> hostFailure context HostFailureReason.RateLimited
+        | ActorAdmissionFailure.WitnessUnavailable ->
+            hostFailure context HostFailureReason.WitnessUnavailable
+        | ActorAdmissionFailure.WitnessInactive ->
+            hostFailure context HostFailureReason.WitnessInactive
 
     let methodRejected (context: HttpContext) first remaining =
         context.Response.Headers.Allow <- String.concat ", " (first :: remaining)
@@ -73,21 +87,31 @@ module internal RouteSupport =
         RequestLog.reply reply.Class context
         WebWire.reply reply.Wire
 
-    let actorReply (result: RouteReply) (context: HttpContext) =
+    let recordActorReply (result: RouteReply) context =
         result.RecordedBy
         |> Option.iter (fun actor -> RequestLog.actor (ActorId.value actor) context)
 
-        let response =
-            match result.Response with
-            | RouteBody.Json value -> reply value context
-            | RouteBody.Csv(body, filename, installation) ->
-                RequestLog.reply ClaimCore.Application.Contracts.ReplyKind.Succeeded context
-                WebWire.csv body.Value.Bytes filename installation body.Value.NextCursor
-            | RouteBody.Attachment(transfer, content, installation) ->
-                RequestLog.reply ClaimCore.Application.Contracts.ReplyKind.Succeeded context
-                WebWire.attachment transfer content.Value installation
+        match result.Response with
+        | RouteBody.Json value -> RequestLog.reply value.Class context
+        | RouteBody.Csv _
+        | RouteBody.Attachment _ ->
+            RequestLog.reply ClaimCore.Application.Contracts.ReplyKind.Succeeded context
 
-        response
+    let renderActorReply (result: RouteReply) =
+        match result.Response with
+        | RouteBody.Json value -> WebWire.reply value.Wire
+        | RouteBody.Csv(body, filename, installation) ->
+            WebWire.csv body.Value.Bytes filename installation body.Value.NextCursor
+        | RouteBody.Attachment(transfer, content, installation) ->
+            WebWire.attachment transfer content.Value installation
+
+    let actorReply (result: RouteReply) context =
+        recordActorReply result context
+        renderActorReply result
+
+    let abort cause (context: HttpContext) =
+        RequestLog.interrupted cause context
+        context.Abort()
 
     let handleFailures
         (sink: TextWriter)
@@ -102,7 +126,7 @@ module internal RouteSupport =
                 if not (RequestLog.hasReply context) then
                     RequestLog.abandoned context
 
-                context.Abort()
+                abort DeliveryInterruption.ClientDisconnected context
 
             try
                 do! next.Invoke context
@@ -123,26 +147,23 @@ module internal RouteSupport =
                 ->
                 abandon ()
             | error ->
-                RequestLog.hostFailure context
                 RequestLog.reportException sink error
 
                 if context.Response.HasStarted then
-                    context.Abort()
+                    abort DeliveryInterruption.WriteFailed context
                 else
                     let reason =
                         match context.Items.TryGetValue dispatchKey with
-                        | true, (:? bool as completed) when completed ->
+                        | true, (:? Invocation as invocation) when invocation = Settled ->
                             HostFailureReason.CompletedResponseFailed
                         | true, _ -> HostFailureReason.DispatchUnconfirmed
-                        | _ when (error :? BrowserSignInRejectedException) ->
-                            HostFailureReason.SessionRejected
-                        | _ when (error :? AdmissionRejectedException) ->
-                            HostFailureReason.RateLimited
-                        | _ -> HostFailureReason.BeforeDispatchFailed
+                        | _ ->
+                            AuthDependencyFailure.tryFind error
+                            |> Option.defaultValue HostFailureReason.BeforeDispatchFailed
 
                     try
                         context.Response.Clear()
                         do! (hostFailure context reason).ExecuteAsync context
                     with _ ->
-                        context.Abort()
+                        abort DeliveryInterruption.WriteFailed context
         }

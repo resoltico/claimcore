@@ -24,6 +24,15 @@ retain their precision.
 
 ## HTTP admission
 
+Use matching server, Web and CLI builds and regenerate API consumers from the current OpenAPI
+contract. A pre-invocation 503 can identify session storage unavailability, service shutdown, an
+unavailable witness or an inactive register generation. Treat the declared code and execution
+phase together. For an operation without a conclusive receipt, use its original ID to recover
+settlement. A definite `FAILED` response with `CORE_STORE_UNAVAILABLE` also uses 503 and keeps its
+application reply body. Determine settlement from the admitted reply. The HTTP status alone does
+not determine replay safety.
+Browser sign-out reports an unconfirmed outcome separately and can be retried locally.
+
 The OpenAPI extension `x-claimcore-json-profile` is part of the API identity. It defines the
 65,536-byte request cap (including upload manifests), the 4,194,304-byte JSON reply cap, and the
 JSON byte profile used by generated TypeScript consumers. The limits include whitespace. An

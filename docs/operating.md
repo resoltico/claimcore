@@ -699,10 +699,21 @@ The procedure relies on independent, authenticated witness storage, trusted oper
 preserved recovery evidence. Restoring the witness along with the register defeats that
 independence. Protect witness backups separately and reconcile their coverage before resuming.
 
-`/health/ready` reports the local register, `/health/recovery` reports the independently admitted
-generation, and `/health/identity` reports discovery. Startup checks the configured witness before
-admitting the runtime. Loss of the witness after startup blocks actor operations and digest sends. Protected responses require a committed disclosure and an independent
-acknowledgement. The main connection is released before waiting for that acknowledgement.
+Startup verifies the configured witness before opening admission. During service operation,
+`/health/live` reports process liveness. `/health/ready` requires open admission and fresh successful
+observations of both the primary register and independent witness. Diagnose them separately with
+`/health/primary` and `/health/recovery`. `/health/identity` observes a network fetch of issuer
+discovery and signing keys. It does not exercise sign-in, pushed authorization, or token issuance.
+
+Each component has one in-flight observation, a two-second observation budget and six-second
+success freshness. HTTP probes read the snapshots only. Expired work retains its slot through
+provider cleanup and cannot turn the snapshot green. Observations never replace the independent
+witness check on protected operations. Protected responses require a committed disclosure and an
+independent acknowledgement. The primary connection returns before waiting for that acknowledgement.
+
+Use readiness to remove a host from traffic and liveness to detect a failed host. If multiple hosts
+lose readiness together while alive, check the shared register and witness before restarting hosts.
+After recovery, wait for fresh successful observations.
 
 Budget reservations for random-IV durable encryption commit before taking the ledger head lock.
 Reservations are never refunded. Rotate the encryption generation when the budget is exhausted.
@@ -713,11 +724,17 @@ requires clients to start cursor traversals again.
 
 ## Monitoring
 
-The host closes runtime admission before draining actor, session, readiness and housekeeping users.
-Existing row/pool waiters retain their leases through provider cleanup. A shutdown bound can expire
-without forcibly disposing an active provider. `RUNTIME_DRAIN_BOUND_EXPIRED` and
-`RUNTIME_TEARDOWN_FAILED` are explicit shutdown failures; an earlier primary failure keeps precedence.
-Late drain remains awaitable, and a failed close never reports successful drain.
+The host closes admission on stop and starts one monotonic 30-second budget. A mutation that
+crossed the invocation handoff owns settlement through provider cleanup. Queued and incomplete
+requests do not cross that handoff. Both Compose profiles allow 40 seconds before external kill.
+`RUNTIME_DRAIN_BOUND_EXPIRED` and `RUNTIME_TEARDOWN_FAILED` identify unsuccessful shutdown.
+Inspect operation settlement by its original ID after an interrupted response. A timeout does not
+establish nonacceptance.
+
+Request diagnostics record bounded endpoint and host failure codes, whether the response started,
+and whether the host wrote or interrupted the response. A host write says nothing about bytes
+retained by a downstream client. A provider attempt records the register, browser session store or
+independent witness, along with its phase and failure class.
 
 Every runtime read, write, Context, session and housekeeping transaction checks its admitted
 installation ID, business zone and exact baseline before accessing installation data. Startup checks
@@ -809,6 +826,45 @@ the reader cannot freeze a file against a directory writer.
 Use `claimcore configure --show` to inspect public configuration without opening secret contents.
 See [CLI use](integrating.md#cli-use) for settings and overrides.
 
+## Streaming TLS edge and collector
+
+Merge [the streaming profile](../deployment/streaming/compose.yaml) after the evaluation or
+production Compose file. Set `CLAIMCORE_STREAMING_DIR` to the absolute directory holding the profile
+files. Set `CLAIMCORE_PROXY_TLS_DIR` to a private directory containing only the edge
+`server.pem`, `server.key` and the upstream trust chain in `ca.pem`.
+Set `CLAIMCORE_PROXY_TLS_NAME` to the DNS name in the ClaimCore server certificate. The edge listens
+on `CLAIMCORE_HOST_PORT` and preserves the configured public Host through verified upstream TLS.
+Set the production port and bind address explicitly.
+
+Run `bash deployment/streaming/configure-correlation.sh NEW_DIRECTORY` as the account that owns
+the web inputs. Set `CLAIMCORE_EDGE_CORRELATION_DIR` to that private directory. The edge replaces
+both correlation headers. The host checks the shared credential before logging the edge-generated
+identifier. Match `edgeRequestId` in host and edge logs, including gateway failures that already
+reached the host. A connection failure before the host receives the request has only an edge record.
+Rotate by generating a new directory and restarting both services with the same credential.
+
+The edge streams request and response bodies with buffering, compression, redirects and automatic
+upstream retry disabled. It enforces the fixed request caps, including the complete upload framing
+limit. Header, body and upstream I/O idle bounds are separate from the host's 180-second attachment
+deadline. The edge can close first while admitted work still owns cleanup or mutation settlement.
+The edge logs its own status, upstream status and elapsed time. It omits targets, forwarded
+identity and authorization data. A 502 or 504 without upstream headers has no host status.
+
+The optional collector listens on a private StatsD network and exposes Prometheus-format metrics
+on a host-loopback port. A bounded host queue offers telemetry without waiting for the collector.
+`metric_export_drop` records local loss. Scrape failure or expiry of series exposes collection
+interruptions. UDP delivery is best effort. Configure the scraper to alert on failed scrapes and
+missing series independently of the application's readiness.
+
+The supported topology is one Web process per collector. Give each replica a distinct collector
+and scrape target, and keep that target identity in monitoring queries. A shared collector scrape
+can merge senders that publish identical gate labels, which can hide another process's active work.
+
+For current in-flight work, use the absolute `claimcore.admission.active` gauge by gate. The host
+publishes a fresh snapshot every five seconds, including zero counts. The collector aggregates
+on its own interval. The started and finished counters describe admission events and may lose
+samples during a collector outage.
+
 ## Request admission
 
 Admission is per Web process. One canonical authenticated principal has two active reads, a FIFO of
@@ -827,10 +883,11 @@ automatically retried. `Retry-After: 1` is a hint, not a larger admission allowa
 
 Set CLAIMCORE_WEB_CORE_PERMITS and CLAIMCORE_WEB_CORE_QUEUE within the bounds declared by
 [AdmissionPolicy](../src/ClaimCore.Server/Admission.fs). The private runtime connection string must
-enable pooling and reserve `2 * CORE_PERMITS + 7` connections: 15 with default permits. This includes
-both work pools, session storage, readiness and housekeeping. Other processes and owner tools need
-separate capacity planning. POOL_CAPACITY_INSUFFICIENT identifies inadequate configuration without
-exposing connection values.
+enable pooling and reserve `2 * CORE_PERMITS + 6` connections, or 14 with the default permits.
+That covers both actor workloads, four session operations, one primary observation and one
+housekeeping worker. Add one slot when digest dispatch is enabled. The witness pool needs four
+protected-work slots and a separate observation slot. Other processes and owner tools need
+separate capacity planning. `POOL_CAPACITY_INSUFFICIENT` identifies inadequate capacity.
 
 Cancellation does not free a permit while provider cleanup still runs. Operation lookup releases
 read capacity after the snapshot and provider cleanup. Definitive confirmation uses the head-write
@@ -842,9 +899,9 @@ unsettled. Check that change separately.
 The service reserves at most two simultaneous attachment transfers per process and one per
 principal. It refuses excess transfers immediately. The total host deadline is 180 seconds and the
 shipped clients allow 200 seconds. Uploads are buffered within those transfer slots before taking a
-database write permit. Byte verification, preview classification and the installation-keyed digest
-of the frozen bytes run before that permit. Acceptance reuses the keyed digest for lookup and
-append. Current permissions, retained capacity, and exact equality with a decrypted matching blob
+write permit. After admission, byte verification, preview classification and the installation-keyed
+digest of the frozen bytes run before the ledger transaction. Acceptance reuses the keyed digest
+for lookup and append. Current permissions, retained capacity, and exact equality with a decrypted matching blob
 are checked in the transaction. New ciphertext is sealed there with the transaction’s encryption
 reservation and the accepted case and blob identities. Downloads
 release the read snapshot and read permit before sending bytes to the client.
@@ -862,6 +919,19 @@ Attachment intake applies the blocked-suffix list to the canonical saved name. T
 decision rule used during replay. Before 1.0, changing it requires a fresh installation. Malware
 scanning is the deployment operator's responsibility. Recipients control when and how they open
 downloads.
+
+The evaluation connection profile sets a three-second provider connection timeout, a ten-second
+command timeout and a 500 ms cancellation-response wait for the primary. Driver and network
+cleanup can outlast these settings.
+
+CSV reserves one delivery per principal and two per process before materializing up to 4 MiB each.
+At most 8 MiB of completed CSV output can be retained across the two delivery slots. Materialization
+also holds its working byte buffer and the final copy while constructing each response.
+The read and witness phases release storage capacity before socket delivery. The host starts an
+abort at the 30-second total delivery deadline even while bytes are moving. Socket cleanup may
+take longer. The delivery reservation remains owned until the host write ends. Consumers must
+reject a truncated object, including one whose HTTP 200 headers have already arrived. Attachments have
+independent delivery capacity, with two process slots and one per principal.
 
 ## Browser preferences and assets
 

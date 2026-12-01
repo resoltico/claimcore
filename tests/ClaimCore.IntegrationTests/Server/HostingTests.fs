@@ -48,7 +48,7 @@ let private configuredRuntime
 let private call (runtime: ClaimCore.Server.Composition.IRuntime) principal action =
     task {
         let! result = runtime.WithActor(principal, CancellationToken.None, action)
-        return result |> Option.defaultWith (fun () -> failtest "Expected admitted operation")
+        return result |> Result.defaultWith (fun _ -> failtest "Expected admitted operation")
     }
 
 let private runtimeCursors (database: PostgresFixture.Database) =
@@ -262,7 +262,10 @@ let tests =
                                 fun actor -> (Service.context actor () token)
                             )
 
-                        Expect.isNone after "InstallationCheck closed"
+                        Expect.equal
+                            after
+                            (Error ActorAdmissionFailure.Stopping)
+                            "InstallationCheck closed"
                     }))
             for name, change, expected in
                 [

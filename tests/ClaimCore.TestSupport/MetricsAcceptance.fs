@@ -102,7 +102,14 @@ let private caseFlow (database: PostgresFixture.Database) storage =
         do! call host Api.caseList page antiforgery ReplyKind.Succeeded
         host.HandlerStub.RuntimeAvailable <- false
 
-        do! call host Api.caseGet { Target = target } antiforgery ReplyKind.Failed
+        let! status, _ =
+            host.Call(
+                Api.caseGet.Token,
+                Codec.encode Api.caseGet.Input { Target = target },
+                antiforgery
+            )
+
+        Expect.equal status 503 "Closed runtime emits a host refusal"
 
         host.HandlerStub.RuntimeAvailable <- true
         let! status, _ = host.Send(HttpMethod.Get, "/api/not-a-real-endpoint", None, [])

@@ -70,7 +70,7 @@ let private failureAndDiscard () =
     Expect.equal provider.Refreshes 1 "A discarded refresh token cannot be reused"
     provider.Completed().GetAwaiter().GetResult()
 
-let private emptyAfterFailure () =
+let private transientRefresh () =
     let clock = Clock()
 
     let access =
@@ -107,15 +107,19 @@ let private emptyAfterFailure () =
     Expect.isTrue (credentials.IsCurrent access) "The acquired grant is current"
     clock.Advance(TimeSpan.FromSeconds 31.)
     let result = credentials.Token(CancellationToken.None).GetAwaiter().GetResult()
-    Expect.isError result "Both refresh and reacquisition fail"
+
+    Expect.equal
+        (Result.map ignore result)
+        (Error AccessFailure.OidcTokenUnavailable)
+        "A temporary issuer failure remains a temporary failure"
+
     Expect.equal refreshes 1 "The refresh path was exercised"
-    Expect.equal acquisitions 2 "The fallback acquisition was exercised"
+    Expect.equal acquisitions 1 "An outage does not start a new sign-in"
 
-    Expect.isTrue
-        access.CanUse
-        "The old token is still usable, isolating grant removal from token expiry"
-
-    Expect.isFalse (credentials.IsCurrent access) "Failed renewal leaves no current grant"
+    let retry = credentials.Token(CancellationToken.None).GetAwaiter().GetResult()
+    Expect.isError retry "A later explicit attempt still reports the outage"
+    Expect.equal refreshes 2 "The failed refresh keeps the grant for a later retry"
+    Expect.equal acquisitions 1 "The later refresh also makes no sign-in attempt"
 
 let private manualSignIn () =
     task {
@@ -177,7 +181,9 @@ let tests =
     testList
         "shell authentication"
         [
-            testCase "new and failed-renewal sessions have no current grant" emptyAfterFailure
+            testCase
+                "temporary refresh interruption retains the grant without a new sign-in"
+                transientRefresh
             testTask "missing and failed browser launchers print to stderr and await manual sign-in" {
                 do! manualSignIn ()
             }

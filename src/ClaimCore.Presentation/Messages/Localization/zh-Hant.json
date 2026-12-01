@@ -912,6 +912,26 @@
     "text": "無法傳送結果。",
     "source": "d9c4c308c7dc"
   },
+  "host.SESSION_STORE_UNAVAILABLE": {
+    "text": "瀏覽器工作階段儲存區暫時無法使用。請重試。",
+    "source": "4025df686b3d"
+  },
+  "host.LOGOUT_UNCONFIRMED": {
+    "text": "無法確認是否已登出。請重試登出。",
+    "source": "c120bf57a2d4"
+  },
+  "host.RUNTIME_STOPPING": {
+    "text": "服務正在停止。請在服務可用時重試。",
+    "source": "269cce971c5c"
+  },
+  "host.WITNESS_UNAVAILABLE": {
+    "text": "復原見證暫時無法使用。請重試。",
+    "source": "c56decf95001"
+  },
+  "host.WITNESS_INACTIVE": {
+    "text": "復原見證未驗證此登記冊世代。",
+    "source": "8cacd6863423"
+  },
   "host.SESSION_REJECTED": {
     "text": "您已退出登入。請重新登入。",
     "source": "94e410fdef27"

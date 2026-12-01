@@ -16,6 +16,7 @@ import {
   consumerContractIdentity,
   correlationOf,
   isEndpointResponse,
+  matchesApplicationReplyStatus,
 } from "@contracts/client";
 import { operationTask } from "../protocol/taskCatalog";
 import { acceptsJsonMedia, admitBytes } from "../protocol/schema";
@@ -114,7 +115,7 @@ const result = async <K extends EndpointId, R extends Representation>(
     return { kind: "deliveryFailure", notice: localNotice("cancelled") };
   }
   if (
-    response.status === 200 &&
+    matchesApplicationReplyStatus(value, response.status) &&
     isObject(value) &&
     (!requiresRepresentation || value["representation"] === representation) &&
     echoesOperationId(id, input, value) &&
@@ -338,24 +339,30 @@ const uploadAttachment = (
           form,
           signal,
         );
-        if (
-          response.status === 200 &&
-          response.headers.get("ClaimCore-Installation") !== installationId
-        ) {
-          void response.body?.cancel().catch(() => undefined);
-          return {
-            kind: "deliveryFailure",
-            notice: { kind: "invalidHttp", status: response.status },
-          };
-        }
         const reply = await result(
           prepared.endpoint,
           response,
           signal,
           prepared.input,
           "HUMAN",
-          admit,
+          (value) => {
+            if (
+              value.kind !== "outcome" ||
+              response.headers.get("ClaimCore-Installation") === installationId
+            ) {
+              admit(value);
+            }
+          },
         );
+        if (
+          reply.kind === "outcome" &&
+          response.headers.get("ClaimCore-Installation") !== installationId
+        ) {
+          return {
+            kind: "deliveryFailure",
+            notice: { kind: "invalidHttp", status: response.status },
+          };
+        }
         if (!signal.aborted && reply.kind === "outcome") {
           observeDate(reply.value);
         }

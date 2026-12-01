@@ -186,58 +186,57 @@ module HostRoutes =
                 | _ -> return RouteSupport.hostFailure context HostFailureReason.SessionRejected
         }
 
-    let health
-        (readiness: System.Threading.CancellationToken -> Task<bool>)
-        (context: HttpContext)
-        (next: RequestDelegate)
-        : Task =
+    let health (readiness: unit -> bool) (context: HttpContext) (next: RequestDelegate) : Task =
         task {
             match context.Request.Method, context.Request.Path.Value with
             | "GET", "/health/live" -> context.Response.StatusCode <- 200
             | "GET", "/health/ready" ->
-                let! ready = readiness context.RequestAborted
-                context.Response.StatusCode <- if ready then 200 else 503
+                HttpHeaders.noStore context
+                context.Response.StatusCode <- if readiness () then 200 else 503
             | _, ("/health/live" | "/health/ready") ->
                 do! (RouteSupport.methodRejected context "GET" []).ExecuteAsync context
             | _ -> do! next.Invoke context
         }
 
-    let recoveryHealth
-        (readiness: System.Threading.CancellationToken -> Task<bool>)
+    let componentHealth
+        path
+        (readiness: unit -> bool)
         (context: HttpContext)
         (next: RequestDelegate)
         : Task =
         task {
-            if context.Request.Path.Value <> "/health/recovery" then
+            if context.Request.Path.Value <> path then
                 do! next.Invoke context
             elif HttpMethods.IsGet context.Request.Method then
                 HttpHeaders.noStore context
-                let! ready = readiness context.RequestAborted
-                context.Response.StatusCode <- if ready then 200 else 503
+                context.Response.StatusCode <- if readiness () then 200 else 503
             else
                 do! (RouteSupport.methodRejected context "GET" []).ExecuteAsync context
         }
 
-    let identityHealth (context: HttpContext) (next: RequestDelegate) : Task =
-        task {
-            if context.Request.Path.Value <> "/health/identity" then
-                do! next.Invoke context
-            else
-                HttpHeaders.noStore context
+    let private workspaceDocument = obj ()
 
-                if not (HttpMethods.IsGet context.Request.Method) then
-                    do! (RouteSupport.methodRejected context "GET" []).ExecuteAsync context
-                else
-                    let issuer = context.RequestServices.GetRequiredService<IssuerMetadata>()
-
-                    match! issuer.Get context.RequestAborted with
-                    | Ok _ -> context.Response.StatusCode <- StatusCodes.Status200OK
-                    | Error failure ->
-                        do!
-                            (RouteSupport.hostFailure context (identityFailure failure))
-                                .ExecuteAsync
-                                context
-        }
+    let internal publicDocument
+        (assets: PublicAssets.Inventory)
+        (context: HttpContext)
+        (next: RequestDelegate)
+        : Task =
+        match context.GetEndpoint() |> Option.ofObj with
+        | Some endpoint when
+            (HttpMethods.IsGet context.Request.Method
+             || HttpMethods.IsHead context.Request.Method)
+            && not (AuthMiddleware.interactiveRequest context.Request.Path)
+            && (endpoint.Metadata
+                |> Seq.exists (fun value -> obj.ReferenceEquals(value, workspaceDocument)))
+            && not (
+                [ "/api"; "/assets"; "/locales"; "/auth"; "/health" ]
+                |> List.exists (fun segment ->
+                    context.Request.Path.StartsWithSegments(PathString segment))
+            )
+            ->
+            HttpHeaders.noStore context
+            assets.ServeIndex context
+        | _ -> next.Invoke context
 
     let private fallback (assets: PublicAssets.Inventory) (context: HttpContext) : Task =
         task {
@@ -305,6 +304,7 @@ module HostRoutes =
     let internal map
         assets
         configuration
+        installationId
         endSessionEndpoint
         handlers
         withActor
@@ -317,7 +317,14 @@ module HostRoutes =
                 | ApiRouting.Attachment transfer ->
                     fun context ->
                         task {
-                            do! AttachmentRoutes.handle transfer configuration withActor context
+                            do!
+                                AttachmentRoutes.handle
+                                    transfer
+                                    configuration
+                                    installationId
+                                    withActor
+                                    context
+
                             return Results.Empty
                         }
                 | ApiRouting.Endpoint endpoint ->
@@ -382,9 +389,13 @@ module HostRoutes =
                 "/people/{**path}"
                 "/work/{**path}"
             ] do
-            application.MapFallback(pattern, RequestDelegate(fallback assets)) |> ignore
+            application
+                .MapFallback(pattern, RequestDelegate(fallback assets))
+                .WithMetadata(workspaceDocument)
+            |> ignore
 
-        application.MapFallback(RequestDelegate(fallback assets)) |> ignore
+        application.MapFallback(RequestDelegate(fallback assets)).WithMetadata(workspaceDocument)
+        |> ignore
 
         application.MapFallback(
             "/{**path}",

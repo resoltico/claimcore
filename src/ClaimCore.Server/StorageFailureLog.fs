@@ -32,6 +32,7 @@ module internal StorageFailureLog =
                             kind = "storageFailure"
                             attempt = value.Correlation
                             correlation = value.RequestCorrelation |> Option.toNullable
+                            dependency = string value.Dependency
                             phase = string value.Phase
                             classification = string value.Classification
                         |}

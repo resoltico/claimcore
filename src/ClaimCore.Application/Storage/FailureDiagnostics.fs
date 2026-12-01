@@ -31,8 +31,39 @@ module internal FailureDiagnostics =
             member _.Dispose() = observers.TryRemove key |> ignore
         }
 
+    let private dependency = AsyncLocal<StorageDependency option>()
     let private current = AsyncLocal<Context option>()
     let listener = new DiagnosticListener("ClaimCore.Storage.Failures")
+
+    let within target =
+        let previous = dependency.Value
+        dependency.Value <- Some target
+
+        { new IDisposable with
+            member _.Dispose() = dependency.Value <- previous
+        }
+
+    let private target () =
+        defaultArg dependency.Value StorageDependency.Register
+
+    let private duration =
+        ApplicationMetrics.meter.CreateHistogram<double>("claimcore.storage.phase.duration", "s")
+
+    let measured phase (work: unit -> Threading.Tasks.Task<'result>) =
+        task {
+            let start = Stopwatch.GetTimestamp()
+
+            try
+                return! work ()
+            finally
+                try
+                    let mutable tags = TagList()
+                    tags.Add("dependency", string (target ()))
+                    tags.Add("phase", string phase)
+                    duration.Record(Stopwatch.GetElapsedTime(start).TotalSeconds, &tags)
+                with _ ->
+                    ()
+        }
 
     let scope phase =
         let previous = current.Value
@@ -88,6 +119,7 @@ module internal FailureDiagnostics =
                             |> Option.map _.Correlation
                             |> Option.defaultWith Guid.NewGuid
                         RequestCorrelation = correlation.Value
+                        Dependency = target ()
                         Phase = phase
                         Classification =
                             match error with

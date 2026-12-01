@@ -7,119 +7,58 @@ open Expecto
 open ClaimCore.Server
 open Microsoft.AspNetCore.Http
 
-let private capacity () =
+let private response ready path =
     task {
-        let completion =
+        let context = DefaultHttpContext()
+        context.Request.Method <- "GET"
+        context.Request.Path <- PathString path
+        do! HostRoutes.health ready context (RequestDelegate(fun _ -> Task.CompletedTask))
+        return context.Response.StatusCode
+    }
+
+type private Clock() =
+    inherit TimeProvider()
+    let mutable timestamp = 0L
+    override _.TimestampFrequency = 1000L
+    override _.GetTimestamp() = timestamp
+    member _.Advance milliseconds = timestamp <- timestamp + milliseconds
+
+let private overdueRefresh () =
+    task {
+        let clock = Clock()
+
+        let pending =
             TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously)
 
         let mutable calls = 0
 
-        let ready =
+        let observation =
             Readiness(
                 (fun _ ->
                     calls <- calls + 1
-                    completion.Task),
-                CancellationToken.None
+                    if calls = 2 then pending.Task else Task.FromResult true),
+                CancellationToken.None,
+                clock
             )
 
-        use cancelled = new CancellationTokenSource()
-        cancelled.Cancel()
-        let! prior = ready.Check cancelled.Token
-        Expect.isFalse prior "Pre-cancelled request refuses"
-        Expect.equal calls 0 "No provider work"
-        let first = ready.Check CancellationToken.None
-        let second = ready.Check CancellationToken.None
-        let! third = ready.Check CancellationToken.None
-        Expect.isFalse third "No queue"
-        do! Task.Delay 2200
-        let! expired = ready.Check CancellationToken.None
-        Expect.isFalse expired "Cancellation-ignoring providers still own both permits"
-        Expect.equal calls 2 "No detached extra work"
-        completion.SetResult true
-        let! finished = Task.WhenAll(first, second)
-        Expect.isTrue (finished |> Array.forall not) "Deadline never reports ready"
-        let! recovered = ready.Check CancellationToken.None
-        Expect.isTrue recovered "Completed cleanup returns capacity"
-    }
+        do! observation.Observe()
+        Expect.isTrue observation.IsReady "Initial success establishes a green snapshot"
+        let refresh = observation.Observe()
+        clock.Advance 1999L
+        Expect.isTrue observation.IsReady "An in-budget observation preserves the fresh success"
+        clock.Advance 1L
 
-let private cancellation () =
-    task {
-        let ready =
-            Readiness(
-                (fun token ->
-                    task {
-                        do! Task.Delay(Timeout.Infinite, token)
-                        return true
-                    }),
-                CancellationToken.None
-            )
+        Expect.isFalse
+            observation.IsReady
+            "A hung observation expires before the previous success ages out"
 
-        let watch = Diagnostics.Stopwatch.StartNew()
-        let! result = ready.Check CancellationToken.None
-        Expect.isFalse result "Deadline cancels provider"
-        Expect.isLessThan watch.Elapsed (TimeSpan.FromSeconds 5.) "Measured synthetic cleanup bound"
-    }
-
-let private httpCapacity () =
-    task {
-        let completion =
-            TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously)
-
-        let ready = Readiness((fun _ -> completion.Task), CancellationToken.None)
-
-        let context path =
-            let value = DefaultHttpContext()
-            value.Request.Method <- "GET"
-            value.Request.Path <- PathString path
-            value
-
-        let invoke context =
-            HostRoutes.health ready.Check context (RequestDelegate(fun _ -> Task.CompletedTask))
-
-        let first = invoke (context "/health/ready")
-        let second = invoke (context "/health/ready")
-        let third = context "/health/ready"
-        do! invoke third
-        Expect.equal third.Response.StatusCode 503 "Saturation refuses promptly"
-        let live = context "/health/live"
-        do! invoke live
-        Expect.equal live.Response.StatusCode 200 "Liveness is independent"
-        completion.SetResult true
-        do! Task.WhenAll(first, second)
-    }
-
-let private releasedCapacity () =
-    task {
-        let mutable calls = 0
-
-        let probe token =
-            task {
-                calls <- calls + 1
-
-                if calls = 1 then
-                    return invalidOp "Synthetic provider failure"
-                elif calls = 2 then
-                    do! Task.Delay(Timeout.Infinite, token)
-                    return true
-                else
-                    return true
-            }
-
-        use stopping = new CancellationTokenSource()
-        let ready = Readiness(probe, stopping.Token)
-        let! failed = ready.Check CancellationToken.None
-        Expect.isFalse failed "Provider error refuses"
-        use aborted = new CancellationTokenSource()
-        let active = ready.Check aborted.Token
-        aborted.Cancel()
-        let! cancelled = active
-        Expect.isFalse cancelled "Request abort reaches provider"
-        let! recovered = ready.Check CancellationToken.None
-        Expect.isTrue recovered "Error and abort return capacity after cleanup"
-        stopping.Cancel()
-        let! stopped = ready.Check CancellationToken.None
-        Expect.isFalse stopped "Stopping refuses before provider admission"
-        Expect.equal calls 3 "No work starts while stopping"
+        do! observation.Observe()
+        Expect.equal calls 2 "The expired provider retains its reservation"
+        pending.SetResult true
+        do! refresh
+        Expect.isFalse observation.IsReady "The expired success cannot restore readiness"
+        do! observation.Observe()
+        Expect.isTrue observation.IsReady "A fresh provider can recover after cleanup"
     }
 
 [<Tests>]
@@ -127,16 +66,105 @@ let tests =
     testList
         "bounded readiness"
         [
+            testCaseTask
+                "overdue observation invalidates a still-fresh previous success"
+                overdueRefresh
             testCaseAsync
-                "provider error request abort and stopping preserve permit lifetime"
-                (async { do! releasedCapacity () |> Async.AwaitTask })
+                "expired observation holds ownership without blocking HTTP and late success stays red"
+                (async {
+                    let completion =
+                        TaskCompletionSource<bool>(
+                            TaskCreationOptions.RunContinuationsAsynchronously
+                        )
+
+                    let cancellation =
+                        TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+                    let mutable calls = 0
+
+                    let readiness =
+                        Readiness(
+                            (fun token ->
+                                calls <- calls + 1
+
+                                if calls = 1 then
+                                    token.Register(fun () -> cancellation.TrySetResult() |> ignore)
+                                    |> ignore
+
+                                    completion.Task
+                                else
+                                    Task.FromResult true),
+                            CancellationToken.None,
+                            TimeProvider.System
+                        )
+
+                    let observe = readiness.Observe()
+                    do! cancellation.Task.WaitAsync(TimeSpan.FromSeconds 5.) |> Async.AwaitTask
+                    do! readiness.Observe() |> Async.AwaitTask
+                    Expect.equal calls 1 "An expired provider still owns observation capacity"
+
+                    let! ready =
+                        (response (fun () -> readiness.IsReady) "/health/ready")
+                            .WaitAsync(TimeSpan.FromMilliseconds 300.)
+                        |> Async.AwaitTask
+
+                    let! live =
+                        response (fun () -> readiness.IsReady) "/health/live" |> Async.AwaitTask
+
+                    Expect.equal
+                        ready
+                        503
+                        "The snapshot answers even while provider work is still active"
+
+                    Expect.equal live 200 "Liveness is independent"
+                    completion.SetResult true
+                    do! observe |> Async.AwaitTask
+
+                    Expect.isFalse
+                        readiness.IsReady
+                        "Late success does not make the expired observation green"
+
+                    do! readiness.Observe() |> Async.AwaitTask
+
+                    Expect.isTrue
+                        readiness.IsReady
+                        "A new successful observation restores readiness"
+                })
             testCaseAsync
-                "HTTP saturation returns 503 while liveness remains independent"
-                (async { do! httpCapacity () |> Async.AwaitTask })
-            testCaseAsync
-                "capacity remains owned through cancellation-ignoring provider cleanup"
-                (async { do! capacity () |> Async.AwaitTask })
-            testCaseAsync
-                "deadline reaches cancellation-aware provider"
-                (async { do! cancellation () |> Async.AwaitTask })
+                "an error and process shutdown independently withhold a positive snapshot"
+                (async {
+                    use stopping = new CancellationTokenSource()
+                    let mutable available = true
+                    let mutable calls = 0
+
+                    let readiness =
+                        Readiness(
+                            (fun _ ->
+                                calls <- calls + 1
+
+                                if available then
+                                    Task.FromResult true
+                                else
+                                    Task.FromException<bool>(InvalidOperationException())),
+                            stopping.Token,
+                            TimeProvider.System
+                        )
+
+                    Expect.isFalse readiness.IsReady "A new component has no positive evidence"
+                    do! readiness.Observe() |> Async.AwaitTask
+                    Expect.isTrue readiness.IsReady "Successful observation is fresh"
+                    available <- false
+                    do! readiness.Observe() |> Async.AwaitTask
+                    Expect.isFalse readiness.IsReady "Failure replaces a prior success"
+                    available <- true
+                    do! readiness.Observe() |> Async.AwaitTask
+                    stopping.Cancel()
+
+                    Expect.isFalse
+                        readiness.IsReady
+                        "Shutdown invalidates a prior success immediately"
+
+                    do! readiness.Observe() |> Async.AwaitTask
+                    Expect.equal calls 3 "Stopped components start no new provider work"
+                })
         ]
