@@ -2536,6 +2536,7 @@
     {
       "name": "CORE_STORE_UNAVAILABLE",
       "endpoint": "context",
+      "status": 503,
       "valid": true,
       "value": {
         "outcome": {

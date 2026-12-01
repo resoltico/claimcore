@@ -415,7 +415,7 @@ let internal preparationFailures () =
             Api.context.Output
             (RepresentationReply.Data(Outcome.Failed CoreFault.StoreUnavailable))
 
-    match check 200 coreFault with
+    match check 503 coreFault with
     | Error reply ->
         match reply.Frame.Result with
         | FrameResult.PreparationFailure {

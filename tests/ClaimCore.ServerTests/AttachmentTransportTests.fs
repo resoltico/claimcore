@@ -891,11 +891,23 @@ let private maximumKestrelFrame () =
                 new StreamContent(new DeferredBody(Task.CompletedTask, frame declared length))
 
             let! accepted, acceptedBody = send (stream "26214400" expectedFileLength) false
-            Expect.equal accepted 200 "Real HTTPS Kestrel admits a chunked exact-maximum file"
 
-            Expect.isOk
-                (Codec.decode Limits.MaximumResponseBytes Api.operationExecute.Output acceptedBody)
-                "The body reaches the typed application reply through the production route"
+            Expect.equal
+                accepted
+                503
+                "Real HTTPS Kestrel admits a chunked exact-maximum file to the unavailable test store"
+
+            let result =
+                Codec.decode Limits.MaximumResponseBytes Api.operationExecute.Output acceptedBody
+                |> Result.defaultWith (string >> failtest)
+
+            match result with
+            | RepresentationReply.Data {
+                                           Outcome = ExecuteResult.Failed CoreFault.StoreUnavailable
+                                       } -> ()
+            | _ ->
+                failtest
+                    "The exact-limit file reaches the application and retains the typed store failure"
 
             let! fileOver, fileFailure = send (stream "26214400" (expectedFileLength + 1)) false
 

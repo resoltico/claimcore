@@ -186,7 +186,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -588,7 +588,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -1025,7 +1025,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -1462,7 +1462,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -1899,7 +1899,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -2336,7 +2336,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -2773,7 +2773,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -3210,7 +3210,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -3647,7 +3647,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -4084,7 +4084,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -4521,7 +4521,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -4958,7 +4958,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -5395,7 +5395,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -5832,7 +5832,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -6269,7 +6269,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -6706,7 +6706,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -7143,7 +7143,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -7580,7 +7580,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -8017,7 +8017,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -8454,7 +8454,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -8891,7 +8891,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -9328,7 +9328,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -9765,7 +9765,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -10202,7 +10202,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -10639,7 +10639,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -11076,7 +11076,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -11513,7 +11513,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -12021,7 +12021,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -12506,7 +12506,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -12984,7 +12984,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -13457,7 +13457,7 @@
             "$ref": "#/components/responses/Host500"
           },
           "503": {
-            "description": "HTTP 503 with either a host failure or a definite temporary application failure",
+            "description": "HTTP 503",
             "content": {
               "application/json": {
                 "schema": {

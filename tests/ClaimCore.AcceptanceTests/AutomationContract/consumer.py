@@ -158,11 +158,12 @@ def terminal_cli(args, answer, environment=env, *, interrupt=None, before_signal
             os.close(slave)
             slave = None
             try:
+                guidance = b""
+                if answer == b"\x04" or interrupt is not None:
+                    guidance = before_signal(child)
                 if answer is not None:
                     os.write(master, answer)
-                guidance = b""
                 if interrupt is not None:
-                    guidance = before_signal(child)
                     child.send_signal(interrupt)
                 stdout, stderr = child.communicate(timeout=45 if interrupt is None else 8)
             except BaseException:

@@ -208,9 +208,7 @@ module OpenApi =
                     code,
                     object
                         [
-                            "description",
-                            text
-                                "HTTP 503 with either a host failure or a definite temporary application failure"
+                            "description", text ("HTTP " + code)
                             "content",
                             object
                                 [

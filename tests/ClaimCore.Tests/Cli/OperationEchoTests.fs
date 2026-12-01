@@ -15,9 +15,9 @@ open ClaimCore.Wire
 open ClaimCore.Json
 open ClaimCore.TestSupport
 
-let private delivered endpoint input reply =
+let private delivered status endpoint input reply =
     let frame = Frames.create endpoint input |> Result.defaultWith (string >> failtest)
-    use response = new HttpResponseMessage(HttpStatusCode.OK)
+    use response = new HttpResponseMessage(status: HttpStatusCode)
 
     response.Content <-
         new ByteArrayContent(Codec.encode endpoint.Output (RepresentationReply.Data reply))
@@ -44,6 +44,7 @@ let tests =
             [ operation, DeliveryState.Delivered; different, DeliveryState.Uncertain ] do
             let executed =
                 delivered
+                    HttpStatusCode.ServiceUnavailable
                     Api.operationExecute
                     input
                     {
@@ -64,6 +65,7 @@ let tests =
 
             let previewed =
                 delivered
+                    HttpStatusCode.ServiceUnavailable
                     Api.operationPreview
                     input
                     {
@@ -78,6 +80,7 @@ let tests =
 
             let lookedUp =
                 delivered
+                    HttpStatusCode.OK
                     Api.operationGet
                     {
                         OperationLookup.OperationId = operation
