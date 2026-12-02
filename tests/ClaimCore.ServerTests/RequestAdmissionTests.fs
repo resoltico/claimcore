@@ -242,14 +242,39 @@ let private readQueue () =
         Expect.equal admission.ActivePartitions 0 "Active and queued owner references are released"
     }
 
+let private processReadQueue () =
+    task {
+        use admission = new PrincipalAdmission(1, 0)
+        use! holder = acquire admission "holder" RequestWorkload.Read |> admitted
+
+        let queued =
+            [| for index in 1..6 -> acquire admission (string index) RequestWorkload.Read |]
+
+        Expect.isTrue
+            (queued |> Array.forall (fun reader -> not reader.IsCompleted))
+            "Distinct principals wait when all process read permits are in use"
+
+        holder.Dispose()
+
+        for index in 0 .. queued.Length - 1 do
+            use! _reader = queued[index] |> admitted
+
+            for later in index + 1 .. queued.Length - 1 do
+                Expect.isFalse queued[later].IsCompleted "The process read queue promotes FIFO"
+
+        Expect.equal admission.ActivePartitions 0 "All queued principals release their partitions"
+    }
+
 let private readTimeout () =
     task {
-        use admission = new PrincipalAdmission(4, 0)
-        use! _first = acquire admission "timeout" RequestWorkload.Read |> admitted
-        use! _second = acquire admission "timeout" RequestWorkload.Read |> admitted
-        let! timedOut = acquire admission "timeout" RequestWorkload.Read
+        use admission = new PrincipalAdmission(1, 0)
+        use! _holder = acquire admission "holder" RequestWorkload.Read |> admitted
+        let elapsed = Diagnostics.Stopwatch.StartNew()
+        let! timedOut = acquire admission "waiting" RequestWorkload.Read
         Expect.isNone timedOut "The five-second acquire deadline refuses a blocked read"
-        Expect.equal admission.ActiveReads 2L "A timed-out read never acquires a storage permit"
+        Expect.isTrue (elapsed.Elapsed >= TimeSpan.FromSeconds 4.5) "The reader waited for capacity"
+        Expect.equal admission.ActiveReads 1L "A timed-out read never acquires a storage permit"
+        Expect.equal admission.ActivePartitions 1 "A timed-out reader releases its partition"
     }
 
 [<Tests>]
@@ -261,7 +286,10 @@ let tests =
                 "queues eight reads FIFO and cancels queued disconnects"
                 (async { do! readQueue () |> Async.AwaitTask })
             testCaseAsync
-                "expires queued reads after five seconds"
+                "queues distinct principals FIFO at the process read gate"
+                (async { do! processReadQueue () |> Async.AwaitTask })
+            testCaseAsync
+                "expires process read waiters after five seconds"
                 (async { do! readTimeout () |> Async.AwaitTask })
             testCaseAsync
                 "isolates a noisy canonical principal across work classes"

@@ -867,16 +867,27 @@ samples during a collector outage.
 
 ## Request admission
 
-Admission is per Web process. One canonical authenticated principal has two active reads, a FIFO of
-eight queued reads and one active write. Queued reads wait at most five seconds; cancellation removes
-them. Caller-supplied IDs/headers cannot choose another admission identity. Completed identities leave
-no partition-cache entry.
+Each Web process admits at most 256 requests at once. Each authenticated principal can hold 16
+in-flight requests. The host checks that limit before reading a body and holds the slot through
+response completion. Unauthenticated API requests do not read a body. The 64 KiB JSON cap bounds
+concurrent retained JSON payloads to 16 MiB. Uploads have separate transfer budgets.
 
-Ordinary cookie authentication has two active slots and an eight-request FIFO. Each acquisition waits
-at most two seconds, cancelled by client disconnect, host stop or disposal. The wait deadline ends on
-promotion; active provider cleanup still owns its permit. Bearer and interactive authentication each
-have separate two-slot budgets with immediate refusal. Authentication capacity is released before
-actor work or actor-post reacquisition. Queue exhaustion or expiry returns overload, never a sign-out.
+One principal can run two reads and queue another eight reads in arrival order. The process read
+queue also admits requests in arrival order. A read can wait up to five seconds across both
+queues. One principal can have one active write. Cancellation removes queued requests, and
+completed requests release their principal partitions. Caller-supplied IDs and headers cannot
+select a different principal.
+
+Cookie, bearer and interactive authentication each have two active slots. Each has a queue sized
+to the ingress limit and a two-second deadline for promotion. Disconnect, host stop and disposal
+cancel the wait. The wait deadline ends on promotion. The provider owns its slot through cleanup.
+Each request takes one authentication slot for provider work, before actor work starts. A full or
+expired queue returns overload.
+
+Sign-in starts with a burst of 60 requests and refills one request per second. Set
+`CLAIMCORE_WEB_LOGIN_PERMITS` to an integer from 1 to 600 to set both the burst and the number of
+requests replenished per minute. A refused browser sign-in returns a recovery page with status 429
+and `Retry-After`. Apply per-address limits at the edge, where the original address is available.
 
 The browser dispatches directly and cancels obsolete reads. A 429 produces a busy notice; reads are not
 automatically retried. `Retry-After: 1` is a hint, not a larger admission allowance.

@@ -24,7 +24,7 @@ const clock = () => {
   };
 };
 
-it("continues as soon as the real fixed window admits a request", async () => {
+it("continues as soon as the token bucket admits a request", async () => {
   const time = clock();
   let calls = 0;
   await waitForLoginPermit(() => Promise.resolve(++calls === 3 ? 302 : 429), time.pause, time.now);
@@ -112,50 +112,41 @@ it("never gives the HTTP client a zero or negative timeout at the deadline", asy
   expect(calls).toBe(1);
 });
 
-const rateLimited = { hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } };
-const jsonHeaders = { "content-type": "application/json; charset=utf-8" };
-it("accepts only a real redirect or a typed not-started rate refusal", () => {
-  expect(loginAdmissionStatus(302, { location: "https://issuer.example/authorize" }, null)).toBe(
-    302,
+const recovery = '<h1 id="sign-in-incomplete" data-sign-in-rate-limited>ClaimCore is busy.</h1>';
+const htmlHeaders = { "content-type": "text/html; charset=utf-8", "retry-after": "1" };
+it("accepts a real redirect or the marked sign-in recovery document", () => {
+  expect(loginAdmissionStatus(302, { location: "https://issuer.example/authorize" }, "")).toBe(302);
+  expect(loginAdmissionStatus(429, htmlHeaders, recovery)).toBe(429);
+  expect(() => loginAdmissionStatus(429, htmlHeaders, "<h1>Other page</h1>")).toThrow(
+    "E2E_LOGIN_ADMISSION_429",
   );
-  expect(loginAdmissionStatus(429, jsonHeaders, rateLimited)).toBe(429);
-  for (const payload of [
-    null,
-    {},
-    { hostFailure: { code: "RATE_LIMITED", phase: "STARTED_UNCONFIRMED" } },
-    { hostFailure: { code: "INTERNAL", phase: "NOT_STARTED" } },
-    { hostFailure: { ...rateLimited.hostFailure, extra: true } },
-  ]) {
-    expect(() => loginAdmissionStatus(429, jsonHeaders, payload)).toThrow(
-      "E2E_LOGIN_ADMISSION_429",
-    );
+  for (const delay of ["", "0", "NaN", "-1", "1.5"]) {
+    expect(() =>
+      loginAdmissionStatus(429, { ...htmlHeaders, "retry-after": delay }, recovery),
+    ).toThrow("E2E_LOGIN_ADMISSION_429");
   }
 });
 it("rejects unrelated statuses, media types and a redirect with no location", () => {
   for (const status of [200, 301, 303, 307, 308, 400, 401, 403, 404, 500, 503]) {
-    expect(() => loginAdmissionStatus(status, jsonHeaders, rateLimited)).toThrow(
+    expect(() => loginAdmissionStatus(status, htmlHeaders, recovery)).toThrow(
       `E2E_LOGIN_ADMISSION_${status}`,
     );
   }
-  for (const media of ["", "text/html", "text/plain", "application/jsonp"]) {
-    expect(() => loginAdmissionStatus(429, { "content-type": media }, rateLimited)).toThrow(
-      "E2E_LOGIN_ADMISSION_429",
-    );
+  for (const media of ["", "application/json", "text/plain", "text/htmlp"]) {
+    expect(() =>
+      loginAdmissionStatus(429, { ...htmlHeaders, "content-type": media }, recovery),
+    ).toThrow("E2E_LOGIN_ADMISSION_429");
   }
-  expect(() => loginAdmissionStatus(302, {}, null)).toThrow("E2E_LOGIN_CHALLENGE_LOCATION_MISSING");
+  expect(() => loginAdmissionStatus(302, {}, "")).toThrow("E2E_LOGIN_CHALLENGE_LOCATION_MISSING");
 });
-it("never retries a malformed 429 as if it were a genuine limiter refusal", async () => {
+it("never retries unrelated HTML as if it were a limiter refusal", async () => {
   const time = clock();
   let calls = 0;
   await expect(
     waitForLoginPermit(
       () => {
         calls++;
-        return Promise.resolve(
-          loginAdmissionStatus(429, jsonHeaders, {
-            hostFailure: { code: "RATE_LIMITED", phase: "STARTED_UNCONFIRMED" },
-          }),
-        );
+        return Promise.resolve(loginAdmissionStatus(429, htmlHeaders, "<h1>Other page</h1>"));
       },
       time.pause,
       time.now,
@@ -210,7 +201,7 @@ it("propagates navigation failure and bounds an unfinished refusal body", async 
   });
   const response = {
     status: () => 429,
-    headers: () => jsonHeaders,
+    headers: () => htmlHeaders,
     body: () => Promise.withResolvers<never>().promise,
   };
   const read = readLoginAdmission(Promise.resolve(response), Promise.resolve(), deadline);

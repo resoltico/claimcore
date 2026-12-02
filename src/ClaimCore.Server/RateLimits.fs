@@ -6,12 +6,16 @@ open ClaimCore.Presentation
 
 
 open System
+open System.Globalization
+open System.Text
+open System.Text.Encodings.Web
 open System.Threading
 open System.Threading.RateLimiting
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.RateLimiting
+open Microsoft.Extensions.Primitives
 open Microsoft.Extensions.Hosting
 open Microsoft.Extensions.DependencyInjection
 open ClaimCore.Server.Composition
@@ -32,29 +36,27 @@ type internal DynamicIngress() =
 
 type internal AuthenticationAdmission(stopping: CancellationToken) =
     let cookie =
-        AdmissionLease.limiter
-            AdmissionPolicy.cookieAuthentication
-            AdmissionPolicy.queuedCookieAuthentication
+        AdmissionLease.limiter AdmissionPolicy.cookieAuthentication AdmissionPolicy.ingress
 
-    let bearer = AdmissionLease.limiter AdmissionPolicy.bearerAuthentication 0
-    let interactive = AdmissionLease.limiter AdmissionPolicy.interactiveAuthentication 0
+    let bearer =
+        AdmissionLease.limiter AdmissionPolicy.bearerAuthentication AdmissionPolicy.ingress
+
+    let interactive =
+        AdmissionLease.limiter AdmissionPolicy.interactiveAuthentication AdmissionPolicy.ingress
+
     let closed = new CancellationTokenSource()
     let closure = closed.Token
     let mutable disposed = 0
 
     member _.Run(context: HttpContext, action: IDisposable -> Task<'value>) =
         task {
-            let queued =
-                not (AuthMiddleware.interactiveRequest context.Request.Path)
-                && RequestGate.credentialMode context <> CredentialMode.Bearer
-
             let gate, limiter =
                 if AuthMiddleware.interactiveRequest context.Request.Path then
                     AdmissionGate.Interactive, interactive
-                elif queued then
-                    AdmissionGate.Cookie, cookie
-                else
+                elif RequestGate.credentialMode context = CredentialMode.Bearer then
                     AdmissionGate.Bearer, bearer
+                else
+                    AdmissionGate.Cookie, cookie
 
             let client = context.RequestAborted
 
@@ -76,14 +78,8 @@ type internal AuthenticationAdmission(stopping: CancellationToken) =
                             )
 
                         try
-                            if queued then
-                                deadline.CancelAfter AdmissionPolicy.authenticationQueueWait
-
-                            let! lease =
-                                if queued then
-                                    limiter.AcquireAsync(1, waiting.Token).AsTask()
-                                else
-                                    Task.FromResult(limiter.AttemptAcquire 1)
+                            deadline.CancelAfter AdmissionPolicy.authenticationQueueWait
+                            let! lease = limiter.AcquireAsync(1, waiting.Token)
                             // The waiting deadline must never become an active provider-work deadline.
                             deadline.CancelAfter Timeout.InfiniteTimeSpan
 
@@ -144,14 +140,44 @@ type internal AuthenticationAdmission(stopping: CancellationToken) =
 
 
 module internal RateLimits =
-    let private busy context =
-        task {
-            HttpHeaders.noStore context
+    let private rateLimited = HostFailureReason.RateLimited
+    let private recoveryKey = "host." + HostFailureReason.code rateLimited
 
-            do!
-                (RouteSupport.hostFailure context HostFailureReason.RateLimited)
-                    .ExecuteAsync(context)
-        }
+    let private recoveryHeading =
+        lazy
+            (let messages, _ = LocalizationPolicy.load "en" [ NativeCatalog.core "en" ] []
+             HtmlEncoder.Default.Encode messages[recoveryKey])
+
+    let private busyWithRetry (seconds: string) (context: HttpContext) : Task =
+        if
+            AuthMiddleware.loginRequest context.Request.Path
+            && HttpMethods.IsGet context.Request.Method
+        then
+            context.Response.StatusCode <- HostFailureReason.status rateLimited
+            context.Response.Headers.RetryAfter <- StringValues seconds
+            RequestLog.hostReason rateLimited context
+
+            let assets = context.RequestServices.GetRequiredService<PublicAssets.Inventory>()
+            let document = Encoding.UTF8.GetString assets.Recovery
+            let start = "<h1 id=\"sign-in-incomplete\">"
+            let heading = document.IndexOf(start, StringComparison.Ordinal)
+
+            let recovery =
+                if heading < 0 then
+                    invalidOp "The sign-in recovery document is missing its heading."
+
+                let finish = document.IndexOf("</h1>", heading, StringComparison.Ordinal)
+
+                document[.. heading - 1]
+                + "<h1 id=\"sign-in-incomplete\" data-sign-in-rate-limited>"
+                + recoveryHeading.Value
+                + document[finish..]
+
+            AuthMiddleware.writeRecovery context (Encoding.UTF8.GetBytes recovery)
+        else
+            (RouteSupport.hostFailure context rateLimited).ExecuteAsync context
+
+    let private busy = busyWithRetry "1"
 
     let ingress (context: HttpContext) (next: RequestDelegate) : Task =
         task {
@@ -166,33 +192,40 @@ module internal RateLimits =
         }
 
     /// Register on the root builder so WebApplication cannot insert authentication ahead of guards.
-    /// Ordinary authentication releases before actor work; interactive handlers retain their owner.
+    /// Cookie authentication releases before actor work; interactive handlers retain their owner.
+    /// A pure bearer request authenticates inside the actor endpoint after verifying its shape.
     let authentication (application: WebApplication) =
         let capacityKey = obj ()
+
+        let bearer (context: HttpContext) =
+            not (AuthMiddleware.interactiveRequest context.Request.Path)
+            && RequestGate.credentialMode context = CredentialMode.Bearer
 
         application.Use(
             Func<HttpContext, RequestDelegate, Task>(fun context next ->
                 task {
-                    let budget =
-                        context.RequestServices.GetRequiredService<AuthenticationAdmission>()
+                    if bearer context then
+                        do! next.Invoke context
+                    else
+                        let budget =
+                            context.RequestServices.GetRequiredService<AuthenticationAdmission>()
 
-                    let! result =
-                        budget.Run(
-                            context,
-                            fun owner ->
-                                task {
-                                    context.Items[capacityKey] <- owner
+                        let! result =
+                            budget.Run(
+                                context,
+                                fun owner ->
+                                    task {
+                                        context.Items[capacityKey] <- owner
 
-                                    try
-                                        do! next.Invoke context
-                                    finally
-                                        context.Items.Remove capacityKey |> ignore
-                                }
-                        )
+                                        try
+                                            do! next.Invoke context
+                                        finally
+                                            context.Items.Remove capacityKey |> ignore
+                                    }
+                            )
 
-                    if result.IsNone then
-                        do! busy context
-
+                        if result.IsNone then
+                            do! busy context
                 })
         )
         |> ignore
@@ -201,7 +234,9 @@ module internal RateLimits =
 
         application.Use(
             Func<HttpContext, RequestDelegate, Task>(fun context next ->
-                if not (AuthMiddleware.interactiveRequest context.Request.Path) then
+                if
+                    not (bearer context || AuthMiddleware.interactiveRequest context.Request.Path)
+                then
                     match context.Items.TryGetValue capacityKey with
                     | true, (:? IDisposable as owner) -> owner.Dispose()
                     | _ -> invalidOp "Authentication capacity has no request owner."
@@ -214,6 +249,7 @@ module internal RateLimits =
         services.AddSingleton<DynamicIngress>() |> ignore
         services.AddSingleton<AttachmentTransferAdmission>() |> ignore
         services.AddSingleton<CsvDeliveryAdmission>() |> ignore
+        services.AddSingleton<InFlightRequests>() |> ignore
 
         services.AddSingleton<AuthenticationAdmission>(fun provider ->
             new AuthenticationAdmission(
@@ -232,13 +268,27 @@ module internal RateLimits =
 
             options.OnRejected <-
                 Func<OnRejectedContext, CancellationToken, ValueTask>(fun rejected _ ->
-                    ValueTask(busy rejected.HttpContext))
+                    let seconds =
+                        match rejected.Lease.TryGetMetadata MetadataName.RetryAfter with
+                        | true, delay -> max 1 (int (Math.Ceiling delay.TotalSeconds))
+                        | false, _ -> 1
 
-            options.AddFixedWindowLimiter(
+                    ValueTask(
+                        busyWithRetry
+                            (seconds.ToString(CultureInfo.InvariantCulture))
+                            rejected.HttpContext
+                    ))
+
+            options.AddTokenBucketLimiter(
                 "login",
                 fun limiter ->
-                    limiter.PermitLimit <- limits.LoginPermitLimit
-                    limiter.Window <- TimeSpan.FromMinutes(1.)
+                    limiter.TokenLimit <- limits.LoginPermitLimit
+                    limiter.TokensPerPeriod <- 1
+
+                    limiter.ReplenishmentPeriod <-
+                        TimeSpan.FromMinutes(1. / float limits.LoginPermitLimit)
+
+                    limiter.AutoReplenishment <- true
                     limiter.QueueLimit <- 0
             )
             |> ignore)

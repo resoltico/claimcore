@@ -30,15 +30,21 @@ module AuthMiddleware =
     let private signedOutCallbackPath = PathString "/signout-callback-oidc"
     let private remoteSignOutPath = PathString "/signout-oidc"
 
+    let internal loginPath = "/auth/login"
+
+    let internal loginRequest (path: PathString) = path.Equals(PathString loginPath)
+
     let internal interactiveRequest (path: PathString) =
-        [
-            callbackPath
-            signedOutCallbackPath
-            remoteSignOutPath
-            PathString "/auth/login"
-        ]
+        [ callbackPath; signedOutCallbackPath; remoteSignOutPath; PathString loginPath ]
         |> List.exists (fun candidate ->
             String.Equals(candidate.Value, path.Value, StringComparison.OrdinalIgnoreCase))
+
+    let internal writeRecovery (context: HttpContext) (document: byte array) =
+        context.Response.ContentType <- "text/html; charset=utf-8"
+        context.Response.Headers["Referrer-Policy"] <- "no-referrer"
+        HttpHeaders.noStore context
+        context.Response.ContentLength <- Nullable(int64 document.Length)
+        context.Response.Body.WriteAsync(document, context.RequestAborted).AsTask()
 
     let private acceptedAlgorithms =
         [| SecurityAlgorithms.RsaSha256; SecurityAlgorithms.RsaSsaPssSha256 |]
@@ -222,19 +228,10 @@ module AuthMiddleware =
                     |> Option.map HostFailureReason.status
                     |> Option.defaultValue StatusCodes.Status401Unauthorized
 
-                context.Response.ContentType <- "text/html; charset=utf-8"
-                context.Response.Headers["Referrer-Policy"] <- "no-referrer"
-                HttpHeaders.noStore context.HttpContext
-
                 let inventory =
                     context.HttpContext.RequestServices.GetRequiredService<PublicAssets.Inventory>()
 
-                let recovery = inventory.Recovery
-                context.Response.ContentLength <- Nullable(int64 recovery.Length)
-
-                context.Response.Body
-                    .WriteAsync(recovery, context.HttpContext.RequestAborted)
-                    .AsTask())
+                writeRecovery context.HttpContext inventory.Recovery)
 
     let private bearer
         (syntheticRoot: X509Certificate2 option)

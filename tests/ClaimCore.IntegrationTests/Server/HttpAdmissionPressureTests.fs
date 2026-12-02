@@ -627,29 +627,18 @@ let private qualify () =
                     4
                     "Only admitted provider holders remain resident"
 
-                for _ in 1..80 do
-                    let! cookie = login host ("bounded-churn-" + Guid.NewGuid().ToString("N"))
+                let! cookie = login host "queued-process-reader"
 
-                    let! status, _ =
-                        send
-                            host
-                            cookie
-                            fixture.InstallationId
-                            "context"
-                            (json "{}")
-                            CancellationToken.None
+                let queued =
+                    send
+                        host
+                        cookie
+                        fixture.InstallationId
+                        "context"
+                        (json "{}")
+                        CancellationToken.None
 
-                    Expect.equal
-                        status
-                        429
-                        "Additional valid protected identities cannot enlarge the process workload budget"
-
-                    Expect.equal
-                        admission.ActivePartitions
-                        4
-                        "Rejected identities leave no retained partition state"
-
-                let! status, _ =
+                let lookup =
                     send
                         host
                         normal
@@ -663,10 +652,19 @@ let private qualify () =
                         ))
                         CancellationToken.None
 
-                Expect.equal
-                    status
-                    429
-                    "Lookup cannot bypass the process read budget during principal churn"
+                do!
+                    awaitCondition "Distinct principals queue at the process read gate" (fun () ->
+                        admission.ActivePartitions = 6)
+
+                Expect.equal admission.ActiveReads 4L "Queued reads retain the process permit bound"
+                Expect.isFalse queued.IsCompleted "The extra reader still waits for a permit"
+                Expect.isFalse lookup.IsCompleted "Lookup cannot bypass the process read queue"
+                release.TrySetResult() |> ignore
+
+                let! queuedStatus, _ = queued
+                let! lookupStatus, _ = lookup
+                Expect.equal queuedStatus 200 "An ordinary queued read runs after promotion"
+                Expect.equal lookupStatus 200 "Lookup runs after promotion"
             finally
                 probe.ContextRelease <- None
                 release.TrySetResult() |> ignore

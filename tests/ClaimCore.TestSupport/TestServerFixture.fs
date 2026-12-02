@@ -50,7 +50,7 @@ let limits =
     {
         CorePermitLimit = 4
         CoreQueueLimit = 8
-        LoginPermitLimit = 5
+        LoginPermitLimit = 60
     }
 
 let configuration certificate =
@@ -242,7 +242,9 @@ let publishedInventory directory (buildAssets: (string * byte array) list) =
     let documents =
         [
             "index.html", entry "<!doctype html><title>Synthetic ClaimCore</title>"
-            "auth-recovery.html", entry "<!doctype html><main>Synthetic recovery</main>"
+            "auth-recovery.html",
+            entry
+                "<!doctype html><main><h1 id=\"sign-in-incomplete\">Synthetic recovery</h1></main>"
             scripts, $"globalThis.fixtureContract = \"{ContractIdentity.value}\";"
             "LICENSE.txt", "Synthetic license"
             "PROJECT-NOTICE.md", "# Synthetic project notice"
@@ -333,6 +335,7 @@ type Host
         serviceSetup |> Option.iter (fun configure -> configure builder.Services)
 
     let files = PublicAssets.Inventory assets
+    do builder.Services.AddSingleton files |> ignore
     let application = builder.Build()
 
     do

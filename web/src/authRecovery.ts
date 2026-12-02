@@ -18,7 +18,9 @@ void loadLanguage(preferences.language)
     }
     document.documentElement.lang = preferences.language;
     document.documentElement.dir = languageDirection(preferences.language);
-    heading.textContent = translate(preferences, "ui.signInIncomplete");
+    heading.textContent = heading.hasAttribute("data-sign-in-rate-limited")
+      ? translate(preferences, "host.RATE_LIMITED")
+      : translate(preferences, "ui.signInIncomplete");
     if (persistence.kind === "incompatible") {
       const warning = document.createElement("p");
       warning.setAttribute("role", "status");

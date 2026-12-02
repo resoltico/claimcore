@@ -319,7 +319,7 @@ let private cookieQueue () =
 
         let queued =
             [|
-                for index in 0..7 ->
+                for index in 0 .. AdmissionPolicy.ingress - 1 ->
                     budget.Run(
                         context (),
                         fun _ ->
@@ -330,17 +330,21 @@ let private cookieQueue () =
 
         Expect.isTrue
             (queued |> Array.forall (fun work -> not work.IsCompleted))
-            "All eight wait without running callbacks"
+            "The ingress-sized queue waits without running callbacks"
 
         let! excess = budget.Run(context (), fun _ -> failtest "Full queue entered provider")
-        Expect.isNone excess "The ninth waiter is rejected immediately"
+        Expect.isNone excess "A request beyond the ingress-sized queue is rejected immediately"
         first.Dispose()
         let! values = Task.WhenAll queued
-        Expect.equal (entered |> Seq.toList) [ 0..7 ] "Oldest queued requests are promoted first"
+
+        Expect.equal
+            (entered |> Seq.toList)
+            [ 0 .. AdmissionPolicy.ingress - 1 ]
+            "Oldest queued requests are promoted first"
 
         Expect.equal
             (values |> Array.toList)
-            ([ 0..7 ] |> List.map Some)
+            ([ 0 .. AdmissionPolicy.ingress - 1 ] |> List.map Some)
             "Every admitted callback completes"
         // Two live permits are retained; the first owner above has been released once.
         use! replacement = holdAuthentication budget (context ())
