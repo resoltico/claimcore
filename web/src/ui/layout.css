@@ -118,6 +118,10 @@
   }
 
   @media (width >= 64rem) {
+    .task-field-grid > :not(.task-field-wide, :only-child) .field-label-row {
+      min-block-size: calc(2 * var(--text-sm) * var(--line-body));
+    }
+
     .case-fact-groups {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -348,6 +352,65 @@
 }
 
 @layer layout {
+  @media (min-width: 80rem) {
+    .workspace-main:has(.worklist) {
+      --gutter: var(--space-4);
+    }
+
+    .worklist .data-table table {
+      --secondary-cell-display: table-cell;
+      --stack-display: none;
+      --measure-text: 12rem;
+    }
+
+    .worklist .data-table td {
+      font-size: var(--text-xs);
+    }
+
+    .worklist .data-table .chip {
+      --chip-padding-inline: var(--space-1);
+    }
+
+    .worklist .data-table .actor-identity {
+      gap: var(--space-1);
+    }
+
+    .worklist .data-table .actor-identity .person-avatar {
+      inline-size: var(--space-5);
+      block-size: var(--space-5);
+    }
+
+    .worklist .data-table td[data-column="caseReference"] .identifier-value {
+      white-space: nowrap;
+    }
+
+    .worklist .data-table td:is([data-column="policyNumber"], [data-column="caseReference"]) {
+      --measure-identifier: none;
+    }
+
+    .worklist .data-table td[data-column="claimants"] {
+      --measure-text: 6rem;
+    }
+
+    .worklist .data-table td[data-column="nextReminder"] {
+      --measure-text: 7rem;
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .workspace-shell {
+      grid-template-columns: calc(var(--size-sidebar) - var(--space-7)) minmax(0, 1fr);
+    }
+
+    .workspace-main:has(.worklist) {
+      --gutter: var(--space-2);
+    }
+
+    .workspace-sidebar .shell-business-date {
+      white-space: normal;
+    }
+  }
+
   @container data-table (width >= 64rem) {
     .data-table table {
       --table-layout: wide;
@@ -373,6 +436,13 @@
     }
   }
 
+  @container data-table (width >= 64rem) {
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
+      inline-size: 28%;
+      --measure-chips: 22rem;
+    }
+  }
+
   @container data-table (width >= 69rem) {
     /* Prefer one line for chip groups while retaining their measure and the table's minimum widths. */
     .data-table
@@ -381,6 +451,57 @@
       ) {
       inline-size: 31%;
       --measure-chips: 22rem;
+    }
+
+    /* Keep room for both external references and the reminder, even beside a multi-chip status. */
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 20%;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 9%;
+    }
+
+    .worklist
+      .data-table
+      table:not(:has(td[data-column="headline"] .chip-list > :nth-child(3)))
+      :is(td, th)[data-column="nextReminder"] {
+      inline-size: 12%;
+      --measure-text: 9rem;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(2)) {
+      inline-size: 16%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
+      inline-size: 29.5%;
+    }
+
+    .worklist .data-table td[data-column="headline"] .chip {
+      --chip-padding-inline: calc(var(--space-1) / 2);
+    }
+
+    .worklist .data-table td[data-column="headline"] .chip-list:has(> :nth-child(3)) {
+      min-inline-size: min(20rem, 27.5cqi);
+    }
+  }
+
+  @container data-table (width >= 73rem) {
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 22%;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 10%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
+      inline-size: 27%;
+
+      .chip-list:has(> :nth-child(3)) {
+        min-inline-size: 19.5rem;
+      }
     }
   }
 

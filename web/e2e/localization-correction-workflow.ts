@@ -18,7 +18,7 @@ type CaseSubmission = Extract<
 import { expect, type Page } from "@playwright/test";
 import { startAct } from "./case-workflow";
 import { browserRequest, sessionToken, installationId } from "./session-helpers";
-import { selectLanguage } from "./localization-support";
+import { selectFormat, selectLanguage } from "./localization-support";
 export type Modes = Readonly<{
   registration: "KEEP" | "UPDATE";
   decision: "KEEP" | "UPDATE" | "CLEAR";
@@ -264,6 +264,7 @@ export const paidCase = async (page: Page, status: "OPENED" | "CLOSED") => {
 };
 export const chooseGroups = async (page: Page, modes: Modes, language: "en" | "lv" | "ar") => {
   await selectLanguage(page, language);
+  await selectFormat(page, "en-GB");
   await startAct(page, "case.correct", language);
   if (modes.decision === "CLEAR") {
     await chooseChoice(page, "group:decision", "CLEAR");
@@ -271,20 +272,15 @@ export const chooseGroups = async (page: Page, modes: Modes, language: "en" | "l
   const replacements = {
     registration: {
       policyNumber: "A\u0308 العربية\u200D <tag>",
-      claimedAmount: "1.0000",
+      claimedAmount: "1.00",
     },
     decision: {
       paymentDecisionDate: "2026-09-04",
-      payableAmount: modes.payable ?? "400.2500",
-      payableCurrency: "EUR",
+      payableAmount: modes.payable ?? "400.25",
     },
   };
   for (const group of ["registration", "decision"] as const) {
     if (modes[group] === "UPDATE") {
-      for (const name of Object.keys(replacements[group])) {
-        const selected = page.locator(`input[data-selects-fields~="${name}"]`);
-        await selected.check();
-      }
       for (const [name, value] of Object.entries(replacements[group])) {
         await fillControl(page.locator(`[data-field-name="${name}"]:not(.field-row)`), value);
       }
@@ -354,7 +350,7 @@ export const expectResultFields = (
     KEEP: before.fields.finance.decision,
     UPDATE: {
       paymentDecisionDate: "2026-09-04",
-      payableAmount: modes.payable === "200.2500" ? "200.25" : "400.25",
+      payableAmount: modes.payable ?? "400.25",
       payableCurrency: "EUR",
     },
     CLEAR: null,

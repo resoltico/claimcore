@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { endpointResponse } from "../../support/transport-response.fixtures";
 import { consumerContractIdentity } from "@contracts/client";
+import { reportSessionLoss } from "../../../src/session/sessionLoss";
 import { useSession } from "../../../src/session/useSession";
 
 const session = (data: Record<string, unknown>) =>
@@ -218,6 +219,31 @@ it("confirmed session termination advances privacy state without a second deleti
   expect(fetch).toHaveBeenCalledTimes(3);
 });
 
+it("keeps a confirmed self termination ended when an old workspace request also loses admission", async () => {
+  const clearDraft = vi.fn();
+  const suspendDraft = vi.fn();
+  const fetch = vi.mocked(globalThis.fetch);
+  fetch.mockResolvedValueOnce(session({ authenticated: true, antiforgeryToken: "owned" }));
+  const { result } = renderHook(() => useSession(clearDraft, suspendDraft));
+  await waitFor(() => {
+    expect(result.current.state).toEqual({ kind: "authenticated", token: "owned", epoch: 1 });
+  });
+  const reply = Promise.withResolvers<Response>();
+  fetch.mockReturnValueOnce(reply.promise);
+  act(() => {
+    result.current.refreshAfterTermination(1);
+    reportSessionLoss("owned");
+  });
+  expect(result.current.state).toEqual({ kind: "ended", epoch: 1 });
+  expect(clearDraft).toHaveBeenCalledOnce();
+  expect(suspendDraft).not.toHaveBeenCalled();
+  await act(async () => {
+    reply.resolve(session({ authenticated: false, antiforgeryToken: null }));
+    await reply.promise;
+  });
+  expect(result.current.state).toEqual({ kind: "ended", epoch: 2 });
+});
+
 it("publishes authentication and session termination even when the storage getter throws", async () => {
   const storage = vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
     throw new Error("Storage getter denied");
@@ -237,7 +263,7 @@ it("publishes authentication and session termination even when the storage gette
       result.current.refreshAfterTermination(1);
     });
     await waitFor(() => {
-      expect(result.current.state).toMatchObject({ kind: "anonymous", epoch: 2 });
+      expect(result.current.state).toMatchObject({ kind: "ended", epoch: 2 });
     });
   } finally {
     storage.mockRestore();

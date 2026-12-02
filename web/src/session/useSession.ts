@@ -1,3 +1,4 @@
+import { observeSessionLoss } from "./sessionLoss";
 import type { apiEndpoints } from "../api/service";
 import {
   type ApiResult,
@@ -17,6 +18,7 @@ export type SessionState =
   | { kind: "anonymous"; token: string | null; message: Notice | null; epoch: number }
   | { kind: "authenticated"; token: string; epoch: number }
   | { kind: "failure"; message: Notice; epoch: number }
+  | { kind: "ended"; epoch: number }
   | { kind: "signingOut"; message: Notice | null; epoch: number };
 
 type SessionResponse = ServiceResponse<typeof apiEndpoints.session>;
@@ -26,6 +28,11 @@ type LogoutResponse = ServiceResponse<typeof apiEndpoints.sessionLogout>;
 const completedLogout = (result: ApiResult<LogoutResponse>) =>
   result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED"
     ? result.value.outcome.data
+    : null;
+
+const logoutNotice = (data: NonNullable<ReturnType<typeof completedLogout>>): Notice | null =>
+  data.kind === "LOCAL_ONLY" && data.reason !== "NO_PROVIDER_SESSION"
+    ? { kind: "diagnostic", diagnostic: { code: data.reason, phase: "NOT_STARTED" } }
     : null;
 
 const needsLogoutRefresh = (result: ApiResult<LogoutResponse>): boolean =>
@@ -92,7 +99,10 @@ const unconfirmedLogout: Notice = {
   diagnostic: { code: "LOGOUT_UNCONFIRMED", phase: null },
 };
 
-export const useSession = () => {
+export const useSession = (
+  clearDraft?: () => void,
+  suspendDraft?: (epoch: number, refusedOperation?: string) => void,
+) => {
   const [state, setState] = useState<SessionState>({ kind: "loading", epoch: 0 });
   const epoch = useRef(0);
   const requestSerial = useRef(0);
@@ -100,6 +110,7 @@ export const useSession = () => {
   const signingOut = useRef(false);
   const logoutPending = useRef(storedLogoutPending());
   const logoutToken = useRef<string | null>(null);
+  const ended = useRef(false);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (signingOut.current) {
@@ -125,8 +136,13 @@ export const useSession = () => {
       markSignedOut();
       setState({ ...next, message: unconfirmedLogout });
     } else {
-      setState(next);
+      setState(
+        ended.current && next.kind !== "authenticated"
+          ? { kind: "ended", epoch: next.epoch }
+          : next,
+      );
       if (next.kind === "authenticated") {
+        ended.current = false;
         resetSignIn();
       }
     }
@@ -140,12 +156,47 @@ export const useSession = () => {
     };
   }, [refresh]);
 
+  useEffect(() => {
+    if (state.kind !== "authenticated") {
+      return;
+    }
+    return observeSessionLoss((credential, refusedOperation) => {
+      if (credential !== state.token || signingOut.current || ended.current) {
+        return;
+      }
+      ended.current = true;
+      suspendDraft?.(state.epoch, refusedOperation);
+      requestSerial.current += 1;
+      read.current?.abort();
+      setState({ kind: "ended", epoch: nextEpoch(epoch) });
+    });
+  }, [state, suspendDraft]);
+
+  useEffect(() => {
+    if (state.kind !== "ended") {
+      return;
+    }
+    const check = () => {
+      if (document.visibilityState === "visible") {
+        void refresh();
+      }
+    };
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [state.kind, refresh]);
+
   const logout = async (): Promise<void> => {
     const token = state.kind === "authenticated" ? state.token : logoutToken.current;
     if (token === null || signingOut.current) {
       return;
     }
     signingOut.current = true;
+    ended.current = false;
+    clearDraft?.();
     logoutPending.current = true;
     logoutToken.current = token;
     storeLogoutPending(true);
@@ -175,13 +226,7 @@ export const useSession = () => {
     logoutPending.current = false;
     logoutToken.current = null;
     storeLogoutPending(false);
-    const message =
-      data.kind === "LOCAL_ONLY" && data.reason !== "NO_PROVIDER_SESSION"
-        ? {
-            kind: "diagnostic" as const,
-            diagnostic: { code: data.reason, phase: "NOT_STARTED" as const },
-          }
-        : null;
+    const message = logoutNotice(data);
     setState({ kind: "anonymous", token: null, message, epoch: logoutEpoch });
     markSignedOut();
     if (data.kind === "PROVIDER") {
@@ -191,7 +236,10 @@ export const useSession = () => {
 
   const refreshAfterTermination = (expectedEpoch: number): void => {
     if (epoch.current === expectedEpoch) {
+      ended.current = true;
+      clearDraft?.();
       markSignedOut();
+      setState({ kind: "ended", epoch: expectedEpoch });
       void refresh();
     }
   };

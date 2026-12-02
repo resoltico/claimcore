@@ -31,7 +31,7 @@ module DisclosureTrailScreen =
     let private subjects format values =
         values |> List.map format |> String.concat "\n" |> PresentedValue.Narrative
 
-    let private columns =
+    let private columns accounts cases =
         [
             column
                 "recordedAt"
@@ -39,12 +39,19 @@ module DisclosureTrailScreen =
                 Prominence.Primary
                 false
                 (fun (item: RecordedDisclosure) -> PresentedValue.Instant item.RecordedAt)
-            column "actorId" "input.actorId.label" Prominence.Primary false (fun item ->
-                identifier ActorId.format item.Event.ActorId)
+            column "actorId" "label.account" Prominence.Primary false (fun item ->
+                Map.tryFind item.Event.ActorId accounts
+                |> Option.map PresentedValue.Actor
+                |> Option.defaultWith (fun () -> identifier ActorId.format item.Event.ActorId))
             column "kind" "input.disclosureKind.label" Prominence.Primary false (fun item ->
                 code DisclosureKind.vocabulary item.Event.Kind)
-            column "caseId" "input.caseId.label" Prominence.Secondary false (fun item ->
-                optional (identifier CaseId.format) item.Event.CaseId)
+            column "caseId" "subject.CASE.label" Prominence.Secondary false (fun item ->
+                optional
+                    (fun id ->
+                        Map.tryFind id cases
+                        |> Option.map (identifier CaseReference.format)
+                        |> Option.defaultWith (fun () -> identifier CaseId.format id))
+                    item.Event.CaseId)
             column "attachmentId" "field.attachmentId.label" Prominence.Secondary false (fun item ->
                 optional (identifier AttachmentId.format) item.Event.AttachmentId)
             column "outcome" "label.disclosureOutcome" Prominence.Secondary false (fun item ->
@@ -60,13 +67,13 @@ module DisclosureTrailScreen =
                 "label.disclosedCases"
                 Prominence.Secondary
                 false
-                (pageField (subjects CaseId.format) _.Cases)
+                (pageField (List.length >> int64 >> PresentedValue.Count) _.Cases)
             column
                 "people"
                 "label.disclosedPeople"
                 Prominence.Secondary
                 false
-                (pageField (subjects ActorId.format) _.People)
+                (pageField (List.length >> int64 >> PresentedValue.Count) _.People)
             column
                 "exportQuery"
                 "label.disclosureExportQuery"
@@ -88,16 +95,76 @@ module DisclosureTrailScreen =
         ]
 
     let view (value: DisclosureTrailPage) =
+        let accounts =
+            value.ActingAccounts
+            |> List.map (fun account -> account.ActorId, account)
+            |> Map.ofList
+
+        let cases =
+            value.ReadableCases
+            |> List.map (fun item -> item.CaseId, item.CaseReference)
+            |> Map.ofList
+
+        let columns = columns accounts cases
+
+        let detail =
+            [
+                column "actorId" "input.actorId.label" Prominence.Detail false (fun item ->
+                    identifier ActorId.format item.Event.ActorId)
+                column "caseId" "input.caseId.label" Prominence.Detail false (fun item ->
+                    optional (identifier CaseId.format) item.Event.CaseId)
+                yield!
+                    columns
+                    |> List.filter (fun column ->
+                        match column.Key with
+                        | "attachmentId"
+                        | "exportQuery"
+                        | "exportSelection"
+                        | "exportRowCount" -> true
+                        | _ -> false)
+            ]
+
+        let disclosed item =
+            [
+                match item.Event.Page with
+                | Some page ->
+                    if not page.Cases.IsEmpty then
+                        yield
+                            ScreenEntries.value
+                                "cases"
+                                "label.disclosedCases"
+                                Prominence.Detail
+                                (subjects CaseId.format page.Cases)
+
+                    if not page.People.IsEmpty then
+                        yield
+                            ScreenEntries.value
+                                "people"
+                                "label.disclosedPeople"
+                                Prominence.Detail
+                                (subjects ActorId.format page.People)
+                | None -> ()
+            ]
+
+        let describe item =
+            let fields =
+                entries detail item
+                |> List.filter (fun entry ->
+                    match entry.Value with
+                    | PresentedValue.Absent _ -> false
+                    | _ -> true)
+
+            Some
+                {
+                    Summary = None
+                    Highlights = []
+                    Sections = [ section "label.technicalDetails" (fields @ disclosed item) ]
+                }
+
         let rows =
             table
                 (fun (item: RecordedDisclosure) -> item.Id.ToString(CultureInfo.InvariantCulture))
-                (fun item ->
-                    Some
-                        {
-                            Summary = None
-                            Highlights = []
-                            Sections = [ section "label.technicalDetails" (entries columns item) ]
-                        })
+                describe
                 columns
                 value.Items
 

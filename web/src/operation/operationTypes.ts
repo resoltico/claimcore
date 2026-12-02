@@ -29,6 +29,7 @@ export type EffectIdentity = {
   target: string;
 };
 export type LocalSource = {
+  readonly reviewedSeeds?: FormValues;
   prepared: PreparedRequest<typeof apiEndpoints.operationExecute>;
   submittedRows: TaskSubmission["submittedRows"];
 };

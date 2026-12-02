@@ -32,8 +32,8 @@ it("renders the supplied nonlinear tracker without deriving completion, dates or
     "step",
   );
   expect(view.container.querySelectorAll("li[data-complete=true]")).toHaveLength(2);
-  expect(view.container).toHaveTextContent("31/10/2026");
-  expect(view.container).toHaveTextContent("04/11/2026");
+  expect(view.container).toHaveTextContent("31 Oct 2026");
+  expect(view.container).toHaveTextContent("4 Nov 2026");
   expect(view.container).toHaveTextContent("100.00 USD");
   expect(view.container.querySelector("li:nth-child(2)")).not.toHaveTextContent("Not recorded");
   expect(view.container.querySelector("li:nth-child(3)")).not.toHaveTextContent("Not recorded");
@@ -68,7 +68,7 @@ it("preserves the complete numeric date and exact amount display scale", () => {
   );
   const time = view.container.querySelector("time")!;
   expect(time).toHaveAttribute("datetime", "0001-01-01");
-  expect(time.textContent).toBe("01/01/0001");
+  expect(time.textContent).toBe("1 Jan 0001");
   expect(view.container).toHaveTextContent("123,456,789,012,345,678.0100 EUR");
 });
 

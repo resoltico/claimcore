@@ -3,8 +3,16 @@ import {
   type OperationBinding,
   type OperationTaskDefinition,
 } from "@contracts/client";
-import { operationTask } from "../protocol/taskCatalog";
+import { operationTask, taskScalar } from "../protocol/taskCatalog";
 import type { FormValues } from "../protocol/forms";
+
+export class InvalidAmountEntry extends Error {
+  readonly field: string;
+  constructor(field: string) {
+    super("Invalid localized amount.");
+    this.field = field;
+  }
+}
 
 type BindingBasis = Readonly<{
   selection?: Extract<OperationBinding, { kind: "WORK" }>["target"];
@@ -108,7 +116,59 @@ export const submissionDefaults = (
   return { ...declaration.defaults, ...result };
 };
 
-/** Editable authored values win; the owner's fixed-seed policy alone permits immutable seeds. */
+const comparisonValue = (
+  input: OperationTaskDefinition["inputs"][number],
+  value: FormValues[string] | undefined,
+) => {
+  if (typeof value !== "string") {
+    return value ?? null;
+  }
+  return taskScalar(input.id)?.scalar.kind === "AMOUNT"
+    ? value.replace(/(\.[0-9]*?)0+$/u, "$1").replace(/\.$/u, "")
+    : value;
+};
+
+const authoredInput = (
+  input: OperationTaskDefinition["inputs"][number],
+  values: FormValues,
+  seeds: FormValues,
+  editable: boolean,
+) => {
+  const saved = seeds[input.id];
+  if (!editable) {
+    return input.fixedSeed ? saved : undefined;
+  }
+  if (!Object.hasOwn(values, input.id)) {
+    return undefined;
+  }
+  const authored = values[input.id];
+  const value = input.clearable && authored === "" ? null : authored;
+  return input.mode === "UPDATE" && comparisonValue(input, value) === comparisonValue(input, saved)
+    ? undefined
+    : value;
+};
+
+const restorePairedSeed = (
+  merged: Record<string, FormValues[string]>,
+  allowed: ReadonlySet<string>,
+  seeds: FormValues,
+  authored: string,
+  peer: string,
+) => {
+  const saved = seeds[peer];
+  if (
+    allowed.has(authored) &&
+    allowed.has(peer) &&
+    Object.hasOwn(merged, authored) &&
+    !Object.hasOwn(merged, peer) &&
+    saved !== null &&
+    saved !== undefined
+  ) {
+    merged[peer] = saved;
+  }
+};
+
+/** Each update carries only differences from its observed seed. Required pairs remain atomic. */
 export const mergeSubmissionInputs = (
   declaration: OperationTaskDefinition,
   values: FormValues,
@@ -117,20 +177,22 @@ export const mergeSubmissionInputs = (
 ): FormValues => {
   const allowed = new Set(editable);
   const merged: Record<string, FormValues[string]> = Object.fromEntries(
-    Object.entries(values).filter(
-      ([key]) =>
-        allowed.has(key) ||
-        declaration.collections.some(
-          (collection) => collection.id === key && allowed.has(collection.input),
-        ),
+    declaration.collections.flatMap((collection) =>
+      allowed.has(collection.input) && Object.hasOwn(values, collection.id)
+        ? [[collection.id, values[collection.id]!]]
+        : [],
     ),
   );
-  for (const [key, value] of Object.entries(seeds)) {
-    if (
-      !allowed.has(key) &&
-      declaration.inputs.some((input) => input.id === key && input.fixedSeed)
-    ) {
-      merged[key] = value;
+  for (const input of declaration.inputs) {
+    const value = authoredInput(input, values, seeds, allowed.has(input.id));
+    if (value !== undefined) {
+      merged[input.id] = value;
+    }
+  }
+  for (const { id, pairedWith } of declaration.inputs) {
+    if (pairedWith !== null) {
+      restorePairedSeed(merged, allowed, seeds, id, pairedWith);
+      restorePairedSeed(merged, allowed, seeds, pairedWith, id);
     }
   }
   return merged;

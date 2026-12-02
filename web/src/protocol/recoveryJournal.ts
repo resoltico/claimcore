@@ -66,7 +66,7 @@ export const journalBeforeSend = async <T>(
   journal: RecoveryJournal,
   record: RecoveryRecord,
   current: () => boolean,
-  send: () => Promise<T>,
+  send: (publication: JournalPublication) => Promise<T>,
   cancelledInScope?: () => boolean,
 ): Promise<PreparedDispatch<T>> => {
   if (!current()) {
@@ -91,5 +91,5 @@ export const journalBeforeSend = async <T>(
     }
     return { kind: "notSent", reason: "stale" };
   }
-  return { kind: "sent", publication, value: await send() };
+  return { kind: "sent", publication, value: await send(publication) };
 };

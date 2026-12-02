@@ -25,7 +25,7 @@ it("renders a supplied additional date without consulting business field declara
     />,
   );
   expect(screen.getByRole("columnheader", { name: "Incident date" })).toBeVisible();
-  expect(screen.getByText("04/11/2026")).toHaveAttribute("dateTime", "2026-11-04");
+  expect(screen.getByText("4 Nov 2026")).toHaveAttribute("dateTime", "2026-11-04");
 });
 it("keeps headers for an empty page", () => {
   render(

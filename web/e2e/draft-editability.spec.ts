@@ -2,7 +2,6 @@ import { documentActions } from "../src/operation/affordances";
 import type { ResponseFor } from "@contracts/client";
 import { acceptanceBanner, expectCaseReadsSettled, openAcceptedReceipt } from "./case-readiness";
 import { fillBusinessField } from "./typed-entry";
-import { registration } from "../tests/support/inputs";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "./fixtures";
 import {
@@ -181,13 +180,7 @@ test("protects exact routed amendment edits on Back while untouched drafts leave
     .first()
     .click();
   await startAct(page, "case.amendRegistration", "en");
-  const selectedFacts = page.locator(".operation-form input[data-selects-fields]");
-  await selectedFacts.first().waitFor({
-    state: "visible",
-  });
-  for (const selected of await selectedFacts.all()) {
-    await selected.check();
-  }
+  await expect(page.locator('.operation-form input[type="checkbox"]')).toHaveCount(0);
   const fields = page.locator(".operation-form [data-field-name]");
   await expect(fields).toHaveCount(8);
   await expect(
@@ -196,9 +189,8 @@ test("protects exact routed amendment edits on Back while untouched drafts leave
       exact: true,
     }),
   ).toBeVisible();
-  for (const name of Object.keys(registration())) {
-    await fillBusinessField(page, name, "");
-  }
+  await fillBusinessField(page, "claimedAmount", "");
+  await expect(page.getByRole("textbox", { name: "Claimed amount", exact: true })).toHaveValue("");
   await page
     .getByRole("dialog")
     .getByRole("button", {

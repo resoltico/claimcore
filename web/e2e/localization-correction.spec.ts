@@ -25,8 +25,8 @@ test.setTimeout(45_000);
 // The mode cross-product is checked with literal serialization oracles in unit tests.
 // These real-boundary cases retain acceptance, refusal, focus guidance and RTL per language.
 const outcomes = [
-  ["UPDATE", "UPDATE", "400.2500"],
-  ["KEEP", "UPDATE", "200.2500"],
+  ["UPDATE", "UPDATE", "400.25"],
+  ["KEEP", "UPDATE", "200.25"],
 ] as const;
 const expectAuthored = (bytes: Buffer, caseId: string, modes: Modes, revision: number) => {
   const authored: unknown = JSON.parse(bytes.toString("utf8"));
@@ -34,8 +34,12 @@ const expectAuthored = (bytes: Buffer, caseId: string, modes: Modes, revision: n
     task: "case.correct",
     binding: { target: { kind: "ID", caseId }, expectedRevision: revision },
     inputs: {
-      ...(modes.registration === "UPDATE" ? { "field:claimedAmount": "1.0000" } : {}),
-      ...(modes.decision === "UPDATE" ? { "field:payableAmount": modes.payable } : {}),
+      ...(modes.registration === "UPDATE"
+        ? { "field:claimedAmount": "1.00", "field:claimedCurrency": "EUR" }
+        : {}),
+      ...(modes.decision === "UPDATE"
+        ? { "field:payableAmount": modes.payable, "field:payableCurrency": "EUR" }
+        : {}),
     },
   });
 };
@@ -91,7 +95,7 @@ const preserveChoice = async (page: Page, modes: Modes) => {
     await expect(control).toHaveAccessibleName(ui(language, "group.decision.label"));
     await expect(control).toHaveAccessibleDescription(correctionHint[language]);
     if (modes.registration === "UPDATE") {
-      await expect(page.locator('input[name="field:claimedAmount"]')).toHaveValue("1.0000");
+      await expect(page.locator('input[name="field:claimedAmount"]')).toHaveValue("1.00");
     }
   }
   expect(requests).toHaveLength(0);
@@ -118,7 +122,7 @@ for (const status of ["CLOSED"] as const) {
         await selectLanguage(page, language);
         if (browserName === "chromium" && language === "en" && registration === "UPDATE") {
           await page.setViewportSize({ width: 1440, height: 1000 });
-          await page.locator('input[data-selects-fields~="policyNumber"]').scrollIntoViewIfNeeded();
+          await page.locator('input[data-field-name="policyNumber"]').scrollIntoViewIfNeeded();
           await page.screenshot({ path: testInfo.outputPath("correction-groups-en-light.png") });
         }
         const pending = await pauseJsonReply(page, "operation.preview");

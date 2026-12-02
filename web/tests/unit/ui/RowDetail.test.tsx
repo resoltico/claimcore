@@ -137,8 +137,8 @@ it("renders exact endpoint-supplied details and typed event arguments without a 
   expect(detail).toHaveTextContent("Server event person was made responsible");
   expect(detail).toHaveTextContent("9,876.5432 EUR");
   expect(detail).toHaveTextContent("123.4567 EUR");
-  expect(detail).toHaveTextContent("03/02/2026");
-  expect(detail).toHaveTextContent("05/04/2026");
+  expect(detail).toHaveTextContent("3 Feb 2026");
+  expect(detail).toHaveTextContent("5 Apr 2026");
   expect(detail.querySelector('[data-entry="old-narrative"] bdi')?.textContent).toBe(
     "Earlier\nexact paragraph",
   );

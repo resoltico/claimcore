@@ -17,10 +17,16 @@ const amountOracle = (whole: string, fraction: string, locale: string) => {
     : `${groups.replaceAll("|", ",")}.${fraction}`;
 };
 const dateOracle = (year: string, month: string, day: string, locale: string) => {
-  if (locale === "ar-EG") {
-    return arabicDigits(`${day}\u200f/${month}\u200f/${year}`);
-  }
-  return locale === "lv-LV" ? `${day}.${month}.${year}` : `${day}/${month}/${year}`;
+  const iso = `${year}-${month}-${day}`;
+  const localizedYear = locale === "ar-EG" ? arabicDigits(year) : year;
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    calendar: "gregory",
+    timeZone: "UTC",
+  })
+    .formatToParts(new Date(`${iso}T00:00:00.000Z`))
+    .map((part) => (part.type === "year" ? localizedYear : part.value))
+    .join("");
 };
 it("preserves canonical values and frozen request identity over 500 seeded display vectors", () => {
   let seed = 739101;

@@ -1,4 +1,5 @@
 import { localeNumbers } from "./localeNumbers";
+import { InvalidAmountEntry } from "../operation/submissionAssembly";
 import { isAmountText } from "../protocol/scalars";
 import { productMetadata } from "../protocol/productMetadata";
 import {
@@ -10,25 +11,33 @@ import {
 import type { OperationTaskDefinition } from "@contracts/client";
 import { taskInput } from "../protocol/taskCatalog";
 
-/** Ambiguous or malformed entry remains authored text for server admission. */
-export const normalizeAmountEntry = (raw: string, locale: string): string => {
+const groupSpaces = /[ \u00a0\u202f]/u;
+
+/** A localized amount has exactly one interpretation in the locale where it was authored. */
+export const normalizeAmountEntry = (raw: string, locale: string): string | null => {
   const { decimal, group, digitValues: digits } = localeNumbers(locale);
   const translated = Array.from(raw, (value) => digits.get(value) ?? value).join("");
   const pieces = translated.split(decimal);
   if (pieces.length > 2) {
-    return raw;
+    return null;
   }
   const whole = pieces[0]!;
-  const groups = group === undefined ? [whole] : whole.split(group);
+  const groups =
+    group === undefined ? [whole] : whole.split(groupSpaces.test(group) ? groupSpaces : group);
   if (
     groups.length > 1 &&
     (!/^[0-9]{1,3}$/u.test(groups[0]!) ||
       groups.slice(1).some((value) => !/^[0-9]{3}$/u.test(value)))
   ) {
-    return raw;
+    return null;
   }
-  const normalized = groups.join("") + (pieces.length === 2 ? `.${pieces[1]}` : "");
-  return isAmountText(normalized) ? normalized : raw;
+  const integer = groups.join("");
+  const [, fraction] = pieces;
+  if (!/^[0-9]+$/u.test(integer) || (fraction !== undefined && !/^[0-9]+$/u.test(fraction))) {
+    return null;
+  }
+  const normalized = integer + (fraction === undefined ? "" : `.${fraction}`);
+  return isAmountText(normalized) ? normalized : null;
 };
 
 const amountPaths = (entry: OperationTaskDefinition): ReadonlySet<string> => {
@@ -59,11 +68,18 @@ export const normalizeAmountValues = (
 ): FormValues => {
   const paths = amountPaths(entry);
   return Object.fromEntries(
-    Object.entries(values).map(([path, value]) => [
-      path,
-      paths.has(path) && isLocalizedAmount(value)
-        ? normalizeAmountEntry(value.text, value.locale)
-        : value,
-    ]),
+    Object.entries(values).map(([path, value]) => {
+      if (!paths.has(path) || !isLocalizedAmount(value)) {
+        return [path, value];
+      }
+      if (value.text === "") {
+        return [path, value.text];
+      }
+      const amount = normalizeAmountEntry(value.text, value.locale);
+      if (amount === null) {
+        throw new InvalidAmountEntry(path);
+      }
+      return [path, amount];
+    }),
   );
 };

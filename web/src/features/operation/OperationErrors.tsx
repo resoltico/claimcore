@@ -1,3 +1,4 @@
+import { SuppliedMessage } from "../../ui/SuppliedMessage";
 import { NoticeView } from "../../presentation/Message";
 import { usePresentation } from "../../presentation/context";
 import { renderCatalogKey } from "../../presentation/messages";
@@ -71,9 +72,20 @@ export const OperationErrors = ({ model }: { model: Model }) => {
   }
   const localIssues = notice.kind === "humanIssues" ? notice.issues : [];
   const issues = model.rejection?.kind === "INPUT" ? model.rejection.issues : localIssues;
+  const boundLocal = issues.length === 0 ? Object.entries(model.fieldErrors) : [];
+  const localTarget = boundLocal.some(([, error]) => error === notice);
   return (
     <div role="alert" tabIndex={-1} data-error-summary>
-      {notice.kind === "humanIssues" ? null : <NoticeView value={notice} />}
+      {localTarget && (
+        <SuppliedMessage
+          message={{
+            messageId: "diagnostic.INVALID_INPUT",
+            arguments: [{ key: "issueCount", value: { kind: "COUNT", value: boundLocal.length } }],
+          }}
+          timeZone="UTC"
+        />
+      )}
+      {!localTarget && notice.kind !== "humanIssues" && <NoticeView value={notice} />}
       {issues.length === 0 ? null : (
         <ul>
           {issues.map((issue) => {
@@ -100,15 +112,13 @@ export const OperationErrors = ({ model }: { model: Model }) => {
           })}
         </ul>
       )}
-      {issues.length === 0
-        ? Object.entries(model.fieldErrors).map(([id, error]) => (
-            <p key={id}>
-              <SummaryLink target={id}>
-                <NoticeView value={error} />
-              </SummaryLink>
-            </p>
-          ))
-        : null}
+      {boundLocal.map(([id, error]) => (
+        <p key={id}>
+          <SummaryLink target={id}>
+            <NoticeView value={error} />
+          </SummaryLink>
+        </p>
+      ))}
     </div>
   );
 };

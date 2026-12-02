@@ -1,3 +1,4 @@
+import { Page } from "../ui/Page";
 import { DocumentTitleScope, useDocumentTitle } from "../hooks/useDocumentTitle";
 import { WorkDialog } from "../ui/WorkDialog";
 import { Button } from "../ui/Button";
@@ -45,6 +46,17 @@ import { CaseReport } from "../features/work/worklist/SummaryBand";
 import { CaseList } from "../features/work/CaseList";
 import { MissingPage } from "./MissingPage";
 import type { OperationEditor as OperationEditorType } from "../features/operation/OperationEditor";
+
+const AccountSelectionRecovery = () => {
+  const p = usePresentation();
+  const heading = useId();
+  return (
+    <Page id={heading} title={p.text("view.PEOPLE.label")}>
+      <p role="alert">{p.text("diagnostic.ACTOR_ID_REQUIRED")}</p>
+      <a href="/people">{p.text("view.PEOPLE.label")}</a>
+    </Page>
+  );
+};
 
 const loadDisclosureTrail = () =>
   import("../features/people/DisclosureTrail").then((module) => module.DisclosureTrail);
@@ -698,6 +710,9 @@ export const RoutedContent = ({
         />
       );
     case "people":
+      if (route.actorId !== "" && !usableSelectionId(route.actorId)) {
+        return <AccountSelectionRecovery />;
+      }
       return <PeoplePanel onLockChange={setLocked} disclosureAvailable={peopleAvailable} />;
     default:
       return <AreaContent route={route} setLocked={setLocked} caseAvailable={caseAvailable} />;

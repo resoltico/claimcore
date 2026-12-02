@@ -93,7 +93,8 @@ export const LoginScreen = ({ message }: { message: Notice | null }) => {
             setSettings(true);
           }}
         >
-          {p.text("ui.languageAppearance")} · <bdi lang={p.language}>{currentLanguage}</bdi>
+          {p.text("ui.languageAppearance")} <bdi>{p.text("ui.inlineSeparator")}</bdi>{" "}
+          <bdi lang={p.language}>{currentLanguage}</bdi>
         </Button>
       </footer>
       <Dialog

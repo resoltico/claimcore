@@ -203,17 +203,33 @@ module internal ReviewDocumentParts =
             if not declaration.Creates then
                 []
             else
-                declaration.Inputs
-                |> List.filter (fun input ->
-                    input.Mode = TaskInputMode.Optional
-                    && input.Source = InputSource.Authored
-                    && not (entered input.Input)
-                    && (match input.Input with
-                        | TaskInputId.Target(InputTarget.Field field) ->
-                            not (Set.contains field paired)
-                            && (field <> BusinessField.CaseReference || review.Opening.IsNone)
-                        | _ -> true))
-                |> List.map (fun input -> TaskInputPresentation.messageKey input.Input "label")
+                let fields =
+                    declaration.Inputs
+                    |> List.filter (fun input ->
+                        input.Mode = TaskInputMode.Optional
+                        && input.Source = InputSource.Authored
+                        && not (entered input.Input)
+                        && (match input.Input with
+                            | TaskInputId.Target(InputTarget.Field field) ->
+                                not (Set.contains field paired)
+                                && (field <> BusinessField.CaseReference || review.Opening.IsNone)
+                            | _ -> true))
+                    |> List.map (fun input -> TaskInputPresentation.messageKey input.Input "label")
+
+                let partiesAbsent =
+                    declaration.Collections
+                    |> List.exists (fun collection ->
+                        collection.Collection = TaskCollectionId.Parties)
+                    && (review.Changes
+                        |> List.exists (fun part ->
+                            PartDescription.kind part.Description = PartKind.Party)
+                        |> not)
+
+                fields
+                @ (if partiesAbsent then
+                       [ CollectionPresentation.labelId TaskCollectionId.Parties ]
+                   else
+                       [])
 
         screen,
         { described with

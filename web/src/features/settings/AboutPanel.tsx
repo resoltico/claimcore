@@ -20,7 +20,7 @@ export const AboutPanel = () => {
           {legal.productName} {productMetadata.productVersion}
         </p>
         <p>
-          {legal.licenseName} · <bdi>{legal.license}</bdi>
+          {legal.licenseName} <bdi>{p.text("ui.inlineSeparator")}</bdi> <bdi>{legal.license}</bdi>
         </p>
         <p>{legal.copyright}</p>
         <p>{legal.rights}</p>

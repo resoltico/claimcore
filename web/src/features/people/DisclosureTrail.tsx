@@ -1,3 +1,5 @@
+import { DirectoryPersonPicker } from "../../components/DirectoryPersonPicker";
+import { isCanonicalUuid } from "../../protocol/uuid";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { Page } from "../../ui/Page";
 import { TextInput } from "../../ui/TextField";
@@ -41,17 +43,20 @@ const textField = (data: FormData, name: string) => {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 };
 
-const trailSelection = (form: HTMLFormElement, kind: string): TrailSelection => {
+const trailSelection = (form: HTMLFormElement, kind: string, actorId: string): TrailSelection => {
   const fields = new FormData(form);
-  const actorId = textField(fields, "actorId");
-  const caseId = textField(fields, "caseId");
-  const from = textField(fields, "from");
-  const until = textField(fields, "until");
+  const caseTarget = textField(fields, "caseTarget");
+  const fromDate = textField(fields, "fromDate");
+  const throughDate = textField(fields, "throughDate");
+  let target: Pick<TrailSelection, "caseId" | "caseReference"> = {};
+  if (caseTarget !== undefined) {
+    target = isCanonicalUuid(caseTarget) ? { caseId: caseTarget } : { caseReference: caseTarget };
+  }
   return {
-    ...(actorId === undefined ? {} : { actorId }),
-    ...(caseId === undefined ? {} : { caseId }),
-    ...(from === undefined ? {} : { from }),
-    ...(until === undefined ? {} : { until }),
+    ...(actorId === "" ? {} : { actorId }),
+    ...target,
+    ...(fromDate === undefined ? {} : { fromDate }),
+    ...(throughDate === undefined ? {} : { throughDate }),
     ...(isTerm("disclosureKind", kind) ? { kind } : {}),
   };
 };
@@ -63,22 +68,31 @@ const trailKinds = Object.keys(termKeys.disclosureKind).filter((kind) =>
 const TrailFilters = ({ apply }: { apply: (selection: TrailSelection) => void }) => {
   const p = usePresentation();
   const [kind, setKind] = useState("");
+  const [actor, setActor] = useState("");
+  const [rangeError, setRangeError] = useState(false);
   return (
     <form
       aria-label={p.text("endpoint.disclosure.trail.label")}
       onSubmit={(event) => {
         event.preventDefault();
-        apply(trailSelection(event.currentTarget, kind));
+        const selection = trailSelection(event.currentTarget, kind, actor);
+        if (
+          selection.fromDate !== undefined &&
+          selection.throughDate !== undefined &&
+          selection.fromDate > selection.throughDate
+        ) {
+          setRangeError(true);
+        } else {
+          setRangeError(false);
+          apply(selection);
+        }
       }}
     >
       <Toolbar>
+        <DirectoryPersonPicker selected={actor} change={setActor} />
         <div className="text-field">
-          <label htmlFor="trail-actor">{p.text("input.actorId.label")}</label>
-          <TextInput id="trail-actor" name="actorId" type="text" autoComplete="off" dir="ltr" />
-        </div>
-        <div className="text-field">
-          <label htmlFor="trail-case">{p.text("input.disclosureCaseId.label")}</label>
-          <TextInput id="trail-case" name="caseId" type="text" autoComplete="off" dir="ltr" />
+          <label htmlFor="trail-case">{p.text("ui.disclosureCaseSelector")}</label>
+          <TextInput id="trail-case" name="caseTarget" type="text" autoComplete="off" dir="ltr" />
         </div>
         <Select
           id="trail-kind"
@@ -94,28 +108,34 @@ const TrailFilters = ({ apply }: { apply: (selection: TrailSelection) => void })
           onChange={setKind}
         />
         <div className="text-field">
-          <label htmlFor="trail-from">{p.text("input.disclosureFrom.label")}</label>
+          <label htmlFor="trail-from">{p.text("input.disclosureFromDate.label")}</label>
           <TextInput
             id="trail-from"
-            name="from"
-            type="text"
-            autoComplete="off"
-            dir="ltr"
-            aria-describedby="trail-time-format"
+            name="fromDate"
+            type="date"
+            onChange={() => {
+              setRangeError(false);
+            }}
           />
         </div>
         <div className="text-field">
-          <label htmlFor="trail-until">{p.text("input.disclosureUntil.label")}</label>
+          <label htmlFor="trail-through">{p.text("input.disclosureThroughDate.label")}</label>
           <TextInput
-            id="trail-until"
-            name="until"
-            type="text"
-            autoComplete="off"
-            dir="ltr"
-            aria-describedby="trail-time-format"
+            id="trail-through"
+            name="throughDate"
+            type="date"
+            aria-invalid={rangeError || undefined}
+            aria-describedby={rangeError ? "trail-date-range" : undefined}
+            onChange={() => {
+              setRangeError(false);
+            }}
           />
         </div>
-        <p id="trail-time-format">{p.text("input.disclosureFrom.hint")}</p>
+        {rangeError ? (
+          <p id="trail-date-range" role="alert">
+            {p.text("diagnostic.DISCLOSURE_DATE_RANGE")}
+          </p>
+        ) : null}
         <button type="submit">{p.text("ui.applyFilters")}</button>
       </Toolbar>
     </form>

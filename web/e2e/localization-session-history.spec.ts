@@ -195,8 +195,8 @@ test("keeps exact old and new facts in the real timeline view", async ({ page })
   const row = page.getByRole("dialog", { name: "View details", exact: true });
   await expect(row).toContainText("1,200.50 EUR");
   await expect(row).toContainText("9,876.54 EUR");
-  await expect(row).toContainText("01/09/2026");
-  await expect(row).toContainText("07/09/2026");
+  await expect(row).toContainText("1 Sept 2026");
+  await expect(row).toContainText("7 Sept 2026");
   expect(
     await row
       .locator('[data-change-label="field.incidentDescription.label"] [data-side="before"] bdi')

@@ -14,6 +14,7 @@ type CatalogFieldProps = {
   value: string;
   inputName?: string;
   description?: string;
+  rule?: string;
   error?: Notice | undefined;
   sharedErrorId?: string | undefined;
   disabled?: boolean;
@@ -70,11 +71,36 @@ const ScalarCounter = ({ field, value }: { field: FieldCatalogEntry; value: stri
     </span>
   );
 };
+const ScalarGuidance = ({
+  field,
+  value,
+  description,
+  rule,
+}: Pick<CatalogFieldProps, "field" | "value"> & {
+  description: CatalogFieldProps["description"];
+  rule: CatalogFieldProps["rule"];
+}) => {
+  const p = usePresentation();
+  return (
+    <>
+      <span className="field-hint">{description ?? p.hint(field)}</span>{" "}
+      {rule === undefined ? (
+        <FieldRule name={field.name} ruleId={field.ruleId} />
+      ) : (
+        <span className="field-rule">{rule}</span>
+      )}
+      <ScalarCounter field={field} value={value} />
+      {field.valueKind === "COUNTRY" ? <CountryHint code={value} field={field} /> : null}
+    </>
+  );
+};
+
 export const CatalogField = ({
   field,
   value,
   inputName,
   description,
+  rule,
   error,
   sharedErrorId,
   disabled = false,
@@ -111,14 +137,7 @@ export const CatalogField = ({
       isDisabled={disabled}
       value={value}
       onChange={onChange}
-      description={
-        <>
-          <span className="field-hint">{description ?? p.hint(field)}</span>{" "}
-          <FieldRule name={field.name} ruleId={field.ruleId} />
-          <ScalarCounter field={field} value={value} />
-          {field.valueKind === "COUNTRY" ? <CountryHint code={value} field={field} /> : null}
-        </>
-      }
+      description={<ScalarGuidance {...{ field, value, description, rule }} />}
       {...(error === undefined || sharedErrorId !== undefined
         ? {}
         : { error: <NoticeView value={error} /> })}

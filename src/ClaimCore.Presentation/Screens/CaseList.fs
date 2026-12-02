@@ -55,12 +55,12 @@ module CaseListScreen =
                 column
                     (BusinessField.key field)
                     (FieldPresentation.labelId field)
-                    Prominence.Detail
+                    Prominence.Secondary
                     false
                     (fun row ->
                         CaseState.fields row.State
                         |> Option.bind read
-                        |> optional (Identifier.format >> PresentedValue.Text))
+                        |> optional (Identifier.format >> PresentedValue.Identifier))
             for field, prominence, measure in
                 [
                     BusinessField.ClaimedAmount,
@@ -177,10 +177,16 @@ module CaseListScreen =
             data.Columns
             |> List.map (fun column ->
                 { column with
+                    LabelId =
+                        if column.Key = "policyNumber" then
+                            "label.externalReferences"
+                        else
+                            column.LabelId
                     Joins =
                         match column.Key with
                         | "attention" -> Some "headline"
                         | "nextDue" -> Some "nextReminder"
+                        | "insurerClaimReference" -> Some "policyNumber"
                         | _ -> None
                 })
 

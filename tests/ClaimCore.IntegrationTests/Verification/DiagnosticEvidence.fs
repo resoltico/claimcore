@@ -432,6 +432,41 @@ let internal queryEvidence fixture actor =
             (Outcome.Rejected(Refusal.CaseDateRange CaseDateFilter.ReceivedThrough))
             "A Cases read reports the upper field on a reversed range"
 
+        let! auditor =
+            grant
+                actor
+                (id fixture 1703)
+                owner
+                {
+                    Role = Role.Auditor
+                    Scope = GrantTarget.Installation
+                }
+                true
+
+        acceptedPeople auditor
+
+        let! reversedDisclosure =
+            Service.disclosureTrail
+                actor
+                {
+                    ActorId = None
+                    CaseId = None
+                    CaseReference = None
+                    Kind = None
+                    From = None
+                    Until = None
+                    FromDate = Some(CalendarDate.ofDate (DateOnly(2026, 2, 2)))
+                    ThroughDate = Some(CalendarDate.ofDate (DateOnly(2026, 2, 1)))
+                    AfterCursor = None
+                    Limit = 1
+                }
+                ct
+
+        Expect.equal
+            reversedDisclosure
+            (Outcome.Rejected Refusal.DisclosureDateRange)
+            "The trail refuses an inverted business-date range"
+
         let evidence = ResizeArray<_>()
 
         for raw in [ ""; "x\u0000y"; " x"; "x\u0001y"; "x\u200by"; String('x', 101) ] do
@@ -452,6 +487,7 @@ let internal queryEvidence fixture actor =
                 queryRefused stale
                 queryRefused missing
                 queryRefused reversed
+                queryRefused reversedDisclosure
             ]
             @ List.ofSeq evidence
     }

@@ -11,15 +11,14 @@ test("one submit reports every invalid input in summary order and links to its f
   await openAuthenticated(page);
   await startOpen(page, `ACCUMULATE-${randomUUID().slice(0, 8)}`);
   const incident = page.locator('[data-field-name="incidentDate"]').getByRole("spinbutton").first();
-  const amount = page.getByLabel("Claimed amount", {
-    exact: true,
-  });
+  const received = page.locator('[data-field-name="receivedDate"]').getByRole("spinbutton").first();
   const currency = page.getByRole("combobox", {
     name: "Claimed currency",
     exact: true,
   });
   await fillBusinessField(page, "incidentDate", "");
-  await amount.fill("00.10");
+  await fillBusinessField(page, "receivedDate", "");
+  await fillBusinessField(page, "claimedAmount", "0.10");
   await currency.fill("euros");
   const requests = trackForegroundRequests(page);
   const pending = page.waitForResponse((reply) => reply.url().endsWith("/api/operation.preview"));
@@ -52,9 +51,9 @@ test("one submit reports every invalid input in summary order and links to its f
       messageId: "diagnostic.CALENDAR_DATE_REQUIRED",
     },
     {
-      input: "field:claimedAmount",
+      input: "field:receivedDate",
       row: null,
-      messageId: "diagnostic.DECIMAL_FORMAT",
+      messageId: "diagnostic.CALENDAR_DATE_REQUIRED",
     },
     {
       input: "field:claimedCurrency",
@@ -64,14 +63,14 @@ test("one submit reports every invalid input in summary order and links to its f
   ]);
   expect(requests).toEqual(["POST /api/operation.preview"]);
   await expect(page.locator("[data-error-summary]")).toContainText("Fields to check: 3.");
-  for (const control of [incident, amount, currency]) {
+  for (const control of [incident, received, currency]) {
     await expect(control).toHaveAttribute("aria-invalid", "true");
     await expect(control).toHaveAttribute("aria-describedby", /\S/u);
   }
   await expect(incident).toHaveAccessibleDescription(
     "When the incident happened. Enter a real date.",
   );
-  await expect(amount).toHaveAccessibleDescription(/decimal/u);
+  await expect(received).toHaveAccessibleDescription(/Enter a real date/u);
   await expect(currency).toHaveAccessibleDescription(/currency/u);
   const summary = page.locator("[data-error-summary]");
   await expect(summary).toBeFocused();

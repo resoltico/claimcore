@@ -108,11 +108,28 @@ const ready = async (page: Page, route: MatrixRoute) => {
       .poll(() => dialog.evaluate((element) => element.contains(document.activeElement)))
       .toBe(true);
   } else {
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-      }),
-    ).toBeFocused();
+    try {
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+        }),
+      ).toBeFocused();
+    } catch (error) {
+      const focus = await page.evaluate(() => {
+        const element = document.activeElement;
+        const id = element?.id ?? "";
+        const transitions: unknown = Reflect.get(window, "__caseFocusTrace");
+        return {
+          window: document.hasFocus(),
+          visibility: document.visibilityState,
+          active: id === "" ? element?.tagName : id,
+          transitions: transitions ?? [],
+        };
+      });
+      throw new Error(`The route heading did not receive focus. ${JSON.stringify(focus)}`, {
+        cause: error,
+      });
+    }
   }
 };
 const assertListPresentation = async (

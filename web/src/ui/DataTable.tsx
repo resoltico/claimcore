@@ -30,6 +30,7 @@ type TableProps = RegionInteraction & {
   timeZone?: string;
   emptyId?: string | undefined;
   renderDetailActions?: (row: RegionRow) => ReactNode;
+  controlsBelow?: boolean;
 };
 
 const Cell = ({ value, timeZone }: { value: Value; timeZone: string }) => {
@@ -56,6 +57,7 @@ const linkedValue = (link: RowLink | undefined, value: Value, timeZone: string) 
       aria-label={link.label}
       title={value.kind === "REFERENCE" ? value.value : undefined}
       className="row-link"
+      draggable={value.kind === "DATE" || value.kind === "DATE_WITH_CODE" ? false : undefined}
       onClick={(event) => {
         followLink(event, link.follow);
       }}
@@ -370,6 +372,7 @@ const DataGrid = ({
   view,
   timeZone,
   showDetails,
+  controlsBelow = false,
   ...interaction
 }: TableProps & {
   timeZone: string;
@@ -389,7 +392,8 @@ const DataGrid = ({
         row.detail !== undefined ||
         (interaction.onAction !== undefined && (row.actions?.length ?? 0) > 0),
     );
-  const columnsCount = columns.length + Number(controls);
+  const inlineControls = controls && !controlsBelow;
+  const columnsCount = columns.length + Number(inlineControls);
   const rows = new Map(view.rows.map((row) => [row.key, row]));
   const renderRow = (row: RegionRow) => (
     <Fragment key={row.key}>
@@ -397,10 +401,19 @@ const DataGrid = ({
         row={row}
         columns={columns}
         timeZone={timeZone}
-        controls={controls}
+        controls={inlineControls}
         showDetails={showDetails}
         {...interaction}
       />
+      {controlsBelow && interaction.renderControls !== undefined ? (
+        <tr className="data-table-controls-below">
+          <td colSpan={columnsCount}>
+            {interaction.renderControls(row, () => {
+              showDetails(row.key);
+            })}
+          </td>
+        </tr>
+      ) : null}
       <RowSupplement columns={columnsCount} content={interaction.renderSupplement?.(row)} />
     </Fragment>
   );
@@ -448,7 +461,7 @@ const DataGrid = ({
                 {renderCatalogKey(p, column.labelId)}
               </th>
             ))}
-            {controls ? (
+            {inlineControls ? (
               <th scope="col">
                 <span className="sr-only">{p.text("label.availableActs")}</span>
               </th>

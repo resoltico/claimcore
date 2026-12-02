@@ -5076,5 +5076,45 @@
   "notice.recoveryCleanupUnavailable": {
     "text": "結果已知，但無法清除此本地嘗試。其識別資訊已保留；您可以再次查詢狀態。",
     "source": "1dc1592f82ad"
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "結束日期不得早於開始日期。",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "欄位",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "最新值",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "您檢視的值",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "您的草稿值",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "起始工作日期",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "截至工作日期",
+    "source": "c301b4889769",
+    "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "保單編號和保險公司理賠參考編號",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

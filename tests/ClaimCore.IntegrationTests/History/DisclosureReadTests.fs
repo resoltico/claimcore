@@ -23,9 +23,12 @@ let private selection: DisclosureTrailRequest =
     {
         ActorId = None
         CaseId = None
+        CaseReference = None
         Kind = None
         From = None
         Until = None
+        FromDate = None
+        ThroughDate = None
         AfterCursor = None
         Limit = 50
     }
@@ -402,6 +405,52 @@ let private disclosureReads (database: PostgresFixture.Database) =
         Expect.equal latest.ActorId actorId "The observation is attributable"
         Expect.isNone latest.CaseId "An empty observation has no case subject"
         Expect.isNone latest.AttachmentId "An empty observation has no attachment subject"
+
+        let caseRead =
+            actual |> List.find (fun row -> row.Event.Kind = DisclosureKind.CaseRead)
+
+        let date = CalendarDate.ofDate (owner.Calendar.DateAt caseRead.RecordedAt)
+        let reference = (success dossier).Snapshot.Reference
+
+        let! filteredByDateAndReference =
+            Service.disclosureTrail
+                owner
+                { selection with
+                    CaseReference = Some reference
+                    FromDate = Some date
+                    ThroughDate = Some date
+                    Kind = Some DisclosureKind.CaseRead
+                }
+                token
+
+        let filteredByDateAndReference = success filteredByDateAndReference
+
+        Expect.isNonEmpty
+            filteredByDateAndReference.Items
+            "The selected business date includes its case reads"
+
+        Expect.isTrue
+            (filteredByDateAndReference.Items
+             |> List.forall (fun row ->
+                 row.Event.CaseId = Some caseId
+                 && owner.Calendar.DateAt row.RecordedAt = CalendarDate.value date))
+            "Only the selected reference and business date match"
+
+        Expect.equal
+            filteredByDateAndReference.ReadableCases
+            [
+                {
+                    CaseId = caseId
+                    CaseReference = reference
+                }
+            ]
+            "Readable references come from the selected snapshot"
+
+        Expect.equal
+            (filteredByDateAndReference.ActingAccounts |> List.map _.ActorId)
+            [ actorId ]
+            "The authorized snapshot includes the current acting account label"
+
     }
 
 let private failingAudit beforeAttempt services =

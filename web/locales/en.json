@@ -111,11 +111,6 @@
     "text": "Discard these draft changes?",
     "terms": ["change"]
   },
-  "ui.changeFact": {
-    "text": "Change {field}",
-    "terms": [],
-    "not": ["change"]
-  },
   "ui.changeResponsible": {
     "text": "Change",
     "terms": [],
@@ -241,10 +236,6 @@
   },
   "ui.formatPreview": {
     "text": "Preview: {date} · {amount}",
-    "terms": []
-  },
-  "ui.generalOperationLookup": {
-    "text": "General operation lookup",
     "terms": []
   },
   "ui.incompleteResponse": {
@@ -381,10 +372,6 @@
   },
   "ui.pseudo": {
     "text": "Expanded English (layout test)",
-    "terms": []
-  },
-  "ui.recordOptionalFact": {
-    "text": "Record {field} (optional)",
     "terms": []
   },
   "ui.recovery": {
@@ -796,5 +783,42 @@
   "ui.terminationRecoveryDamaged": {
     "text": "Some saved termination requests could not be read.",
     "terms": []
-  }
+  },
+  "ui.invalidAmountFormat": {
+    "text": "Enter the amount using the displayed number format.",
+    "terms": []
+  },
+  "ui.amountEntryExample": {
+    "text": "Enter an amount like {example}.",
+    "terms": []
+  },
+  "ui.amountEntryCurrencyExample": {
+    "text": "Enter an amount like {example}. The maximum number of decimal places is {digits}.",
+    "terms": []
+  },
+  "ui.browserOffline": {
+    "text": "The browser is offline. Draft text stays in this tab.",
+    "terms": []
+  },
+  "ui.unknownFilter": {
+    "text": "Unknown filter",
+    "terms": []
+  },
+  "ui.sessionEnded": {
+    "text": "Your session ended",
+    "terms": []
+  },
+  "ui.retainedDraft": {
+    "text": "Draft text kept in this tab",
+    "terms": []
+  },
+  "ui.disclosureCaseSelector": {
+    "text": "Case reference or ID",
+    "terms": ["case"]
+  },
+  "ui.inlineSeparator": {
+    "text": "·",
+    "terms": []
+  },
+  "ui.titleWithContext": { "text": "{title} {separator} {context}", "terms": [] }
 }

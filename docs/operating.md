@@ -396,7 +396,8 @@ without a current binding can end tickets only for their own principal. An Owner
 **End this person’s ClaimCore browser sessions** for the selected account. Core rechecks
 ManageAccess against the locked action state, including on retries. Both actions are limited to ClaimCore browser tickets.
 Identity-provider sessions, credentials and independent bearer tokens remain valid, and neither
-action creates a ledger operation.
+action creates a ledger operation. A confirmed termination of your own browser sessions clears
+the draft in the initiating tab and shows the ended-session screen. Its sign-in link opens a new tab.
 
 Confirmed counts report deleted stored tickets, including expired ones that had not yet been
 pruned. The cut commits with deletion and its recoverable count. Use settlement-only mode with

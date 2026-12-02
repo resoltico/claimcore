@@ -1,6 +1,7 @@
+import { exactAmount, moneyMinorUnits } from "../presentation/format";
 import { RadioGroup } from "../ui/RadioGroup";
 import { codeSuggestions } from "../presentation/codeSuggestions";
-import { TextInput, ChoiceControl } from "../ui/TextField";
+import { TextInput } from "../ui/TextField";
 import { MoneyField } from "../ui/MoneyField";
 import { Select } from "../ui/Select";
 import { grantFields, grantScope, grantTarget } from "../operation/grantTargetDraft";
@@ -19,6 +20,7 @@ import { taskInput, taskScalar } from "../protocol/taskCatalog";
 import {
   relatedCaseDraft,
   isFormCollection,
+  isLocalizedAmount,
   formValueText,
   type FormValues,
   type FormValue,
@@ -156,6 +158,57 @@ const ChoiceInput = ({ input, errorKey = input.id, ...props }: ControlProps) => 
 const isPeopleReference = (task: Props["task"], input: Input) =>
   task.subject === "PEOPLE" && input.id === "field:caseReference";
 
+const catalogField = (input: Input) =>
+  productMetadata.catalog.fields.find((field) => field.name === taskInput(input.id).key);
+
+const amountRule = (p: ReturnType<typeof usePresentation>, currency: string): string => {
+  const minorUnits = moneyMinorUnits(currency);
+  const example = exactAmount(
+    minorUnits === undefined ? "1234.56" : "1234",
+    p.displayLocale,
+    currency,
+  );
+  return minorUnits === undefined
+    ? p.text("ui.amountEntryExample", { example })
+    : p.text("ui.amountEntryCurrencyExample", { example, digits: p.integer(minorUnits) });
+};
+
+const matchingCurrency = (task: OperationTaskDefinition, input: Input) => {
+  const section = catalogField(input)?.section;
+  if (section === undefined || section === null) {
+    return undefined;
+  }
+  return task.inputs.find((member) => {
+    const candidate = catalogField(member);
+    return candidate?.section === section && candidate.scalar.kind === "CURRENCY";
+  });
+};
+
+const retainedChoice = (input: Input, affordance: ControlProps["affordance"]) =>
+  input.retainedChoiceLabel === null
+    ? {}
+    : { retainedChoice: { value: seed(affordance, input.id), labelId: input.retainedChoiceLabel } };
+
+const scalarInput = (
+  p: ReturnType<typeof usePresentation>,
+  input: Input,
+  { task, values }: Pick<ControlProps, "task" | "values">,
+) => {
+  const field = taskScalar(input.id);
+  const original = values[input.id];
+  const text = formValueText(original);
+  if (field?.scalar.kind !== "AMOUNT") {
+    return { field, value: text, rule: undefined };
+  }
+  const currency = matchingCurrency(task, input);
+  const value = isLocalizedAmount(original) ? text : exactAmount(text, p.displayLocale);
+  const rule = amountRule(
+    p,
+    formValueText(currency === undefined ? undefined : values[currency.id]),
+  );
+  return { field, value, rule };
+};
+
 const InputControl = ({
   input,
   errorKey = input.id,
@@ -171,7 +224,7 @@ const InputControl = ({
   if (input.choices.length > 0) {
     return <ChoiceInput input={input} errorKey={errorKey} {...props} />;
   }
-  const value = formValueText(props.values[input.id]);
+  const { field, value, rule } = scalarInput(p, input, props);
   const optional = input.mode === "OPTIONAL" && required !== true;
   const common = {
     optional,
@@ -181,7 +234,7 @@ const InputControl = ({
     error,
     sharedErrorId,
     onChange: (next: string) => {
-      if (props.task.creates && optional && next === "") {
+      if (optional && next === "" && !input.clearable) {
         props.onFieldsChange({}, [input.id]);
       } else {
         props.onChange(input.id, next);
@@ -192,26 +245,20 @@ const InputControl = ({
     return (
       <LookupInput
         {...common}
+        optional={optional || input.clearable}
         metadata={metadata}
         caseId={props.current.subject.caseId}
         lookup={input.choicesFrom}
-        {...(input.retainedChoiceLabel === null
-          ? {}
-          : {
-              retainedChoice: {
-                value: seed(props.affordance, input.id),
-                labelId: input.retainedChoiceLabel,
-              },
-            })}
+        {...retainedChoice(input, props.affordance)}
       />
     );
   }
-  const field = taskScalar(input.id);
   if (field !== undefined) {
     return (
       <CatalogField
         {...common}
         field={field}
+        {...(rule === undefined ? {} : { rule })}
         {...(peopleReference ? { description: p.text("label.existingCaseSelectionHint") } : {})}
       />
     );
@@ -239,8 +286,6 @@ const InputControl = ({
     </div>
   );
 };
-const catalogField = (input: Input) =>
-  productMetadata.catalog.fields.find((field) => field.name === taskInput(input.id).key);
 
 const PairedInputs = ({ input, peer, ...props }: InputProps & { input: Input; peer: Input }) => {
   const p = usePresentation();
@@ -254,6 +299,7 @@ const PairedInputs = ({ input, peer, ...props }: InputProps & { input: Input; pe
   const currencies = codeSuggestions(p.language === "en-XA" ? "en" : p.language, true);
   const label = renderCatalogKey(p, taskInput(input.id).labelId);
   const currencyLabel = renderCatalogKey(p, taskInput(peer.id).labelId);
+  const currency = formValueText(props.values[peer.id]);
   const optional = props.task.creates && input.mode === "OPTIONAL" && peer.mode === "OPTIONAL";
   const change = (id: TaskInputId, value: string) => {
     if (optional && value === "") {
@@ -269,12 +315,14 @@ const PairedInputs = ({ input, peer, ...props }: InputProps & { input: Input; pe
       optional={optional ? p.text("label.optional") : null}
       presence={p.text(optional ? "label.moneyPairOptional" : "label.moneyPairTogether")}
       hint={p.hint(amountField)}
-      rule={{ name: amountField.name, id: amountField.ruleId }}
+      rule={amountRule(p, currency)}
       disabled={props.disabled}
       amount={{
         id: input.id,
         fieldName: amountField.name,
-        value: formValueText(props.values[input.id]),
+        value: isLocalizedAmount(props.values[input.id])
+          ? formValueText(props.values[input.id])
+          : exactAmount(formValueText(props.values[input.id]), p.displayLocale),
         onChange: (value) => {
           change(input.id, value);
         },
@@ -283,9 +331,9 @@ const PairedInputs = ({ input, peer, ...props }: InputProps & { input: Input; pe
         id: peer.id,
         label: currencyLabel,
         hint: p.hint(currencyField),
-        value: formValueText(props.values[peer.id]),
+        value: currency,
         fieldName: currencyField.name,
-        options: currencies.map((currency) => ({ id: currency.code, label: currency.code })),
+        options: currencies.map(({ code }) => ({ id: code, label: code })),
         onChange: (value) => {
           change(peer.id, value);
         },
@@ -304,74 +352,6 @@ const PairedInputs = ({ input, peer, ...props }: InputProps & { input: Input; pe
   );
 };
 
-const SelectedValue = ({ input, peer, ...props }: InputProps & { input: Input; peer?: Input }) => {
-  const p = usePresentation();
-  const members = peer === undefined ? [input] : [input, peer];
-  const ids = members.map((member) => member.id);
-  const selected = ids.some((id) => Object.hasOwn(props.values, id));
-  const first = renderCatalogKey(p, taskInput(input.id).labelId);
-  const title =
-    peer === undefined
-      ? first
-      : p.text("ui.pairedFacts", {
-          first,
-          second: renderCatalogKey(p, taskInput(peer.id).labelId),
-        });
-  const clear = input.clearable;
-  let control = null;
-  if (selected && (!clear || props.values[input.id] !== null)) {
-    control =
-      peer === undefined ? (
-        <InputControl input={input} {...props} />
-      ) : (
-        <PairedInputs input={input} peer={peer} {...props} />
-      );
-  }
-  return (
-    <fieldset className="selected-fact">
-      <legend>
-        <label>
-          <ChoiceControl
-            type="checkbox"
-            disabled={props.disabled}
-            checked={selected}
-            data-selects-fields={members.map((member) => taskInput(member.id).key).join(" ")}
-            onChange={(event) => {
-              props.onFieldsChange(
-                event.target.checked
-                  ? Object.fromEntries(
-                      members.map((member) => [member.id, seed(props.affordance, member.id)]),
-                    )
-                  : {},
-                event.target.checked ? [] : ids,
-              );
-            }}
-          />
-          {p.text(input.mode === "OPTIONAL" ? "ui.recordOptionalFact" : "ui.changeFact", {
-            field: title,
-          })}
-        </label>
-      </legend>
-      {selected && clear ? (
-        <label>
-          <ChoiceControl
-            type="checkbox"
-            disabled={props.disabled}
-            checked={props.values[input.id] === null}
-            onChange={(event) => {
-              props.onChange(
-                input.id,
-                event.target.checked ? null : seed(props.affordance, input.id),
-              );
-            }}
-          />
-          {p.text("correction.CLEAR.label")}
-        </label>
-      ) : null}
-      {control}
-    </fieldset>
-  );
-};
 const permitted = (input: Input, props: Props): boolean => {
   const editable =
     props.affordance === undefined ? undefined : new Set<string>(props.affordance.editable);
@@ -382,20 +362,6 @@ const permitted = (input: Input, props: Props): boolean => {
     grantScope(props.values) === "CASE";
   return authored && (editable === undefined || editable.has(input.id)) && scoped;
 };
-const selectsValue = (input: Input, subject: Props["task"]["subject"]): boolean => {
-  // The grant scope already controls omission; a visible case reference is required.
-  if (subject === "PEOPLE" && input.id === "field:caseReference") {
-    return false;
-  }
-  return (
-    input.mode === "UPDATE" ||
-    (input.mode === "OPTIONAL" &&
-      (taskInput(input.id).kind === "FIELD" || input.id === "input:profile.contact"))
-  );
-};
-const selectsField = (input: Input, task: Props["task"]) =>
-  !task.creates && selectsValue(input, task.subject);
-
 const maySelectGrantTarget = (editable: ReadonlyArray<string> | undefined) =>
   editable === undefined ||
   editable.includes("input:caseId") ||
@@ -540,13 +506,6 @@ const Fields = ({
       return null;
     }
     const peer = inputs.find((candidate) => candidate.id === input.pairedWith);
-    if (selectsField(input, props.task)) {
-      return (
-        <div key={input.id} className="task-field-wide">
-          <SelectedValue input={input} {...(peer === undefined ? {} : { peer })} {...props} />
-        </div>
-      );
-    }
     if (peer !== undefined) {
       return (
         <div key={input.id}>
@@ -693,8 +652,18 @@ const CollectionRows = ({
   );
 };
 export const TaskInputs = (props: Props) => {
-  const inputProps = { ...props, defaults: props.task.defaults };
   const visible = props.task.inputs.filter((input) => permitted(input, props));
+  const selected: Record<string, FormValue> = {};
+  for (const input of visible) {
+    if (input.mode === "UPDATE") {
+      const previous = affordanceSeed(props.affordance, input.id);
+      if (previous !== undefined) {
+        selected[input.id] = previous;
+      }
+    }
+  }
+  const values = { ...selected, ...props.values };
+  const inputProps = { ...props, values, defaults: props.task.defaults };
   const selectors = visible.filter((input) => taskInput(input.id).kind === "GROUP");
   const sectionName = (input: Input) => taskInput(input.id).group;
   const currentGroups = props.current?.screen.currentGroups ?? [];

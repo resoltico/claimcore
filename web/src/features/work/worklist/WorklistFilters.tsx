@@ -191,7 +191,8 @@ export const WorklistFilters = ({
   query,
   onChange,
   exportAction,
-}: Props & { exportAction?: ReactNode }) => {
+  additionalFilters,
+}: Props & { exportAction?: ReactNode; additionalFilters?: ReactNode }) => {
   const p = usePresentation();
   const [draft, setDraft] = useState<WorklistQuery | null>(null);
   const [invalid, setInvalid] = useState<ReturnType<typeof invalidCaseDateEnd>>();
@@ -222,6 +223,7 @@ export const WorklistFilters = ({
           <WorkChoice key={input.key} input={input} query={query} onChange={onChange} />
         ))}
       <OrderControl query={query} onChange={onChange} />
+      {additionalFilters}
       <div className="toolbar-actions">
         <Button
           variant="secondary"

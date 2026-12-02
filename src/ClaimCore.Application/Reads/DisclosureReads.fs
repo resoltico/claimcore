@@ -118,6 +118,7 @@ module internal DisclosureReads =
         | Refusal.NoChanges
         | Refusal.InvalidCursor
         | Refusal.TraversalChanged
+        | Refusal.DisclosureDateRange
         | Refusal.CaseDateRange _
         | Refusal.RegisterMaintenance -> false
 
@@ -331,6 +332,81 @@ module internal DisclosureReads =
         |> SHA256.HashData
         |> Convert.ToHexStringLower
 
+    let private pageReferences (tx: ReadTx) principal view (items: RecordedDisclosure list) =
+        task {
+            let! accounts =
+                if Access.can principal view Capability.ReadAccess Scope.Installation then
+                    PeopleReads.actorRefs tx (items |> List.map _.Event.ActorId)
+                else
+                    Task.FromResult Map.empty
+
+            let! cases =
+                items
+                |> List.choose _.Event.CaseId
+                |> List.filter (Scope.Case >> Access.can principal view Capability.ReadCase)
+                |> CaseIdentityReads.references tx
+
+            return accounts |> Map.toList |> List.map snd, cases
+        }
+
+    let private dateBounds timeZone (request: DisclosureTrailRequest) =
+        let zone = lazy (BusinessCalendar.civilTimeFor timeZone)
+
+        let rec beginning (date: DateOnly) =
+            match BusinessTime.occurrence zone.Value TimeOnly.MinValue date with
+            | Some instant -> Some instant.ScheduledAt
+            | None when date < DateOnly.MaxValue -> beginning (date.AddDays 1)
+            | None -> None
+
+        let fromDate = request.FromDate |> Option.map CalendarDate.value
+        let throughDate = request.ThroughDate |> Option.map CalendarDate.value
+
+        let throughInstant =
+            throughDate
+            |> Option.bind (fun date ->
+                if date = DateOnly.MaxValue then
+                    None
+                else
+                    beginning (date.AddDays 1))
+
+        let bound choose first second =
+            List.choose id [ first; second ]
+            |> function
+                | [] -> None
+                | values -> Some(choose values)
+
+        let lower = bound List.max request.From (Option.bind beginning fromDate)
+        let upper = bound List.min request.Until throughInstant
+        let reversed first last = Option.map2 (>) first last = Some true
+
+        if reversed fromDate throughDate || reversed lower upper then
+            Error Refusal.DisclosureDateRange
+        else
+            Ok
+                { request with
+                    From = lower
+                    Until = upper
+                }
+
+    let private selectTrail (tx: ReadTx) services view request =
+        task {
+            match dateBounds services.Calendar.TimeZoneId request with
+            | Error refusal -> return Error refusal
+            | Ok request ->
+                match request.CaseReference with
+                | None -> return Ok request
+                | Some reference ->
+                    let! id = CaseIdentityReads.referenceOwner tx reference
+
+                    match id with
+                    | Some id when
+                        request.CaseId |> Option.forall ((=) id)
+                        && Access.can services.Principal view Capability.ReadCase (Scope.Case id)
+                        ->
+                        return Ok { request with CaseId = Some id }
+                    | _ -> return Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+        }
+
     let page (services: ServiceContext) (request: DisclosureTrailRequest) token =
         task {
             let! result =
@@ -353,71 +429,85 @@ module internal DisclosureReads =
                                         if not (QueryResults.validLimit request.Limit) then
                                             return QueryResults.invalidLimit (), None
                                         else
-                                            let scope = binding actor.ActorId request
-
-                                            match
-                                                QueryResults.cursor
-                                                    (Cursors.decodeDisclosureTrail
-                                                        services.InstallationId
-                                                        scope)
-                                                    request.AfterCursor
-                                            with
+                                            match! selectTrail tx services view request with
                                             | Error refusal -> return Outcome.Rejected refusal, None
-                                            | Ok continuation ->
-                                                let! throughId =
-                                                    match continuation with
-                                                    | Some(_, throughId) ->
-                                                        System.Threading.Tasks.Task.FromResult
+                                            | Ok request ->
+                                                let scope = binding actor.ActorId request
+
+                                                match
+                                                    QueryResults.cursor
+                                                        (Cursors.decodeDisclosureTrail
+                                                            services.InstallationId
+                                                            scope)
+                                                        request.AfterCursor
+                                                with
+                                                | Error refusal ->
+                                                    return Outcome.Rejected refusal, None
+                                                | Ok continuation ->
+                                                    let! throughId =
+                                                        match continuation with
+                                                        | Some(_, throughId) ->
+                                                            System.Threading.Tasks.Task.FromResult
+                                                                throughId
+                                                        | None -> DisclosureStorage.upperBound tx
+
+                                                    let! rows =
+                                                        DisclosureStorage.page
+                                                            tx
+                                                            request
+                                                            (continuation |> Option.map fst)
                                                             throughId
-                                                    | None -> DisclosureStorage.upperBound tx
+                                                            (request.Limit + 1)
 
-                                                let! rows =
-                                                    DisclosureStorage.page
-                                                        tx
-                                                        request
-                                                        (continuation |> Option.map fst)
-                                                        throughId
-                                                        (request.Limit + 1)
+                                                    let page =
+                                                        rows
+                                                        |> TransactionPages.page
+                                                            request.Limit
+                                                            (fun row -> row.RecordedAt, row.Id)
 
-                                                let page =
-                                                    rows
-                                                    |> TransactionPages.page
-                                                        request.Limit
-                                                        (fun row -> row.RecordedAt, row.Id)
+                                                    let! accounts, cases =
+                                                        pageReferences
+                                                            tx
+                                                            services.Principal
+                                                            view
+                                                            page.Items
 
-                                                let content =
-                                                    {
-                                                        DisclosureTrailPage.Basis =
-                                                            ServiceContext.basis
-                                                                services
-                                                                tx.ObservedAt
-                                                        Items = page.Items
-                                                        NextCursor =
-                                                            page.Next
-                                                            |> Option.map (
-                                                                Cursors.encodeDisclosureTrail
-                                                                    services.InstallationId
-                                                                    scope
-                                                                    throughId
-                                                            )
-                                                    }
+                                                    let content =
+                                                        {
+                                                            DisclosureTrailPage.Basis =
+                                                                ServiceContext.basis
+                                                                    services
+                                                                    tx.ObservedAt
+                                                            Items = page.Items
+                                                            ActingAccounts = accounts
+                                                            ReadableCases = cases
+                                                            NextCursor =
+                                                                page.Next
+                                                                |> Option.map (
+                                                                    Cursors.encodeDisclosureTrail
+                                                                        services.InstallationId
+                                                                        scope
+                                                                        throughId
+                                                                )
+                                                        }
 
-                                                let disclosure =
-                                                    { success
-                                                          actor.ActorId
-                                                          DisclosureKind.TrailRead
-                                                          None
-                                                          None with
-                                                        Page =
-                                                            Some(
-                                                                DisclosurePageEvidence.create
-                                                                    content.Items.Length
-                                                                    []
-                                                                    []
-                                                            )
-                                                    }
+                                                    let disclosure =
+                                                        { success
+                                                              actor.ActorId
+                                                              DisclosureKind.TrailRead
+                                                              None
+                                                              None with
+                                                            Page =
+                                                                Some(
+                                                                    DisclosurePageEvidence.create
+                                                                        content.Items.Length
+                                                                        []
+                                                                        []
+                                                                )
+                                                        }
 
-                                                return Outcome.Succeeded content, Some disclosure
+                                                    return
+                                                        Outcome.Succeeded content, Some disclosure
                                     | _ ->
                                         return
                                             Outcome.Rejected(

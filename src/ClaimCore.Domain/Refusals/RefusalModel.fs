@@ -133,6 +133,7 @@ type Refusal =
     | InvalidCursor
     | TraversalChanged
     | CaseDateRange of upper: CaseDateFilter
+    | DisclosureDateRange
     | RegisterMaintenance
 
 module Refusal =
@@ -160,5 +161,6 @@ module Refusal =
         | Refusal.NoChanges
         | Refusal.InvalidCursor
         | Refusal.TraversalChanged
+        | Refusal.DisclosureDateRange
         | Refusal.CaseDateRange _
         | Refusal.RegisterMaintenance -> false

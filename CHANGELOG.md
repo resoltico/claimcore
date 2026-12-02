@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
-- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
+- Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
+- Web amounts use the chosen display locale and show the selected currency’s decimal limit.
+- Show offline and ended-session status. Keep local Settings available offline and restore the in-memory draft only for the same verified account and installation.
+- Ending your own browser sessions clears the initiating tab's draft and offers sign-in in a new tab after confirmation.
+- Keep keyboard focus on the route heading when the same account's workspace is rechecked.
+- Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
+- Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
 - Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
 - Report specific owner issuer and sign-in ID errors from initialization and recovery, including a missing origin slash.
 - Refuse a revocation when its stored role assignment could never have been admitted, preserving the ledger for projection recovery.

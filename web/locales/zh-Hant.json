@@ -110,10 +110,6 @@
     "text": "丟棄這些草稿更改嗎？",
     "source": "7dbba5ad2b76"
   },
-  "ui.changeFact": {
-    "text": "更改{field}",
-    "source": "b8abd919ebef"
-  },
   "ui.checkOutcome": {
     "text": "檢查狀態",
     "source": "69cd3590300a"
@@ -209,10 +205,6 @@
   "ui.formatPreview": {
     "text": "預覽：{date} · {amount}",
     "source": "e598c70b2351"
-  },
-  "ui.generalOperationLookup": {
-    "text": "通用操作查詢",
-    "source": "a87469ec1ea3"
   },
   "ui.incompleteResponse": {
     "text": "ClaimCore 發送了不完整的響應。",
@@ -345,10 +337,6 @@
   "ui.pseudo": {
     "text": "擴展英語（佈局測試）",
     "source": "6f81f6466cb2"
-  },
-  "ui.recordOptionalFact": {
-    "text": "記錄{field}（可選）",
-    "source": "da9e7bdfead7"
   },
   "ui.recovery": {
     "text": "未確認的更改",
@@ -815,6 +803,56 @@
   "ui.terminationRecoveryDamaged": {
     "text": "部分已儲存的工作階段結束請求無法讀取。",
     "source": "78d074180601",
+    "machineMade": true
+  },
+  "ui.invalidAmountFormat": {
+    "text": "請依顯示的數字格式輸入金額。",
+    "source": "9b562027739a",
+    "machineMade": true
+  },
+  "ui.amountEntryExample": {
+    "text": "請輸入類似 {example} 的金額。",
+    "source": "559c0cc8e702",
+    "machineMade": true
+  },
+  "ui.amountEntryCurrencyExample": {
+    "text": "請輸入類似 {example} 的金額。最大小數位數為 {digits}。",
+    "source": "94083c146e27",
+    "machineMade": true
+  },
+  "ui.browserOffline": {
+    "text": "瀏覽器已離線。草稿文字會保留在此分頁。",
+    "source": "5010ccf2482e",
+    "machineMade": true
+  },
+  "ui.unknownFilter": {
+    "text": "未知篩選條件",
+    "source": "898277125cf7",
+    "machineMade": true
+  },
+  "ui.sessionEnded": {
+    "text": "您的工作階段已結束",
+    "source": "42f7339b8459",
+    "machineMade": true
+  },
+  "ui.retainedDraft": {
+    "text": "保留在此分頁的草稿文字",
+    "source": "6fb3e676d764",
+    "machineMade": true
+  },
+  "ui.disclosureCaseSelector": {
+    "text": "案件參考編號或 ID",
+    "source": "b07e40c617f1",
+    "machineMade": true
+  },
+  "ui.inlineSeparator": {
+    "text": "·",
+    "source": "a137f17a19a0",
+    "machineMade": true
+  },
+  "ui.titleWithContext": {
+    "text": "{title} {separator} {context}",
+    "source": "e596277a5977",
     "machineMade": true
   }
 }

@@ -41,6 +41,11 @@ const ScalarValue = ({ value, timeZone }: { value: Scalar; timeZone: string }) =
     case "COUNT":
       return <bdi>{p.integer(value.value)}</bdi>;
     case "REFERENCE":
+      return (
+        <bdi className="identifier-value" dir="ltr">
+          {value.value}
+        </bdi>
+      );
     case "IDENTIFIER":
     case "CURRENCY":
       return <IdentifierValue value={value.value} />;

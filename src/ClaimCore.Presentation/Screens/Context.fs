@@ -383,9 +383,12 @@ module ContextScreen =
                                         {
                                             ActorId = None
                                             CaseId = None
+                                            CaseReference = None
                                             Kind = None
                                             From = None
                                             Until = None
+                                            FromDate = None
+                                            ThroughDate = None
                                             AfterCursor = None
                                             Limit = Paging.DefaultPageSize
                                         })

@@ -250,6 +250,7 @@ test("an in-flight language activation preserves an open review awaiting explici
     await requestLanguage(page, "lv");
     await languageReady.promise;
     await startOpen(page, `LOCALE-REVIEW-${randomUUID().slice(0, 8)}`);
+    await fillBusinessField(page, "claimedAmount", "١٬٢٠٠٫٥٠");
     const requests = trackForegroundRequests(page);
     const pending = await pauseJsonReply(page, "operation.preview");
     releasePreview = pending.release;

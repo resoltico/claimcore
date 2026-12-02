@@ -1,3 +1,4 @@
+import { SessionDraftContext } from "../session/SessionDraft";
 import { useAcceptedOperation } from "../hooks/useAcceptedOperation";
 import { Page } from "../ui/Page";
 import { DocumentTitleScope, PhoneTitleTarget, useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -34,7 +35,15 @@ import { useBusinessDate } from "../hooks/useBusinessDate";
 import { RecoveryBanner } from "../features/recovery/RecoveryBanner";
 import { isWorkspaceLinkId, Shell } from "./Shell";
 import { RoutedContent } from "./RoutedContent";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useContext,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { Notice } from "../protocol/notices";
 import { useEndpoint } from "../hooks/useEndpoint";
@@ -128,7 +137,11 @@ const moveRouteFocus = (element: HTMLElement, scrollY: number | null) => {
   if (scrollY !== null) {
     window.scrollTo(0, scrollY);
   }
+  const complete = document.activeElement === element;
+  return { complete, heading: complete && element.matches("h1") ? element : null };
 };
+const headingWasReplaced = (heading: HTMLElement | null) =>
+  heading !== null && !heading.isConnected && document.activeElement === document.body;
 const useRouteHeading = (
   route: Route,
   owner: string | null,
@@ -143,6 +156,7 @@ const useRouteHeading = (
     id: string | null;
     scrollY: number | null;
     complete: boolean;
+    heading: HTMLElement | null;
   } | null>(null);
   useEffect(() => {
     const target = content.current;
@@ -157,9 +171,11 @@ const useRouteHeading = (
             activation: activation.revision,
             ...(takeRouteFocus() ?? { id: null, scrollY: null }),
             complete: false,
+            heading: null,
           };
     focused.current = intent;
-    if (intent.complete) {
+    const replacedHeading = headingWasReplaced(intent.heading);
+    if (intent.complete && intent.heading === null) {
       return;
     }
     const { id, scrollY } = intent;
@@ -182,34 +198,45 @@ const useRouteHeading = (
       ) {
         return false;
       }
-      moveRouteFocus(element, restored ? scrollY : null);
-      intent.complete = document.activeElement === element;
-      return intent.complete;
+      intent.complete = false;
+      const moved = moveRouteFocus(element, restored ? scrollY : null);
+      intent.complete = moved.complete;
+      intent.heading = moved.heading;
+      return moved.complete;
     };
-    if (focus()) {
-      return;
-    }
     const cancellation = new window.AbortController();
     const observer = new MutationObserver(() => {
       if (focus()) {
         observer.disconnect();
-        cancellation.abort();
       }
     });
     const interrupt = () => {
       intent.complete = true;
+      intent.heading = null;
       observer.disconnect();
       cancellation.abort();
     };
     const options = { capture: true, signal: cancellation.signal };
     document.addEventListener("pointerdown", interrupt, options);
     document.addEventListener("keydown", interrupt, options);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["aria-busy", "aria-hidden", "hidden", "inert"],
-    });
+    document.addEventListener(
+      "focusin",
+      (event) => {
+        if (intent.complete && intent.heading !== null && event.target !== intent.heading) {
+          interrupt();
+        }
+      },
+      options,
+    );
+    // Re-admission can replace the heading. The route only keeps its own focus until the user moves it.
+    if ((!intent.complete || replacedHeading) && !focus()) {
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-busy", "aria-hidden", "hidden", "inert"],
+      });
+    }
     return () => {
       observer.disconnect();
       cancellation.abort();
@@ -395,8 +422,11 @@ const WorkspaceArea = ({
     </WorkspaceContents>
   );
 };
-const WorkspaceRoute = (props: WorkspaceRouteProps) => (
-  <SettingsWorkspace route={props.route}>
+const WorkspaceRoute = ({
+  offlineSettings,
+  ...props
+}: WorkspaceRouteProps & { offlineSettings: HTMLElement | null }) => (
+  <SettingsWorkspace route={props.route} offlineOutlet={offlineSettings}>
     {(route) => <WorkspaceArea {...props} route={route} />}
   </SettingsWorkspace>
 );
@@ -409,7 +439,7 @@ const BusinessDateNotice = ({ date, refresh }: { date: string; refresh: () => vo
   const p = usePresentation();
   return (
     <aside className="shell-warning" role="status">
-      <p>{p.text("ui.shell.businessDateChanged", { date: p.dateHeading(date) })}</p>
+      <p>{p.text("ui.shell.businessDateChanged", { date: p.date(date) })}</p>
       <button type="button" onClick={refresh}>
         {p.text("ui.refreshWork")}
       </button>
@@ -515,12 +545,24 @@ const requesterTasks = (requester: ActiveRequester | null): ReadonlyArray<TaskId
 const inactiveRequester = (requester: RequesterDocument | null) =>
   requester?.subject.state === "ACTIVE" ? null : requester;
 const draftScope = (owner: WorkspaceOwner | null) => owner?.authorityEpoch ?? 0;
-export const Dashboard = () => {
+export const Dashboard = ({ offlineSettings = null }: { offlineSettings?: HTMLElement | null }) => {
   const route = useRoute();
   const { context, requester, actorContext, presentation, views, active, noViews } =
     useWorkspaceAccess(route);
   const cache = useEndpointCache();
   const { owner, session } = useVerifiedWorkspaceOwner(actorContext);
+  const retainedDraft = useContext(SessionDraftContext);
+  useLayoutEffect(() => {
+    if (retainedDraft === null || requester === null || session.kind !== "authenticated") {
+      return;
+    }
+    const { actorId, installationId } = requester.subject;
+    if (actorId === null || installationId === null) {
+      retainedDraft.clear();
+    } else {
+      retainedDraft.admit({ serviceOrigin: location.origin, actorId, installationId });
+    }
+  }, [requester, retainedDraft, session.kind]);
   const ownerIdentity = owner === null ? null : `${owner.installationId}:${owner.actorId}`;
   const focusScope = ownerIdentity === null ? null : `${session.epoch}:${ownerIdentity}`;
   useLayoutEffect(() => {
@@ -620,6 +662,7 @@ export const Dashboard = () => {
                             <WorkspaceRoute
                               key={route.screen === "missing" ? "missing" : ownerIdentity}
                               route={route}
+                              offlineSettings={offlineSettings}
                               caseNavigation={caseNavigation}
                               onFind={find.onFind}
                               views={views}

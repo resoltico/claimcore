@@ -64,19 +64,14 @@ it("renders only work inputs permitted by Core and preserves explicit clear", as
     onChange: change,
     onFieldsChange: fields,
   };
-  const view = render(<TaskInputs {...props} values={{}} />);
+  render(<TaskInputs {...props} values={{}} />);
   expect(screen.queryByText("Responsible account action")).not.toBeInTheDocument();
-  const boxes = screen.getAllByRole("checkbox");
-  expect(boxes).toHaveLength(1);
-  await userEvent.click(boxes[0]!);
-  expect(fields).toHaveBeenCalledWith({ "field:handlingSummary": "Permitted input seed" }, []);
-  view.rerender(
-    <TaskInputs {...props} values={{ "field:handlingSummary": "Permitted input seed" }} />,
-  );
-  const clear = screen.getByRole("checkbox", { name: /clear/iu });
-  await userEvent.click(clear);
-  expect(change).toHaveBeenCalledWith("field:handlingSummary", null);
-  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  const summary = screen.getByRole("textbox", { name: "Handling summary" });
+  expect(summary).toHaveValue("Permitted input seed");
+  await userEvent.clear(summary);
+  expect(change).toHaveBeenCalledWith("field:handlingSummary", "");
+  expect(fields).not.toHaveBeenCalled();
 });
 
 it("consumes the current correction choices instead of offering the declaration's full static set", () => {
@@ -397,8 +392,8 @@ it.each([
   } | null;
   expected: FormValues;
 }>)(
-  "selects $currency only through its one atomic money pair",
-  async ({ task, currency, inputs, values, correction, expected }) => {
+  "renders $currency in one plain money pair",
+  ({ task, currency, inputs, values, correction }) => {
     const fields = vi.fn();
     const view = render(
       <TaskInputs
@@ -426,12 +421,9 @@ it.each([
         onFieldsChange={fields}
       />,
     );
-    const selections = view.container.querySelectorAll<HTMLInputElement>(
-      `input[data-selects-fields~="${currency}"]`,
-    );
-    expect(selections).toHaveLength(1);
-    await userEvent.click(selections[0]!);
-    expect(fields).toHaveBeenCalledExactlyOnceWith(expected, []);
+    expect(view.container.querySelectorAll(`[data-field-name="${currency}"]`)).toHaveLength(1);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(fields).not.toHaveBeenCalled();
   },
 );
 

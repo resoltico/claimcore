@@ -124,9 +124,12 @@ let all () : IEndpointInput list =
                 {
                     ActorId = ActorId.create targetId
                     CaseId = None
+                    CaseReference = None
                     Kind = Some DisclosureKind.CaseRead
                     From = None
                     Until = None
+                    FromDate = None
+                    ThroughDate = None
                     AfterCursor = None
                     Limit = 10
                 }

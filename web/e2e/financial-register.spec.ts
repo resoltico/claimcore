@@ -581,17 +581,15 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       .click();
     await page.getByRole("menuitem", { name: "Correct payment entry", exact: true }).click();
     const correctionEditor = page.getByRole("dialog");
-    const editPayee = correctionEditor.getByRole("checkbox", { name: "Change Payee", exact: true });
+    const payeeControl = correctionEditor.getByRole("combobox", { name: "Payee", exact: true });
     const reload = correctionEditor.getByRole("button", {
       name: "Reload current case",
       exact: true,
     });
-    await expect(editPayee.or(reload)).toBeVisible();
+    await expect(payeeControl.or(reload)).toBeVisible();
     if (await reload.isVisible()) {
       await reload.click();
     }
-    await editPayee.check();
-    const payeeControl = correctionEditor.getByRole("combobox", { name: "Payee", exact: true });
     await expect(payeeControl).toHaveText("Keep current selection");
     await chooseOption(page, payeeControl, recipient.partyId);
     await expect(payeeControl).toHaveText("Keep current selection");

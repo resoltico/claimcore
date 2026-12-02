@@ -319,6 +319,8 @@ it("keeps the selected revision until explicit rebase and retains the new basis 
   );
   expect(await screen.findByText("Core assignee Ω")).toBeVisible();
   expect(screen.getByRole("combobox")).toHaveAttribute("value", actorId);
+  await userEvent.click(screen.getByRole("combobox"));
+  await userEvent.click(await screen.findByRole("option", { name: "Not recorded" }));
   await userEvent.click(
     screen.getByRole("button", {
       name: "Review changes",
@@ -340,7 +342,7 @@ it("keeps the selected revision until explicit rebase and retains the new basis 
       },
       expectedRevision: 3,
     },
-    inputs: { "field:responsibleActor": actorId },
+    inputs: { "field:responsibleActor": null },
   });
   expect(executions).toEqual([]);
   await userEvent.click(rebase);
@@ -359,7 +361,7 @@ it("keeps the selected revision until explicit rebase and retains the new basis 
       },
       expectedRevision: 12,
     },
-    inputs: { "field:responsibleActor": actorId },
+    inputs: { "field:responsibleActor": null },
   });
   expect(executions).toEqual([]);
   await userEvent.click(

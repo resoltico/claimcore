@@ -1,3 +1,4 @@
+import { SessionDraftContext } from "../../session/SessionDraft";
 import { isNarrativeCreationId } from "../../operation/metadata";
 import { useRecovery } from "../../recovery/RecoveryContext";
 import {
@@ -5,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useMemo,
@@ -64,8 +66,10 @@ const authenticatedOwner = (owner: Owner, session: ReturnType<typeof useSessionC
   session.kind === "authenticated" &&
   owner.credential === session.token &&
   owner.sessionEpoch === session.epoch;
+const noteKey = (caseId: string) => `inline-note:${caseId}`;
 const useOwnedNoteDraft = (owner: Owner | null): { state: State; retained: Draft | null } => {
   const { state: session } = useSessionContext();
+  const sessionDraft = useContext(SessionDraftContext);
   const [stored, setStored] = useState<Draft | null>(null);
   const generation = useRef(0);
   const valid =
@@ -75,6 +79,19 @@ const useOwnedNoteDraft = (owner: Owner | null): { state: State; retained: Draft
   if (!valid) {
     setStored(null);
   }
+  useLayoutEffect(() => {
+    if (draft !== null && belongs(draft, owner)) {
+      sessionDraft?.record({
+        owner: draft.owner,
+        key: noteKey(draft.caseId),
+        values: draft.text === "" ? {} : { "input:noteText": draft.text },
+        omitted: [],
+        dates: {},
+        restorable: draft.operationId === null,
+        operationId: draft.operationId ?? undefined,
+      });
+    }
+  }, [draft, owner, sessionDraft]);
   const observe = useCallback(
     (caseId: string) => {
       if (owner === null) {
@@ -84,17 +101,18 @@ const useOwnedNoteDraft = (owner: Owner | null): { state: State; retained: Draft
         if (belongs(current, owner) && current.caseId === caseId) {
           return current;
         }
+        const proposed = sessionDraft?.resume(owner, noteKey(caseId))?.values["input:noteText"];
         return {
           owner,
           caseId,
           generation: ++generation.current,
-          text: "",
+          text: typeof proposed === "string" ? proposed : "",
           intent: null,
           operationId: null,
         };
       });
     },
-    [owner],
+    [owner, sessionDraft],
   );
   const edit = useCallback(
     (caseId: string, text: string) => {

@@ -74,7 +74,7 @@ test("corrects selected payment atomically with both identities in receipt timel
     actPath(canonicalTarget, "case.correctPayment", { kind: "CASE", paymentId });
   const exactPath = selectionPath(old.paymentId);
   const dialog = page.getByRole("dialog");
-  const editAmount = dialog.getByRole("checkbox", { name: "Change Paid amount", exact: true });
+  const editAmount = dialog.getByRole("textbox", { name: "Paid amount", exact: true });
   const choose = async (selected = old) => {
     await expect(dialog.getByText("Choose the payment entry to correct.")).toBeVisible();
     await expect(
@@ -108,7 +108,7 @@ test("corrects selected payment atomically with both identities in receipt timel
     await expect(page).toHaveURL(
       (url) => url.pathname + url.search === selectionPath(selected.paymentId),
     );
-    await expect(editAmount).toBeVisible();
+    await expect(editAmount).toHaveValue("100");
   };
 
   await page.goto(actPath(target, "case.correctPayment"));
@@ -119,14 +119,14 @@ test("corrects selected payment atomically with both identities in receipt timel
   await choose();
   await page.reload();
   await expect(page).toHaveURL((url) => url.pathname + url.search === exactPath);
-  await expect(editAmount).toBeVisible();
+  await expect(editAmount).toHaveValue("100");
   expect(previews).toBe(0);
   expect(writes).toBe(0);
   await expect(dialog.getByRole("textbox", { name: "Payment ID", exact: true })).toHaveCount(0);
-  await editAmount.check();
-  await expect(
-    dialog.getByRole("checkbox", { name: "Change Payment currency", exact: true }),
-  ).not.toBeChecked();
+  await expect(dialog.getByRole("checkbox", { name: /^Change /u })).toHaveCount(0);
+  await expect(dialog.getByRole("combobox", { name: "Payment currency", exact: true })).toHaveValue(
+    "EUR",
+  );
   await fillNamedField(page, "Paid amount", "75");
   const previewed = page.waitForResponse(
     (response) => new URL(response.url()).pathname === "/api/operation.preview",

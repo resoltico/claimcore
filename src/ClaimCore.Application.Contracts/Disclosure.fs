@@ -133,9 +133,12 @@ type DisclosureTrailRequest =
     {
         ActorId: ActorId option
         CaseId: CaseId option
+        CaseReference: CaseReference option
         Kind: DisclosureKind option
         From: DateTimeOffset option
         Until: DateTimeOffset option
+        FromDate: CalendarDate option
+        ThroughDate: CalendarDate option
         AfterCursor: string option
         Limit: int
     }
@@ -144,6 +147,8 @@ type DisclosureTrailPage =
     {
         Basis: WorkDateBasis
         Items: RecordedDisclosure list
+        ActingAccounts: ActorRef list
+        ReadableCases: CaseRef list
         NextCursor: string option
     }
 

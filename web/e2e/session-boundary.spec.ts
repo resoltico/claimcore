@@ -375,12 +375,23 @@ test("ends all ClaimCore browser sessions while allowing a fresh login afterward
     await second.reload({ waitUntil: "commit" });
     await expectAnonymousSession(second);
     // ClaimCore deletion did not revoke the identity-provider session or prevent later login.
-    await login(page, "Request access", "Sign in", "synthetic-outsider");
-    await expect(readSession(page)).resolves.toMatchObject({
-      payload: { outcome: { data: { authenticated: true } } },
-    });
-    await signOut(page, page.getByRole("button", { name: "Sign out", exact: true }));
-    await expectAnonymousSession(page);
+    await expect(page.getByRole("heading", { name: "Your session ended" })).toBeVisible();
+    const signIn = page.getByRole("link", { name: "Sign in", exact: true });
+    await expect(signIn).toHaveAttribute("target", "_blank");
+    const previousPath = page.url();
+    const [fresh] = await Promise.all([page.context().waitForEvent("page"), signIn.click()]);
+    try {
+      await login(fresh, "Request access", "Sign in", "synthetic-outsider");
+      await expect(page).toHaveURL(previousPath);
+      await expect(readSession(fresh)).resolves.toMatchObject({
+        payload: { outcome: { data: { authenticated: true } } },
+      });
+      await expectAnonymousSession(second);
+      await signOut(fresh, fresh.getByRole("button", { name: "Sign out", exact: true }));
+      await expectAnonymousSession(fresh);
+    } finally {
+      await fresh.close();
+    }
   } finally {
     await other.close();
   }

@@ -101,7 +101,6 @@ it("keeps an authored draft through Core offer withdrawal and explicit resumptio
     </>,
   );
   const user = userEvent.setup();
-  await user.click(screen.getByRole("checkbox", { name: "Change Policy number" }));
   changeField("Policy number", "Retained local draft");
   act(() => {
     invalidate!();

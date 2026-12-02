@@ -6699,5 +6699,37 @@
     "terms": [
       "clear"
     ]
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "The end date must be on or after the start date.",
+    "terms": []
+  },
+  "label.conflictField": {
+    "text": "Field",
+    "terms": []
+  },
+  "label.conflictLatest": {
+    "text": "Latest value",
+    "terms": []
+  },
+  "label.conflictReviewed": {
+    "text": "Value you reviewed",
+    "terms": []
+  },
+  "label.conflictDraft": {
+    "text": "Your draft value",
+    "terms": []
+  },
+  "input.disclosureFromDate.label": {
+    "text": "From business date",
+    "terms": []
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "Through business date",
+    "terms": []
+  },
+  "label.externalReferences": {
+    "text": "Policy number and insurer claim reference",
+    "terms": []
   }
 }

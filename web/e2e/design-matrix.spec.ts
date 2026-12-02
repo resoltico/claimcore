@@ -5,7 +5,7 @@ import {
   dimensionCaseTitle,
   type Dimension,
 } from "./design-matrix-plan";
-import { settledWorkspaceHeader } from "./workspace-navigation";
+import { settledWorkspaceHeader, settlePopupTriggerScroll } from "./workspace-navigation";
 import { clippedControlEdges } from "./layout-support";
 import { fillBusinessField } from "./typed-entry";
 import { expect, test, type Page, type TestInfo, type Request } from "./fixtures";
@@ -73,7 +73,6 @@ const expandedFilters = async (run: Run) => {
   await expect(trigger).toBeFocused();
 };
 const paidCorrectionReview = async (run: Run) => {
-  await run.page.locator('input[data-selects-fields~="payableAmount"]').check();
   const amount = new Intl.NumberFormat(displayLocaleFor(run.dimension.language), {
     useGrouping: false,
     minimumFractionDigits: 2,
@@ -126,25 +125,39 @@ const casesLayoutBoundaries = async (page: Page) => {
       513, 514, 639, 640, 913, 914, 928, 929, 1023, 1024, 1105, 1106, 1120, 1121,
     ]) {
       await page.setViewportSize({ ...viewport, width });
+      await expect(async () => {
+        const observed = await table.evaluate((element) => {
+          const container = element.parentElement?.clientWidth ?? 0;
+          const layout = getComputedStyle(element).getPropertyValue("--table-layout").trim();
+          if (!element.isConnected || container === 0 || layout === "") {
+            return null;
+          }
+          return {
+            container,
+            layout,
+            rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+          };
+        });
+        expect(observed, `A rendered Cases table at ${width}px`).not.toBeNull();
+        if (observed === null) {
+          throw new Error("Cases is still rendering the resized table.");
+        }
+        const available = observed.container / observed.rem;
+        const thresholds = [
+          [64, "wide"],
+          [50, "medium"],
+        ] as const;
+        const layout = thresholds.find(([minimum]) => available >= minimum)?.[1] ?? "narrow";
+        expect(observed.layout, `Cases layout at ${width}px (${available}rem available)`).toBe(
+          layout,
+        );
+      }).toPass({ timeout: 3000 });
+
       const failures = await geometryFailures(page, false, dataset.caseReferences);
       expect(
         failures.filter((id) => id === "G4" || id === "G5" || id === "G9"),
         `Seeded Cases at ${width}px`,
       ).toEqual([]);
-      const observed = await table.evaluate((element) => ({
-        container: element.parentElement!.clientWidth,
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        layout: getComputedStyle(element).getPropertyValue("--table-layout").trim(),
-      }));
-      const available = observed.container / observed.rem;
-      const thresholds = [
-        [64, "wide"],
-        [50, "medium"],
-      ] as const;
-      const layout = thresholds.find(([minimum]) => available >= minimum)?.[1] ?? "narrow";
-      expect(observed.layout, `Cases layout at ${width}px (${available}rem available)`).toBe(
-        layout,
-      );
     }
   } finally {
     await page.setViewportSize(viewport);
@@ -247,8 +260,21 @@ const registerCasesLayoutBoundaries = (language: "en" | "ar") => {
   test(`seeded Cases fit at the table and sidebar transitions in ${language} @engine`, async ({
     page,
   }) => {
+    // Each of the fourteen independent widths keeps its own three-second render budget.
+    test.setTimeout(60_000);
     const dimension: Dimension = { language, width: 640, mode: "light", accent: "green" };
     await page.context().addCookies(dataset.cookies);
+    await page.addInitScript(() => {
+      const trace: { event: string; tag: string; id: string }[] = [];
+      Reflect.set(window, "__caseFocusTrace", trace);
+      for (const event of ["focusin", "focusout"]) {
+        document.addEventListener(event, ({ target }) => {
+          if (target instanceof HTMLElement) {
+            trace.push({ event, tag: target.tagName, id: target.id });
+          }
+        });
+      }
+    });
     await configureDimension(page, dimension);
     const cases = dataset.routes.find(({ id }) => id === "cases-all")!;
     await visitRoute(page, cases, dimension);
@@ -269,6 +295,31 @@ test.describe("adopted work surface design matrix", () => {
     await dataset?.close();
   });
   plannedDimensions.forEach(registerDimension);
+  test("keeps the Cases heading focused after the same account is readmitted @engine", async ({
+    page,
+  }) => {
+    const dimension: Dimension = { language: "ar", width: 640, mode: "light", accent: "green" };
+    await page.context().addCookies(dataset.cookies);
+    await configureDimension(page, dimension);
+    await visitRoute(
+      page,
+      dataset.routes.find(({ id }) => id === "cases-all")!,
+      dimension,
+    );
+    const heading = page.locator("#case-list-title");
+    const previous = await heading.elementHandle();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => previous.evaluate((element) => element.isConnected)).toBe(false);
+    await expect(heading).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(heading).not.toBeFocused();
+    const current = await heading.elementHandle();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => current.evaluate((element) => element.isConnected)).toBe(false);
+    await expect(heading).toBeVisible();
+    await expect(heading).not.toBeFocused();
+  });
   test(
     "case action dialogs retain the case route and restore the opener",
     { tag: ["@engine"] },
@@ -499,21 +550,21 @@ test.describe("adopted work surface design matrix", () => {
     const action = dialog.locator("tbody").getByRole("button").first();
     await expect(action).toBeVisible();
     await action.click();
-    const editPayee = dialog.getByRole("checkbox", { name: "Change Payee", exact: true });
     const payee = dialog.getByRole("combobox", { name: "Payee", exact: true });
-    await expect(editPayee).toBeVisible();
-    await expect(payee).toHaveCount(0);
+    await expect(payee).toBeVisible();
+    await expect(dialog.getByRole("checkbox")).toHaveCount(0);
     await expect(prompt).toHaveCount(0);
     await expect(dialog).toHaveCount(1);
     expect(await workFrame(dialog)).toEqual(selectionFrame);
     await expect
       .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
       .toBe(true);
-    await editPayee.check();
-    await expect(payee).toBeVisible();
+    await settlePopupTriggerScroll(payee);
+    await payee.click();
+    await expect(payee).toHaveAttribute("aria-expanded", "true");
     expect(await workFrame(dialog)).toEqual(selectionFrame);
-    await editPayee.uncheck();
-    await expect(payee).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(payee).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(caseUrl);
     await expect(page.locator("main h1")).toBeFocused();

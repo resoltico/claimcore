@@ -9,12 +9,12 @@ import { humanReadHttpReply, humanReadReply } from "../support/human-read-reply.
 import { activeRequester, requesterLinks } from "../support/human-requester.fixtures";
 import { requestText } from "../support/transport-response.fixtures";
 import { workBasis } from "../support/inputs";
-import { render, screen } from "../support/presentation-test-support";
+import { fireEvent, render, screen } from "../support/presentation-test-support";
 
 const actorId = "10000000-0000-7000-8000-000000000001";
 const caseId = "20000000-0000-7000-8000-000000000001";
-const from = "2026-11-04T10:30:00.000000Z";
-const until = "2026-11-04T11:30:00.000000Z";
+const fromDate = "2026-11-04";
+const throughDate = "2026-11-05";
 
 const page = (recordedCase: string, nextCursor: string | null = null) =>
   humanReadHttpReply("disclosure.trail", {
@@ -83,21 +83,34 @@ const showTrail = (allowed: boolean) => {
 afterEach(() => vi.unstubAllGlobals());
 
 it("submits the applied trail filters on all pages and replaces results when filters change", async () => {
-  const fetch = vi
-    .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(page("unfiltered-case"))
-    .mockResolvedValueOnce(page("selected-case", "older-events"))
-    .mockResolvedValueOnce(page("older-case"));
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation((_path, options) => {
+    const body = JSON.parse(requestText(options?.body)) as {
+      actorId?: string;
+      cursor?: string;
+    };
+    if (body.cursor === "older-events") {
+      return Promise.resolve(page("older-case"));
+    }
+    if (body.actorId === actorId) {
+      return Promise.resolve(page("selected-case", "older-events"));
+    }
+    return Promise.resolve(page("unfiltered-case"));
+  });
   vi.stubGlobal("fetch", fetch);
   showTrail(true);
   const user = userEvent.setup();
   await screen.findByText("unfiltered-case");
 
-  await user.type(screen.getByRole("textbox", { name: "Account ID" }), actorId);
-  await user.type(screen.getByRole("textbox", { name: "Case ID" }), caseId);
+  const picker = screen.getByRole("combobox", { name: "Account" });
+  await user.click(picker);
+  await user.paste(actorId);
+  await chooseOption(user, picker, actorId);
+  await user.type(screen.getByRole("textbox", { name: "Case reference or ID" }), caseId);
   await chooseOption(user, screen.getByRole("combobox", { name: "Event kind" }), "CASE_READ");
-  await user.type(screen.getByRole("textbox", { name: "From (inclusive)" }), from);
-  await user.type(screen.getByRole("textbox", { name: "Until (exclusive)" }), until);
+  fireEvent.change(screen.getByLabelText("From business date"), { target: { value: fromDate } });
+  fireEvent.change(screen.getByLabelText("Through business date"), {
+    target: { value: throughDate },
+  });
   await user.click(screen.getByRole("button", { name: "Apply filters" }));
 
   await screen.findByText("selected-case");
@@ -111,7 +124,7 @@ it("submits the applied trail filters on all pages and replaces results when fil
     expect(options?.method).toBe("POST");
     return JSON.parse(requestText(options?.body)) as unknown;
   });
-  const selection = { actorId, caseId, kind: "CASE_READ", from, until, limit: 50 };
+  const selection = { actorId, caseId, kind: "CASE_READ", fromDate, throughDate, limit: 50 };
   expect(actual).toEqual([{ limit: 50 }, selection, { ...selection, cursor: "older-events" }]);
 });
 

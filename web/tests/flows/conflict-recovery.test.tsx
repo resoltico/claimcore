@@ -18,7 +18,6 @@ import type {
 import { expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, screen, waitFor } from "../support/presentation-test-support";
-import { selectFact } from "../support/field-entry";
 import { timelineDocument } from "../support/timeline-document.fixtures";
 import { humanReadHttpReply } from "../support/human-read-reply.fixtures";
 import { definition, fields } from "../support/service-ui.fixtures";
@@ -334,7 +333,6 @@ const editor = (onCaseObserved = vi.fn()) => (
   onCaseObserved
 );
 const author = async (user: ReturnType<typeof userEvent.setup>) => {
-  selectFact("policyNumber");
   const field = screen.getByLabelText("Policy number", {
     exact: true,
   });

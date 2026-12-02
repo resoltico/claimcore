@@ -649,16 +649,32 @@ module ResponseCodecs =
         |> build
         |> named "RecordedDisclosure"
 
+    let caseRef =
+        (record (fun id reference ->
+            {
+                CaseRef.CaseId = id
+                CaseReference = reference
+            })
+        : Fields<CaseRef, _>)
+        |> field "caseId" _.CaseId caseId
+        |> field "caseReference" _.CaseReference caseReference
+        |> build
+        |> named "CaseRef"
+
     let disclosureTrailPage =
-        (record (fun basis items cursor ->
+        (record (fun basis items accounts cases cursor ->
             {
                 DisclosureTrailPage.Basis = basis
                 Items = items
+                ActingAccounts = accounts
+                ReadableCases = cases
                 NextCursor = cursor
             })
         : Fields<DisclosureTrailPage, _>)
         |> field "basis" _.Basis workDateBasis
         |> field "items" _.Items (list Paging.MaximumPageSize recordedDisclosure)
+        |> field "actingAccounts" _.ActingAccounts (list Paging.MaximumPageSize actorRef)
+        |> field "readableCases" _.ReadableCases (list Paging.MaximumPageSize caseRef)
         |> field
             "nextCursor"
             _.NextCursor
@@ -856,18 +872,6 @@ module ResponseCodecs =
         |> named "Session"
 
     let caseSummary = ReadRowCodecs.caseSummary
-
-    let caseRef =
-        (record (fun id reference ->
-            {
-                CaseRef.CaseId = id
-                CaseReference = reference
-            })
-        : Fields<CaseRef, _>)
-        |> field "caseId" _.CaseId caseId
-        |> field "caseReference" _.CaseReference caseReference
-        |> build
-        |> named "CaseRef"
 
     let private exactCaseReference =
         (record (fun id reference ->

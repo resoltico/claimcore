@@ -185,7 +185,6 @@ test("reassigns a filtered list row with its work revision and refuses stale han
       exact: true,
     }),
   ).toHaveCount(0);
-  await expect(page.locator('input[data-selects-fields~="handlingSummary"]')).toHaveCount(0);
   const preview = page.waitForResponse(
     (response) => new URL(response.url()).pathname === "/api/operation.preview",
   );

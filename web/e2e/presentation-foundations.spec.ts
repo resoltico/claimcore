@@ -422,6 +422,20 @@ for (const language of ["de", "ar"] as const) {
     await observe(page, true);
     await seed(page, { language });
     await page.setViewportSize({ width: 320, height: 900 });
+    await page.route("**/api/case.list", (route) =>
+      route.fulfill({
+        json: humanReadReply("case.list", {
+          screen: { regions: [] },
+          subject: { kind: "LIST" },
+          actions: [],
+          links: [],
+          history: null,
+          nextCursor: null,
+          basis: { kind: "SNAPSHOT", observation: presentationBasis },
+          disclosure: "CURRENT",
+        }),
+      }),
+    );
     await page.goto("/cases?view=ALL");
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     const menu = page.locator(".shell-more");
@@ -1863,7 +1877,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
   await page.goto(`${casePath(caseId)}/acts/case.amendRegistration`, {
     waitUntil: "commit",
   });
-  await page.locator('input[data-selects-fields~="policyNumber"]').check();
+
   const field = page.locator('[name="field:policyNumber"]');
   await field.fill("My retained draft");
   await page
@@ -2374,6 +2388,20 @@ test("case panels follow compact reading order while a work draft survives respo
       observation: presentationBasis,
     },
   };
+  await page.route("**/api/case.assignees", (route) =>
+    route.fulfill({
+      json: humanReadReply("case.assignees", {
+        screen: { regions: [] },
+        subject: { kind: "LIST" },
+        actions: [],
+        links: [],
+        history: null,
+        nextCursor: null,
+        basis: { kind: "SNAPSHOT", observation: presentationBasis },
+        disclosure: "CURRENT",
+      }),
+    }),
+  );
   let reads = 0;
   let writes = 0;
   await page.route("**/api/case.get", (route) => {
@@ -2416,7 +2444,7 @@ test("case panels follow compact reading order while a work draft survives respo
   await expect(page.locator('.case-area-claim [data-region="FACTS"]')).toHaveCount(1);
   await expectAccessible(page);
   await page.locator("#case-work-summary").click();
-  await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
   const field = page.getByRole("textbox", {
     name: "Handling summary",
     exact: true,

@@ -114,10 +114,6 @@
     "text": "Atmest šīs melnraksta izmaiņas?",
     "source": "7dbba5ad2b76"
   },
-  "ui.changeFact": {
-    "text": "Mainīt: {field}",
-    "source": "b8abd919ebef"
-  },
   "ui.changeResponsible": {
     "text": "Mainīt",
     "source": "c0bf75bd78bf"
@@ -243,10 +239,6 @@
   "ui.formatPreview": {
     "text": "Priekšskatījums: {date} · {amount}",
     "source": "e598c70b2351"
-  },
-  "ui.generalOperationLookup": {
-    "text": "Vispārīga darbības meklēšana",
-    "source": "a87469ec1ea3"
   },
   "ui.incompleteResponse": {
     "text": "ClaimCore nosūtīja nepilnīgu atbildi.",
@@ -383,10 +375,6 @@
   "ui.pseudo": {
     "text": "Izvērsta angļu valoda (izkārtojuma pārbaude)",
     "source": "6f81f6466cb2"
-  },
-  "ui.recordOptionalFact": {
-    "text": "Reģistrēt: {field} (neobligāti)",
-    "source": "da9e7bdfead7"
   },
   "ui.recovery": {
     "text": "Neapstiprinātās izmaiņas",
@@ -816,6 +804,56 @@
   "ui.terminationRecoveryDamaged": {
     "text": "Dažus saglabātos sesiju pārtraukšanas pieprasījumus nevarēja nolasīt.",
     "source": "78d074180601",
+    "machineMade": true
+  },
+  "ui.invalidAmountFormat": {
+    "text": "Ievadiet summu rādītajā skaitļu formātā.",
+    "source": "9b562027739a",
+    "machineMade": true
+  },
+  "ui.amountEntryExample": {
+    "text": "Ievadiet summu šādā formātā: {example}.",
+    "source": "559c0cc8e702",
+    "machineMade": true
+  },
+  "ui.amountEntryCurrencyExample": {
+    "text": "Ievadiet summu šādā formātā: {example}. Maksimālais ciparu skaits aiz komata ir {digits}.",
+    "source": "94083c146e27",
+    "machineMade": true
+  },
+  "ui.browserOffline": {
+    "text": "Pārlūks ir bezsaistē. Melnraksts paliek šajā cilnē.",
+    "source": "5010ccf2482e",
+    "machineMade": true
+  },
+  "ui.unknownFilter": {
+    "text": "Nezināms filtrs",
+    "source": "898277125cf7",
+    "machineMade": true
+  },
+  "ui.sessionEnded": {
+    "text": "Jūsu sesija ir beigusies",
+    "source": "42f7339b8459",
+    "machineMade": true
+  },
+  "ui.retainedDraft": {
+    "text": "Šajā cilnē saglabātais melnraksta teksts",
+    "source": "6fb3e676d764",
+    "machineMade": true
+  },
+  "ui.disclosureCaseSelector": {
+    "text": "Lietas atsauce vai ID",
+    "source": "b07e40c617f1",
+    "machineMade": true
+  },
+  "ui.inlineSeparator": {
+    "text": "·",
+    "source": "a137f17a19a0",
+    "machineMade": true
+  },
+  "ui.titleWithContext": {
+    "text": "{title} {separator} {context}",
+    "source": "e596277a5977",
     "machineMade": true
   }
 }

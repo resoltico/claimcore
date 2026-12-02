@@ -367,13 +367,15 @@ const verifyReportDisclosure = async (page: Page) => {
       json: { hostFailure: { code: "SESSION_REJECTED", phase: "NOT_STARTED" } },
     }),
   );
+  const rejected = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/case.summary",
+  );
   await report.getByRole("button", { name: "Restart report" }).click();
-  await expect(retry).toBeVisible();
-  await expect(download).toBeDisabled();
+  expect((await rejected).status()).toBe(401);
+  await expect(page.getByRole("heading", { name: "Your session ended" })).toBeVisible();
+  await expect(report).toHaveCount(0);
+  await expect(download).toHaveCount(0);
   await page.unroute(summaryRoute);
-  await retry.click();
-  await expect(report.getByRole("button", { name: "Next report page" })).toBeVisible();
-  await expect(download).toBeEnabled();
 };
 
 const finishBrowserReport = async (page: Page, prefix: string) => {
@@ -393,9 +395,19 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   await expect(report.locator('[data-region="RESULTS"]')).toBeVisible();
   const grouping = report.getByRole("combobox", { name: "Group by" });
   const heading = report.getByRole("heading", { name: "Case report" });
-  await expect(heading).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(grouping).toBeFocused();
+  const reachGrouping = async () => {
+    await expect(heading).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(report.getByRole("searchbox")).toBeFocused();
+    for (let step = 0; step < 12; step += 1) {
+      if (await grouping.evaluate((control) => document.activeElement === control)) {
+        break;
+      }
+      await page.keyboard.press("Tab");
+    }
+    await expect(grouping).toBeFocused();
+  };
+  await reachGrouping();
   await grouping.scrollIntoViewIfNeeded();
   // Open after scrolling has settled so nonmodal popup dismissal keeps its normal behavior.
   await page.evaluate(
@@ -442,9 +454,7 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
 
   await next.focus();
   await page.keyboard.press("Enter");
-  await expect(heading).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(grouping).toBeFocused();
+  await reachGrouping();
   await expectReportPage(report, 2);
   await expect(next).toHaveCount(0);
 

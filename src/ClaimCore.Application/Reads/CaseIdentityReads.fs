@@ -3,6 +3,7 @@ namespace ClaimCore.Application.Reads
 open ClaimCore.Application.Storage
 open ClaimCore.Domain
 open ClaimCore.Domain.Changes
+open ClaimCore.Application.Contracts
 
 module internal CaseIdentityReads =
     // The opening effect owns the permanent reference.
@@ -45,3 +46,33 @@ module internal CaseIdentityReads =
         match CaseSelector.admit selector with
         | Ok admitted -> resolveAdmitted tx admitted
         | Error _ -> System.Threading.Tasks.Task.FromResult None
+
+    let references (tx: ReadTx) ids =
+        task {
+            if List.isEmpty ids then
+                return []
+            else
+                let! rows =
+                    DatabaseSession.rows
+                        tx.Connection
+                        "SELECT part_id,retained->>'reference' FROM claimcore.ledger_effects WHERE part_kind=$1 AND revision=1 AND part_id=ANY($2::uuid[])"
+                        [|
+                            box (PartKind.token PartKind.Case)
+                            box (ids |> List.distinct |> List.map CaseId.value |> List.toArray)
+                        |]
+                        tx.CancellationToken
+
+                return
+                    rows
+                    |> List.map (fun row ->
+                        {
+                            CaseRef.CaseId =
+                                DatabaseSession.value<System.Guid> 0 row
+                                |> DatabaseSession.admitted CaseId.create
+                            CaseReference =
+                                DatabaseSession.value<string> 1 row
+                                |> CaseReference.parse
+                                |> Result.defaultWith (fun _ ->
+                                    raise (RecordCorruptException "Invalid case reference."))
+                        })
+        }

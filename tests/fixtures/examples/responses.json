@@ -38,6 +38,8 @@
                 }
               }
             ],
+            "actingAccounts": [],
+            "readableCases": [],
             "nextCursor": "disclosure-page-two"
           }
         }

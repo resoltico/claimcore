@@ -18,7 +18,6 @@ import { requestText, endpointResponse } from "../support/transport-response.fix
 import { preview as reviewed } from "../support/operation-hook.fixtures";
 import { prepareRequest } from "../../src/protocol/preparedRequest";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
-import { selectFact } from "../support/field-entry";
 import { fillRegistrationInputs } from "../support/registration-inputs.fixtures";
 import { getButton, render, screen, waitFor } from "../support/presentation-test-support";
 import userEvent from "@testing-library/user-event";
@@ -161,7 +160,7 @@ it("allocates a new ID when editing a definitely refused reviewed request", asyn
   await screen.findByText(
     "This operation ID was already used for a different change. Use a new ID.",
   );
-  selectFact("policyNumber");
+
   const policy = screen.getByLabelText("Policy number", {
     exact: true,
   });
@@ -265,7 +264,7 @@ it("sends an explicit grouped correction and preserves all non-replaced groups",
   const current = paidCase;
   vi.mocked(globalThis.fetch).mockResolvedValueOnce(rejectedResponse(validationRefusal));
   render(editor(current, "case.correct"));
-  selectFact("policyNumber");
+
   const policy = screen.getByLabelText("Policy number", {
     exact: true,
   });

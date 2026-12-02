@@ -112,10 +112,6 @@
     "text": "이 변경 초안을 폐기할까요?",
     "source": "7dbba5ad2b76"
   },
-  "ui.changeFact": {
-    "text": "{field} 변경",
-    "source": "b8abd919ebef"
-  },
   "ui.checkOutcome": {
     "text": "상태 확인",
     "source": "69cd3590300a"
@@ -211,10 +207,6 @@
   "ui.formatPreview": {
     "text": "미리보기: {date} · {amount}",
     "source": "e598c70b2351"
-  },
-  "ui.generalOperationLookup": {
-    "text": "일반 작업 조회",
-    "source": "a87469ec1ea3"
   },
   "ui.incompleteResponse": {
     "text": "ClaimCore가 불완전한 응답을 보냈습니다.",
@@ -347,10 +339,6 @@
   "ui.pseudo": {
     "text": "확장 영어(레이아웃 테스트)",
     "source": "6f81f6466cb2"
-  },
-  "ui.recordOptionalFact": {
-    "text": "{field} 기록(선택 사항)",
-    "source": "da9e7bdfead7"
   },
   "ui.recovery": {
     "text": "미확인 변경",
@@ -818,6 +806,56 @@
   "ui.terminationRecoveryDamaged": {
     "text": "저장된 세션 종료 요청 중 일부를 읽을 수 없습니다.",
     "source": "78d074180601",
+    "machineMade": true
+  },
+  "ui.invalidAmountFormat": {
+    "text": "표시된 숫자 형식으로 금액을 입력하세요.",
+    "source": "9b562027739a",
+    "machineMade": true
+  },
+  "ui.amountEntryExample": {
+    "text": "{example}과 같은 형식으로 금액을 입력하세요.",
+    "source": "559c0cc8e702",
+    "machineMade": true
+  },
+  "ui.amountEntryCurrencyExample": {
+    "text": "{example}과 같은 형식으로 금액을 입력하세요. 최대 소수 자릿수는 {digits}입니다.",
+    "source": "94083c146e27",
+    "machineMade": true
+  },
+  "ui.browserOffline": {
+    "text": "브라우저가 오프라인입니다. 초안은 이 탭에 남습니다.",
+    "source": "5010ccf2482e",
+    "machineMade": true
+  },
+  "ui.unknownFilter": {
+    "text": "알 수 없는 필터",
+    "source": "898277125cf7",
+    "machineMade": true
+  },
+  "ui.sessionEnded": {
+    "text": "세션이 종료되었습니다",
+    "source": "42f7339b8459",
+    "machineMade": true
+  },
+  "ui.retainedDraft": {
+    "text": "이 탭에 남아 있는 초안 텍스트",
+    "source": "6fb3e676d764",
+    "machineMade": true
+  },
+  "ui.disclosureCaseSelector": {
+    "text": "청구 건 참조번호 또는 ID",
+    "source": "b07e40c617f1",
+    "machineMade": true
+  },
+  "ui.inlineSeparator": {
+    "text": "·",
+    "source": "a137f17a19a0",
+    "machineMade": true
+  },
+  "ui.titleWithContext": {
+    "text": "{title} {separator} {context}",
+    "source": "e596277a5977",
     "machineMade": true
   }
 }

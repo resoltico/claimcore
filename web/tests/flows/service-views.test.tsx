@@ -286,7 +286,7 @@ it("uses an exact operation lookup result and clears absent lookup presentation"
   );
   navigate("/recovery");
   render(<Dashboard />);
-  expect(await screen.findByRole("heading", { name: "General operation lookup" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Operation lookup" })).toBeVisible();
   await user.type(screen.getByLabelText("Exact operation ID"), operationId);
   await user.click(getButton("Look up recorded result"));
   await user.click(await screen.findByRole("button", { name: "Technical details" }));

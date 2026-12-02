@@ -8,7 +8,6 @@ import {
 import { prefixedInputs } from "../support/submission-inputs";
 import { operationAffordance } from "../support/affordances.fixtures";
 
-import { selectFact } from "../support/field-entry";
 import { chooseOption, selectedOption } from "../support/choice-entry";
 
 import userEvent from "@testing-library/user-event";
@@ -110,7 +109,7 @@ it.each(["en", "lv", "ar"])("submits machine correction modes in %s", async (lan
     '[role="radiogroup"][id="field-group:decision"]',
   )!;
   await chooseOption(user, decisionControls, "CLEAR");
-  selectFact("claimedAmount");
+
   const amount = document.querySelector<HTMLInputElement>(
     'input[data-field-name="claimedAmount"]',
   )!;

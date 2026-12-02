@@ -61,13 +61,13 @@ const registerFixture = (fixture: "standard" | "limits", standard: () => DesignD
           if (width >= 1366) {
             expect(isWideTable(atTall), `G29 ${path}`).toBe(true);
           }
-          const { violations } = await geometryReport(page, {
+          const { violations, overflowingRegions, pageSpill } = await geometryReport(page, {
             rowDensity: false,
             chipDensity: false,
           });
           expect(
             violations.filter((id) => ["G4", "G5c", "G18", "G30"].includes(id)),
-            path,
+            `${path} at ${width}px ${JSON.stringify({ overflowingRegions, pageSpill })}`,
           ).toEqual([]);
           const viewport = page.viewportSize()!;
           await page.setViewportSize({ width, height: 440 });

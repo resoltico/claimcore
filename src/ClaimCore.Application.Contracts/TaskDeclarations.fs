@@ -127,6 +127,9 @@ module TaskChoiceId =
         | TaskInputId.ActorId
         | TaskInputId.CaseId
         | TaskInputId.DisclosureCaseId
+        | TaskInputId.DisclosureCaseReference
+        | TaskInputId.DisclosureFromDate
+        | TaskInputId.DisclosureThroughDate
         | TaskInputId.DisclosureFrom
         | TaskInputId.DisclosureUntil
         | TaskInputId.ResponsibleActorFilter

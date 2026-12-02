@@ -22,6 +22,17 @@
     border-color: transparent;
   }
 
+  .retained-draft-text {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .network-status {
+    padding: var(--space-4);
+    color: var(--warning-text);
+    background: var(--warning-bg);
+  }
+
   .login-shell {
     inline-size: calc(100% - var(--space-6));
     max-inline-size: var(--width-public-content);

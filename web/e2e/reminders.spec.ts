@@ -84,13 +84,8 @@ test("stores exact optional LF incident text and clears it without a financial a
     page.locator(".case-detail .case-area-claim [data-entry='incidentDescription']"),
   ).toContainText("حادث في الطريق");
   await startAct(page, "case.amendRegistration", "en");
-  await page.locator('input[data-selects-fields~="incidentDescription"]').check();
-  await page
-    .getByRole("checkbox", {
-      name: "Clear recorded value",
-      exact: true,
-    })
-    .check();
+
+  await fillBusinessField(page, "incidentDescription", "");
   await reviewDraft(page);
   await recordReviewed(page);
   const cleared = await workRequest(page, "case.get", {
@@ -376,7 +371,7 @@ for (const language of ["en", "lv", "ar"] as const) {
         });
       }
       await page.locator("#case-work-summary").click();
-      await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
       await fillBusinessField(page, "handlingSummary", text);
       await page
         .getByRole("dialog")
@@ -481,7 +476,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   }
   await page.reload();
   await startAct(page, "case.correct", "en");
-  await page.locator('input[data-selects-fields~="incidentDescription"]').check();
+
   const description = "Paid case description\nNo new payment assertion.";
   await fillBusinessField(page, "incidentDescription", description);
   const advisory = page.waitForResponse(
@@ -513,7 +508,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   await page.reload();
   await page.locator("#case-work-summary").click();
   await expect(page.locator('[name="input:responsibleActorAction"]')).toHaveCount(0);
-  await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
   await fillBusinessField(
     page,
     "handlingSummary",
@@ -527,7 +522,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   ).toContainText("500.00");
   await expect(
     page.locator('.case-workspace [data-region="PAYMENTS"] [data-column="paymentDate"]').first(),
-  ).toContainText("04/09/2026");
+  ).toContainText("4 Sept 2026");
   await recordWorkReview(page, "WORK");
   await expect(
     page.locator(".case-reminders").getByRole("button", {
@@ -1120,4 +1115,47 @@ test("completing a list reminder focuses its receipt banner", async ({ page }) =
   await expect(
     page.locator(".page > .status-banner").getByRole("button", { name: "View receipt" }),
   ).toBeVisible();
+});
+
+test("@engine a reminder date remains copyable and canonical beside the row link", async ({
+  page,
+}) => {
+  await openAuthenticated(page);
+  await seedPresentation(page, "en", "en-GB");
+  const action = `Date selection ${randomUUID().slice(0, 8)}`;
+  const due = "2030-11-05";
+  const { caseReference } = await openCase(page, action);
+  await plan(page, action, due);
+  const result = await workRequest(page, "reminder.list", {
+    target: { kind: "REFERENCE", caseReference },
+    state: "PENDING",
+    limit: 10,
+  });
+  if (result.outcome.kind !== "SUCCEEDED") {
+    throw new Error("The authored reminder is missing from DATA.");
+  }
+  expect(result.outcome.data.items.map(({ reminder }) => reminder.dueDate)).toEqual([due]);
+
+  await page.goto("/reminders?view=PENDING");
+  const row = page.getByRole("row").filter({ hasText: action });
+  const date = row.locator(`time[datetime="${due}"]:visible`);
+  await expect(date).toHaveText("5 Nov 2030");
+  await date.scrollIntoViewIfNeeded();
+  expect(
+    await date.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit !== null && element.contains(hit);
+    }),
+  ).toBe(true);
+  const box = await date.boundingBox();
+  if (box === null) {
+    throw new Error("The date must be visible to copy.");
+  }
+  await page.mouse.move(box.x + 1, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toContain("Nov");
+  expect(new URL(page.url()).pathname).toBe("/reminders");
 });

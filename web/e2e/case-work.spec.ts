@@ -40,18 +40,19 @@ test("records future planned work and scoped responsibility, then finds the case
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const planned = tomorrow.toISOString().slice(0, 10);
   await page.locator("#case-work-assignee").click();
-  const selection = page
-    .getByRole("dialog")
-    .locator('input[data-selects-fields="responsibleActor"]');
-  await expect(selection).toBeVisible();
-  await selection.check();
   const roster = page.locator(".lookup-input");
   const assignee = roster.getByRole("combobox");
-  await assignee.click();
-  await page
+  await expect(assignee).toBeEnabled();
+  const ownerOption = page
     .getByRole("option")
-    .and(page.locator(`[data-option-value="${actorId}"]`))
-    .click();
+    .and(page.locator(`[data-option-value="${actorId}"]`));
+  await expect(async () => {
+    if ((await assignee.getAttribute("aria-expanded")) !== "true") {
+      await assignee.click();
+    }
+    await ownerOption.click({ timeout: 500 });
+    await expect(assignee).toHaveAttribute("value", actorId, { timeout: 500 });
+  }).toPass({ timeout: 5000 });
   await expect(assignee).toHaveAttribute("value", actorId);
   if (browserName === "chromium") {
     await page.setViewportSize({
@@ -63,7 +64,7 @@ test("records future planned work and scoped responsibility, then finds the case
       path: testInfo.outputPath("assignee-choice-en-light.png"),
     });
   }
-  await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
   await fillBusinessField(
     page,
     "handlingSummary",
@@ -139,7 +140,7 @@ for (const [entered, input, expected] of [
     const { caseReference: reference } = await openCase(page, `ENTRY-${randomUUID().slice(0, 8)}`);
     await selectFormat(page, entered);
     await startAct(page, "case.amendRegistration", "en");
-    await page.locator('input[data-selects-fields~="claimedAmount"]').check();
+
     await fillBusinessField(page, "claimedAmount", input);
     const editorUrl = page.url();
     await (await settingsNavigation(page)).click();
@@ -177,3 +178,25 @@ for (const [entered, input, expected] of [
     expect(accepted.fields.registration.insurerClaimReference).toBe("Synthetic insurer");
   });
 }
+
+test("an untouched case amendment shows its seeds and receives NO_CHANGES", async ({ page }) => {
+  await openAuthenticated(page);
+  await openCase(page, `UNCHANGED-${randomUUID().slice(0, 8)}`);
+  await startAct(page, "case.amendRegistration", "en");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("textbox", { name: "Policy number" })).toHaveValue(
+    "Synthetic claimant",
+  );
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  const pending = await pauseJsonReply(page, "operation.preview");
+  await dialog.getByRole("button", { name: "Review changes", exact: true }).click();
+  const observed = await pending.ready;
+  const input = JSON.parse(observed.bytes.toString("utf8")) as { inputs: unknown };
+  expect(input.inputs).toEqual({});
+  expect(observed.reply.outcome).toMatchObject({
+    kind: "REJECTED",
+    rejection: { advice: { message: { messageId: "diagnostic.NO_CHANGES" } } },
+  });
+  pending.release();
+  await expect(dialog.getByRole("alert")).toContainText("Change at least one value.");
+});

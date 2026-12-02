@@ -4,12 +4,13 @@
     padding-inline: var(--work-inline);
     block-size: var(--work-height);
     place-items: start center;
-    grid-template-rows: minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     overflow: hidden;
   }
 
   .ui-dialog.work-dialog {
     block-size: 100%;
+    min-inline-size: 0;
     max-block-size: none;
     max-inline-size: var(--width-work-dialog);
     overflow: auto;
