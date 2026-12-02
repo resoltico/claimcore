@@ -535,7 +535,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   await transfer(c, "09", "0.01", "EUR", [["EUR", null, "0.01"]]);
   const smallest = await detail(c);
   await expect(smallest.locator("meter")).toHaveCount(1);
-  await expect(smallest.getByRole("meter", { name: /Net paid 0\.0001 EUR/u })).toHaveAttribute(
+  await expect(smallest.getByRole("meter", { name: /Net paid 0\.01 EUR/u })).toHaveAttribute(
     "value",
     "1",
   );

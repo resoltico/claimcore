@@ -419,7 +419,12 @@ test("browser admits service accounts, refuses a repeated scoped assignment and 
   await submitPeople(page, "REJECTED");
   const editor = page.getByRole("dialog").last();
   await expect(editor.getByRole("alert")).toContainText("Change at least one value.");
-  await editor.getByRole("button", { name: "Close", exact: true }).click();
+  await editor
+    .getByRole("button", { name: "Close", exact: true })
+    .and(editor.getByText("Close", { exact: true }))
+    .click();
+  await page.getByRole("button", { name: "Discard and leave", exact: true }).click();
+  await openActor(page, actorId, name);
   await beginActorAct(page, name, "people.disable", "en");
   await submitPeople(page, "ACCEPTED");
   await openActor(page, actorId, name);
