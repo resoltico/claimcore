@@ -377,7 +377,7 @@ const assertHumanOnlyBoundary = async (page: Page, actorId: string) => {
     },
   });
 };
-test("browser admits service principals, reaffirms scoped grants and enablement, and renders core refusal", async ({
+test("browser admits service accounts, refuses a repeated scoped assignment and changes enablement", async ({
   page,
   browserName,
 }, testInfo) => {
@@ -416,8 +416,10 @@ test("browser admits service principals, reaffirms scoped grants and enablement,
   await chooseChoice(page, "input:role", "CASE_READER");
   await chooseChoice(page, "input:scope", "CASE");
   await page.locator('[name="field:caseReference"]').fill(reference);
-  await submitPeople(page, "ACCEPTED");
-  await openActor(page, actorId, name);
+  await submitPeople(page, "REJECTED");
+  const editor = page.getByRole("dialog").last();
+  await expect(editor.getByRole("alert")).toContainText("Change at least one value.");
+  await editor.getByRole("button", { name: "Close", exact: true }).click();
   await beginActorAct(page, name, "people.disable", "en");
   await submitPeople(page, "ACCEPTED");
   await openActor(page, actorId, name);

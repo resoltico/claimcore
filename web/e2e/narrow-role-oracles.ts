@@ -78,13 +78,30 @@ const directCaseRefusal = async (page: Page, reference: string) => {
   if (caseGetReply.representation !== "DATA" || caseGetReply.outcome.kind !== "REJECTED") {
     throw new Error("A case without read people must return a typed public refusal.");
   }
-  expect(caseGetReply.outcome.rejection.code).toBe("RESOURCE_UNAVAILABLE");
   return caseGetReply.outcome;
 };
 export const opaqueCaseRefusal = async (page: Page, reference: string) => {
+  const context = await browserRequest(page, "/api/context", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-ClaimCore-Antiforgery": await sessionToken(page),
+    },
+    body: "{}",
+  });
+  const reply = context.payload as ResponseFor<"context", "DATA">;
+  if (reply.representation !== "DATA" || reply.outcome.kind !== "SUCCEEDED") {
+    throw new Error("The caller needs its current context to qualify the item refusal.");
+  }
+  const { kind } = reply.outcome.data.requester;
   const actual = await directCaseRefusal(page, reference);
   const missing = await directCaseRefusal(page, "CC-7K3M-Q8T2-PW6D-X9HR-49");
   expect(actual).toEqual(missing);
+  if (kind === "ACTIVE") {
+    expect(actual.rejection.code).toBe("RESOURCE_UNAVAILABLE");
+  } else {
+    expect(actual.rejection).toMatchObject({ code: "REQUESTER_NOT_ACTIVE", state: kind });
+  }
 };
 export const noCaseWorkspace = async (page: Page) => {
   const signOut = page

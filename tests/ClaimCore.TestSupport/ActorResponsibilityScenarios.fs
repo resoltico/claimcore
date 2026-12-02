@@ -416,10 +416,11 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
             ([ created[0]; created[1]; created[2] ] |> List.sort)
             "Unchanged selection visits each live authorized case exactly once"
 
-        for services in
+        for services, refusal in
             [
-                core fixture staff
-                core fixture (principal "unknown-viewer" PrincipalKey.human)
+                core fixture staff, AccessRefusal.NotAuthorized Capability.ReadAccess
+                core fixture (principal "unknown-viewer" PrincipalKey.human),
+                AccessRefusal.RequesterNotActive RequesterKind.NotRegistered
             ] do
             let! denied =
                 Service.actors
@@ -434,7 +435,7 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
 
             Expect.equal
                 denied
-                (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                (Outcome.Rejected(Refusal.Access refusal))
                 "Case readability never grants directory access"
 
             let! denied =
@@ -449,6 +450,6 @@ let run (fixture: Fixture) (corrupt: ActorId -> CaseId -> Task<unit>) =
 
             Expect.equal
                 denied
-                (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                (Outcome.Rejected(Refusal.Access refusal))
                 "A related DTO never bypasses READ_ACCESS"
     }

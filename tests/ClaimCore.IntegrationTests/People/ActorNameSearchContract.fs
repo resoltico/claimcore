@@ -94,9 +94,9 @@ let internal lookup fixture =
                 "%", [ "Percent% under_score\\slash" ]
                 "_", [ "Percent% under_score\\slash" ]
                 "\\", [ "Percent% under_score\\slash" ]
-                "istanbul", []
-                "Σ", []
-                "STRASSE", []
+                "istanbul", [ "İstanbul" ]
+                "Σ", [ "ς" ]
+                "STRASSE", [ "Straße" ]
             ]
             |> List.map (fun (query, names) -> query, Set.ofList names)
             |> Map.ofList

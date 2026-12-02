@@ -236,6 +236,24 @@ let private csrf () =
                 member _.SetCookieTokenAndHeader _ = ()
             }
 
+        let authentication =
+            { new IAuthenticationService with
+                member _.AuthenticateAsync(_, _) =
+                    let scheme = "Cookies"
+                    let identity = ClaimsIdentity([ Claim("sub", "synthetic-upload") ], scheme)
+                    let ticket = AuthenticationTicket(ClaimsPrincipal identity, scheme)
+                    Task.FromResult(AuthenticateResult.Success ticket)
+
+                member _.ChallengeAsync(_, _, _) = Task.CompletedTask
+                member _.ForbidAsync(_, _, _) = Task.CompletedTask
+                member _.SignInAsync(_, _, _, _) = Task.CompletedTask
+                member _.SignOutAsync(_, _, _) = Task.CompletedTask
+            }
+
+        let services = ServiceCollection()
+        services.AddSingleton<IAuthenticationService>(authentication) |> ignore
+        use provider = services.BuildServiceProvider()
+
         for tokens in
             [
                 StringValues.Empty
@@ -244,6 +262,7 @@ let private csrf () =
                 StringValues [| "token"; "token" |]
             ] do
             let context = DefaultHttpContext()
+            context.RequestServices <- provider
             context.Request.Scheme <- "https"
             context.Connection.RemoteIpAddress <- IPAddress.Loopback
             context.Request.Headers.Host <- origin.Authority

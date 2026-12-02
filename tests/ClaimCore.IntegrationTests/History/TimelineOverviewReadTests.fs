@@ -933,6 +933,7 @@ let tests =
                          |> get)
 
                     with
-                    | Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable) -> ()
+                    | Outcome.Rejected(Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NotRegistered)) ->
+                        ()
                     | other -> failtestf "Existing non-disclosure must remain: %A" other)
         ]

@@ -477,7 +477,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   };
   await refused(
     { ...correction, operationId: mintOperationId(), binding: { ...binding(a), paymentId: amend } },
-    "CORRECTION_NO_CHANGES",
+    "NO_CHANGES",
   );
 
   const jpy = await transfer(a, "11", "7", "JPY", [["JPY", null, "7"]]);

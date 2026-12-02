@@ -360,13 +360,7 @@ let internal corruptAssignment fixture =
                 "Filtered scope visibility still vetoes the inadmissible service role"
         | other -> failtestf "Assigned state is distinct from eligibility: %A" other
 
-        let! denied =
-            Service.get
-                core
-                {
-                    Target = CaseSelector.Reference "PEOPLE-CORRUPT"
-                }
-                token
+        let! denied = Service.get core { Target = CaseSelector.Id case.CaseId } token
 
         Expect.equal
             denied
@@ -378,7 +372,7 @@ let internal corruptAssignment fixture =
 
         Expect.equal
             hidden
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadCase)))
             "Assignment state does not add case-list visibility"
 
         let! person = directory owner service

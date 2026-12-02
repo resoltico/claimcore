@@ -452,38 +452,24 @@ let internal peopleGrantReview fixture =
 
         let! preview, _ = peopleReview fixture fixture.Owner repeated
 
-        match preview.Outcome with
-        | Outcome.Succeeded(Previewed.Reviewed review) ->
-            Expect.equal
-                (review.PeopleAccess |> Option.bind _.AssignmentChanged)
-                (Some false)
-                "A fresh repeat is a recorded assertion with no assignment change"
-        | _ -> failtest "The repeat must remain reviewable."
+        Expect.equal
+            preview.Outcome
+            (Outcome.Rejected Refusal.NoChanges)
+            "A repeated revocation has no prospective effect"
 
-        let requireRecorded (receipt: OperationReceipt) =
-            match receipt.Subject with
-            | ReceiptSubject.People subject ->
-                Expect.equal
-                    (subject.Effects |> List.map _.AssignmentChanged)
-                    [ Some false ]
-                    "The retained effect is described against its historical predecessor."
-            | _ -> failtest "Expected a people receipt."
+        let! rejected = Service.executeSubmission owner repeated CancellationToken.None
 
-        let! recorded = Service.executeSubmission owner repeated CancellationToken.None
-        requireRecorded (accepted recorded)
-
-        let! exact = Service.executeSubmission owner repeated CancellationToken.None
-
-        match exact.Outcome with
-        | ExecuteResult.AlreadyAccepted receipt -> requireRecorded receipt
-        | _ -> failtest "The exact retry must settle the same operation."
+        Expect.equal
+            rejected.Outcome
+            (ExecuteResult.Rejected Refusal.NoChanges)
+            "A repeated revocation must not enter the ledger"
 
         let! lookup =
             Service.operationGet owner { OperationId = repeated.OperationId } CancellationToken.None
 
         match lookup.Outcome with
-        | Outcome.Succeeded(OperationLookupResult.Accepted(receipt, _)) -> requireRecorded receipt
-        | _ -> failtest "Lookup must return the retained effect."
+        | Outcome.Succeeded(OperationLookupResult.Pending _) -> ()
+        | other -> failtestf "A refused operation must have no receipt: %A" other
     }
 
 let internal peopleReviewRechecks fixture =

@@ -116,7 +116,7 @@ let private setup fixture =
                 {
                     Reference = "TRIAGE-D"
                     Notification = "2026-08-01"
-                    Amount = "42.4200"
+                    Amount = "42"
                     Currency = "JPY"
                 }
 

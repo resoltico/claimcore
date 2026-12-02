@@ -237,11 +237,8 @@ let private widePrincipal (database: PostgresFixture.Database) =
 
         let issuer = prefix + material.Substring(0, 2048 - prefix.Length)
 
-        let subjects =
-            [
-                String(Array.init 512 (fun index -> char (0x4E00 + index)))
-                String.replicate 256 "😀"
-            ]
+        let oversizedSubject = String(Array.init 512 (fun index -> char (0x4E00 + index)))
+        let subjects = [ material.Substring(0, 255); material.Substring(255, 255) ]
 
         use! inspector = database.OwnerSource.OpenConnectionAsync()
 
@@ -256,7 +253,7 @@ let private widePrincipal (database: PostgresFixture.Database) =
             DatabaseSession.execute
                 inspector
                 "INSERT INTO principal_tuple_probe VALUES ('HUMAN',$1,$2)"
-                [| box issuer; box subjects.Head |]
+                [| box issuer; box oversizedSubject |]
                 token
 
         let mutable oldIndexFailure = None
@@ -284,7 +281,7 @@ let private widePrincipal (database: PostgresFixture.Database) =
         | None -> failtest "The control fixture did not demonstrate the former index failure"
 
         for offset, subject in subjects |> List.indexed do
-            Expect.equal subject.Length 512 "The existing subject limit counts UTF-16 units"
+            Expect.equal subject.Length 255 "The new sign-in ID limit counts ASCII characters"
             let principal = PrincipalKey.human issuer subject |> required
             let operation = id fixture (100 + offset)
 
@@ -455,6 +452,6 @@ let tests =
                 "preview, commit, intent replay, family concurrency and conflict explanations share the engine"
                 (run lifecycle)
             testCaseAsync
-                "maximum Unicode principal identity stores, reads and verifies through the hash index"
+                "maximum ASCII principal identity stores, reads and verifies through the hash index"
                 (run widePrincipal)
         ]

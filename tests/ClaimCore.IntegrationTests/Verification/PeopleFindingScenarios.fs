@@ -131,8 +131,13 @@ let internal lastOwner (database: PostgresFixture.Database) =
                         ((id database.Fixture 20))
                         (database.Fixture.Owner)
                         (None)
-                        "people.enable"
-                        (Map.empty)
+                        "people.setProfile"
+                        (ClaimCore.TestSupport.Submissions.profile
+                            {
+                                DisplayName = "Revised owner"
+                                DigestEmail = None
+                                Contact = None
+                            })
 
                 return! Service.executeSubmission (actor) submission ((token))
             }))

@@ -152,17 +152,23 @@ let private peopleRevisions (database: PostgresFixture.Database) =
 
         let! _ = acceptedChange owner (people (17) (3L) "people.enable" (Map.empty))
 
-        let! _ =
-            acceptedChange
+        let! repeated =
+            Service.executeSubmission
                 owner
-                (people (18) (4L) "people.grant" (ClaimCore.TestSupport.Submissions.grant (grant)))
-
-        let! reaffirmed = state ()
+                (people (18) (4L) "people.grant" (ClaimCore.TestSupport.Submissions.grant grant))
+                token
 
         Expect.equal
-            (Revision.value reaffirmed.Revision)
-            5L
-            "Deliberate reaffirmation advances exactly once"
+            repeated.Outcome
+            (ExecuteResult.Rejected Refusal.NoChanges)
+            "Repeating the grant makes no change"
+
+        let! afterRepeat = state ()
+
+        Expect.equal
+            (Revision.value afterRepeat.Revision)
+            4L
+            "A repeated grant leaves the revision unchanged"
 
         let! replay = Service.executeSubmission owner first token
 
@@ -174,13 +180,13 @@ let private peopleRevisions (database: PostgresFixture.Database) =
 
         Expect.equal
             afterReplay.Revision
-            reaffirmed.Revision
+            afterRepeat.Revision
             "Exact retry appends and advances nothing"
 
         let changed =
             people
                 (11)
-                (5L)
+                (4L)
                 "people.setProfile"
                 (ClaimCore.TestSupport.Submissions.profile ((profile "First owner")))
 
@@ -194,12 +200,12 @@ let private peopleRevisions (database: PostgresFixture.Database) =
         let! _ =
             acceptedChange
                 owner
-                (people (20) (5L) "people.revoke" (ClaimCore.TestSupport.Submissions.grant (grant)))
+                (people (20) (4L) "people.revoke" (ClaimCore.TestSupport.Submissions.grant (grant)))
 
         let! staleGrant =
             Service.executeSubmission
                 owner
-                (people (21) (5L) "people.grant" (ClaimCore.TestSupport.Submissions.grant (grant)))
+                (people (21) (4L) "people.grant" (ClaimCore.TestSupport.Submissions.grant (grant)))
                 token
 
         Expect.equal
@@ -210,9 +216,9 @@ let private peopleRevisions (database: PostgresFixture.Database) =
         let! _ =
             acceptedChange
                 owner
-                (people (22) (6L) "people.grant" (ClaimCore.TestSupport.Submissions.grant (grant)))
+                (people (22) (5L) "people.grant" (ClaimCore.TestSupport.Submissions.grant (grant)))
 
-        let! _ = acceptedChange owner (people (19) (7L) "people.eraseProfile" (Map.empty))
+        let! _ = acceptedChange owner (people (19) (6L) "people.eraseProfile" (Map.empty))
         let! _ = verified database
         do! enterMaintenance database
 

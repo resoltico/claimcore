@@ -154,8 +154,9 @@ let private servicePeople (scenario: ServicePeopleScenario) =
         let! authenticated = bearerRequest local second
         let! status, denied = caseRequest local second None scenario.CaseId
 
-        let! _, absent =
-            caseRequest local token None (CaseId.create (Guid.NewGuid()) |> Option.get)
+        let missing = CaseId.create (Guid.NewGuid()) |> Option.get
+        let! _, absent = caseRequest local second None missing
+        let! _, activeAbsent = caseRequest local token None missing
 
         Expect.equal
             (authenticated, status, tag denied)
@@ -166,8 +167,25 @@ let private servicePeople (scenario: ServicePeopleScenario) =
             value
             |> Option.map (fun (value: JsonElement) -> value.GetProperty("rejection").GetRawText())
 
-        if refusal denied <> refusal absent then
-            invalidOp "Absent and inaccessible resources must share the same public refusal."
+        Expect.equal
+            (refusal denied)
+            (refusal absent)
+            "An inactive caller cannot distinguish an existing case from a missing case"
+
+        let code value =
+            value
+            |> Option.map (fun (item: JsonElement) ->
+                item.GetProperty("rejection").GetProperty("code").GetString())
+
+        Expect.equal
+            (code denied)
+            (Some "REQUESTER_NOT_ACTIVE")
+            "A valid bearer for an unregistered caller gives the requester refusal"
+
+        Expect.equal
+            (code activeAbsent)
+            (Some "RESOURCE_UNAVAILABLE")
+            "A missing item gives the opaque refusal for active callers"
     }
 
 let qualifyBearers

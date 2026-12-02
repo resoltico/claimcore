@@ -427,7 +427,7 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.equal
             noCounts
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadCase)))
             "People-only role learns no case counts"
 
         let pending =

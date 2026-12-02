@@ -365,7 +365,9 @@ let private globalFactsIntegrity (database: PostgresFixture.Database) =
 
         Expect.equal
             protectedRead
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NotRegistered)
+            ))
             "Protected case reads remain non-disclosing"
     }
 
