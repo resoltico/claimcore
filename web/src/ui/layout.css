@@ -399,7 +399,11 @@
 
   @media (min-width: 90rem) {
     .workspace-shell {
-      grid-template-columns: calc(var(--size-sidebar) - var(--space-6)) minmax(0, 1fr);
+      grid-template-columns: calc(var(--size-sidebar) - var(--space-7)) minmax(0, 1fr);
+    }
+
+    .workspace-main:has(.worklist) {
+      --gutter: var(--space-2);
     }
 
     .workspace-sidebar .shell-business-date {
@@ -480,6 +484,24 @@
 
     .worklist .data-table td[data-column="headline"] .chip-list:has(> :nth-child(3)) {
       min-inline-size: min(20rem, 27.5cqi);
+    }
+  }
+
+  @container data-table (width >= 73rem) {
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 22%;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 10%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
+      inline-size: 27%;
+
+      .chip-list:has(> :nth-child(3)) {
+        min-inline-size: 19.5rem;
+      }
     }
   }
 
