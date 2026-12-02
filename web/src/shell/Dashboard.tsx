@@ -137,7 +137,11 @@ const moveRouteFocus = (element: HTMLElement, scrollY: number | null) => {
   if (scrollY !== null) {
     window.scrollTo(0, scrollY);
   }
+  const complete = document.activeElement === element;
+  return { complete, heading: complete && element.matches("h1") ? element : null };
 };
+const headingWasReplaced = (heading: HTMLElement | null) =>
+  heading !== null && !heading.isConnected && document.activeElement === document.body;
 const useRouteHeading = (
   route: Route,
   owner: string | null,
@@ -152,6 +156,7 @@ const useRouteHeading = (
     id: string | null;
     scrollY: number | null;
     complete: boolean;
+    heading: HTMLElement | null;
   } | null>(null);
   useEffect(() => {
     const target = content.current;
@@ -166,9 +171,11 @@ const useRouteHeading = (
             activation: activation.revision,
             ...(takeRouteFocus() ?? { id: null, scrollY: null }),
             complete: false,
+            heading: null,
           };
     focused.current = intent;
-    if (intent.complete) {
+    const replacedHeading = headingWasReplaced(intent.heading);
+    if (intent.complete && intent.heading === null) {
       return;
     }
     const { id, scrollY } = intent;
@@ -191,34 +198,45 @@ const useRouteHeading = (
       ) {
         return false;
       }
-      moveRouteFocus(element, restored ? scrollY : null);
-      intent.complete = document.activeElement === element;
-      return intent.complete;
+      intent.complete = false;
+      const moved = moveRouteFocus(element, restored ? scrollY : null);
+      intent.complete = moved.complete;
+      intent.heading = moved.heading;
+      return moved.complete;
     };
-    if (focus()) {
-      return;
-    }
     const cancellation = new window.AbortController();
     const observer = new MutationObserver(() => {
       if (focus()) {
         observer.disconnect();
-        cancellation.abort();
       }
     });
     const interrupt = () => {
       intent.complete = true;
+      intent.heading = null;
       observer.disconnect();
       cancellation.abort();
     };
     const options = { capture: true, signal: cancellation.signal };
     document.addEventListener("pointerdown", interrupt, options);
     document.addEventListener("keydown", interrupt, options);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["aria-busy", "aria-hidden", "hidden", "inert"],
-    });
+    document.addEventListener(
+      "focusin",
+      (event) => {
+        if (intent.complete && intent.heading !== null && event.target !== intent.heading) {
+          interrupt();
+        }
+      },
+      options,
+    );
+    // Re-admission can replace the heading. The route only keeps its own focus until the user moves it.
+    if ((!intent.complete || replacedHeading) && !focus()) {
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-busy", "aria-hidden", "hidden", "inert"],
+      });
+    }
     return () => {
       observer.disconnect();
       cancellation.abort();

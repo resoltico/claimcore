@@ -64,7 +64,7 @@ gutters, focus outlines, wheel and keyboard access, and transitions through sele
 Review enters at the heading and the active scroll surface returns to the start. **Return to editing**
 restores the draft and moves focus to its review action. A discard confirmation starts at **Keep
 editing**. Exact confirmation associates the displayed value and mismatch feedback with its input.
-Web keeps route headings in place when workspace feedback appears.
+Web keeps route headings in place when workspace feedback appears. If a recheck replaces the heading for the same account, keyboard focus follows it until the user moves focus.
 
 Payment selection shows the transfer date, amount, direction, reference and ID before the choice.
 Each payment choice pairs the action and payment ID in its accessible name. The accessible

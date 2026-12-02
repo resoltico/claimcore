@@ -295,6 +295,31 @@ test.describe("adopted work surface design matrix", () => {
     await dataset?.close();
   });
   plannedDimensions.forEach(registerDimension);
+  test("keeps the Cases heading focused after the same account is readmitted @engine", async ({
+    page,
+  }) => {
+    const dimension: Dimension = { language: "ar", width: 640, mode: "light", accent: "green" };
+    await page.context().addCookies(dataset.cookies);
+    await configureDimension(page, dimension);
+    await visitRoute(
+      page,
+      dataset.routes.find(({ id }) => id === "cases-all")!,
+      dimension,
+    );
+    const heading = page.locator("#case-list-title");
+    const previous = await heading.elementHandle();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => previous.evaluate((element) => element.isConnected)).toBe(false);
+    await expect(heading).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(heading).not.toBeFocused();
+    const current = await heading.elementHandle();
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => current.evaluate((element) => element.isConnected)).toBe(false);
+    await expect(heading).toBeVisible();
+    await expect(heading).not.toBeFocused();
+  });
   test(
     "case action dialogs retain the case route and restore the opener",
     { tag: ["@engine"] },
