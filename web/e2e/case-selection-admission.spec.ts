@@ -250,5 +250,5 @@ test("Cases preserves the supplied check-digit notice beside empty results", asy
   await expect(
     page.getByText("Check the last two digits of the case reference.", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("No cases match this view.", { exact: true })).toBeVisible();
+  await expect(page.getByText("0 cases shown", { exact: true })).toBeVisible();
 });
