@@ -2,15 +2,17 @@
 
 ## [Unreleased]
 
+- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
+- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
+- Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
 - Web amounts use the chosen display locale and show the selected currency’s decimal limit.
 - Show offline and ended-session status. Keep draft text in memory and restore it only for the same verified account and installation.
 - Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
 - Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
-- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
-- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
-- Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
+- Report specific owner issuer and sign-in ID errors from initialization and recovery, including a missing origin slash.
+- Refuse a revocation when its stored role assignment could never have been admitted, preserving the ledger for projection recovery.
 - Amounts respect currency minor units. Sign-in IDs and digest addresses have stricter input rules. Attachment names retain usable extensions when the original stem is empty.
 - Actor refusals report inactive account state and area permissions. Ended browser sessions return HTTP 401.
 - Cases and CSV include policy numbers and insurer claim references. CSV includes incident date and country. Search folds accents and reports invalid reference check digits.
@@ -31,6 +33,7 @@
 - Readiness requires fresh primary and witness observations within their deadlines. Diagnose each component separately and allow the documented shutdown grace.
 - CSV reserves capacity before buffering, releases storage before delivery and bounds the total write. The streaming TLS profile correlates gateway and host logs.
 - Inspect and preview stale worktree registrations before pruning them after isolated verification. See the [contributing guide](docs/contributing.md#first-checkout).
+- Web builds derive production license checks and notices from pinned npm. Optional Canvas binaries receive the shared license text.
 
 ## [0.25.0] - 2026-11-29
 

@@ -534,7 +534,9 @@ let grantScopes (fixture: Fixture) =
 
         Expect.equal
             denied
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "The next lookup reauthorizes after revocation"
 
         let! restored = grant actor (id fixture 634) reader authored true

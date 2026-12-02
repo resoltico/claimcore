@@ -427,7 +427,7 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.equal
             noCounts
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadCase)))
             "People-only role learns no case counts"
 
         let pending =
@@ -506,7 +506,9 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.equal
             hidden
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Assignment cannot restore revoked access"
 
         let! stale =

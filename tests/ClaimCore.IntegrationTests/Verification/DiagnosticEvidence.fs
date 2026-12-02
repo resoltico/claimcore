@@ -51,6 +51,15 @@ let internal scalarEvidence () =
             let! outcome = execute actor pending
             results.Add(refused outcome)
 
+        let unknown =
+            PrincipalKey.human "https://issuer.example/" "unknown-requester"
+            |> Result.defaultWith (string >> failtest)
+
+        let! blocked =
+            execute (core fixture unknown) (openRequest fixture 479 "REACH-REQUESTER")
+
+        results.Add(refused blocked)
+
         // Malformed existing-case acts now require the authoritative readable snapshot and capability.
         let! scalarCase = execute actor (openRequest fixture 480 "REACH-1")
         accepted scalarCase |> ignore
@@ -181,19 +190,6 @@ let internal scalarEvidence () =
 
         results.Add(refused inactive)
 
-        let! stewardship =
-            grant
-                actor
-                (id fixture 527)
-                owner
-                {
-                    Role = Role.DataSteward
-                    Scope = GrantTarget.Installation
-                }
-                true
-
-        acceptedPeople stewardship
-
         let! voided =
             execute
                 actor
@@ -258,6 +254,7 @@ let internal stateScenarios () =
         Submissions.updates (DecisionUpdateInput.values (DomainInputs.decisionUpdate value))
 
     [
+        [], ("case.reviseDecision", decisionUpdate decision)
         [], ("case.reopen", CaseTransitionInputs.reopened)
         [ closed ], closed
         [ closed ], decided
@@ -627,7 +624,11 @@ let internal identityEvidence fixture actor =
                         (reader)
                         (None)
                         "people.setProfile"
-                        (ClaimCore.TestSupport.Submissions.profile (DomainInputs.actorProfile))
+                        (ClaimCore.TestSupport.Submissions.profile (
+                            { DomainInputs.actorProfile with
+                                DisplayName = "Revised witness name"
+                            }
+                        ))
 
                 return! Service.executeSubmission (actor) submission (ct)
             })

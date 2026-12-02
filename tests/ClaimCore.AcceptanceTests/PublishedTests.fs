@@ -100,7 +100,7 @@ let private walkthrough (fixture: PublishedFixture.Fixture) =
             "03-record-payment.json", "record-payment"
             "04-close.json", "close"
             "05-reopen.json", "reopen"
-            "06-revise-decision.json", "decide"
+            "06-revise-decision.json", "revise-decision"
         ]
 
     let mutable position = Unchecked.defaultof<JsonElement>

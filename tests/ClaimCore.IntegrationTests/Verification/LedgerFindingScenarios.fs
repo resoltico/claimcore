@@ -339,7 +339,7 @@ let internal owner (database: PostgresFixture.Database) =
                         ((id database.Fixture 31))
                         (reader)
                         (None)
-                        "people.enable"
+                        "people.disable"
                         (Map.empty)
 
                 return! Service.executeSubmission (actor) submission (token)

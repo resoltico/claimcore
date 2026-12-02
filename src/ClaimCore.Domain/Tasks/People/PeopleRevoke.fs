@@ -41,6 +41,7 @@ let availability environment (state: Person option) binding =
             |> List.collect (fun state ->
                 state.Grants
                 |> Map.keys
+                |> Seq.filter (Access.grantRefusal state.Actor.Principal >> Option.isNone)
                 |> Seq.map (fun grant ->
                     [
                         target InputTarget.Role, InputValue.Text(Role.token grant.Role)
@@ -60,7 +61,7 @@ let availability environment (state: Person option) binding =
                 |> Seq.toList)
             |> Set.ofList
 
-    if state |> Option.exists (fun person -> person.Grants.IsEmpty) then
+    if Set.isEmpty selections then
         { offered with
             Applicable = false
             Blocked = offered.Blocked |> Option.orElse (Some Refusal.NoChanges)
@@ -75,17 +76,24 @@ let decide context environment (state: Person option) binding inputs =
         (PersonRules.permission declaration environment)
         (fun () -> Ok())
     |> Result.bind (fun () -> PersonRules.existing environment state binding)
+    |> Parsing.reject
     |> Result.bind (fun state ->
-        parse inputs
-        |> Result.bind (fun command ->
-            PersonRules.resolveGrant environment command.Grant
-            |> Result.bind (fun grant ->
-                TaskChanges.requireEffect (Map.containsKey grant state.Grants)
-                |> Result.bind (fun () ->
-                    if grant.Role = Role.Owner && grant.Scope = Scope.Installation then
-                        PersonRules.protectOwner environment state
-                    else
-                        Ok())
+        (parse inputs
+         |> Result.bind (fun command -> PersonRules.resolveGrant environment command.Grant)
+         |> Result.bind (fun grant ->
+             TaskChanges.requireEffect (Map.containsKey grant state.Grants)
+             |> Result.map (fun () -> grant)))
+        |> Parsing.reject
+        |> Result.bind (fun grant ->
+            // An inadmissible assignment can only come from corrupt stored state.
+            if Access.grantRefusal state.Actor.Principal grant |> Option.isSome then
+                Error(Rejection.InvalidState RecordViolation.InvalidSubjectState)
+            else
+                (if grant.Role = Role.Owner && grant.Scope = Scope.Installation then
+                     PersonRules.protectOwner environment state
+                 else
+                     Ok())
+                |> Parsing.reject
                 |> Result.map (fun () ->
                     [
                         PersonRules.change
@@ -94,8 +102,7 @@ let decide context environment (state: Person option) binding inputs =
                             state.Actor.Enabled
                             state.Profile
                             [ { Grant = grant; Active = false } ]
-                    ]))))
-    |> Parsing.reject
+                    ])))
     |> Result.map (TaskContext.changes context)
 
 let task =

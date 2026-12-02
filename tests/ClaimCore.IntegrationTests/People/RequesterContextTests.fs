@@ -162,7 +162,9 @@ let private lifecycle (database: PostgresFixture.Database) =
 
         Expect.equal
             denied
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Own requester state does not disclose any other endpoint"
 
         let! _ = verified database
@@ -423,7 +425,13 @@ let private administration (database: PostgresFixture.Database) =
             (Outcome.Rejected Refusal.InvalidCursor)
             "Cursor binds the installation"
 
-        for target in [ audit; human; principal PrincipalKind.Human "unknown-manager" ] do
+        for target, refusal in
+            [
+                audit, AccessRefusal.NotAuthorized Capability.ManageAccess
+                human, AccessRefusal.RequesterNotActive RequesterKind.AccessPending
+                principal PrincipalKind.Human "unknown-manager",
+                AccessRefusal.RequesterNotActive RequesterKind.NotRegistered
+            ] do
             let actor = core fixture target
 
             let! denied =
@@ -437,14 +445,14 @@ let private administration (database: PostgresFixture.Database) =
 
             Expect.equal
                 denied
-                (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                (Outcome.Rejected(Refusal.Access refusal))
                 "Only MANAGE_ACCESS may inspect requests, including diagnostics"
 
             let! denied = Service.dismissAccessRequest actor (PrincipalKey.toInput human) token
 
             Expect.equal
                 denied
-                (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                (Outcome.Rejected(Refusal.Access refusal))
                 "READ_ACCESS and an authenticated identity do not permit dismissal"
 
         let! dismissed =

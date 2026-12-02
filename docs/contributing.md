@@ -247,6 +247,9 @@ data. Preserve production formatting and retain wrong-locale and wrong-date nega
 
 Each native platform publishes and runs the CLI apphost offline and qualifies its dependency closure, notices and source archive. Complete
 published service/client integration runs on Linux x64.
+Web license checks and packaged notices use the production packages selected by pinned npm.
+The notice generator checks license text before it writes the Web assets.
+
 Docs-only PRs run configuration, lint, unit and a release artifact build without publication.
 All changed paths must be under `docs/` or be Markdown outside `src/`, `web/` and `tests/`.
 `LICENSE`, `PROJECT-NOTICE.md` and `LICENSE-COMMERCIAL.md` always require the full PR set.

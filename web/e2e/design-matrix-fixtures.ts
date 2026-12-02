@@ -52,7 +52,8 @@ const request = async <K extends EndpointId>(
 const execute = async (page: Page, body: RequestByEndpoint["operation.execute"]) => {
   const reply = await request(page, "operation.execute", body);
   if (reply.outcome.kind !== "ACCEPTED") {
-    throw new Error(`E2E_MATRIX_SEED_${reply.outcome.kind}`);
+    const detail = reply.outcome.kind === "REJECTED" ? ` ${reply.outcome.rejection.code}` : "";
+    throw new Error(`E2E matrix seed ${body.task} ${reply.outcome.kind}${detail}`);
   }
   return reply.outcome.data;
 };
@@ -748,7 +749,7 @@ const seedLimits = async (page: Page, marker: string, date: string, issuer: stri
     incidentCountry: "LV",
     policyNumber: prefix.padEnd(maximumLength("field:policyNumber"), "X"),
     insurerClaimReference: repeated("field:insurerClaimReference", "LIM/"),
-    claimedAmount: `${"9".repeat(amount.maximumIntegerDigits)}.${"9".repeat(amount.maximumFractionalDigits)}`,
+    claimedAmount: `${"9".repeat(amount.maximumIntegerDigits)}.99`,
     claimedCurrency: "EUR",
     incidentDescription: repeated("field:incidentDescription", "Synthetic incident narrative. "),
   });

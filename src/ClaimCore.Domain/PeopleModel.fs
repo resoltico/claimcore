@@ -10,6 +10,16 @@ type PrincipalKey =
     | HumanPrincipal of issuer: string * subject: string
     | ServicePrincipal of issuer: string * clientId: string
 
+[<RequireQualifiedAccess>]
+type IssuerProblem =
+    | Required
+    | TooLong
+    | InvalidCharacters
+    | AbsoluteHttpsRequired
+    | UserInformationQueryOrFragment
+    | OriginSlashRequired
+    | NonCanonical
+
 module PrincipalKey =
     [<Literal>]
     let MaximumIssuerCharacters = 2048
@@ -19,24 +29,30 @@ module PrincipalKey =
 
     let issuerScheme = Uri.UriSchemeHttps
 
-    let isIssuer value =
-        try
-            if
-                String.IsNullOrWhiteSpace value
-                || value.Length > MaximumIssuerCharacters
-                || not (UnicodeText.isPersisted value)
-            then
-                false
-            else
-                let parsed = Uri(value, UriKind.Absolute)
+    let issuerProblem (value: string) =
+        if String.IsNullOrWhiteSpace value then
+            Some IssuerProblem.Required
+        elif value.Length > MaximumIssuerCharacters then
+            Some IssuerProblem.TooLong
+        elif not (UnicodeText.isPersisted value) then
+            Some IssuerProblem.InvalidCharacters
+        else
+            match Uri.TryCreate(value, UriKind.Absolute) with
+            | true, NonNull uri when uri.Scheme = issuerScheme ->
+                if uri.UserInfo <> "" || uri.Query <> "" || uri.Fragment <> "" then
+                    Some IssuerProblem.UserInformationQueryOrFragment
+                elif String.Equals(uri.AbsoluteUri, value, StringComparison.Ordinal) then
+                    None
+                elif
+                    uri.AbsolutePath = "/"
+                    && String.Equals(uri.AbsoluteUri, value + "/", StringComparison.Ordinal)
+                then
+                    Some IssuerProblem.OriginSlashRequired
+                else
+                    Some IssuerProblem.NonCanonical
+            | _ -> Some IssuerProblem.AbsoluteHttpsRequired
 
-                parsed.Scheme = issuerScheme
-                && parsed.UserInfo = ""
-                && parsed.Query = ""
-                && parsed.Fragment = ""
-                && String.Equals(parsed.AbsoluteUri, value, StringComparison.Ordinal)
-        with :? UriFormatException ->
-            false
+    let isIssuer value = issuerProblem value |> Option.isNone
 
     let private identifier (value: string) =
         not (String.IsNullOrEmpty value)
