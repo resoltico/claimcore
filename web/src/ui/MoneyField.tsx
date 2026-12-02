@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { FieldGroup, FieldRule } from "./Field";
+import { FieldGroup } from "./Field";
 import { ControlInput } from "./TextField";
 import { ComboBox } from "./ComboBox";
 import "./money-field.css";
@@ -21,7 +21,7 @@ export const MoneyField = ({
   optional: string | null;
   presence: string;
   hint: string;
-  rule: { name: string; id: string | null };
+  rule: string;
   amount: { id: string; fieldName: string; value: string; onChange: (value: string) => void };
   currency: {
     id: string;
@@ -93,12 +93,12 @@ export const MoneyField = ({
             onSelect={currency.onChange}
           />
         </div>
-        <span id={currencyHintId} className="sr-only">
-          {currency.hint}
-        </span>
         <div id={hintId} className="field-description">
-          {hint}
-          <FieldRule name={rule.name} ruleId={rule.id} />
+          {hint}{" "}
+          {rule === "" ? null : <span className="field-rule">{rule}</span>}
+        </div>
+        <div id={currencyHintId} className="field-description">
+          {currency.hint}
         </div>
         <div id={presenceId} className="field-description">
           {presence}

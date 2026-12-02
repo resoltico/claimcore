@@ -1,3 +1,4 @@
+import { SessionDraftContext } from "../session/SessionDraft";
 import { useAcceptedOperation } from "../hooks/useAcceptedOperation";
 import { Page } from "../ui/Page";
 import { DocumentTitleScope, PhoneTitleTarget, useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -34,7 +35,7 @@ import { useBusinessDate } from "../hooks/useBusinessDate";
 import { RecoveryBanner } from "../features/recovery/RecoveryBanner";
 import { isWorkspaceLinkId, Shell } from "./Shell";
 import { RoutedContent } from "./RoutedContent";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type { Notice } from "../protocol/notices";
 import { useEndpoint } from "../hooks/useEndpoint";
@@ -409,7 +410,7 @@ const BusinessDateNotice = ({ date, refresh }: { date: string; refresh: () => vo
   const p = usePresentation();
   return (
     <aside className="shell-warning" role="status">
-      <p>{p.text("ui.shell.businessDateChanged", { date: p.dateHeading(date) })}</p>
+      <p>{p.text("ui.shell.businessDateChanged", { date: p.date(date) })}</p>
       <button type="button" onClick={refresh}>
         {p.text("ui.refreshWork")}
       </button>
@@ -521,6 +522,18 @@ export const Dashboard = () => {
     useWorkspaceAccess(route);
   const cache = useEndpointCache();
   const { owner, session } = useVerifiedWorkspaceOwner(actorContext);
+  const retainedDraft = useContext(SessionDraftContext);
+  useLayoutEffect(() => {
+    if (retainedDraft === null || requester === null || session.kind !== "authenticated") {
+      return;
+    }
+    const { actorId, installationId } = requester.subject;
+    if (actorId === null || installationId === null) {
+      retainedDraft.clear();
+    } else {
+      retainedDraft.admit({ serviceOrigin: location.origin, actorId, installationId });
+    }
+  }, [requester, retainedDraft, session.kind]);
   const ownerIdentity = owner === null ? null : `${owner.installationId}:${owner.actorId}`;
   const focusScope = ownerIdentity === null ? null : `${session.epoch}:${ownerIdentity}`;
   useLayoutEffect(() => {

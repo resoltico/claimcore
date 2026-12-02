@@ -110,10 +110,6 @@
     "text": "Diese entworfenen Änderungen verwerfen?",
     "source": "7dbba5ad2b76"
   },
-  "ui.changeFact": {
-    "text": "{field} ändern",
-    "source": "b8abd919ebef"
-  },
   "ui.checkOutcome": {
     "text": "Status prüfen",
     "source": "69cd3590300a"
@@ -210,10 +206,6 @@
   "ui.formatPreview": {
     "text": "Vorschau: {date} · {amount}",
     "source": "e598c70b2351"
-  },
-  "ui.generalOperationLookup": {
-    "text": "Allgemeine Vorgangssuche",
-    "source": "a87469ec1ea3"
   },
   "ui.incompleteResponse": {
     "text": "ClaimCore hat eine unvollständige Antwort gesendet.",
@@ -346,10 +338,6 @@
   "ui.pseudo": {
     "text": "Erweitertes Englisch (Layouttest)",
     "source": "6f81f6466cb2"
-  },
-  "ui.recordOptionalFact": {
-    "text": "{field} erfassen (optional)",
-    "source": "da9e7bdfead7"
   },
   "ui.recovery": {
     "text": "Unbestätigte Änderungen",
@@ -815,6 +803,51 @@
   "ui.terminationRecoveryDamaged": {
     "text": "Einige gespeicherte Anfragen zur Sitzungsbeendigung konnten nicht gelesen werden.",
     "source": "78d074180601",
+    "machineMade": true
+  },
+  "ui.invalidAmountFormat": {
+    "text": "Geben Sie den Betrag im angezeigten Zahlenformat ein.",
+    "source": "9b562027739a",
+    "machineMade": true
+  },
+  "ui.amountEntryExample": {
+    "text": "Geben Sie einen Betrag wie {example} ein.",
+    "source": "559c0cc8e702",
+    "machineMade": true
+  },
+  "ui.amountEntryCurrencyExample": {
+    "text": "Geben Sie einen Betrag wie {example} ein. Die maximale Anzahl an Nachkommastellen ist {digits}.",
+    "source": "94083c146e27",
+    "machineMade": true
+  },
+  "ui.browserOffline": {
+    "text": "Der Browser ist offline. Der Entwurfstext bleibt in diesem Tab.",
+    "source": "5010ccf2482e",
+    "machineMade": true
+  },
+  "ui.unknownFilter": {
+    "text": "Unbekannter Filter",
+    "source": "898277125cf7",
+    "machineMade": true
+  },
+  "ui.sessionEnded": {
+    "text": "Ihre Sitzung ist beendet",
+    "source": "42f7339b8459",
+    "machineMade": true
+  },
+  "ui.retainedDraft": {
+    "text": "Entwurfstext in diesem Tab",
+    "source": "6fb3e676d764",
+    "machineMade": true
+  },
+  "ui.disclosureCaseSelector": {
+    "text": "Aktenzeichen oder Fall-ID",
+    "source": "b07e40c617f1",
+    "machineMade": true
+  },
+  "ui.inlineSeparator": {
+    "text": "·",
+    "source": "a137f17a19a0",
     "machineMade": true
   }
 }

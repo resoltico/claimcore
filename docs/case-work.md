@@ -68,6 +68,9 @@ business date.
 If the register or business date changes while paging in Web, choose **Try again** to start again from the first page.
 Report pages also restart when the facts contributing to their totals change.
 
+Find shows policy numbers and insurer claim references beside matching cases. A reference with invalid
+check digits shows an explanation beside the results. An unmatched search shows an empty state.
+
 ## Open a case
 
 Choose **Open a case** to open the centered work dialog. On a short screen, scroll the dialog to reach **Review changes**. The register assigns a reference when you record the case, and the receipt
@@ -274,6 +277,10 @@ existing decision; a closed case can be corrected with or without one. Unselecte
 Correction requires an existing decision for changes to the decision group. You can clear the decision
 basis or withdraw the decision while keeping payment entries. A refused correction records nothing.
 
+Edit forms show current values immediately. Values that match the observed values are omitted from an
+update. Emptying a clearable value clears it. An untouched update is refused without recording a version.
+Enter amounts in the selected display locale. The input shows an example and the currency’s decimal limit.
+
 ## Case stewardship
 
 A Data steward can **Void case record**, **Reinstate case record** or **Erase case** when offered. Void records an entry-error reason
@@ -327,6 +334,9 @@ Use **Filters** to enter both ends of a registered, received or closed date rang
 Date ranges are
 inclusive. Inactivity uses the latest case-family activity on or before the selected date. A missing
 date falls outside a date filter. These reports describe current facts at the observation time.
+
+The report lists its selection for reading or printing. It uses the Cases toolbar for changing the selection.
+When there is no grouping, the table starts with currency.
 
 Choose a summary group for registered, received or closed month, outcome, responsible person or
 days open. Each report page shows the whole selection's case counts and a page of its groups and

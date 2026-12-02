@@ -181,13 +181,7 @@ test("protects exact routed amendment edits on Back while untouched drafts leave
     .first()
     .click();
   await startAct(page, "case.amendRegistration", "en");
-  const selectedFacts = page.locator(".operation-form input[data-selects-fields]");
-  await selectedFacts.first().waitFor({
-    state: "visible",
-  });
-  for (const selected of await selectedFacts.all()) {
-    await selected.check();
-  }
+  await expect(page.locator('.operation-form input[type="checkbox"]')).toHaveCount(0);
   const fields = page.locator(".operation-form [data-field-name]");
   await expect(fields).toHaveCount(8);
   await expect(

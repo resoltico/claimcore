@@ -9,7 +9,6 @@ import { prefixedInputs } from "../support/submission-inputs";
 import { operationAffordance } from "../support/affordances.fixtures";
 
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
-import { selectFact } from "../support/field-entry";
 
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -137,7 +136,6 @@ it.each(["case.amendRegistration", "case.correct"] as const)(
       }),
     );
 
-    selectFact("policyNumber");
     const claimant = screen.getByRole("textbox", { name: "Policy number" });
     await user.clear(claimant);
     await user.type(claimant, "Edited claimant");

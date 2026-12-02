@@ -1,5 +1,6 @@
 @layer views {
-  .case-notes {
+  .case-notes,
+  .case-notes .section-card-body {
     display: grid;
     gap: var(--space-4);
   }

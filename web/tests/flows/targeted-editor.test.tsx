@@ -100,9 +100,7 @@ const editor = () =>
       />
     </>,
   );
-const name = async () => {
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("checkbox", { name: "Change Policy number" }));
+const name = () => {
   changeField("Policy number", "Only selected claimant");
 };
 const prepared = async (spy: ReturnType<typeof preview>) => {
@@ -116,7 +114,7 @@ const prepared = async (spy: ReturnType<typeof preview>) => {
 it("sends only a selected registration fact and does not serialize retained context", async () => {
   const spy = preview();
   editor();
-  await name();
+  name();
   const frame = await prepared(spy);
   expect(frame.input).toMatchObject({ binding: { kind: "CASE", expectedRevision: 4 } });
   expect({ task: frame.input.task, inputs: frame.input.inputs }).toEqual({
@@ -125,32 +123,23 @@ it("sends only a selected registration fact and does not serialize retained cont
   });
 });
 
-it("selects and removes a complete money pair as one authoring event", async () => {
+it("ships both money fields when one differs and omits the pair when only its spelling changes", async () => {
   const spy = preview();
   editor();
-  await name();
-  const pair = screen.getByRole("checkbox", {
-    name: /^Change Claimed amount and Claimed currency/u,
-  });
-  await userEvent.setup().click(pair);
+  const amount = screen.getByRole("textbox", { name: "Claimed amount" });
+  expect(amount).toHaveValue("12.34");
   changeField("Claimed amount", "50.25");
-  expect(
-    screen
-      .getAllByRole("combobox", { name: "Claimed currency" })
-      .some((control) => control.getAttribute("aria-hidden") !== "true"),
-  ).toBe(true);
-  await userEvent.setup().click(pair);
-  expect(screen.queryByRole("textbox", { name: "Claimed amount" })).toBeNull();
   const frame = await prepared(spy);
-  expect({ task: frame.input.task, inputs: frame.input.inputs }).toEqual({
-    task: "case.amendRegistration",
-    inputs: { "field:policyNumber": "Only selected claimant" },
-  });
+  expect(frame.input.inputs).toEqual({ "field:claimedAmount": "50.25", "field:claimedCurrency": "EUR" });
+  spy.mockClear();
+  changeField("Claimed amount", "12.340");
+  const unchanged = await prepared(spy);
+  expect(unchanged.input.inputs).toEqual({});
 });
 
 it.each([
   ["en-GB", "lv-LV", "1,234", "1234"],
-  ["lv-LV", "en-GB", "1,234", "1.234"],
+  ["lv-LV", "en-GB", "1,23", "1.23"],
 ] as const)(
   "retains %s entry meaning through a real editor preference switch to %s",
   async (entered, display, raw, expected) => {
@@ -178,12 +167,7 @@ it.each([
     const path = actPath({ kind: "ID", caseId: current.subject.caseId }, "case.amendRegistration");
     navigate(path);
     render(<Dashboard />);
-    await screen.findByRole("checkbox", { name: /^Change Claimed amount and Claimed currency/u });
-    await userEvent
-      .setup()
-      .click(
-        screen.getByRole("checkbox", { name: /^Change Claimed amount and Claimed currency/u }),
-      );
+    await screen.findByRole("textbox", { name: "Claimed amount" });
     changeField("Claimed amount", raw);
     const switchFormat = async (locale: string) => {
       const user = userEvent.setup();

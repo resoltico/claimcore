@@ -113,10 +113,6 @@
     "text": "¿Descartar estos cambios del borrador?",
     "source": "7dbba5ad2b76"
   },
-  "ui.changeFact": {
-    "text": "Cambiar {field}",
-    "source": "b8abd919ebef"
-  },
   "ui.checkOutcome": {
     "text": "Comprobar el estado",
     "source": "69cd3590300a"
@@ -214,10 +210,6 @@
   "ui.formatPreview": {
     "text": "Vista previa: {date} · {amount}",
     "source": "e598c70b2351"
-  },
-  "ui.generalOperationLookup": {
-    "text": "Consulta general de operaciones",
-    "source": "a87469ec1ea3"
   },
   "ui.incompleteResponse": {
     "text": "ClaimCore envió una respuesta incompleta.",
@@ -350,10 +342,6 @@
   "ui.pseudo": {
     "text": "Inglés ampliado (prueba de diseño)",
     "source": "6f81f6466cb2"
-  },
-  "ui.recordOptionalFact": {
-    "text": "Registrar {field} (opcional)",
-    "source": "da9e7bdfead7"
   },
   "ui.recovery": {
     "text": "Cambios sin confirmar",
@@ -820,6 +808,51 @@
   "ui.terminationRecoveryDamaged": {
     "text": "No se pudieron leer algunas solicitudes guardadas de cierre de sesiones.",
     "source": "78d074180601",
+    "machineMade": true
+  },
+  "ui.invalidAmountFormat": {
+    "text": "Introduce el importe con el formato numérico mostrado.",
+    "source": "9b562027739a",
+    "machineMade": true
+  },
+  "ui.amountEntryExample": {
+    "text": "Introduce un importe como {example}.",
+    "source": "559c0cc8e702",
+    "machineMade": true
+  },
+  "ui.amountEntryCurrencyExample": {
+    "text": "Introduce un importe como {example}. El número máximo de decimales es {digits}.",
+    "source": "94083c146e27",
+    "machineMade": true
+  },
+  "ui.browserOffline": {
+    "text": "El navegador está sin conexión. El texto del borrador permanece en esta pestaña.",
+    "source": "5010ccf2482e",
+    "machineMade": true
+  },
+  "ui.unknownFilter": {
+    "text": "Filtro desconocido",
+    "source": "898277125cf7",
+    "machineMade": true
+  },
+  "ui.sessionEnded": {
+    "text": "Tu sesión ha terminado",
+    "source": "42f7339b8459",
+    "machineMade": true
+  },
+  "ui.retainedDraft": {
+    "text": "Texto del borrador conservado en esta pestaña",
+    "source": "6fb3e676d764",
+    "machineMade": true
+  },
+  "ui.disclosureCaseSelector": {
+    "text": "Referencia o ID del expediente",
+    "source": "b07e40c617f1",
+    "machineMade": true
+  },
+  "ui.inlineSeparator": {
+    "text": "·",
+    "source": "a137f17a19a0",
     "machineMade": true
   }
 }

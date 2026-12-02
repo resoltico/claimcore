@@ -84,13 +84,8 @@ test("stores exact optional LF incident text and clears it without a financial a
     page.locator(".case-detail .case-area-claim [data-entry='incidentDescription']"),
   ).toContainText("حادث في الطريق");
   await startAct(page, "case.amendRegistration", "en");
-  await page.locator('input[data-selects-fields~="incidentDescription"]').check();
-  await page
-    .getByRole("checkbox", {
-      name: "Clear recorded value",
-      exact: true,
-    })
-    .check();
+
+  await fillBusinessField(page, "incidentDescription", "");
   await reviewDraft(page);
   await recordReviewed(page);
   const cleared = await workRequest(page, "case.get", {
@@ -376,7 +371,7 @@ for (const language of ["en", "lv", "ar"] as const) {
         });
       }
       await page.locator("#case-work-summary").click();
-      await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
       await fillBusinessField(page, "handlingSummary", text);
       await page
         .getByRole("dialog")
@@ -481,7 +476,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   }
   await page.reload();
   await startAct(page, "case.correct", "en");
-  await page.locator('input[data-selects-fields~="incidentDescription"]').check();
+
   const description = "Paid case description\nNo new payment assertion.";
   await fillBusinessField(page, "incidentDescription", description);
   const advisory = page.waitForResponse(
@@ -513,7 +508,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   await page.reload();
   await page.locator("#case-work-summary").click();
   await expect(page.locator('[name="input:responsibleActorAction"]')).toHaveCount(0);
-  await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
   await fillBusinessField(
     page,
     "handlingSummary",
@@ -527,7 +522,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   ).toContainText("500.00");
   await expect(
     page.locator('.case-workspace [data-region="PAYMENTS"] [data-column="paymentDate"]').first(),
-  ).toContainText("04/09/2026");
+  ).toContainText("4 Sept 2026");
   await recordWorkReview(page, "WORK");
   await expect(
     page.locator(".case-reminders").getByRole("button", {

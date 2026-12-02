@@ -7,6 +7,8 @@ import type { Preferences } from "./preferences";
 
 const localMessageKey = (reason: Extract<Notice, { kind: "local" }>["reason"]): MessageKey => {
   switch (reason) {
+    case "invalidAmountFormat":
+      return "ui.invalidAmountFormat";
     case "downloadFailed":
       return "ui.downloadFailed";
     case "resourceUnavailable":

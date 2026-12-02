@@ -13,9 +13,11 @@ export const exactInteger = (value: string, locale: DisplayLocale): string => {
 const currencyMinorUnits = new Map(
   productMetadata.catalog.moneyMinorUnits.map(({ currency, minorUnits }) => [currency, minorUnits]),
 );
+export const moneyMinorUnits = (currency: string): number | undefined =>
+  currencyMinorUnits.get(currency);
 const canonicalTotal = /^-?(0|[1-9][0-9]{0,39})(\.[0-9]{1,4})?$/u;
 const fractionDigits = (currency: string | undefined, own: number): number =>
-  Math.max(own, currency === undefined ? 0 : (currencyMinorUnits.get(currency) ?? 0));
+  Math.max(own, currency === undefined ? 0 : (moneyMinorUnits(currency) ?? 0));
 
 /** Integer and fractional text stay exact; Intl supplies grouping and digits; currency padding comes from the core catalog. */
 const decimalParts = (
@@ -73,24 +75,19 @@ export const recordedTime = (value: string, zone: string, locale: DisplayLocale)
     timeZone: zone,
   }).format(new Date(value));
 
-const numericDates = new Map<DisplayLocale, Intl.DateTimeFormat>();
-const namedDates = new Map<DisplayLocale, Intl.DateTimeFormat>();
-const calendarFormatter = (locale: DisplayLocale, named: boolean): Intl.DateTimeFormat => {
-  const cache = named ? namedDates : numericDates;
-  const existing = cache.get(locale);
+const displayDates = new Map<DisplayLocale, Intl.DateTimeFormat>();
+const calendarFormatter = (locale: DisplayLocale): Intl.DateTimeFormat => {
+  const existing = displayDates.get(locale);
   if (existing !== undefined) {
     return existing;
   }
   const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
     calendar: "gregory",
     timeZone: "UTC",
-    year: "numeric",
-    month: named ? "short" : "2-digit",
-    day: named ? "numeric" : "2-digit",
-    ...(named ? { weekday: "short" as const } : {}),
   });
   if (displayLocales.includes(locale)) {
-    cache.set(locale, formatter);
+    displayDates.set(locale, formatter);
   }
   return formatter;
 };
@@ -100,7 +97,6 @@ const calendarCarrier = (value: string): Date | null =>
 export const calendarDateParts = (
   value: string,
   locale: DisplayLocale,
-  named = false,
 ): ReadonlyArray<Intl.DateTimeFormatPart> => {
   const date = calendarCarrier(value);
   if (date === null) {
@@ -108,12 +104,12 @@ export const calendarDateParts = (
   }
   const { digits } = localeNumbers(locale);
   const year = Array.from(value.slice(0, 4), (d) => digits[d.charCodeAt(0) - 48]).join("");
-  return calendarFormatter(locale, named)
+  return calendarFormatter(locale)
     .formatToParts(date)
     .map((part) => ({ type: part.type, value: part.type === "year" ? year : part.value }));
 };
-export const calendarDate = (value: string, locale: DisplayLocale, named = false): string =>
-  calendarDateParts(value, locale, named)
+export const calendarDate = (value: string, locale: DisplayLocale): string =>
+  calendarDateParts(value, locale)
     .map((part) => part.value)
     .join("");
 export const displayField = (

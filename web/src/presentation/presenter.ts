@@ -123,7 +123,6 @@ export const createPresenter = (
     recordedTime(value, zone, preferences.displayLocale),
   date: (value: string) => calendarDate(value, preferences.displayLocale),
   dateParts: (value: string) => calendarDateParts(value, preferences.displayLocale),
-  dateHeading: (value: string) => calendarDate(value, preferences.displayLocale, true),
   fieldValue: (value: string | null, field: FieldCatalogEntry) =>
     fieldValueText(preferences, value, field),
 });

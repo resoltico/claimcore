@@ -5073,5 +5073,40 @@
   "notice.recoveryCleanupUnavailable": {
     "text": "结果已知，但无法清除此本地尝试。其标识信息已保留；您可以再次查询状态。",
     "source": "1dc1592f82ad"
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "结束日期不得早于开始日期。",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "字段",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "最新值",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "你审核的值",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "你的草稿值",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "起始工作日期",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "截至工作日期",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

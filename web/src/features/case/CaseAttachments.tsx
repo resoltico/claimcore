@@ -794,6 +794,7 @@ const AttachmentRows = ({
     <DataTable
       view={table}
       timeZone={zone}
+      controlsBelow
       emptyId={emptyId ?? "empty.attachments"}
       renderControls={(row, showDetails) => (
         <AttachmentControls

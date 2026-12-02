@@ -5079,5 +5079,40 @@
   "notice.recoveryCleanupUnavailable": {
     "text": "النتيجة معروفة، لكن تعذر مسح هذه المحاولة المحلية. احتُفظ بهويتها؛ يمكنك التحقق من الحالة مجددًا.",
     "source": "1dc1592f82ad"
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "الحقل",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "أحدث قيمة",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "القيمة التي راجعتها",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "قيمة مسودتك",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "من تاريخ العمل",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "حتى تاريخ العمل",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

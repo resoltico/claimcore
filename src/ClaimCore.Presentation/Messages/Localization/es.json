@@ -5093,5 +5093,40 @@
     "text": "El resultado se conoce, pero no se pudo limpiar este intento local. Se conserva su identidad; puedes volver a comprobar el estado.",
     "source": "1dc1592f82ad",
     "machineMade": true
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "La fecha final debe ser igual o posterior a la fecha inicial.",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "Campo",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "Valor más reciente",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "Valor que revisaste",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "Valor de tu borrador",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "Desde la fecha de trabajo",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "Hasta la fecha de trabajo inclusive",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

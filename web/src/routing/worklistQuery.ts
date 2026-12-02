@@ -1,5 +1,6 @@
 import {
   caseSelectionDateFields,
+  taskInputDefinitions,
   caseSelectionDateRanges,
   caseSelectionMember,
   caseSelectionTextConstraints,
@@ -12,6 +13,10 @@ import {
 } from "@contracts/client";
 
 export type WorklistQuery = CaseListSelection;
+export const worklistSelectionInput = (member: string) => {
+  const key = member === "q" ? "text" : member === "view" ? "caseView" : member;
+  return taskInputDefinitions.find(({ id }) => id === `input:${key}`);
+};
 export const reportDateFields = caseSelectionDateFields;
 export const invalidCaseDateEnd = (selection: WorklistQuery) =>
   caseSelectionDateRanges.find(([lower, upper]) => {

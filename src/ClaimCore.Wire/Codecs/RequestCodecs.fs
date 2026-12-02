@@ -145,23 +145,41 @@ module RequestCodecs =
         |> pageWith Paging.MaximumAccessRequestCursorCharacters _.AfterCursor _.Limit
         |> finishRead RequestSchemas.AccessRequestsRequest
 
+    let private disclosureCaseReference =
+        boundedText 1 CaseReference.MaximumCharacters
+        |> interpret
+            (fun path raw ->
+                CaseReference.parse raw
+                |> Result.mapError (fun _ ->
+                    {
+                        Path = path
+                        Reason = "Invalid case reference."
+                    }))
+            CaseReference.format
+
     let disclosureTrailRequest =
-        (record (fun actor caseId kind from until cursor limit ->
+        (record (fun actor caseId reference kind from until fromDate throughDate cursor limit ->
             {
                 DisclosureTrailRequest.ActorId = actor
                 CaseId = caseId
+                CaseReference = reference
                 Kind = kind
                 From = from
                 Until = until
+                FromDate = fromDate
+                ThroughDate = throughDate
                 AfterCursor = cursor
                 Limit = limit
             })
         : Fields<DisclosureTrailRequest, _>)
         |> optionalField "actorId" _.ActorId actorId
         |> optionalField "caseId" _.CaseId caseId
+        |> optionalField "caseReference" _.CaseReference disclosureCaseReference
         |> optionalField "kind" _.Kind (VocabularyCodec.create DisclosureKind.vocabulary)
         |> optionalField "from" _.From instant
         |> optionalField "until" _.Until instant
+        |> optionalField "fromDate" _.FromDate CalendarDateCodecs.value
+        |> optionalField "throughDate" _.ThroughDate CalendarDateCodecs.value
         |> pageWith Paging.MaximumDisclosureTrailCursorCharacters _.AfterCursor _.Limit
         |> finishRead "DisclosureTrailRequest"
 

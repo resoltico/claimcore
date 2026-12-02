@@ -5082,5 +5082,40 @@
     "text": "結果は確認済みですが、このローカルの試行を一覧から消去できませんでした。識別情報は保持されており、再度状態を確認できます。",
     "source": "1dc1592f82ad",
     "machineMade": true
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "終了日は開始日以降である必要があります。",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "項目",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "最新の値",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "確認した値",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "下書きの値",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "開始業務日",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "終了業務日まで",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

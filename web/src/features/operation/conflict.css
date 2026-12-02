@@ -11,6 +11,21 @@
   .revision-conflict h2 {
     margin-block-start: 0;
   }
+  .conflict-comparison {
+    table-layout: fixed;
+    inline-size: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-3);
+  }
+
+  .conflict-comparison :is(th, td) {
+    text-align: start;
+    vertical-align: top;
+    padding: var(--space-2);
+    border-block-end: var(--border-width) solid var(--border-subtle);
+    overflow-wrap: anywhere;
+  }
+
   .revision-conflict .case-timeline {
     color: var(--text-primary);
   }

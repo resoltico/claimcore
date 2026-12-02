@@ -9,7 +9,6 @@ import { operationAffordance } from "../support/affordances.fixtures";
 
 import { testJournal, recoveryScope } from "../support/recovery.fixtures";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
-import { selectFact } from "../support/field-entry";
 
 import { beforeEach, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -158,7 +157,7 @@ const beginUnknown = async (onMutationLockChange: (locked: boolean) => void) => 
       initialAct: "case.amendRegistration",
     }),
   );
-  selectFact("policyNumber");
+
   const claimant = screen.getByLabelText("Policy number", {
     exact: true,
   });

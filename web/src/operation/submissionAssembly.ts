@@ -3,7 +3,7 @@ import {
   type OperationBinding,
   type OperationTaskDefinition,
 } from "@contracts/client";
-import { operationTask } from "../protocol/taskCatalog";
+import { operationTask, taskScalar } from "../protocol/taskCatalog";
 import type { FormValues } from "../protocol/forms";
 
 type BindingBasis = Readonly<{
@@ -108,7 +108,19 @@ export const submissionDefaults = (
   return { ...declaration.defaults, ...result };
 };
 
-/** Editable authored values win; the owner's fixed-seed policy alone permits immutable seeds. */
+const comparisonValue = (
+  input: OperationTaskDefinition["inputs"][number],
+  value: FormValues[string] | undefined,
+) => {
+  if (typeof value !== "string") {
+    return value ?? null;
+  }
+  return taskScalar(input.id)?.scalar.kind === "AMOUNT"
+    ? value.replace(/(\.[0-9]*?)0+$/u, "$1").replace(/\.$/u, "")
+    : value;
+};
+
+/** Each update carries only differences from its observed seed. Required pairs remain atomic. */
 export const mergeSubmissionInputs = (
   declaration: OperationTaskDefinition,
   values: FormValues,
@@ -117,20 +129,48 @@ export const mergeSubmissionInputs = (
 ): FormValues => {
   const allowed = new Set(editable);
   const merged: Record<string, FormValues[string]> = Object.fromEntries(
-    Object.entries(values).filter(
-      ([key]) =>
-        allowed.has(key) ||
-        declaration.collections.some(
-          (collection) => collection.id === key && allowed.has(collection.input),
-        ),
+    declaration.collections.flatMap((collection) =>
+      allowed.has(collection.input) && Object.hasOwn(values, collection.id)
+        ? [[collection.id, values[collection.id]!]]
+        : [],
     ),
   );
-  for (const [key, value] of Object.entries(seeds)) {
+  for (const input of declaration.inputs) {
+    const saved = seeds[input.id];
+    if (!allowed.has(input.id)) {
+      if (input.fixedSeed && saved !== undefined) {
+        merged[input.id] = saved;
+      }
+      continue;
+    }
+    if (!Object.hasOwn(values, input.id)) {
+      continue;
+    }
+    const authored = values[input.id]!;
+    const value = input.clearable && authored === "" ? null : authored;
     if (
-      !allowed.has(key) &&
-      declaration.inputs.some((input) => input.id === key && input.fixedSeed)
+      input.mode !== "UPDATE" ||
+      comparisonValue(input, value) !== comparisonValue(input, saved)
     ) {
-      merged[key] = value;
+      merged[input.id] = value;
+    }
+  }
+  for (const { id, pairedWith } of declaration.inputs) {
+    if (pairedWith === null || !allowed.has(id) || !allowed.has(pairedWith)) {
+      continue;
+    }
+    if (
+      Object.hasOwn(merged, id) &&
+      !Object.hasOwn(merged, pairedWith) &&
+      seeds[pairedWith] != null
+    ) {
+      merged[pairedWith] = seeds[pairedWith];
+    } else if (
+      Object.hasOwn(merged, pairedWith) &&
+      !Object.hasOwn(merged, id) &&
+      seeds[id] != null
+    ) {
+      merged[id] = seeds[id];
     }
   }
   return merged;

@@ -146,7 +146,7 @@ it("summary editing acquires only the selected UPDATE field from realistic work 
   });
   expect(requests.inputs()).toEqual({ "field:handlingSummary": "Edited summary" });
 });
-it("assignment acquires only the selected UPDATE field from realistic work seeds", async () => {
+it("an untouched assignment edit submits no authored values", async () => {
   const requests = captureRequests();
   const user = userEvent.setup();
   render(detail("same-owner"));
@@ -156,9 +156,7 @@ it("assignment acquires only the selected UPDATE field from realistic work seeds
   await waitFor(() => {
     expect(requests.previews()).toHaveLength(1);
   });
-  expect(requests.inputs()).toEqual({
-    "field:responsibleActor": "30000000-0000-4000-8000-000000000003",
-  });
+  expect(requests.inputs()).toEqual({});
 });
 
 it("editable reminder seeds remain available for explicit review through the real coordinator", async () => {

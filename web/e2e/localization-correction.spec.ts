@@ -118,7 +118,7 @@ for (const status of ["CLOSED"] as const) {
         await selectLanguage(page, language);
         if (browserName === "chromium" && language === "en" && registration === "UPDATE") {
           await page.setViewportSize({ width: 1440, height: 1000 });
-          await page.locator('input[data-selects-fields~="policyNumber"]').scrollIntoViewIfNeeded();
+          await page.locator('input[data-field-name="policyNumber"]').scrollIntoViewIfNeeded();
           await page.screenshot({ path: testInfo.outputPath("correction-groups-en-light.png") });
         }
         const pending = await pauseJsonReply(page, "operation.preview");

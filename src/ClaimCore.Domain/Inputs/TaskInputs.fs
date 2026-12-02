@@ -26,6 +26,9 @@ type TaskInputId =
     | ResponsibleActorFilter
     | RoleFilter
     | DisclosureCaseId
+    | DisclosureCaseReference
+    | DisclosureFromDate
+    | DisclosureThroughDate
     | DisclosureKind
     | DisclosureFrom
     | DisclosureUntil
@@ -73,6 +76,9 @@ module TaskInputId =
         | TaskInputId.ResponsibleActorFilter -> "responsibleActorFilter"
         | TaskInputId.RoleFilter -> "roleFilter"
         | TaskInputId.DisclosureCaseId -> "disclosureCaseId"
+        | TaskInputId.DisclosureCaseReference -> "disclosureCaseReference"
+        | TaskInputId.DisclosureFromDate -> "disclosureFromDate"
+        | TaskInputId.DisclosureThroughDate -> "disclosureThroughDate"
         | TaskInputId.DisclosureKind -> "disclosureKind"
         | TaskInputId.DisclosureFrom -> "disclosureFrom"
         | TaskInputId.DisclosureUntil -> "disclosureUntil"
@@ -105,6 +111,9 @@ module TaskInputId =
             TaskInputId.ResponsibleActorFilter
             TaskInputId.RoleFilter
             TaskInputId.DisclosureCaseId
+            TaskInputId.DisclosureCaseReference
+            TaskInputId.DisclosureFromDate
+            TaskInputId.DisclosureThroughDate
             TaskInputId.DisclosureKind
             TaskInputId.DisclosureFrom
             TaskInputId.DisclosureUntil

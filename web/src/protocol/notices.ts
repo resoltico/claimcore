@@ -6,6 +6,7 @@ export type LocalNoticeReason =
   | "incomplete"
   | "resourceUnavailable"
   | "invalidInput"
+  | "invalidAmountFormat"
   | "cancelled"
   | "definitionMismatch"
   | "invalidSession"

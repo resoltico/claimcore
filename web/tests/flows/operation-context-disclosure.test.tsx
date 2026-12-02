@@ -7,7 +7,6 @@ import { prefixedInputs } from "../support/submission-inputs";
 import { operationAffordance } from "../support/affordances.fixtures";
 
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
-import { selectFact } from "../support/field-entry";
 import { fields } from "../support/service-ui.fixtures";
 
 import { within } from "@testing-library/react";
@@ -37,7 +36,7 @@ it("closes prior actor prefills synchronously on token change without reusing th
       {editor({ current: disclosed, initialAct: "case.amendRegistration" })}
     </TestSession>,
   );
-  selectFact("policyNumber");
+
   expect(screen.getByLabelText("Policy number", { exact: true })).toHaveValue(canary);
   view.rerender(
     <TestSession credential="new-token">

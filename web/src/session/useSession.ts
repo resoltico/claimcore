@@ -1,3 +1,4 @@
+import { observeSessionLoss } from "./sessionLoss";
 import type { apiEndpoints } from "../api/service";
 import {
   type ApiResult,
@@ -17,6 +18,7 @@ export type SessionState =
   | { kind: "anonymous"; token: string | null; message: Notice | null; epoch: number }
   | { kind: "authenticated"; token: string; epoch: number }
   | { kind: "failure"; message: Notice; epoch: number }
+  | { kind: "ended"; epoch: number }
   | { kind: "signingOut"; message: Notice | null; epoch: number };
 
 type SessionResponse = ServiceResponse<typeof apiEndpoints.session>;
@@ -92,7 +94,7 @@ const unconfirmedLogout: Notice = {
   diagnostic: { code: "LOGOUT_UNCONFIRMED", phase: null },
 };
 
-export const useSession = () => {
+export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: number) => void) => {
   const [state, setState] = useState<SessionState>({ kind: "loading", epoch: 0 });
   const epoch = useRef(0);
   const requestSerial = useRef(0);
@@ -100,6 +102,7 @@ export const useSession = () => {
   const signingOut = useRef(false);
   const logoutPending = useRef(storedLogoutPending());
   const logoutToken = useRef<string | null>(null);
+  const ended = useRef(false);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (signingOut.current) {
@@ -125,8 +128,9 @@ export const useSession = () => {
       markSignedOut();
       setState({ ...next, message: unconfirmedLogout });
     } else {
-      setState(next);
+      setState(ended.current && next.kind !== "authenticated" ? { kind: "ended", epoch: next.epoch } : next);
       if (next.kind === "authenticated") {
+        ended.current = false;
         resetSignIn();
       }
     }
@@ -140,12 +144,39 @@ export const useSession = () => {
     };
   }, [refresh]);
 
+  useEffect(() => {
+    if (state.kind !== "authenticated") {
+      return;
+    }
+    return observeSessionLoss((credential) => {
+      if (credential !== state.token || signingOut.current || ended.current) {
+        return;
+      }
+      ended.current = true;
+      suspendDraft?.(state.epoch);
+      requestSerial.current += 1;
+      read.current?.abort();
+      setState({ kind: "ended", epoch: nextEpoch(epoch) });
+    });
+  }, [state, suspendDraft]);
+
+  useEffect(() => {
+    if (state.kind !== "ended") {
+      return;
+    }
+    const check = () => { void refresh(); };
+    window.addEventListener("focus", check);
+    return () => { window.removeEventListener("focus", check); };
+  }, [state.kind, refresh]);
+
   const logout = async (): Promise<void> => {
     const token = state.kind === "authenticated" ? state.token : logoutToken.current;
     if (token === null || signingOut.current) {
       return;
     }
     signingOut.current = true;
+    ended.current = false;
+    clearDraft?.();
     logoutPending.current = true;
     logoutToken.current = token;
     storeLogoutPending(true);

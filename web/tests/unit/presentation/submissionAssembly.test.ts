@@ -143,14 +143,14 @@ it("uses declared collection scope defaults without overriding an explicit raw c
 });
 
 it.each([false, 0, "", null])(
-  "preserves authored %j and omission while update hints stay dormant",
+  "compares authored %j against an observed nullable value",
   (value) => {
     const task = operationTask("work.update");
     expect(
       mergeSubmissionInputs(task, { "field:handlingSummary": value }, ["field:handlingSummary"], {
-        "field:responsibleActor": id,
+        "field:handlingSummary": "An existing summary",
       }),
-    ).toEqual({ "field:handlingSummary": value });
+    ).toEqual({ "field:handlingSummary": value === "" ? null : value });
     expect(
       mergeSubmissionInputs(task, {}, ["field:handlingSummary"], { "field:responsibleActor": id }),
     ).toEqual({});

@@ -55,7 +55,7 @@ module CaseListScreen =
                 column
                     (BusinessField.key field)
                     (FieldPresentation.labelId field)
-                    Prominence.Detail
+                    Prominence.Secondary
                     false
                     (fun row ->
                         CaseState.fields row.State

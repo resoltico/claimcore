@@ -1,5 +1,6 @@
 import {
   type Affordance,
+  type TaskInputId,
   type HumanDocument,
   type OperationTaskId,
   type OperationTaskDefinition,
@@ -61,7 +62,7 @@ const seedValues = (
   }
   return values;
 };
-/** Acquire seeds without activating editable UPDATE inputs; those seeds are display hints. */
+/** Only fixed values and separately authored collection rows belong in a fresh draft. */
 export const initialAffordanceSeeds = (action: OperationAffordance): FormValues => {
   const declaration = operationTask(action.task);
   const seeds = seedValues(action, declaration);
@@ -82,6 +83,10 @@ export const initialAffordanceSeeds = (action: OperationAffordance): FormValues 
 export const initialAffordanceValues = (action: OperationAffordance): FormValues => {
   const values = { ...initialAffordanceSeeds(action) };
   for (const input of operationTask(action.task).inputs) {
+    const prior = action.seeds[input.id];
+    if (input.source === "AUTHORED" && input.mode !== "UPDATE" && prior != null) {
+      values[input.id] = prior;
+    }
     if (
       values[input.id] === undefined &&
       input.source === "AUTHORED" &&
@@ -96,10 +101,5 @@ export const initialAffordanceValues = (action: OperationAffordance): FormValues
 };
 export const affordanceSeed = (
   action: OperationAffordance | undefined,
-  input: string,
-): FormValue | undefined => {
-  if (action === undefined) {
-    return undefined;
-  }
-  return seedValues(action, operationTask(action.task))[input];
-};
+  input: TaskInputId,
+): FormValue | undefined => action?.seeds[input];

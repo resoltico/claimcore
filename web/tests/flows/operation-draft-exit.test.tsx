@@ -8,7 +8,6 @@ import {
 import { prefixedInputs } from "../support/submission-inputs";
 import { operationAffordance } from "../support/affordances.fixtures";
 
-import { selectFact } from "../support/field-entry";
 
 import { chooseOption } from "../support/choice-entry";
 
@@ -105,7 +104,7 @@ it("keeps a routed amendment fixed until returning to the case", async () => {
 it("protects an amendment changed to all empty strings on Back", async () => {
   const user = userEvent.setup();
   const close = open();
-  selectFact("policyNumber");
+
   for (const input of screen.getAllByRole("textbox")) {
     await user.clear(input);
   }
@@ -129,35 +128,24 @@ it("protects an amendment changed to all empty strings on Back", async () => {
   );
   expect(close).toHaveBeenCalledOnce();
 });
-it("recognizes deselection as exact intent revert while preserving distinct amount spelling", async () => {
+it("protects an edited amount until explicit discard", async () => {
   const user = userEvent.setup();
   const close = open();
-  selectFact("claimedAmount");
-  let amount = screen.getByLabelText("Claimed amount", {
-    exact: true,
-  });
+  const amount = screen.getByRole("textbox", { name: "Claimed amount" });
   await user.clear(amount);
   await user.type(amount, "12.3400");
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
   expect(close).not.toHaveBeenCalled();
-  await user.click(
-    screen.getByRole("button", {
-      name: "Keep editing",
-    }),
-  );
-  amount = screen.getByLabelText("Claimed amount", { exact: true });
-  await user.clear(amount);
-  await user.type(amount, "12.34");
-  await user.click(
-    screen.getByRole("checkbox", { name: /^Change Claimed amount and Claimed currency/u }),
-  );
+  await user.click(screen.getByRole("button", { name: "Keep editing" }));
+  expect(screen.getByRole("textbox", { name: "Claimed amount" })).toHaveValue("12.3400");
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
+  await user.click(screen.getByRole("button", { name: "Discard and leave" }));
   expect(close).toHaveBeenCalledOnce();
 });
 it("protects authored correction edits on Back", async () => {
   const user = userEvent.setup();
   const close = open("case.correct");
-  selectFact("policyNumber");
+
   await user.clear(
     screen.getByLabelText("Policy number", {
       exact: true,
@@ -189,7 +177,7 @@ it("protects exact authored edits after retaining the review", async () => {
     vi.fn().mockImplementationOnce(() => Promise.resolve(previewReply())),
   );
   const close = open();
-  selectFact("policyNumber");
+
   await user.click(
     screen.getByRole("button", {
       name: "Review changes",
@@ -200,7 +188,7 @@ it("protects exact authored edits after retaining the review", async () => {
       name: "Return to editing",
     }),
   );
-  selectFact("claimedAmount");
+
   const amount = screen.getByLabelText("Claimed amount", {
     exact: true,
   });

@@ -30,7 +30,7 @@ const current = caseDocumentInput({
   history: "FULL",
 });
 import { service } from "../../src/api/service";
-import { changeField, selectFact } from "../support/field-entry";
+import { changeField } from "../support/field-entry";
 const path = "field:incidentDate";
 const group = () => screen.getByRole("group", { name: "Incident date" });
 const segment = (type: string) => group().querySelector<HTMLElement>(`[data-type="${type}"]`)!;
@@ -121,7 +121,7 @@ it("empties a stale canonical date atomically when its visible year is cleared a
       initialAct: "case.amendRegistration",
     }),
   );
-  selectFact("incidentDate");
+
   changeField("Incident date", "2024-02-29");
   expect(document.querySelector<HTMLInputElement>('input[name="field:incidentDate"]')).toHaveValue(
     "2024-02-29",
@@ -175,7 +175,7 @@ it("keeps a complete leap date canonical and emits only its ISO value after Arab
   });
   expect(execute).not.toHaveBeenCalled();
 });
-it("an unrelated name edit preserves partial dates while deselection clears only its own field", async () => {
+it("an unrelated edit and re-entering one date preserve the other partial date", async () => {
   const user = userEvent.setup();
   render(
     editor({
@@ -183,9 +183,9 @@ it("an unrelated name edit preserves partial dates while deselection clears only
       initialAct: "case.amendRegistration",
     }),
   );
-  selectFact("incidentDate");
-  selectFact("receivedDate");
-  selectFact("policyNumber");
+
+
+
   changeField("Incident date", "");
   changeField("Received date", "");
   await enter(user, "day", "12");
@@ -193,11 +193,10 @@ it("an unrelated name edit preserves partial dates while deselection clears only
   await user.click(notified.querySelector<HTMLElement>('[data-type="month"]')!);
   await user.keyboard("10");
   await user.type(screen.getByRole("textbox", { name: "Policy number" }), " edited");
-  await user.click(screen.getByRole("checkbox", { name: "Change Incident date" }));
+  changeField("Incident date", fields.registration.incidentDate!);
   await settings(user);
   const retained = screen.getByRole("group", { name: "Received date" });
   expect(retained.querySelector('[data-type="month"]')).toHaveAttribute("aria-valuenow", "10");
-  await user.click(screen.getByRole("checkbox", { name: "Change Incident date" }));
   expect(segment("day")).toHaveAttribute("aria-valuenow", "1");
   expect(document.querySelector('input[name="field:incidentDate"]')).toHaveValue(
     fields.registration.incidentDate,

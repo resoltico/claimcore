@@ -779,6 +779,11 @@
       "target": null
     },
     {
+      "code": "DISCLOSURE_DATE_RANGE",
+      "action": "CorrectInput",
+      "target": null
+    },
+    {
       "code": "CASE_DATE_RANGE",
       "action": "CorrectInput",
       "target": null

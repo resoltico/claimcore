@@ -573,6 +573,8 @@ let internal replies () : IEndpointOutput list =
                                         }
                                 }
                             ]
+                        ActingAccounts = [ actor ]
+                        ReadableCases = []
                         NextCursor = None
                     })
         yield!

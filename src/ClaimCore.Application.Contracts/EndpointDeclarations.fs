@@ -215,6 +215,9 @@ module EndpointDeclarations =
                 ([
                     optional TaskInputId.ActorId
                     optional TaskInputId.DisclosureCaseId
+                    optional TaskInputId.DisclosureCaseReference
+                    optional TaskInputId.DisclosureFromDate
+                    optional TaskInputId.DisclosureThroughDate
                     optional TaskInputId.DisclosureKind
                     optional TaskInputId.DisclosureFrom
                     optional TaskInputId.DisclosureUntil

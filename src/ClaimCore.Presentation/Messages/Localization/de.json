@@ -5068,5 +5068,40 @@
     "text": "Das Ergebnis ist bekannt, aber dieser lokale Versuch konnte nicht aus der Liste gelöscht werden. Seine Kennung wurde beibehalten; Sie können den Status erneut prüfen.",
     "source": "1dc1592f82ad",
     "machineMade": true
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "Das Enddatum muss am oder nach dem Startdatum liegen.",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "Feld",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "Neuester Wert",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "Von Ihnen geprüfter Wert",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "Wert im Entwurf",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "Ab Geschäftstag",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "Bis einschließlich Geschäftstag",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

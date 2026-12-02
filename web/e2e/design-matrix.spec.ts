@@ -73,7 +73,7 @@ const expandedFilters = async (run: Run) => {
   await expect(trigger).toBeFocused();
 };
 const paidCorrectionReview = async (run: Run) => {
-  await run.page.locator('input[data-selects-fields~="payableAmount"]').check();
+
   const amount = new Intl.NumberFormat(displayLocaleFor(run.dimension.language), {
     useGrouping: false,
     minimumFractionDigits: 2,
@@ -499,21 +499,20 @@ test.describe("adopted work surface design matrix", () => {
     const action = dialog.locator("tbody").getByRole("button").first();
     await expect(action).toBeVisible();
     await action.click();
-    const editPayee = dialog.getByRole("checkbox", { name: "Change Payee", exact: true });
     const payee = dialog.getByRole("combobox", { name: "Payee", exact: true });
-    await expect(editPayee).toBeVisible();
-    await expect(payee).toHaveCount(0);
+    await expect(payee).toBeVisible();
+    await expect(dialog.getByRole("checkbox")).toHaveCount(0);
     await expect(prompt).toHaveCount(0);
     await expect(dialog).toHaveCount(1);
     expect(await workFrame(dialog)).toEqual(selectionFrame);
     await expect
       .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
       .toBe(true);
-    await editPayee.check();
-    await expect(payee).toBeVisible();
+    await payee.click();
+    await expect(payee).toHaveAttribute("aria-expanded", "true");
     expect(await workFrame(dialog)).toEqual(selectionFrame);
-    await editPayee.uncheck();
-    await expect(payee).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(payee).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(caseUrl);
     await expect(page.locator("main h1")).toBeFocused();

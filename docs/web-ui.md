@@ -74,6 +74,12 @@ Private endpoint views start masked when the document is hidden or the browser r
 offline. Focus, visibility changes, restored history and renewed connectivity trigger fresh
 authorization. A document suspended for history restoration stays masked until it receives a
 page-show event.
+When the browser goes offline, the workspace shows an offline status while draft text stays in the tab.
+A session rejection masks private views and leaves authored draft text readable. **Sign in** opens a new tab.
+Returning to the original tab rechecks the requester and installation before restoring the draft. A different
+account or installation clears it. The draft stays in memory. An operation with an uncertain result keeps its
+existing recovery identity.
+
 An authorized display generation has a 15-second foreground lifetime measured by the browser's
 monotonic clock. The app masks its endpoint views when that generation ends and waits for fresh
 authorization. Foreground animation frames check the same deadline before paint, even if the

@@ -348,6 +348,13 @@
 }
 
 @layer layout {
+  @media (min-width: 80rem) {
+    .worklist .data-table td[data-column="caseReference"] .data-table-value[data-kind="REFERENCE"] {
+      max-inline-size: none;
+      white-space: nowrap;
+    }
+  }
+
   @container data-table (width >= 64rem) {
     .data-table table {
       --table-layout: wide;

@@ -31,19 +31,29 @@ module CaseTotalsScreen =
         |> Option.defaultValue (PresentedValue.Absent "label.notRecorded")
 
     let private results empty (rows: CaseMoneyRow list) =
+        let grouped = rows |> List.exists (fun row -> row.Group.IsSome)
+
+        let currencyColumn =
+            column "currency" "label.reportingCurrency" Prominence.Primary false currency
+
+        let cases =
+            column "count" "label.cases" Prominence.Primary false (fun (row: CaseMoneyRow) ->
+                PresentedValue.Count row.Count)
+
+        let identification =
+            if grouped then
+                [
+                    column "group" "input.groupBy.label" Prominence.Primary false (fun row ->
+                        optional groupValue row.Group)
+                    cases
+                    currencyColumn
+                ]
+            else
+                [ currencyColumn; cases ]
+
         let columns =
-            [
-                column "group" "input.groupBy.label" Prominence.Primary false (fun row ->
-                    row.Group
-                    |> Option.map groupValue
-                    |> Option.defaultValue (PresentedValue.Message "label.cases"))
-                column
-                    "count"
-                    "label.cases"
-                    Prominence.Primary
-                    false
-                    (_.Count >> PresentedValue.Count)
-                column "currency" "label.reportingCurrency" Prominence.Secondary false currency
+            identification
+            @ [
                 column
                     "claimed"
                     "field.claimedAmount.label"

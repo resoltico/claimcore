@@ -175,12 +175,17 @@ export const parseRoute = (location: Pick<Location, "pathname" | "search">): Rou
       return { screen: "recovery", operationId: decodeURIComponent(segments[1] ?? "") };
     }
     if (segments[0] === "people" && segments.length <= 2) {
-      return {
-        screen: "people",
-        actorId: decodeURIComponent(segments[1] ?? ""),
-      };
+      const actorId = segments[1];
+      if (actorId === undefined) {
+        return { screen: "people", actorId: "" };
+      }
+      const normalized = decodeURIComponent(actorId);
+      return { screen: "people", actorId: normalized };
     }
   } catch {
+    if (segments[0] === "people" && segments.length === 2) {
+      return { screen: "people", actorId: segments[1]! };
+    }
     return { screen: "missing" };
   }
   return { screen: "missing" };

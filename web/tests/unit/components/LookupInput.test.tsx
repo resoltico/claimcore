@@ -160,7 +160,8 @@ it("does not list the unavailable assignee carried forward by a work affordance"
   const picker = screen.getByRole("combobox");
   expect(await screen.findByText("The current choice is not among those listed.")).toBeVisible();
   await userEvent.click(picker);
-  expect(screen.getAllByRole("option")).toHaveLength(1);
+  expect(screen.getAllByRole("option")).toHaveLength(2);
+  expect(screen.getByRole("option", { name: "Not recorded" })).toBeVisible();
   expect(screen.queryByRole("option", { name: "Keep current selection" })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("option", { name: "Core opaque choice Ψ" }));
   expect(change).toHaveBeenCalledExactlyOnceWith("field:responsibleActor", choice);

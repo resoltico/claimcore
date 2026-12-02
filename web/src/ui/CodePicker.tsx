@@ -5,7 +5,7 @@ import {
   type CodeSuggestion,
 } from "../presentation/codeSuggestions";
 import { NoticeView } from "../presentation/Message";
-import { FieldGroup, FieldRule } from "./Field";
+import { FieldGroup } from "./Field";
 import { useMemo } from "react";
 import { ComboBox, Popover } from "react-aria-components/ComboBox";
 import { Label } from "react-aria-components/Label";
@@ -16,25 +16,27 @@ import { FieldError } from "react-aria-components/FieldError";
 import { usePresentation } from "../presentation/context";
 import { CountryHint } from "../components/CountryHint";
 import type { TypedFieldProps } from "./DateField";
-const CodeSuggestions = ({ items }: { items: CodeSuggestion[] }) => (
+const CodeSuggestions = ({ items }: { items: CodeSuggestion[] }) => {
+  const p = usePresentation();
+  return (
   <Popover className="code-popover">
     <ListBox items={items}>
       {(item) => (
         <ListBoxItem id={item.code} textValue={item.code}>
-          <bdi>{item.code}</bdi> · {item.name}
+          <bdi>{item.code}</bdi> <bdi>{p.text("ui.inlineSeparator")}</bdi> {item.name}
         </ListBoxItem>
       )}
     </ListBox>
   </Popover>
-);
+  );
+};
 const CodeDescription = ({ field, value, error, sharedErrorId }: TypedFieldProps) => {
   const p = usePresentation();
   return (
     <>
       <Text slot="description" className="field-description">
         <span className="field-hint">{p.hint(field)}</span>
-        {field.valueKind === "COUNTRY" ? <CountryHint code={value} field={field} /> : null}{" "}
-        <FieldRule name={field.name} ruleId={field.ruleId} />
+        {field.valueKind === "COUNTRY" ? <CountryHint code={value} field={field} /> : null}
       </Text>
       {error === undefined || sharedErrorId !== undefined ? null : (
         <FieldError>

@@ -77,9 +77,9 @@ it("does not silently strip LF from an authored single-line action", () => {
   expect(changed).toHaveBeenCalledWith("first\nsecond");
 });
 
-it("keeps canonical guidance for a country code that can be typed", () => {
+it("offers country choices without a typing rule", () => {
   render(<CatalogField field={country} value="LV" onChange={vi.fn()} />);
   const input = screen.getByRole("combobox");
   fireEvent.focus(input);
-  expect(screen.getByText("Use an officially assigned ISO 3166-1 code or XK.")).toBeVisible();
+  expect(screen.queryByText("Use an officially assigned ISO 3166-1 code or XK.")).toBeNull();
 });

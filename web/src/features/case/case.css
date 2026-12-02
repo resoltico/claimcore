@@ -69,6 +69,10 @@
     }
   }
 
+  .case-area-related .screen-view {
+    gap: var(--space-4);
+  }
+
   .case-work {
     min-inline-size: 0;
   }
@@ -204,7 +208,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-1);
-    margin-block-end: var(--space-1);
+    margin-block-end: var(--space-4);
     color: var(--text-secondary);
     font-size: var(--text-xs);
     line-height: var(--line-heading);

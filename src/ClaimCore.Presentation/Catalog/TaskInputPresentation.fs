@@ -15,7 +15,12 @@ module TaskInputPresentation =
         match input with
         | TaskInputId.Target InputTarget.LinkTarget when part = "rule" ->
             "diagnostic.RELATED_CASE_REQUIRED.gui"
-        | TaskInputId.CaseDate _ when part = "rule" -> "scalar.calendarDate.guidance"
+        | (TaskInputId.CaseDate _ | TaskInputId.DisclosureFromDate | TaskInputId.DisclosureThroughDate) when
+            part = "rule"
+            ->
+            "scalar.calendarDate.guidance"
+        | TaskInputId.DisclosureCaseReference when part = "label" -> "field.caseReference.label"
+        | TaskInputId.DisclosureCaseReference when part = "rule" -> "field.caseReference.rule"
         | TaskInputId.Target(InputTarget.Field field) ->
             if part = "rule" then
                 FieldPresentation.ruleId field
@@ -46,6 +51,9 @@ module TaskInputPresentation =
         | TaskInputId.ResponsibleActorFilter
         | TaskInputId.RoleFilter
         | TaskInputId.DisclosureCaseId
+        | TaskInputId.DisclosureCaseReference
+        | TaskInputId.DisclosureFromDate
+        | TaskInputId.DisclosureThroughDate
         | TaskInputId.DisclosureKind
         | TaskInputId.DisclosureFrom
         | TaskInputId.DisclosureUntil
@@ -63,6 +71,9 @@ module TaskInputPresentation =
     let hintId input =
         match input with
         | TaskInputId.Target InputTarget.LinkTarget
+        | TaskInputId.DisclosureCaseReference
+        | TaskInputId.DisclosureFromDate
+        | TaskInputId.DisclosureThroughDate
         | TaskInputId.Lifecycle
         | TaskInputId.Progress
         | TaskInputId.CaseView
@@ -87,9 +98,12 @@ module TaskInputPresentation =
     let scalar =
         function
         | TaskInputId.Target(InputTarget.Field field) -> Some(FieldPresentation.descriptor field)
+        | TaskInputId.DisclosureCaseReference
         | TaskInputId.Target(InputTarget.LinkTargetReference) ->
             Some(FieldPresentation.descriptor BusinessField.CaseReference)
         | TaskInputId.Target InputTarget.LinkNote -> Some(ScalarRule.PlainText NoteText.constraints)
+        | TaskInputId.DisclosureFromDate
+        | TaskInputId.DisclosureThroughDate -> Some(ScalarRule.CalendarDate CalendarDate.descriptor)
         | TaskInputId.CaseDate _ -> Some(ScalarRule.PlannedDate CalendarDate.descriptor)
         | TaskInputId.Target(InputTarget.ProfileDisplayName | InputTarget.Reason) ->
             Some(ScalarRule.Text PartyName.descriptor)

@@ -5124,5 +5124,40 @@
     "text": "결과는 확인되었지만 이 로컬 시도를 비우지 못했습니다. 식별 정보는 유지되며 상태를 다시 확인할 수 있습니다.",
     "source": "1dc1592f82ad",
     "machineMade": true
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "종료일은 시작일과 같거나 이후여야 합니다.",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "필드",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "최신 값",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "검토한 값",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "초안 값",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "업무 시작일",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "업무 종료일까지",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

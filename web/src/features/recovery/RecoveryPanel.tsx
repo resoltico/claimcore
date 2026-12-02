@@ -1,6 +1,5 @@
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { Page } from "../../ui/Page";
-import { Section } from "../../ui/Section";
 import { usePresentation } from "../../presentation/context";
 import { productMetadata } from "../../protocol/productMetadata";
 import { OperationLookup } from "./OperationLookup";
@@ -23,12 +22,10 @@ export const RecoveryPanel = ({ initialOperationId }: { initialOperationId?: str
           })}
         </p>
         <UnresolvedNotice showEmpty />
-        <Section id="recovery-lookup" title={p.text("ui.generalOperationLookup")}>
-          <OperationLookup
-            definition={productMetadata}
-            {...(operation === undefined ? {} : { initialOperationId: operation })}
-          />
-        </Section>
+        <OperationLookup
+          definition={productMetadata}
+          {...(operation === undefined ? {} : { initialOperationId: operation })}
+        />
       </Page>
     </div>
   );

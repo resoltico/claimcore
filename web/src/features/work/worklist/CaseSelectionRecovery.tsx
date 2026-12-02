@@ -1,11 +1,12 @@
+import { renderCatalogKey } from "../../../presentation/messages";
 import { Page } from "../../../ui/Page";
 import { TextInput, ChoiceControl } from "../../../ui/TextField";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePresentation } from "../../../presentation/context";
-import { isTerm } from "../../../presentation/terms";
 import { navigate } from "../../../routing/navigation";
 import {
   admitsWorklistScalar,
+  worklistSelectionInput,
   repairWorklistQuery,
   type SelectionIssue,
   type WorklistAdmission,
@@ -91,10 +92,9 @@ const SelectionRepair = ({
   const p = usePresentation();
   const id = useId();
   const field = issue.key;
+  const input = field === undefined ? undefined : worklistSelectionInput(field);
   const label =
-    field !== undefined && isTerm("caseDateFilter", field)
-      ? p.term("caseDateFilter", field)
-      : (field ?? "");
+    input === undefined ? p.text("ui.unknownFilter") : renderCatalogKey(p, input.labelId);
   const [values, setValues] = useState(() => issue.fragments.map(authoredValue));
   const [chosen, setChosen] = useState<number | null>(null);
   const duplicate = issue.duplicateScalar === true;
@@ -126,7 +126,7 @@ const SelectionRepair = ({
         />
       ) : null}
       {field === undefined ? (
-        <ul>
+        <ul aria-label={label}>
           {issue.fragments.map((fragment) => (
             <li key={fragment.position}>
               <bdi>{fragment.raw}</bdi>

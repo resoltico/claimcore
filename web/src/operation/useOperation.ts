@@ -1,3 +1,5 @@
+import { SessionDraftContext } from "../session/SessionDraft";
+import { InvalidAmountEntry } from "../presentation/amountEntry";
 import { SelectionIssues } from "./taskForm";
 import { useRecoverySubscription } from "../recovery/RecoveryContext";
 import { OperationFeedbackContext } from "../hooks/OperationFeedbackContext";
@@ -442,17 +444,19 @@ const prepareValues = (
   return {
     prepared: prepareRequest(apiEndpoints.operationExecute, submission.command),
     submittedRows: submission.submittedRows,
+    reviewedSeeds: affordance.seeds,
   };
 };
 const preparationRefusal = (error: unknown): OperationAction => {
   const selection = error instanceof SelectionIssues ? error : null;
+  const amount = error instanceof InvalidAmountEntry ? error.field : null;
   return {
     type: "REFUSE",
     notice:
       selection === null
-        ? { kind: "local", reason: "invalidInput" }
+        ? { kind: "local", reason: amount === null ? "invalidInput" : "invalidAmountFormat" }
         : { kind: "humanIssues", issues: selection.issues },
-    target: null,
+    target: amount,
     localRows: selection?.submittedRows,
     uncertain: false,
     disclosure: false,
@@ -778,6 +782,47 @@ const resolveOperationOptions = (
     ...(recoveryScope === undefined ? {} : { recoveryScope }),
   };
 };
+const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerified: boolean) => {
+  const store = useContext(SessionDraftContext);
+  const restored = useRef<string | null>(null);
+  const { draft, delivery } = state;
+  const { owner } = draft;
+  const key = JSON.stringify([location.pathname, draft.target, draft.entry.kind]);
+  useLayoutEffect(() => {
+    if (store === null || !ownerVerified || owner === null || draft.affordance === null) {
+      return;
+    }
+    const version = JSON.stringify([key, owner.sessionEpoch]);
+    const editable = new Set<string>(draft.affordance.editable);
+    if (restored.current !== version) {
+      restored.current = version;
+      const previous = store.resume(owner, key);
+      if (previous !== null) {
+        dispatch({
+          type: "EDIT_FIELDS",
+          values: Object.fromEntries(Object.entries(previous.values).filter(([field]) => editable.has(field))),
+          omitted: previous.omitted.filter((field) => editable.has(field)),
+        });
+        for (const [path, { canonical, parts }] of Object.entries(previous.dates)) {
+          if (editable.has(path)) {
+            dispatch({ type: "DATE_ENTRY", path, canonical, parts });
+          }
+        }
+        return;
+      }
+    }
+    const accepted = delivery.phase.kind === "ACCEPTED";
+    store.record({
+      owner,
+      key,
+      values: accepted ? {} : Object.fromEntries(Object.entries(draft.values).filter(([field, value]) => value !== draft.baseline[field])),
+      omitted: accepted ? [] : Object.keys(draft.baseline).filter((field) => !Object.hasOwn(draft.values, field)),
+      dates: accepted ? {} : draft.dateEntries,
+      restorable: delivery.phase.kind === "EDITING" || delivery.phase.kind === "REVIEWING",
+    });
+  }, [delivery.phase.kind, dispatch, draft, key, owner, ownerVerified, store]);
+};
+
 /** One pure state owner; refs contain only effect scheduling and mounted-lifetime controls. */
 export const useOperation = (supplied: Options) => {
   const requester = useRequesterContext();
@@ -799,6 +844,7 @@ export const useOperation = (supplied: Options) => {
     options,
     contextEpoch,
   );
+  useSessionDraft(state, dispatch, ownerVerified);
   const cache = useEndpointCache();
   const publishingErasedConflict = useRef(false);
   useLayoutEffect(

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
+- Web amounts use the chosen display locale and show the selected currency’s decimal limit.
+- Show offline and ended-session status. Keep draft text in memory and restore it only for the same verified account and installation.
+- Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
+- Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.

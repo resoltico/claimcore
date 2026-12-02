@@ -1,4 +1,20 @@
 @layer views {
+  .case-attachments .file-drop + * {
+    margin-block-start: var(--space-4);
+  }
+
+  .case-attachments .data-table-controls-below > td {
+    padding-block-start: 0;
+  }
+
+  .case-attachments .data-table tbody > tr:has(+ .data-table-controls-below) > td {
+    border-block-end: 0;
+  }
+
+  .case-attachments .attachment-actions .ui-button {
+    min-block-size: var(--control-target);
+  }
+
   .case-attachments label {
     display: block;
   }

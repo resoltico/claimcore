@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { MoneyField } from "../../../src/ui/MoneyField";
 import { render, screen } from "../../support/presentation-test-support";
 
-it("joins amount and currency in one box with one visible hint and one shared error", () => {
+it("joins amount and currency in one box with the amount hint before the currency hint and a shared error", () => {
   const { container } = render(
     <MoneyField
       label="Claimed amount"
@@ -10,7 +10,7 @@ it("joins amount and currency in one box with one visible hint and one shared er
       optional="(optional)"
       presence="Leave both blank, or enter both amount and currency."
       hint="Enter the claimed amount."
-      rule={{ name: "claimedAmount", id: null }}
+      rule="Enter an amount like 1,234.00."
       amount={{
         id: "amount",
         fieldName: "claimedAmount",
@@ -42,8 +42,11 @@ it("joins amount and currency in one box with one visible hint and one shared er
     screen.getByRole("group", { name: "Claimed amount and currency" }),
   ).toHaveAccessibleDescription("Leave both blank, or enter both amount and currency.");
   expect(amount).toHaveAccessibleDescription(
-    "Enter the claimed amount. Leave both blank, or enter both amount and currency. Enter a valid amount and currency.",
+    "Enter the claimed amount. Enter an amount like 1,234.00. Leave both blank, or enter both amount and currency. Enter a valid amount and currency.",
   );
+  const example = screen.getByText("Enter an amount like 1,234.00.");
+  const currencyHint = screen.getByText("Use a currency code.");
+  expect(example.compareDocumentPosition(currencyHint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(currency).toHaveAccessibleDescription(
     "Use a currency code. Leave both blank, or enter both amount and currency. Enter a valid amount and currency.",
   );

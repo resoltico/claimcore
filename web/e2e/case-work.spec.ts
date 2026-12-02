@@ -40,11 +40,6 @@ test("records future planned work and scoped responsibility, then finds the case
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const planned = tomorrow.toISOString().slice(0, 10);
   await page.locator("#case-work-assignee").click();
-  const selection = page
-    .getByRole("dialog")
-    .locator('input[data-selects-fields="responsibleActor"]');
-  await expect(selection).toBeVisible();
-  await selection.check();
   const roster = page.locator(".lookup-input");
   const assignee = roster.getByRole("combobox");
   await assignee.click();
@@ -63,7 +58,7 @@ test("records future planned work and scoped responsibility, then finds the case
       path: testInfo.outputPath("assignee-choice-en-light.png"),
     });
   }
-  await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
   await fillBusinessField(
     page,
     "handlingSummary",
@@ -128,9 +123,9 @@ test("records future planned work and scoped responsibility, then finds the case
     }),
   ).toBeVisible();
 });
-for (const [entered, expected] of [
-  ["en-GB", "1234"],
-  ["lv-LV", "1.234"],
+for (const [entered, input, expected] of [
+  ["en-GB", "1,234", "1234"],
+  ["lv-LV", "1,23", "1.23"],
 ] as const) {
   test(`preserves the Settings detour and ${entered} amount meaning in a partial editor`, async ({
     page,
@@ -139,8 +134,8 @@ for (const [entered, expected] of [
     const { caseReference: reference } = await openCase(page, `ENTRY-${randomUUID().slice(0, 8)}`);
     await selectFormat(page, entered);
     await startAct(page, "case.amendRegistration", "en");
-    await page.locator('input[data-selects-fields~="claimedAmount"]').check();
-    await fillBusinessField(page, "claimedAmount", "1,234");
+
+    await fillBusinessField(page, "claimedAmount", input);
     const editorUrl = page.url();
     await (await settingsNavigation(page)).click();
     await expect(page).toHaveURL((url) => url.pathname === "/settings");
@@ -156,7 +151,7 @@ for (const [entered, expected] of [
     await expect(page.locator(".settings-panel")).toHaveCount(0);
     await expect(
       page.getByRole("dialog").locator('input[data-field-name="claimedAmount"]'),
-    ).toHaveValue("1,234");
+    ).toHaveValue(input);
     const preview = await pauseJsonReply(page, "operation.preview");
     await page
       .getByRole("button", {

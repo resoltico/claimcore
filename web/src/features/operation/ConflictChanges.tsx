@@ -1,3 +1,10 @@
+import { allActions, isOperationAffordance } from "../../operation/affordances";
+import { sameChild } from "../../operation/operationConflict";
+import { operationTask, taskInput, taskScalar } from "../../protocol/taskCatalog";
+import { isTerm, isVocabulary } from "../../presentation/terms";
+import { renderCatalogKey } from "../../presentation/messages";
+import { exactAmount } from "../../presentation/format";
+import type { TaskInputId } from "@contracts/client";
 import {
   apiEndpoints,
   requestEndpoint,
@@ -156,6 +163,56 @@ const ConflictPage = ({
     </div>
   );
 };
+const comparisonValue = (p: ReturnType<typeof usePresentation>, input: TaskInputId, value: unknown): string => {
+  if (value === undefined) {
+    return p.text("label.changesWithheld");
+  }
+  if (value === null || value === "") {
+    return p.text("label.notRecorded");
+  }
+  if (typeof value !== "string") {
+    return typeof value === "number" ? p.integer(value) : p.text("label.changesWithheld");
+  }
+  const { vocabulary } = taskInput(input);
+  if (vocabulary !== null && isVocabulary(vocabulary) && isTerm(vocabulary, value)) {
+    return p.term(vocabulary, value);
+  }
+  switch (taskScalar(input)?.scalar.kind) {
+    case "AMOUNT": return exactAmount(value, p.displayLocale);
+    case "CALENDAR_DATE":
+    case "PLANNED_DATE": return p.date(value);
+    default: return value;
+  }
+};
+
+const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }) => {
+  const p = usePresentation();
+  const { source, latest } = snapshot;
+  const { task, inputs, binding } = source.prepared.input;
+  const fields = operationTask(task).inputs.filter(({ id, source, fixedSeed }) => source === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id));
+  if (fields.length === 0 || latest === null) {
+    return null;
+  }
+  const live = latest.current.disclosure !== "ERASED";
+  const current = live ? allActions(latest.current).find((action) =>
+    isOperationAffordance(action) && action.task === task && sameChild(binding, action.binding)) : undefined;
+  const reviewed = live && latest.current.history === "FULL" ? source.reviewedSeeds : undefined;
+  const draft: Readonly<Record<string, unknown>> = inputs;
+  return (
+    <table className="conflict-comparison">
+      <thead><tr>{(["label.conflictField", "label.conflictLatest", "label.conflictReviewed", "label.conflictDraft"] as const).map((label) => <th key={label} scope="col">{p.text(label)}</th>)}</tr></thead>
+      <tbody>{fields.map(({ id }) => (
+        <tr key={id}>
+          <th scope="row">{renderCatalogKey(p, taskInput(id).labelId)}</th>
+          <td><bdi>{comparisonValue(p, id, current?.seeds[id])}</bdi></td>
+          <td><bdi>{comparisonValue(p, id, reviewed?.[id])}</bdi></td>
+          <td><bdi>{comparisonValue(p, id, draft[id])}</bdi></td>
+        </tr>
+      ))}</tbody>
+    </table>
+  );
+};
+
 const detailFor = (snapshot: RevisionConflictSnapshot) => {
   if (snapshot.latest === null) {
     return "CURRENT";
@@ -234,8 +291,9 @@ export const ConflictChanges = ({
       </h2>
       <p>{p.text("ui.conflict.kept")}</p>
       {snapshot.latest === null ? null : (
-        <ScreenView view={snapshot.latest.current.screen} roles={["NOTICE", "PROGRESS"]} />
+        <ScreenView view={snapshot.latest.current.screen} roles={["NOTICE"]} />
       )}
+      <ConflictComparison snapshot={snapshot} />
       {changes === null || historyDisclosure(changes) === null || !metadataAllowed ? (
         <p>{p.text("label.changesWithheld")}</p>
       ) : (

@@ -47,12 +47,12 @@ it("leaves invalid authored decimal and integer text unchanged for core validati
 });
 
 it("formats Gregorian date-only values without shifting days or truncating early years", () => {
-  expect(calendarDate("0001-01-01", "en-GB")).toBe("01/01/0001");
-  expect(calendarDate("0099-12-31", "lv-LV")).toBe("31.12.0099");
-  expect(calendarDate("9999-12-31", "en-GB")).toBe("31/12/9999");
+  expect(calendarDate("0001-01-01", "en-GB")).toBe("1 Jan 0001");
+  expect(calendarDate("0099-12-31", "lv-LV")).toBe("0099. gada 31. dec.");
+  expect(calendarDate("9999-12-31", "en-GB")).toBe("31 Dec 9999");
   expect(calendarDate("2024-02-29", "ar-EG")).toContain("٢٩");
-  expect(calendarDate("2026-03-29", "en-GB")).toBe("29/03/2026");
-  expect(calendarDate("2026-10-25", "en-GB")).toBe("25/10/2026");
+  expect(calendarDate("2026-03-29", "en-GB")).toBe("29 Mar 2026");
+  expect(calendarDate("2026-10-25", "en-GB")).toBe("25 Oct 2026");
   for (const value of [
     "",
     "0000-01-01",
@@ -72,7 +72,7 @@ it("formats only read-only scalar displays and leaves technical text and currenc
   const { fields } = definition.catalog;
   const field = (name: string) => fields.find((item) => item.name === name)!;
   expect(displayField("12.5000", field("claimedAmount"), "lv-LV")).toBe("12,5000");
-  expect(displayField("2026-09-22", field("incidentDate"), "en-GB")).toBe("22/09/2026");
+  expect(displayField("2026-09-22", field("incidentDate"), "en-GB")).toBe("22 Sept 2026");
   expect(displayField("EUR", field("claimedCurrency"), "ar-EG")).toBe("EUR");
   const p = createPresenter({
     language: "ar",
@@ -101,7 +101,7 @@ it("uses stable metadata identity rather than supplied English labels as catalog
   expect(isTerm("task", "opaque-identifier")).toBe(false);
   expect(p.integer("42")).toBe("42");
   expect(p.amount("42.0000")).toBe("42.0000");
-  expect(p.date("2026-09-22")).toBe("22/09/2026");
+  expect(p.date("2026-09-22")).toBe("22 Sept 2026");
   for (const field of definition.catalog.fields) {
     expect(p.hint(field)).not.toBe("");
   }

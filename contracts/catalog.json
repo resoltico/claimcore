@@ -946,6 +946,44 @@
       "scalar": null
     },
     {
+      "name": "disclosureCaseReference",
+      "labelId": "field.caseReference.label",
+      "hintId": null,
+      "ruleId": "field.caseReference.rule",
+      "scalar": {
+        "kind": "TEXT",
+        "format": {
+          "minimumCharacters": 1,
+          "grammar": "[Cc][Cc]-[0-9ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]{4}(-[0-9ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]{4}){3}-[0-9]{2}"
+        },
+        "maximumCharacters": 25
+      }
+    },
+    {
+      "name": "disclosureFromDate",
+      "labelId": "input.disclosureFromDate.label",
+      "hintId": null,
+      "ruleId": "scalar.calendarDate.guidance",
+      "scalar": {
+        "kind": "CALENDAR_DATE",
+        "exactFormat": "yyyy-MM-dd",
+        "minimum": "0001-01-01",
+        "maximum": "9999-12-31"
+      }
+    },
+    {
+      "name": "disclosureThroughDate",
+      "labelId": "input.disclosureThroughDate.label",
+      "hintId": null,
+      "ruleId": "scalar.calendarDate.guidance",
+      "scalar": {
+        "kind": "CALENDAR_DATE",
+        "exactFormat": "yyyy-MM-dd",
+        "minimum": "0001-01-01",
+        "maximum": "9999-12-31"
+      }
+    },
+    {
       "name": "disclosureKind",
       "labelId": "input.disclosureKind.label",
       "hintId": "input.disclosureKind.hint",

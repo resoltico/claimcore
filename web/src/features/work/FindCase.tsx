@@ -23,6 +23,8 @@ type Suggestion = {
   path: string;
   reference: string;
   claimant: string | null;
+  policyNumber: string | null;
+  insurerClaimReference: string | null;
   state: PresentedScalar_STATE | null;
 };
 
@@ -32,6 +34,8 @@ const suggestionsFrom = (rows: ReadonlyArray<CaseSummary>): ReadonlyArray<Sugges
     path: casePath(row.caseId),
     reference: row.caseReference,
     claimant: row.state.kind === "ERASED" ? null : (row.state.parties.CLAIMANT?.[0] ?? null),
+    policyNumber: row.state.kind === "ERASED" ? null : row.state.policyNumber,
+    insurerClaimReference: row.state.kind === "ERASED" ? null : row.state.insurerClaimReference,
     state: { kind: "STATE", vocabulary: "headline", token: row.headline },
   }));
 
@@ -54,6 +58,7 @@ const FindControl = ({
     display: number;
     rows: ReadonlyArray<Suggestion>;
     exact: ExactCaseReference | null;
+    wrongReferenceCheckDigits: boolean;
   } | null>(null);
   const results =
     suggestions?.display === display && cache.admitsDisplay(display) ? suggestions.rows : [];
@@ -90,8 +95,13 @@ const FindControl = ({
         );
         if (!request.signal.aborted && cache.admitsDisplay(display)) {
           if (result.kind === "outcome" && result.value.outcome.kind === "SUCCEEDED") {
-            const { items, exactReference } = result.value.outcome.data;
-            setSuggestions({ display, rows: suggestionsFrom(items), exact: exactReference });
+            const { items, exactReference, wrongReferenceCheckDigits } = result.value.outcome.data;
+            setSuggestions({
+              display,
+              rows: suggestionsFrom(items),
+              exact: exactReference,
+              wrongReferenceCheckDigits,
+            });
           } else {
             setSuggestionFailed(true);
           }
@@ -216,11 +226,31 @@ const FindControl = ({
             <ListBoxItem id={item.id} textValue={item.reference} className="find-option">
               <IdentifierValue value={item.reference} />
               {item.claimant === null ? null : <bdi>{item.claimant}</bdi>}
+              {item.policyNumber === null ? null : (
+                <span>
+                  {p.fieldLabel("policyNumber")} <bdi>{item.policyNumber}</bdi>
+                </span>
+              )}
+              {item.insurerClaimReference === null ? null : (
+                <span>
+                  {p.fieldLabel("insurerClaimReference")} <bdi>{item.insurerClaimReference}</bdi>
+                </span>
+              )}
               {item.state === null ? null : <Chip value={item.state} />}
             </ListBoxItem>
           )}
         </ListBox>
       </Autocomplete>
+      {suggestions?.display === display &&
+      cache.admitsDisplay(display) &&
+      (results.length === 0 || suggestions.wrongReferenceCheckDigits) ? (
+        <div role="status">
+          {suggestions.wrongReferenceCheckDigits ? (
+            <p>{p.text("notice.caseReferenceCheckDigits")}</p>
+          ) : null}
+          {results.length === 0 ? <p>{p.text("label.noCases")}</p> : null}
+        </div>
+      ) : null}
       {suggestionFailed ? (
         <Button
           variant="quiet"

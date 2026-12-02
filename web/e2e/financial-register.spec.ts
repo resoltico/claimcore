@@ -535,7 +535,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   await transfer(c, "09", "0.01", "EUR", [["EUR", null, "0.01"]]);
   const smallest = await detail(c);
   await expect(smallest.locator("meter")).toHaveCount(1);
-  await expect(smallest.getByRole("meter", { name: /Net paid 0\.0001 EUR/u })).toHaveAttribute(
+  await expect(smallest.getByRole("meter", { name: /Net paid 0\.01 EUR/u })).toHaveAttribute(
     "value",
     "1",
   );
@@ -581,17 +581,15 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       .click();
     await page.getByRole("menuitem", { name: "Correct payment entry", exact: true }).click();
     const correctionEditor = page.getByRole("dialog");
-    const editPayee = correctionEditor.getByRole("checkbox", { name: "Change Payee", exact: true });
+    const payeeControl = correctionEditor.getByRole("combobox", { name: "Payee", exact: true });
     const reload = correctionEditor.getByRole("button", {
       name: "Reload current case",
       exact: true,
     });
-    await expect(editPayee.or(reload)).toBeVisible();
+    await expect(payeeControl.or(reload)).toBeVisible();
     if (await reload.isVisible()) {
       await reload.click();
     }
-    await editPayee.check();
-    const payeeControl = correctionEditor.getByRole("combobox", { name: "Payee", exact: true });
     await expect(payeeControl).toHaveText("Keep current selection");
     await chooseOption(page, payeeControl, recipient.partyId);
     await expect(payeeControl).toHaveText("Keep current selection");

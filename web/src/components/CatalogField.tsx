@@ -14,6 +14,7 @@ type CatalogFieldProps = {
   value: string;
   inputName?: string;
   description?: string;
+  rule?: string;
   error?: Notice | undefined;
   sharedErrorId?: string | undefined;
   disabled?: boolean;
@@ -75,6 +76,7 @@ export const CatalogField = ({
   value,
   inputName,
   description,
+  rule,
   error,
   sharedErrorId,
   disabled = false,
@@ -114,7 +116,11 @@ export const CatalogField = ({
       description={
         <>
           <span className="field-hint">{description ?? p.hint(field)}</span>{" "}
-          <FieldRule name={field.name} ruleId={field.ruleId} />
+          {rule === undefined ? (
+            <FieldRule name={field.name} ruleId={field.ruleId} />
+          ) : (
+            <span className="field-rule">{rule}</span>
+          )}
           <ScalarCounter field={field} value={value} />
           {field.valueKind === "COUNTRY" ? <CountryHint code={value} field={field} /> : null}
         </>

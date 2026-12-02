@@ -173,6 +173,17 @@
     margin-block: var(--toolbar-page-margin);
   }
 
+  .report-selection dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .report-selection dd {
+    margin-inline-start: 0;
+    overflow-wrap: anywhere;
+  }
+
   .worklist-filter-controls {
     display: contents;
   }

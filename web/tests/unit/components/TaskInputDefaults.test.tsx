@@ -51,7 +51,7 @@ it.each(["CLEAR"] as const)("retains explicit supported correction choice %s", (
   expect(selected(view.container)).toEqual([value]);
   expect(props.onChange).not.toHaveBeenCalled();
 });
-it("keeps UPDATE seeds dormant while no field was authored", () => {
+it("shows UPDATE seeds without authoring the fields", () => {
   const props = correction({});
   const view = render(
     <TaskInputs
@@ -68,7 +68,7 @@ it("keeps UPDATE seeds dormant while no field was authored", () => {
     />,
   );
   expect(selected(view.container)).toEqual([""]);
-  expect(view.container.querySelector('[name="field:payableAmount"]')).toBeNull();
+  expect(view.container.querySelector('[name="field:payableAmount"]')).toHaveValue("900");
   expect(props.onFieldsChange).not.toHaveBeenCalled();
   expect(props.values).toEqual({});
 });

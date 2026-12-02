@@ -1863,7 +1863,7 @@ test("conflict review keeps the authored draft and requires explicit re-preparat
   await page.goto(`${casePath(caseId)}/acts/case.amendRegistration`, {
     waitUntil: "commit",
   });
-  await page.locator('input[data-selects-fields~="policyNumber"]').check();
+
   const field = page.locator('[name="field:policyNumber"]');
   await field.fill("My retained draft");
   await page
@@ -2416,7 +2416,7 @@ test("case panels follow compact reading order while a work draft survives respo
   await expect(page.locator('.case-area-claim [data-region="FACTS"]')).toHaveCount(1);
   await expectAccessible(page);
   await page.locator("#case-work-summary").click();
-  await page.locator('input[data-selects-fields~="handlingSummary"]').check();
+
   const field = page.getByRole("textbox", {
     name: "Handling summary",
     exact: true,

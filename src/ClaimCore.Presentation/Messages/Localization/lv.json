@@ -5057,5 +5057,40 @@
   "notice.recoveryCleanupUnavailable": {
     "text": "Rezultāts ir zināms, bet šo lokālo mēģinājumu neizdevās notīrīt. Tā identitāte ir saglabāta; varat vēlreiz pārbaudīt statusu.",
     "source": "1dc1592f82ad"
+  },
+  "diagnostic.DISCLOSURE_DATE_RANGE": {
+    "text": "Beigu datumam jābūt sākuma datumā vai vēlāk.",
+    "source": "e2337a49cb24",
+    "machineMade": true
+  },
+  "label.conflictField": {
+    "text": "Lauks",
+    "source": "f45fc1dfdc96",
+    "machineMade": true
+  },
+  "label.conflictLatest": {
+    "text": "Jaunākā vērtība",
+    "source": "d166e735201a",
+    "machineMade": true
+  },
+  "label.conflictReviewed": {
+    "text": "Jūsu pārskatītā vērtība",
+    "source": "4c9b92607c03",
+    "machineMade": true
+  },
+  "label.conflictDraft": {
+    "text": "Jūsu melnraksta vērtība",
+    "source": "9dc20dbb1e35",
+    "machineMade": true
+  },
+  "input.disclosureFromDate.label": {
+    "text": "No darba datuma",
+    "source": "6d40a550f67a",
+    "machineMade": true
+  },
+  "input.disclosureThroughDate.label": {
+    "text": "Līdz darba datumam ieskaitot",
+    "source": "c301b4889769",
+    "machineMade": true
   }
 }

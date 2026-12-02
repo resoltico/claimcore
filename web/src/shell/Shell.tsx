@@ -129,7 +129,7 @@ const BusinessDate = ({ view }: { view: Screen | null }) => {
   const zone = entries.find((entry) => entry.value.kind === "TEXT")?.value;
   return date?.kind !== "DATE" || zone?.kind !== "TEXT" ? null : (
     <p className="shell-business-date">
-      {p.text("label.businessDateCaption", { date: p.dateHeading(date.value), zone: zone.value })}
+      {p.text("label.businessDateCaption", { date: p.date(date.value), zone: zone.value })}
     </p>
   );
 };
@@ -167,7 +167,7 @@ const ShellAccount = ({
   return (
     <ActionMenu
       id="workspace-account"
-      label={name === null ? label : `${label} · ${name}`}
+      label={name === null ? label : `${label} ${p.text("ui.inlineSeparator")} ${name}`}
       items={items}
       trigger={
         <span className="shell-account-identity">
