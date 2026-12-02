@@ -151,8 +151,9 @@ let private publish (fixture: PublishedFixture.Fixture) directory name =
 let private changeLocaleText directory =
     let path = Path.Combine(directory, "src/ClaimCore.Cli/Localization/en.json")
     let locale = JsonNode.Parse(File.ReadAllBytes path) |> nonNull
-    let original = (locale["cli.text.code"] |> nonNull).GetValue<string>()
-    locale["cli.text.code"] <- JsonValue.Create(original + " synthetic locale control")
+    let entry = locale["cli.text.code"] |> nonNull
+    let original = (entry["text"] |> nonNull).GetValue<string>()
+    entry["text"] <- JsonValue.Create(original + " synthetic locale control")
     File.WriteAllText(path, locale.ToJsonString() + "\n")
 
 let private localeClient (fixture: PublishedFixture.Fixture) directory =

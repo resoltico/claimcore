@@ -33,7 +33,7 @@ const widgetHints = {
     policyNumber: "The policy number used by the insurer.",
   },
   lv: {
-    incidentDate: "Kad notika negadījums.",
+    incidentDate: "Kad notika notikums.",
     policyNumber: "Apdrošinātāja izmantotais polises numurs.",
   },
   ar: {
