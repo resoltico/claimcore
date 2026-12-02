@@ -237,7 +237,7 @@ let tests =
 
                     let totals =
                         document.Screen.Regions
-                        |> List.find (fun region -> region.Role = RegionRole.Totals)
+                        |> List.find (fun region -> region.Role = RegionRole.Context)
 
                     match totals.Content with
                     | RegionContent.Entries entries ->

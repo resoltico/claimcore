@@ -76,7 +76,7 @@ it("renders supplied aggregate precision and opaque totals content from a HUMAN 
     screen: {
       regions: [
         {
-          role: "CONTEXT",
+          role: "TOTALS",
           content: {
             kind: "ENTRIES",
             entries: [

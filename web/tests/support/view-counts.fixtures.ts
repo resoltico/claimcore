@@ -152,6 +152,13 @@ export const workViewsDocument = (
           kind: "TABLE",
           columns: [
             {
+              key: "area",
+              labelId: "label.workArea",
+              prominence: "PRIMARY",
+              joins: null,
+              isMoney: false,
+            },
+            {
               key: "view",
               labelId: "label.views",
               prominence: "PRIMARY",
@@ -169,12 +176,12 @@ export const workViewsDocument = (
           rows: [
             ...caseItems.map(({ key, view, label, count }) => ({
               key: `case:${key}`,
-              values: [label, count],
+              values: [{ kind: "MESSAGE", messageId: "label.cases" }, label, count],
               link: { endpoint: "case.list" as const, input: { limit: 20, view } },
             })),
             ...reminderItems.map(({ key, view, label, count }) => ({
               key: `reminder:${key}`,
-              values: [label, count],
+              values: [{ kind: "MESSAGE", messageId: "label.reminders" }, label, count],
               link: { endpoint: "reminder.list" as const, input: { limit: 20, view } },
             })),
           ],
