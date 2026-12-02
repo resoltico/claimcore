@@ -26,7 +26,8 @@ same width and opening a work dialog keeps the page behind it still. The
 between contents and align on the first text line. Medium rows stack secondary values under the
 primary cell. At viewports of 1280px and wider, worklists show secondary cells. The layout bounds
 long claimant names and reminder descriptions and reserves room for larger status groups in wide
-tables. The case reference in a Cases row stays on one line. Medium dates remain selectable in
+tables. At 1440px and wider, the navigation column gives the workspace more room for status groups
+and external references. The case reference in a Cases row stays on one line. Medium dates remain selectable in
 linked rows and keep their ISO value in DATA. Chip lists wrap between chips in table rows. Card
 values flow in reading order.
 A wrapped value and the value after it start their own lines. A card chip label wraps only when

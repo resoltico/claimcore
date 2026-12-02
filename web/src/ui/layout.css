@@ -397,6 +397,16 @@
     }
   }
 
+  @media (min-width: 90rem) {
+    .workspace-shell {
+      grid-template-columns: calc(var(--size-sidebar) - var(--space-6)) minmax(0, 1fr);
+    }
+
+    .workspace-sidebar .shell-business-date {
+      white-space: normal;
+    }
+  }
+
   @container data-table (width >= 64rem) {
     .data-table table {
       --table-layout: wide;
