@@ -337,10 +337,10 @@ const useTerminationRequest = (
       }
     }
     if (feedback.kind === "completed" && !resume) {
-      cache?.invalidate();
       if (feedback.self) {
         session.refreshAfterTermination(session.state.epoch);
       }
+      cache?.invalidate();
     }
   };
 

@@ -236,7 +236,10 @@ export const useSession = (
 
   const refreshAfterTermination = (expectedEpoch: number): void => {
     if (epoch.current === expectedEpoch) {
+      ended.current = true;
+      clearDraft?.();
       markSignedOut();
+      setState({ kind: "ended", epoch: expectedEpoch });
       void refresh();
     }
   };

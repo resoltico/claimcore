@@ -8,6 +8,7 @@
 - Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
 - Web amounts use the chosen display locale and show the selected currency’s decimal limit.
 - Show offline and ended-session status. Keep local Settings available offline and restore the in-memory draft only for the same verified account and installation.
+- Ending your own browser sessions clears the initiating tab's draft and offers sign-in in a new tab after confirmation.
 - Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
 - Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
 - Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
