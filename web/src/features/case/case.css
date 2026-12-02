@@ -42,6 +42,10 @@
     gap: var(--space-4);
   }
 
+  .case-work-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   @container (width >= 56rem) {
     .case-workspace {
       grid-template-columns:
