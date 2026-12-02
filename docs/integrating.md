@@ -393,7 +393,9 @@ attachment receipts and timeline expose an `attachmentObservation` with the case
 history views after a newer attachment change. A file always belongs to the selected case.
 
 Review `attachment.add` with the normal preview endpoint. Its input includes the operation ID,
-tagged case selector, filename candidate, decimal byte count and SHA-256. Present the returned
+tagged case selector, filename candidate, unsigned decimal byte count and SHA-256. Leading zeroes
+in the byte count and uppercase hexadecimal digits in the input digest are admitted. The reply
+represents the count as a number and the digest in lowercase. Present the returned
 portable name and reattachment consequence before confirmation. A blocked suffix produces an
 `ATTACHMENT_TYPE_REFUSED` violation on the attachment name at review and execution. Freeze the
 selected file across review and delivery. The protected multipart endpoint `attachment.upload`
