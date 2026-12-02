@@ -46,7 +46,7 @@ let internal lookup fixture =
                 "ς"
                 "Straße"
                 "Ａｌｉｃｅ"
-                "e\u0301"
+                "Cafe\u0301"
                 "Percent% under_score\\slash"
                 "Wildcard other"
             ]
@@ -90,7 +90,7 @@ let internal lookup fixture =
                 "東京事故", [ "東京事故担当" ]
                 "İSTANBUL", [ "İstanbul" ]
                 "ς", [ "ς" ]
-                "é", [ "e\u0301" ]
+                "cafe", [ "Cafe\u0301" ]
                 "%", [ "Percent% under_score\\slash" ]
                 "_", [ "Percent% under_score\\slash" ]
                 "\\", [ "Percent% under_score\\slash" ]
@@ -114,7 +114,7 @@ let internal lookup fixture =
                 "Σ"
                 "ς"
                 "STRASSE"
-                "é"
+                "cafe"
                 "%"
                 "_"
                 "\\"

@@ -424,26 +424,24 @@ let internal corruptAssignment fixture =
             person
             "Grant review retains the same actor state and bounded summary"
 
-        do!
-            grantRole
-                fixture
+        let! rejected =
+            grant
                 owner
-                1032
+                (id fixture 1032)
                 service
-                Role.DataSteward
-                (GrantTarget.caseId case.CaseId)
+                {
+                    Role = Role.DataSteward
+                    Scope = GrantTarget.caseId case.CaseId
+                }
                 false
 
-        let! repaired = directory owner service
-
         Expect.equal
-            repaired.State
-            AccountState.NoRoles
-            "Authorized removal restores roleless assignment state"
+            rejected.Outcome
+            (ExecuteResult.Failed CoreFault.StoreIntegrityError)
+            "A corrupt projection must not append a revocation that cannot replay"
 
-        Expect.isEmpty
-            repaired.Roles
-            "The invalid assignment remains removable without a new permission gate"
+        let! unchanged = directory owner service
+        Expect.equal unchanged person "A failed write leaves projection evidence intact"
     }
 
 let internal maximumRoles fixture =

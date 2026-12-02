@@ -999,6 +999,8 @@ Replay supplies the environment for each recorded operation and checks reproduce
 including owner/compartment consistency; cleared private values cannot be reconstructed. First-execution
 windows and present maintenance are not replayed.
 
+A role assignment that could never be admitted can indicate projection corruption. A revocation of such an assignment fails with a storage integrity error before changing history. Verify against a trusted checkpoint and use the maintenance rebuild when only the projection has diverged.
+
 Unknown stored task, role or principal-kind tokens are corruption. SQL keeps structural and erasure
 checks; record decoding and verification check vocabulary and meaning. VERIFIED and DIVERGED are
 structured results; provider failures remain failures. A checkpoint contains `installationId`,

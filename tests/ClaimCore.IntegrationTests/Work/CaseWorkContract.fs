@@ -506,7 +506,9 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.equal
             hidden
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Assignment cannot restore revoked access"
 
         let! stale =

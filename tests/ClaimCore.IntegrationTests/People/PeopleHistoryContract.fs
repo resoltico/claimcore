@@ -337,7 +337,9 @@ let internal permissions fixture =
 
         Expect.equal
             revoked
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "A continuation never retains a revoked permission"
 
         let! malformed = read owner None (Some "malformed") 1

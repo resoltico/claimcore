@@ -588,7 +588,11 @@ let internal identityEvidence fixture actor =
                         (reader)
                         (None)
                         "people.setProfile"
-                        (ClaimCore.TestSupport.Submissions.profile (DomainInputs.actorProfile))
+                        (ClaimCore.TestSupport.Submissions.profile (
+                            { DomainInputs.actorProfile with
+                                DisplayName = "Revised witness name"
+                            }
+                        ))
 
                 return! Service.executeSubmission (actor) submission (ct)
             })

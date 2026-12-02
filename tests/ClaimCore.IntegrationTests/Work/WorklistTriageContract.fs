@@ -560,6 +560,6 @@ let internal assignmentExcludesForbiddenRoles fixture =
 
         Expect.equal
             deniedSummary
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadCase)))
             "Invalid grants never become fallback visibility"
     }
