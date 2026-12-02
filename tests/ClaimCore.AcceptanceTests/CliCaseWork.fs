@@ -944,7 +944,7 @@ let partyConflict =
 
             Expect.stringContains
                 output
-                "Revision: 2"
+                "Version: 2"
                 "Native text presents the actual revision from the HUMAN reply"
 
             Expect.stringContains
@@ -986,7 +986,7 @@ let partyConflict =
 
                 Expect.stringContains
                     text
-                    "Revision: 2"
+                    "Version: 2"
                     "Automation text shows the current revision"
 
                 if not details.IsEmpty then
