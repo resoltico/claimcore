@@ -1,0 +1,167 @@
+# Field fixes qualification
+
+The field pack archive matched its SHA-256 sidecar. Qualification cloned merged main at
+`667c88564c6f5d952a43e442cf7126d6de2f50f6`. The tested source tree matches the head that passed
+the CLI and administration Gate. A fresh local Compose project used a Debug server and a Release
+CLI on .NET 11.0.100. The browser probes used Node 26.13.1 and the pinned Playwright engines.
+The register used Europe/Riga as its business zone and contained synthetic accounts and cases.
+
+| Work package | Pull request |
+| --- | --- |
+| Repository state | [WP0](https://github.com/resoltico/claimcore/pull/236) |
+| Admission | [WP1](https://github.com/resoltico/claimcore/pull/237) |
+| Core values, edits and refusals | [WP2](https://github.com/resoltico/claimcore/pull/238) |
+| Vocabulary | [WP3](https://github.com/resoltico/claimcore/pull/239) |
+| Web and audit | [WP4](https://github.com/resoltico/claimcore/pull/240) |
+| CLI and administration | [WP5](https://github.com/resoltico/claimcore/pull/241) |
+
+## Retest
+
+The account and case controls started from the fresh register. The administration probes did their
+owner recoveries after the CLI checks because those recoveries replace the synthetic owner.
+The documentation close-out uses the same product code and generated contract contents as the
+tested revision.
+
+| Stage | Exit | Assertions | Observations |
+| --- | --- | --- | --- |
+| smoke | 0 | 0/0 | 10 |
+| b-people | 0 | 71/71 | 46 |
+| c-case | 0 | 58/58 | 81 |
+| d-work | 0 | 46/46 | 13 |
+| e-attach | 0 | 32/32 | 73 |
+| f-reads | 0 | 58/58 | 33 |
+| g-http | 0 | 56/56 | 57 |
+| g2-stall | 0 | 0/0 | 6 |
+| h-delivery | 0 | 15/15 | 30 |
+| seed | 0 | 0/0 | 30 distinct cases |
+| k1-matrix | 0 | 324/324 | 162 |
+| k2-flow | 0 | 4/4 | 19 |
+| k3-flow | 0 | 0/0 | 24 |
+| k4-flow | 0 | 0/0 | 19 |
+| k5-flow | 0 | 36/36 | 30 |
+| k6-money | 0 | 14/14 | 0 |
+| k7-money-ambiguous | 0 | 14/14 | 0 |
+| m-stress | 0 | 0/0 | 12 |
+| m2-browsers-five | 0 | 2/2 | 8 |
+| m2-browsers-ten | 0 | 2/2 | 5 |
+| l-resilience | 0 | 2/2 | 19 |
+| n-admin | 0 | 2/2 | 2 |
+
+Stages without assertions produced runtime observations or the seeding artifact. The read fixture
+first stopped at a retired view selector. The keyboard fixture first used a shortcut from another
+platform and later lost its Find dialog during the longer flow. The successful repeat opened
+Find from a fresh read of the recorded case. The earlier attempts and
+the successful results remain in the isolated evidence.
+
+All 22 administration commands returned their expected exit codes. The unknown command retained
+`frob` as its token. Generation zero returned the typed invalid value. Both maintenance checks
+passed and the final recoveries acted on the disposable register. Its services are stopped.
+
+## Browser and load evidence
+
+The responsive pass completed 324 checks across nine languages. K5 passed 36 checks, including
+18 axe scans and the real new-tab sign-in and draft restoration. The K6 and K7 amount matrices
+passed 14 checks each. They verified the exact preview decimals and the distinction between local
+syntax refusal and currency precision refusal.
+
+Paced browsing completed 51 case loads across five browser pages and 106 across ten pages, with
+zero HTTP 429 responses. The five-account paced API run admitted 576 requests with a 61 ms page
+median and a 251 ms page p95. The deliberate burst of 20 simultaneous page loads returned 42
+HTTP 429 responses under the per-account limits. A normal read completed in 28 ms during the
+32-request stalled-body probe.
+
+Firefox and WebKit reported zero runtime errors before screenshots. The separate WebKit
+screenshot phase recorded four style CSP diagnostics and two context-load diagnostics.
+
+## CLI and host evidence
+
+The CLI retest passed 112 checks, including every printed action exercised with its required
+values, both attachment-download selectors, the runtime's help commands, and exact confirmation
+declines and EOF. A note sent to a closed pipe exited 3 and named the recorded operation. The
+literal pipe to `true` also returned writer exit 3. An independent case read confirmed the notes
+were recorded. Both the CSV header pipe and the CSV pipe with no reader returned 3.
+
+Cookie and bearer requests admitted identity encoding and refused gzip with HTTP 415. The
+declared oversized request returned HTTP 413 with `BODY_TOO_LARGE`. After session termination
+the note request returned `SESSION_REJECTED` before antiforgery validation, and an independent
+lookup confirmed it remained pending.
+
+A fresh sign-in immediately after re-enable reported `SIGN_IN_REQUIRED` and a UTC retry time
+4.254 seconds in the future. A sign-in after the indicated time returned an active requester.
+The deployed server's help named `claimcore-server serve`. The documented CLI function selected
+the generated profile and left the parent Node process's XDG state directory unchanged.
+
+## Fixture corrections
+
+- The account fixture expects `ACTOR_CHANGED` for the stale actor write and obtains a fresh sign-in
+  after the configured clock allowance. The case and work fixtures use the current business date.
+- The decision fixture uses the revision action for an existing decision. It checks refusal of
+  retired correction inputs. The completed reminder is checked in an observed list response.
+- The read fixture uses the adopted reminder selectors and checks refusal of the previous selectors.
+  Business dates and explicit UTC instants are separate filters for the audit API. The fixture
+  checks both range rules. The CSV witness puts a harmless formula-shaped string in an exported
+  external reference.
+- The browser login helper verifies an authenticated session using the checkout’s contract identity.
+  The amount probes compare authored decimals with the actual preview request. A separate local
+  validation control checks malformed amounts for zero dispatched previews.
+- The HTTP lab records the eager oversized write separately and verifies a structured refusal from
+  a declared oversized body before its transfer. The CLI lab checks a pipe with no reader and
+  confirms the recorded write independently.
+
+## Vocabulary
+
+The structural guard passed for the Presentation, CLI, and Web catalogs. On the adopted glossary,
+the pack’s lexical report produced 157 matches. Each corresponds to an explicitly declared
+alternate sense. It produced no rejected forms under the adopted glossary. Updated translations
+remain marked machine-made pending fluent review.
+
+## Findings
+
+| Finding | Outcome | Work package | Evidence |
+| --- | --- | --- | --- |
+| F01 | Fixed | [WP1](https://github.com/resoltico/claimcore/pull/237) | Five and ten browser pages completed 51 and 106 paced loads, with zero throttles. |
+| F02 | Fixed | [WP1](https://github.com/resoltico/claimcore/pull/237) | The pre-body ceiling held 16 of 300 requests in admission qualification. A normal read completed in 28 ms during the merged-main stalled-body probe. |
+| F03 | Fixed | [WP1](https://github.com/resoltico/claimcore/pull/237) | The provider quota and real sign-in burst passed, including 30 fresh sign-ins in 1.868 seconds in the admission lab. |
+| F04 | Fixed | [WP3](https://github.com/resoltico/claimcore/pull/239) | All 27 catalogs passed the guard, which rejected the seeded vocabulary errors. The adopted glossary produced zero unexplained lexical matches. |
+| F05 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP4](https://github.com/resoltico/claimcore/pull/240) | Independent first and revision controls and the live revision review preserve the original decision basis. |
+| F06 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP4](https://github.com/resoltico/claimcore/pull/240) | Exact minor units, 17 locale round trips, and 28 merged-main amount entry checks. |
+| F07 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238) | No-change refusals and recorded replay checks cover preview, execution, and replay. |
+| F08 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | Seeded edit controls are visible, and the untouched submission is refused as no change. |
+| F09 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The conflict controls compare the authored values with the reviewed and latest versions. |
+| F10 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP4](https://github.com/resoltico/claimcore/pull/240) | Typed requester and area refusals, 71 account assertions, and the owner/auditor trail cases. |
+| F11 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP4](https://github.com/resoltico/claimcore/pull/240) | The ended note returns 401 before antiforgery, stays pending, and is editable after same-account sign-in in a new tab. |
+| F12 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238) | ASCII sign-in and SMTP parsing controls and the published invalid issuer and control-character cases. |
+| F13 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238) | The attachment suite retains the emoji filename’s extension and verifies rejection and transfer controls. |
+| F14 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP4](https://github.com/resoltico/claimcore/pull/240) | Folded and accented Find queries return the same case, and the keyboard rerun observes the check-digit reason. |
+| F15 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP4](https://github.com/resoltico/claimcore/pull/240) | The returned list and CSV expose both references and the CSV witness verifies incident date and country. |
+| F16 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240), [WP5](https://github.com/resoltico/claimcore/pull/241) | Audit filters use current account wording, preserve raw identifiers, and give selected accounts a stable picker state. Both date bounds were exercised. |
+| F17 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The report shares the case filters and its published test traverses all 51 months and exports them. |
+| F18 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The live default list shows data, its basis, and exactly one runnable continuation. |
+| F19 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | All 57 emitted action lines in the selected contexts passed dry-run after supplying required values. |
+| F20 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The two-line scalar errors identify the value and rule. Missing, unreadable and non-file cases and both download selectors passed. |
+| F21 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | Terminal declines and EOF return 130, and missing noninteractive consent returns 64 before a request. |
+| F22 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | Independent native and browser date witnesses cover 17 locales. The regional commands also passed. |
+| F23 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The literal pipe and the no-reader pipe return 3 with a recorded operation, verified by a later note read. |
+| F24 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The live offline status masks case facts, and the online editor retains the draft. |
+| F25 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The malformed account route is part of the 324-check browser scan and the routed recovery controls. |
+| F26 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | Bookmarked valid filters use their declared labels and invalid names show the unknown-filter flow. |
+| F27 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The currency hint follows the amount hint, and picker guidance concerns selection. |
+| F28 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | Ordinary and maximum classic-scrollbar fixtures passed, along with stable one-line references and selectable medium dates. |
+| F29 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The attachment fixture verifies separate facts and action rows, equal controls and stable dialog geometry. |
+| F30 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The recovery route passed the single-heading and panel controls. |
+| F31 | Fixed | [WP3](https://github.com/resoltico/claimcore/pull/239), [WP4](https://github.com/resoltico/claimcore/pull/240) | Arabic rendering uses the catalog separator and isolates numerals. |
+| F32 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The actual CLI schema help omits ZZ. |
+| F33 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The deployed server help names `claimcore-server serve`. |
+| F34 | Fixed | [WP2](https://github.com/resoltico/claimcore/pull/238), [WP5](https://github.com/resoltico/claimcore/pull/241) | The admin probe retains the unknown command token, rejects generation zero as invalid, and refuses the invalid owner input. |
+| F35 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240), [WP5](https://github.com/resoltico/claimcore/pull/241) | The host lab gives HTTP 415 for gzip in cookie and bearer requests. |
+| F36 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The live retry time was UTC and a later sign-in returned an active requester. |
+| F37 | Fixed | [WP4](https://github.com/resoltico/claimcore/pull/240) | The empty opening review includes parties under **Not entered**. |
+| F38 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The global option definition and distinct case and reminder view rows passed on the actual CLI. |
+| F39 | Fixed | [WP5](https://github.com/resoltico/claimcore/pull/241) | The documented wrapper selects the CLI profile and preserves the parent Node process’s XDG state directory. |
+| F40 | Fixed | [WP0](https://github.com/resoltico/claimcore/pull/236) | The prunable worktree registration was removed in the repository-state package. |
+
+## Verification limits
+
+The load timings come from the isolated synthetic register. Production workload and external SMTP
+delivery remain unverified. The catalog guard verifies structure and vocabulary. Fluent review
+of the machine-made translations remains pending.
