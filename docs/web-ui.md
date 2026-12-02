@@ -21,10 +21,12 @@ Core supplies chip tones, table prominence, column joins, recommendations, conse
 wording. DataTables use wide rows from a 64rem container, medium rows from 50rem and cards at
 smaller widths. The root reserves space for classic scrollbars, so short and long lists keep the
 same width and opening a work dialog keeps the page behind it still. The
-[layout styles](../web/src/ui/layout.css) set table column measures of 10rem for identifiers,
+[layout styles](../web/src/ui/layout.css) set default table column measures of 10rem for identifiers,
 14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
 between contents and align on the first text line. Medium rows stack secondary values under the
-primary cell. Chip lists wrap between chips in table rows. Card values flow in reading order.
+primary cell. At viewports of 1280px and wider, worklists show secondary cells and measure text
+columns at 12rem. The case reference in a Cases row stays on one line. Medium dates remain
+selectable in linked rows and keep their ISO value in DATA. Chip lists wrap between chips in table rows. Card values flow in reading order.
 A wrapped value and the value after it start their own lines. A card chip label wraps only when
 its full width exceeds the line. In cards, monetary values start
 at the inline edge, and rows with a menu reserve room for it at the inline end of the first line.
