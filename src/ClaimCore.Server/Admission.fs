@@ -10,9 +10,9 @@ open ClaimCore.Domain
 
 /// Per-process resource policy. Queued writers cannot consume every ingress slot.
 module internal AdmissionPolicy =
-    let ingress = 24
+    let ingress = 256
+    let inFlightPerPrincipal = 16
     let cookieAuthentication = 2
-    let queuedCookieAuthentication = 8
     let authenticationQueueWait = TimeSpan.FromSeconds 2.
     let bearerAuthentication = 2
     let interactiveAuthentication = 2
@@ -27,7 +27,7 @@ module internal AdmissionPolicy =
 
     let maximumQueuedWriters = 8
 
-    let maximumPartitions = 64
+    let maximumPartitions = ingress
     // The witness observes its own pool. This count covers primary work only.
     let minimumPoolCapacity permits =
         2 * permits + sessions + primaryObservation + housekeeping
@@ -51,6 +51,7 @@ type internal RequestWorkload =
 [<RequireQualifiedAccess>]
 type internal AdmissionGate =
     | Ingress
+    | PrincipalRequest
     | Cookie
     | Bearer
     | Interactive
@@ -91,6 +92,7 @@ module internal AdmissionLease =
     let private gates =
         [
             AdmissionGate.Ingress, "ingress"
+            AdmissionGate.PrincipalRequest, "principal_request"
             AdmissionGate.Cookie, "cookie"
             AdmissionGate.Bearer, "bearer"
             AdmissionGate.Interactive, "interactive"
@@ -143,6 +145,39 @@ module internal AdmissionLease =
         once (fun () ->
             Interlocked.Decrement(&activity[index]) |> ignore
             measure (fun () -> finished.Add(1L, labels)))
+
+/// Authenticated requests own a slot from admission through response completion.
+type internal InFlightRequests() =
+    let sync = obj ()
+    let mutable counts: Map<PrincipalKey, int> = Map.empty
+
+    member _.TryAcquire(principal) =
+        use _wait = AdmissionLease.observeWait AdmissionGate.PrincipalRequest
+
+        let accepted =
+            lock sync (fun () ->
+                let count = Map.tryFind principal counts |> Option.defaultValue 0
+
+                if count = AdmissionPolicy.inFlightPerPrincipal then
+                    false
+                else
+                    counts <- Map.add principal (count + 1) counts
+                    true)
+
+        if accepted then
+            let active = AdmissionLease.observeWork AdmissionGate.PrincipalRequest
+
+            Some(
+                AdmissionLease.once (fun () ->
+                    lock sync (fun () ->
+                        match counts[principal] with
+                        | 1 -> counts <- Map.remove principal counts
+                        | count -> counts <- Map.add principal (count - 1) counts)
+
+                    active.Dispose())
+            )
+        else
+            None
 
 /// Minimal API results execute after the handler returns. The request scope owns their permit.
 type internal RequestCapacity() =
@@ -212,7 +247,7 @@ type internal PrincipalAdmission(permits, queuedWriters) =
                 "Admission capacities exceed the per-process resource policy."
 
     // The configured core permit count bounds each process storage workload.
-    let reads = AdmissionLease.limiter permits 0
+    let reads = AdmissionLease.limiter permits AdmissionPolicy.ingress
     let writes = AdmissionLease.limiter permits queuedWriters
     let sync = obj ()
     let mutable closed = false

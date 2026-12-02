@@ -34,34 +34,35 @@ module HostRoutes =
             elif not (ApiRoutes.withoutRepresentation context) then
                 return RouteSupport.hostFailure context HostFailureReason.InputInvalid
             else
-                let! authenticated =
-                    task {
-                        match configuration.Oidc, RequestGate.credentialMode context with
-                        | Some oidc, CredentialMode.BrowserCookie ->
-                            let! principal = RequestGate.actorGet oidc configuration.Binding context in
-                            return Result.isOk principal
-                        | _ -> return false
-                    }
+                let! principal =
+                    match configuration.Oidc, RequestGate.credentialMode context with
+                    | Some oidc, CredentialMode.BrowserCookie ->
+                        RequestGate.actorGet oidc configuration.Binding context
+                    | _ -> Task.FromResult(Error GateFailure.SessionRejected)
 
-                let antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>()
-                let token = antiforgery.GetAndStoreTokens(context).RequestToken |> Option.ofObj
+                match principal |> Result.bind (ApiRoutes.admitPrincipal context) with
+                | Error GateFailure.AdmissionRejected ->
+                    return RouteSupport.gateFailure context GateFailure.AdmissionRejected
+                | authenticated ->
+                    let antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>()
+                    let token = antiforgery.GetAndStoreTokens(context).RequestToken |> Option.ofObj
 
-                return
-                    Endpoint.reply
-                        Api.session
-                        (Outcome.Succeeded(
-                            Presented.create
-                                (fun reply ->
-                                    ContextScreen.sessionView
-                                        reply.Authenticated
-                                        reply.ContractIdentity)
-                                {
-                                    Authenticated = authenticated
-                                    ContractIdentity = ContractIdentity.value
-                                    AntiforgeryToken = token
-                                }
-                        ))
-                    |> fun reply -> RouteSupport.reply reply context
+                    return
+                        Endpoint.reply
+                            Api.session
+                            (Outcome.Succeeded(
+                                Presented.create
+                                    (fun reply ->
+                                        ContextScreen.sessionView
+                                            reply.Authenticated
+                                            reply.ContractIdentity)
+                                    {
+                                        Authenticated = Result.isOk authenticated
+                                        ContractIdentity = ContractIdentity.value
+                                        AntiforgeryToken = token
+                                    }
+                            ))
+                        |> fun reply -> RouteSupport.reply reply context
         }
 
     let private identityFailure =
@@ -91,16 +92,7 @@ module HostRoutes =
             else
                 match configuration.Oidc, RequestGate.credentialMode context with
                 | Some oidc, CredentialMode.BrowserCookie ->
-                    let antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>()
-
-                    match!
-                        RequestGate.actorPost
-                            oidc
-                            configuration.Binding
-                            Limits.MaximumRequestBytes
-                            antiforgery
-                            context
-                    with
+                    match! ApiRoutes.admit configuration context with
                     | Error reason -> return RouteSupport.gateFailure context reason
                     | Ok _ ->
                         match! HttpBody.readRequest Limits.MaximumRequestBytes context with
@@ -343,7 +335,7 @@ module HostRoutes =
 
         application
             .MapGet(
-                "/auth/login",
+                AuthMiddleware.loginPath,
                 Func<HttpContext, Task>(fun context ->
                     task {
                         HttpHeaders.noStore context

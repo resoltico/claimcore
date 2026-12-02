@@ -1,13 +1,11 @@
 import type { Response } from "@playwright/test";
-import { admitBytes } from "../src/protocol/schema";
-import { isHostFailure } from "../src/protocol/client";
 const loginAdmissionWindow = 61_000;
 export const loginNavigationTimeout = 30_000;
 export const freshLoginWorkflowTimeout = loginAdmissionWindow + loginNavigationTimeout;
 export const loginAdmissionStatus = (
   status: number,
   headers: Readonly<Record<string, string>>,
-  payload: unknown,
+  document: string,
 ): 302 | 429 => {
   if (status === 302) {
     const location = headers["location"]?.trim();
@@ -19,10 +17,9 @@ export const loginAdmissionStatus = (
   const media = headers["content-type"]?.split(";", 1)[0]?.trim().toLowerCase();
   if (
     status === 429 &&
-    media === "application/json" &&
-    isHostFailure(payload, status) &&
-    payload.hostFailure.code === "RATE_LIMITED" &&
-    payload.hostFailure.phase === "NOT_STARTED"
+    media === "text/html" &&
+    /^[1-9]\d*$/u.test(headers["retry-after"] ?? "") &&
+    document.includes('<h1 id="sign-in-incomplete" data-sign-in-rate-limited>')
   ) {
     return 429;
   }
@@ -34,9 +31,13 @@ export const readLoginAdmission = async (
   expired: Promise<never>,
 ): Promise<302 | 429> => {
   const admission = await Promise.race([response, navigation.then(() => response), expired]);
-  const payload: unknown =
-    admission.status() === 429 ? admitBytes(await Promise.race([admission.body(), expired])) : null;
-  return loginAdmissionStatus(admission.status(), admission.headers(), payload);
+  const document =
+    admission.status() === 429
+      ? new TextDecoder("utf-8", { fatal: true }).decode(
+          await Promise.race([admission.body(), expired]),
+        )
+      : "";
+  return loginAdmissionStatus(admission.status(), admission.headers(), document);
 };
 export const loginAdmissionAttempt = async (
   response: Promise<Pick<Response, "status" | "headers" | "body">>,

@@ -203,6 +203,15 @@ module internal ApiRoutes =
                 do! next.Invoke context
         }
 
+    let internal admitPrincipal (context: HttpContext) principal =
+        let requests = context.RequestServices.GetRequiredService<InFlightRequests>()
+
+        match requests.TryAcquire(AuthenticatedPrincipals.key principal) with
+        | Some lease ->
+            context.Response.RegisterForDispose lease
+            Ok principal
+        | None -> Error GateFailure.AdmissionRejected
+
     let internal admitPost
         verify
         maximumBytes
@@ -210,27 +219,33 @@ module internal ApiRoutes =
         (context: HttpContext)
         =
         task {
-            let budget = context.RequestServices.GetRequiredService<AuthenticationAdmission>()
+            match configuration.Oidc with
+            | None -> return Error GateFailure.SessionRejected
+            | Some oidc ->
+                let verifyPrincipal () =
+                    verify
+                        oidc
+                        configuration.Binding
+                        maximumBytes
+                        (context.RequestServices.GetRequiredService<IAntiforgery>())
+                        context
 
-            let! admitted =
-                budget.Run(
-                    context,
-                    fun _ ->
+                let! verified =
+                    if RequestGate.credentialMode context = CredentialMode.Bearer then
                         task {
-                            match configuration.Oidc with
-                            | None -> return Error GateFailure.SessionRejected
-                            | Some oidc ->
-                                return!
-                                    verify
-                                        oidc
-                                        configuration.Binding
-                                        maximumBytes
-                                        (context.RequestServices.GetRequiredService<IAntiforgery>())
-                                        context
-                        }
-                )
+                            let budget =
+                                context.RequestServices.GetRequiredService<AuthenticationAdmission>()
 
-            return admitted |> Option.defaultValue (Error GateFailure.AdmissionRejected)
+                            let! admitted = budget.Run(context, fun _ -> verifyPrincipal ())
+
+                            return
+                                admitted
+                                |> Option.defaultValue (Error GateFailure.AdmissionRejected)
+                        }
+                    else
+                        verifyPrincipal ()
+
+                return verified |> Result.bind (admitPrincipal context)
         }
 
     let internal admit (configuration: WebConfiguration) context =

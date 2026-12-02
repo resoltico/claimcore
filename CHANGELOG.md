@@ -15,6 +15,7 @@
 - Review returns focus to a visible heading. Discard confirmation starts at Keep editing, and exact confirmation explains mismatches before submission.
 - Use Try preview for eligible attachments. Cancel a pending transfer in Web. A cancelled upload that may have reached the server can be settled by operation ID.
 - CLI download refuses occupied output paths before sign-in. Downloads verify the selected attachment's bytes before creating an output file.
+- [Request admission](docs/operating.md#request-admission) queues authentication and reads with deadlines, caps in-flight requests per account and gives busy sign-ins an HTML recovery page.
 - Browser workspace documents load during authentication pressure. A session storage interruption keeps sign-in state distinct from an expired session or unconfirmed logout.
 - Readiness requires fresh primary and witness observations within their deadlines. Diagnose each component separately and allow the documented shutdown grace.
 - CSV reserves capacity before buffering, releases storage before delivery and bounds the total write. The streaming TLS profile correlates gateway and host logs.

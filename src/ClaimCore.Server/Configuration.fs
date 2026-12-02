@@ -87,7 +87,7 @@ module Configuration =
                     WebSetting.CoreQueue
                     AdmissionPolicy.maximumQueuedWriters
                     AdmissionPolicy.maximumQueuedWriters
-            LoginPermitLimit = boundedInt WebSetting.LoginPermits 5 5
+            LoginPermitLimit = boundedInt WebSetting.LoginPermits 60 600
         }
 
     let private minutes name fallback maximum =
