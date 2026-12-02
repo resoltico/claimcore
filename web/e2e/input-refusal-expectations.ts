@@ -23,6 +23,11 @@ export const issueMeanings = {
 } as const;
 // Independent expected samples for Core-declared GUI input issue variants.
 export const humanFormatIssues = {
+  DECIMAL_FORMAT: {
+    en: "Enter the amount using the displayed number format.",
+    lv: "Ievadiet summu rādītajā skaitļu formātā.",
+    ar: "أدخل المبلغ بتنسيق الأرقام المعروض.",
+  },
   CALENDAR_DATE_REQUIRED: {
     en: "Enter a real date.",
     lv: "Ievadiet derīgu datumu.",

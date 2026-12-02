@@ -4,12 +4,8 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "./fixtures";
 
 import { startOpen } from "./case-workflow";
-import {
-  pauseJsonReply,
-  businessFormatRefusalText,
-  expectBusinessFormatRefusal,
-  trackForegroundRequests,
-} from "./localization-support";
+import { pauseJsonReply, trackForegroundRequests } from "./localization-support";
+import { fillBusinessField } from "./typed-entry";
 import { expectAccessible, openAuthenticated } from "./session-helpers";
 
 test("focuses named fields for malformed amount and subsequent policy refusal", async ({
@@ -20,20 +16,19 @@ test("focuses named fields for malformed amount and subsequent policy refusal", 
   const amount = page.getByLabel("Claimed amount", { exact: true });
   await amount.fill("00.10");
   const requests = trackForegroundRequests(page);
-  await expectBusinessFormatRefusal(page, "claimedAmount", "DECIMAL_FORMAT", () =>
-    page.getByRole("button", { name: "Review changes" }).click(),
-  );
+  await page.getByRole("button", { name: "Review changes" }).click();
   await expectInputRefusal(page, amount, "en", {
     meaning: issueMeanings.en.claimedAmount,
-    issue: businessFormatRefusalText.DECIMAL_FORMAT.en,
+    issue: "Enter the amount using the displayed number format.",
   });
   await expect(page.locator("[data-error-summary]")).toBeFocused();
   await page.locator("[data-error-summary]").getByRole("link").click();
   await expect(amount).toBeFocused();
   await expect(amount).toHaveAttribute("aria-invalid", "true");
-  expect(requests).toEqual(["POST /api/operation.preview"]);
+  expect(requests).toEqual([]);
   await expect(amount).toHaveValue("00.10");
   await amount.fill("0.10");
+  await fillBusinessField(page, "claimedCurrency", "EUR");
   const name = page.getByLabel("Policy number", { exact: true });
   await name.fill("A".repeat(81));
   const policy = await pauseJsonReply(page, "operation.preview");

@@ -122,7 +122,7 @@ it.each(["NOT_REGISTERED", "NO_ROLES"] as const)(
     expect(transport.mock.calls[0]?.[0]).toBe("/api/session.terminateOwn");
     const body = transport.mock.calls[0]?.[1]?.body;
     expect(body).toMatch(/"input:operationId":"[0-9a-f-]{14}7[0-9a-f-]{21}"/u);
-    expect(screen.queryByRole("link", { name: "Sign in again" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
     vi.mocked(service.session).mockResolvedValue({
       kind: "outcome",
       status: 200,
@@ -139,10 +139,10 @@ it.each(["NOT_REGISTERED", "NO_ROLES"] as const)(
       },
     });
     gate.resolve(succeeded());
-    expect(await screen.findByRole("link", { name: "Sign in again" })).toHaveAttribute(
-      "href",
-      "/auth/login?language=en",
-    );
+    await screen.findByRole("heading", { name: "Your session ended" });
+    const signIn = screen.getByRole("link", { name: "Sign in" });
+    expect(signIn).toHaveAttribute("href", "/auth/login?language=en");
+    expect(signIn).toHaveAttribute("target", "_blank");
     expect(screen.queryByRole("button", { name: label })).toBeNull();
     expect(transport).toHaveBeenCalledOnce();
   },

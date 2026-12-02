@@ -43,10 +43,19 @@ test("ordinary wide worklists meet row and chip density", async ({ browser, page
         densityMarker: marker,
         caseReferences: references,
       });
-      expect(
-        violations.filter((id) => ["G4", "G5", "G5b", "G5c", "G18"].includes(id)),
-        path,
-      ).toEqual([]);
+      const failures = violations.filter((id) => ["G4", "G5", "G5b", "G5c", "G18"].includes(id));
+      const rowsWithChips = failures.includes("G5b")
+        ? await seededRows.locator(".chip-list").evaluateAll((groups) =>
+            groups.map((group) => ({
+              width: group.getBoundingClientRect().width,
+              chips: [...group.querySelectorAll(".chip")].map((chip) => {
+                const bounds = chip.getBoundingClientRect();
+                return { top: bounds.top, width: bounds.width };
+              }),
+            })),
+          )
+        : [];
+      expect(failures, `${path} at ${width}px ${JSON.stringify(rowsWithChips)}`).toEqual([]);
     }
   }
 });

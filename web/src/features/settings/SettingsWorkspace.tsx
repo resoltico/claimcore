@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { DocumentTitleScope } from "../../hooks/useDocumentTitle";
 import { useState, type ReactNode } from "react";
 import { SettingsDetourContext } from "../../hooks/SettingsDetourContext";
@@ -10,9 +11,11 @@ import { usePresentation } from "../../presentation/context";
 /** Settings owns the screen while the same scoped operation tree stays parked. */
 export const SettingsWorkspace = ({
   route,
+  offlineOutlet = null,
   children,
 }: {
   route: Route;
+  offlineOutlet?: HTMLElement | null;
   children: (source: Route) => ReactNode;
 }) => {
   const p = usePresentation();
@@ -24,6 +27,22 @@ export const SettingsWorkspace = ({
   const parked = settings && source.route.screen !== "settings";
   const contentRoute = parked ? source.route : route;
   const contentPath = settings ? source.path : routeSnapshot();
+  const detour = (
+    <>
+      {parked ? (
+        <Button
+          variant="secondary"
+          data-return-workspace
+          onPress={() => {
+            navigate(source.path);
+          }}
+        >
+          {p.text("ui.close")}
+        </Button>
+      ) : null}
+      <SettingsPage localOnly={offlineOutlet !== null} />
+    </>
+  );
   return (
     <SettingsDetourContext
       value={{
@@ -38,20 +57,7 @@ export const SettingsWorkspace = ({
       <div hidden={parked} inert={parked}>
         <DocumentTitleScope active={!parked}>{children(contentRoute)}</DocumentTitleScope>
       </div>
-      {parked ? (
-        <>
-          <Button
-            variant="secondary"
-            data-return-workspace
-            onPress={() => {
-              navigate(source.path);
-            }}
-          >
-            {p.text("ui.close")}
-          </Button>
-          <SettingsPage />
-        </>
-      ) : null}
+      {offlineOutlet !== null && settings ? createPortal(detour, offlineOutlet) : parked && detour}
     </SettingsDetourContext>
   );
 };

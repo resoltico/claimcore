@@ -1,5 +1,5 @@
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { OwnBrowserSessions } from "./BrowserSessions";
 import { AboutPanel } from "./AboutPanel";
 import { SettingsPanel } from "./SettingsPanel";
@@ -16,10 +16,16 @@ const sections = [
   ["settings-about", "ui.about"],
 ] as const;
 
-export const SettingsPage = () => {
+export const SettingsPage = ({ localOnly = false }: { localOnly?: boolean }) => {
   const p = usePresentation();
   useDocumentTitle(p.text("ui.settings"));
   const route = useRoute();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (localOnly) {
+      heading.current?.focus();
+    }
+  }, [localOnly]);
   useEffect(() => {
     if (
       route.screen === "settings" &&
@@ -32,21 +38,26 @@ export const SettingsPage = () => {
     <div className="settings-workspace">
       <Page
         id="settings-page"
+        headingRef={heading}
         title={p.text("ui.settings")}
         tabs={
           <nav aria-label={p.text("ui.settings")} className="settings-navigation">
-            {sections.map(([id, message]) => (
-              <a key={id} href={`#${id}`}>
-                {p.text(message)}
-              </a>
-            ))}
+            {sections
+              .filter(([id]) => !localOnly || id !== "settings-browser-sessions")
+              .map(([id, message]) => (
+                <a key={id} href={`#${id}`}>
+                  {p.text(message)}
+                </a>
+              ))}
           </nav>
         }
       >
         <SettingsPanel idPrefix="settings" />
-        <Section id="settings-browser-sessions" title={p.text("label.browserSessions")}>
-          <OwnBrowserSessions />
-        </Section>
+        {localOnly ? null : (
+          <Section id="settings-browser-sessions" title={p.text("label.browserSessions")}>
+            <OwnBrowserSessions />
+          </Section>
+        )}
         <Section id="settings-about" title={p.text("ui.about")}>
           <AboutPanel />
         </Section>

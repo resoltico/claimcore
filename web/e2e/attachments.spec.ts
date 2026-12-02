@@ -1420,7 +1420,7 @@ test("a rejected session masks the previously disclosed attachments", async ({ p
   expect(response.status()).toBe(401);
   expect(await response.json()).toMatchObject({ hostFailure: { code: "SESSION_REJECTED" } });
   await expect(row).toHaveCount(0);
-  await expect(page.getByText("You are signed out", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your session ended" })).toBeVisible();
 });
 
 const holdPreviewDigest = async (page: Page) => {
@@ -1626,7 +1626,7 @@ test("masks the case workspace when an admitted attachment list rejects the sess
   expect(refusal.status()).toBe(401);
   expect(await upstream.promise).toMatchObject({ hostFailure: { code: "SESSION_REJECTED" } });
   await expect(facts).toHaveCount(0);
-  await expect(page.getByText("You are signed out", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your session ended" })).toBeVisible();
 });
 
 const expectWithdrawalObservation = async (

@@ -272,12 +272,11 @@ export const chooseGroups = async (page: Page, modes: Modes, language: "en" | "l
   const replacements = {
     registration: {
       policyNumber: "A\u0308 العربية\u200D <tag>",
-      claimedAmount: "1.0000",
+      claimedAmount: "1.00",
     },
     decision: {
       paymentDecisionDate: "2026-09-04",
-      payableAmount: modes.payable ?? "400.2500",
-      payableCurrency: "EUR",
+      payableAmount: modes.payable ?? "400.25",
     },
   };
   for (const group of ["registration", "decision"] as const) {
@@ -351,7 +350,7 @@ export const expectResultFields = (
     KEEP: before.fields.finance.decision,
     UPDATE: {
       paymentDecisionDate: "2026-09-04",
-      payableAmount: modes.payable === "200.2500" ? "200.25" : "400.25",
+      payableAmount: modes.payable ?? "400.25",
       payableCurrency: "EUR",
     },
     CLEAR: null,

@@ -11,7 +11,6 @@ import { openAuthenticated, browserRequest, sessionToken, installationId } from 
 import {
   confirmReview,
   pauseJsonReply,
-  businessFormatRefusalText,
   expectBusinessFormatRefusal,
   trackForegroundRequests,
   selectLanguage,
@@ -89,6 +88,7 @@ for (const language of ["en", "lv", "ar"] as const) {
     await openAuthenticated(page);
     await startOpen(page, `SYNTAX-${randomUUID().slice(0, 8)}`);
     await selectLanguage(page, language);
+    await selectFormat(page, "en-GB");
     const requests = trackForegroundRequests(page);
     for (const [name, value, diagnostic] of [
       ["claimedAmount", "00.10", "DECIMAL_FORMAT"],
@@ -99,26 +99,24 @@ for (const language of ["en", "lv", "ar"] as const) {
       const field = page.locator(`[data-field-name="${name}"]`);
       const control = name === "incidentDate" ? field.getByRole("spinbutton").first() : field;
       const before = requests.length;
-      await expectBusinessFormatRefusal(page, name, diagnostic, () =>
-        page
-          .getByRole("button", {
-            name: ui(language, "label.reviewTitle"),
-            exact: true,
-          })
-          .click(),
-      );
+      const submit = () =>
+        page.getByRole("button", { name: ui(language, "label.reviewTitle"), exact: true }).click();
+      if (diagnostic === "DECIMAL_FORMAT") {
+        await submit();
+      } else {
+        await expectBusinessFormatRefusal(page, name, diagnostic, submit);
+      }
       await expectInputRefusal(page, control, language, {
         meaning: issueMeanings[language][name],
-        issue:
-          diagnostic === "DECIMAL_FORMAT"
-            ? businessFormatRefusalText[diagnostic][language]
-            : humanFormatIssues[diagnostic][language],
+        issue: humanFormatIssues[diagnostic][language],
       });
       await expect(page.locator("[data-error-summary]")).toBeFocused();
       await page.locator("[data-error-summary]").getByRole("link").click();
       await expect(control).toBeFocused();
       await expect(control).toHaveAttribute("aria-invalid", "true");
-      expect(requests.slice(before)).toEqual(["POST /api/operation.preview"]);
+      expect(requests.slice(before)).toEqual(
+        diagnostic === "DECIMAL_FORMAT" ? [] : ["POST /api/operation.preview"],
+      );
       await expect(
         name === "incidentDate" ? field.locator('input[type="hidden"]') : control,
       ).toHaveValue(value);

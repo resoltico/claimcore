@@ -23,7 +23,7 @@ const startPseudo = async (page: Page) => {
   const values = {
     ...registration({
       policyNumber: "A\u0308 العربية\u200D",
-      claimedAmount: "1.0000",
+      claimedAmount: "١٫٠٠",
     }),
   };
   for (const [name, value] of Object.entries(values)) {
