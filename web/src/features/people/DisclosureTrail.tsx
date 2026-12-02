@@ -48,12 +48,10 @@ const trailSelection = (form: HTMLFormElement, kind: string, actorId: string): T
   const caseTarget = textField(fields, "caseTarget");
   const fromDate = textField(fields, "fromDate");
   const throughDate = textField(fields, "throughDate");
-  const target =
-    caseTarget === undefined
-      ? {}
-      : isCanonicalUuid(caseTarget)
-        ? { caseId: caseTarget }
-        : { caseReference: caseTarget };
+  let target: Pick<TrailSelection, "caseId" | "caseReference"> = {};
+  if (caseTarget !== undefined) {
+    target = isCanonicalUuid(caseTarget) ? { caseId: caseTarget } : { caseReference: caseTarget };
+  }
   return {
     ...(actorId === "" ? {} : { actorId }),
     ...target,

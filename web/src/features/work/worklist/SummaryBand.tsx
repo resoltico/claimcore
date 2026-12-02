@@ -191,7 +191,7 @@ const ReportSelection = ({ selection }: { selection: CaseSummarySelection }) => 
     if (input === undefined) {
       return [];
     }
-    const vocabulary = input.vocabulary;
+    const { vocabulary } = input;
     const values = (Array.isArray(value) ? value : [value]).flatMap((atom) => {
       if (typeof atom !== "string" || atom === "") {
         return [];

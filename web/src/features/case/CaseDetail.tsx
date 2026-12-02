@@ -228,7 +228,11 @@ const CaseHeader = ({
   useDocumentTitle(
     operation === undefined
       ? caseTitle
-      : `${p.actLabel(operation.act)} ${p.text("ui.inlineSeparator")} ${caseTitle}`,
+      : p.text("ui.titleWithContext", {
+          title: p.actLabel(operation.act),
+          separator: p.text("ui.inlineSeparator"),
+          context: caseTitle,
+        }),
   );
   return (
     <div className="case-page-header">

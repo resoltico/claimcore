@@ -4,7 +4,6 @@ import { operationTask, taskInput, taskScalar } from "../../protocol/taskCatalog
 import { isTerm, isVocabulary } from "../../presentation/terms";
 import { renderCatalogKey } from "../../presentation/messages";
 import { exactAmount } from "../../presentation/format";
-import type { TaskInputId } from "@contracts/client";
 import {
   apiEndpoints,
   requestEndpoint,
@@ -13,7 +12,13 @@ import {
   type ServiceResponse,
 } from "../../api/service";
 import { useEffect, useRef, useState, useId } from "react";
-import type { HistoryDisclosure, Screen, HumanDocument, CaseSelector } from "@contracts/client";
+import type {
+  HistoryDisclosure,
+  Screen,
+  HumanDocument,
+  CaseSelector,
+  TaskInputId,
+} from "@contracts/client";
 
 import { permitsHistory } from "../../api/historyDisclosure";
 import { isDisclosureRefused } from "../../api/outcomes";
@@ -168,9 +173,6 @@ const comparisonValue = (
   input: TaskInputId,
   value: unknown,
 ): string => {
-  if (value === undefined) {
-    return p.text("label.changesWithheld");
-  }
   if (value === null || value === "") {
     return p.text("label.notRecorded");
   }
@@ -197,7 +199,8 @@ const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }
   const { source, latest } = snapshot;
   const { task, inputs, binding } = source.prepared.input;
   const fields = operationTask(task).inputs.filter(
-    ({ id, source, fixedSeed }) => source === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id),
+    ({ id, source: inputSource, fixedSeed }) =>
+      inputSource === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id),
   );
   if (fields.length === 0 || latest === null) {
     return null;

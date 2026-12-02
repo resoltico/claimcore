@@ -13,8 +13,9 @@ import {
 } from "@contracts/client";
 
 export type WorklistQuery = CaseListSelection;
+const inputNames: Readonly<Record<string, string>> = { q: "text", view: "caseView" };
 export const worklistSelectionInput = (member: string) => {
-  const key = member === "q" ? "text" : member === "view" ? "caseView" : member;
+  const key = inputNames[member] ?? member;
   return taskInputDefinitions.find(({ id }) => id === `input:${key}`);
 };
 export const reportDateFields = caseSelectionDateFields;

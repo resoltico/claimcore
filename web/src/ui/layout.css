@@ -383,10 +383,6 @@
       max-inline-size: none;
     }
 
-    .worklist .data-table td[data-column="policyNumber"] .identifier-value {
-      overflow-wrap: anywhere;
-    }
-
     .worklist .data-table :is(td, th)[data-column="nextReminder"] {
       inline-size: 13%;
     }

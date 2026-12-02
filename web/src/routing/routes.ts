@@ -158,8 +158,19 @@ const singleRoute = (segments: ReadonlyArray<string>, query: string): Route | nu
   }
   return null;
 };
+const actorPath = (actorId: string): Route => {
+  try {
+    return { screen: "people", actorId: decodeURIComponent(actorId) };
+  } catch {
+    return { screen: "people", actorId };
+  }
+};
 export const parseRoute = (location: Pick<Location, "pathname" | "search">): Route => {
   const segments = location.pathname.split("/").filter(Boolean);
+  const [family, subject = ""] = segments;
+  if (family === "people" && segments.length <= 2) {
+    return actorPath(subject);
+  }
   try {
     const simple = singleRoute(segments, location.search);
     if (simple !== null) {
@@ -174,18 +185,7 @@ export const parseRoute = (location: Pick<Location, "pathname" | "search">): Rou
     if (segments[0] === "recovery" && segments.length <= 2) {
       return { screen: "recovery", operationId: decodeURIComponent(segments[1] ?? "") };
     }
-    if (segments[0] === "people" && segments.length <= 2) {
-      const actorId = segments[1];
-      if (actorId === undefined) {
-        return { screen: "people", actorId: "" };
-      }
-      const normalized = decodeURIComponent(actorId);
-      return { screen: "people", actorId: normalized };
-    }
   } catch {
-    if (segments[0] === "people" && segments.length === 2) {
-      return { screen: "people", actorId: segments[1]! };
-    }
     return { screen: "missing" };
   }
   return { screen: "missing" };

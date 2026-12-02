@@ -22,6 +22,19 @@ const sameAccount = (prior: PrincipalScope, current: PrincipalScope) =>
   prior.installationId === current.installationId &&
   prior.actorId === current.actorId;
 
+const authoredText = (value: FormValue): string[] => {
+  if (typeof value === "string") {
+    return value === "" ? [] : [value];
+  }
+  if (isLocalizedAmount(value)) {
+    return value.text === "" ? [] : [value.text];
+  }
+  if (isFormCollection(value)) {
+    return value.rows.flatMap((row) => Object.values(row.values).flatMap(authoredText));
+  }
+  return [];
+};
+
 export class SessionDraft {
   private current: AuthoredDraft | null = null;
   private endedEpoch: number | null = null;
@@ -77,18 +90,5 @@ export class SessionDraft {
       ? []
       : Object.values(this.current.values).flatMap(authoredText);
 }
-
-const authoredText = (value: FormValue): string[] => {
-  if (typeof value === "string") {
-    return value === "" ? [] : [value];
-  }
-  if (isLocalizedAmount(value)) {
-    return value.text === "" ? [] : [value.text];
-  }
-  if (isFormCollection(value)) {
-    return value.rows.flatMap((row) => Object.values(row.values).flatMap(authoredText));
-  }
-  return [];
-};
 
 export const SessionDraftContext = createContext<SessionDraft | null>(null);

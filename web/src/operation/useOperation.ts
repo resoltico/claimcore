@@ -1,9 +1,8 @@
 import { SessionDraftContext } from "../session/SessionDraft";
-import { InvalidAmountEntry } from "../presentation/amountEntry";
 import { SelectionIssues } from "./taskForm";
 import { useRecoverySubscription } from "../recovery/RecoveryContext";
 import { OperationFeedbackContext } from "../hooks/OperationFeedbackContext";
-import { initialSubmissionBinding } from "./submissionAssembly";
+import { initialSubmissionBinding, InvalidAmountEntry } from "./submissionAssembly";
 import { apiEndpoints, type CurrentCase, type OperationReceipt } from "../api/service";
 import {
   documentActions,
@@ -786,10 +785,10 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
   const store = useContext(SessionDraftContext);
   const restored = useRef<string | null>(null);
   const { draft, delivery } = state;
-  const { owner } = draft;
+  const owner = ownerVerified ? draft.owner : null;
   const key = JSON.stringify([location.pathname, draft.target, draft.entry.kind]);
   useLayoutEffect(() => {
-    if (store === null || !ownerVerified || owner === null || draft.affordance === null) {
+    if (store === null || owner === null || draft.affordance === null) {
       return;
     }
     const version = JSON.stringify([key, owner.sessionEpoch]);
@@ -830,7 +829,7 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
       dates: accepted ? {} : draft.dateEntries,
       restorable: delivery.phase.kind === "EDITING" || delivery.phase.kind === "REVIEWING",
     });
-  }, [delivery.phase.kind, dispatch, draft, key, owner, ownerVerified, store]);
+  }, [delivery.phase.kind, dispatch, draft, key, owner, store]);
 };
 
 /** One pure state owner; refs contain only effect scheduling and mounted-lifetime controls. */

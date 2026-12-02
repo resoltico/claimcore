@@ -23,7 +23,7 @@
     vertical-align: top;
     padding: var(--space-2);
     border-block-end: var(--border-width) solid var(--border-subtle);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .revision-conflict .case-timeline {

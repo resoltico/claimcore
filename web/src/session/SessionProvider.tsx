@@ -1,11 +1,11 @@
 import { SessionDraft, SessionDraftContext } from "./SessionDraft";
 import { EndpointProvider } from "../hooks/EndpointProvider";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useSession } from "./useSession";
 import { SessionContext } from "./SessionContext";
 import { restoreLoginReturn } from "../routing/loginReturn";
 export const SessionProvider = ({ children }: { children: ReactNode }) => {
-  const [draft] = useState(() => new SessionDraft());
+  const draft = useMemo(() => new SessionDraft(), []);
   const session = useSession(draft.clear, draft.suspend);
   const authenticated = session.state.kind === "authenticated";
   useEffect(() => {

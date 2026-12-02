@@ -30,6 +30,11 @@ const completedLogout = (result: ApiResult<LogoutResponse>) =>
     ? result.value.outcome.data
     : null;
 
+const logoutNotice = (data: NonNullable<ReturnType<typeof completedLogout>>): Notice | null =>
+  data.kind === "LOCAL_ONLY" && data.reason !== "NO_PROVIDER_SESSION"
+    ? { kind: "diagnostic", diagnostic: { code: data.reason, phase: "NOT_STARTED" } }
+    : null;
+
 const needsLogoutRefresh = (result: ApiResult<LogoutResponse>): boolean =>
   result.kind === "hostFailure" &&
   (result.failure.code === "SESSION_REJECTED" || result.failure.code === "ANTIFORGERY_REJECTED");
@@ -169,11 +174,15 @@ export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: numbe
       return;
     }
     const check = () => {
-      void refresh();
+      if (document.visibilityState === "visible") {
+        void refresh();
+      }
     };
     window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
     return () => {
       window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
     };
   }, [state.kind, refresh]);
 
@@ -214,13 +223,7 @@ export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: numbe
     logoutPending.current = false;
     logoutToken.current = null;
     storeLogoutPending(false);
-    const message =
-      data.kind === "LOCAL_ONLY" && data.reason !== "NO_PROVIDER_SESSION"
-        ? {
-            kind: "diagnostic" as const,
-            diagnostic: { code: data.reason, phase: "NOT_STARTED" as const },
-          }
-        : null;
+    const message = logoutNotice(data);
     setState({ kind: "anonymous", token: null, message, epoch: logoutEpoch });
     markSignedOut();
     if (data.kind === "PROVIDER") {

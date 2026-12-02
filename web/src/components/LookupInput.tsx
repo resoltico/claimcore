@@ -83,6 +83,8 @@ const LookupFeedback = ({ result }: { result: LookupResult }) => {
   );
 };
 
+const lookupUnavailable = (result: LookupResult, options: ReadonlyArray<unknown>) =>
+  result.loading || result.page === null || options.length === 0;
 const LookupChoices = ({ caseId, lookup, ...props }: Props) => {
   const p = usePresentation();
   const input = useCallback(
@@ -135,7 +137,7 @@ const LookupChoices = ({ caseId, lookup, ...props }: Props) => {
           {...(error === undefined ? {} : { describedBy: errorId })}
           options={options}
           description={metadata.hintId === null ? undefined : renderCatalogKey(p, metadata.hintId)}
-          disabled={disabled || result.loading || result.page === null || options.length === 0}
+          disabled={disabled || lookupUnavailable(result, options)}
           onChange={onChange}
         />
         <LookupFeedback result={result} />
