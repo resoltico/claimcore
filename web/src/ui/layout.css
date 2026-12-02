@@ -354,14 +354,45 @@
       --stack-display: none;
     }
 
+    .worklist .data-table td {
+      font-size: var(--text-xs);
+    }
+
+    .worklist .data-table .chip {
+      --chip-padding-inline: var(--space-1);
+    }
+
+    .worklist .data-table .actor-identity {
+      gap: var(--space-1);
+    }
+
+    .worklist .data-table .actor-identity .person-avatar {
+      inline-size: var(--space-5);
+      block-size: var(--space-5);
+    }
+
     .worklist .data-table td[data-column="caseReference"] .identifier-value {
       white-space: nowrap;
-      overflow-wrap: normal;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 32%;
+    }
+
+    .worklist .data-table td[data-column="policyNumber"] .data-table-value {
+      max-inline-size: none;
     }
 
     .worklist .data-table td[data-column="policyNumber"] .identifier-value {
-      white-space: normal;
       overflow-wrap: anywhere;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 13%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:not(:has(.chip-list > :nth-child(3))) {
+      inline-size: auto;
     }
   }
 

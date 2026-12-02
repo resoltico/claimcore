@@ -135,7 +135,7 @@ const LookupChoices = ({ caseId, lookup, ...props }: Props) => {
           {...(error === undefined ? {} : { describedBy: errorId })}
           options={options}
           description={metadata.hintId === null ? undefined : renderCatalogKey(p, metadata.hintId)}
-          disabled={disabled || options.length === 0}
+          disabled={disabled || result.loading || result.page === null || options.length === 0}
           onChange={onChange}
         />
         <LookupFeedback result={result} />
