@@ -5,6 +5,8 @@ The field pack archive matched its SHA-256 sidecar. Qualification cloned merged 
 the CLI and administration Gate. A fresh local Compose project used a Debug server and a Release
 CLI on .NET 11.0.100. The browser probes used Node 26.13.1 and the pinned Playwright engines.
 The register used Europe/Riga as its business zone and contained synthetic accounts and cases.
+Installation format 14 retains its public number. The new identity and schema baseline refuse
+earlier development format-14 stores. The WP2 startup control verifies refusal and unchanged store bytes.
 
 | Work package | Pull request |
 | --- | --- |
@@ -101,7 +103,8 @@ the generated profile and left the parent Node process's XDG state directory unc
   Business dates and explicit UTC instants are separate filters for the audit API. The fixture
   checks both range rules. The CSV witness puts a harmless formula-shaped string in an exported
   external reference.
-- The browser login helper verifies an authenticated session using the checkout’s contract identity.
+- The browser login helper initially waited for an authenticated session without sending the
+  contract header on the probe. The successful browser run used the checkout’s contract identity.
   The amount probes compare authored decimals with the actual preview request. A separate local
   validation control checks malformed amounts for zero dispatched previews.
 - The HTTP lab records the eager oversized write separately and verifies a structured refusal from
