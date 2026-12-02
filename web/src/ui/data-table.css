@@ -53,7 +53,14 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .data-table tbody tr[data-linked] {
+    isolation: isolate;
+  }
+
   .data-table time {
+    position: relative;
+    z-index: 1;
+    user-select: text;
     white-space: nowrap;
   }
 

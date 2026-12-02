@@ -57,6 +57,7 @@ const linkedValue = (link: RowLink | undefined, value: Value, timeZone: string) 
       aria-label={link.label}
       title={value.kind === "REFERENCE" ? value.value : undefined}
       className="row-link"
+      draggable={value.kind === "DATE" || value.kind === "DATE_WITH_CODE" ? false : undefined}
       onClick={(event) => {
         followLink(event, link.follow);
       }}
