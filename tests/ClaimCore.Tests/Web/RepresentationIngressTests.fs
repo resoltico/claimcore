@@ -134,6 +134,7 @@ let tests =
                 dependencies.AddSingleton<PrincipalAdmission>(fun _ -> new PrincipalAdmission(1, 0))
                 |> ignore
 
+                dependencies.AddSingleton<InFlightRequests>() |> ignore
                 dependencies.AddScoped<RequestCapacity>() |> ignore
                 use provider = dependencies.BuildServiceProvider()
                 let mutable dispatched = 0
