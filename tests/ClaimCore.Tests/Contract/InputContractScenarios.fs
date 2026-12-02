@@ -305,7 +305,10 @@ let internal peopleFieldPresentation () =
 
         Expect.equal
             labelId
-            (if identity = TaskInputId.DisclosureCaseReference then "field.caseReference.label" else prefix + name + ".label")
+            (if identity = TaskInputId.DisclosureCaseReference then
+                 "field.caseReference.label"
+             else
+                 prefix + name + ".label")
             "The input owner determines its message namespace"
 
         Expect.isFalse

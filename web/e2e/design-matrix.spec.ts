@@ -73,7 +73,6 @@ const expandedFilters = async (run: Run) => {
   await expect(trigger).toBeFocused();
 };
 const paidCorrectionReview = async (run: Run) => {
-
   const amount = new Intl.NumberFormat(displayLocaleFor(run.dimension.language), {
     useGrouping: false,
     minimumFractionDigits: 2,

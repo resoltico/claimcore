@@ -46,7 +46,9 @@ it("joins amount and currency in one box with the amount hint before the currenc
   );
   const example = screen.getByText("Enter an amount like 1,234.00.");
   const currencyHint = screen.getByText("Use a currency code.");
-  expect(example.compareDocumentPosition(currencyHint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(
+    example.compareDocumentPosition(currencyHint) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
   expect(currency).toHaveAccessibleDescription(
     "Use a currency code. Leave both blank, or enter both amount and currency. Enter a valid amount and currency.",
   );

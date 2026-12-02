@@ -99,7 +99,9 @@ it("submits the applied trail filters on all pages and replaces results when fil
   await user.type(screen.getByRole("textbox", { name: "Case reference or ID" }), caseId);
   await chooseOption(user, screen.getByRole("combobox", { name: "Event kind" }), "CASE_READ");
   fireEvent.change(screen.getByLabelText("From business date"), { target: { value: fromDate } });
-  fireEvent.change(screen.getByLabelText("Through business date"), { target: { value: throughDate } });
+  fireEvent.change(screen.getByLabelText("Through business date"), {
+    target: { value: throughDate },
+  });
   await user.click(screen.getByRole("button", { name: "Apply filters" }));
 
   await screen.findByText("selected-case");

@@ -128,7 +128,11 @@ export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: numbe
       markSignedOut();
       setState({ ...next, message: unconfirmedLogout });
     } else {
-      setState(ended.current && next.kind !== "authenticated" ? { kind: "ended", epoch: next.epoch } : next);
+      setState(
+        ended.current && next.kind !== "authenticated"
+          ? { kind: "ended", epoch: next.epoch }
+          : next,
+      );
       if (next.kind === "authenticated") {
         ended.current = false;
         resetSignIn();
@@ -164,9 +168,13 @@ export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: numbe
     if (state.kind !== "ended") {
       return;
     }
-    const check = () => { void refresh(); };
+    const check = () => {
+      void refresh();
+    };
     window.addEventListener("focus", check);
-    return () => { window.removeEventListener("focus", check); };
+    return () => {
+      window.removeEventListener("focus", check);
+    };
   }, [state.kind, refresh]);
 
   const logout = async (): Promise<void> => {

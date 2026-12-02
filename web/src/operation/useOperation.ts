@@ -800,7 +800,9 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
       if (previous !== null) {
         dispatch({
           type: "EDIT_FIELDS",
-          values: Object.fromEntries(Object.entries(previous.values).filter(([field]) => editable.has(field))),
+          values: Object.fromEntries(
+            Object.entries(previous.values).filter(([field]) => editable.has(field)),
+          ),
           omitted: previous.omitted.filter((field) => editable.has(field)),
         });
         for (const [path, { canonical, parts }] of Object.entries(previous.dates)) {
@@ -815,8 +817,16 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
     store.record({
       owner,
       key,
-      values: accepted ? {} : Object.fromEntries(Object.entries(draft.values).filter(([field, value]) => value !== draft.baseline[field])),
-      omitted: accepted ? [] : Object.keys(draft.baseline).filter((field) => !Object.hasOwn(draft.values, field)),
+      values: accepted
+        ? {}
+        : Object.fromEntries(
+            Object.entries(draft.values).filter(
+              ([field, value]) => value !== draft.baseline[field],
+            ),
+          ),
+      omitted: accepted
+        ? []
+        : Object.keys(draft.baseline).filter((field) => !Object.hasOwn(draft.values, field)),
       dates: accepted ? {} : draft.dateEntries,
       restorable: delivery.phase.kind === "EDITING" || delivery.phase.kind === "REVIEWING",
     });

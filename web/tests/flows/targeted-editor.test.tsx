@@ -130,7 +130,10 @@ it("ships both money fields when one differs and omits the pair when only its sp
   expect(amount).toHaveValue("12.34");
   changeField("Claimed amount", "50.25");
   const frame = await prepared(spy);
-  expect(frame.input.inputs).toEqual({ "field:claimedAmount": "50.25", "field:claimedCurrency": "EUR" });
+  expect(frame.input.inputs).toEqual({
+    "field:claimedAmount": "50.25",
+    "field:claimedCurrency": "EUR",
+  });
   spy.mockClear();
   changeField("Claimed amount", "12.340");
   const unchanged = await prepared(spy);

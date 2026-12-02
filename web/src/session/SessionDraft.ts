@@ -1,6 +1,11 @@
 import { createContext } from "react";
 import type { DateEntryDrafts } from "../operation/dateEntryDraft";
-import { isFormCollection, isLocalizedAmount, type FormValue, type FormValues } from "../protocol/forms";
+import {
+  isFormCollection,
+  isLocalizedAmount,
+  type FormValue,
+  type FormValues,
+} from "../protocol/forms";
 import type { OwnerScope, PrincipalScope } from "../protocol/ownerScope";
 
 export type AuthoredDraft = Readonly<{
@@ -41,9 +46,16 @@ export class SessionDraft {
 
   record = (draft: AuthoredDraft) => {
     this.admit(draft.owner);
-    if (Object.keys(draft.values).length > 0 || draft.omitted.length > 0 || Object.keys(draft.dates).length > 0) {
+    if (
+      Object.keys(draft.values).length > 0 ||
+      draft.omitted.length > 0 ||
+      Object.keys(draft.dates).length > 0
+    ) {
       this.current = draft;
-    } else if (this.current?.key === draft.key && this.current.owner.sessionEpoch === draft.owner.sessionEpoch) {
+    } else if (
+      this.current?.key === draft.key &&
+      this.current.owner.sessionEpoch === draft.owner.sessionEpoch
+    ) {
       this.clear();
     }
   };
@@ -51,12 +63,19 @@ export class SessionDraft {
   resume = (owner: OwnerScope, key: string) => {
     this.admit(owner);
     const draft = this.current;
-    return draft !== null && draft.key === key && draft.restorable && draft.owner.sessionEpoch === this.endedEpoch && draft.owner.sessionEpoch !== owner.sessionEpoch
+    return draft !== null &&
+      draft.key === key &&
+      draft.restorable &&
+      draft.owner.sessionEpoch === this.endedEpoch &&
+      draft.owner.sessionEpoch !== owner.sessionEpoch
       ? draft
       : null;
   };
 
-  text = () => this.current === null || this.current.owner.sessionEpoch !== this.endedEpoch ? [] : Object.values(this.current.values).flatMap(authoredText);
+  text = () =>
+    this.current === null || this.current.owner.sessionEpoch !== this.endedEpoch
+      ? []
+      : Object.values(this.current.values).flatMap(authoredText);
 }
 
 const authoredText = (value: FormValue): string[] => {

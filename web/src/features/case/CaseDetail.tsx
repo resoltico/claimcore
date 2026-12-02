@@ -226,7 +226,9 @@ const CaseHeader = ({
   const caseTitle = reference ?? breadcrumb ?? p.text("label.caseDetail");
   const timeZone = caseTimeZone(state);
   useDocumentTitle(
-    operation === undefined ? caseTitle : `${p.actLabel(operation.act)} ${p.text("ui.inlineSeparator")} ${caseTitle}`,
+    operation === undefined
+      ? caseTitle
+      : `${p.actLabel(operation.act)} ${p.text("ui.inlineSeparator")} ${caseTitle}`,
   );
   return (
     <div className="case-page-header">

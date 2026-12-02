@@ -94,8 +94,7 @@ export const MoneyField = ({
           />
         </div>
         <div id={hintId} className="field-description">
-          {hint}{" "}
-          {rule === "" ? null : <span className="field-rule">{rule}</span>}
+          {hint} {rule === "" ? null : <span className="field-rule">{rule}</span>}
         </div>
         <div id={currencyHintId} className="field-description">
           {currency.hint}

@@ -333,7 +333,6 @@ const editor = (onCaseObserved = vi.fn()) => (
   onCaseObserved
 );
 const author = async (user: ReturnType<typeof userEvent.setup>) => {
-
   const field = screen.getByLabelText("Policy number", {
     exact: true,
   });

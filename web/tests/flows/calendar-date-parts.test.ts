@@ -24,7 +24,12 @@ it.each([
 ] as const)("renders the same medium date and parts in %s", (locale, expected) => {
   const presenter = createPresenter({ ...defaults, displayLocale: locale });
   expect(presenter.date("2026-11-05")).toBe(expected);
-  expect(presenter.dateParts("2026-11-05").map(({ value }) => value).join("")).toBe(expected);
+  expect(
+    presenter
+      .dateParts("2026-11-05")
+      .map(({ value }) => value)
+      .join(""),
+  ).toBe(expected);
 });
 
 it("retains years without wrapping and leaves invalid values untouched", () => {

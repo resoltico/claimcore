@@ -23,7 +23,11 @@ const EndedSession = () => {
         {draft.length === 0 ? null : (
           <section aria-label={p.text("ui.retainedDraft")}>
             <h2>{p.text("ui.retainedDraft")}</h2>
-            {draft.map((text, index) => <p className="retained-draft-text" key={index}><bdi>{text}</bdi></p>)}
+            {draft.map((text, index) => (
+              <p className="retained-draft-text" key={index}>
+                <bdi>{text}</bdi>
+              </p>
+            ))}
           </section>
         )}
       </section>
@@ -94,7 +98,10 @@ const SessionContent = () => {
       )}
       <div hidden={!active} inert={!active}>
         <DocumentTitleScope active={active}>
-          {established && state.kind !== "anonymous" && state.kind !== "signingOut" && state.kind !== "ended" ? (
+          {established &&
+          state.kind !== "anonymous" &&
+          state.kind !== "signingOut" &&
+          state.kind !== "ended" ? (
             <Dashboard />
           ) : null}
         </DocumentTitleScope>

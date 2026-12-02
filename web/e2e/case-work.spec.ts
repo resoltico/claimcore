@@ -43,7 +43,9 @@ test("records future planned work and scoped responsibility, then finds the case
   const roster = page.locator(".lookup-input");
   const assignee = roster.getByRole("combobox");
   await expect(assignee).toBeEnabled();
-  const ownerOption = page.getByRole("option").and(page.locator(`[data-option-value="${actorId}"]`));
+  const ownerOption = page
+    .getByRole("option")
+    .and(page.locator(`[data-option-value="${actorId}"]`));
   await expect(async () => {
     if ((await assignee.getAttribute("aria-expanded")) !== "true") {
       await assignee.click();

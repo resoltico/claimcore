@@ -117,7 +117,10 @@ module DisclosureTrailScreen =
                     columns
                     |> List.filter (fun column ->
                         match column.Key with
-                        | "attachmentId" | "exportQuery" | "exportSelection" | "exportRowCount" -> true
+                        | "attachmentId"
+                        | "exportQuery"
+                        | "exportSelection"
+                        | "exportRowCount" -> true
                         | _ -> false)
             ]
 
@@ -155,8 +158,7 @@ module DisclosureTrailScreen =
                 {
                     Summary = None
                     Highlights = []
-                    Sections =
-                        [ section "label.technicalDetails" (fields @ disclosed item) ]
+                    Sections = [ section "label.technicalDetails" (fields @ disclosed item) ]
                 }
 
         let rows =
