@@ -264,6 +264,17 @@ const registerCasesLayoutBoundaries = (language: "en" | "ar") => {
     test.setTimeout(60_000);
     const dimension: Dimension = { language, width: 640, mode: "light", accent: "green" };
     await page.context().addCookies(dataset.cookies);
+    await page.addInitScript(() => {
+      const trace: { event: string; tag: string; id: string }[] = [];
+      Reflect.set(window, "__caseFocusTrace", trace);
+      for (const event of ["focusin", "focusout"]) {
+        document.addEventListener(event, ({ target }) => {
+          if (target instanceof HTMLElement) {
+            trace.push({ event, tag: target.tagName, id: target.id });
+          }
+        });
+      }
+    });
     await configureDimension(page, dimension);
     const cases = dataset.routes.find(({ id }) => id === "cases-all")!;
     await visitRoute(page, cases, dimension);
