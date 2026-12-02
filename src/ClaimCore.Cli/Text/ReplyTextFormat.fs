@@ -106,11 +106,15 @@ module internal ReplyTextFormat =
         moneyTotalWithScale rendering currency total (DecimalTotal.displayScale currency total)
 
     let calendarDate (rendering: RenderingContext) (value: DateOnly) =
-        let format = (LocalizationPolicy.displayOption rendering.DisplayLocale).mediumDatePattern
+        let format =
+            (LocalizationPolicy.displayOption rendering.DisplayLocale).mediumDatePattern
+
         value.ToString(format, displayCulture rendering) |> digits rendering
 
     let list (rendering: RenderingContext) values =
-        String.concat (LocalizationPolicy.displayOption rendering.DisplayLocale).listSeparator values
+        String.concat
+            (LocalizationPolicy.displayOption rendering.DisplayLocale).listSeparator
+            values
 
     let date (rendering: RenderingContext) value =
         CalendarDate.value value |> calendarDate rendering
@@ -183,8 +187,3 @@ module internal ReplyTextFormat =
         match FieldPresentation.descriptor field with
         | ScalarRule.PlainText { AllowsLineFeed = true } -> narrative rendering value
         | _ -> displayed rendering value
-
-    let nextLines (rendering: RenderingContext) =
-        function
-        | None -> []
-        | Some value -> [ line rendering (CliMessages.key CliMessage.NextLabel) value ]

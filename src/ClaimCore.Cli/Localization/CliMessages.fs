@@ -91,6 +91,11 @@ type CliMessage =
     | [<MessageKey("cli.usage.notApplicable")>] NotApplicable of flag: string * because: string
     | [<MessageKey("cli.usage.duplicateOption")>] DuplicateOption of flag: string
     | [<MessageKey("cli.usage.missingValue")>] MissingValue of flag: string
+    | [<MessageKey("cli.usage.runHelp")>] RunHelp of command: string
+    | [<MessageKey("cli.usage.fileMissing")>] UsageFileMissing
+    | [<MessageKey("cli.usage.fileNotRegular")>] UsageFileNotRegular
+    | [<MessageKey("cli.usage.fileUnreadable")>] UsageFileUnreadable
+    | [<MessageKey("cli.usage.fileChanged")>] UsageFileChanged
     | [<MessageKey("cli.usage.synopsis")>] Synopsis of synopsis: string
     | [<MessageKey("cli.usage.helpTopic")>] UnknownHelpTopic
     | [<MessageKey("cli.usage.helpOptions")>] InvalidHelpOptions
@@ -162,6 +167,8 @@ type CliMessage =
     | [<MessageKey("cli.callbackRefused")>] CallbackRefused
     | [<MessageKey("cli.beforeDispatchFailure")>] BeforeDispatchFailure
     | [<MessageKey("cli.text.cursorReached")>] CursorReached of cursor: string
+    | [<MessageKey("cli.review.yesWords")>] ConfirmationYesWords
+    | [<MessageKey("cli.review.noWords")>] ConfirmationNoWords
     | [<MessageKey("cli.review.confirm")>] ReviewConfirmation
     | [<MessageKey("cli.review.typeTarget")>] TypeConfirmationTarget of target: string
     | [<MessageKey("cli.family.recovery")>] RecoveryFamily

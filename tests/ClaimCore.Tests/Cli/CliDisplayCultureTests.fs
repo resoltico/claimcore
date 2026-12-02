@@ -12,6 +12,40 @@ let tests =
     testList
         "CLI regional display cultures"
         [
+            testCase "all 17 native medium dates match the Web Intl control" (fun () ->
+                let fixture =
+                    IO.Path.Combine(
+                        RepositoryRoot.find (),
+                        "tests/fixtures/display-locale-dates.json"
+                    )
+
+                use goldens = Text.Json.JsonDocument.Parse(IO.File.ReadAllBytes fixture)
+
+                let date =
+                    goldens.RootElement.GetProperty("date").GetString()
+                    |> nonNull
+                    |> DomainInputs.date
+
+                let expected = goldens.RootElement.GetProperty "expected"
+                let locales = ClaimCore.Presentation.LocalizationPolicy.displayLocales
+
+                Expect.equal
+                    (expected.EnumerateObject() |> Seq.map _.Name |> Set.ofSeq)
+                    (Set.ofList locales)
+                    "Every locale has its own literal expectation"
+
+                for locale in locales do
+                    let rendering = RenderingContext.create "en" locale |> Option.get
+                    let text = expected.GetProperty(locale).GetString() |> nonNull
+
+                    Expect.equal
+                        (ReplyTextFormat.date rendering date)
+                        text
+                        ("Web and CLI agree for " + locale))
+            testCase "lists use separators in the selected display locale" (fun () ->
+                for locale, expected in [ "ar-EG", "a، b"; "ja-JP", "a、b"; "en-GB", "a, b" ] do
+                    let rendering = RenderingContext.create "en" locale |> Option.get
+                    Expect.equal (ReplyTextFormat.list rendering [ "a"; "b" ]) expected locale)
             testCase "prepared display cultures are shared and immutable" (fun () ->
                 for language in ClaimCore.Presentation.LocalizationPolicy.languages do
                     let culture =
@@ -165,15 +199,15 @@ let tests =
                                 "Observed 4 Nov 2026 12:00 +00:00 · business date 4 Nov 2026 (Etc/UTC)"
                             ]
                             "lv",
-                            "4 nov. 2026",
+                            "2026. gada 4. nov.",
                             [
-                                "Novērots 4 nov. 2026 12:00 +00:00 · darba datums 4 nov. 2026 (Etc/UTC)"
+                                "Novērots 2026. gada 4. nov. 12:00 +00:00 · darba datums 2026. gada 4. nov. (Etc/UTC)"
                             ]
                             "ar",
-                            "4 نوفمبر 2026",
+                            "04\u200f/11\u200f/2026",
                             [
-                                "رُصد في 4 نوفمبر 2026 12:00\u00a0م +00:00 · تاريخ العمل 4 نوفمبر 2026 (Etc/UTC)"
-                                "رُصد في 4 نوفمبر 2026 12:00 م +00:00 · تاريخ العمل 4 نوفمبر 2026 (Etc/UTC)"
+                                "رُصد في 04\u200f/11\u200f/2026 12:00\u00a0م +00:00 ، تاريخ العمل 04\u200f/11\u200f/2026 (Etc/UTC)"
+                                "رُصد في 04\u200f/11\u200f/2026 12:00 م +00:00 ، تاريخ العمل 04\u200f/11\u200f/2026 (Etc/UTC)"
                             ]
                         ] do
                         Expect.equal
@@ -189,7 +223,12 @@ let tests =
                             "Only the supplied snapshot provides the observation; the Arabic day-period separator follows platform locale data")
             testCase "Arabic day-period goldens keep exact locale date time and offset" (fun () ->
                 let instant = DateTimeOffset(2026, 11, 4, 8, 0, 0, TimeSpan.Zero)
-                let goldens = [ "4 نوفمبر 2026 8:00\u00a0ص +00:00"; "4 نوفمبر 2026 8:00 ص +00:00" ]
+
+                let goldens =
+                    [
+                        "04\u200f/11\u200f/2026 8:00\u00a0ص +00:00"
+                        "04\u200f/11\u200f/2026 8:00 ص +00:00"
+                    ]
 
                 let render language value =
                     TextDescriptorValue.render
@@ -211,12 +250,12 @@ let tests =
 
                 for incorrect in
                     [
-                        "4 نوفمبر 2026 9:00 ص +00:00"
-                        "4 نوفمبر 2026 8:00 ص +02:00"
-                        "4 نوفمبر 2026 8:00 م +00:00"
-                        "4 نوفمبر 2026 8:00  ص +00:00"
-                        "4 نوفمبر 2026 8:00\tص +00:00"
-                        "4 نوفمبر 2026 8:00\u2009ص +00:00"
+                        "04\u200f/11\u200f/2026 9:00 ص +00:00"
+                        "04\u200f/11\u200f/2026 8:00 ص +02:00"
+                        "04\u200f/11\u200f/2026 8:00 م +00:00"
+                        "04\u200f/11\u200f/2026 8:00  ص +00:00"
+                        "04\u200f/11\u200f/2026 8:00\tص +00:00"
+                        "04\u200f/11\u200f/2026 8:00\u2009ص +00:00"
                     ] do
                     Expect.isFalse
                         (List.contains incorrect goldens)

@@ -169,8 +169,13 @@ module Discovery =
                                (CliMessage.DefaultValue displayed))
                        |> Option.defaultValue ""
 
-                   message input.LabelId
-                   + ": "
+                   (if input.Argument = CommandArgument.Operand then
+                        (CommandGrammar.inputName input.Name).ToUpperInvariant()
+                    else
+                        "--" + CommandGrammar.kebab (CommandGrammar.inputName input.Name))
+                   + " — "
+                   + message input.LabelId
+                   + ". "
                    + MessageCatalogs.render rendering.Language guidance.Key arguments
                    + allowed
                    + defaultValue
@@ -179,8 +184,12 @@ module Discovery =
                |> List.map (fun definition ->
                    let binding = definition
 
-                   message binding.LabelId
-                   + ": "
+                   CommandGrammar.collectionFlag definition
+                   + " "
+                   + CommandGrammar.collectionPlaceholder definition
+                   + " — "
+                   + message binding.LabelId
+                   + ". "
                    + (let guidance = ScalarGuidance.forInput definition.Name
 
                       let arguments =
@@ -193,10 +202,6 @@ module Discovery =
 
                       MessageCatalogs.render rendering.Language guidance.Key arguments)
                    + " ["
-                   + CommandGrammar.collectionFlag definition
-                   + " "
-                   + CommandGrammar.collectionPlaceholder definition
-                   + "; "
                    + ReplyTextFormat.number rendering (int64 binding.MinimumItems)
                    + "–"
                    + ReplyTextFormat.number rendering (int64 binding.MaximumItems)
@@ -252,12 +257,7 @@ module Discovery =
                     CommandGrammar.globalOptions operation
                     |> List.map (fun (flag, value) ->
                         flag + (if value = "" then "" else " " + value))
-                    |> fun options ->
-                        options
-                        @ (if (TaskRouting.act operation).IsSome then
-                               [ "--operation-id UUID" ]
-                           else
-                               [])
+                    |> List.distinct
 
                 Encoding.UTF8.GetString bytes
                 + "\n"

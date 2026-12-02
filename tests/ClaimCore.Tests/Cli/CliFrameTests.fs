@@ -132,6 +132,50 @@ let private partialOutputKnowledge () =
             code
             "Both output sinks can fail without changing the verdict"
 
+let private recordedOutputFailure () =
+    use output = new BrokenOutput()
+    use errors = new MemoryStream()
+    let delivery = FrameDelivery(output, errors, "en")
+    let invocation = frame "operation.execute"
+    let operation = Frames.operationId invocation |> Option.get
+
+    let receipt =
+        ClaimCore.TestSupport.HandlerStub.receipt operation "CC-XE9K-MAK4-MB6P-FXMR-33"
+
+    let reply =
+        CliReply.result
+            invocation
+            (CliReplies.writeData
+                Api.operationExecute
+                {
+                    OperationId = operation
+                    Outcome = ExecuteResult.Accepted receipt
+                })
+        |> CaseBuilders.accepted
+
+    delivery.BeginFrame()
+    delivery.BeforeDispatch invocation
+
+    try
+        delivery.Write reply
+        failtest "Expected a closed stdout"
+    with CliDiscovery.OutputFailed _ as error ->
+        Expect.equal
+            (delivery.Failure error)
+            3
+            "An acknowledged write is never uncertain after stdout fails"
+
+    let explanation = Encoding.UTF8.GetString(errors.ToArray())
+
+    Expect.stringContains
+        explanation
+        ("Change recorded (" + operation.ToString("D") + ").")
+        "Stderr gives the acknowledged operation identity"
+
+    Expect.isFalse
+        (explanation.Contains("UNCERTAIN", StringComparison.Ordinal))
+        "No retry is proposed after acknowledged acceptance"
+
 let private readerBounds () =
     for length, expected in [ FrameReader.MaximumBytes, false; FrameReader.MaximumBytes + 1, true ] do
         use input = new MemoryStream(Array.create length (byte 'x'))
@@ -424,6 +468,7 @@ let tests =
             testCase
                 "partial stdout and stderr failures preserve delivery knowledge"
                 partialOutputKnowledge
+            testCase "an accepted reply survives a closed stdout as recorded" recordedOutputFailure
             testCase "bounded documents and NDJSON reject invalid frames before I/O" readerBounds
             testCase
                 "uncertainty ends a session before another frame can overwrite exit four"

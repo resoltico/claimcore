@@ -37,6 +37,16 @@ let private fault expected (reply: JsonElement) =
         (set [ "kind"; "fault" ])
         "No raw arguments or provider details"
 
+let private unknownCommand command (reply: JsonElement) =
+    Expect.equal (kind reply) "USAGE_ERROR" "Unknown commands return structured usage"
+    let issue = reply.GetProperty("issue")
+    Expect.equal (kind issue) "UNKNOWN_COMMAND" "The command name is invalid"
+
+    Expect.equal
+        (issue.GetProperty("command").GetString())
+        command
+        "The issue names the supplied command"
+
 let private ownerArguments =
     [
         "--owner-issuer"
@@ -89,14 +99,14 @@ let private discovery binary connection keyFile =
 
             Expect.equal (json.GetRawText()) (version.GetRawText()) "Both version forms emit JSON"
 
-            let! refusal = invoke binary connection keyFile [ "unsupported.synthetic" ] 2
-            fault "INVOCATION_INVALID" refusal
+            let! refusal = invoke binary connection keyFile [ "unsupported.synthetic" ] 64
+            unknownCommand "unsupported.synthetic" refusal
     }
 
 let private initialize binary connection keyFile =
     task {
-        let! missing = invoke binary connection keyFile [ "migrate" ] 2
-        fault "INVOCATION_INVALID" missing
+        let! missing = invoke binary connection keyFile [ "migrate" ] 64
+        unknownCommand "migrate" missing
         let! _ = invoke binary connection keyFile [ "head" ] 2
         let! _ = invoke binary connection keyFile [ "verify" ] 2
 
@@ -149,8 +159,8 @@ let private initialize binary connection keyFile =
             "Administration fixture owner"
             "Status shows the recorded owner"
 
-        let! retired = invoke binary connection keyFile [ "provision-owner" ] 2
-        fault "INVOCATION_INVALID" retired
+        let! retired = invoke binary connection keyFile [ "provision-owner" ] 64
+        unknownCommand "provision-owner" retired
         return ()
     }
 
@@ -358,8 +368,22 @@ let private checkpoints binary connection keyFile configureRestore =
         maintenanceState 5L None released
 
         for retired in [ "prune-sessions"; "invalidate-restored-sessions" ] do
-            let! refused = invoke binary connection keyFile [ retired ] 2
-            fault "INVOCATION_INVALID" refused
+            let! refused = invoke binary connection keyFile [ retired ] 64
+            unknownCommand retired refused
+
+        let! zero =
+            invoke binary connection keyFile [ "maintenance"; "resume"; "0"; fresh ] 64
+
+        Expect.equal (kind zero) "USAGE_ERROR" "Generation zero is present but invalid for resume"
+        let issue = zero.GetProperty("issue")
+        Expect.equal (kind issue) "INVALID_VALUE" "A supplied zero is not a missing operand"
+
+        Expect.equal
+            (issue.GetProperty("flag").GetString())
+            "GENERATION"
+            "The issue names the operand"
+
+        Expect.equal (issue.GetProperty("value").GetString()) "0" "The issue retains zero"
 
         for retired in [ "on"; "off" ] do
             let! refused = invoke binary connection keyFile [ "maintenance"; retired ] 64
@@ -524,7 +548,13 @@ let private foreignRefusal binary connectionFile keyFile (connection: NpgsqlConn
                 [ "verify" ]
                 [ "head" ]
             ] do
-            let! _ = invoke binary connectionFile keyFile arguments 2 |> Async.AwaitTask
+            let expected =
+                if List.contains (List.head arguments) [ "migrate"; "provision-owner" ] then
+                    64
+                else
+                    2
+
+            let! _ = invoke binary connectionFile keyFile arguments expected |> Async.AwaitTask
             ()
 
         let! marker =

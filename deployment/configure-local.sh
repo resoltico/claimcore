@@ -164,5 +164,6 @@ docker run --rm --name "${project}-permissions" --label claimcore.configuration=
 unset superuser_password owner_password runtime_password witness_superuser witness_owner witness_runtime web_secret service_secret owner_login
 printf 'Created fresh local configuration. Username: owner. Password: %s/owner-login.password\n' "${configuration}"
 printf 'Use the isolated browser profile and public CA. Leaf certificates expire after 30 days.\n'
-printf 'CLI setup in Bash: export XDG_CONFIG_HOME=%q; claimcore configure --show\n' "${configuration}/cli"
+printf 'CLI setup in Bash\nclaimcore() { XDG_CONFIG_HOME=%q XDG_STATE_HOME=%q command claimcore "$@"; }\nclaimcore configure --show\n' \
+  "${configuration}/cli" "${configuration}/cli-state"
 printf 'Prepare source: bash eng/source-archive.sh SOURCE.tar.gz\nStart in Bash: docker compose --env-file %q -f deployment/compose.yaml up --build -d\n' "${configuration}/compose.env"

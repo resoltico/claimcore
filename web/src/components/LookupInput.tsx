@@ -76,7 +76,7 @@ const LookupFeedback = ({ result }: { result: LookupResult }) => {
             void result.load(result.cursor);
           }}
         >
-          {p.text(result.message === null ? "ui.nextPage" : "ui.tryAgain")}
+          {p.text(result.message === null ? "label.nextPage" : "ui.tryAgain")}
         </Button>
       )}
     </>

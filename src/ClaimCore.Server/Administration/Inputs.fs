@@ -346,27 +346,37 @@ module Inputs =
             pauseId idText |> Option.bind (MaintenanceHandle.create generation))
 
     let private maintenance arguments =
-        let invalid =
-            Error(
-                UsageError.MissingOperand
-                    "acquire GENERATION PAUSE_ID | resume GENERATION PAUSE_ID | takeover GENERATION PAUSE_ID NEW_PAUSE_ID"
-            )
+        let invalid operand value =
+            Error(UsageError.InvalidValue(operand, value))
+
+        let active generationText idText =
+            match generation generationText with
+            | Some number when number > 0L ->
+                match pauseId idText with
+                | Some id -> Ok(MaintenanceHandle.create number id |> Option.get)
+                | None -> invalid "PAUSE_ID" idText
+            | _ -> invalid "GENERATION" generationText
 
         match arguments with
         | [ "acquire"; expected; id ] ->
             match generation expected, pauseId id with
             | Some expected, Some id -> Ok(Maintenance(MaintenanceChange.Acquire(expected, id)))
-            | _ -> invalid
+            | None, _ -> invalid "GENERATION" expected
+            | _, None -> invalid "PAUSE_ID" id
         | [ "resume"; generation; id ] ->
-            handle generation id
-            |> Option.map (MaintenanceChange.Resume >> Maintenance >> Ok)
-            |> Option.defaultValue invalid
+            active generation id |> Result.map (MaintenanceChange.Resume >> Maintenance)
         | [ "takeover"; generation; id; replacement ] ->
-            match handle generation id, pauseId replacement with
-            | Some handle, Some replacement ->
-                Ok(Maintenance(MaintenanceChange.Takeover(handle, replacement)))
-            | _ -> invalid
-        | _ -> invalid
+            active generation id
+            |> Result.bind (fun handle ->
+                match pauseId replacement with
+                | Some replacement ->
+                    Ok(Maintenance(MaintenanceChange.Takeover(handle, replacement)))
+                | None -> invalid "NEW_PAUSE_ID" replacement)
+        | _ ->
+            Error(
+                UsageError.MissingOperand
+                    "acquire GENERATION PAUSE_ID | resume GENERATION PAUSE_ID | takeover GENERATION PAUSE_ID NEW_PAUSE_ID"
+            )
 
     let private checkpointCommand create arguments =
         match arguments with
@@ -461,7 +471,14 @@ module Inputs =
             )
         | first :: rest ->
             match CommandName.parse first with
-            | None -> Error(CommandInputFailure.Operator OperatorFault.InvocationInvalid)
+            | None ->
+                Error(
+                    CommandInputFailure.Usage
+                        {
+                            Issue = UsageError.UnknownCommand(first, [])
+                            Usage = [ "claimcore-server help" ]
+                        }
+                )
             | Some name ->
                 parse name rest
                 |> Result.mapError (function

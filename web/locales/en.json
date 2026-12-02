@@ -13,9 +13,7 @@
   },
   "ui.caseReport": {
     "text": "Case report",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.reportPage": {
     "text": "Report page {page}",
@@ -31,15 +29,11 @@
   },
   "ui.caseSelectionInvalid": {
     "text": "This Cases selection cannot be used.",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.caseSelectionRepairField": {
     "text": "Correct the field or clear it to use the remaining filters.",
-    "terms": [
-      "clear"
-    ]
+    "terms": ["clear"]
   },
   "ui.caseSelectionChooseValue": {
     "text": "Choose one value to keep. Edit it if needed, then apply the correction.",
@@ -51,9 +45,7 @@
   },
   "ui.caseSelectionClear": {
     "text": "Clear field",
-    "terms": [
-      "clear"
-    ]
+    "terms": ["clear"]
   },
   "ui.reportingDates": {
     "text": "Reporting dates",
@@ -109,9 +101,7 @@
   },
   "ui.canonicalCopyHint": {
     "text": "Copy this value.",
-    "terms": [
-      "copy"
-    ]
+    "terms": ["copy"]
   },
   "ui.changeActDescription": {
     "text": "Discard this draft and choose another act?",
@@ -119,16 +109,12 @@
   },
   "ui.changeActTitle": {
     "text": "Discard these draft changes?",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.changeResponsible": {
     "text": "Change",
     "terms": [],
-    "not": [
-      "change"
-    ]
+    "not": ["change"]
   },
   "ui.checkOutcome": {
     "text": "Check status",
@@ -144,9 +130,7 @@
   },
   "ui.clearFilters": {
     "text": "Clear filters",
-    "terms": [
-      "clear"
-    ]
+    "terms": ["clear"]
   },
   "ui.close": {
     "text": "Close",
@@ -154,16 +138,11 @@
   },
   "ui.conflict.kept": {
     "text": "Your draft is kept. Review the changes before preparing it against the latest version.",
-    "terms": [
-      "change",
-      "version"
-    ]
+    "terms": ["change", "version"]
   },
   "ui.conflict.loading": {
     "text": "Loading the latest version…",
-    "terms": [
-      "version"
-    ]
+    "terms": ["version"]
   },
   "ui.conflict.reviewLatest": {
     "text": "Review against latest",
@@ -175,21 +154,15 @@
   },
   "ui.copied": {
     "text": "{label} copied.",
-    "terms": [
-      "copy"
-    ]
+    "terms": ["copy"]
   },
   "ui.copy": {
     "text": "Copy {label}",
-    "terms": [
-      "copy"
-    ]
+    "terms": ["copy"]
   },
   "ui.copyFallback": {
     "text": "{label} copy fallback",
-    "terms": [
-      "copy"
-    ]
+    "terms": ["copy"]
   },
   "ui.countryName": {
     "text": "{code}: {name}",
@@ -214,9 +187,7 @@
   "ui.discardAndChange": {
     "text": "Discard and change action",
     "terms": [],
-    "not": [
-      "change"
-    ]
+    "not": ["change"]
   },
   "ui.discardAndLeave": {
     "text": "Discard and leave",
@@ -224,9 +195,7 @@
   },
   "ui.discardUnknownDescription": {
     "text": "This change may already be recorded. If you discard it, this page can no longer send it again.",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.displayLocale": {
     "text": "Date and number format",
@@ -238,12 +207,8 @@
   },
   "ui.editSummary": {
     "text": "Edit handling summary",
-    "terms": [
-      "handlingSummary"
-    ],
-    "not": [
-      "summary"
-    ]
+    "terms": ["handlingSummary"],
+    "not": ["summary"]
   },
   "ui.enterDetails": {
     "text": "Enter details",
@@ -255,15 +220,11 @@
   },
   "ui.exactPrincipalSubject": {
     "text": "Enter the exact sign-in ID.",
-    "terms": [
-      "signInId"
-    ]
+    "terms": ["signInId"]
   },
   "ui.exactOperationId": {
     "text": "Exact operation ID",
-    "terms": [
-      "operationId"
-    ]
+    "terms": ["operationId"]
   },
   "ui.filters": {
     "text": "More filters",
@@ -271,9 +232,7 @@
   },
   "ui.findCase": {
     "text": "Find a case",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.formatPreview": {
     "text": "Preview: {date} · {amount}",
@@ -321,15 +280,11 @@
   },
   "ui.loadingCases": {
     "text": "Loading cases…",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.loadingCurrentCase": {
     "text": "Loading current case…",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.loadingHistory": {
     "text": "Loading activity…",
@@ -421,21 +376,15 @@
   },
   "ui.recovery": {
     "text": "Unconfirmed changes",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.recoveryDescription": {
     "text": "We could not confirm whether these changes were recorded. ClaimCore checks them for you. Once a change is {window} old, a successful check can confirm final absence in the current history. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.recoveryEmpty": {
     "text": "No unconfirmed changes.",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.recoveryCoordinationUnavailable": {
     "text": "Automatic recovery is paused. Check a saved operation manually, or restore browser storage to resume automatic checks.",
@@ -443,16 +392,11 @@
   },
   "ui.recoveryEarlierFormat": {
     "text": "Your earlier recovery records are preserved. Use the previous ClaimCore version and service to check those changes.",
-    "terms": [
-      "change",
-      "version"
-    ]
+    "terms": ["change", "version"]
   },
   "ui.recoveryDamagedRecord": {
     "text": "Some recovery records could not be identified or read. They are preserved. If you know an operation ID, you can check it directly.",
-    "terms": [
-      "operationId"
-    ]
+    "terms": ["operationId"]
   },
   "ui.recoveryListingUnavailable": {
     "text": "Recovery identities cannot be read or updated. Existing records are preserved. Restore storage access, or resolve older records with the matching client before retrying.",
@@ -472,9 +416,7 @@
   },
   "ui.reloadCurrentCase": {
     "text": "Reload current case",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.reloadInterface": {
     "text": "Reload interface",
@@ -486,9 +428,7 @@
   },
   "ui.retryExactDescription": {
     "text": "Send again resends exactly the same change; it cannot be recorded twice. If you leave this page, open Unconfirmed changes to see the answer.",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.retryLanguage": {
     "text": "Retry language",
@@ -500,9 +440,7 @@
   },
   "ui.returnToCase": {
     "text": "Return to case",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.returnToEdit": {
     "text": "Return to editing",
@@ -527,9 +465,7 @@
   "ui.settingsIntroduction": {
     "text": "These preferences apply to this browser. They never change recorded values.",
     "terms": [],
-    "not": [
-      "change"
-    ]
+    "not": ["change"]
   },
   "ui.shell.businessDateChanged": {
     "text": "The business date is now {date}. Refresh to update due dates.",
@@ -537,9 +473,7 @@
   },
   "ui.shell.unresolved": {
     "text": "Unconfirmed changes: {count}",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.signIn": {
     "text": "Sign in",
@@ -547,10 +481,7 @@
   },
   "ui.signInTitle": {
     "text": "Sign in to the case register",
-    "terms": [
-      "case",
-      "register"
-    ]
+    "terms": ["case", "register"]
   },
   "ui.signOut": {
     "text": "Sign out",
@@ -614,34 +545,23 @@
   },
   "ui.moreNotes": {
     "text": "More notes",
-    "terms": [
-      "note"
-    ]
+    "terms": ["note"]
   },
   "ui.notePlaceholder": {
     "text": "Write a note…",
-    "terms": [
-      "note"
-    ]
+    "terms": ["note"]
   },
   "ui.showAllNotes": {
     "text": "Show all notes",
-    "terms": [
-      "note"
-    ]
+    "terms": ["note"]
   },
   "ui.openCase": {
     "text": "Open case",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.recoveryIdentityOnly": {
     "text": "Only the change identity is saved here. Case details and the original request are not stored.",
-    "terms": [
-      "case",
-      "change"
-    ]
+    "terms": ["case", "change"]
   },
   "ui.choiceNotOffered": {
     "text": "Not available with the current facts.",
@@ -649,15 +569,11 @@
   },
   "ui.morePayments": {
     "text": "More payments",
-    "terms": [
-      "payment"
-    ]
+    "terms": ["payment"]
   },
   "ui.showAllPayments": {
     "text": "Show all payments",
-    "terms": [
-      "payment"
-    ]
+    "terms": ["payment"]
   },
   "ui.resourceUnavailable": {
     "text": "This item is unavailable.",
@@ -685,16 +601,11 @@
   },
   "ui.clearCaseRestriction": {
     "text": "Clear case restriction",
-    "terms": [
-      "case",
-      "clear"
-    ]
+    "terms": ["case", "clear"]
   },
   "ui.attachments.cancelTransfer": {
     "text": "Cancel transfer",
-    "terms": [
-      "cancel"
-    ]
+    "terms": ["cancel"]
   },
   "ui.attachments.previewReady": {
     "text": "Preview ready.",
@@ -702,9 +613,7 @@
   },
   "ui.attachments.transferPending": {
     "text": "Attachment transfer in progress.",
-    "terms": [
-      "attachment"
-    ]
+    "terms": ["attachment"]
   },
   "ui.attachments.transferStopping": {
     "text": "Cancelling the transfer.",
@@ -718,19 +627,13 @@
     "text": "Previous page",
     "terms": []
   },
-  "ui.nextPage": {
-    "text": "Next page",
-    "terms": []
-  },
   "ui.documentPage": {
     "text": "Page {page} of {count}",
     "terms": []
   },
   "ui.exportCasesCsv": {
     "text": "Case list (CSV)",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.csvDownloadStarted": {
     "text": "CSV download started.",
@@ -746,15 +649,11 @@
   },
   "ui.cancelChanges": {
     "text": "Cancel",
-    "terms": [
-      "cancel"
-    ]
+    "terms": ["cancel"]
   },
   "ui.accountAccessHistory": {
     "text": "Account access history",
-    "terms": [
-      "account"
-    ]
+    "terms": ["account"]
   },
   "ui.legalLicense": {
     "text": "License",
@@ -771,9 +670,7 @@
   "ui.legalThirdParty": {
     "text": "Third-party notices",
     "terms": [],
-    "not": [
-      "party"
-    ]
+    "not": ["party"]
   },
   "ui.legalCommercial": {
     "text": "Commercial terms",
@@ -813,9 +710,7 @@
   },
   "ui.viewReceipt": {
     "text": "View receipt",
-    "terms": [
-      "receipt"
-    ]
+    "terms": ["receipt"]
   },
   "ui.export": {
     "text": "Export",
@@ -843,9 +738,7 @@
   },
   "ui.incompatiblePreferences": {
     "text": "ClaimCore cannot read your saved preferences. Changes apply only to this session until you reset them.",
-    "terms": [
-      "change"
-    ]
+    "terms": ["change"]
   },
   "ui.resetSavedPreferences": {
     "text": "Reset saved preferences",
@@ -877,10 +770,7 @@
   },
   "ui.terminationScopeMismatch": {
     "text": "The saved termination belongs to a different signed-in account, register or selected account. Return to that selection to resume it.",
-    "terms": [
-      "account",
-      "register"
-    ]
+    "terms": ["account", "register"]
   },
   "ui.forgetTermination": {
     "text": "Forget expired request",
@@ -920,12 +810,15 @@
   },
   "ui.disclosureCaseSelector": {
     "text": "Case reference or ID",
-    "terms": [
-      "case"
-    ]
+    "terms": ["case"]
   },
   "ui.inlineSeparator": {
     "text": "·",
     "terms": []
+  },
+  "ui.nextPage": {
+    "text": "Next page",
+    "terms": [],
+    "context": "Advancing a previewed PDF document"
   }
 }

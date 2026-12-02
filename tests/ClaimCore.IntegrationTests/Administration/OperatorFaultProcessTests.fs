@@ -244,12 +244,35 @@ let private publishedFaults () =
                             expected
                             ExitCode.Rejected
 
-            do!
-                fault
+            let! unknown =
+                AdministrationProcess.invoke
+                    binary
                     connection
-                    [ "private-secret-sentinel" ]
-                    "INVOCATION_INVALID"
-                    ExitCode.Rejected
+                    database.DataKeyFile
+                    [ "frob"; "private-secret-sentinel" ]
+                    (ExitCode.value ExitCode.Usage)
+                |> Async.AwaitTask
+
+            Expect.equal
+                (unknown.GetProperty("kind").GetString())
+                "USAGE_ERROR"
+                "Unknown verb is usage"
+
+            let issue = unknown.GetProperty("issue")
+
+            Expect.equal
+                (issue.GetProperty("kind").GetString())
+                "UNKNOWN_COMMAND"
+                "The issue is typed"
+
+            Expect.equal
+                (issue.GetProperty("command").GetString())
+                "frob"
+                "Only the command token is needed"
+
+            Expect.isFalse
+                (unknown.GetRawText().Contains "private-secret-sentinel")
+                "Unknown trailing data stays private"
 
             do!
                 fault

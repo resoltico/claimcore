@@ -385,6 +385,10 @@ retains the earlier authentication time does not qualify. Disablement, re-enable
 owner recovery retire protected sessions and bearer evidence for that actor. A restore adds a
 register-wide floor recorded by the independent witness and retires browser tickets and pending flows.
 
+A sign-in during the clock allowance immediately after re-enable or restore can still require a
+fresh identity-provider credential. Context can provide the first UTC time to retry. Wait until
+then and start sign-in again.
+
 Keep the shared key ring protected with mode 0700 and retain keys needed by live sessions and backups.
 Hosts sharing the database, key ring and application identity can share sessions. Logout takes effect
 across hosts, though previously admitted work may finish. Session deadlines survive restart. Storage

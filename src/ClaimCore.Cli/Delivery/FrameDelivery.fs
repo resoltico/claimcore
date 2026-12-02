@@ -18,6 +18,7 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
     let mutable currentLanguage = language
     let mutable interrupted = false
     let mutable potentiallyChanged = false
+    let mutable recordedOperation: Guid option = None
     let mutable dispatched = false
     let mutable pending: Invocation option = None
     let mutable confirmation: TaskCompletionSource<string option> option = None
@@ -80,16 +81,28 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
                 errors.Flush())
 
     let writeWith (renderReply: CliReply -> byte array) (reply: CliReply) =
-        advance ignore
+        let uncertainChange =
+            Frames.verdict reply.Frame = ExitCode.OutcomeUnknown
+            && Frames.mayChange reply.Frame
+
+        advance (fun () ->
+            if reply.Frame.Delivery = DeliveryState.Delivered && not uncertainChange then
+                potentiallyChanged <- false
+
+            recordedOperation <-
+                if
+                    Frames.verdict reply.Frame = ExitCode.Success
+                    && reply.Frame.Delivery = DeliveryState.Delivered
+                    && Frames.isLedgerExecution reply.Frame
+                then
+                    reply.Frame.OperationId
+                else
+                    None)
 
         CliDiscovery.withOutput (fun () ->
             output.Write(renderReply reply)
             output.WriteByte(byte '\n')
             output.Flush())
-
-        let uncertainChange =
-            Frames.verdict reply.Frame = ExitCode.OutcomeUnknown
-            && Frames.mayChange reply.Frame
 
         lock gate (fun () ->
             potentiallyChanged <- uncertainChange
@@ -110,6 +123,7 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
         lock gate (fun () ->
             interrupted <- false
             potentiallyChanged <- false
+            recordedOperation <- None
             dispatched <- false
             pending <- None
             confirmation <- None
@@ -118,6 +132,7 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
     member _.BeginFrame() =
         advance (fun () ->
             potentiallyChanged <- false
+            recordedOperation <- None
             dispatched <- false
             pending <- None
             confirmation <- None)
@@ -197,11 +212,26 @@ type FrameDelivery(output: Stream, errors: Stream, language: string, render: Cli
                 ExitCode.value ExitCode.Cancelled)
 
     member _.Failure(error: exn) =
-        let uncertain, sent, frame =
-            lock gate (fun () -> potentiallyChanged, dispatched, pending)
+        let uncertain, sent, frame, recorded =
+            lock gate (fun () -> potentiallyChanged, dispatched, pending, recordedOperation)
 
         match error with
-        | CliDiscovery.OutputFailed _ when not uncertain -> ExitCode.value ExitCode.Failed
+        | CliDiscovery.OutputFailed _ when not uncertain ->
+            try
+                recorded
+                |> Option.iter (fun id ->
+                    let message =
+                        MessageCatalogs.render
+                            currentLanguage
+                            "notice.accepted"
+                            (Map.ofList [ "operationId", id.ToString("D") ])
+
+                    errors.Write(System.Text.Encoding.UTF8.GetBytes(message + "\n"))
+                    errors.Flush())
+            with _ ->
+                ()
+
+            ExitCode.value ExitCode.Failed
         | _ ->
             let reply =
                 if uncertain then

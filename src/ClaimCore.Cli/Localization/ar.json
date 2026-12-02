@@ -263,8 +263,9 @@
     "source": "57a5c6d1c207"
   },
   "cli.text.observed": {
-    "text": "رُصد في {observed} · تاريخ العمل {businessDate} ({timeZone})",
-    "source": "fe17412aedcf"
+    "text": "رُصد في {observed} ، تاريخ العمل {businessDate} ({timeZone})",
+    "source": "fe17412aedcf",
+    "machineMade": true
   },
   "cli.text.recoveryAttempt": {
     "text": "المحاولة {attemptId}: {subject} {act}؛ العملية {operationId}.",
@@ -523,5 +524,40 @@
   "cli.browserOpenManually": {
     "text": "افتح هذا العنوان في متصفحك لتسجيل الدخول: {url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "نعم",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "لا",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "شغّل {command}.",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "الملف غير موجود.",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "يجب أن يشير المسار إلى ملف عادي.",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "تعذّرت قراءة الملف.",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "تغيّر الملف أثناء قراءته.",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

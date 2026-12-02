@@ -425,7 +425,7 @@ export const EntrySelection = ({
             void page.load(page.cursor);
           }}
         >
-          {p.text("ui.nextPage")}
+          {p.text("label.nextPage")}
         </Button>
       )}
     </WorkDialog>

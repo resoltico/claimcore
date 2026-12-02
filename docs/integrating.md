@@ -53,6 +53,7 @@ JSON byte profile used by generated TypeScript consumers. The limits include whi
 otherwise valid body at the cap is admitted. An oversized request returns typed HTTP 413,
 including when no length was declared. An oversized reply cannot settle the request.
 
+Send an uncompressed request. Any `Content-Encoding` other than `identity` returns HTTP 415.
 Send one UTF-8 JSON document with no leading BOM. Objects and arrays count toward the 32-container
 depth limit, including the root container and empty containers. An attempted 33rd container is
 refused. Strings and decoded member names admit Unicode scalar values except noncharacters.
@@ -653,6 +654,10 @@ claimcore schema response
 ```
 
 Human verbs, `call`, `batch`, `shell` and recovery commands are documented by their own help topics.
+Text reads show the data, any core recommendation and a command for the next page when available.
+Use `--actions` to print the available commands with a case reference or row number in a shell comment.
+Supply the requested values for placeholders. Use `--dry-run` to check the assembled command without
+sending a request. Erasure requires its normal review or a token obtained through a separate preview.
 For structured calls, inspect the invocation and response schemas before writing an adapter. Keep
 stdout machine frames separate from stderr guidance. Each machine reply ends with LF. Batch input
 has a 131,072-byte allocation per frame excluding LF. A preceding CR counts, and EOF may end the
@@ -665,7 +670,10 @@ endpoint, any known operation ID and `result.preparationFailure`. Its step and c
 observed requester state and action, Core refusal, Core fault, host failure with its phase, and
 local admission or transport failure. A direct context read can successfully report a requester
 who cannot send the attempted action. The selected requester is checked again at execution.
-For named JSON verbs, confirmation guidance goes to stderr. Declining or abandoning consent emits
+Routine named verbs can run without a terminal, including `note add`. An attachment add or withdrawal
+requires `--confirm yes` when you have no terminal. Case and profile erasure require `--confirm TARGET`
+without a terminal. The CLI exits 64 before any request when required consent is unavailable.
+Declining a text review exits 130. For named JSON verbs, confirmation guidance goes to stderr. Declining or abandoning consent emits
 one correlated `NOT_SENT` frame with step `CONFIRMATION` and exits 130. This includes handled SIGINT and SIGTERM while the confirmation prompt is active.
 In the shell, Ctrl-C returns to the command prompt after publishing the frame. SIGTERM publishes the
 frame before exiting when stdout is available.
@@ -675,9 +683,9 @@ unresolved results, 3 for a definite fault, 2 for a refusal, or 0 for completed 
 order. An empty batch completes with 0. A pending operation lookup does not stop later frames.
 An uncertain write, cancellation, unexpected internal failure, output failure, or an oversized
 line without a bounded delimiter stops processing. Earlier complete frames remain readable. A
-closed or incomplete machine stdout causes failure. An unconfirmed write preserves exit 4 and
-recovery guidance. Otherwise failed output exits 3, pre-dispatch cancellation exits 130, and
-an unexpected internal failure exits 70.
+closed or incomplete stdout causes failure. If the CLI received an accepted reply, it exits 3 and
+reports the recorded operation ID on stderr. A write with no conclusive reply preserves exit 4 and
+recovery guidance. Pre-dispatch cancellation exits 130 and an unexpected internal failure exits 70.
 
 Third-party clients should validate their own inputs and admit complete replies against the current
 contracts. Preserve integer spelling/precision and the declared UTF-8 byte profile; the OpenAPI
@@ -731,7 +739,7 @@ offline preparation. `claimcore configure --show` reports the effective display 
 The wording selection uses `--language`, `CLAIMCORE_LANGUAGE`, profile `language`, then `LC_ALL`,
 `LC_MESSAGES` and `LANG` through supported language matching. For example,
 `claimcore case get REF --language en --display-locale lv-LV` uses English wording with Latvian
-date and numeric conventions. Each shell
+date and numeric conventions. CLI and Web use medium dates for the selected display locale. Each shell
 command resolves a fresh immutable presentation context; review, paging, receipts and recovery keep
 that command's context. If the client's timezone database lacks the supplied installation zone,
 observation output shows the same instant explicitly labelled UTC; the server's business date is

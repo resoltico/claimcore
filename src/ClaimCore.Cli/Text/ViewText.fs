@@ -32,7 +32,7 @@ module internal ViewText =
                 @ sections detail.Highlights
                 @ (if includeDetails then sections detail.Sections else [])
 
-        let table related (table: RegionTable) =
+        let table (table: RegionTable) =
             let definitions =
                 table.Columns
                 |> List.mapi (fun index column ->
@@ -54,16 +54,7 @@ module internal ViewText =
 
             let rows values =
                 values
-                |> List.collect (fun row ->
-                    render [ row.Values ]
-                    @ detailLines row.Detail
-                    @ [
-                        if includeDetails && related then
-                            for link in Option.toList row.Link do
-                                label (CliMessages.key CliMessage.NextLabel)
-                                + ": "
-                                + ControlHints.link link
-                    ])
+                |> List.collect (fun row -> render [ row.Values ] @ detailLines row.Detail)
 
             (if table.Meter.IsSome then sections table.Sections else [])
             @ (table.Meter
@@ -116,7 +107,7 @@ module internal ViewText =
                     && data.Meter.IsNone
                     ->
                     []
-                | RegionContent.Table data -> table (region.Role = RegionRole.RelatedCases) data
+                | RegionContent.Table data -> table data
                 | RegionContent.Stages data ->
                     data.Steps
                     |> List.map (fun step ->
@@ -165,7 +156,11 @@ module internal ViewText =
                         @ (if entry.ChangedFields.IsEmpty then
                                []
                            else
-                               [ entry.ChangedFields |> List.map label |> String.concat " · " ])
+                               [
+                                   entry.ChangedFields
+                                   |> List.map label
+                                   |> ReplyTextFormat.list rendering
+                               ])
                         @ (if includeDetails then
                                (entry.Changes
                                 |> List.collect (fun change ->
@@ -241,34 +236,57 @@ module internal ViewText =
         let body =
             renderWithHeader zone showEmpty includeHeader includeDetails options rendering screen
 
+        let recommendation =
+            screen.Regions
+            |> List.filter (fun region -> region.Role = RegionRole.Recommendation)
+            |> List.collect _.Actions
+            |> List.truncate 1
+
         let actions =
-            Screen.affordances screen @ document.Actions
-            |> List.collect (ControlHints.action rendering)
+            if rendering.IncludeActions then
+                let lines key actions links =
+                    ((actions |> List.collect (ControlHints.commandLines rendering))
+                     @ (links |> List.map ControlHints.link))
+                    |> List.map (fun line -> line + " # " + key)
 
-        let links =
-            (document.Links |> List.map (fun value -> value.LabelId, value.Link))
-            @ (screen.Regions
-               |> List.collect (fun region ->
-                   let children =
-                       match region.Content with
-                       | RegionContent.Table table when
-                           not (includeDetails && region.Role = RegionRole.RelatedCases)
-                           ->
-                           table.Rows |> List.choose _.Link
-                       | RegionContent.Timeline entries -> entries |> List.choose _.Link
-                       | RegionContent.Stages stages -> stages.Steps |> List.choose _.Link
-                       | _ -> []
+                let numbered index actions link =
+                    lines (string (index + 1)) actions (Option.toList link)
 
-                   (region.Link |> Option.toList) @ children
-                   |> List.map (fun link -> CliMessages.key CliMessage.NextLabel, link)))
-            |> List.distinct
-            |> List.map (fun (label, link) ->
-                ReplyTextFormat.label rendering label + ": " + ControlHints.link link)
+                let onDocument = lines "1" document.Actions (document.Links |> List.map _.Link)
 
-        let continuation =
-            document.NextCursor
-            |> Option.map (ReplyTextFormat.line rendering "label.nextCursor")
-            |> Option.toList
+                let onScreen =
+                    screen.Regions
+                    |> List.collect (fun region ->
+                        let rows =
+                            match region.Content with
+                            | RegionContent.Table table ->
+                                table.Rows
+                                |> List.mapi (fun index row ->
+                                    let key =
+                                        row.Values
+                                        |> List.tryPick (function
+                                            | PresentedValue.Reference reference ->
+                                                Some(CaseReference.format reference)
+                                            | _ -> None)
+                                        |> Option.defaultValue (string (index + 1))
+
+                                    lines key row.Actions (Option.toList row.Link))
+                                |> List.concat
+                            | RegionContent.Timeline entries ->
+                                entries
+                                |> List.mapi (fun index row -> numbered index row.Actions row.Link)
+                                |> List.concat
+                            | RegionContent.Stages stages ->
+                                stages.Steps
+                                |> List.mapi (fun index row -> numbered index row.Actions row.Link)
+                                |> List.concat
+                            | _ -> []
+
+                        lines "1" region.Actions (Option.toList region.Link) @ rows)
+
+                onDocument @ onScreen |> List.distinct
+            else
+                recommendation |> List.collect (ControlHints.action rendering)
 
         let observation =
             match document.Subject, document.Basis with
@@ -298,7 +316,7 @@ module internal ViewText =
                 ]
             | _ -> []
 
-        body @ actions @ links @ continuation @ observation
+        body @ actions @ observation
 
     let renderDocumentWithHeader options includeHeader includeDetails rendering document =
         renderDocumentCore true options includeHeader includeDetails rendering document

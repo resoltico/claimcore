@@ -6727,5 +6727,18 @@
   "input.disclosureThroughDate.label": {
     "text": "Through business date",
     "terms": []
+  },
+  "label.nextPage": {
+    "text": "Next page",
+    "terms": [],
+    "context": "Advancing a paged result set"
+  },
+  "requesterState.SIGN_IN_REQUIRED.retry": {
+    "text": "Try signing in again after this UTC time.",
+    "terms": []
+  },
+  "label.externalReferences": {
+    "text": "Policy number and insurer claim reference",
+    "terms": []
   }
 }

@@ -639,10 +639,6 @@
     "text": "이전 페이지",
     "source": "1208ec01f223"
   },
-  "ui.nextPage": {
-    "text": "다음 페이지",
-    "source": "c08ac736a5e2"
-  },
   "ui.documentPage": {
     "text": "전체 {count}페이지 중 {page}페이지",
     "source": "e80db00f5ef1"
@@ -852,5 +848,6 @@
     "text": "·",
     "source": "a137f17a19a0",
     "machineMade": true
-  }
+  },
+  "ui.nextPage": { "text": "다음 페이지", "source": "c08ac736a5e2" }
 }

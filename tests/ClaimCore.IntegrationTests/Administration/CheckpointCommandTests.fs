@@ -201,28 +201,14 @@ let private commandPath () =
             let! older = invoke [ "verify"; "--checkpoint"; file ] ExitCode.Success
             Expect.equal (kind older) "VERIFIED" "Older evidence remains valid"
 
-            for arguments, expectedKind, expectedFault in
+            for arguments in
                 [
-                    [ "verify"; "--expect"; "0:old" ], "USAGE_ERROR", None
-                    [ "rebuild"; "--expect"; "0:old" ], "USAGE_ERROR", None
-                    [ "invalidate-restored-sessions" ], "OPERATOR_FAULT", Some "INVOCATION_INVALID"
+                    [ "verify"; "--expect"; "0:old" ]
+                    [ "rebuild"; "--expect"; "0:old" ]
+                    [ "invalidate-restored-sessions" ]
                 ] do
-                let expectedExit =
-                    if expectedKind = "USAGE_ERROR" then
-                        ExitCode.Usage
-                    else
-                        ExitCode.Rejected
-
-                let! refused = invoke arguments expectedExit
-                Expect.equal (kind refused) expectedKind "Exact retired-syntax refusal"
-
-                match expectedFault with
-                | Some code ->
-                    Expect.equal
-                        (refused.GetProperty("fault").GetString())
-                        code
-                        "Typed invocation refusal"
-                | None -> ()
+                let! refused = invoke arguments ExitCode.Usage
+                Expect.equal (kind refused) "USAGE_ERROR" "Retired syntax yields structured usage"
 
             let invalid =
                 AdministrationProcess.privateText

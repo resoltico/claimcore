@@ -523,5 +523,40 @@
   "cli.browserOpenManually": {
     "text": "Abre esta dirección en tu navegador para iniciar sesión: {url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "s|sí",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "n|no",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "Ejecuta {command}.",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "El archivo no existe.",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "La ruta debe indicar un archivo normal.",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "No se pudo leer el archivo.",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "El archivo cambió mientras se leía.",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

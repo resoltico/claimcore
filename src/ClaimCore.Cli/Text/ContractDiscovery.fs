@@ -28,7 +28,7 @@ module ContractDiscovery =
         if topic = CliTopic.Help HelpTopic.Schema then
             [
                 BusinessField.IncidentCountry,
-                "ISO 3166-1 + XK + ZZ",
+                "ISO 3166-1 + XK",
                 CodeVocabularies.countryAsOf,
                 CodeVocabularies.countries
                 BusinessField.ClaimedCurrency,

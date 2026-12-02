@@ -210,7 +210,7 @@ let tests =
                     let output =
                         ReplyText.resultLinesWithDetails
                             true
-                            (RenderingContext.forLanguage "en")
+                            (RenderingContext.forLanguage "en" |> RenderingContext.withActions true)
                             None
                             (FrameResult.Reply human)
                         |> String.concat "\n"

@@ -32,6 +32,22 @@ let private jsonShapeTests () =
         (Ok())
         "JSON admission accepts the exact local shape"
 
+    let encoded = context ()
+    encoded.Request.Headers["Content-Encoding"] <- "gzip"
+    let binding = WebBindings.create origin "127.0.0.1" origin.Port
+
+    Expect.equal
+        (RequestGate.postShape binding 32 encoded)
+        (Error GateFailure.UnsupportedMediaType)
+        "A request cannot send any content encoding other than identity"
+
+    encoded.Request.Headers["Content-Encoding"] <- "identity"
+
+    Expect.equal
+        (RequestGate.postShape binding 32 encoded)
+        (Ok())
+        "An explicit identity encoding preserves the ordinary shape"
+
     let duplicateHost = context ()
 
     duplicateHost.Request.Headers["Host"] <- StringValues([| origin.Authority; origin.Authority |])

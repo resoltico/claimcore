@@ -56,6 +56,7 @@ module Grammar =
         | UsageError.InvalidCollection(flag, _)
         | UsageError.InvalidCollectionCount(flag, _, _)
         | UsageError.InvalidValue(flag, _)
+        | UsageError.InvalidValueWithReason(flag, _, _)
         | UsageError.InvalidChoice(flag, _, _)
         | UsageError.NotApplicable(flag, _)
         | UsageError.DuplicateOption flag
@@ -170,7 +171,26 @@ module Grammar =
                                     actual
                                 )
                             )
-                        | Error _ -> None, Some(UsageError.InvalidValue("--file", ""))
+                        | Error failure ->
+                            let message =
+                                match failure with
+                                | AttachmentCaptureFailure.Missing -> CliMessage.UsageFileMissing
+                                | AttachmentCaptureFailure.NotRegular ->
+                                    CliMessage.UsageFileNotRegular
+                                | AttachmentCaptureFailure.Changed -> CliMessage.UsageFileChanged
+                                | AttachmentCaptureFailure.Unreadable ->
+                                    CliMessage.UsageFileUnreadable
+                                | AttachmentCaptureFailure.TooLarge _ ->
+                                    invalidOp "Size checks are handled above."
+
+                            None,
+                            Some(
+                                UsageError.InvalidValueWithReason(
+                                    "--file",
+                                    path,
+                                    CliMessages.key message
+                                )
+                            )
                     | _ -> None, Some(UsageError.MissingOption "--file")
 
             let body =
@@ -219,7 +239,12 @@ module Grammar =
                     ))
                         .displayLocale
 
-            let rendering = RenderingContext.create language displayLocale
+            let rendering =
+                RenderingContext.create language displayLocale
+                |> Option.map (RenderingContext.withActions (options.ContainsKey "--actions"))
+
+            if format <> "text" && options.ContainsKey "--actions" then
+                problems.Add(UsageError.NotApplicable("--actions", "--format " + format))
 
             if not (List.contains displayLocale LocalizationPolicy.displayLocales) then
                 problems.Add(
@@ -517,7 +542,8 @@ module Grammar =
                 match CaseReference.parse reference with
                 | Ok _ -> Some(CaseSelector.Reference reference, attachment)
                 | Error _ ->
-                    problems.Add(UsageError.InvalidValue("CASE-REFERENCE", reference))
+                    problems.Add(QueryArguments.referenceIssue "CASE-REFERENCE" reference)
+
                     None
             | _ ->
                 problems.Add(UsageError.MissingOperand "CASE ATTACHMENT-ID")

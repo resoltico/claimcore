@@ -50,9 +50,12 @@ let private continuation () =
         {
             ActorId = ActorId.create (Guid.Parse id)
             CaseId = CaseId.create (Guid.Parse caseId)
+            CaseReference = None
             Kind = Some DisclosureKind.AttachmentPreview
             From = Some(DateTimeOffset(2026, 11, 4, 10, 30, 0, TimeSpan.Zero))
             Until = Some(DateTimeOffset(2026, 11, 4, 11, 30, 0, TimeSpan.Zero))
+            FromDate = None
+            ThroughDate = None
             AfterCursor = None
             Limit = 1
         }
@@ -120,6 +123,8 @@ let private humanTable () =
                                 }
                         }
                     ]
+                ActingAccounts = []
+                ReadableCases = []
                 NextCursor = Some "older-events"
             }
 

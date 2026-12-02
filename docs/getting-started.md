@@ -177,8 +177,10 @@ dotnet restore src/ClaimCore.Cli/ClaimCore.Cli.fsproj --locked-mode
 dotnet publish src/ClaimCore.Cli/ClaimCore.Cli.fsproj --configuration Release --no-restore \
   --output "$claimcore_source/artifacts/local-cli"
 export PATH="$claimcore_source/artifacts/local-cli:$PATH"
-export XDG_CONFIG_HOME="$claimcore_config/cli"
-export XDG_STATE_HOME="$claimcore_config/cli-state"
+claimcore() {
+  XDG_CONFIG_HOME="$claimcore_config/cli" \
+    XDG_STATE_HOME="$claimcore_config/cli-state" command claimcore "$@"
+}
 claimcore configure --show
 claimcore case list
 ```

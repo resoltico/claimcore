@@ -202,16 +202,19 @@ let private qualify example () =
                 "Relevant spelling suggestion")
 
         let lines = text.TrimEnd().Split('\n')
-        Expect.isLessThanOrEqual lines.Length 8 "Concise guidance"
 
-        if example.Message <> "unknownCommand" then
-            Expect.stringContains
-                lines[lines.Length - 1]
-                ("claimcore case " + example.Arguments[1])
-                "Only the matched synopsis follows the errors"
+        let topic =
+            if example.Arguments[1] = "closee" then
+                "close"
+            else
+                example.Arguments[1]
 
-        if example.Message <> "unknownOptionFor" then
-            Expect.equal lines.Length 2 "One problem and one synopsis/suggestion"
+        Expect.equal lines.Length 2 "One issue and one help route"
+
+        Expect.stringContains
+            lines[1]
+            ("claimcore help case " + topic)
+            "The matched command owns the help route"
 
 [<Tests>]
 let tests =
@@ -226,77 +229,55 @@ let private hostExamples =
         [ "help"; "unknown-topic" ],
         "unknownCommand",
         [ "command", "unknown-topic" ],
-        None
+        "help"
         "help selector",
         [ "help"; "case"; "bad" ],
         "unknownCommand",
         [ "command", "case bad" ],
-        None
+        "help case"
         "schema selector",
         [ "schema"; "unknown-schema" ],
         "unknownCommand",
         [ "command", "unknown-schema" ],
-        None
-        "schema options", [ "schema"; "invocation" ], "schemaOptions", [], Some "schema name"
-        "version options", [ "version"; "--bad" ], "versionOptions", [], Some "version [--json]"
-        "call invocation", [ "call"; "--retry" ], "invocation", [ "command", "call" ], Some "call"
-        "session invocation",
-        [ "batch"; "extra" ],
-        "invocation",
-        [ "command", "batch" ],
-        Some "batch"
+        "help schema"
+        "schema option",
+        [ "schema"; "invocation"; "--draft" ],
+        "unknownOptionFor",
+        [ "flag", "--draft"; "command", "schema" ],
+        "help schema"
+        "version option",
+        [ "version"; "--bad" ],
+        "unknownOptionFor",
+        [ "flag", "--bad"; "command", "version" ],
+        "help version"
+        "call option",
+        [ "call"; "--retry" ],
+        "unknownOptionFor",
+        [ "flag", "--retry"; "command", "call" ],
+        "help call"
+        "batch operand", [ "batch"; "extra" ], "extraOperand", [ "operand", "extra" ], "help batch"
     ]
 
 let private qualifyHost (arguments, key, values, syntax) () =
-
     for KeyValue(language, _) in samples do
-        let schemaSelector = List.head arguments = "schema" && key = "unknownCommand"
         let environment = Dictionary<string, string>()
-
-        if schemaSelector then
-            environment["CLAIMCORE_LANGUAGE"] <- language
-
-        let result =
-            CliOffline.invoke
-                (if schemaSelector then
-                     arguments
-                 else
-                     arguments @ [ "--language"; language ])
-                environment
-                None
+        environment["CLAIMCORE_LANGUAGE"] <- language
+        let result = CliOffline.invoke arguments environment None
 
         Expect.equal result.ExitCode 64 "Offline refusal before configuration or stdin"
         Expect.isEmpty result.StandardOutput "No request or reply is emitted"
-        let text = Encoding.UTF8.GetString result.StandardError
+        let lines = (Encoding.UTF8.GetString result.StandardError).TrimEnd().Split('\n')
+        Expect.equal lines.Length 2 "One issue and one help route"
+
+        Expect.equal
+            lines[0]
+            (expected language key values)
+            "The issue names the actual invalid input"
 
         Expect.stringContains
-            text
-            (expected language key values)
-            "Specific localized problem and original token"
-
-        match syntax with
-        | Some syntax ->
-            Expect.stringContains text ("claimcore " + syntax) "Correct host-owned syntax"
-
-            Expect.isLessThanOrEqual (text.TrimEnd().Split('\n').Length) 3 "Concise host guidance"
-        | None ->
-            Expect.stringContains
-                text
-                "claimcore help <family>"
-                "Unknown selectors retain the family repair route"
-
-            for family in [ "case"; "people"; "work"; "reminder"; "operation"; "context" ] do
-                Expect.stringContains
-                    text
-                    ("\n" + family + " — ")
-                    "Complete human family index remains available"
-
-            Expect.isFalse (text.Contains "Unknown command: .") "Unknown selector is never omitted"
-
-        for leaked in [ "Invalid Topic"; "Nederīgs Topic"; "Selector"; "Options"; "Invocation" ] do
-            Expect.isFalse
-                (text.Contains(leaked, StringComparison.Ordinal))
-                "No internal enum names"
+            lines[1]
+            ("claimcore " + syntax)
+            "The route names the owning help topic"
 
 [<Tests>]
 let hostTests =
@@ -407,18 +388,37 @@ let closedFlagsBeforeInput =
                 (context + " Refused syntax emits no request or reply"))
 
 [<Tests>]
-let missingSchemaName =
-    testCase "offline schema without a selector lists valid names" (fun () ->
+let referenceDigits =
+    testCase "reference usage distinguishes an invalid check digit from malformed syntax" (fun () ->
+        let run reference =
+            let result =
+                CliOffline.invoke
+                    [ "case"; "get"; reference; "--dry-run" ]
+                    (Dictionary<string, string>())
+                    None
 
+            Expect.equal result.ExitCode 64 "Reference is refused before a request"
+            Encoding.UTF8.GetString result.StandardError
+
+        Expect.equal
+            (run "CC-7K3M-Q8T2-PW6D-X9HR-48")
+            "Invalid value CC-7K3M-Q8T2-PW6D-X9HR-48 for --case-reference. Check the last two digits of the case reference.\nRun claimcore help case get.\n"
+            "A well-formed reference with a wrong digit receives direct repair guidance"
+
+        Expect.stringContains
+            (run "REF")
+            "Use the complete case reference"
+            "A malformed reference explains the required format")
+
+[<Tests>]
+let missingSchemaName =
+    testCase "offline schema without a selector names the operand and its help topic" (fun () ->
         let result = CliOffline.invoke [ "schema" ] (Dictionary<string, string>()) None
 
         Expect.equal result.ExitCode 64 "Missing schema selection is usage"
         Expect.isEmpty result.StandardOutput "No data output on usage failure"
-        let text = Encoding.UTF8.GetString result.StandardError
-        Expect.stringContains text "SCHEMA" "The missing operand is explicit"
 
-        for name in [ "invocation"; "response"; "recovery"; "context.request"; "context.response" ] do
-            Expect.stringContains
-                text
-                ("\n" + name + "\n")
-                "Named offline exports are discoverable")
+        Expect.equal
+            (Encoding.UTF8.GetString result.StandardError)
+            "Missing operand: SCHEMA.\nRun claimcore help schema.\n"
+            "The two-line refusal gives the specific repair command")

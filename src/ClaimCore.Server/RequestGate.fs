@@ -139,6 +139,12 @@ module RequestGate =
         |> Seq.toList
         |> HttpJson.acceptsMedia
 
+    let private identityEncoding (context: HttpContext) =
+        not (context.Request.Headers.ContainsKey "Content-Encoding")
+        || (oneHeader "Content-Encoding" context
+            |> Option.exists (fun value ->
+                String.Equals(value, "identity", StringComparison.OrdinalIgnoreCase)))
+
     let private postShapeWith acceptsMedia origin maximumBytes context =
         if not (trustedConnection origin context) then
             Error GateFailure.UntrustedConnection
@@ -146,7 +152,7 @@ module RequestGate =
             Error GateFailure.OriginRejected
         elif not (sameOriginFetch context) then
             Error GateFailure.FetchMetadataRejected
-        elif not (acceptsMedia context) then
+        elif not (identityEncoding context) || not (acceptsMedia context) then
             Error GateFailure.UnsupportedMediaType
         elif
             context.Request.ContentLength
@@ -174,7 +180,7 @@ module RequestGate =
             Error GateFailure.UntrustedConnection
         elif context.Request.Headers.ContainsKey("Origin") then
             Error GateFailure.OriginRejected
-        elif not (acceptsMedia context) then
+        elif not (identityEncoding context) || not (acceptsMedia context) then
             Error GateFailure.UnsupportedMediaType
         elif
             context.Request.ContentLength

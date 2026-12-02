@@ -521,5 +521,40 @@
   "cli.browserOpenManually": {
     "text": "Öffnen Sie zum Anmelden diese Adresse im Browser: {url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "j|ja",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "n|nein",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "Führen Sie {command} aus.",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "Die Datei existiert nicht.",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "Der Pfad muss eine reguläre Datei bezeichnen.",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "Die Datei konnte nicht gelesen werden.",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "Die Datei wurde während des Lesens geändert.",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

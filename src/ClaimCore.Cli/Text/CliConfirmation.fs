@@ -21,23 +21,23 @@ module internal CliConfirmation =
     let publicationTimeout = TimeSpan.FromSeconds 5.
 
     let confirmed language answer =
-        let words =
-            match language with
-            | "lv" -> [ "j"; "jā" ]
-            | "ar" -> [ "نعم" ]
-            | "ko" -> [ "예"; "네" ]
-            | "ja" -> [ "はい" ]
-            | "zh-Hans" -> [ "是"; "确认" ]
-            | "zh-Hant" -> [ "是"; "確認" ]
-            | "es" -> [ "s"; "sí" ]
-            | "de" -> [ "j"; "ja" ]
-            | _ -> [ "y"; "yes" ]
+        let choices =
+            [ CliMessage.ConfirmationYesWords, true; CliMessage.ConfirmationNoWords, false ]
+            |> List.collect (fun (message, consent) ->
+                MessageCatalogs.renderCli language message
+                |> fun words -> words.Split('|', StringSplitOptions.RemoveEmptyEntries)
+                |> Array.toList
+                |> List.map (fun word -> word, consent))
 
         answer
-        |> Option.exists (fun (answer: string) ->
-            words
-            |> List.exists (fun word ->
-                String.Equals(answer.Trim(), word, StringComparison.OrdinalIgnoreCase)))
+        |> Option.bind (fun (answer: string) ->
+            choices
+            |> List.tryPick (fun (word, consent) ->
+                if String.Equals(answer.Trim(), word, StringComparison.OrdinalIgnoreCase) then
+                    Some consent
+                else
+                    None))
+        |> Option.defaultValue false
 
     let private promptForTarget (console: InteractiveConsole) language shown target =
         if not console.IsInteractive then
@@ -100,3 +100,7 @@ module internal CliConfirmation =
             | OperationBinding.Case(CaseSelector.Id _, _, _, _) -> true
             | _ -> false
         | _ -> false
+
+    let needsAttachmentAcknowledgement invocation =
+        Frames.value Api.operationExecute invocation
+        |> Option.exists (fun input -> CommandGrammar.attachmentTransfer (TaskId.token input.Task))

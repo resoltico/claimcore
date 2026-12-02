@@ -17,21 +17,37 @@ module UsageText =
         else
             message language (CliMessage.InvalidChoice(flag, value, String.concat "|" allowed))
 
-    let private line language =
-        function
-        | UsageError.UnknownCommand(command, _) ->
-            message language (CliMessage.UnknownCommand command)
-        | UsageError.UnknownOption(flag, suggestion) ->
-            message language (CliMessage.UnknownOption flag)
+    let private line language command =
+        let suggest detail suggestion =
+            detail
             + (suggestion
                |> Option.map (fun suggestion ->
                    " " + message language (CliMessage.Suggestion suggestion))
                |> Option.defaultValue "")
+
+        function
+        | UsageError.UnknownCommand(value, suggestions) ->
+            suggest
+                (message language (CliMessage.UnknownCommand value))
+                (suggestions
+                 |> List.tryHead
+                 |> Option.map (fun value -> CliIdentity.programName + " " + value))
+        | UsageError.UnknownOption(flag, suggestion) ->
+            let issue =
+                match command with
+                | Some command -> CliMessage.UnknownOptionFor(flag, command)
+                | None -> CliMessage.UnknownOption flag
+
+            suggest (message language issue) suggestion
         | UsageError.MissingOption flag -> message language (CliMessage.MissingOption flag)
         | UsageError.MissingOperand operand -> message language (CliMessage.MissingOperand operand)
         | UsageError.ExtraOperand operand -> message language (CliMessage.ExtraOperand operand)
         | UsageError.InvalidValue(flag, value) ->
             message language (CliMessage.InvalidValue(flag, value))
+        | UsageError.InvalidValueWithReason(flag, value, reason) ->
+            message language (CliMessage.InvalidValue(flag, value))
+            + " "
+            + MessageCatalogs.render language reason Map.empty
         | UsageError.InvalidInteger(flag, value) ->
             message language (CliMessage.InvalidInteger(flag, value))
         | UsageError.InvalidUuid flag -> message language (CliMessage.InvalidUuid flag)
@@ -69,107 +85,30 @@ module UsageText =
         | UsageError.UnknownTopic _ -> message language CliMessage.UnknownHelpTopic
 
     let render language arguments errors =
-        let matched = CommandGrammar.tryOperation arguments
+        let matched =
+            CommandGrammar.tryOperation arguments
+            |> Option.orElseWith (fun () -> CommandGrammar.tryBinaryRead arguments)
 
-        let hints =
-            match matched with
-            | Some entry ->
-                [
-                    message
-                        language
-                        (CliMessage.Synopsis(
-                            CliIdentity.programName
-                            + " "
-                            + CommandGrammar.synopsisForDraft
-                                (VerbOptions.hasOption "--dry-run" arguments)
-                                entry
-                        ))
-                ]
-            | None ->
-                let suggestions =
-                    errors
-                    |> List.collect (function
-                        | UsageError.UnknownCommand(_, suggestions) -> suggestions
-                        | _ -> [])
-                    |> List.distinct
+        let matchedWords = matched |> Option.map (CommandGrammar.words >> String.concat " ")
 
-                if List.isEmpty suggestions then
-                    [ MessageCatalogs.help language (CliTopic.Help HelpTopic.Overview) ]
-                else
-                    suggestions
-                    |> List.map (fun suggestion ->
-                        message
-                            language
-                            (CliMessage.Suggestion(CliIdentity.programName + " " + suggestion)))
+        let topic =
+            match matchedWords, arguments with
+            | Some words, _ -> Some words
+            | None, "help" :: family :: _ when List.contains family CommandGrammar.families ->
+                Some family
+            | None, head :: _ when head <> "help" && (CliCommand.parse head).IsSome -> Some head
+            | _ ->
+                errors
+                |> List.tryPick (function
+                    | UsageError.UnknownCommand(_, suggestion :: _) -> Some suggestion
+                    | _ -> None)
 
-        let problem issue =
-            match matched, issue with
-            | Some entry, UsageError.UnknownOption(flag, suggestion) ->
-                message
-                    language
-                    (CliMessage.UnknownOptionFor(
-                        flag,
-                        String.concat " " (CommandGrammar.words entry)
-                    ))
-                + (suggestion
-                   |> Option.map (fun value -> " " + message language (CliMessage.Suggestion value))
-                   |> Option.defaultValue "")
-            | _ -> line language issue
+        let helpCommand =
+            [ yield CliIdentity.programName; yield "help"; yield! Option.toList topic ]
+            |> String.concat " "
 
-        String.concat "\n" ((errors |> List.map (problem >> TerminalText.data)) @ hints)
-        + "\n"
+        let help = message language (CliMessage.RunHelp helpCommand)
+        let problems = errors |> List.map (line language topic >> TerminalText.data)
+        String.concat "\n" (problems @ [ help ]) + "\n"
 
-    let private host language arguments issue =
-        let commandText = List.tryHead arguments |> Option.defaultValue "help"
-        let command = CliCommand.parse commandText
-
-        let problem =
-            match command, issue with
-            | Some CliCommand.Help, UsageError.UnknownTopic _ -> CliMessage.UnknownHelpTopic
-            | Some CliCommand.Help, _ -> CliMessage.InvalidHelpOptions
-            | Some CliCommand.Schema, UsageError.MissingOperand operand ->
-                CliMessage.MissingOperand operand
-            | Some CliCommand.Schema, UsageError.UnknownCommand _ ->
-                CliMessage.InvalidSchemaSelector
-            | Some CliCommand.Schema, _ -> CliMessage.InvalidSchemaOptions
-            | Some CliCommand.Version, _ -> CliMessage.InvalidVersionOptions
-            | Some CliCommand.Configure, UsageError.NotApplicable("--show", "shell") ->
-                CliMessage.ConfigureShowFromShell "claimcore configure --show"
-            | Some CliCommand.Configure, _ -> CliMessage.InvalidConfigureOptions
-            | _ -> CliMessage.InvalidInvocation commandText
-
-        let hints =
-            CliCommands.synopses (Option.defaultValue CliCommand.Help command)
-            |> List.map (fun syntax ->
-                message language (CliMessage.Synopsis(CliIdentity.programName + " " + syntax)))
-
-        let hints =
-            match command, issue with
-            | Some CliCommand.Schema, UsageError.MissingOperand _ -> hints @ CliSchemas.names
-            | _ -> hints
-
-        let details =
-            match command, issue with
-            | Some CliCommand.Schema, UsageError.UnknownCommand _ ->
-                [ TerminalText.data (line language issue) ]
-            | _ -> []
-
-        let diagnosis =
-            match command with
-            | Some CliCommand.Recovery -> line language issue
-            | _ -> message language problem
-
-        String.concat "\n" (TerminalText.data diagnosis :: (details @ hints)) + "\n"
-
-    let renderHost language arguments issue =
-        match List.tryHead arguments |> Option.bind CliCommand.parse, issue with
-        | Some CliCommand.Recovery, _ -> host language arguments issue
-        | Some CliCommand.Schema, UsageError.UnknownCommand _ ->
-            render language arguments [ issue ]
-            + message language (CliMessage.Suggestion(CliIdentity.programName + " help schema"))
-            + "\n"
-        | _, (UsageError.UnknownCommand _ | UsageError.UnknownOption _) ->
-            render language arguments [ issue ]
-        | _, UsageError.UnknownTopic topic ->
-            render language arguments [ UsageError.UnknownCommand(topic, []) ]
-        | _ -> host language arguments issue
+    let renderHost language arguments issue = render language arguments [ issue ]

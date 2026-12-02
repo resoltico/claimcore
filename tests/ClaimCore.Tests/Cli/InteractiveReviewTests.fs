@@ -420,7 +420,10 @@ let tests =
                             [ "case"; "open" ]
                             @ CliExamples.registrationArguments DomainInputs.registration
 
-                        Expect.equal (run arguments h) 0 "Human completion"
+                        Expect.equal
+                            (run arguments h)
+                            (if executed then 0 else 130)
+                            "Exit identifies execution or decline"
 
                         let expected =
                             [ "context"; "operation.preview" ]
@@ -503,8 +506,8 @@ let tests =
 
                     Expect.equal
                         (run [ "case"; "erase"; "CC-5NRH-CGNQ-4TR4-80B2-30" ] h)
-                        0
-                        "Human completion"
+                        (if executed then 0 else 130)
+                        "Exit identifies execution or decline"
 
                     Expect.equal
                         (endpoints h |> List.contains "operation.execute")
@@ -520,8 +523,8 @@ let tests =
 
                 Expect.equal
                     (run [ "case"; "close"; "--outcome"; "other"; "CC-5NRH-CGNQ-4TR4-80B2-30" ] h)
-                    0
-                    "Decline is a completed human choice"
+                    130
+                    "Decline has the cancellation exit status"
 
                 Expect.equal
                     (endpoints h)
@@ -1124,7 +1127,10 @@ let reminderReviewDetails =
                                     CancellationToken.None
                                 |> fun task -> task.GetAwaiter().GetResult()
 
-                            Expect.equal code 0 "The real interactive verb completes"
+                            Expect.equal
+                                code
+                                (if consent then 0 else 130)
+                                "Exit identifies execution or decline"
 
                             Expect.equal
                                 prompts

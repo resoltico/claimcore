@@ -36,6 +36,7 @@ let private document actor =
         {
             Requester = RequesterState.Active actor
             TerminationScope = None
+            SignInRetryAt = None
         }
 
 [<Tests>]
@@ -66,6 +67,34 @@ let tests =
                     (Codec.encode HumanDocumentCodecs.document value
                      |> Codec.decode 65536 HumanDocumentCodecs.document)
                     "Boundary")
+            testCase "retry guidance preserves the UTC second for a short sign-in window" (fun () ->
+                let instant = System.DateTimeOffset(2026, 12, 2, 9, 0, 5, System.TimeSpan.Zero)
+
+                let value =
+                    ContextScreen.document
+                        {
+                            Requester = RequesterState.SignInRequired
+                            TerminationScope = None
+                            SignInRetryAt = Some instant
+                        }
+
+                let notice =
+                    value.Screen.Regions
+                    |> List.collect (fun region ->
+                        match region.Content with
+                        | RegionContent.Notice notices -> notices
+                        | _ -> [])
+                    |> List.exactlyOne
+
+                Expect.equal
+                    notice.MessageId
+                    "requesterState.SIGN_IN_REQUIRED.retry"
+                    "The notice owns the guidance"
+
+                Expect.equal
+                    notice.Reason
+                    (Some(PresentedValue.Text "2026-12-02T09:00:05Z"))
+                    "The retry second is visible, including in the minute it started")
             testCase "maintenance removes authoring seeds and retains its Core notice" (fun () ->
                 let manager =
                     { actor with

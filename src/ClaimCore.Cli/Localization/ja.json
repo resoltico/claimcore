@@ -523,5 +523,40 @@
   "cli.browserOpenManually": {
     "text": "サインインするには、ブラウザーでこのアドレスを開いてください：{url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "はい",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "いいえ",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "{command} を実行してください。",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "ファイルが存在しません。",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "通常のファイルを指定してください。",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "ファイルを読み込めませんでした。",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "読み込み中にファイルが変わりました。",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

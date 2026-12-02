@@ -11,6 +11,15 @@ open ClaimCore.Json
 
 /// Query and command arguments follow their declarations; the endpoint codec admits the typed request.
 module internal QueryArguments =
+    let referenceIssue flag value =
+        let reason =
+            if CaseReference.hasWrongCheckDigits value then
+                "notice.caseReferenceCheckDigits"
+            else
+                "diagnostic.REFERENCE_FORMAT"
+
+        UsageError.InvalidValueWithReason(flag, value, reason)
+
     let build
         entry
         allocate
@@ -124,7 +133,8 @@ module internal QueryArguments =
                     match CaseReference.parse value with
                     | Ok _ -> Some(RequestCodecs.caseSelector.Write(CaseSelector.Reference value))
                     | Error _ ->
-                        problems.Add(UsageError.InvalidValue(flag name, value))
+                        problems.Add(referenceIssue (flag name) value)
+
                         None
                 | TaskInputId.ActorId
                 | TaskInputId.ResponsibleActorFilter
@@ -254,6 +264,15 @@ module internal QueryArguments =
                         ))
 
                 match argument with
+                | Some((TaskInputId.CaseDate _ | TaskInputId.DisclosureFromDate | TaskInputId.DisclosureThroughDate) as input,
+                       value) ->
+                    problems.Add(
+                        UsageError.InvalidValueWithReason(
+                            flag input,
+                            value,
+                            "diagnostic.CALENDAR_DATE_REQUIRED"
+                        )
+                    )
                 | Some(input, value) -> problems.Add(UsageError.InvalidValue(flag input, value))
                 | None -> problems.Add(UsageError.InvalidValue("command", problem.Reason))
 

@@ -201,8 +201,8 @@ let tests =
                                 failtest "Expected only a typed, local size refusal from the CLI."
 
                             match AttachmentFiles.capture (path + ".missing") with
-                            | Error AttachmentCaptureFailure.Unreadable -> ()
-                            | _ -> failtest "The missing source was not reported as unreadable."
+                            | Error AttachmentCaptureFailure.Missing -> ()
+                            | _ -> failtest "The missing source was not reported as missing."
                         finally
                             directory.Delete true)
             testCase "opening a FIFO without a writer completes and rejects the handle" (fun () ->

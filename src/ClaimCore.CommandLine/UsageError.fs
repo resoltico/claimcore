@@ -23,6 +23,7 @@ type UsageError =
     | MissingOperand of operand: string
     | ExtraOperand of operand: string
     | InvalidValue of flag: string * value: string
+    | InvalidValueWithReason of flag: string * value: string * reason: string
     | InvalidInteger of flag: string * value: string
     | InvalidRange of flag: string * value: string * minimum: int64 * maximum: int64
     | InvalidUuid of flag: string
@@ -94,6 +95,18 @@ module UsageError =
                 (record (fun flag value -> flag, value)
                  |> field "flag" fst text
                  |> field "value" snd text)
+            variant
+                "INVALID_VALUE_WITH_REASON"
+                (fun (flag, value, reason) ->
+                    UsageError.InvalidValueWithReason(flag, value, reason))
+                (function
+                | UsageError.InvalidValueWithReason(flag, value, reason) ->
+                    Some(flag, value, reason)
+                | _ -> None)
+                (record (fun flag value reason -> flag, value, reason)
+                 |> field "flag" (fun (flag, _, _) -> flag) text
+                 |> field "value" (fun (_, value, _) -> value) text
+                 |> field "reason" (fun (_, _, reason) -> reason) text)
             variant
                 "INVALID_CHOICE"
                 UsageError.InvalidChoice

@@ -521,5 +521,40 @@
   "cli.browserOpenManually": {
     "text": "로그인하려면 브라우저에서 이 주소를 여세요: {url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "예|네",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "아니요",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "{command} 명령을 실행하세요.",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "파일이 없습니다.",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "경로는 일반 파일을 가리켜야 합니다.",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "파일을 읽을 수 없습니다.",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "읽는 동안 파일이 변경되었습니다.",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

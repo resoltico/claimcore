@@ -529,13 +529,15 @@ module ResponseCodecs =
         |> named "SessionTerminationScope"
 
     let contextReply =
-        record (fun requester scope ->
+        record (fun requester scope retryAt ->
             {
                 ContextReply.Requester = requester
                 TerminationScope = scope
+                SignInRetryAt = retryAt
             })
         |> field "requester" _.Requester requesterState
         |> optionalField "terminationScope" _.TerminationScope terminationScope
+        |> optionalField "signInRetryAt" _.SignInRetryAt instant
         |> build
         |> named "RequesterContext"
 

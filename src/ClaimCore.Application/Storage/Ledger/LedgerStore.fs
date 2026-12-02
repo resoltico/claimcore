@@ -56,7 +56,7 @@ type internal LedgerStore
                             tx.CancellationToken
 
                     tx.Credential <- query.Credential
-                    let! usable = Credentials.admits tx query.Principal
+                    let! usable, retryAt = Credentials.contextAdmission tx query.Principal
 
                     let! association =
                         PersonAcquisition.association tx query.Principal facts.People.Actor
@@ -83,6 +83,7 @@ type internal LedgerStore
                             Association = association
                             RequestPending = pending
                             CredentialUsable = usable
+                            CredentialRetryAt = retryAt
                             AuthorityVersion = authorityVersion
                             ObservedAt = observedAt
                         }

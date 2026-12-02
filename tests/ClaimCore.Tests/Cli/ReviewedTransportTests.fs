@@ -525,6 +525,7 @@ let tests =
                                             {
                                                 Requester = RequesterState.SignInRequired
                                                 TerminationScope = None
+                                                SignInRetryAt = None
                                             }
                                     ))
                             )

@@ -131,6 +131,7 @@ module ScalarGuidance =
 
         match input with
         | TaskInputId.Target(InputTarget.Field field) -> forField field |> Option.get
+        | TaskInputId.DisclosureCaseReference -> forField BusinessField.CaseReference |> Option.get
         | TaskInputId.Target InputTarget.Reason -> forReason
         | TaskInputId.Target InputTarget.Text -> forSearchText
         | TaskInputId.Target InputTarget.DirectorySearch ->

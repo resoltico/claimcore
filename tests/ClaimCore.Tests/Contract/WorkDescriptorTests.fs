@@ -121,9 +121,12 @@ let tests =
                     for language, observations in
                         [
                             "en", [ "4 Nov 2026 14:00 +02:00" ]
-                            "lv", [ "4 nov. 2026 14:00 +02:00" ]
+                            "lv", [ "2026. gada 4. nov. 14:00 +02:00" ]
                             "ar",
-                            [ "4 نوفمبر 2026 2:00\u00a0م +02:00"; "4 نوفمبر 2026 2:00 م +02:00" ]
+                            [
+                                "04\u200f/11\u200f/2026 2:00\u00a0م +02:00"
+                                "04\u200f/11\u200f/2026 2:00 م +02:00"
+                            ]
                         ] do
                         let output =
                             TextObservation.line (RenderingContext.forLanguage language) basis
