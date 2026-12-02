@@ -172,3 +172,24 @@ for (const [entered, input, expected] of [
     expect(accepted.fields.registration.insurerClaimReference).toBe("Synthetic insurer");
   });
 }
+
+test("an untouched case amendment shows its seeds and receives NO_CHANGES", async ({ page }) => {
+  await openAuthenticated(page);
+  await openCase(page, `UNCHANGED-${randomUUID().slice(0, 8)}`);
+  await startAct(page, "case.amendRegistration", "en");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("textbox", { name: "Policy number" })).toHaveValue(
+    "Synthetic claimant",
+  );
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  const pending = await pauseJsonReply(page, "operation.preview");
+  await dialog.getByRole("button", { name: "Review changes", exact: true }).click();
+  const observed = await pending.ready;
+  expect(JSON.parse(observed.bytes.toString("utf8"))).toMatchObject({ inputs: {} });
+  expect(observed.reply.outcome).toMatchObject({
+    kind: "REJECTED",
+    rejection: { advice: { message: { messageId: "diagnostic.NO_CHANGES" } } },
+  });
+  pending.release();
+  await expect(dialog.getByRole("alert")).toContainText("Change at least one value.");
+});

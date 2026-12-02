@@ -2,7 +2,7 @@
   .case-notes,
   .case-notes .section-card-body {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--case-section-gap, var(--space-3));
   }
   .note-composer {
     display: grid;

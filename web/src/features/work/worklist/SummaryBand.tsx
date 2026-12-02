@@ -17,7 +17,12 @@ import { isTerm, isVocabulary } from "../../../presentation/terms";
 import { NoticeView } from "../../../presentation/Message";
 import { useRequesterContext } from "../../../hooks/useRequesterContext";
 import { useSessionContext } from "../../../session/SessionContext";
-import { parseWorklistQuery, worklistPath, worklistSelectionInput, reportDateFields } from "../../../routing/worklistQuery";
+import {
+  parseWorklistQuery,
+  worklistPath,
+  worklistSelectionInput,
+  reportDateFields,
+} from "../../../routing/worklistQuery";
 import { CaseSelectionRecovery } from "./CaseSelectionRecovery";
 import { navigate, routeRevisionSnapshot, subscribeRoute } from "../../../routing/navigation";
 import { followLink } from "../../../routing/followLink";
@@ -205,7 +210,19 @@ const ReportSelection = ({ selection }: { selection: CaseSummarySelection }) => 
         {items.map(({ key, label, values }) => (
           <div key={key}>
             <dt>{label}</dt>
-            <dd>{values.length === 1 ? <bdi>{values[0]}</bdi> : <ul>{values.map((value) => <li key={value}><bdi>{value}</bdi></li>)}</ul>}</dd>
+            <dd>
+              {values.length === 1 ? (
+                <bdi>{values[0]}</bdi>
+              ) : (
+                <ul>
+                  {values.map((value) => (
+                    <li key={value}>
+                      <bdi>{value}</bdi>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
           </div>
         ))}
       </dl>
@@ -250,13 +267,13 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
           setFilters(next);
           setSearch(next.text ?? "");
         }}
-        exportAction={
+        additionalFilters={
           <>
             <Select
               label={p.text("input.caseView.label")}
               value={filters.view ?? "ALL"}
-              options={queryInput(apiEndpoints.caseList, "input:caseView").choices
-                .filter((value) => isTerm("caseView", value))
+              options={queryInput(apiEndpoints.caseList, "input:caseView")
+                .choices.filter((value) => isTerm("caseView", value))
                 .map((value) => ({ value, label: p.term("caseView", value) }))}
               onChange={(value) => {
                 if (isTerm("caseView", value)) {
@@ -264,14 +281,14 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
                 }
               }}
             />
-              <Select
-                label={renderCatalogKey(p, grouping.labelId)}
-                options={options}
-                value={groupBy ?? ""}
-                onChange={(value) => {
-                  setGroupBy(isTerm("caseGrouping", value) ? value : undefined);
-                }}
-              />
+            <Select
+              label={renderCatalogKey(p, grouping.labelId)}
+              options={options}
+              value={groupBy ?? ""}
+              onChange={(value) => {
+                setGroupBy(isTerm("caseGrouping", value) ? value : undefined);
+              }}
+            />
           </>
         }
       />

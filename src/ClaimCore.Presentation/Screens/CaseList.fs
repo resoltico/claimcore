@@ -60,7 +60,7 @@ module CaseListScreen =
                     (fun row ->
                         CaseState.fields row.State
                         |> Option.bind read
-                        |> optional (Identifier.format >> PresentedValue.Text))
+                        |> optional (Identifier.format >> PresentedValue.Identifier))
             for field, prominence, measure in
                 [
                     BusinessField.ClaimedAmount,
