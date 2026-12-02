@@ -331,7 +331,7 @@
     "source": "19e82138c35f"
   },
   "attention.NO_PENDING_REMINDER.label": {
-    "text": "Kein nächste Wiedervorlage",
+    "text": "Keine nächste Wiedervorlage",
     "source": "6b50d5836921",
     "machineMade": true
   },
@@ -1329,7 +1329,7 @@
     "source": "c1ebc7817870"
   },
   "view.NO_PENDING_REMINDER.label": {
-    "text": "Kein nächste Wiedervorlage",
+    "text": "Keine nächste Wiedervorlage",
     "source": "6b50d5836921",
     "machineMade": true
   },
