@@ -301,12 +301,18 @@ let internal permissions fixture =
                     }
                 ))
 
-        for denied in [ handler; scoped; principal "history-unknown" ] do
+        for denied, refusal in
+            [
+                handler, AccessRefusal.NotAuthorized Capability.ReadAccess
+                scoped, AccessRefusal.NotAuthorized Capability.ReadAccess
+                principal "history-unknown",
+                AccessRefusal.RequesterNotActive RequesterKind.NotRegistered
+            ] do
             let! result = read (core fixture denied) None (Some "malformed") 1
 
             Expect.equal
                 result
-                (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                (Outcome.Rejected(Refusal.Access refusal))
                 "Installation ReadAccess is checked before cursor interpretation"
 
         let viewer = core fixture auditor
@@ -331,7 +337,9 @@ let internal permissions fixture =
 
         Expect.equal
             revoked
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "A continuation never retains a revoked permission"
 
         let! malformed = read owner None (Some "malformed") 1

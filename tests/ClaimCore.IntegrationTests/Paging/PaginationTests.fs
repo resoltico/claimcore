@@ -116,7 +116,9 @@ let private revocation (database: PostgresFixture.Database) =
 
         Expect.equal
             next
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Current grants are rechecked at the real database boundary"
     }
 

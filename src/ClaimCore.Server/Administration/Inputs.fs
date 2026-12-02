@@ -189,6 +189,24 @@ module Inputs =
         else
             Error(UsageError.NotApplicable("arguments", "command"))
 
+    let private ownerPrincipal issuer subject =
+        match PrincipalKey.issuerProblem issuer with
+        | Some problem ->
+            (match problem with
+             | IssuerProblem.Required -> OperatorFault.OwnerIssuerRequired
+             | IssuerProblem.TooLong -> OperatorFault.OwnerIssuerTooLong
+             | IssuerProblem.InvalidCharacters -> OperatorFault.OwnerIssuerInvalidCharacters
+             | IssuerProblem.AbsoluteHttpsRequired -> OperatorFault.OwnerIssuerAbsoluteHttpsRequired
+             | IssuerProblem.UserInformationQueryOrFragment ->
+                 OperatorFault.OwnerIssuerUserInformationQueryOrFragment
+             | IssuerProblem.OriginSlashRequired -> OperatorFault.OwnerIssuerOriginSlashRequired
+             | IssuerProblem.NonCanonical -> OperatorFault.OwnerIssuerNonCanonical)
+            |> OperatorProblem
+            |> Error
+        | None ->
+            PrincipalKey.human issuer subject
+            |> Result.mapError (fun _ -> OperatorProblem OperatorFault.OwnerSignInIdInvalid)
+
     let private ownerValueFlags =
         [ "--owner-issuer"; "--owner-subject"; "--owner-name"; "--owner-contact" ]
 
@@ -226,18 +244,17 @@ module Inputs =
             | flag :: _ -> Error(UsageError.UnknownOption(flag, None))
 
         match arguments with
-        | [] -> Error(UsageError.MissingOperand "TIME_ZONE")
+        | [] -> Error(UsageProblem(UsageError.MissingOperand "TIME_ZONE"))
         | zone :: flags ->
             options Map.empty [] false flags
+            |> Result.mapError UsageProblem
             |> Result.bind (fun (values, roles, skipExisting) ->
                 match
                     [ "--owner-issuer"; "--owner-subject"; "--owner-name" ]
                     |> List.tryFind (fun flag -> not (Map.containsKey flag values))
                 with
-                | Some flag -> Error(UsageError.MissingOption flag)
+                | Some flag -> Error(UsageProblem(UsageError.MissingOption flag))
                 | None ->
-                    let issuer, subject = values["--owner-issuer"], values["--owner-subject"]
-
                     let profile =
                         {
                             ActorProfileInput.DisplayName = values["--owner-name"]
@@ -245,35 +262,22 @@ module Inputs =
                             Contact = Map.tryFind "--owner-contact" values
                         }
 
-                    match PrincipalKey.human issuer subject, ActorProfile.parse profile with
-                    | Ok principal, Ok _ ->
-                        Ok(
-                            Initialize(
-                                zone,
-                                {
-                                    Principal = principal
-                                    Profile = profile
-                                    Roles = roles
-                                },
-                                skipExisting
+                    ownerPrincipal values["--owner-issuer"] values["--owner-subject"]
+                    |> Result.bind (fun principal ->
+                        match ActorProfile.parse profile with
+                        | Ok _ ->
+                            Ok(
+                                Initialize(
+                                    zone,
+                                    {
+                                        Principal = principal
+                                        Profile = profile
+                                        Roles = roles
+                                    },
+                                    skipExisting
+                                )
                             )
-                        )
-                    | Error _, _ ->
-                        let flag =
-                            if PrincipalKey.human issuer "owner" |> Result.isError then
-                                "--owner-issuer"
-                            else
-                                "--owner-subject"
-
-                        Error(UsageError.InvalidValue(flag, values[flag]))
-                    | _, Error issues ->
-                        let flag =
-                            if fst issues.Head = ActorProfileField.Contact then
-                                "--owner-contact"
-                            else
-                                "--owner-name"
-
-                        Error(UsageError.InvalidValue(flag, values[flag])))
+                        | Error _ -> Error(OperatorProblem OperatorFault.InitialOwnerInvalid)))
 
     let private recoverOwner arguments =
         let allowed = [ "--owner-issuer"; "--owner-subject"; "--owner-name"; "--actor-id" ]
@@ -292,32 +296,33 @@ module Inputs =
             | flag :: _ -> Error(UsageError.UnknownOption(flag, None))
 
         options Map.empty arguments
+        |> Result.mapError UsageProblem
         |> Result.bind (fun values ->
             match Map.tryFind "--owner-issuer" values, Map.tryFind "--owner-subject" values with
-            | None, _ -> Error(UsageError.MissingOption "--owner-issuer")
-            | _, None -> Error(UsageError.MissingOption "--owner-subject")
+            | None, _ -> Error(UsageProblem(UsageError.MissingOption "--owner-issuer"))
+            | _, None -> Error(UsageProblem(UsageError.MissingOption "--owner-subject"))
             | Some issuer, Some subject ->
-                let name = Map.tryFind "--owner-name" values
+                ownerPrincipal issuer subject
+                |> Result.bind (fun principal ->
+                    let actor =
+                        Map.tryFind "--actor-id" values
+                        |> Option.map (fun raw ->
+                            match Guid.TryParseExact(raw, "D") with
+                            | true, value -> ActorId.create value
+                            | _ -> None)
 
-                let actor =
-                    Map.tryFind "--actor-id" values
-                    |> Option.map (fun raw ->
-                        match Guid.TryParseExact(raw, "D") with
-                        | true, value -> ActorId.create value
-                        | _ -> None)
-
-                match PrincipalKey.human issuer subject, actor with
-                | Ok principal, (None | Some(Some _)) ->
-                    Ok(
-                        RecoverOwner
-                            {
-                                Principal = principal
-                                ActorId = Option.flatten actor
-                                Name = name
-                            }
-                    )
-                | _ ->
-                    Error(UsageError.InvalidValue("--owner-issuer/--owner-subject/--actor-id", "")))
+                    match actor with
+                    | None
+                    | Some(Some _) ->
+                        Ok(
+                            RecoverOwner
+                                {
+                                    Principal = principal
+                                    ActorId = Option.flatten actor
+                                    Name = Map.tryFind "--owner-name" values
+                                }
+                        )
+                    | Some None -> Error(OperatorProblem OperatorFault.OwnerRecoveryRefused)))
 
     let private verify arguments =
         match arguments with
@@ -410,8 +415,8 @@ module Inputs =
         | CommandName.Help -> noArguments Help arguments |> usage
         | CommandName.Version when arguments = [ "--json" ] -> Ok Version
         | CommandName.Version -> noArguments Version arguments |> usage
-        | CommandName.Initialize -> initialize arguments |> usage
-        | CommandName.RecoverOwner -> recoverOwner arguments |> usage
+        | CommandName.Initialize -> initialize arguments
+        | CommandName.RecoverOwner -> recoverOwner arguments
         | CommandName.RotateMasterKey ->
             match arguments with
             | [ "--new-key-file"; path ] -> Ok(RotateMasterKey path)
@@ -465,8 +470,6 @@ module Inputs =
                         name = CommandName.Initialize
                         ->
                         CommandInputFailure.Operator OperatorFault.InitialOwnerInvalid
-                    | UsageProblem(UsageError.InvalidValue _) when name = CommandName.RecoverOwner ->
-                        CommandInputFailure.Operator OperatorFault.OwnerRecoveryRefused
                     | UsageProblem(UsageError.UnknownOption _ | UsageError.ExtraOperand _ | UsageError.UnknownTopic _) ->
                         CommandInputFailure.Operator OperatorFault.InvocationInvalid
                     | UsageProblem issue ->

@@ -215,8 +215,34 @@ let private publishedFaults () =
                         "--owner-name"
                         "Owner"
                     ]
-                    "INITIAL_OWNER_INVALID"
+                    "OWNER_ISSUER_ABSOLUTE_HTTPS_REQUIRED"
                     ExitCode.Rejected
+
+            for command in [ [ "initialize"; "Etc/UTC" ]; [ "recover-owner" ] ] do
+                for issuer, subject, expected in
+                    [
+                        "https://issuer.example", "owner", "OWNER_ISSUER_ORIGIN_SLASH_REQUIRED"
+                        "http://issuer.example/", "owner", "OWNER_ISSUER_ABSOLUTE_HTTPS_REQUIRED"
+                        "https://issuer.example/?q=a",
+                        "owner",
+                        "OWNER_ISSUER_USER_INFORMATION_QUERY_OR_FRAGMENT"
+                        "https://ISSUER.example/", "owner", "OWNER_ISSUER_NON_CANONICAL"
+                        "https://issuer.example/", "owner\t", "OWNER_SIGN_IN_ID_INVALID"
+                    ] do
+                    do!
+                        fault
+                            connection
+                            (command
+                             @ [
+                                 "--owner-issuer"
+                                 issuer
+                                 "--owner-subject"
+                                 subject
+                                 "--owner-name"
+                                 "Owner"
+                             ])
+                            expected
+                            ExitCode.Rejected
 
             do!
                 fault

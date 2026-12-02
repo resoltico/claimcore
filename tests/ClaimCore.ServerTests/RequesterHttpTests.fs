@@ -76,7 +76,7 @@ let private claimsReachContext () =
         Expect.equal
             (requester.GetProperty("kind").GetString())
             "NOT_REGISTERED"
-            "Only context reveals caller registration state"
+            "Own context identifies the caller registration state"
 
         Expect.equal
             (requester.GetProperty("claims").GetProperty("name").GetString())
@@ -97,8 +97,17 @@ let private claimsReachContext () =
                 .GetProperty("rejection")
                 .GetProperty("code")
                 .GetString())
-            "RESOURCE_UNAVAILABLE"
+            "REQUESTER_NOT_ACTIVE"
             "Own context hints do not grant request-directory access"
+
+        Expect.equal
+            (failure.RootElement
+                .GetProperty("outcome")
+                .GetProperty("rejection")
+                .GetProperty("state")
+                .GetString())
+            "NOT_REGISTERED"
+            "The refusal carries the same caller state as context"
     }
 
 let private activeIssuer () =

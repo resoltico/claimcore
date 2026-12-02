@@ -215,7 +215,9 @@ let private disclosureAndErasure (database: PostgresFixture.Database) =
 
         Expect.equal
             hiddenEqual.Outcome
-            (ExecuteResult.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (ExecuteResult.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Unauthorized equivalent content is opaque"
 
         Expect.equal

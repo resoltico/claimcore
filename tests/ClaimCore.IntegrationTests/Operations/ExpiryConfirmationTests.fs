@@ -248,7 +248,8 @@ let private confirmed () =
              |> sync)
                 .Outcome
         with
-        | ExecuteResult.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable) -> ()
+        | ExecuteResult.Rejected(Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NotRegistered)) ->
+            ()
         | other -> failtestf "Clock diagnostic must not precede account privacy: %A" other
 
         Expect.equal (frontier database) (Some future) "Refusals and replays never lower frontier"

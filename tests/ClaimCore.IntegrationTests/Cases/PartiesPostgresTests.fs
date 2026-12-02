@@ -30,8 +30,7 @@ let private integration (database: PostgresFixture.Database) =
         let fixture = database.Fixture
         let! owner = populated database
 
-        for operation, role in
-            [ 668, Role.PaymentRecorder; 669, Role.DataSteward; 670, Role.Auditor ] do
+        for operation, role in [ 669, Role.DataSteward; 670, Role.Auditor ] do
             let! grant =
                 grant
                     owner

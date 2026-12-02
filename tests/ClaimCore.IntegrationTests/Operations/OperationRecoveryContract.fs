@@ -105,6 +105,29 @@ let internal rolelessAuthorship fixture =
                 }
                 CancellationToken.None
 
+        Expect.equal
+            known.Outcome
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
+            "Prior authorship does not grant lookup access to a roleless requester"
+
+        let! unrelated =
+            grant
+                owner
+                (id fixture 22)
+                target
+                {
+                    Role = Role.Owner
+                    Scope = GrantTarget.Installation
+                }
+                true
+
+        acceptedPeople unrelated
+
+        let! known =
+            Service.operationGet passive { OperationId = id fixture 20 } CancellationToken.None
+
         match known.Outcome with
         | Outcome.Succeeded(OperationLookupResult.Accepted(receipt, true)) ->
             Expect.equal
@@ -117,9 +140,9 @@ let internal rolelessAuthorship fixture =
                 Expect.equal
                     value.Snapshot
                     SnapshotDisclosure.Withheld
-                    "Roleless authors get metadata without current case content"
+                    "Active authors without case access get metadata without case content"
             | _ -> failtest "Expected the author's case receipt"
-        | _ -> failtest "A valid roleless author can read its accepted status"
+        | _ -> failtest "An active author can read its accepted status"
 
         let! pending =
             Service.operationGet passive { OperationId = id fixture 30 } CancellationToken.None
@@ -162,6 +185,7 @@ let internal rolelessAuthorship fixture =
             Service.operationGet passive { OperationId = id fixture 30 } CancellationToken.None
 
         match denied.Outcome with
-        | Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable) -> ()
+        | Outcome.Rejected(Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.Disabled)) ->
+            ()
         | other -> failtestf "Disabled caller cannot look up an operation: %A" other
     }

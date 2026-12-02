@@ -3,40 +3,14 @@ import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decoderLicenses } from "./attachment-viewer.mjs";
+import { productionLicenses } from "./production-licenses.mjs";
 import { legal } from "../../contracts/legal.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const webDirectory = resolve(scriptDirectory, "..");
 /** @param {string} directory */
 export function writeLegalAssets(directory) {
-  const checker = resolve(
-    webDirectory,
-    "node_modules/license-checker-rseidelsohn/bin/license-checker-rseidelsohn.js",
-  );
-  const inventory = JSON.parse(
-    execFileSync(process.execPath, [checker, "--production", "--json"], {
-      cwd: webDirectory,
-      encoding: "utf8",
-      maxBuffer: 16 * 1024 * 1024,
-    }),
-  );
-  const fallbacks = new Map([
-    ["client-only@0.0.1", resolve(webDirectory, "node_modules/react/LICENSE")],
-  ]);
-  const dependencies = Object.entries(inventory)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([name, metadata]) => {
-      const licenseFile = metadata.licenseFile ?? fallbacks.get(name);
-      if (licenseFile === undefined) {
-        throw new Error(`${name} does not provide reviewed redistribution license text.`);
-      }
-      const licenseText = readFileSync(licenseFile, "utf8").trim();
-      if (licenseText.length === 0) {
-        throw new Error(`${name} has empty redistribution license text.`);
-      }
-      const repository = metadata.repository === undefined ? "Not supplied" : metadata.repository;
-      return { name, licenses: metadata.licenses, repository, licenseText };
-    });
+  const dependencies = productionLicenses(webDirectory);
 
   const grouped = Map.groupBy(dependencies, (dependency) => dependency.licenseText);
   const separator =
