@@ -243,3 +243,12 @@ test("repairs exactly one duplicate scalar and restores the original choices on 
   await expect(later).not.toBeChecked();
   await expect(apply).toBeDisabled();
 });
+
+test("Cases preserves the supplied check-digit notice beside empty results", async ({ page }) => {
+  await openAuthenticated(page);
+  await page.goto("/cases?view=ALL&q=CC-7K3M-Q8T2-PW6D-X9HR-48");
+  await expect(
+    page.getByText("Check the last two digits of the case reference.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("No cases match this view.", { exact: true })).toBeVisible();
+});
