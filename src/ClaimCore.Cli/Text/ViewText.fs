@@ -146,7 +146,7 @@ module internal ViewText =
                         [
                             tokens
                             |> List.map (fun token -> text (PresentedValue.Code(vocabulary, token)))
-                            |> String.concat ", "
+                            |> ReplyTextFormat.list rendering
                         ]
                 | RegionContent.Notice notices ->
                     notices

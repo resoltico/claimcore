@@ -105,20 +105,12 @@ module internal ReplyTextFormat =
     let moneyTotal (rendering: RenderingContext) currency total =
         moneyTotalWithScale rendering currency total (DecimalTotal.displayScale currency total)
 
-    // These are .NET format strings, owned by the terminal renderer rather than the browser policy.
     let calendarDate (rendering: RenderingContext) (value: DateOnly) =
-        let pattern =
-            match rendering.DisplayLocale with
-            | "ko-KR" -> "yyyy년 M월 d일"
-            | "zh-CN"
-            | "zh-TW"
-            | "ja-JP" -> "yyyy年M月d日"
-            | "es-ES" -> "d 'de' MMM 'de' yyyy"
-            | "de-DE" -> "d. MMM yyyy"
-            | "en-US" -> "MMM d, yyyy"
-            | _ -> "d MMM yyyy"
+        let format = (LocalizationPolicy.displayOption rendering.DisplayLocale).mediumDatePattern
+        value.ToString(format, displayCulture rendering) |> digits rendering
 
-        value.ToString(pattern, displayCulture rendering) |> digits rendering
+    let list (rendering: RenderingContext) values =
+        String.concat (LocalizationPolicy.displayOption rendering.DisplayLocale).listSeparator values
 
     let date (rendering: RenderingContext) value =
         CalendarDate.value value |> calendarDate rendering
@@ -160,7 +152,7 @@ module internal ReplyTextFormat =
             else
                 let points =
                     warning.CodePoints @ (if warning.Truncated then [ "…" ] else [])
-                    |> String.concat ", "
+                    |> list rendering
 
                 text
                 + " ["
@@ -180,7 +172,7 @@ module internal ReplyTextFormat =
             else
                 let points =
                     warning.CodePoints @ (if warning.Truncated then [ "…" ] else [])
-                    |> String.concat ", "
+                    |> list rendering
 
                 rendered
                 + " ["

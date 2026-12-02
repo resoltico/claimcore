@@ -24,7 +24,7 @@ module internal TextDescriptorValue =
     let private codes (rendering: RenderingContext) vocabulary =
         function
         | [] -> "—"
-        | tokens -> tokens |> List.map (code rendering vocabulary) |> String.concat ", "
+        | tokens -> tokens |> List.map (code rendering vocabulary) |> ReplyTextFormat.list rendering
 
     let private text (rendering: RenderingContext) value =
         ReplyTextFormat.displayed rendering (Some value)
