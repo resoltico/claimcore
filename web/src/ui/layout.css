@@ -467,6 +467,10 @@
     .worklist .data-table td[data-column="headline"] .chip {
       --chip-padding-inline: calc(var(--space-1) / 2);
     }
+
+    .worklist .data-table td[data-column="headline"] .chip-list:has(> :nth-child(3)) {
+      min-inline-size: min(20rem, 27.5cqi);
+    }
   }
 
   @container data-table (width >= 50rem) {
