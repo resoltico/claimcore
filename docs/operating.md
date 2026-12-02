@@ -869,8 +869,8 @@ samples during a collector outage.
 
 Each Web process admits at most 256 requests at once. Each authenticated principal can hold 16
 in-flight requests. The host checks that limit before reading a body and holds the slot through
-response completion. Unauthenticated requests do not read a body. The 64 KiB JSON cap bounds
-concurrent retained request bodies to 16 MiB. Uploads have separate transfer budgets.
+response completion. Unauthenticated API requests do not read a body. The 64 KiB JSON cap bounds
+concurrent retained JSON payloads to 16 MiB. Uploads have separate transfer budgets.
 
 One principal can run two reads and queue another eight reads in arrival order. The process read
 queue also admits requests in arrival order. A read can wait up to five seconds across both

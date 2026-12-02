@@ -90,7 +90,7 @@ let private headers () =
 
 let private capacity () =
     use limiter = new DynamicIngress()
-    let leases = [ for _ in 1..24 -> limiter.Acquire() ]
+    let leases = [ for _ in 1..256 -> limiter.Acquire() ]
 
     try
         Expect.isTrue (leases |> List.forall _.IsAcquired) "Declared budget admitted"
