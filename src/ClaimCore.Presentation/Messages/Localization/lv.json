@@ -5,7 +5,7 @@
     "machineMade": true
   },
   "label.partyChoiceUnnamed": {
-    "text": "Puse bez vārda ({role})",
+    "text": "Dalībnieks bez vārda ({role})",
     "source": "d8ec69a1fe25",
     "machineMade": true
   },
@@ -44,8 +44,9 @@
     "source": "bbb46788e17a"
   },
   "task.people.recoverOwner.meaning": {
-    "text": "Atjaunojiet personai instalācijas īpašnieka piekļuvi vai reģistrējiet jaunu īpašnieku.",
-    "source": "1a53d78003ba"
+    "text": "Atjaunojiet kontsi instalācijas īpašnieka piekļuvi vai reģistrējiet jaunu īpašnieku.",
+    "source": "ba92124f89ac",
+    "machineMade": true
   },
   "diagnostic.IDENTITY_RESERVED": {
     "text": "Šī pierakstīšanās identitāte ir rezervēta citam kontam.",
@@ -123,8 +124,9 @@
     "source": "55056e69d504"
   },
   "task.people.eraseProfile.meaning": {
-    "text": "Neatgriezeniski dzēst šī konta saglabāto vārdu un kontaktinformāciju. Pieteikšanās identitāte, lomas un reģistrētais darbs paliek saglabāti. Agrākajās izmaiņās tad tiek rādīts „Bijušais konts”.",
-    "source": "871f791ea524"
+    "text": "Dzēst šī konta saglabāto vārdu un kontaktinformāciju. Pierakstīšanās identitāte, lomas un reģistrētais darbs tiek saglabāti. Agrākajās izmaiņās būs redzams “Bijušais konts”.",
+    "source": "4da51952f1fb",
+    "machineMade": true
   },
   "task.people.grant.label": {
     "text": "Piešķirt lomu",
@@ -184,28 +186,33 @@
     "source": "80f73f9e9a9b"
   },
   "task.reminder.complete.meaning": {
-    "text": "Atzīmēt šo darbību kā pabeigtu. Ja tā bija pēdējā darbība, lietai būs jāplāno nākamā darbība.",
-    "source": "47465ff6d73b"
+    "text": "Atzīmēt šo darbību kā pabeigtu. Ja tā bija pēdējā darbība, lietai būs jāplāno nākamais atgādinājums.",
+    "source": "6b2eddcedcf1",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.label": {
-    "text": "Pabeigt un plānot nākamo darbību",
-    "source": "329a45fe88c6"
+    "text": "Pabeigt un plānot nākamo atgādinājumu",
+    "source": "21000a21bc5a",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.meaning": {
-    "text": "Vienlaikus pabeidziet šo atgādinājumu un ieplānojiet nākamo darbību.",
-    "source": "6da6febc07ca"
+    "text": "Vienlaikus pabeidziet šo atgādinājumu un ieplānojiet nākamo atgādinājumu.",
+    "source": "081e37c869f8",
+    "machineMade": true
   },
   "task.reminder.create.label": {
     "text": "Pievienot atgādinājumu",
     "source": "cd566803bf39"
   },
   "task.reminder.create.meaning": {
-    "text": "Ieplānojiet šīs lietas nākamo darbību.",
-    "source": "c072c5b2420d"
+    "text": "Ieplānojiet šīs lietas nākamo atgādinājumu.",
+    "source": "6fae74668c67",
+    "machineMade": true
   },
   "task.reminder.reopen.label": {
-    "text": "Atvērt no jauna",
-    "source": "a1dceb5971c8"
+    "text": "Atvērt atgādinājumu no jauna",
+    "source": "a1dceb5971c8",
+    "machineMade": true
   },
   "task.reminder.reopen.meaning": {
     "text": "Atkal iestatīt šo darbību kā gaidošu ar jaunu izpildes datumu.",
@@ -283,10 +290,6 @@
     "text": "Konts ir iespējots un pieejams šajā kontekstā.",
     "source": "db97f1889d60"
   },
-  "actorAvailability.DISABLED.label": {
-    "text": "Atspējots",
-    "source": "75081b593d15"
-  },
   "actorAvailability.DISABLED.meaning": {
     "text": "Konts ir atspējots.",
     "source": "63ff145c9d59"
@@ -314,16 +317,18 @@
     "source": "14d33bd014e6"
   },
   "attention.ASSIGNEE_UNAVAILABLE.label": {
-    "text": "Atbildīgais nav pieejams",
-    "source": "4606d45b02f8"
+    "text": "Atbildīgā persona nav pieejama",
+    "source": "f5a70e0c561b",
+    "machineMade": true
   },
   "attention.DUE_TODAY.label": {
     "text": "Termiņš šodien",
     "source": "19e82138c35f"
   },
-  "attention.NO_NEXT_ACTION.label": {
-    "text": "Nav nākamās darbības",
-    "source": "ddec78195f2c"
+  "attention.NO_PENDING_REMINDER.label": {
+    "text": "Nav nākamie atgādinājumi",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "attention.OVERDUE.label": {
     "text": "Termiņš nokavēts",
@@ -333,21 +338,19 @@
     "text": "Gatava slēgšanai",
     "source": "1081a44daea5"
   },
-  "attention.UNASSIGNED.label": {
-    "text": "Nav atbildīgā",
-    "source": "14d33bd014e6"
-  },
   "capability.CLOSE.label": {
     "text": "Slēgt un atvērt lietas no jauna",
     "source": "f4f11e40da2c"
   },
   "capability.DECIDE.label": {
-    "text": "Reģistrēt maksājumu lēmumus",
-    "source": "2ff9882dcfbc"
+    "text": "Reģistrēt izmaksas lēmumus",
+    "source": "2ff9882dcfbc",
+    "machineMade": true
   },
   "capability.MANAGE_ACCESS.label": {
-    "text": "Pārvaldīt personas un piekļuvi",
-    "source": "da7fc871fa3c"
+    "text": "Pārvaldīt konti un piekļuvi",
+    "source": "fee02d09b2f1",
+    "machineMade": true
   },
   "capability.MANAGE_CASE_WORK.label": {
     "text": "Pārvaldīt lietas apstrādi",
@@ -381,9 +384,9 @@
     "text": "Anulēt, atjaunot un dzēst lietas",
     "source": "06f9c12509e0"
   },
-  "caseOrder.FOLLOW_UP.label": {
-    "text": "Nākamā darbība",
-    "source": "365987d015f7",
+  "caseOrder.NEXT_REMINDER.label": {
+    "text": "Nākamais atgādinājums",
+    "source": "153fddb917f5",
     "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
@@ -394,13 +397,10 @@
     "text": "Nesen mainītas",
     "source": "5c79d33c3443"
   },
-  "caseOrder.REFERENCE.label": {
-    "text": "Lietas atsauce",
-    "source": "14546393a90a"
-  },
   "correction.CLEAR.label": {
-    "text": "Dzēst reģistrēto vērtību",
-    "source": "726a6f95d697"
+    "text": "Notīrīt reģistrēto vērtību",
+    "source": "726a6f95d697",
+    "machineMade": true
   },
   "correction.KEEP.label": {
     "text": "Saglabāt pašreizējos datus",
@@ -435,8 +435,9 @@
     "source": "27b9975ce3fa"
   },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
-    "text": "Labojums var aizstāt vai dzēst tikai jau reģistrētu šīs lietas vērtību.",
-    "source": "50abf836badc"
+    "text": "Labojumā var aizstāt vai notīrīt tikai jau reģistrētu šīs lietas vērtību.",
+    "source": "50abf836badc",
+    "machineMade": true
   },
   "diagnostic.COUNTRY_FORMAT": {
     "text": "Izmantojiet oficiāli piešķirtu ISO 3166-1 valsts kodu vai XK. Atbalstītie kodi ir norādīti palīdzības shēmā.",
@@ -452,7 +453,8 @@
   },
   "diagnostic.EXPECTED_REVISION_RANGE": {
     "text": "Izmantojiet šim pieprasījumam derīgu vesela skaitļa versiju, kas nepārsniedz 9007199254740991.",
-    "source": "a82d300fdff6"
+    "source": "c019a05caf2d",
+    "machineMade": true
   },
   "diagnostic.FORMATTING_CHARACTER": {
     "text": "Neredzamas formatēšanas rakstzīmes nav atļautas.",
@@ -463,8 +465,9 @@
     "source": "0194b02210ae"
   },
   "diagnostic.HUMAN_PRINCIPAL_REQUIRED": {
-    "text": "Šī loma ir pieejama tikai personai.",
-    "source": "c3f69b4c3767"
+    "text": "Šo lomu var piešķirt tikai cilvēka kontam.",
+    "source": "85bbe298ed56",
+    "machineMade": true
   },
   "diagnostic.IDEMPOTENCY_CONFLICT": {
     "text": "Šis operācijas ID jau izmantots citai izmaiņai. Izmantojiet jaunu ID.",
@@ -479,8 +482,9 @@
     "source": "a9f9cf5ee60b"
   },
   "diagnostic.LAST_OWNER": {
-    "text": "ClaimCore nepieciešama vismaz viena iespējota persona ar īpašnieka lomu.",
-    "source": "e5fb2d35e0dd"
+    "text": "ClaimCore nepieciešams vismaz viens iespējots cilvēka konts ar īpašnieka lomu.",
+    "source": "f04a4ae7acdb",
+    "machineMade": true
   },
   "diagnostic.MALFORMED_UNICODE": {
     "text": "Teksts satur nederīgas rakstzīmes.",
@@ -500,8 +504,9 @@
     "source": "2dcace3f1d8c"
   },
   "diagnostic.PRINCIPAL_FORMAT": {
-    "text": "Izmantojiet kanonisku HTTPS izdevēju un šim identitātes veidam derīgu subjektu.",
-    "source": "01b2620de3a4"
+    "text": "Izmantojiet kanonisku HTTPS izdevēju un pierakstīšanās identitātes veidam derīgu subjektu.",
+    "source": "94ca113632de",
+    "machineMade": true
   },
   "diagnostic.REFERENCE_FORMAT": {
     "text": "Izmantojiet pilnu ClaimCore piešķirto lietas atsauci ar kontrolcipariem.",
@@ -541,28 +546,21 @@
     "source": "2de6ea967f87"
   },
   "diagnostic.UPDATE_REQUIRED": {
-    "text": "Atlasiet vismaz vienu vērtību mainīšanai vai noņemšanai.",
-    "source": "bb8165d6ecb9"
+    "text": "Izvēlieties vismaz vienu vērtību, ko atjaunināt vai notīrīt.",
+    "source": "bb8165d6ecb9",
+    "machineMade": true
   },
-  "nextActionTiming.INACTIVE.label": {
+  "nextReminderTiming.INACTIVE.label": {
     "text": "Neaktīvs darbs",
     "source": "346b4b8084da"
   },
-  "nextActionTiming.OVERDUE.label": {
-    "text": "Termiņš nokavēts",
-    "source": "d660945bc299"
-  },
-  "nextActionTiming.TODAY.label": {
+  "nextReminderTiming.TODAY.label": {
     "text": "Termiņš šodien",
     "source": "19e82138c35f"
   },
-  "nextActionTiming.UNSCHEDULED.label": {
+  "nextReminderTiming.UNSCHEDULED.label": {
     "text": "Nav gaidoša atgādinājuma",
     "source": "6b50d5836921"
-  },
-  "nextActionTiming.UPCOMING.label": {
-    "text": "Gaidāms",
-    "source": "5f1a2542e4e4"
   },
   "endpoint.people.grants.label": {
     "text": "Skatīt lomas",
@@ -581,8 +579,9 @@
     "source": "5f18e1d68412"
   },
   "endpoint.people.list.label": {
-    "text": "Personu saraksts",
-    "source": "59c1126b3c3c"
+    "text": "Rādīt kontus",
+    "source": "e26b707730e7",
+    "machineMade": true
   },
   "endpoint.people.list.meaning": {
     "text": "Uzskaitīt kontus un pieejamās piekļuves izmaiņas.",
@@ -593,16 +592,19 @@
     "source": "5560b349dac5"
   },
   "endpoint.case.parties.label": {
-    "text": "Pašreizējās lietas puses",
-    "source": "5d8f5eacf8ed"
+    "text": "Pašreizējās lietas dalībnieki",
+    "source": "5d8f5eacf8ed",
+    "machineMade": true
   },
   "endpoint.case.parties.meaning": {
-    "text": "Parādīt pašreizējās šīs lietas puses.",
-    "source": "e7f7b6ed470d"
+    "text": "Parādīt pašreizējās šīs lietas dalībnieki.",
+    "source": "e7f7b6ed470d",
+    "machineMade": true
   },
   "endpoint.case.assignees.meaning": {
-    "text": "Uzskaitīt personas, kuras var norādīt kā atbildīgās par šo lietu.",
-    "source": "a35f48894530"
+    "text": "Rādiet cilvēku kontus, kuriem var piešķirt atbildību par šo lietu.",
+    "source": "0e44dc9dc608",
+    "machineMade": true
   },
   "endpoint.case.get.label": {
     "text": "Skatīt lietu",
@@ -725,16 +727,18 @@
     "source": "521e33aecb98"
   },
   "field.receivedDate.label": {
-    "text": "Saņemts",
-    "source": "49f19beeecf4"
+    "text": "Saņemšanas datums",
+    "source": "31b37c027ba0",
+    "machineMade": true
   },
   "field.limit.label": {
     "text": "Lapas izmērs",
     "source": "bd69e66e00ef"
   },
   "field.operationId.label": {
-    "text": "Darbības ID",
-    "source": "05a6857f87c5"
+    "text": "Operācijas ID",
+    "source": "05a6857f87c5",
+    "machineMade": true
   },
   "field.payableAmount.label": {
     "text": "Izmaksājamā summa",
@@ -753,16 +757,18 @@
     "source": "72bc76e515ef"
   },
   "field.principal.issuer.label": {
-    "text": "Pieteikšanās nodrošinātājs",
-    "source": "b4dae55609bd"
+    "text": "Pierakstīšanās nodrošinātājs",
+    "source": "b4dae55609bd",
+    "machineMade": true
   },
   "field.principal.kind.label": {
     "text": "Konta veids",
     "source": "dac7998fba76"
   },
   "field.principal.subject.label": {
-    "text": "Pieteikšanās ID",
-    "source": "2b715e4af906"
+    "text": "Pierakstīšanās ID",
+    "source": "2b715e4af906",
+    "machineMade": true
   },
   "field.profile.contact.label": {
     "text": "Kontaktinformācija",
@@ -816,18 +822,6 @@
     "text": "Prasījums",
     "source": "4ca41db02825"
   },
-  "headline.CLOSED.label": {
-    "text": "Slēgta",
-    "source": "c21ead0614e7"
-  },
-  "headline.DECIDED.label": {
-    "text": "Ar lēmumu",
-    "source": "30ba702eee51"
-  },
-  "headline.ERASED.label": {
-    "text": "Dzēsta",
-    "source": "1c9a70fabcb6"
-  },
   "headline.NO_PAYMENT_DUE.label": {
     "text": "Maksājums nav jāveic",
     "source": "0caa7591b0dc",
@@ -837,19 +831,6 @@
     "text": "Maksājamā summa segta",
     "source": "78b970f674e0",
     "machineMade": true
-  },
-  "headline.OVERPAID.label": {
-    "text": "Pārmaksāts",
-    "source": "c93dce4211a4",
-    "machineMade": true
-  },
-  "headline.UNDECIDED.label": {
-    "text": "Bez lēmuma",
-    "source": "00cc364fc524"
-  },
-  "headline.VOIDED.label": {
-    "text": "Anulēta",
-    "source": "9f9ae2c9bcba"
   },
   "host.ANTIFORGERY_REJECTED": {
     "text": "Jūsu sesiju neizdevās pārbaudīt. Pārlādējiet lapu.",
@@ -943,9 +924,9 @@
     "text": "Lietu skats",
     "source": "b60903f2b2c4"
   },
-  "input.nextActionTiming.label": {
-    "text": "Nākamās darbības termiņa statuss",
-    "source": "c5223a1a88f7",
+  "input.nextReminderTiming.label": {
+    "text": "Nākamā atgādinājuma termiņa statuss",
+    "source": "c3b1f8066d12",
     "machineMade": true
   },
   "input.includeInactive.label": {
@@ -1024,10 +1005,6 @@
     "text": "Aktīvs",
     "source": "92c1cdfdf4cb"
   },
-  "label.exactReferenceMatch": {
-    "text": "Precīza atsauces atbilstība",
-    "source": "9b014424509f"
-  },
   "label.financialFactsPreserved": {
     "text": "Lietas finanšu fakti un maksājumu ieraksti tiek saglabāti.",
     "source": "8df077677daa"
@@ -1037,21 +1014,23 @@
     "source": "3a235c6fa105"
   },
   "label.missingPlanCases": {
-    "text": "Lietas bez nākamās darbības",
-    "source": "b054f536e0ec"
+    "text": "Lietas bez nākamie atgādinājumi",
+    "source": "e29e9daeead7",
+    "machineMade": true
   },
   "label.morePendingReminders": {
     "text": "Papildu atgādinājumi: {count}",
     "source": "f38709773c32"
   },
-  "label.nextActionDate": {
-    "text": "Nākamās darbības datums",
-    "source": "650541dbca03",
+  "label.nextReminderDate": {
+    "text": "Nākamā atgādinājuma datums",
+    "source": "b7f2b22ea438",
     "machineMade": true
   },
-  "label.noNextAction": {
-    "text": "Šai atvērtajai lietai nav plānota nākamā darbība.",
-    "source": "60c2cc2ccb4d"
+  "label.noPendingReminder": {
+    "text": "Šai atvērtajai lietai nav plānota nākamais atgādinājums.",
+    "source": "af9a83c43185",
+    "machineMade": true
   },
   "label.notRecorded": {
     "text": "Nav ierakstīts",
@@ -1075,7 +1054,8 @@
   },
   "label.reminderRevision": {
     "text": "Atgādinājuma versija",
-    "source": "931f4169d420"
+    "source": "fc9a5f8da6ef",
+    "machineMade": true
   },
   "label.reviewTitle": {
     "text": "Pārskatīt izmaiņas",
@@ -1083,15 +1063,17 @@
   },
   "label.revisionLabel": {
     "text": "Versija",
-    "source": "2e516d68f42f"
+    "source": "dd167905de0d",
+    "machineMade": true
   },
   "label.unassignedCases": {
     "text": "Lietas bez atbildīgā",
     "source": "c43513ee0ef3"
   },
   "label.unavailableAssigneeCases": {
-    "text": "Lietas ar nepieejamu atbildīgo",
-    "source": "49f4f5aa7c96"
+    "text": "Lietas ar nepieejamu atbildīgo personu",
+    "source": "4c573bf9ebf2",
+    "machineMade": true
   },
   "label.workChangedAt": {
     "text": "Darba izmaiņu laiks",
@@ -1103,7 +1085,8 @@
   },
   "label.workRevision": {
     "text": "Darba versija",
-    "source": "adee42d56301"
+    "source": "8ec5818d9824",
+    "machineMade": true
   },
   "lifecycle.ACTIVE.label": {
     "text": "Aktīva",
@@ -1177,7 +1160,7 @@
     "machineMade": true
   },
   "notice.receiptUnavailable": {
-    "text": "Apliecinājums nav pieejams. Atrodiet darbību, izmantojot tās sākotnējo darbības ID.",
+    "text": "Apliecinājums nav pieejams. Atrodiet izmaiņas, izmantojot sākotnējo operācijas ID.",
     "source": "f23e5cdf6158",
     "machineMade": true
   },
@@ -1317,14 +1300,6 @@
     "text": "Lietas fakts",
     "source": "98e3e674db65"
   },
-  "timelineKind.REMINDER.label": {
-    "text": "Atgādinājums",
-    "source": "31757bbfa17e"
-  },
-  "timelineKind.WORK.label": {
-    "text": "Darbs",
-    "source": "104ab9213e28"
-  },
   "view.ALL.label": {
     "text": "Visas",
     "source": "a52ace420f21"
@@ -1357,9 +1332,10 @@
     "text": "Jāpievērš uzmanība",
     "source": "c1ebc7817870"
   },
-  "view.NO_NEXT_ACTION.label": {
-    "text": "Nav nākamās darbības",
-    "source": "ddec78195f2c"
+  "view.NO_PENDING_REMINDER.label": {
+    "text": "Nav nākamie atgādinājumi",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "view.OVERDUE.label": {
     "text": "Termiņš nokavēts",
@@ -1390,24 +1366,22 @@
     "source": "9f9ae2c9bcba"
   },
   "workChange.CLEAR.label": {
-    "text": "Noņemt",
-    "source": "83b12c2216ef"
+    "text": "Notīrīt",
+    "source": "83b12c2216ef",
+    "machineMade": true
   },
   "workChange.SET.label": {
     "text": "Norādīt",
     "source": "b6f6f3ad07b3"
   },
   "requesterState.ACTIVE.label": {
-    "text": "Iespējots ar lomām",
-    "source": "26582b656dcf"
+    "text": "Iespējots konts",
+    "source": "26582b656dcf",
+    "machineMade": true
   },
   "requesterState.ACTIVE.meaning": {
     "text": "Konts ir iespējots, un tam ir piešķirtas lomas. Katrai darbībai joprojām pārbauda piemērotību un pilnvaras.",
     "source": "3d9d53cbd83c"
-  },
-  "requesterState.NO_ROLES.label": {
-    "text": "Nav piešķirtu lomu",
-    "source": "0d59908d2b75"
   },
   "requesterState.NO_ROLES.meaning": {
     "text": "Šim kontam nav piekļuves lomu. Lūdziet īpašniekam piešķirt piekļuvi.",
@@ -1479,8 +1453,8 @@
     "machineMade": true
   },
   "disclosureKind.CASE_ASSIGNEES.label": {
-    "text": "Atbildīgie par lietu",
-    "source": "91f6cd2b8968",
+    "text": "Lietu atbildīgās personas",
+    "source": "484e079f6527",
     "machineMade": true
   },
   "disclosureKind.CASE_PARTIES.label": {
@@ -1514,23 +1488,23 @@
     "machineMade": true
   },
   "disclosureKind.WORK_VIEWS.label": {
-    "text": "Darba skatu kopsavilkumi",
+    "text": "Skatu ierakstu skaits",
     "source": "11bb51897a4f",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_DIRECTORY.label": {
-    "text": "Personu saraksts",
-    "source": "b8577c4e7e24",
+    "text": "Kontu katalogs",
+    "source": "3132b11c0d6a",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_GRANTS.label": {
-    "text": "Personu piekļuves tiesības",
-    "source": "d6f0fba9e75d",
+    "text": "Lomu piešķīrumi",
+    "source": "920f9fb81509",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_HISTORY.label": {
-    "text": "Personu vēsture",
-    "source": "1f5aed75c05c",
+    "text": "Kontu vēsture",
+    "source": "fb6268d1fd68",
     "machineMade": true
   },
   "disclosureKind.ACCESS_REQUESTS.label": {
@@ -1563,7 +1537,7 @@
     "machineMade": true
   },
   "disclosureKind.DIGEST.label": {
-    "text": "Atgādinājumu apkopojums",
+    "text": "Atgādinājumu dienas ziņojums",
     "source": "b0c80c0e513f",
     "machineMade": true
   },
@@ -1691,8 +1665,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "Maksājamās summas segums",
-    "source": "5ad88498af13",
+    "text": "Maksājumu segums apstiprināts",
+    "source": "ff1859357bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1700,8 +1674,9 @@
     "source": "c21ead0614e7"
   },
   "input.responsibleActorFilter.label": {
-    "text": "Atbildīgā konta filtrs",
-    "source": "dd2b256041d7"
+    "text": "Atbildīgās personas filtrs",
+    "source": "e2839a467cdc",
+    "machineMade": true
   },
   "diagnostic.NOT_OFFERED": {
     "text": "Šī darbība nav pieejama. Pašreizējais lietas stāvoklis: {state}. Pārskatiet jaunāko lietas informāciju.",
@@ -1716,8 +1691,9 @@
     "source": "dfc39a02ed75"
   },
   "task.people.admit.meaning": {
-    "text": "Pievienot personu vai pakalpojuma kontu ar vārdu un pirmajām lomām.",
-    "source": "57a856554f42"
+    "text": "Pievienot kontu vai pakalpojuma kontu ar vārdu un pirmajām lomām.",
+    "source": "9ac2ddd33439",
+    "machineMade": true
   },
   "field.grants.label": {
     "text": "Lomas",
@@ -1760,8 +1736,9 @@
     "source": "c2eb8cd9d956"
   },
   "label.recommendedNext": {
-    "text": "Ieteicamā nākamā darbība",
-    "source": "3dfcba725b2b"
+    "text": "Ieteikums",
+    "source": "bc92e0e35c9a",
+    "machineMade": true
   },
   "label.notApplicable": {
     "text": "Nav piemērojams",
@@ -1808,8 +1785,9 @@
     "source": "0a63d396429e"
   },
   "field.incidentDate.hint": {
-    "text": "Kad notika negadījums.",
-    "source": "ddc981f4ff37"
+    "text": "Kad notika notikums.",
+    "source": "ddc981f4ff37",
+    "machineMade": true
   },
   "field.receivedDate.hint": {
     "text": "Kad jūsu birojs saņēma šo atlīdzības pieteikumu.",
@@ -1820,8 +1798,9 @@
     "source": "1842dd6e8029"
   },
   "field.incidentCountry.hint": {
-    "text": "Kur notika negadījums.",
-    "source": "5d6dde720543"
+    "text": "Kur notika notikums.",
+    "source": "5d6dde720543",
+    "machineMade": true
   },
   "field.incidentDescription.hint": {
     "text": "Kas notika. Pievienojiet šim prasījumam svarīgo informāciju.",
@@ -1919,36 +1898,44 @@
     "source": "5807ee313f68"
   },
   "field.principal.kind.rule": {
-    "text": "Vai mērķa identitāte ir cilvēks vai pakalpojums.",
-    "source": "a4da4348fde8"
+    "text": "Norāda, vai pierakstīšanās identitāte pieder cilvēka vai pakalpojuma kontam.",
+    "source": "47ee5fa95d50",
+    "machineMade": true
   },
   "field.principal.kind.hint": {
-    "text": "Izvēlieties personu vai pakalpojuma kontu.",
-    "source": "9299fa620354"
+    "text": "Izvēlieties cilvēka vai pakalpojuma kontu.",
+    "source": "f3f87211e7cd",
+    "machineMade": true
   },
   "field.principal.issuer.rule": {
-    "text": "Precīzs mērķa identitātes HTTPS izdevējs.",
-    "source": "8792a731d1ce"
+    "text": "Precīzs HTTPS izdevējs, kas atbilst pierakstīšanās identitātei.",
+    "source": "beb302020cde",
+    "machineMade": true
   },
   "field.principal.issuer.hint": {
-    "text": "Šī konta pieteikšanās pakalpojums.",
-    "source": "f498f8b21cc0"
+    "text": "Šī konta pierakstīšanās nodrošinātājs.",
+    "source": "f498f8b21cc0",
+    "machineMade": true
   },
   "field.principal.subject.rule": {
-    "text": "Mērķa identitātes nemainīgais subjekta vai klienta identifikators.",
-    "source": "4aa545f644eb"
+    "text": "Nemainīgais pierakstīšanās identitātes subjekta vai klienta ID.",
+    "source": "d1266b4fe2bd",
+    "machineMade": true
   },
   "field.principal.subject.hint": {
-    "text": "Konta identifikators no pieteikšanās pakalpojuma.",
-    "source": "e507ab2a5a13"
+    "text": "Pierakstīšanās nodrošinātāja izmantotais konta identifikators.",
+    "source": "e507ab2a5a13",
+    "machineMade": true
   },
   "field.profile.displayName.hint": {
-    "text": "Vārds, ko cilvēki redzēs ClaimCore.",
-    "source": "f8b0c52d2976"
+    "text": "ClaimCore rādītais vārds.",
+    "source": "abf0f89b25ff",
+    "machineMade": true
   },
   "field.profile.contact.hint": {
-    "text": "Neobligāta informācija saziņai ar šo personu.",
-    "source": "f80f8b36b4e5"
+    "text": "Neobligāta informācija saziņai ar šo kontu.",
+    "source": "c40419be0609",
+    "machineMade": true
   },
   "field.grants.rule": {
     "text": "No 1 līdz {maximumGrants} atšķirīgiem lomas un lietas pāriem. Norādiet lietu ar precīzu atsauci.",
@@ -2012,7 +1999,8 @@
   },
   "field.expectedWorkRevision.rule": {
     "text": "Jūsu pārskatītā darba versija. Finanšu faktu versijas ir neatkarīgas.",
-    "source": "24802e421c07"
+    "source": "8367845c96d8",
+    "machineMade": true
   },
   "field.expectedWorkRevision.hint": {
     "text": "Pirms izmaiņām pārskatiet jaunāko darba informāciju.",
@@ -2020,7 +2008,8 @@
   },
   "field.expectedReminderRevision.rule": {
     "text": "Izmantojiet šī konkrētā atgādinājuma pārskatīto pozitīvo versiju. Citiem atgādinājumiem ir neatkarīgas versijas.",
-    "source": "a55c9de3f238"
+    "source": "0d06e24db334",
+    "machineMade": true
   },
   "field.expectedReminderRevision.hint": {
     "text": "Pirms izmaiņām pārskatiet jaunāko atgādinājumu.",
@@ -2035,8 +2024,9 @@
     "source": "784a1e8ee628"
   },
   "input.actorId.rule": {
-    "text": "Reģistrētais dalībnieks, kas atlasīts pilnvaru pārskatīšanai vai pilnvaru vēsturei.",
-    "source": "97dd1b90af90"
+    "text": "Ievadiet konta UUID.",
+    "source": "80981e297dbb",
+    "machineMade": true
   },
   "input.actorId.hint": {
     "text": "Izvēlieties, kura piekļuvi pārskatīt.",
@@ -2071,8 +2061,9 @@
     "source": "f7d985fc86fb"
   },
   "input.responsibleActorFilter.rule": {
-    "text": "Atlasīt lietas, par kurām atbild norādītais konts, tikai jūsu lasīšanas tiesību ietvaros. Tiek piemēroti arī pārējie filtri.",
-    "source": "368701d9a38a"
+    "text": "Atlasiet lietas, kas piešķirtas norādītajai atbildīgajai personai un ko drīkstat skatīt. Pārējie filtri vēl sašaurina rezultātus.",
+    "source": "285b686608d4",
+    "machineMade": true
   },
   "input.reminderView.rule": {
     "text": "Izvēlieties standarta atgādinājumu skatu. Norādītie stāvokļa, atbildīgā, datuma, teksta un lietas filtri papildus ierobežo rezultātus.",
@@ -2098,7 +2089,7 @@
     "text": "Filtrēt apskatāmās lietas pēc atbildīgās personas. Piekļuve apskatei pati par sevi nenozīmē atbildību.",
     "source": "c1fd9ddc9516"
   },
-  "input.nextActionTiming.rule": {
+  "input.nextReminderTiming.rule": {
     "text": "Klasificēt katru lietu pēc tās agrākā gaidošā atgādinājuma: nokavēts, šodien, gaidāms, nav gaidoša atgādinājuma vai neaktīvs. Atsevišķu atgādinājumu datumiem rindā ir atsevišķs filtrs.",
     "source": "4ee74c3f8c1a"
   },
@@ -2123,16 +2114,18 @@
     "source": "d7cfcb3fc991"
   },
   "group.decision.rule": {
-    "text": "Saglabāt lēmumu, atjaunināt izvēlētos datus vai dzēst lēmumu. Summa un valūta jānorāda kopā.",
-    "source": "76320d908964"
+    "text": "Saglabājiet lēmumu, atjauniniet atlasītos datus vai notīriet lēmumu. Summa un valūta jānorāda kopā.",
+    "source": "76320d908964",
+    "machineMade": true
   },
   "group.decision.hint": {
     "text": "Izvēlieties maināmo informāciju.",
     "source": "d7cfcb3fc991"
   },
   "group.payment.rule": {
-    "text": "Saglabāt, aizstāt, atkārtoti apstiprināt vai dzēst reģistrēto maksājuma datumu. Atkārtota apstiprināšana saglabā datumu; dzēšana neatmaksā naudu.",
-    "source": "91a10732687a"
+    "text": "Saglabājiet, aizstājiet vai notīriet reģistrēto maksājuma datumu. Datuma notīrīšana neatmaksā naudu.",
+    "source": "91a10732687a",
+    "machineMade": true
   },
   "group.payment.hint": {
     "text": "Izvēlieties maināmo informāciju.",
@@ -2221,7 +2214,7 @@
   },
   "task.case.erase.consequence": {
     "text": "No aktīvā reģistra neatgriezeniski dzēsīs privātos datus, pielikumus un saistīto lietu piezīmes un atsauces. Lietas ID, atsauce un izmaiņu ieraksti paliek. Citur glabātās kopijas šī darbība neietekmē.",
-    "source": "6a61e703c96d",
+    "source": "f321e6898ede",
     "machineMade": true
   },
   "task.people.register.done": {
@@ -2246,7 +2239,8 @@
   },
   "task.people.eraseProfile.consequence": {
     "text": "Tas neatgriezeniski dzēš saglabāto vārdu un kontaktinformāciju. Iepriekšējās izmaiņās tiks rādīts anonīms konta nosaukums.",
-    "source": "59d90d4c6095"
+    "source": "a8af8c3aa4bc",
+    "machineMade": true
   },
   "task.people.grant.done": {
     "text": "Loma piešķirta.",
@@ -2301,8 +2295,9 @@
     "source": "8b94105daf2b"
   },
   "task.reminder.completeAndPlanNext.done": {
-    "text": "Atgādinājums pabeigts un nākamā darbība ieplānota.",
-    "source": "99dc5d907128"
+    "text": "Atgādinājums pabeigts un nākamais atgādinājums ieplānota.",
+    "source": "517d4d197f41",
+    "machineMade": true
   },
   "endpoint.people.requests.dismiss.done": {
     "text": "Piekļuves pieprasījums noraidīts.",
@@ -2425,8 +2420,9 @@
     "source": "2249bd503ec4"
   },
   "view.PEOPLE.label": {
-    "text": "Cilvēki un piekļuve",
-    "source": "1e133caaec46"
+    "text": "Konti un piekļuve",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "view.OPERATIONS.label": {
     "text": "Darbības",
@@ -2441,8 +2437,9 @@
     "source": "45989de49fb7"
   },
   "field.directorySearch.label": {
-    "text": "Meklēt personas",
-    "source": "8a7e7f1bc563"
+    "text": "Meklēt konti",
+    "source": "904f3f107245",
+    "machineMade": true
   },
   "field.directorySearch.hint": {
     "text": "Meklēt pašlaik saglabātajos vārdos vai kontaktinformācijā.",
@@ -2549,16 +2546,19 @@
     "source": "919616461a99"
   },
   "input.roleFilter.hint": {
-    "text": "Atrast personas, kurām piešķirta šī loma, arī atspējotus kontus.",
-    "source": "af740161e26b"
+    "text": "Atrast konti, kurām piešķirta šī loma, arī atspējotus kontus.",
+    "source": "fb3112ed6597",
+    "machineMade": true
   },
   "input.roleFilter.rule": {
-    "text": "Atlasīt pēc piešķirtās lomas visā instalācijā vai atsevišķās lietās; filtrs nepārbauda pašreizējās tiesības.",
-    "source": "7c1f18508d0a"
+    "text": "Atlasiet lomu piešķīrumus visā instalācijā vai atsevišķās lietās. Filtrs nepārbauda pašreizējās tiesības vai to, vai konts ir iespējots.",
+    "source": "7c1f18508d0a",
+    "machineMade": true
   },
   "role.OWNER.meaning": {
-    "text": "Pārvalda personas, profilus un lomas. Nedod piekļuvi lietām.",
-    "source": "d4b58dce6be6"
+    "text": "Pārvalda konti, profilus un lomas. Nedod piekļuvi lietām.",
+    "source": "f4922d2fcc44",
+    "machineMade": true
   },
   "role.CASE_READER.meaning": {
     "text": "Skata lietas un to pamata vēsturi.",
@@ -2569,20 +2569,24 @@
     "source": "1c5e9dc7aa0f"
   },
   "role.CASE_HANDLER.meaning": {
-    "text": "Apstrādā lietas: reģistrē lēmumus, slēdz un atver lietas no jauna, skata pilnu vēsturi. Tikai personas pārvalda atbildību, kopsavilkumus un atgādinājumus. Lai atvērtu jaunas lietas, šī loma nepieciešama visām lietām.",
-    "source": "10c565c43b6f"
+    "text": "Apstrādā lietas: reģistrē lēmumus, slēdz un atver lietas no jauna, skata pilnu vēsturi. Tikai konti pārvalda atbildību, kopsavilkumus un atgādinājumus. Lai atvērtu jaunas lietas, šī loma nepieciešama visām lietām.",
+    "source": "7093544b3e28",
+    "machineMade": true
   },
   "role.PAYMENT_RECORDER.meaning": {
-    "text": "Reģistrē un noņem maksājumu datumus, skata lietas un to pamata vēsturi. Neveic naudas pārskaitījumus.",
-    "source": "fdc63f0a37f2"
+    "text": "Reģistrē un notīra maksājuma datumus, kā arī skata lietas un to pamatvēsturi. Nepārskaita naudu.",
+    "source": "fdc63f0a37f2",
+    "machineMade": true
   },
   "role.DATA_STEWARD.meaning": {
-    "text": "Anulē, atjauno un dzēš lietas, skata lietas un to pamata vēsturi. Tikai personām.",
-    "source": "9dcf59f71051"
+    "text": "Anulē, atjauno un dzēš lietas, skata lietas un to pamata vēsturi. Tikai kontiem.",
+    "source": "908b83e17f56",
+    "machineMade": true
   },
   "role.AUDITOR.meaning": {
-    "text": "Skata lietas un to pilnu vēsturi. Ar šo lomu visām lietām skata arī personas, piekļuvi un piekļuves un eksporta žurnālu. Nevar neko mainīt.",
-    "source": "cc1e93613910"
+    "text": "Skata lietas un to pilnu vēsturi. Ar šo lomu visām lietām skata arī konti, piekļuvi un piekļuves un eksporta žurnālu. Nevar neko mainīt.",
+    "source": "ad459d365859",
+    "machineMade": true
   },
   "timeline.event.responsibilityAssigned": {
     "text": "Atbildība par lietu piešķirta: {person}",
@@ -2605,8 +2609,9 @@
     "source": "d3f10a0b9c6d"
   },
   "timeline.event.handlingSummaryCleared": {
-    "text": "Apstrādes kopsavilkums dzēsts",
-    "source": "36f0669f42f8"
+    "text": "Apstrādes kopsavilkums notīrīts",
+    "source": "36f0669f42f8",
+    "machineMade": true
   },
   "timeline.event.reminderPlanned": {
     "text": "Atgādinājums “{action}” plānots {due}",
@@ -2629,8 +2634,9 @@
     "source": "8c4f1a5f4c44"
   },
   "timeline.event.reminderCompletedAndPlanned": {
-    "text": "Pabeigts “{completedAction}”; “{nextAction}” plānots {nextDue}",
-    "source": "d237d430694e"
+    "text": "Pabeigts “{completedAction}”; “{nextReminder}” plānots {nextDue}",
+    "source": "d5f74459e998",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_OUT_OF_WINDOW": {
     "text": "Šī izmaiņa tika sagatavota pārāk sen vai šīs ierīces pulkstenis rāda nepareizi. Sagatavojiet to vēlreiz.",
@@ -2686,8 +2692,9 @@
     "source": "fc339bac371e"
   },
   "diagnostic.PRINCIPAL_FORMAT.gui": {
-    "text": "Pārbaudiet pieteikšanās nodrošinātāju un konta ID.",
-    "source": "5a875ddb5598"
+    "text": "Pārbaudiet pierakstīšanās nodrošinātāju un konta ID.",
+    "source": "5a875ddb5598",
+    "machineMade": true
   },
   "field.policyNumber.label": {
     "text": "Polises numurs",
@@ -2729,9 +2736,10 @@
     "text": "Šī izmaiņa netika reģistrēta.",
     "source": "2b5a10b7c7ee"
   },
-  "label.nextActions": {
-    "text": "Nākamās darbības",
-    "source": "f6eb77625278"
+  "label.nextReminders": {
+    "text": "Nākamie atgādinājumi",
+    "source": "6a7eb7faae62",
+    "machineMade": true
   },
   "label.results": {
     "text": "Rezultāti",
@@ -2790,16 +2798,18 @@
     "source": "d9c9afd83681"
   },
   "field.paymentId.rule": {
-    "text": "Šī gadījuma maksājuma ieraksta pieņemtās operācijas UUID.",
-    "source": "4e0e99e689fe"
+    "text": "Šīs lietas maksājuma ieraksta pieņemtās operācijas UUID.",
+    "source": "4e0e99e689fe",
+    "machineMade": true
   },
   "field.paymentId.hint": {
     "text": "Izvēlieties noņemamo maksājuma ierakstu.",
     "source": "58f0e00f40b7"
   },
   "label.paymentDecisionAndPayments": {
-    "text": "Lēmums par izmaksu un maksājumi",
-    "source": "7f45e69a0511"
+    "text": "Izmaksas lēmums un maksājumi",
+    "source": "7f45e69a0511",
+    "machineMade": true
   },
   "label.paymentTotals": {
     "text": "Maksājumu kopsummas",
@@ -2830,10 +2840,6 @@
     "text": "Daļēji samaksāts",
     "source": "04739c2e8186"
   },
-  "headline.PARTLY_PAID.label": {
-    "text": "Daļēji samaksāts",
-    "source": "04739c2e8186"
-  },
   "diagnostic.PAYMENT_AMOUNT_POSITIVE": {
     "text": "Ievadiet maksājuma summu, kas ir lielāka par nulli.",
     "source": "dc72fea18ef9"
@@ -2843,8 +2849,9 @@
     "source": "c9b9c991dc30"
   },
   "diagnostic.PAYMENT_NOT_FOUND": {
-    "text": "Šis maksājuma ieraksts vairs nepastāv. Pirms turpināšanas nolasiet aktuālo gadījumu.",
-    "source": "ffdd2d61ba68"
+    "text": "Šis maksājuma ieraksts vairs nepastāv. Pirms turpināt, skatiet aktuālo lietu.",
+    "source": "ffdd2d61ba68",
+    "machineMade": true
   },
   "task.note.add.done": {
     "text": "Piezīme pievienota.",
@@ -2896,7 +2903,8 @@
   },
   "field.noteText.hint": {
     "text": "Ierakstiet piezīmi lietas darbiniekiem.",
-    "source": "57ecb9740904"
+    "source": "0d2c4a00f945",
+    "machineMade": true
   },
   "field.noteText.label": {
     "text": "Piezīme",
@@ -2915,14 +2923,6 @@
     "source": "8a7525b1492f"
   },
   "subject.NOTE.label": {
-    "text": "Piezīme",
-    "source": "d8da2c49df39"
-  },
-  "timelineFilter.NOTES.label": {
-    "text": "Piezīmes",
-    "source": "8a7525b1492f"
-  },
-  "timelineKind.NOTE.label": {
     "text": "Piezīme",
     "source": "d8da2c49df39"
   },
@@ -3081,8 +3081,9 @@
     "source": "f1ad60c57bf8"
   },
   "label.noPeople": {
-    "text": "Nav personu, ko rādīt.",
-    "source": "6a83dad36c14"
+    "text": "Nav kontu, ko rādīt.",
+    "source": "db059c51d2da",
+    "machineMade": true
   },
   "label.noCases": {
     "text": "Nav lietu, ko rādīt.",
@@ -3162,12 +3163,14 @@
     "source": "ea8522212fcf"
   },
   "endpoint.people.terminateSessions.label": {
-    "text": "Beigt šīs personas ClaimCore pārlūka sesijas",
-    "source": "ae1df620470c"
+    "text": "Beigt šīs konti ClaimCore pārlūka sesijas",
+    "source": "21ab3aa6736f",
+    "machineMade": true
   },
   "endpoint.people.terminateSessions.meaning": {
-    "text": "Beidziet visas šīs personas ClaimCore pārlūka sesijas. Identitātes nodrošinātāja sesijas, akreditācijas dati un neatkarīgi piekļuves marķieri paliek derīgi. Pēc pabeigšanas izveidotās sesijas var saglabāties, un jau atļautais darbs var tikt pabeigts.",
-    "source": "c04853b26aaf"
+    "text": "Beidziet visas šīs konti ClaimCore pārlūka sesijas. Identitātes nodrošinātāja sesijas, akreditācijas dati un neatkarīgi piekļuves marķieri paliek derīgi. Pēc pabeigšanas izveidotās sesijas var saglabāties, un jau atļautais darbs var tikt pabeigts.",
+    "source": "95848150be6a",
+    "machineMade": true
   },
   "label.sessionsTerminated": {
     "text": "ClaimCore pārlūka sesijas beigtas.",
@@ -3271,8 +3274,9 @@
     "source": "10b5c2a3c214"
   },
   "field.partyName.hint": {
-    "text": "Norādiet personas vārdu vai organizācijas nosaukumu, ja tas ir zināms.",
-    "source": "caa49fb92e3f"
+    "text": "Norādiet konti vārdu vai organizācijas nosaukumu, ja tas ir zināms.",
+    "source": "08818ee135dc",
+    "machineMade": true
   },
   "field.partyDetails.label": {
     "text": "Dalībnieka kontaktinformācija",
@@ -3299,8 +3303,9 @@
     "source": "c97597a3cfb7"
   },
   "field.expectedPartyRevision.hint": {
-    "text": "Izmantojiet pārskatīto versiju.",
-    "source": "7750a2981772"
+    "text": "Pirms izmaiņām pārbaudiet jaunākos puses datus.",
+    "source": "7750a2981772",
+    "machineMade": true
   },
   "diagnostic.PARTY_ID_REQUIRED": {
     "text": "Izmantojiet dalībnieka UUID.",
@@ -3347,10 +3352,6 @@
     "source": "f97e9da0e3b8"
   },
   "subject.PARTY.label": {
-    "text": "Dalībnieks",
-    "source": "dfa82f21b3f3"
-  },
-  "timelineKind.PARTY.label": {
     "text": "Dalībnieks",
     "source": "dfa82f21b3f3"
   },
@@ -3459,16 +3460,18 @@
     "source": "01f724213899"
   },
   "field.payee.hint": {
-    "text": "Izvēlieties pusi, kura saņēma vai atdeva naudu.",
-    "source": "2386d2c68aff"
+    "text": "Izvēlieties dalībnieku, kura saņēma vai atdeva naudu.",
+    "source": "2386d2c68aff",
+    "machineMade": true
   },
   "field.direction.rule": {
     "text": "Izvēlieties Samaksāts vai Atmaksāts.",
     "source": "af1d79824fdf"
   },
   "field.payee.rule": {
-    "text": "Izmantojiet pašreizējās puses identifikatoru.",
-    "source": "c30e1b905b82"
+    "text": "Izmantojiet pašreizējās dalībnieki identifikatoru.",
+    "source": "c30e1b905b82",
+    "machineMade": true
   },
   "label.netPaid": {
     "text": "Neto samaksāts",
@@ -3487,8 +3490,9 @@
     "source": "9a5d02904c32"
   },
   "diagnostic.PAYEE_UNAVAILABLE": {
-    "text": "Izvēlieties šīs lietas pašreizējo pusi.",
-    "source": "cdfdf1e344d9"
+    "text": "Izvēlieties šīs lietas pašreizējo dalībnieku.",
+    "source": "cdfdf1e344d9",
+    "machineMade": true
   },
   "label.removedPayee": {
     "text": "Noņemta puse",
@@ -3635,8 +3639,9 @@
     "source": "6b9cb1614d67"
   },
   "change.LINK.recorded": {
-    "text": "Lietu saites mainītas",
-    "source": "b6f71c022a4f"
+    "text": "Mainītas saistītās lietas",
+    "source": "b6f71c022a4f",
+    "machineMade": true
   },
   "field.linkId.label": {
     "text": "Saites identifikators",
@@ -3870,7 +3875,8 @@
   },
   "caseGrouping.RECEIVED_MONTH.meaning": {
     "text": "Lietas grupē pēc saņemšanas mēneša.",
-    "source": "b288e3155277"
+    "source": "3f185fe04ce7",
+    "machineMade": true
   },
   "caseGrouping.RECEIVED_MONTH.short": {
     "text": "Saņemšanas mēnesis",
@@ -3893,12 +3899,14 @@
     "source": "f6ddfa19a83e"
   },
   "caseGrouping.RESPONSIBLE.meaning": {
-    "text": "Lietas grupē pēc atbildīgā konta.",
-    "source": "8e9fa169feb4"
+    "text": "Lietas grupē pēc atbildīgās personas.",
+    "source": "12d953944af4",
+    "machineMade": true
   },
   "caseGrouping.RESPONSIBLE.short": {
-    "text": "Atbildīgais konts",
-    "source": "0d7bbaffe6c2"
+    "text": "Atbildīgā persona",
+    "source": "9b1c45de70ba",
+    "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.meaning": {
     "text": "Lietas grupē pēc dienu skaita no reģistrācijas līdz slēgšanai vai šodienai.",
@@ -3910,7 +3918,8 @@
   },
   "missingCaseGroup.NOT_RECORDED.meaning": {
     "text": "Saņemšanas datums nav reģistrēts.",
-    "source": "b27951f8eab1"
+    "source": "6766a5433f92",
+    "machineMade": true
   },
   "missingCaseGroup.NOT_RECORDED.short": {
     "text": "Nav reģistrēts",
@@ -3925,8 +3934,9 @@
     "source": "b7cbf1a8527f"
   },
   "missingCaseGroup.UNASSIGNED.meaning": {
-    "text": "Lietai nav atbildīgā konta.",
-    "source": "f723e9ebc74f"
+    "text": "Lietai nav atbildīgās personas.",
+    "source": "b55c00cd4ac0",
+    "machineMade": true
   },
   "missingCaseGroup.UNASSIGNED.short": {
     "text": "Nav piešķirts",
@@ -4024,10 +4034,6 @@
     "text": "Slēgšanas iznākums",
     "source": "f6ddfa19a83e"
   },
-  "caseGrouping.RESPONSIBLE.label": {
-    "text": "Atbildīgais konts",
-    "source": "0d7bbaffe6c2"
-  },
   "caseGrouping.DAYS_OPEN.label": {
     "text": "Dienas kopš atvēršanas",
     "source": "ae44008a27ba"
@@ -4039,10 +4045,6 @@
   "missingCaseGroup.NOT_CLOSED.label": {
     "text": "Nav slēgts",
     "source": "b7cbf1a8527f"
-  },
-  "missingCaseGroup.UNASSIGNED.label": {
-    "text": "Nav piešķirts",
-    "source": "14d33bd014e6"
   },
   "label.summaryGroups": {
     "text": "Lietu grupas",
@@ -4089,8 +4091,9 @@
     "source": "1741020c66e0"
   },
   "digest.subject": {
-    "text": "Dienas atgādinājumi ({count})",
-    "source": "04909ee7d167"
+    "text": "Atgādinājumu dienas ziņojums ({count})",
+    "source": "04909ee7d167",
+    "machineMade": true
   },
   "digest.link": {
     "text": "Atveriet savus atgādinājumus vietnē {url}.",
@@ -4117,12 +4120,14 @@
     "source": "e04e8b1f370c"
   },
   "field.profile.digestEmail.label": {
-    "text": "Kopsavilkuma e-pasts",
-    "source": "81eb0536cde2"
+    "text": "Dienas ziņojuma e-pasts",
+    "source": "81eb0536cde2",
+    "machineMade": true
   },
   "field.profile.digestEmail.hint": {
-    "text": "Norādiet dienas atgādinājumu kopsavilkuma adresi.",
-    "source": "a87bcf123cbf"
+    "text": "Norādiet e-pasta adresi atgādinājumu dienas ziņojumam.",
+    "source": "a87bcf123cbf",
+    "machineMade": true
   },
   "field.profile.digestEmail.rule": {
     "text": "Izmantojiet e-pasta adresi ar ne vairāk kā {maximumCharacters} rakstzīmēm.",
@@ -4337,14 +4342,6 @@
     "text": "Pielikums",
     "source": "040d2b3689dd"
   },
-  "timelineKind.ATTACHMENT.label": {
-    "text": "Pielikums",
-    "source": "040d2b3689dd"
-  },
-  "timelineFilter.ATTACHMENTS.label": {
-    "text": "Pielikumi",
-    "source": "634de1147750"
-  },
   "change.ATTACHMENT.recorded": {
     "text": "Reģistrētas pielikuma izmaiņas",
     "source": "b2b61553b5df"
@@ -4371,36 +4368,33 @@
     "source": "4849dd0aea3d"
   },
   "collection.parties.item": {
-    "text": "Puse {number}",
-    "source": "f05452041a6b"
+    "text": "Dalībnieks {number}",
+    "source": "f05452041a6b",
+    "machineMade": true
   },
   "collection.parties.add": {
-    "text": "Pievienot pusi",
-    "source": "bfb2a7177b88"
+    "text": "Pievienot dalībnieku",
+    "source": "bfb2a7177b88",
+    "machineMade": true
   },
   "collection.parties.remove": {
-    "text": "Noņemt pusi",
-    "source": "e842bc4acd74"
+    "text": "Noņemt dalībnieku",
+    "source": "e842bc4acd74",
+    "machineMade": true
   },
-  "empty.nextActions": {
-    "text": "Šai lietai nav nākamo darbību.",
-    "source": "ed6df5906626"
+  "empty.nextReminders": {
+    "text": "Šai lietai nav nākamo atgādinājumu.",
+    "source": "1e0fb393bbb4",
+    "machineMade": true
   },
   "empty.work": {
     "text": "Lietas izskatīšanas informācija nav reģistrēta.",
     "source": "36840a34f818"
   },
   "task.case.reviseDecision.label": {
-    "text": "Mainīt lēmumu par maksājumu",
-    "source": "4236683d2784"
-  },
-  "collection.parties.label": {
-    "text": "Dalībnieki",
-    "source": "2729f5dd4807"
-  },
-  "collection.peopleGrants.label": {
-    "text": "Lomas",
-    "source": "c25337055464"
+    "text": "Mainīt izmaksas lēmumu",
+    "source": "4236683d2784",
+    "machineMade": true
   },
   "collection.peopleGrants.item": {
     "text": "Loma {number}",
@@ -4527,28 +4521,34 @@
     "source": "27845c867e0f"
   },
   "label.shown.people.zero": {
-    "text": "Parādīts {count} personu",
-    "source": "ec1d836d913f"
+    "text": "Parādīts {count} kontu",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.one": {
-    "text": "Parādīta {count} persona",
-    "source": "df617913dd61"
+    "text": "Parādīta {count} konts",
+    "source": "879450a2be8e",
+    "machineMade": true
   },
   "label.shown.people.two": {
-    "text": "Parādītas {count} personas",
-    "source": "ec1d836d913f"
+    "text": "Parādītas {count} konti",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.few": {
-    "text": "Parādītas {count} personas",
-    "source": "ec1d836d913f"
+    "text": "Parādītas {count} konti",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.many": {
-    "text": "Parādītas {count} personas",
-    "source": "ec1d836d913f"
+    "text": "Parādītas {count} konti",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.other": {
-    "text": "Parādītas {count} personas",
-    "source": "ec1d836d913f"
+    "text": "Parādītas {count} konti",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "task.reminder.complete.reviewed": {
     "text": "Pabeigt, norādot informāciju…",
@@ -4559,8 +4559,9 @@
     "source": "0d20d2d4b6a2"
   },
   "label.addPerson": {
-    "text": "Pievienot personu",
-    "source": "66848b5361f4"
+    "text": "Pievienot kontu",
+    "source": "ee7ee5830f09",
+    "machineMade": true
   },
   "label.caseWorklistCaption": {
     "text": "{attention} jāpievērš uzmanība · Kopā {total}",
@@ -4599,8 +4600,9 @@
     "source": "a77099b9ff99"
   },
   "empty.paymentDecision": {
-    "text": "Maksājuma lēmuma vēl nav",
-    "source": "fe604fb9208a"
+    "text": "Izmaksas lēmuma vēl nav",
+    "source": "fe604fb9208a",
+    "machineMade": true
   },
   "label.count.payments.zero": {
     "text": "{count} maksājumu",
@@ -4723,12 +4725,9 @@
     "source": "43a0751e47d9"
   },
   "label.paymentDecision": {
-    "text": "Maksājuma lēmums",
-    "source": "57372fefe301"
-  },
-  "label.person": {
-    "text": "Persona",
-    "source": "6007db63e18e"
+    "text": "Izmaksas lēmums",
+    "source": "57372fefe301",
+    "machineMade": true
   },
   "label.useAccountId": {
     "text": "Izmantot konta ID {id}",
@@ -4931,11 +4930,6 @@
     "source": "a9326845d984",
     "machineMade": true
   },
-  "label.paymentsNeedReview": {
-    "text": "Maksājumi jāpārskata",
-    "source": "089412a8dedd",
-    "machineMade": true
-  },
   "label.keepCurrentSelection": {
     "text": "Saglabāt pašreizējo izvēli",
     "source": "d64220d1c205",
@@ -4972,7 +4966,7 @@
     "machineMade": true
   },
   "input.consistentSnapshot.rule": {
-    "text": "Ja reģistrs mainās, ielādējot vairāk rezultātu, sāciet no pirmās lappuses.",
+    "text": "Ja reģistrs ielādes laikā tiek mainīts, sāciet no pirmās lapas.",
     "source": "6a6641f6f2ee",
     "machineMade": true
   },
@@ -5047,13 +5041,21 @@
     "machineMade": true
   },
   "task.case.reviseDecision.meaning": {
-    "text": "Mainiet atlasītos reģistrētā lēmuma par maksājumu datus. Neievadītās vērtības paliek, kā reģistrētas.",
+    "text": "Mainiet atlasītos reģistrētā izmaksas lēmuma datus. Neievadītās vērtības paliek, kā reģistrētas.",
     "source": "0cbab19b7fbd",
     "machineMade": true
   },
   "task.case.reviseDecision.done": {
-    "text": "Lēmums par maksājumu mainīts.",
+    "text": "Izmaksas lēmums mainīts.",
     "source": "b853b9393650",
     "machineMade": true
+  },
+  "label.browserSessions": {
+    "text": "ClaimCore pārlūkprogrammas sesijas",
+    "source": "afe6f30a2564"
+  },
+  "notice.recoveryCleanupUnavailable": {
+    "text": "Rezultāts ir zināms, bet šo lokālo mēģinājumu neizdevās notīrīt. Tā identitāte ir saglabāta; varat vēlreiz pārbaudīt statusu.",
+    "source": "1dc1592f82ad"
   }
 }

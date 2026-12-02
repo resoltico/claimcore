@@ -64,7 +64,7 @@ test("owner-only workspace renders without inventing case people", async ({ page
   try {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "People and access", exact: true }),
+      page.getByRole("heading", { name: "Accounts and access", exact: true }),
     ).toBeVisible();
     await noCaseWorkspace(page);
     await opaqueCaseRefusal(page, fixture.reference);

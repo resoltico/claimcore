@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
+- Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Amounts respect currency minor units. Sign-in IDs and digest addresses have stricter input rules. Attachment names retain usable extensions when the original stem is empty.

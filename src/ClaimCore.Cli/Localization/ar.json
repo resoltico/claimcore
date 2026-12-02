@@ -100,8 +100,9 @@
     "source": "637731605ab4"
   },
   "cli.family.people": {
-    "text": "الأشخاص والوصول",
-    "source": "1e133caaec46"
+    "text": "الحسابات والوصول",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "cli.family.call": {
     "text": "إرسال طلب منظم واحد",
@@ -132,8 +133,9 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "الإجراءات التالية والمتابعات",
-    "source": "a57f1425ef1b"
+    "text": "التذكيرات التالية والمتابعات",
+    "source": "15a57eaa58a6",
+    "machineMade": true
   },
   "cli.family.schema": {
     "text": "قراءة مخططات البروتوكول",
@@ -156,8 +158,9 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "يقرأ `call` طلب JSON واحدًا من الإدخال القياسي؛ ويقرأ `batch` طلبًا في كل سطر.\nإذا لم يتضمن طلب التغيير معرّف عملية، تنشئه CLI وتطبعه.\nراجع docs/integrating.md#cli-use للتنسيق والحدود الدقيقة.\nاقرأ نتيجة كل طلب من إطاره في stdout ونتيجة التشغيل كله من رمز خروج batch. عند نهاية الإدخال، تكون الأولوية للنتائج المعلّقة (4)، ثم للأعطال (3)، ثم للرفض (2)، ثم للنجاح (0). تتوقف الدفعة إذا تعذّر تأكيد عملية كتابة، أو حدث إلغاء، أو تعذّر تحديد حدّ إطار آمن، أو فشل الإخراج. رمز فشل الإخراج المقروء آليًا هو 3، أو 4 إذا بقيت عملية كتابة غير مؤكدة.",
-    "source": "70af1d6e4e29"
+    "text": "يقرأ `call` طلب JSON واحدًا من الإدخال القياسي؛ ويقرأ `batch` طلبًا في كل سطر.\nإذا لم يتضمن طلب التغيير معرّف العملية، تنشئه CLI وتطبعه.\nراجع docs/integrating.md#cli-use للتنسيق والحدود الدقيقة.\nاقرأ نتيجة كل طلب من إطاره في stdout ونتيجة التشغيل كله من رمز خروج batch. عند نهاية الإدخال، تكون الأولوية للنتائج المعلّقة (4)، ثم للأعطال (3)، ثم للرفض (2)، ثم للنجاح (0). تتوقف الدفعة إذا تعذّر تأكيد عملية كتابة، أو حدث إلغاء، أو تعذّر تحديد حدّ إطار آمن، أو فشل الإخراج. رمز فشل الإخراج المقروء آليًا هو 3، أو 4 إذا بقيت عملية كتابة غير مؤكدة.",
+    "source": "70af1d6e4e29",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "استخدم {command} لعرض الأوامر.",
@@ -200,7 +203,8 @@
     "text": "تتحقق صفحات النص وJSON من الوصول مجددًا، وقد يلزم البدء من الصفحة الأولى. استخدم --consistent-snapshot عندما يكون متاحًا لاشتراط بقاء حالة السجل كما هي.\nيتحقق CSV من رمز المتابعة الخاص به، ولا يمكن استخدامه مع --consistent-snapshot. مع --all --format csv، يبقى ما كُتب سابقًا على stdout إذا رُفضت صفحة لاحقة، وينتهي الأمر بإشعار بأن التصدير غير مكتمل.",
     "source": "446bd2885523",
     "machineMade": true
-  },  "cli.help.recovery": {
+  },
+  "cli.help.recovery": {
     "text": "اعرض التغييرات غير المؤكدة باستخدام `recovery list`.\nتحقق من تغيير باستخدام `recovery check ATTEMPT_ID`؛ تنتظر الفحوص التفاعلية إجابة نهائية.\nاستخدم --format json للإخراج الآلي.\nبعد إعادة التشغيل، تتحقق الاستعادة من التغييرات السابقة دون إعادة إرسالها.",
     "source": "bd12b72bd432"
   },
@@ -232,10 +236,6 @@
     "text": "الأدوار المباشرة: {direct}؛ الأدوار الموروثة من التثبيت: {inherited}؛ سارية: {effective}",
     "source": "db07af8055e6"
   },
-  "cli.text.peopleHistoryEmpty": {
-    "text": "لا توجد تغييرات صلاحيات مطابقة لهذا الاختيار.",
-    "source": "551e9e8904a3"
-  },
   "cli.text.code": {
     "text": "الرمز",
     "source": "340f463033e0"
@@ -245,12 +245,14 @@
     "source": "db9f554fac80"
   },
   "cli.text.editorCleanupUnavailable": {
-    "text": "تعذر حذف نص المحرر الخاص. لم يحضر أي طلب. راجع الملفات المؤقتة المحلية قبل إعادة المحاولة.",
-    "source": "c1410b481e98"
+    "text": "تعذّر مسح نص المحرّر الخاص. لم يُحضّر أي طلب. راجع الملفات المؤقتة المحلية قبل إعادة المحاولة.",
+    "source": "c1410b481e98",
+    "machineMade": true
   },
   "cli.text.grants": {
-    "text": "الأدوار",
-    "source": "b3e1c95a4be3"
+    "text": "تعيينات الأدوار",
+    "source": "920f9fb81509",
+    "machineMade": true
   },
   "cli.text.next": {
     "text": "التالي",
@@ -267,10 +269,6 @@
   "cli.text.recoveryAttempt": {
     "text": "المحاولة {attemptId}: {subject} {act}؛ العملية {operationId}.",
     "source": "a77f720ac98e"
-  },
-  "cli.text.recoveryCleanupUnavailable": {
-    "text": "النتيجة معروفة، لكن تعذر مسح هذه المحاولة المحلية. احتُفظ بهويتها؛ يمكنك التحقق من الحالة مجددًا.",
-    "source": "1dc1592f82ad"
   },
   "cli.text.recoveryEmpty": {
     "text": "لا توجد تغييرات غير مؤكدة لهذا الحساب وهذا التثبيت.",
@@ -377,8 +375,9 @@
     "source": "a17c1133a2f4"
   },
   "cli.usage.versionOptions": {
-    "text": "يقبل version الخيار --json فقط.",
-    "source": "bbbcd3dc2798"
+    "text": "لا يقبل الأمر `version` سوى --json.",
+    "source": "0fc41b54d5b1",
+    "machineMade": true
   },
   "cli.review.typeTarget": {
     "text": "اكتب {target} للتأكيد: ",
@@ -464,17 +463,14 @@
     "text": "لم يتم تأكيد نتيجة الأمر. قد يؤثر تكراره في حالة أحدث.",
     "source": "36c6a1c8ce7e"
   },
-  "cli.family.browserSessions": {
-    "text": "جلسات متصفح ClaimCore",
-    "source": "afe6f30a2564"
-  },
   "cli.family.party": {
     "text": "أطراف الملف",
     "source": "8eb8f1a7c97c"
   },
   "cli.family.link": {
-    "text": "ارتباطات الملفات",
-    "source": "99bba925fcb4"
+    "text": "روابط الملفات المرتبطة",
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "استخدم معرّف UUID يتضمن الشرطات للخيار {flag}.",

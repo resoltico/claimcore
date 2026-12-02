@@ -20,7 +20,9 @@ let tests =
                         expected
                         "The authored resource reaches CLI rendering without a generated runtime directory")
             testCase "stale Latvian falls back through the startup catalog admission" (fun () ->
-                let english = Encoding.UTF8.GetBytes "{\"greeting\":\"Current English\"}"
+                let english =
+                    Encoding.UTF8.GetBytes
+                        "{\"greeting\":{\"text\":\"Current English\",\"terms\":[]}}"
 
                 let translated =
                     Encoding.UTF8.GetBytes

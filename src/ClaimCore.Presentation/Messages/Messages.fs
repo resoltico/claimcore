@@ -12,6 +12,7 @@ module Messages =
             | (key, _) :: _ when Map.containsKey key result -> Error "Duplicate message key."
             | (key, text) :: remaining ->
                 Template.parse text
+                |> Result.mapError (fun message -> key + ": " + message)
                 |> Result.bind (fun template -> collect (Map.add key template result) remaining)
 
         collect Map.empty entries

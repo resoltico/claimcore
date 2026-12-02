@@ -18,7 +18,7 @@ let tests =
                 (fun () ->
                     for value in
                         [
-                            """{"query":"case.list","selection":{"view":"MINE","nextActionTiming":"OVERDUE"}}"""
+                            """{"query":"case.list","selection":{"view":"MINE","nextReminderTiming":"OVERDUE"}}"""
                             """{"query":"case.timeline","selection":{"target":{"kind":"REFERENCE","caseReference":"A"},"filter":"FACTS"}}"""
                             """{"query":"reminder.list","selection":{"assignment":"ASSIGNED_TO_ME","state":"PENDING","due":"TODAY","target":{"kind":"REFERENCE","caseReference":"A"}}}"""
                             """{"query":"people.history","selection":{"actorId":"10000000-0000-4000-8000-000000000001"}}"""
@@ -32,7 +32,7 @@ let tests =
                             """{"query":"case.list","selection":{"limit":1}}"""
                             """{"query":"case.list","selection":{"due":"TODAY"}}"""
                             """{"query":"case.list","selection":{"assignment":"MINE"}}"""
-                            """{"query":"reminder.list","selection":{"nextActionTiming":"TODAY"}}"""
+                            """{"query":"reminder.list","selection":{"nextReminderTiming":"TODAY"}}"""
                             """{"query":"reminder.list","selection":{"assignment":"MINE"}}"""
                             """{"query":"reminder.list","selection":{"state":"INVALID"}}"""
                             """{"query":"people.history","selection":{},"representation":"CSV"}"""

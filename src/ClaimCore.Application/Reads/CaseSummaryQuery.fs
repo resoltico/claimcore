@@ -119,9 +119,9 @@ WHERE c.case_id=ANY($1::uuid[]) ORDER BY c.case_id,m.currency COLLATE "C"
                     Vocabulary.tryParse CaseAssignment.vocabulary value
                     |> Option.defaultWith (fun () ->
                         raise (RecordCorruptException "Invalid responsibility aggregate.")))
-            NextActionTiming =
+            NextReminderTiming =
                 Vocabulary.tryParse
-                    NextActionTiming.vocabulary
+                    NextReminderTiming.vocabulary
                     (DatabaseSession.value<string> 5 row)
                 |> Option.defaultWith (fun () ->
                     raise (RecordCorruptException "Invalid due aggregate."))
@@ -229,7 +229,7 @@ WHERE c.case_id=ANY($1::uuid[]) ORDER BY c.case_id,m.currency COLLATE "C"
         let sql =
             $"""
 SELECT jsonb_build_array(c.case_id,({expression}),({CaseSelectionSql.responsibility}),
-       ({CaseSelectionSql.nextActionTiming}),c.state,c.status,c.progress,({responsibleLabel}),
+       ({CaseSelectionSql.nextReminderTiming}),c.state,c.status,c.progress,({responsibleLabel}),
        (SELECT jsonb_agg(jsonb_build_array(m.currency,m.claimed,m.payable,m.net) ORDER BY m.currency COLLATE "C")
         FROM LATERAL ({contributions}) m))::text
 FROM claimcore.cases c WHERE {CaseSelectionSql.predicate selection} ORDER BY c.case_id
@@ -281,7 +281,7 @@ FROM claimcore.cases c WHERE {CaseSelectionSql.predicate selection} ORDER BY c.c
 WITH selected AS MATERIALIZED (
     SELECT c.case_id,c.state,c.status,c.progress,c.claimed_currency,c.claimed_amount,
            c.payable_currency,c.payable_amount,
-           ({CaseSelectionSql.responsibility}) AS responsibility,({CaseSelectionSql.nextActionTiming}) AS due,
+           ({CaseSelectionSql.responsibility}) AS responsibility,({CaseSelectionSql.nextReminderTiming}) AS due,
            COALESCE(({expression}),{missing}::text) AS group_key
     FROM claimcore.cases c WHERE {predicate}
 ), facets AS (

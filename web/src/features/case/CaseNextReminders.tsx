@@ -16,7 +16,7 @@ import { SuppliedMessage } from "../../ui/SuppliedMessage";
 import { Section } from "../../ui/Section";
 import { EmptyState } from "../../ui/EmptyState";
 import type { ReminderActHandler } from "../work/reminderActions";
-import "./case-next-actions.css";
+import "./case-next-reminders.css";
 
 type Table = Extract<Region["content"], { kind: "TABLE" }>;
 
@@ -26,7 +26,7 @@ const recommendationName = (p: ReturnType<typeof usePresentation>, labelId: stri
 const reminderCaption = (
   p: ReturnType<typeof usePresentation>,
   message: RegionRow["values"][number] | undefined,
-) => (message?.kind === "TEXT" ? message.value : p.text("label.nextActions"));
+) => (message?.kind === "TEXT" ? message.value : p.text("label.nextReminders"));
 
 const ReminderCard = ({
   row,
@@ -58,7 +58,7 @@ const ReminderCard = ({
           <PresentedValue value={message} timeZone={zone} />
         </strong>
       )}
-      <div className="next-action-meta">
+      <div className="next-reminder-meta">
         {due === undefined ? null : <PresentedValue value={due} timeZone={zone} />}
         {kind?.kind === "CODE" ? <Chip value={kind} /> : null}
         {timing?.kind === "CODE" ? (
@@ -67,7 +67,7 @@ const ReminderCard = ({
           </span>
         ) : null}
       </div>
-      <div className="next-action-controls">
+      <div className="next-reminder-controls">
         {recommended === undefined ? null : (
           <Button
             id={primaryId}
@@ -128,7 +128,7 @@ const ReminderCards = ({
     return <EmptyState messageId={region.emptyId} />;
   }
   return (
-    <ul className="next-action-cards">
+    <ul className="next-reminder-cards">
       {content.rows.map((row) => (
         <ReminderCard key={row.key} row={row} table={content} zone={zone} onReminder={onReminder} />
       ))}
@@ -153,7 +153,7 @@ const ReminderLink = ({ labelId, link }: { labelId: string; link: Link }) => {
   );
 };
 
-export const CaseNextActions = ({
+export const CaseNextReminders = ({
   current,
   canCreate,
   onCreate,
@@ -165,7 +165,7 @@ export const CaseNextActions = ({
   onReminder: ReminderActHandler;
 }) => {
   const p = usePresentation();
-  const region = current.screen.regions.find((item) => item.role === "NEXT_ACTIONS");
+  const region = current.screen.regions.find((item) => item.role === "NEXT_REMINDERS");
   const all = current.links.find(({ link }) => link.endpoint === apiEndpoints.reminderList);
   if (region === undefined && all === undefined) {
     return null;
@@ -176,10 +176,10 @@ export const CaseNextActions = ({
     </Button>
   ) : undefined;
   return (
-    <div className="case-reminders" data-region="NEXT_ACTIONS">
+    <div className="case-reminders" data-region="NEXT_REMINDERS">
       <Section
         id="case-reminders-title"
-        title={renderCatalogKey(p, region?.titleId ?? "label.nextActions")}
+        title={renderCatalogKey(p, region?.titleId ?? "label.nextReminders")}
         actions={create}
       >
         <ReminderCards

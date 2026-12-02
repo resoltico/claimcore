@@ -30,12 +30,12 @@ type CaseCurrencyContribution =
         NetPaid: DecimalTotal option
     }
 
-type CaseNextAction =
+type CaseNextReminder =
     {
         ReminderId: ReminderId
         Action: ReminderAction
         Due: CalendarDate
-        Timing: NextActionTiming
+        Timing: NextReminderTiming
     }
 
 type CaseSummary =
@@ -50,7 +50,7 @@ type CaseSummary =
         Headline: CaseHeadline
         Attention: CaseAttention list
         Stages: CaseStageOutline option
-        NextAction: CaseNextAction option
+        NextReminder: CaseNextReminder option
         Responsible: ActorRef option
         PendingReminders: int64
         Contributions: CaseCurrencyContribution list

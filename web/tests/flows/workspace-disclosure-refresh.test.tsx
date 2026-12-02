@@ -80,7 +80,7 @@ const deferred = <T,>() => {
   return { promise, finish };
 };
 const beginUnknownPeople = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.click(await screen.findByRole("link", { name: "People and access" }));
+  await user.click(await screen.findByRole("link", { name: "Accounts and access" }));
   await screen.findByText("PREVIOUS_ACTOR_CANARY");
   await openPersonEditor();
   await waitFor(() => {
@@ -217,8 +217,8 @@ it("retains the exact uncertain people request when delayed context removes its 
     delayed.finish(contextFor(["CASES", "OPERATIONS"], ["case.open"]));
     await delayed.promise;
   });
-  expect(screen.getByRole("heading", { name: "People and access", level: 1 })).toBeVisible();
-  expect(screen.queryByRole("link", { name: "People and access" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "Accounts and access", level: 1 })).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Accounts and access" })).toBeNull();
   expect(document.body).not.toHaveTextContent("PREVIOUS_ACTOR_CANARY");
   await user.click(screen.getByRole("button", { name: "Continue current request" }));
   await user.click(await screen.findByRole("button", { name: "Send again" }));
@@ -414,7 +414,7 @@ it.each(["NO_ROLES", "DISABLED"] as const)(
     expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
     expect(execute).toHaveBeenCalledOnce();
     await user.click(screen.getByRole("button", { name: "Check access" }));
-    await screen.findByRole("link", { name: "People and access" });
+    await screen.findByRole("link", { name: "Accounts and access" });
     expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Continue current request" })).toBeNull();
     expect(execute).toHaveBeenCalledOnce();
@@ -500,7 +500,7 @@ it.each(["actor", "installation"] as const)(
     expect(document.querySelector(".workspace-shell")).toBeNull();
     expect(execute).toHaveBeenCalledOnce();
     await user.click(screen.getByRole("button", { name: "Check access" }));
-    await screen.findByRole("heading", { name: "People and access", level: 1 });
+    await screen.findByRole("heading", { name: "Accounts and access", level: 1 });
     expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Continue current request" })).toBeNull();
     expect(execute).toHaveBeenCalledOnce();

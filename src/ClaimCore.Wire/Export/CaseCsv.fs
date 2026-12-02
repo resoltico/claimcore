@@ -107,14 +107,15 @@ module CaseCsv =
             column "responsible.availability" (fun row ->
                 row.Responsible
                 |> Option.map (fun actor -> ActorAvailability.token actor.Availability))
-            column "nextAction.reminderId" (fun row ->
-                row.NextAction |> Option.map (fun next -> ReminderId.format next.ReminderId))
-            column "nextAction.action" (fun row ->
-                row.NextAction |> Option.map (fun next -> ReminderAction.format next.Action))
-            column "nextAction.due" (fun row ->
-                row.NextAction |> Option.map (fun next -> CalendarDate.format next.Due))
-            column "nextAction.timing" (fun row ->
-                row.NextAction |> Option.map (fun next -> NextActionTiming.token next.Timing))
+            column "nextReminder.reminderId" (fun row ->
+                row.NextReminder |> Option.map (fun next -> ReminderId.format next.ReminderId))
+            column "nextReminder.action" (fun row ->
+                row.NextReminder |> Option.map (fun next -> ReminderAction.format next.Action))
+            column "nextReminder.due" (fun row ->
+                row.NextReminder |> Option.map (fun next -> CalendarDate.format next.Due))
+            column "nextReminder.timing" (fun row ->
+                row.NextReminder
+                |> Option.map (fun next -> NextReminderTiming.token next.Timing))
             column "pendingReminders" (fun row ->
                 Some(row.PendingReminders.ToString(CultureInfo.InvariantCulture)))
             column "changedAt" (fun row -> Some(Csv.instant row.ChangedAt))

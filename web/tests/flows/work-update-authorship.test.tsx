@@ -69,8 +69,8 @@ const readable = caseDocumentInput(
         },
       },
       {
-        role: "NEXT_ACTIONS",
-        titleId: "label.nextActions",
+        role: "NEXT_REMINDERS",
+        titleId: "label.nextReminders",
         content: {
           kind: "TABLE",
           columns: [
@@ -134,7 +134,7 @@ it("summary editing acquires only the selected UPDATE field from realistic work 
   const requests = captureRequests();
   const user = userEvent.setup();
   render(detail("same-owner"));
-  await user.click(await screen.findByRole("button", { name: "Edit summary" }));
+  await user.click(await screen.findByRole("button", { name: "Edit handling summary" }));
   const summary = screen.getByRole("textbox", { name: "Handling summary" });
   expect(summary).toHaveValue("Existing summary");
   expect(requests.previews()).toHaveLength(0);

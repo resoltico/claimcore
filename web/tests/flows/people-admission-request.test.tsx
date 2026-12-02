@@ -195,7 +195,7 @@ const setup = (manage: boolean) => {
 };
 it("people read alone never requests or exposes pending principals", async () => {
   const requests = setup(false);
-  await screen.findByRole("heading", { name: "People and access" });
+  await screen.findByRole("heading", { name: "Accounts and access" });
   await waitFor(() => {
     expect(getEndpointMock("people.list")).toHaveBeenCalled();
   });

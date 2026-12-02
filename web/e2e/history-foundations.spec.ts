@@ -52,7 +52,7 @@ test("Back returns focus to More before an unrelated Cases read finishes @engine
   const menu = page.locator(".shell-more");
   const trigger = page.locator("#workspace-more");
   const recovery = menu.getByRole("link", { name: /^Unconfirmed changes/u });
-  const people = menu.getByRole("link", { name: "People and access", exact: true });
+  const people = menu.getByRole("link", { name: "Accounts and access", exact: true });
   await trigger.press("Enter");
   await recovery.press("Enter");
   await expect(

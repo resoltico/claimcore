@@ -27,16 +27,16 @@ let unscheduledWork: CaseWorkView =
         Summary = None
         SummaryChangedAt = None
         SummaryRecordedBy = None
-        NextAction = None
+        NextReminder = None
         PendingReminders = 0L
         OverdueReminders = 0L
-        NeedsNextAction = true
+        NeedsNextReminder = true
         CanUpdateSummary = true
         CanAssign = true
         CanCreateReminder = true
         Responsible = None
-        NextActionDate = None
-        NextActionTiming = NextActionTiming.Unscheduled
+        NextReminderDate = None
+        NextReminderTiming = NextReminderTiming.Unscheduled
         Basis = workBasis
     }
 
@@ -50,13 +50,13 @@ let workView (state: CaseState<CaseFields>) : CaseWorkView =
         && (fields |> Option.exists (fun fields -> fields.Status = CaseStatus.Opened))
 
     { unscheduledWork with
-        NextActionTiming =
-            NextActionTiming.at
+        NextReminderTiming =
+            NextReminderTiming.at
                 workBasis.BusinessDate
                 (CaseState.lifecycle state)
                 (fields |> Option.map _.Status)
                 None
-        NeedsNextAction = actionable
+        NeedsNextReminder = actionable
         CanUpdateSummary = active
         CanAssign = actionable
         CanCreateReminder = actionable

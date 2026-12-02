@@ -77,7 +77,7 @@ it("shows only supplied account identity and keeps navigation independent from r
     "Supplied account name",
   );
   expect(screen.queryByLabelText("Roles")).toBeNull();
-  expect(screen.queryByRole("link", { name: "People and access" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Accounts and access" })).toBeNull();
   expect(screen.queryByRole("link", { name: "People history" })).toBeNull();
   expect(document.body).not.toHaveTextContent("https://issuer.example/");
   expect(document.body).not.toHaveTextContent(requester.subject.actorId);

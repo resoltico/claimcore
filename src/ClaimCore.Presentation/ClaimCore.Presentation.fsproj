@@ -3,6 +3,8 @@
     <ProjectReference Include="../ClaimCore.Domain/ClaimCore.Domain.fsproj" />
     <ProjectReference Include="../ClaimCore.Application.Contracts/ClaimCore.Application.Contracts.fsproj" />
     <ProjectReference Include="../ClaimCore.Json/ClaimCore.Json.fsproj" />
+    <Compile Include="Messages/Concept.fs" />
+
     <Compile Include="Catalog/TaskConsequences.fs" />
     <Compile Include="Catalog/Acts.fs" />
     <Compile Include="Messages/DiagnosticMetadata.fs" />

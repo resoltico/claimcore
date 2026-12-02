@@ -31,10 +31,10 @@ module internal ReadRowCodecs =
                 summary
                 summaryChangedAt
                 summaryRecordedBy
-                nextAction
+                nextReminder
                 pending
                 overdue
-                needsNextAction
+                needsNextReminder
                 canUpdateSummary
                 canAssign
                 canCreateReminder
@@ -49,16 +49,16 @@ module internal ReadRowCodecs =
                     Summary = summary
                     SummaryChangedAt = summaryChangedAt
                     SummaryRecordedBy = summaryRecordedBy
-                    NextAction = nextAction
+                    NextReminder = nextReminder
                     PendingReminders = pending
                     OverdueReminders = overdue
-                    NeedsNextAction = needsNextAction
+                    NeedsNextReminder = needsNextReminder
                     CanUpdateSummary = canUpdateSummary
                     CanAssign = canAssign
                     CanCreateReminder = canCreateReminder
                     Responsible = responsible
-                    NextActionDate = followUp
-                    NextActionTiming = due
+                    NextReminderDate = followUp
+                    NextReminderTiming = due
                     Basis = basis
                 })
         : Fields<CaseWorkView, _>)
@@ -68,19 +68,19 @@ module internal ReadRowCodecs =
         |> field "summary" _.Summary (nullable handlingSummary)
         |> field "summaryChangedAt" _.SummaryChangedAt (nullable instant)
         |> field "summaryRecordedBy" _.SummaryRecordedBy (nullable ActorCodecs.actorRef)
-        |> field "nextAction" _.NextAction (nullable reminderAction)
+        |> field "nextReminder" _.NextReminder (nullable reminderAction)
         |> field "pendingReminders" _.PendingReminders (integer 0L SafeInteger.Maximum)
         |> field "overdueReminders" _.OverdueReminders (integer 0L SafeInteger.Maximum)
-        |> field "needsNextAction" _.NeedsNextAction boolean
+        |> field "needsNextReminder" _.NeedsNextReminder boolean
         |> field "canUpdateSummary" _.CanUpdateSummary boolean
         |> field "canAssign" _.CanAssign boolean
         |> field "canCreateReminder" _.CanCreateReminder boolean
         |> field "responsible" _.Responsible (nullable ActorCodecs.actorRef)
-        |> field "nextActionDate" _.NextActionDate (nullable calendarDate)
+        |> field "nextReminderDate" _.NextReminderDate (nullable calendarDate)
         |> field
-            "nextActionTiming"
-            _.NextActionTiming
-            (VocabularyCodec.create NextActionTiming.vocabulary)
+            "nextReminderTiming"
+            _.NextReminderTiming
+            (VocabularyCodec.create NextReminderTiming.vocabulary)
         |> field "basis" _.Basis workDateBasis
         |> build
         |> named "CaseWorkView"
@@ -161,24 +161,26 @@ module internal ReadRowCodecs =
                         })
             id
 
-    let private caseNextAction =
+    let private caseNextReminder =
         (record (fun id action due timing ->
             {
-                CaseNextAction.ReminderId = id
+                CaseNextReminder.ReminderId = id
                 Action = action
                 Due = due
                 Timing = timing
             })
-        : Fields<CaseNextAction, _>)
+        : Fields<CaseNextReminder, _>)
         |> field "reminderId" _.ReminderId reminderId
         |> field "action" _.Action reminderAction
         |> field "due" _.Due calendarDate
         |> field
             "timing"
             _.Timing
-            (VocabularyCodec.select ((<>) NextActionTiming.Unscheduled) NextActionTiming.vocabulary)
+            (VocabularyCodec.select
+                ((<>) NextReminderTiming.Unscheduled)
+                NextReminderTiming.vocabulary)
         |> build
-        |> named "CaseNextAction"
+        |> named "CaseNextReminder"
 
     let caseSummary =
         (record
@@ -210,7 +212,7 @@ module internal ReadRowCodecs =
                     State = state
                     Headline = headline
                     Attention = attention
-                    NextAction = next
+                    NextReminder = next
                     Responsible = responsible
                     PendingReminders = pending
                     Stages = stages
@@ -232,7 +234,7 @@ module internal ReadRowCodecs =
             "attention"
             _.Attention
             (list CaseAttention.all.Length (VocabularyCodec.create CaseAttention.vocabulary))
-        |> field "nextAction" _.NextAction (nullable caseNextAction)
+        |> field "nextReminder" _.NextReminder (nullable caseNextReminder)
         |> field "responsible" _.Responsible (nullable ActorCodecs.actorRef)
         |> field "pendingReminders" _.PendingReminders (integer 0L SafeInteger.Maximum)
         |> field "stages" _.Stages (nullable CaseStageCodecs.outline)

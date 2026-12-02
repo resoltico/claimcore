@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
-import core from "../../../../src/ClaimCore.Presentation/Messages/Localization/en.json" with { type: "json" };
-import chrome from "../../../locales/en.json" with { type: "json" };
+import { coreCatalogs, chromeCatalogs } from "../../support/authored-catalogs";
+const core = coreCatalogs.en;
+const chrome = chromeCatalogs.en;
 
 afterEach(() => vi.unstubAllGlobals());
 

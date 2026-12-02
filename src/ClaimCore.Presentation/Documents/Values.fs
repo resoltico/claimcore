@@ -261,7 +261,7 @@ type RegionRole =
     | Facts
     | Payments
     | Work
-    | NextActions
+    | NextReminders
     | Notes
     | Attachments
     | Parties

@@ -94,7 +94,7 @@ module internal TransactionPages =
                 |],
                 $"{CaseSelectionSql.suffix 3}"
 
-            | CaseListOrder.FollowUp, position ->
+            | CaseListOrder.NextReminder, position ->
                 let reference, date =
                     match position with
                     | None -> None, None
@@ -134,7 +134,7 @@ module internal TransactionPages =
             | CaseListOrder.Reference -> "NULL::text"
             | CaseListOrder.Recent -> DatabaseSession.instantExpression "c.changed_at"
             | CaseListOrder.Received -> DatabaseSession.dateExpression "c.received_on"
-            | CaseListOrder.FollowUp -> DatabaseSession.dateExpression "c.follow_up"
+            | CaseListOrder.NextReminder -> DatabaseSession.dateExpression "c.follow_up"
 
         let sql =
             "SELECT jsonb_build_array(c.case_id,upper(c.case_reference COLLATE \"C\"),c.snapshot IS NOT NULL,"

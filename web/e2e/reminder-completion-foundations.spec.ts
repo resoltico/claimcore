@@ -378,7 +378,7 @@ const current = {
         },
         {
           ...reminderRegion,
-          role: "NEXT_ACTIONS",
+          role: "NEXT_REMINDERS",
         },
         {
           role: "DETAILS",

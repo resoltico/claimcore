@@ -165,13 +165,17 @@ Keep action eligibility, lifecycle, reminder timing, disclosure and recommendati
 A client formats values and handles interaction; it does not compare replies against its submitted
 business facts. Preview and execution retain the typed operation-ID echo check.
 
-English strings are the source in three authored catalog directories: Presentation, CLI and web.
+English is the source in the Presentation, CLI and Web catalogs. Each English entry provides `text`
+and declares its `terms` from [the closed concept set](../src/ClaimCore.Presentation/Messages/concepts.json).
+Use `not` for a word used in another sense. Share an existing message when meaning and grammar agree.
+When either differs, give the entry a `context` describing that difference. `--check` applies these rules
+in all three catalogs and verifies every translated message against the source concepts.
 Each non-English entry is `{ "text": "…", "source": "…" }`, where `source` is the first twelve lowercase
 hex digits of SHA-256 over the English text's UTF-8 bytes. Translate the changed English, then record its
 hash. Presentation fills stale or missing entries with English during browser asset preparation and native catalog loading. The generator checks the same resolver and reports translation issues on stderr.
 
 `--check` gates translation coverage for `en`, `lv` and `ar`. Other languages warn; malformed templates,
-invalid placeholders and forbidden glossary spellings still refuse generation. Generated outputs must
+invalid placeholders and rejected vocabulary forms still fail the contract check. Generated outputs must
 match in every case. The [language policy](../src/ClaimCore.Presentation/Messages/Localization/LocalizationPolicy.fs)
 owns development-required languages, aliases, direction and regional defaults.
 
@@ -179,7 +183,8 @@ Release qualification checks every offered language with
 `dotnet run --project eng/ClaimCore.ContractGenerator -- --check-translations`; any missing or stale
 entry refuses publication. The release workflow checks out the verified tag and uses its pinned SDK
 before this check. Ordinary PRs permit development fallback for languages outside en, lv and ar.
-See [language review](glossary.md#language-review) for current coverage and human-review status.
+The contract check validates vocabulary in every authored catalog. Mark agent-authored translations
+with `machineMade` until a fluent reviewer approves them.
 
 Use the [glossary](glossary.md). Keep GUI hints short and put exact syntax in rules. Shared scalar wording
 uses input-specific arguments derived by `ScalarGuidance`; equal rule text does not imply equal bounds.

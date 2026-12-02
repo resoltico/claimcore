@@ -18,7 +18,7 @@ type TaskChoiceId =
     | TimelineFilter
     | Order
     | Assignment
-    | NextActionTiming
+    | NextReminderTiming
     | ReminderState
     | ReminderDue
     | PaymentDirection
@@ -54,7 +54,7 @@ module TaskChoiceId =
         | TaskChoiceId.TimelineFilter -> vocabularyTokens TimelineFilter.vocabulary
         | TaskChoiceId.Order -> vocabularyTokens CaseListOrder.vocabulary
         | TaskChoiceId.Assignment -> vocabularyTokens CaseAssignment.vocabulary
-        | TaskChoiceId.NextActionTiming -> vocabularyTokens NextActionTiming.vocabulary
+        | TaskChoiceId.NextReminderTiming -> vocabularyTokens NextReminderTiming.vocabulary
         | TaskChoiceId.GroupBy -> vocabularyTokens CaseGrouping.vocabulary
         | TaskChoiceId.ReminderState -> vocabularyTokens ReminderStateSelection.vocabulary
         | TaskChoiceId.ReminderKind -> vocabularyTokens ReminderKind.vocabulary
@@ -81,7 +81,7 @@ module TaskChoiceId =
         | TaskChoiceId.TimelineFilter -> Vocabulary.name TimelineFilter.vocabulary
         | TaskChoiceId.Order -> Vocabulary.name CaseListOrder.vocabulary
         | TaskChoiceId.Assignment -> Vocabulary.name CaseAssignment.vocabulary
-        | TaskChoiceId.NextActionTiming -> Vocabulary.name NextActionTiming.vocabulary
+        | TaskChoiceId.NextReminderTiming -> Vocabulary.name NextReminderTiming.vocabulary
         | TaskChoiceId.GroupBy -> Vocabulary.name CaseGrouping.vocabulary
         | TaskChoiceId.ReminderState -> Vocabulary.name ReminderStateSelection.vocabulary
         | TaskChoiceId.ReminderKind -> Vocabulary.name ReminderKind.vocabulary
@@ -110,7 +110,7 @@ module TaskChoiceId =
         | TaskInputId.TimelineFilter -> Some TaskChoiceId.TimelineFilter
         | TaskInputId.Order -> Some TaskChoiceId.Order
         | TaskInputId.Assignment -> Some TaskChoiceId.Assignment
-        | TaskInputId.NextActionTiming -> Some TaskChoiceId.NextActionTiming
+        | TaskInputId.NextReminderTiming -> Some TaskChoiceId.NextReminderTiming
         | TaskInputId.GroupBy -> Some TaskChoiceId.GroupBy
         | TaskInputId.ReminderState -> Some TaskChoiceId.ReminderState
         | TaskInputId.Target InputTarget.ReminderPlanKind -> Some TaskChoiceId.ReminderKind

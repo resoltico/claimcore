@@ -75,11 +75,11 @@ let tests =
                         99105,
                         "reminder.completeAndPlanNext",
                         Some(id fixture 99104, 1L),
-                        Submissions.reminderPlan "Next action" "2027-12-31"
+                        Submissions.reminderPlan "Next reminder" "2027-12-31"
                         99106,
                         "reminder.update",
                         Some(id fixture 99105, 1L),
-                        Submissions.reminderPlan "Updated next action" "2027-12-31"
+                        Submissions.reminderPlan "Updated next reminder" "2027-12-31"
                     ] do
                     let! reply =
                         Service.executeSubmission
@@ -288,14 +288,14 @@ let tests =
                             (change.Action
                              |> Option.bind _.Before
                              |> Option.map ReminderAction.format)
-                            (Some "Next action")
+                            (Some "Next reminder")
                             "Comparison starts from the embedded creation snapshot"
 
                         Expect.equal
                             (change.Action
                              |> Option.bind _.After
                              |> Option.map ReminderAction.format)
-                            (Some "Updated next action")
+                            (Some "Updated next reminder")
                             "The new action is distinct"
 
                         Expect.isNone change.Due "Unchanged dates are omitted"

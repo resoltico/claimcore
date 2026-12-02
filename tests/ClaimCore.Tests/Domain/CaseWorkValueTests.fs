@@ -59,12 +59,12 @@ let tests =
                         "No empty work input"
 
                     Expect.equal
-                        (NextActionTiming.at
+                        (NextReminderTiming.at
                             today
                             Lifecycle.Active
                             (Some CaseStatus.Closed)
                             (Some(date "2026-10-01")))
-                        NextActionTiming.Inactive
+                        NextReminderTiming.Inactive
                         "Inactive parent classification")
             testCase "human capability does not invalidate service CASE_HANDLER" (fun () ->
                 let principal = PrincipalKey.service "https://issuer.example/" "worker" |> required

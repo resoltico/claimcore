@@ -76,18 +76,24 @@ let tests =
 
                     rejects "Message producer arguments differ" (fun () ->
                         CatalogValidation.validateCatalogs changed |> ignore))
-            testCase "forbidden case terms are refused across core chrome and CLI" (fun () ->
-                for family in [ "field."; "ui."; "cli." ] do
-                    let source = AuthoredMessages.all ()
+            testCase
+                "every domain part, aggregate and role maps to a Presentation concept"
+                (fun () ->
+                    let expected = ClaimCore.Presentation.Concept.all |> Set.ofList
 
-                    let key =
-                        source["ar"]
-                        |> List.find (fun (k, _) -> k.StartsWith(family, StringComparison.Ordinal))
-                        |> fst
+                    let mapped =
+                        (ClaimCore.Domain.Vocabulary.all
+                            ClaimCore.Domain.Changes.PartKind.vocabulary
+                         |> List.map ClaimCore.Presentation.Concept.part)
+                        @ ([
+                            ClaimCore.Domain.AggregateKind.Family
+                            ClaimCore.Domain.AggregateKind.Person
+                           ]
+                           |> List.map ClaimCore.Presentation.Concept.aggregate)
+                        @ (ClaimCore.Domain.Role.all
+                           |> List.map ClaimCore.Presentation.Concept.role)
 
-                    source
-                    |> update "ar" key "القضايا"
-                    |> fun source ->
-                        rejects "Forbidden glossary variant" (fun () ->
-                            MessageRegisters.validate source))
+                    Expect.isTrue
+                        (mapped |> List.forall (fun concept -> Set.contains concept expected))
+                        "Every mapping is in the closed set")
         ]

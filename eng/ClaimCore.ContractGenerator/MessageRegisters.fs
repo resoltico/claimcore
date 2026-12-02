@@ -1,64 +1,28 @@
 namespace ClaimCore.ContractGeneration
 
 open System
-open System.Globalization
-open System.Reflection
 open System.Text
-open System.Text.Json
 open System.Text.RegularExpressions
 open ClaimCore.Wire
 open ClaimCore.Presentation
 
 /// Register and glossary checks validate authored catalogs before either renderer receives them.
 module MessageRegisters =
-    let private normalized (text: string) =
-        text.Normalize(NormalizationForm.FormD)
-        |> Seq.filter (fun character ->
-            CharUnicodeInfo.GetUnicodeCategory character <> UnicodeCategory.NonSpacingMark)
-        |> Seq.toArray
-        |> String
+    let verifyVocabulary () =
+        let root = AuthoredMessages.root ()
+        let start = Diagnostics.ProcessStartInfo("python3")
+        start.UseShellExecute <- false
+        start.WorkingDirectory <- root
+        start.ArgumentList.Add(IO.Path.Combine(root, "eng", "check_vocabulary.py"))
+        start.ArgumentList.Add root
 
-    let validateGlossary glossary (authored: Map<string, (string * string) list>) =
-        use document = JsonDocument.Parse(glossary: string)
+        for concept in Concept.all do
+            start.ArgumentList.Add "--concept"
+            start.ArgumentList.Add(Concept.token concept)
 
-        for term in document.RootElement.EnumerateObject() do
-            for language in LocalizationPolicy.languages do
-                let canonical = term.Value.GetProperty(language).GetString() |> nonNull
-
-                if String.IsNullOrWhiteSpace canonical then
-                    invalidOp ("Empty glossary term: " + term.Name)
-
-            for language in term.Value.GetProperty("forbidden").EnumerateObject() do
-                if not (Map.containsKey language.Name authored) then
-                    invalidOp ("Unknown glossary language: " + language.Name)
-
-                for variant in language.Value.EnumerateArray() do
-                    let forbidden = variant.GetString() |> nonNull |> normalized
-
-                    if String.IsNullOrWhiteSpace forbidden then
-                        invalidOp "Empty forbidden glossary variant."
-
-                    for key, text in authored[language.Name] do
-                        if
-                            (normalized text)
-                                .Contains(forbidden, StringComparison.OrdinalIgnoreCase)
-                        then
-                            invalidOp (
-                                "Forbidden glossary variant in "
-                                + language.Name
-                                + " "
-                                + key
-                                + ": "
-                                + forbidden
-                            )
-
-    let private glossary () =
-        use stream =
-            Assembly.GetExecutingAssembly().GetManifestResourceStream("ClaimCore.Glossary.json")
-            |> nonNull
-
-        use reader = new IO.StreamReader(stream)
-        reader.ReadToEnd()
+        use check = Diagnostics.Process.Start start |> nonNull
+        check.WaitForExit()
+        check.ExitCode = 0
 
     let private sentences text =
         Regex.Split(text, @"[.!?؟]+")
@@ -165,7 +129,3 @@ module MessageRegisters =
                 && Regex.IsMatch(text, @"\bscope\b", RegexOptions.IgnoreCase)
             then
                 invalidOp ("Scope outside role or technical details: " + key)
-
-    let validate authored =
-        validateGlossary (glossary ()) authored
-        validateCopy authored

@@ -406,7 +406,7 @@ it.each([
         <Dashboard />
       </TestSession>,
     );
-    await user.click(await screen.findByRole("link", { name: "People and access" }));
+    await user.click(await screen.findByRole("link", { name: "Accounts and access" }));
     await loseManagement(user, reviewed, returned, context, listing, () => {
       refresh();
     });

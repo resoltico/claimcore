@@ -286,8 +286,11 @@ module LocalizationPolicy =
                 fields "en" bytes
                 |> List.map (fun (key, value) ->
                     match value with
-                    | ClaimCore.Json.JsonValue.String text -> key, text
-                    | _ -> invalidOp ("English localization requires text: " + key)))
+                    | ClaimCore.Json.JsonValue.Object members ->
+                        match List.tryFind (fst >> (=) "text") members with
+                        | Some(_, ClaimCore.Json.JsonValue.String text) -> key, text
+                        | _ -> invalidOp ("English localization requires text: " + key)
+                    | _ -> invalidOp ("English localization requires a message entry: " + key)))
             |> unique "en"
 
         if language = "en" then

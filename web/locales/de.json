@@ -124,7 +124,8 @@
   },
   "ui.clearFilters": {
     "text": "Filter zurücksetzen",
-    "source": "7179ea0035fc"
+    "source": "7179ea0035fc",
+    "machineMade": true
   },
   "ui.close": {
     "text": "Schließen",
@@ -298,10 +299,6 @@
     "text": "Nächster Monat",
     "source": "74e53211fef4"
   },
-  "ui.noViews": {
-    "text": "Keine Arbeitsansichten verfügbar.",
-    "source": "3e86bd3913b7"
-  },
   "ui.observeOperation": {
     "text": "Erfasstes Ergebnis nachschlagen",
     "source": "6afd2a4b367f"
@@ -357,10 +354,6 @@
   "ui.recovery": {
     "text": "Unbestätigte Änderungen",
     "source": "5907dc3e66b9"
-  },
-  "ui.recoveryCleanupUnavailable": {
-    "text": "Das Ergebnis ist bekannt, aber dieser lokale Versuch konnte nicht entfernt werden. Seine Kennung wurde aufbewahrt; Sie können den Status erneut prüfen.",
-    "source": "1dc1592f82ad"
   },
   "ui.recoveryDescription": {
     "text": "Es ließ sich nicht bestätigen, ob diese Änderungen erfasst wurden. ClaimCore prüft sie für Sie. Wenn die Vorbereitung einer Änderung {window} zurückliegt, kann eine erfolgreiche Prüfung endgültig bestätigen, dass sie im aktuellen Verlauf fehlt. Bitten Sie nach einer Wiederherstellung den Betreiber vor dem Wiederholen der Änderung zu bestätigen, dass der wiederhergestellte Verlauf das frühere Ergebnis abdeckt.",
@@ -454,10 +447,6 @@
     "text": "Das Geschäftsdatum ist jetzt {date}. Aktualisieren Sie, um Fälligkeiten anzupassen.",
     "source": "efb3f0ec78c4"
   },
-  "ui.shell.checkNow": {
-    "text": "Jetzt prüfen",
-    "source": "2937cffb37ab"
-  },
   "ui.shell.unresolved": {
     "text": "Unbestätigte Änderungen: {count}",
     "source": "dbbc216f94f3"
@@ -530,14 +519,6 @@
     "text": "Alles",
     "source": "75304cf77db0"
   },
-  "ui.timeline.empty": {
-    "text": "Keine Aktivität anzuzeigen.",
-    "source": "5ddccb9ef206"
-  },
-  "ui.timeline.more": {
-    "text": "Mehr laden",
-    "source": "ac8991ef0101"
-  },
   "ui.accessState.check": {
     "text": "Zugriff prüfen",
     "source": "abb9a172a69b"
@@ -575,8 +556,9 @@
     "source": "0dfe1d63c9d8"
   },
   "ui.editSummary": {
-    "text": "Bearbeitungsnotiz bearbeiten",
-    "source": "c04f3d9cb841"
+    "text": "Bearbeitungszusammenfassung bearbeiten",
+    "source": "732bb0a64015",
+    "machineMade": true
   },
   "ui.moreNotes": {
     "text": "Weitere Notizen",
@@ -635,8 +617,9 @@
     "source": "e3c4b2089bc4"
   },
   "ui.clearCaseRestriction": {
-    "text": "Fallfilter aufheben",
-    "source": "76ab14deda9c"
+    "text": "Fallfilter zurücksetzen",
+    "source": "76ab14deda9c",
+    "machineMade": true
   },
   "ui.attachments.cancelTransfer": {
     "text": "Übertragung abbrechen",
@@ -662,10 +645,6 @@
     "text": "Datei auswählen",
     "source": "3e10c3cd6e0d"
   },
-  "ui.attachments.empty": {
-    "text": "Keine aktuellen Anhänge.",
-    "source": "6d2a34c560f7"
-  },
   "ui.previousPage": {
     "text": "Vorherige Seite",
     "source": "1208ec01f223"
@@ -690,10 +669,6 @@
   "ui.exportReportCsv": {
     "text": "Bericht als CSV exportieren",
     "source": "59502c05a50e"
-  },
-  "ui.browserSessions": {
-    "text": "Browsersitzungen in ClaimCore",
-    "source": "afe6f30a2564"
   },
   "ui.applyFilters": {
     "text": "Filter anwenden",
@@ -779,10 +754,6 @@
     "text": "Filter",
     "source": "546ebb8eb993"
   },
-  "ui.filtersSheetCount": {
-    "text": "Filter ({count})",
-    "source": "da897ba78973"
-  },
   "ui.rowActionLabel": {
     "text": "{action}: {row}",
     "source": "87eab2e0b1df"
@@ -832,8 +803,8 @@
     "machineMade": true
   },
   "ui.terminationScopeMismatch": {
-    "text": "Eine gespeicherte Anfrage gehört zu einem anderen Konto, einer anderen Installation oder einem anderen Ziel. Kehren Sie zu dieser Auswahl zurück.",
-    "source": "6f0b981f41a2",
+    "text": "Die gespeicherte Anfrage betrifft ein anderes angemeldetes Konto, ein anderes Register oder ein anderes ausgewähltes Konto. Kehren Sie zu dieser Auswahl zurück, um fortzufahren.",
+    "source": "cda54e858278",
     "machineMade": true
   },
   "ui.forgetTermination": {

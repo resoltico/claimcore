@@ -18,7 +18,7 @@ import {
 import { taskForCommand } from "../../src/protocol/taskCatalog";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
 import { createPresenter } from "../../src/presentation/presenter";
-import { defaults } from "../../src/presentation/preferences";
+import { defaults, preferenceKey, savePreferences } from "../../src/presentation/preferences";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { getButton, render, screen } from "../support/presentation-test-support";
@@ -348,6 +348,30 @@ const examples = acts.filter(({ kind }) =>
     (id) => id === kind,
   ),
 );
+it("uses the same Latvian term when opening and changing a payment decision", async () => {
+  savePreferences({ ...defaults, language: "lv", displayLocale: "lv-LV" });
+  try {
+    for (const [task, caption] of [
+      ["case.decide", "Reģistrēt izmaksas lēmumu"],
+      ["case.reviseDecision", "Mainīt izmaksas lēmumu"],
+    ] as const) {
+      const view = render(
+        <OperationEditor
+          definition={productMetadata}
+          current={currentFor(task)}
+          initialAct={task}
+          onClose={vi.fn()}
+          onCommitted={vi.fn()}
+          onMutationLockChange={vi.fn()}
+        />,
+      );
+      expect(await screen.findByRole("heading", { name: caption })).toBeVisible();
+      view.unmount();
+    }
+  } finally {
+    localStorage.removeItem(preferenceKey);
+  }
+});
 it.each(examples)(
   "acquires $kind from supplied controls through preview and execution",
   async (act) => {

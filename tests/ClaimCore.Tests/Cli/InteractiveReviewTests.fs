@@ -54,7 +54,7 @@ let private caseReply =
         Mine = false
         Work = Inputs.workView current.State
         Disposition = None
-        NextActions = []
+        NextReminders = []
         Notes =
             {
                 Items = []
@@ -865,7 +865,7 @@ let reminderReviewDetails =
                                     ReminderState.Completed
 
                             let created =
-                                reminder 2 Revision.first "Next action" ReminderState.Pending
+                                reminder 2 Revision.first "Next reminder" ReminderState.Pending
 
                             let value reminder =
                                 ReminderValue.ofPrivate
@@ -1105,7 +1105,7 @@ let reminderReviewDetails =
                                     "--operation-id"
                                     ReminderId.format (reminderId 2)
                                     "--action"
-                                    "Next action"
+                                    "Next reminder"
                                     "--due"
                                     "2026-11-09"
                                 ]
@@ -1133,7 +1133,7 @@ let reminderReviewDetails =
 
                             Expect.stringContains
                                 reviewed
-                                "Next action"
+                                "Next reminder"
                                 "Business reminder text survives"
 
                             Expect.stringContains

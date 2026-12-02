@@ -12,7 +12,7 @@ import "./settings.css";
 const sections = [
   ["settings-language-region", "ui.languageRegion"],
   ["settings-appearance", "ui.appearance"],
-  ["settings-browser-sessions", "ui.browserSessions"],
+  ["settings-browser-sessions", "label.browserSessions"],
   ["settings-about", "ui.about"],
 ] as const;
 
@@ -44,7 +44,7 @@ export const SettingsPage = () => {
         }
       >
         <SettingsPanel idPrefix="settings" />
-        <Section id="settings-browser-sessions" title={p.text("ui.browserSessions")}>
+        <Section id="settings-browser-sessions" title={p.text("label.browserSessions")}>
           <OwnBrowserSessions />
         </Section>
         <Section id="settings-about" title={p.text("ui.about")}>

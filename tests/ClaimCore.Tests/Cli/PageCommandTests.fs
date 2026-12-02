@@ -71,7 +71,7 @@ let private row reference =
                 }
         Headline = CaseHeadline.Undecided
         Attention = []
-        NextAction = None
+        NextReminder = None
         Responsible = None
         PendingReminders = 0L
     }
@@ -639,10 +639,10 @@ let tests =
                             "responsible.displayName.value"
                             "responsible.displayName.kind"
                             "responsible.availability"
-                            "nextAction.reminderId"
-                            "nextAction.action"
-                            "nextAction.due"
-                            "nextAction.timing"
+                            "nextReminder.reminderId"
+                            "nextReminder.action"
+                            "nextReminder.due"
+                            "nextReminder.timing"
                             "pendingReminders"
                             "changedAt"
                             "basis.businessDate"
@@ -754,7 +754,7 @@ let tests =
                     let item =
                         { row "WORK-CSV" with
                             Responsible = Some actor
-                            NextAction =
+                            NextReminder =
                                 Some
                                     {
                                         ReminderId =
@@ -766,7 +766,7 @@ let tests =
                                             ReminderAction.parse "Review evidence"
                                             |> CaseBuilders.accepted
                                         Due = DomainInputs.date "2026-08-31"
-                                        Timing = NextActionTiming.Today
+                                        Timing = NextReminderTiming.Today
                                     }
                             PendingReminders = 1L
                         }
@@ -783,8 +783,8 @@ let tests =
                         [
                             "responsible.actorId", "80000000-0000-4000-8000-000000000001"
                             "responsible.displayName.value", "'=authored display name"
-                            "nextAction.due", "2026-08-31"
-                            "nextAction.timing", "TODAY"
+                            "nextReminder.due", "2026-08-31"
+                            "nextReminder.timing", "TODAY"
                             "basis.businessDate", "2026-08-31"
                             "basis.timeZone", "UTC"
                         ] do

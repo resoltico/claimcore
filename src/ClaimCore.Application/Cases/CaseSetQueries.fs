@@ -90,14 +90,14 @@ module internal CaseSetQueries =
                     CaseAttention.at
                         work.Basis.BusinessDate
                         (CaseWorkReads.facts hasPendingDueToday record work)
-                NextAction =
+                NextReminder =
                     next
                     |> Option.map (fun reminder ->
                         {
-                            CaseNextAction.ReminderId = Reminder.id reminder
+                            CaseNextReminder.ReminderId = Reminder.id reminder
                             Action = Reminder.action reminder
                             Due = Reminder.due reminder
-                            Timing = work.NextActionTiming
+                            Timing = work.NextReminderTiming
                         })
                 Responsible = work.Responsible
                 PendingReminders = work.PendingReminders

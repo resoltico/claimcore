@@ -37,7 +37,7 @@ const inputs = (
     "input:status",
     "input:progress",
     "input:assignment",
-    "input:nextActionTiming",
+    "input:nextReminderTiming",
   ] as const
 ).map((id) => queryInput(apiEndpoints.caseList, id));
 const selectedValues = (query: WorklistQuery, name: string): ReadonlyArray<string> => {
@@ -90,10 +90,10 @@ const FilterSet = ({ query, onChange, input }: Props & { input: (typeof inputs)[
 };
 const WorkChoice = ({ query, onChange, input }: Props & { input: (typeof inputs)[number] }) => {
   const p = usePresentation();
-  if (input.key !== "assignment" && input.key !== "nextActionTiming") {
+  if (input.key !== "assignment" && input.key !== "nextReminderTiming") {
     return null;
   }
-  const selected = input.key === "assignment" ? query.assignment : query.nextActionTiming;
+  const selected = input.key === "assignment" ? query.assignment : query.nextReminderTiming;
   return (
     <Select
       inlineLabel
@@ -116,8 +116,8 @@ const WorkChoice = ({ query, onChange, input }: Props & { input: (typeof inputs)
           const { assignment: _assignment, ...rest } = query;
           onChange(isTerm("assignment", value) ? { ...rest, assignment: value } : rest);
         } else {
-          const { nextActionTiming: _timing, ...rest } = query;
-          onChange(isTerm("nextActionTiming", value) ? { ...rest, nextActionTiming: value } : rest);
+          const { nextReminderTiming: _timing, ...rest } = query;
+          onChange(isTerm("nextReminderTiming", value) ? { ...rest, nextReminderTiming: value } : rest);
         }
       }}
     />
@@ -215,7 +215,7 @@ export const WorklistFilters = ({
   return (
     <div className="worklist-filter-controls">
       {inputs
-        .filter(({ key }) => key === "nextActionTiming" || key === "assignment")
+        .filter(({ key }) => key === "nextReminderTiming" || key === "assignment")
         .map((input) => (
           <WorkChoice key={input.key} input={input} query={query} onChange={onChange} />
         ))}
@@ -261,7 +261,7 @@ export const WorklistFilters = ({
           >
             <div className="worklist-filters">
               {inputs
-                .filter(({ key }) => key !== "nextActionTiming" && key !== "assignment")
+                .filter(({ key }) => key !== "nextReminderTiming" && key !== "assignment")
                 .map((input) => (
                   <FilterSet key={input.key} input={input} query={draft} onChange={changeDraft} />
                 ))}

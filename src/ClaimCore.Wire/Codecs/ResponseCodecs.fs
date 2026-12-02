@@ -220,7 +220,7 @@ module ResponseCodecs =
                 attention
                 stages
                 disposition
-                nextActions
+                nextReminders
                 notes
                 parties
                 partyOffers
@@ -249,7 +249,7 @@ module ResponseCodecs =
                     Attention = attention
                     Stages = stages
                     Disposition = disposition
-                    NextActions = nextActions
+                    NextReminders = nextReminders
                     Notes = notes
                     Parties = parties
                     PartyOffers = partyOffers |> List.map TaskOffer.Declared
@@ -273,7 +273,10 @@ module ResponseCodecs =
             (list CaseAttention.all.Length (VocabularyCodec.create CaseAttention.vocabulary))
         |> field "stages" _.Stages CaseStageCodecs.display
         |> field "disposition" _.Disposition (nullable CaseStateCodecs.disposition)
-        |> field "nextActions" _.NextActions (list Paging.MaximumPageSize WorkCodecs.reminderRead)
+        |> field
+            "nextReminders"
+            _.NextReminders
+            (list Paging.MaximumPageSize WorkCodecs.reminderRead)
         |> field "notes" _.Notes WorkCodecs.notes
         |> field "parties" _.Parties (list PartyContent.MaximumCurrent WorkCodecs.party)
         |> field

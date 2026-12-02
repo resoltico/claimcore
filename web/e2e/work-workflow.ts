@@ -13,7 +13,7 @@ export const workConfirmButton = (page: Page) =>
 
 export const reminderRows = (page: Page) =>
   page.locator(
-    ".case-reminders .next-action-cards > li, .reminder-list .table-view tbody > tr:not(.table-group)",
+    ".case-reminders .next-reminder-cards > li, .reminder-list .table-view tbody > tr:not(.table-group)",
   );
 
 /** The case rail links to the full case-scoped reminder queue. */

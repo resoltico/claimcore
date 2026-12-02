@@ -61,7 +61,7 @@ export const DirectoryPersonPicker = ({
   return (
     <ComboBox
       id="history-actor"
-      label={p.text("label.person")}
+      label={p.text("label.account")}
       value={draft}
       items={choices}
       onChange={setDraft}

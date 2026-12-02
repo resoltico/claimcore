@@ -163,7 +163,7 @@ let private views fixture =
                 CaseView.Mine, []
                 CaseView.Overdue, []
                 CaseView.DueToday, []
-                CaseView.NoNextAction, [ "mix-04"; "work-01"; "Work-11" ]
+                CaseView.NoPendingReminder, [ "mix-04"; "work-01"; "Work-11" ]
                 CaseView.Unassigned, [ "mix-04"; "work-01"; "Work-11" ]
                 CaseView.Undecided, [ "mix-04" ]
                 CaseView.DecidedUnpaid, [ "Work-11" ]

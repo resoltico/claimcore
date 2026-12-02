@@ -5,7 +5,7 @@
     "machineMade": true
   },
   "label.partyChoiceUnnamed": {
-    "text": "名前未登録の当事者（{role}）",
+    "text": "名前未登録の関係者（{role}）",
     "source": "d8ec69a1fe25",
     "machineMade": true
   },
@@ -28,32 +28,38 @@
     "source": "ba65df5311c2"
   },
   "task.people.changeSignInIdentity.label": {
-    "text": "サインイン ID を変更",
-    "source": "d6e69a570915"
+    "text": "サインイン識別情報 を変更",
+    "source": "d6e69a570915",
+    "machineMade": true
   },
   "task.people.changeSignInIdentity.meaning": {
-    "text": "このアカウントを新しい発行者とサブジェクトに関連付けます。アカウントのロールと作業記録は保持されます。",
-    "source": "b336d0025bb8"
+    "text": "このアカウントを新しい発行者とサブジェクトに関連付けます。アカウントの役割と作業記録は保持されます。",
+    "source": "b336d0025bb8",
+    "machineMade": true
   },
   "task.people.changeSignInIdentity.done": {
-    "text": "サインイン ID を変更しました。",
-    "source": "9a28ccbca4ce"
+    "text": "サインイン識別情報 を変更しました。",
+    "source": "9a28ccbca4ce",
+    "machineMade": true
   },
   "task.people.recoverOwner.label": {
     "text": "システム所有者のアクセスを復旧",
     "source": "bbb46788e17a"
   },
   "task.people.recoverOwner.meaning": {
-    "text": "対象者のシステム所有者としてのアクセスを復旧するか、新しい所有者を登録します。",
-    "source": "1a53d78003ba"
+    "text": "人間のアカウントにインストール所有者のアクセス権を復元するか、新しい所有者を登録します。",
+    "source": "ba92124f89ac",
+    "machineMade": true
   },
   "diagnostic.IDENTITY_RESERVED": {
-    "text": "このサインイン ID は別のアカウント用に予約されています。",
-    "source": "72ab98b5f222"
+    "text": "このサインイン識別情報 は別のアカウント用に予約されています。",
+    "source": "72ab98b5f222",
+    "machineMade": true
   },
   "diagnostic.NO_CHANGES": {
-    "text": "このアカウントはすでにこのサインイン ID を使用しています。",
-    "source": "f185cbe05a8f"
+    "text": "少なくとも 1 つの値を変更してください。",
+    "source": "819e0906065e",
+    "machineMade": true
   },
   "notice.changesOwnSignInIdentity": {
     "text": "現在の ID でサインインしても、このアカウントは開けなくなります。",
@@ -88,8 +94,9 @@
     "source": "17b6161410d5"
   },
   "task.case.decide.meaning": {
-    "text": "決定した金額と通貨を記録または置換します。送金は行われません。",
-    "source": "17d0f005a684"
+    "text": "決定日と支払予定額を記録します。この操作で送金は行われません。",
+    "source": "d2bc13447440",
+    "machineMade": true
   },
   "task.people.disable.label": {
     "text": "アカウントを無効化",
@@ -121,8 +128,9 @@
     "source": "55056e69d504"
   },
   "task.people.eraseProfile.meaning": {
-    "text": "このアカウントの保存済みの名前と連絡先を完全に消去します。サインイン情報、役割、記録済みの作業は保持されます。過去の変更には「以前のアカウント」と表示されます。",
-    "source": "871f791ea524"
+    "text": "このアカウントに保存された名前と連絡先を消去します。サインイン識別情報、役割、記録済みの作業は保持されます。以前の変更には「以前のアカウント」と表示されます。",
+    "source": "4da51952f1fb",
+    "machineMade": true
   },
   "task.people.grant.label": {
     "text": "役割を付与",
@@ -182,24 +190,28 @@
     "source": "80f73f9e9a9b"
   },
   "task.reminder.complete.meaning": {
-    "text": "この作業を完了にします。最後の作業だった場合は、案件に次の作業が必要になります。",
-    "source": "47465ff6d73b"
+    "text": "この作業を完了にします。最後の作業だった場合は、案件に次のリマインダーが必要になります。",
+    "source": "6b2eddcedcf1",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.label": {
-    "text": "完了して次の作業を計画",
-    "source": "329a45fe88c6"
+    "text": "完了して次のリマインダーを計画",
+    "source": "21000a21bc5a",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.meaning": {
-    "text": "このリマインダーを完了し、次の作業を同時に計画します。",
-    "source": "6da6febc07ca"
+    "text": "このリマインダーを完了し、次のリマインダーを同時に計画します。",
+    "source": "081e37c869f8",
+    "machineMade": true
   },
   "task.reminder.create.label": {
     "text": "リマインダーを追加",
     "source": "cd566803bf39"
   },
   "task.reminder.create.meaning": {
-    "text": "この案件の次の作業を計画します。",
-    "source": "c072c5b2420d"
+    "text": "この案件の次のリマインダーを計画します。",
+    "source": "6fae74668c67",
+    "machineMade": true
   },
   "task.reminder.reopen.label": {
     "text": "リマインダーを再開",
@@ -230,8 +242,9 @@
     "source": "13287c1eda24"
   },
   "task.people.revoke.meaning": {
-    "text": "選択した役割の割り当てを取り消します。",
-    "source": "4bd25ffa16ef"
+    "text": "選択した役割の割り当てを解除します。",
+    "source": "4bd25ffa16ef",
+    "machineMade": true
   },
   "task.people.setProfile.label": {
     "text": "プロフィールを更新",
@@ -262,8 +275,9 @@
     "source": "5094d2f8f699"
   },
   "task.case.withdrawDecision.meaning": {
-    "text": "決定を取り消します。既存の支払い記録と決定の履歴は保持されます。",
-    "source": "8600af714946"
+    "text": "決定を撤回します。既存の支払い記録と決定の履歴は保持されます。",
+    "source": "8600af714946",
+    "machineMade": true
   },
   "actFamily.BUSINESS.label": {
     "text": "案件の作業",
@@ -280,10 +294,6 @@
   "actorAvailability.AVAILABLE.meaning": {
     "text": "アカウントは有効で、この状況で利用できます。",
     "source": "db97f1889d60"
-  },
-  "actorAvailability.DISABLED.label": {
-    "text": "無効",
-    "source": "75081b593d15"
   },
   "actorAvailability.DISABLED.meaning": {
     "text": "このアカウントは無効になっています。",
@@ -313,15 +323,17 @@
   },
   "attention.ASSIGNEE_UNAVAILABLE.label": {
     "text": "担当者が利用できません",
-    "source": "4606d45b02f8"
+    "source": "f5a70e0c561b",
+    "machineMade": true
   },
   "attention.DUE_TODAY.label": {
     "text": "本日期限",
     "source": "19e82138c35f"
   },
-  "attention.NO_NEXT_ACTION.label": {
-    "text": "次の作業なし",
-    "source": "ddec78195f2c"
+  "attention.NO_PENDING_REMINDER.label": {
+    "text": "次のリマインダーなし",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "attention.OVERDUE.label": {
     "text": "期限超過",
@@ -330,10 +342,6 @@
   "attention.READY_TO_CLOSE.label": {
     "text": "終了可能",
     "source": "1081a44daea5"
-  },
-  "attention.UNASSIGNED.label": {
-    "text": "未割り当て",
-    "source": "14d33bd014e6"
   },
   "capability.CLOSE.label": {
     "text": "案件の終了と再開",
@@ -344,8 +352,9 @@
     "source": "2ff9882dcfbc"
   },
   "capability.MANAGE_ACCESS.label": {
-    "text": "利用者とアクセスの管理",
-    "source": "da7fc871fa3c"
+    "text": "アカウントとアクセスの管理",
+    "source": "fee02d09b2f1",
+    "machineMade": true
   },
   "capability.MANAGE_CASE_WORK.label": {
     "text": "案件業務を管理",
@@ -379,9 +388,9 @@
     "text": "案件の無効化、復元、消去",
     "source": "06f9c12509e0"
   },
-  "caseOrder.FOLLOW_UP.label": {
-    "text": "次の対応",
-    "source": "365987d015f7",
+  "caseOrder.NEXT_REMINDER.label": {
+    "text": "次のリマインダー",
+    "source": "153fddb917f5",
     "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
@@ -392,13 +401,10 @@
     "text": "最近の変更",
     "source": "5c79d33c3443"
   },
-  "caseOrder.REFERENCE.label": {
-    "text": "案件番号",
-    "source": "14546393a90a"
-  },
   "correction.CLEAR.label": {
-    "text": "記録された値を削除",
-    "source": "726a6f95d697"
+    "text": "記録された値を空にする",
+    "source": "726a6f95d697",
+    "machineMade": true
   },
   "correction.KEEP.label": {
     "text": "現在の情報を維持",
@@ -433,8 +439,9 @@
     "source": "27b9975ce3fa"
   },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
-    "text": "訂正で置換または削除できるのは、この案件に既に記録されている値だけです。",
-    "source": "50abf836badc"
+    "text": "訂正で置き換えたり空にしたりできるのは、この案件にすでに記録されている値だけです。",
+    "source": "50abf836badc",
+    "machineMade": true
   },
   "diagnostic.COUNTRY_FORMAT": {
     "text": "ISO 3166-1で正式に割り当てられた国コード、またはXKを使用してください。対応コードはヘルプのスキーマを参照してください。",
@@ -450,7 +457,8 @@
   },
   "diagnostic.EXPECTED_REVISION_RANGE": {
     "text": "このリクエストに有効な整数の版を指定してください。上限は9007199254740991です。",
-    "source": "a82d300fdff6"
+    "source": "c019a05caf2d",
+    "machineMade": true
   },
   "diagnostic.FORMATTING_CHARACTER": {
     "text": "目に見えない書式制御文字は使用できません。",
@@ -461,8 +469,9 @@
     "source": "0194b02210ae"
   },
   "diagnostic.HUMAN_PRINCIPAL_REQUIRED": {
-    "text": "この役割を持てるのは人のアカウントだけです。",
-    "source": "c3f69b4c3767"
+    "text": "人間のアカウントのみがこの役割を持てます。",
+    "source": "85bbe298ed56",
+    "machineMade": true
   },
   "diagnostic.IDEMPOTENCY_CONFLICT": {
     "text": "この操作IDは別の変更に使用済みです。新しいIDを使用してください。",
@@ -477,28 +486,32 @@
     "source": "a9f9cf5ee60b"
   },
   "diagnostic.LAST_OWNER": {
-    "text": "ClaimCoreには所有者の役割を持つ有効な人のアカウントが最低1つ必要です。",
-    "source": "e5fb2d35e0dd"
+    "text": "ClaimCoreには所有者の役割を持つ有効な人間のアカウントが少なくとも1つ必要です。",
+    "source": "f04a4ae7acdb",
+    "machineMade": true
   },
   "diagnostic.MALFORMED_UNICODE": {
     "text": "テキストに無効な文字が含まれています。",
     "source": "a60aa3e9de29"
   },
   "diagnostic.NOT_AUTHORIZED": {
-    "text": "この変更には{required}の役割が必要です。所有者に依頼してください。",
-    "source": "65cd70b67bcc"
+    "text": "この機能を使うには {required} の役割が必要です。所有者にアクセスを依頼してください。",
+    "source": "b1b6fc7322fa",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_REQUIRED": {
-    "text": "変更の送信時に作成するUUIDバージョン7を使用してください。",
-    "source": "9d01762ebb48"
+    "text": "変更の送信時に作成するUUID版7を使用してください。",
+    "source": "9d01762ebb48",
+    "machineMade": true
   },
   "diagnostic.PAGE_LIMIT_RANGE": {
     "text": "1から{maximumPageSize}までの値を使用してください。",
     "source": "2dcace3f1d8c"
   },
   "diagnostic.PRINCIPAL_FORMAT": {
-    "text": "正規のHTTPS発行者と、認証主体の種類に対応した有効な主体識別子を使用してください。",
-    "source": "01b2620de3a4"
+    "text": "正規のHTTPS発行者と、サインイン識別情報の種類に対応した有効な主体識別子を使用してください。",
+    "source": "94ca113632de",
+    "machineMade": true
   },
   "diagnostic.REFERENCE_FORMAT": {
     "text": "ClaimCore が発行した案件番号を、チェック桁を含めてすべて入力してください。",
@@ -526,8 +539,9 @@
     "source": "6cf233013821"
   },
   "diagnostic.SURROUNDING_WHITESPACE": {
-    "text": "先頭または末尾の空白を削除してください。",
-    "source": "b192c15c9a18"
+    "text": "先頭または末尾の空白を取り外ししてください。",
+    "source": "b192c15c9a18",
+    "machineMade": true
   },
   "diagnostic.TEXT_REQUIRED": {
     "text": "空白でない値が必要です。",
@@ -538,28 +552,21 @@
     "source": "2de6ea967f87"
   },
   "diagnostic.UPDATE_REQUIRED": {
-    "text": "更新または削除する値を1つ以上選択してください。",
-    "source": "bb8165d6ecb9"
+    "text": "更新するか空にする値を1つ以上選択してください。",
+    "source": "bb8165d6ecb9",
+    "machineMade": true
   },
-  "nextActionTiming.INACTIVE.label": {
+  "nextReminderTiming.INACTIVE.label": {
     "text": "対象外の業務",
     "source": "346b4b8084da"
   },
-  "nextActionTiming.OVERDUE.label": {
-    "text": "期限超過",
-    "source": "d660945bc299"
-  },
-  "nextActionTiming.TODAY.label": {
+  "nextReminderTiming.TODAY.label": {
     "text": "本日期限",
     "source": "19e82138c35f"
   },
-  "nextActionTiming.UNSCHEDULED.label": {
+  "nextReminderTiming.UNSCHEDULED.label": {
     "text": "未完了のリマインダーなし",
     "source": "6b50d5836921"
-  },
-  "nextActionTiming.UPCOMING.label": {
-    "text": "今後の予定",
-    "source": "5f1a2542e4e4"
   },
   "endpoint.people.grants.label": {
     "text": "役割の閲覧",
@@ -578,28 +585,33 @@
     "source": "5f18e1d68412"
   },
   "endpoint.people.list.label": {
-    "text": "利用者一覧",
-    "source": "59c1126b3c3c"
+    "text": "アカウント一覧",
+    "source": "e26b707730e7",
+    "machineMade": true
   },
   "endpoint.people.list.meaning": {
     "text": "アカウントと利用可能なアクセス変更を一覧表示します。",
     "source": "b16e0b16d7eb"
   },
   "endpoint.case.assignees.label": {
-    "text": "担当可能な利用者",
-    "source": "5560b349dac5"
+    "text": "担当者として選択できる人",
+    "source": "5560b349dac5",
+    "machineMade": true
   },
   "endpoint.case.parties.label": {
-    "text": "現在の案件当事者",
-    "source": "5d8f5eacf8ed"
+    "text": "現在の案件関係者",
+    "source": "5d8f5eacf8ed",
+    "machineMade": true
   },
   "endpoint.case.parties.meaning": {
-    "text": "この案件の現在の当事者を一覧表示します。",
-    "source": "e7f7b6ed470d"
+    "text": "この案件の現在の関係者を一覧表示します。",
+    "source": "e7f7b6ed470d",
+    "machineMade": true
   },
   "endpoint.case.assignees.meaning": {
-    "text": "この案件の担当者になれる利用者を一覧表示します。",
-    "source": "a35f48894530"
+    "text": "この案件を担当できる人間のアカウントを一覧表示します。",
+    "source": "0e44dc9dc608",
+    "machineMade": true
   },
   "endpoint.case.get.label": {
     "text": "案件の閲覧",
@@ -698,8 +710,9 @@
     "source": "515d50bce7de"
   },
   "field.expectedRevision.label": {
-    "text": "確認済みのバージョン",
-    "source": "7fad0956f33c"
+    "text": "確認済みの版",
+    "source": "7fad0956f33c",
+    "machineMade": true
   },
   "field.expectedWorkRevision.label": {
     "text": "確認した業務の版",
@@ -723,7 +736,8 @@
   },
   "field.receivedDate.label": {
     "text": "受付日",
-    "source": "49f19beeecf4"
+    "source": "31b37c027ba0",
+    "machineMade": true
   },
   "field.limit.label": {
     "text": "ページ件数",
@@ -813,18 +827,6 @@
     "text": "請求",
     "source": "4ca41db02825"
   },
-  "headline.CLOSED.label": {
-    "text": "終了",
-    "source": "c21ead0614e7"
-  },
-  "headline.DECIDED.label": {
-    "text": "決定済み",
-    "source": "30ba702eee51"
-  },
-  "headline.ERASED.label": {
-    "text": "消去済み",
-    "source": "1c9a70fabcb6"
-  },
   "headline.NO_PAYMENT_DUE.label": {
     "text": "支払いは不要です",
     "source": "0caa7591b0dc",
@@ -834,19 +836,6 @@
     "text": "支払予定額を充足",
     "source": "78b970f674e0",
     "machineMade": true
-  },
-  "headline.OVERPAID.label": {
-    "text": "過払い",
-    "source": "c93dce4211a4",
-    "machineMade": true
-  },
-  "headline.UNDECIDED.label": {
-    "text": "未決定",
-    "source": "00cc364fc524"
-  },
-  "headline.VOIDED.label": {
-    "text": "無効化済み",
-    "source": "9f9ae2c9bcba"
   },
   "host.ANTIFORGERY_REJECTED": {
     "text": "セッションを確認できませんでした。ページを再読み込みしてください。",
@@ -940,9 +929,9 @@
     "text": "案件ビュー",
     "source": "b60903f2b2c4"
   },
-  "input.nextActionTiming.label": {
-    "text": "次の対応の時期",
-    "source": "c5223a1a88f7",
+  "input.nextReminderTiming.label": {
+    "text": "次のリマインダーの時期",
+    "source": "c3b1f8066d12",
     "machineMade": true
   },
   "input.includeInactive.label": {
@@ -1021,10 +1010,6 @@
     "text": "有効",
     "source": "92c1cdfdf4cb"
   },
-  "label.exactReferenceMatch": {
-    "text": "案件番号の完全一致",
-    "source": "9b014424509f"
-  },
   "label.financialFactsPreserved": {
     "text": "案件の金銭情報と支払記録は維持されます。",
     "source": "8df077677daa"
@@ -1034,21 +1019,23 @@
     "source": "3a235c6fa105"
   },
   "label.missingPlanCases": {
-    "text": "次の作業がない案件",
-    "source": "b054f536e0ec"
+    "text": "次のリマインダーがない案件",
+    "source": "e29e9daeead7",
+    "machineMade": true
   },
   "label.morePendingReminders": {
     "text": "追加のリマインダー：{count}",
     "source": "f38709773c32"
   },
-  "label.nextActionDate": {
-    "text": "次の対応日",
-    "source": "650541dbca03",
+  "label.nextReminderDate": {
+    "text": "次のリマインダー日",
+    "source": "b7f2b22ea438",
     "machineMade": true
   },
-  "label.noNextAction": {
-    "text": "この進行中の案件には次の作業が予定されていません。",
-    "source": "60c2cc2ccb4d"
+  "label.noPendingReminder": {
+    "text": "この進行中の案件には次のリマインダーが予定されていません。",
+    "source": "af9a83c43185",
+    "machineMade": true
   },
   "label.notRecorded": {
     "text": "未記録",
@@ -1072,7 +1059,8 @@
   },
   "label.reminderRevision": {
     "text": "リマインダーの版",
-    "source": "931f4169d420"
+    "source": "fc9a5f8da6ef",
+    "machineMade": true
   },
   "label.reviewTitle": {
     "text": "変更を確認",
@@ -1080,7 +1068,8 @@
   },
   "label.revisionLabel": {
     "text": "版",
-    "source": "2e516d68f42f"
+    "source": "dd167905de0d",
+    "machineMade": true
   },
   "label.unassignedCases": {
     "text": "担当未割り当ての案件",
@@ -1088,7 +1077,8 @@
   },
   "label.unavailableAssigneeCases": {
     "text": "担当者が利用できない案件",
-    "source": "49f4f5aa7c96"
+    "source": "4c573bf9ebf2",
+    "machineMade": true
   },
   "label.workChangedAt": {
     "text": "業務の更新日時",
@@ -1100,7 +1090,8 @@
   },
   "label.workRevision": {
     "text": "業務の版",
-    "source": "adee42d56301"
+    "source": "8ec5818d9824",
+    "machineMade": true
   },
   "lifecycle.ACTIVE.label": {
     "text": "有効",
@@ -1304,14 +1295,6 @@
     "text": "案件の情報項目",
     "source": "98e3e674db65"
   },
-  "timelineKind.REMINDER.label": {
-    "text": "リマインダー",
-    "source": "31757bbfa17e"
-  },
-  "timelineKind.WORK.label": {
-    "text": "業務",
-    "source": "104ab9213e28"
-  },
   "view.ALL.label": {
     "text": "すべて",
     "source": "a52ace420f21"
@@ -1344,9 +1327,10 @@
     "text": "対応が必要",
     "source": "c1ebc7817870"
   },
-  "view.NO_NEXT_ACTION.label": {
-    "text": "次の作業なし",
-    "source": "ddec78195f2c"
+  "view.NO_PENDING_REMINDER.label": {
+    "text": "次のリマインダーなし",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "view.OVERDUE.label": {
     "text": "期限超過",
@@ -1377,8 +1361,9 @@
     "source": "9f9ae2c9bcba"
   },
   "workChange.CLEAR.label": {
-    "text": "削除",
-    "source": "83b12c2216ef"
+    "text": "空にする",
+    "source": "83b12c2216ef",
+    "machineMade": true
   },
   "workChange.SET.label": {
     "text": "設定",
@@ -1391,10 +1376,6 @@
   "requesterState.ACTIVE.meaning": {
     "text": "自分のアカウントは有効で、役割が割り当てられています。",
     "source": "3d9d53cbd83c"
-  },
-  "requesterState.NO_ROLES.label": {
-    "text": "役割未割り当て",
-    "source": "0d59908d2b75"
   },
   "requesterState.NO_ROLES.meaning": {
     "text": "このアカウントにはアクセス用の役割がありません。所有者に割り当てを依頼してください。",
@@ -1414,7 +1395,7 @@
     "machineMade": true
   },
   "requesterState.NOT_REGISTERED.meaning": {
-    "text": "オーナーがこのサインイン ID を承認できるよう、アクセスを申請してください。",
+    "text": "オーナーがこのサインイン識別情報 を承認できるよう、アクセスを申請してください。",
     "source": "af80a6ed5417",
     "machineMade": true
   },
@@ -1541,8 +1522,9 @@
     "source": "83aeff49e156"
   },
   "endpoint.people.requests.dismiss.meaning": {
-    "text": "アクセス権限を付与せずにこの申請を削除します。",
-    "source": "0201b260d157"
+    "text": "アクセス権限を付与せずにこの申請を取り外しします。",
+    "source": "0201b260d157",
+    "machineMade": true
   },
   "caseStage.OPENED.label": {
     "text": "登録済み",
@@ -1553,8 +1535,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "支払予定額の充足状況",
-    "source": "5ad88498af13",
+    "text": "支払額の充足を確認済み",
+    "source": "ff1859357bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1562,8 +1544,9 @@
     "source": "c21ead0614e7"
   },
   "input.responsibleActorFilter.label": {
-    "text": "担当アカウントのフィルター",
-    "source": "dd2b256041d7"
+    "text": "担当者フィルター",
+    "source": "e2839a467cdc",
+    "machineMade": true
   },
   "diagnostic.NOT_OFFERED": {
     "text": "この操作は利用できません。案件の状態：{state}。最新の案件を確認してください。",
@@ -1578,16 +1561,18 @@
     "source": "dfc39a02ed75"
   },
   "task.people.admit.meaning": {
-    "text": "名前と最初の役割を指定して個人またはサービスアカウントを追加します。",
-    "source": "57a856554f42"
+    "text": "名前と最初の役割を指定して人のアカウントまたはサービスアカウントを追加します。",
+    "source": "9ac2ddd33439",
+    "machineMade": true
   },
   "field.grants.label": {
     "text": "役割",
     "source": "c25337055464"
   },
   "diagnostic.GRANT_COUNT_RANGE": {
-    "text": "ロールを1件から{maximumGrants}件まで選択してください。",
-    "source": "478dfffa2d20"
+    "text": "役割を1件から{maximumGrants}件まで選択してください。",
+    "source": "478dfffa2d20",
+    "machineMade": true
   },
   "diagnostic.DUPLICATE_GRANT": {
     "text": "同じ役割と適用範囲の組み合わせは1回だけ選択してください。",
@@ -1622,8 +1607,9 @@
     "source": "c2eb8cd9d956"
   },
   "label.recommendedNext": {
-    "text": "推奨される次の作業",
-    "source": "3dfcba725b2b"
+    "text": "推奨事項",
+    "source": "bc92e0e35c9a",
+    "machineMade": true
   },
   "label.notApplicable": {
     "text": "該当なし",
@@ -1634,8 +1620,9 @@
     "source": "e4cea0827a11"
   },
   "label.installationOperator": {
-    "text": "システムの運用者",
-    "source": "50798fd4c355"
+    "text": "設置環境の運用者",
+    "source": "50798fd4c355",
+    "machineMade": true
   },
   "label.recordedBy": {
     "text": "記録者",
@@ -1761,16 +1748,18 @@
     "source": "005333f39f9d"
   },
   "field.operationId.rule": {
-    "text": "この変更を識別するUUIDバージョン7です。同じ変更を再試行する場合にだけ再利用してください。",
-    "source": "f6d7498097ed"
+    "text": "この変更を識別するUUID版7です。同じ変更を再試行する場合にだけ再利用してください。",
+    "source": "f6d7498097ed",
+    "machineMade": true
   },
   "field.operationId.hint": {
     "text": "変更の結果を確認する必要がある場合に備えて、このIDを保管してください。",
     "source": "e8127247ede6"
   },
   "field.expectedRevision.rule": {
-    "text": "確認した対象のバージョンを使用してください。アカウント作成にはゼロが必要です。",
-    "source": "571e2d58954c"
+    "text": "確認した対象の版を使用してください。アカウント作成にはゼロが必要です。",
+    "source": "571e2d58954c",
+    "machineMade": true
   },
   "field.expectedRevision.hint": {
     "text": "変更する前に対象の最新の状態を確認してください。",
@@ -1781,24 +1770,28 @@
     "source": "5807ee313f68"
   },
   "field.principal.kind.rule": {
-    "text": "対象の認証主体が人かサービスかを示します。",
-    "source": "a4da4348fde8"
+    "text": "サインイン識別情報が人間のアカウントとサービスアカウントのどちらに属するかを指定します。",
+    "source": "47ee5fa95d50",
+    "machineMade": true
   },
   "field.principal.kind.hint": {
-    "text": "人またはサービスのアカウントを選択してください。",
-    "source": "9299fa620354"
+    "text": "人間のアカウントかサービスアカウントを選択してください。",
+    "source": "f3f87211e7cd",
+    "machineMade": true
   },
   "field.principal.issuer.rule": {
-    "text": "対象の認証主体の正確なHTTPS発行者。",
-    "source": "8792a731d1ce"
+    "text": "対象のサインイン識別情報の正確なHTTPS発行者。",
+    "source": "beb302020cde",
+    "machineMade": true
   },
   "field.principal.issuer.hint": {
     "text": "このアカウントのサインインプロバイダー。",
     "source": "f498f8b21cc0"
   },
   "field.principal.subject.rule": {
-    "text": "対象の認証主体の不変の主体識別子またはクライアントID。",
-    "source": "4aa545f644eb"
+    "text": "対象のサインイン識別情報の不変の主体識別子またはクライアントID。",
+    "source": "d1266b4fe2bd",
+    "machineMade": true
   },
   "field.principal.subject.hint": {
     "text": "サインインプロバイダーのアカウント識別子。",
@@ -1806,11 +1799,13 @@
   },
   "field.profile.displayName.hint": {
     "text": "ClaimCoreで他の利用者に表示される名前。",
-    "source": "f8b0c52d2976"
+    "source": "abf0f89b25ff",
+    "machineMade": true
   },
   "field.profile.contact.hint": {
-    "text": "この人への連絡先情報。入力は任意です。",
-    "source": "f80f8b36b4e5"
+    "text": "このアカウントの連絡先情報です。入力は任意です。",
+    "source": "c40419be0609",
+    "machineMade": true
   },
   "field.grants.rule": {
     "text": "異なる役割と案件の組み合わせを1～{maximumGrants}件指定します。案件は正確な案件番号で指定してください。",
@@ -1874,7 +1869,8 @@
   },
   "field.expectedWorkRevision.rule": {
     "text": "確認した業務の版です。金銭情報の版とは独立しています。",
-    "source": "24802e421c07"
+    "source": "8367845c96d8",
+    "machineMade": true
   },
   "field.expectedWorkRevision.hint": {
     "text": "変更前に最新の業務内容を確認してください。",
@@ -1882,7 +1878,8 @@
   },
   "field.expectedReminderRevision.rule": {
     "text": "確認した当該リマインダーの正の版を指定してください。他のリマインダーの版は独立しています。",
-    "source": "a55c9de3f238"
+    "source": "0d06e24db334",
+    "machineMade": true
   },
   "field.expectedReminderRevision.hint": {
     "text": "変更前に最新のリマインダーを確認してください。",
@@ -1897,8 +1894,9 @@
     "source": "784a1e8ee628"
   },
   "input.actorId.rule": {
-    "text": "役割の割り当てや権限履歴を確認する登録済みアカウント。",
-    "source": "97dd1b90af90"
+    "text": "アカウントのUUIDを入力してください。",
+    "source": "80981e297dbb",
+    "machineMade": true
   },
   "input.actorId.hint": {
     "text": "アクセス権限を確認する対象を選択してください。",
@@ -1933,8 +1931,9 @@
     "source": "f7d985fc86fb"
   },
   "input.responsibleActorFilter.rule": {
-    "text": "閲覧可能な範囲で、選択したアカウントが担当する案件に絞ります。他のフィルターでさらに絞り込めます。",
-    "source": "368701d9a38a"
+    "text": "閲覧可能な範囲で、選択した担当者の案件に絞り込みます。他のフィルターでさらに絞り込めます。",
+    "source": "285b686608d4",
+    "machineMade": true
   },
   "input.reminderView.rule": {
     "text": "標準のリマインダービューを選択してください。状態、担当、日付、文字列、親案件の明示的なフィルターでさらに絞り込めます。",
@@ -1960,7 +1959,7 @@
     "text": "閲覧できる案件を担当者で絞り込みます。閲覧権限だけでは担当者にはなりません。",
     "source": "c1fd9ddc9516"
   },
-  "input.nextActionTiming.rule": {
+  "input.nextReminderTiming.rule": {
     "text": "最も早い未完了リマインダーに基づき、各案件を期限超過、本日、今後の予定、未完了リマインダーなし、対象外に分類します。個々のリマインダーの日付は別のフィルターを使用します。",
     "source": "4ee74c3f8c1a"
   },
@@ -1985,16 +1984,18 @@
     "source": "d7cfcb3fc991"
   },
   "group.decision.rule": {
-    "text": "決定を維持するか、選択した情報を更新するか、削除します。金額と通貨は同時に指定する必要があります。",
-    "source": "76320d908964"
+    "text": "決定を維持するか、選択した情報を更新するか、決定を空にします。金額と通貨は同時に指定してください。",
+    "source": "76320d908964",
+    "machineMade": true
   },
   "group.decision.hint": {
     "text": "変更する内容を選択してください。",
     "source": "d7cfcb3fc991"
   },
   "group.payment.rule": {
-    "text": "記録された支払日を維持、置換、再確認、削除のいずれかで扱います。再確認では日付を維持し、削除しても返金は行いません。",
-    "source": "91a10732687a"
+    "text": "記録された支払日を維持、置換、または空にします。支払日を空にしても返金は行いません。",
+    "source": "91a10732687a",
+    "machineMade": true
   },
   "group.payment.hint": {
     "text": "変更する内容を選択してください。",
@@ -2083,7 +2084,7 @@
   },
   "task.case.erase.consequence": {
     "text": "稼働中の登録簿から非公開の詳細、添付ファイル、関連案件へのリンク先とメモを完全に消去します。案件 ID、案件番号、変更記録は残ります。別の場所に保管されたコピーには影響しません。",
-    "source": "6a61e703c96d",
+    "source": "f321e6898ede",
     "machineMade": true
   },
   "task.people.register.done": {
@@ -2095,8 +2096,9 @@
     "source": "34e9d9f27a5d"
   },
   "task.people.admit.consequence": {
-    "text": "アカウントの追加、プロフィールの保存、選択したすべての役割の記録をまとめて行います。",
-    "source": "9f450fe5937d"
+    "text": "アカウントを追加し、プロフィールを保存し、選択したすべての役割を一度に記録します。",
+    "source": "9f450fe5937d",
+    "machineMade": true
   },
   "task.people.setProfile.done": {
     "text": "プロフィールを更新しました。",
@@ -2107,8 +2109,9 @@
     "source": "3f92d421b5a7"
   },
   "task.people.eraseProfile.consequence": {
-    "text": "保存された名前と連絡先を完全に削除します。過去の変更には匿名のアカウント名が表示されます。",
-    "source": "59d90d4c6095"
+    "text": "保存された名前と連絡先を消去します。過去の変更には匿名のアカウント名が表示されます。",
+    "source": "a8af8c3aa4bc",
+    "machineMade": true
   },
   "task.people.grant.done": {
     "text": "役割を付与しました。",
@@ -2163,8 +2166,9 @@
     "source": "8b94105daf2b"
   },
   "task.reminder.completeAndPlanNext.done": {
-    "text": "リマインダーを完了し、次の作業を計画しました。",
-    "source": "99dc5d907128"
+    "text": "リマインダーを完了し、次のリマインダーを計画しました。",
+    "source": "517d4d197f41",
+    "machineMade": true
   },
   "endpoint.people.requests.dismiss.done": {
     "text": "アクセス申請を却下しました。",
@@ -2287,8 +2291,9 @@
     "source": "2249bd503ec4"
   },
   "view.PEOPLE.label": {
-    "text": "利用者とアクセス権限",
-    "source": "1e133caaec46"
+    "text": "アカウントとアクセス",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "view.OPERATIONS.label": {
     "text": "操作",
@@ -2303,8 +2308,9 @@
     "source": "45989de49fb7"
   },
   "field.directorySearch.label": {
-    "text": "利用者を検索",
-    "source": "8a7e7f1bc563"
+    "text": "アカウントを検索",
+    "source": "904f3f107245",
+    "machineMade": true
   },
   "field.directorySearch.hint": {
     "text": "現在保存されている名前や連絡先を検索します。",
@@ -2411,16 +2417,18 @@
     "source": "919616461a99"
   },
   "input.roleFilter.hint": {
-    "text": "無効なアカウントを含め、この役割が割り当てられた利用者を検索します。",
-    "source": "af740161e26b"
+    "text": "無効なアカウントを含め、この役割が割り当てられたアカウントを検索します。",
+    "source": "fb3112ed6597",
+    "machineMade": true
   },
   "input.roleFilter.rule": {
     "text": "設置環境全体または個々の案件での該当する役割の割り当てを検索します。このフィルターは、現在の権限やアカウントの有効・無効を確認しません。",
     "source": "7c1f18508d0a"
   },
   "role.OWNER.meaning": {
-    "text": "利用者、プロフィール、役割を管理します。案件へのアクセス権は付与しません。",
-    "source": "d4b58dce6be6"
+    "text": "アカウント、プロフィール、役割を管理します。案件へのアクセス権は付与しません。",
+    "source": "f4922d2fcc44",
+    "machineMade": true
   },
   "role.CASE_READER.meaning": {
     "text": "案件とその基本履歴を閲覧します。",
@@ -2431,20 +2439,24 @@
     "source": "1c5e9dc7aa0f"
   },
   "role.CASE_HANDLER.meaning": {
-    "text": "決定の記録、案件の終了・再開、全履歴の閲覧を行います。担当、要約、リマインダーを管理できるのは個人だけです。新規案件を開始するには、すべての案件に対するこの役割が必要です。",
-    "source": "10c565c43b6f"
+    "text": "決定の記録、案件の終了・再開、全履歴の閲覧を行います。担当、要約、リマインダーを管理できるのは人のアカウントだけです。新規案件を開始するには、すべての案件に対するこの役割が必要です。",
+    "source": "7093544b3e28",
+    "machineMade": true
   },
   "role.PAYMENT_RECORDER.meaning": {
-    "text": "支払日の記録・削除を行い、案件と基本履歴を閲覧します。送金はしません。",
-    "source": "fdc63f0a37f2"
+    "text": "支払日を記録したり空にしたりし、案件と基本履歴を閲覧します。送金は行いません。",
+    "source": "fdc63f0a37f2",
+    "machineMade": true
   },
   "role.DATA_STEWARD.meaning": {
-    "text": "案件の無効化・復元・消去を行い、案件と基本履歴を閲覧します。個人専用です。",
-    "source": "9dcf59f71051"
+    "text": "案件の無効化、復元、消去を行い、案件と基本履歴を閲覧します。人のアカウントのみが持てる役割です。",
+    "source": "908b83e17f56",
+    "machineMade": true
   },
   "role.AUDITOR.meaning": {
-    "text": "案件と全履歴を閲覧します。すべての案件に対してこの役割を持つ場合、利用者、アクセス権、アクセスとエクスポートの記録も閲覧します。変更はできません。",
-    "source": "cc1e93613910"
+    "text": "案件と全履歴を閲覧します。すべての案件に対してこの役割を持つ場合、アカウント、アクセス権、アクセスとエクスポートの記録も閲覧します。変更はできません。",
+    "source": "ad459d365859",
+    "machineMade": true
   },
   "timeline.event.responsibilityAssigned": {
     "text": "{person}を担当者に設定",
@@ -2467,8 +2479,9 @@
     "source": "d3f10a0b9c6d"
   },
   "timeline.event.handlingSummaryCleared": {
-    "text": "対応概要の削除",
-    "source": "36f0669f42f8"
+    "text": "対応概要を空にしました",
+    "source": "36f0669f42f8",
+    "machineMade": true
   },
   "timeline.event.reminderPlanned": {
     "text": "リマインダー「{action}」を計画（期限：{due}）",
@@ -2491,8 +2504,9 @@
     "source": "8c4f1a5f4c44"
   },
   "timeline.event.reminderCompletedAndPlanned": {
-    "text": "「{completedAction}」を完了し、「{nextAction}」を計画（期限：{nextDue}）",
-    "source": "d237d430694e"
+    "text": "「{completedAction}」を完了し、「{nextReminder}」を計画（期限：{nextDue}）",
+    "source": "d5f74459e998",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_OUT_OF_WINDOW": {
     "text": "この変更の準備から時間が経ちすぎているか、端末の時計が正しくありません。再度準備してください。",
@@ -2591,9 +2605,10 @@
     "text": "この変更は記録されませんでした。",
     "source": "2b5a10b7c7ee"
   },
-  "label.nextActions": {
-    "text": "次の作業",
-    "source": "f6eb77625278"
+  "label.nextReminders": {
+    "text": "次のリマインダー",
+    "source": "6a7eb7faae62",
+    "machineMade": true
   },
   "label.results": {
     "text": "結果",
@@ -2608,20 +2623,24 @@
     "source": "b6f1129ef877"
   },
   "task.case.removePayment.label": {
-    "text": "支払記録を削除",
-    "source": "3765d89e8401"
+    "text": "支払記録を取り外し",
+    "source": "3765d89e8401",
+    "machineMade": true
   },
   "task.case.removePayment.selectionPrompt": {
-    "text": "削除する支払い記録を選択してください。",
-    "source": "58f0e00f40b7"
+    "text": "取り外しする支払い記録を選択してください。",
+    "source": "58f0e00f40b7",
+    "machineMade": true
   },
   "task.case.removePayment.meaning": {
-    "text": "誤って登録した支払記録を削除します。送金の返金や取消は行いません。過去の履歴は残ります。",
-    "source": "839063316dd5"
+    "text": "誤って登録した支払記録を取り外しします。送金の返金や取消は行いません。過去の履歴は残ります。",
+    "source": "839063316dd5",
+    "machineMade": true
   },
   "task.case.removePayment.done": {
-    "text": "支払記録を削除しました。",
-    "source": "0aa96c610f64"
+    "text": "支払記録を取り外ししました。",
+    "source": "0aa96c610f64",
+    "machineMade": true
   },
   "field.paidAmount.label": {
     "text": "支払済額",
@@ -2656,8 +2675,9 @@
     "source": "4e0e99e689fe"
   },
   "field.paymentId.hint": {
-    "text": "削除する支払記録を選択してください。",
-    "source": "58f0e00f40b7"
+    "text": "取り外しする支払記録を選択してください。",
+    "source": "58f0e00f40b7",
+    "machineMade": true
   },
   "label.paymentDecisionAndPayments": {
     "text": "支払決定と支払い",
@@ -2692,10 +2712,6 @@
     "text": "一部支払済み",
     "source": "04739c2e8186"
   },
-  "headline.PARTLY_PAID.label": {
-    "text": "一部支払済み",
-    "source": "04739c2e8186"
-  },
   "diagnostic.PAYMENT_AMOUNT_POSITIVE": {
     "text": "ゼロより大きい支払額を入力してください。",
     "source": "dc72fea18ef9"
@@ -2721,12 +2737,14 @@
     "source": "41497abc12f4"
   },
   "task.note.remove.done": {
-    "text": "メモを削除しました。",
-    "source": "bb424a5bfe68"
+    "text": "メモを取り外ししました。",
+    "source": "bb424a5bfe68",
+    "machineMade": true
   },
   "task.note.remove.label": {
-    "text": "メモを削除",
-    "source": "c06bd11ad0f6"
+    "text": "メモを取り外し",
+    "source": "c06bd11ad0f6",
+    "machineMade": true
   },
   "task.note.remove.meaning": {
     "text": "このメモを現在のメモ一覧から非表示にします。案件が消去されるまで、本文は完全な履歴に残ります。",
@@ -2758,7 +2776,8 @@
   },
   "field.noteText.hint": {
     "text": "この案件の担当者に向けたメモを記入してください。",
-    "source": "57ecb9740904"
+    "source": "0d2c4a00f945",
+    "machineMade": true
   },
   "field.noteText.label": {
     "text": "メモ",
@@ -2777,14 +2796,6 @@
     "source": "8a7525b1492f"
   },
   "subject.NOTE.label": {
-    "text": "メモ",
-    "source": "d8da2c49df39"
-  },
-  "timelineFilter.NOTES.label": {
-    "text": "メモ",
-    "source": "8a7525b1492f"
-  },
-  "timelineKind.NOTE.label": {
     "text": "メモ",
     "source": "d8da2c49df39"
   },
@@ -2895,12 +2906,14 @@
     "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
-    "text": "メモを削除",
-    "source": "b9096ff4a83e"
+    "text": "メモを取り外し",
+    "source": "b9096ff4a83e",
+    "machineMade": true
   },
   "change.NOTE.removed": {
-    "text": "メモを削除",
-    "source": "b9096ff4a83e"
+    "text": "メモを取り外し",
+    "source": "b9096ff4a83e",
+    "machineMade": true
   },
   "label.profile": {
     "text": "保存されたプロフィール",
@@ -2943,8 +2956,9 @@
     "source": "f1ad60c57bf8"
   },
   "label.noPeople": {
-    "text": "表示する利用者はいません。",
-    "source": "6a83dad36c14"
+    "text": "表示するアカウントはいません。",
+    "source": "db059c51d2da",
+    "machineMade": true
   },
   "label.noCases": {
     "text": "表示する案件はありません。",
@@ -3003,7 +3017,7 @@
     "source": "480d7f933767"
   },
   "task.case.correctPayment.meaning": {
-    "text": "支払記録から変更する項目を選びます。省略した項目は維持され、削除済みの元の受取人も維持できます。参照番号や受取人を消去する場合は明示的に指定します。受領書には両方の記録が記載されます。",
+    "text": "支払記録で変更する項目を選びます。省略した項目は保持されます。取り外し済みの受取人もそのまま残せます。参照番号や受取人を空にする場合は明示的に指定してください。記録票には両方の記録が記載されます。",
     "source": "cc5e912ffeda",
     "machineMade": true
   },
@@ -3024,12 +3038,14 @@
     "source": "ea8522212fcf"
   },
   "endpoint.people.terminateSessions.label": {
-    "text": "この人物のClaimCoreブラウザーセッションを終了",
-    "source": "ae1df620470c"
+    "text": "このアカウントのClaimCoreブラウザーセッションを終了",
+    "source": "21ab3aa6736f",
+    "machineMade": true
   },
   "endpoint.people.terminateSessions.meaning": {
-    "text": "この人物のすべてのClaimCoreブラウザーセッションを終了します。IDプロバイダーのセッション、認証情報、独立したベアラートークンは引き続き有効です。完了後に作成されたセッションは残る場合があり、すでに許可された処理は完了する場合があります。",
-    "source": "c04853b26aaf"
+    "text": "このアカウントのすべてのClaimCoreブラウザーセッションを終了します。IDプロバイダーのセッション、認証情報、独立したベアラートークンは引き続き有効です。完了後に作成されたセッションは残る場合があり、すでに許可された処理は完了する場合があります。",
+    "source": "95848150be6a",
+    "machineMade": true
   },
   "label.sessionsTerminated": {
     "text": "ClaimCoreブラウザーセッションを終了しました。",
@@ -3081,8 +3097,9 @@
     "source": "bfb2a7177b88"
   },
   "task.party.add.meaning": {
-    "text": "この案件に関係する当事者を記録します。",
-    "source": "d020aaf4dece"
+    "text": "この案件に関係する関係者を記録します。",
+    "source": "d020aaf4dece",
+    "machineMade": true
   },
   "task.party.add.done": {
     "text": "関係者を追加しました。",
@@ -3101,16 +3118,19 @@
     "source": "6b1a78c5238e"
   },
   "task.party.remove.label": {
-    "text": "関係者を削除",
-    "source": "e842bc4acd74"
+    "text": "関係者を取り外し",
+    "source": "e842bc4acd74",
+    "machineMade": true
   },
   "task.party.remove.meaning": {
-    "text": "現在の案件からこの関係者を削除します。以前の情報は履歴に残ります。",
-    "source": "d3483defc1e0"
+    "text": "現在の案件からこの関係者を取り外しします。以前の情報は履歴に残ります。",
+    "source": "d3483defc1e0",
+    "machineMade": true
   },
   "task.party.remove.done": {
-    "text": "関係者を削除しました。",
-    "source": "8eadc0c2cd4b"
+    "text": "関係者を取り外ししました。",
+    "source": "8eadc0c2cd4b",
+    "machineMade": true
   },
   "field.parties.label": {
     "text": "関係者",
@@ -3134,7 +3154,8 @@
   },
   "field.partyName.hint": {
     "text": "分かっていれば個人または組織の名前を入力してください。",
-    "source": "caa49fb92e3f"
+    "source": "08818ee135dc",
+    "machineMade": true
   },
   "field.partyDetails.label": {
     "text": "関係者の詳細",
@@ -3157,12 +3178,14 @@
     "source": "1f25f0b7d151"
   },
   "field.expectedPartyRevision.label": {
-    "text": "確認済みの関係者のリビジョン",
-    "source": "c97597a3cfb7"
+    "text": "確認済みの関係者の版",
+    "source": "c97597a3cfb7",
+    "machineMade": true
   },
   "field.expectedPartyRevision.hint": {
-    "text": "確認したリビジョンを使用してください。",
-    "source": "7750a2981772"
+    "text": "編集前に関係者の最新情報を確認してください。",
+    "source": "7750a2981772",
+    "machineMade": true
   },
   "diagnostic.PARTY_ID_REQUIRED": {
     "text": "関係者の UUID を使用してください。",
@@ -3212,10 +3235,6 @@
     "text": "関係者",
     "source": "dfa82f21b3f3"
   },
-  "timelineKind.PARTY.label": {
-    "text": "関係者",
-    "source": "dfa82f21b3f3"
-  },
   "change.PARTY.recorded": {
     "text": "関係者の変更を記録しました",
     "source": "c7a2307e491a"
@@ -3225,32 +3244,36 @@
     "source": "d64f853383af"
   },
   "partyRole.CLAIMANT.meaning": {
-    "text": "請求を行う当事者です。",
-    "source": "108eafc68665"
+    "text": "請求を行う関係者です。",
+    "source": "108eafc68665",
+    "machineMade": true
   },
   "partyRole.INSURER.short": {
     "text": "保険会社",
     "source": "949b10334d29"
   },
   "partyRole.INSURER.meaning": {
-    "text": "請求に関連する保険を提供する当事者です。",
-    "source": "38237f8ce797"
+    "text": "請求に関連する保険を提供する関係者です。",
+    "source": "38237f8ce797",
+    "machineMade": true
   },
   "partyRole.REPRESENTATIVE.short": {
     "text": "代理人",
     "source": "5753cbd622eb"
   },
   "partyRole.REPRESENTATIVE.meaning": {
-    "text": "案件の関係者を代理する当事者です。",
-    "source": "32e2e342fd38"
+    "text": "案件の関係者を代理する関係者です。",
+    "source": "32e2e342fd38",
+    "machineMade": true
   },
   "partyRole.OTHER.short": {
     "text": "その他",
     "source": "f97e9da0e3b8"
   },
   "partyRole.OTHER.meaning": {
-    "text": "別の役割で案件に関与する当事者です。",
-    "source": "81ae50588caf"
+    "text": "別の役割で案件に関与する関係者です。",
+    "source": "81ae50588caf",
+    "machineMade": true
   },
   "field.parties.rule": {
     "text": "関係者は最大 {maximumParties} 件追加できます。",
@@ -3265,8 +3288,9 @@
     "source": "e8b294381c5a"
   },
   "field.expectedPartyRevision.rule": {
-    "text": "選択した関係者のリビジョン番号を使用してください。",
-    "source": "f6e00e1e4aa8"
+    "text": "選択した関係者の版番号を使用してください。",
+    "source": "f6e00e1e4aa8",
+    "machineMade": true
   },
   "paymentDirection.PAID.label": {
     "text": "支払い",
@@ -3321,8 +3345,9 @@
     "source": "01f724213899"
   },
   "field.payee.hint": {
-    "text": "お金を受け取った、または返した当事者を選択してください。",
-    "source": "2386d2c68aff"
+    "text": "お金を受け取った、または返した関係者を選択してください。",
+    "source": "2386d2c68aff",
+    "machineMade": true
   },
   "field.direction.rule": {
     "text": "支払いまたは返金を選択してください。",
@@ -3353,8 +3378,9 @@
     "source": "cdfdf1e344d9"
   },
   "label.removedPayee": {
-    "text": "削除済みの関係者",
-    "source": "551b332ea085"
+    "text": "取り外し済みの関係者",
+    "source": "551b332ea085",
+    "machineMade": true
   },
   "closureOutcome.SETTLED.label": {
     "text": "解決済み",
@@ -3469,8 +3495,9 @@
     "source": "d28cd72a8956"
   },
   "task.link.add.done": {
-    "text": "案件を関連付けました。",
-    "source": "aeec9d496c72"
+    "text": "関連案件を登録しました。",
+    "source": "aeec9d496c72",
+    "machineMade": true
   },
   "task.link.add.consequence": {
     "text": "参照番号または ID で案件を選択してください。",
@@ -3481,8 +3508,9 @@
     "source": "f448df08a6a2"
   },
   "task.link.remove.meaning": {
-    "text": "この案件から選択した関連付けを削除します。",
-    "source": "b6a1194f2cbd"
+    "text": "この案件から選択した関連付けを取り外しします。",
+    "source": "b6a1194f2cbd",
+    "machineMade": true
   },
   "task.link.remove.done": {
     "text": "案件の関連付けを解除しました。",
@@ -3732,11 +3760,13 @@
   },
   "caseGrouping.RECEIVED_MONTH.meaning": {
     "text": "案件を受領した月ごとにグループ分けします。",
-    "source": "b288e3155277"
+    "source": "3f185fe04ce7",
+    "machineMade": true
   },
   "caseGrouping.RECEIVED_MONTH.short": {
-    "text": "受領月",
-    "source": "00ffd9e08922"
+    "text": "受付月",
+    "source": "00ffd9e08922",
+    "machineMade": true
   },
   "caseGrouping.CLOSED_MONTH.meaning": {
     "text": "案件を終了した月ごとにグループ分けします。",
@@ -3755,12 +3785,14 @@
     "source": "f6ddfa19a83e"
   },
   "caseGrouping.RESPONSIBLE.meaning": {
-    "text": "案件を担当アカウントごとにグループ分けします。",
-    "source": "8e9fa169feb4"
+    "text": "案件を担当者ごとにグループ分けします。",
+    "source": "12d953944af4",
+    "machineMade": true
   },
   "caseGrouping.RESPONSIBLE.short": {
-    "text": "担当アカウント",
-    "source": "0d7bbaffe6c2"
+    "text": "担当者",
+    "source": "9b1c45de70ba",
+    "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.meaning": {
     "text": "案件を登録から終了または今日までの日数でグループ分けします。",
@@ -3771,8 +3803,9 @@
     "source": "ae44008a27ba"
   },
   "missingCaseGroup.NOT_RECORDED.meaning": {
-    "text": "受領日は未記録です。",
-    "source": "b27951f8eab1"
+    "text": "受付日が記録されていません。",
+    "source": "6766a5433f92",
+    "machineMade": true
   },
   "missingCaseGroup.NOT_RECORDED.short": {
     "text": "記録なし",
@@ -3787,8 +3820,9 @@
     "source": "b7cbf1a8527f"
   },
   "missingCaseGroup.UNASSIGNED.meaning": {
-    "text": "案件の担当アカウントは未設定です。",
-    "source": "f723e9ebc74f"
+    "text": "案件の担当者は未設定です。",
+    "source": "b55c00cd4ac0",
+    "machineMade": true
   },
   "missingCaseGroup.UNASSIGNED.short": {
     "text": "担当未設定",
@@ -3847,12 +3881,14 @@
     "source": "cee2eeb23c85"
   },
   "input.receivedFrom.label": {
-    "text": "受領日（開始）",
-    "source": "08849d7d137f"
+    "text": "受付日（開始）",
+    "source": "08849d7d137f",
+    "machineMade": true
   },
   "input.receivedThrough.label": {
-    "text": "受領日（終了）",
-    "source": "58fdde20b93f"
+    "text": "受付日（終了）",
+    "source": "58fdde20b93f",
+    "machineMade": true
   },
   "input.closedFrom.label": {
     "text": "終了日（開始）",
@@ -3875,8 +3911,9 @@
     "source": "dd554f0973f8"
   },
   "caseGrouping.RECEIVED_MONTH.label": {
-    "text": "受領月",
-    "source": "00ffd9e08922"
+    "text": "受付月",
+    "source": "00ffd9e08922",
+    "machineMade": true
   },
   "caseGrouping.CLOSED_MONTH.label": {
     "text": "終了月",
@@ -3885,10 +3922,6 @@
   "caseGrouping.OUTCOME.label": {
     "text": "終了結果",
     "source": "f6ddfa19a83e"
-  },
-  "caseGrouping.RESPONSIBLE.label": {
-    "text": "担当アカウント",
-    "source": "0d7bbaffe6c2"
   },
   "caseGrouping.DAYS_OPEN.label": {
     "text": "処理日数",
@@ -3901,10 +3934,6 @@
   "missingCaseGroup.NOT_CLOSED.label": {
     "text": "未終了",
     "source": "b7cbf1a8527f"
-  },
-  "missingCaseGroup.UNASSIGNED.label": {
-    "text": "担当未設定",
-    "source": "14d33bd014e6"
   },
   "label.summaryGroups": {
     "text": "案件のグループ",
@@ -3951,8 +3980,9 @@
     "source": "1741020c66e0"
   },
   "digest.subject": {
-    "text": "リマインダーの日次まとめ（{count}）",
-    "source": "04909ee7d167"
+    "text": "リマインダーの日次日報（{count}）",
+    "source": "04909ee7d167",
+    "machineMade": true
   },
   "digest.link": {
     "text": "{url} で自分のリマインダーを開いてください。",
@@ -3979,20 +4009,23 @@
     "source": "e04e8b1f370c"
   },
   "field.profile.digestEmail.label": {
-    "text": "まとめのメールアドレス",
-    "source": "81eb0536cde2"
+    "text": "日報のメールアドレス",
+    "source": "81eb0536cde2",
+    "machineMade": true
   },
   "field.profile.digestEmail.hint": {
-    "text": "日次リマインダーのまとめを受け取るアドレスを入力してください。",
-    "source": "a87bcf123cbf"
+    "text": "日次リマインダーの日報を受け取るアドレスを入力してください。",
+    "source": "a87bcf123cbf",
+    "machineMade": true
   },
   "field.profile.digestEmail.rule": {
     "text": "{maximumCharacters} 文字以内のメールアドレスを使用してください。",
     "source": "838b9cde3f52"
   },
   "diagnostic.EMAIL_ADDRESS_INVALID": {
-    "text": "@ が 1 つあり、ドメインにピリオドを含むメールアドレスを入力してください。",
-    "source": "a768ac9fcda4"
+    "text": "表示名や空白を含めず、name@example.org のようなアドレスを入力してください。",
+    "source": "3a947ce8b15f",
+    "machineMade": true
   },
   "digestCount.OVERDUE_DEADLINES.line": {
     "text": "期限を過ぎた締切 — {count}",
@@ -4171,8 +4204,9 @@
     "source": "398a8c14aa19"
   },
   "diagnostic.ATTACHMENT_PAYLOAD_REQUIRED": {
-    "text": "ファイルを選択してアップロードしてください。",
-    "source": "4b3fbe47932c"
+    "text": "添付ファイルを選択し、アップロードしてください。",
+    "source": "4b3fbe47932c",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_PAYLOAD_MISMATCH": {
     "text": "アップロードしたファイルが確認したファイルと異なります。ファイルを選び直し、確認をやり直してください。",
@@ -4197,14 +4231,6 @@
   "subject.ATTACHMENT.label": {
     "text": "添付ファイル",
     "source": "040d2b3689dd"
-  },
-  "timelineKind.ATTACHMENT.label": {
-    "text": "添付ファイル",
-    "source": "040d2b3689dd"
-  },
-  "timelineFilter.ATTACHMENTS.label": {
-    "text": "添付ファイル",
-    "source": "634de1147750"
   },
   "change.ATTACHMENT.recorded": {
     "text": "添付ファイルの変更を記録しました",
@@ -4232,20 +4258,24 @@
     "source": "4849dd0aea3d"
   },
   "collection.parties.item": {
-    "text": "当事者 {number}",
-    "source": "f05452041a6b"
+    "text": "関係者 {number}",
+    "source": "f05452041a6b",
+    "machineMade": true
   },
   "collection.parties.add": {
-    "text": "当事者を追加",
-    "source": "bfb2a7177b88"
+    "text": "関係者を追加",
+    "source": "bfb2a7177b88",
+    "machineMade": true
   },
   "collection.parties.remove": {
-    "text": "当事者を削除",
-    "source": "e842bc4acd74"
+    "text": "関係者を取り外し",
+    "source": "e842bc4acd74",
+    "machineMade": true
   },
-  "empty.nextActions": {
-    "text": "この案件に次の対応はありません。",
-    "source": "ed6df5906626"
+  "empty.nextReminders": {
+    "text": "この案件に次のリマインダーはありません。",
+    "source": "1e0fb393bbb4",
+    "machineMade": true
   },
   "empty.work": {
     "text": "対応の詳細は記録されていません。",
@@ -4254,14 +4284,6 @@
   "task.case.reviseDecision.label": {
     "text": "支払決定を変更",
     "source": "4236683d2784"
-  },
-  "collection.parties.label": {
-    "text": "関係者",
-    "source": "2729f5dd4807"
-  },
-  "collection.peopleGrants.label": {
-    "text": "役割",
-    "source": "c25337055464"
   },
   "collection.peopleGrants.item": {
     "text": "役割{number}",
@@ -4272,8 +4294,9 @@
     "source": "e53a93625e74"
   },
   "collection.peopleGrants.remove": {
-    "text": "役割を削除",
-    "source": "9a1fb81f279f"
+    "text": "役割を取り外し",
+    "source": "9a1fb81f279f",
+    "machineMade": true
   },
   "empty.notes": {
     "text": "メモは記録されていません。",
@@ -4389,27 +4412,33 @@
   },
   "label.shown.people.zero": {
     "text": "アカウントを {count} 件表示",
-    "source": "ec1d836d913f"
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.one": {
     "text": "アカウントを {count} 件表示",
-    "source": "df617913dd61"
+    "source": "879450a2be8e",
+    "machineMade": true
   },
   "label.shown.people.two": {
     "text": "アカウントを {count} 件表示",
-    "source": "ec1d836d913f"
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.few": {
     "text": "アカウントを {count} 件表示",
-    "source": "ec1d836d913f"
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.many": {
     "text": "アカウントを {count} 件表示",
-    "source": "ec1d836d913f"
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.other": {
     "text": "アカウントを {count} 件表示",
-    "source": "ec1d836d913f"
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "task.reminder.complete.reviewed": {
     "text": "詳細を指定して完了…",
@@ -4420,16 +4449,18 @@
     "source": "0d20d2d4b6a2"
   },
   "label.addPerson": {
-    "text": "利用者を追加",
-    "source": "66848b5361f4"
+    "text": "アカウントを追加",
+    "source": "ee7ee5830f09",
+    "machineMade": true
   },
   "label.caseWorklistCaption": {
     "text": "要対応 {attention} 件 · 合計 {total} 件",
     "source": "df743b5a0f30"
   },
   "empty.parties": {
-    "text": "当事者は記録されていません。",
-    "source": "b75b5bbce7cc"
+    "text": "関係者は記録されていません。",
+    "source": "b75b5bbce7cc",
+    "machineMade": true
   },
   "empty.caseGroups": {
     "text": "この選択に一致する案件グループはありません。",
@@ -4587,10 +4618,6 @@
     "text": "支払決定",
     "source": "57372fefe301"
   },
-  "label.person": {
-    "text": "担当者",
-    "source": "6007db63e18e"
-  },
   "label.useAccountId": {
     "text": "アカウント ID {id} を使用",
     "source": "2114d74198b7"
@@ -4693,7 +4720,7 @@
     "machineMade": true
   },
   "diagnostic.DISTINCT_OWNER_REQUIRED": {
-    "text": "このオーナーのサインイン ID を変更するには、別のオーナーがサインインする必要があります。",
+    "text": "このオーナーのサインイン識別情報 を変更するには、別のオーナーがサインインする必要があります。",
     "source": "5841aa2d3007",
     "machineMade": true
   },
@@ -4708,12 +4735,12 @@
     "machineMade": true
   },
   "requesterState.FORMER_IDENTITY.label": {
-    "text": "サインイン ID が変更されました",
+    "text": "サインイン識別情報 が変更されました",
     "source": "77f63171ae89",
     "machineMade": true
   },
   "requesterState.FORMER_IDENTITY.meaning": {
-    "text": "サインアウトして現在のサインイン ID を使用するか、オーナーにお問い合わせください。",
+    "text": "サインアウトして現在のサインイン識別情報 を使用するか、オーナーにお問い合わせください。",
     "source": "d8fed4a88ce5",
     "machineMade": true
   },
@@ -4748,17 +4775,17 @@
     "machineMade": true
   },
   "input.confirmRetirement.label": {
-    "text": "期限切れの結果の削除を確認",
+    "text": "期限切れ結果の保存終了を確認",
     "source": "0cd4a8292d8c",
     "machineMade": true
   },
   "input.confirmRetirement.rule": {
-    "text": "確定済みの削除境界を進めます。ブラウザーセッションは変更されません。",
+    "text": "確定した保存終了の境界を進めます。ブラウザーセッションには影響しません。",
     "source": "1c32586dd444",
     "machineMade": true
   },
   "label.sessionRetirementConfirmed": {
-    "text": "期限切れのセッション終了結果の削除が確認されました。",
+    "text": "期限切れのセッション終了結果の保存終了を確認しました。",
     "source": "f5bdfec416d5",
     "machineMade": true
   },
@@ -4792,11 +4819,6 @@
     "source": "a9326845d984",
     "machineMade": true
   },
-  "label.paymentsNeedReview": {
-    "text": "支払いの確認が必要です",
-    "source": "089412a8dedd",
-    "machineMade": true
-  },
   "label.keepCurrentSelection": {
     "text": "現在の選択を維持",
     "source": "d64220d1c205",
@@ -4818,8 +4840,8 @@
     "machineMade": true
   },
   "disclosureKind.CASE_ASSIGNEES.label": {
-    "text": "案件担当者",
-    "source": "91f6cd2b8968",
+    "text": "案件の担当者",
+    "source": "484e079f6527",
     "machineMade": true
   },
   "disclosureKind.CASE_LIST.label": {
@@ -4853,7 +4875,7 @@
     "machineMade": true
   },
   "disclosureKind.DIGEST.label": {
-    "text": "リマインダーのまとめ",
+    "text": "リマインダーの日報",
     "source": "b0c80c0e513f",
     "machineMade": true
   },
@@ -4868,23 +4890,23 @@
     "machineMade": true
   },
   "disclosureKind.OPERATION_RECEIPT.label": {
-    "text": "操作の受領記録",
+    "text": "操作の記録票",
     "source": "c625af47a567",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_DIRECTORY.label": {
     "text": "アカウント一覧",
-    "source": "b8577c4e7e24",
+    "source": "3132b11c0d6a",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_GRANTS.label": {
-    "text": "アカウントの権限付与",
-    "source": "d6f0fba9e75d",
+    "text": "役割の割り当て",
+    "source": "920f9fb81509",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_HISTORY.label": {
-    "text": "アカウントの履歴",
-    "source": "1f5aed75c05c",
+    "text": "アカウント履歴",
+    "source": "fb6268d1fd68",
     "machineMade": true
   },
   "disclosureKind.REMINDER_LIST.label": {
@@ -4938,7 +4960,7 @@
     "machineMade": true
   },
   "notice.receiptUnavailable": {
-    "text": "受領記録を取得できません。元の操作 ID を使って操作を照会してください。",
+    "text": "記録票を取得できません。元の操作IDを使って操作を照会してください。",
     "source": "f23e5cdf6158",
     "machineMade": true
   },
@@ -5023,8 +5045,42 @@
     "machineMade": true
   },
   "label.review.recordedNoAssignmentChange": {
-    "text": "リクエストを記録しました。ロールの割り当ては変わりませんでした。",
+    "text": "リクエストを記録しました。役割の割り当ては変わりませんでした。",
     "source": "477f33873008",
+    "machineMade": true
+  },
+  "diagnostic.MONEY_FRACTION_DIGITS": {
+    "text": "この通貨の小数部は最大 {maximumFractionalDigits} 桁です。",
+    "source": "a9312fc3c10e",
+    "machineMade": true
+  },
+  "diagnostic.REQUESTER_NOT_ACTIVE": {
+    "text": "{state}。",
+    "source": "b862d3415e86",
+    "machineMade": true
+  },
+  "notice.caseReferenceCheckDigits": {
+    "text": "案件参照番号の最後の 2 桁を確認してください。",
+    "source": "80fdd75fbcb3",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.meaning": {
+    "text": "記録済みの支払決定の項目を変更します。入力しなかった値はそのまま残ります。",
+    "source": "0cbab19b7fbd",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.done": {
+    "text": "支払決定を変更しました。",
+    "source": "b853b9393650",
+    "machineMade": true
+  },
+  "label.browserSessions": {
+    "text": "ClaimCore のブラウザーセッション",
+    "source": "afe6f30a2564"
+  },
+  "notice.recoveryCleanupUnavailable": {
+    "text": "結果は確認済みですが、このローカルの試行を一覧から消去できませんでした。識別情報は保持されており、再度状態を確認できます。",
+    "source": "1dc1592f82ad",
     "machineMade": true
   }
 }

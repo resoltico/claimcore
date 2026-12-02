@@ -356,8 +356,8 @@ let private dates database =
         let! nextDue = Service.get actor { Target = target } token
 
         Expect.equal
-            (read nextDue).Work.NextActionTiming
-            NextActionTiming.Overdue
+            (read nextDue).Work.NextReminderTiming
+            NextReminderTiming.Overdue
             "An overdue minimum keeps the case overdue even when the reminder database.Fixture queue selects an individual today action"
 
         let! todayCases =
@@ -368,7 +368,7 @@ let private dates database =
                     Page = { AfterCursor = None; Limit = 50 }
                     Filter =
                         { CaseListFilter.empty with
-                            NextActionTiming = Some NextActionTiming.Today
+                            NextReminderTiming = Some NextReminderTiming.Today
                         }
                 }
                 token
@@ -378,10 +378,10 @@ let private dates database =
             "Case next-due filtering uses the minimum pending date, independently of the individual-reminder database.Fixture today filter"
 
         let detail = read nextDue
-        Expect.hasLength detail.NextActions 50 "Case detail loads a bounded reminder page"
+        Expect.hasLength detail.NextReminders 50 "Case detail loads a bounded reminder page"
 
         Expect.isFalse
-            (detail.NextActions
+            (detail.NextReminders
              |> List.exists (fun item -> Reminder.due item.Reminder = CalendarDate.ofDate today))
             "The due-today reminder lies beyond that page"
 
@@ -397,7 +397,7 @@ let private dates database =
         let selection =
             { CaseListFilter.empty with
                 View = Some CaseView.DueToday
-                NextActionTiming = Some NextActionTiming.Overdue
+                NextReminderTiming = Some NextReminderTiming.Overdue
             }
 
         let! selected =
@@ -506,7 +506,7 @@ let private dates database =
 
         let filter =
             { CaseListFilter.empty with
-                Order = CaseListOrder.FollowUp
+                Order = CaseListOrder.NextReminder
             }
 
         let! page =
@@ -1086,7 +1086,7 @@ let private casePageOwners database =
 
         Expect.equal
             (item.PendingReminders,
-             item.NextAction |> Option.map (fun next -> ReminderAction.format next.Action))
+             item.NextReminder |> Option.map (fun next -> ReminderAction.format next.Action))
             (1L, Some "Current page action")
             "The page reads the independent reminder database.Fixture owner"
 
@@ -1130,7 +1130,7 @@ let private casePageOwners database =
         let restored = (read after).Items |> List.exactlyOne
 
         Expect.equal
-            (restored.NextAction
+            (restored.NextReminder
              |> Option.map (fun next -> ReminderAction.format next.Action))
             (Some "Current page action")
             "The replacement page path reads the repaired independent work root"

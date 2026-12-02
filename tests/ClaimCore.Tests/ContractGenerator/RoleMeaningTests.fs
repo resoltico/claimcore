@@ -167,8 +167,8 @@ let tests =
 
                 Expect.stringContains
                     (meaning "CASE_HANDLER")
-                    "Only people manage"
-                    "Work is limited to people"
+                    "Only human accounts can manage"
+                    "Case work is limited to human accounts"
 
                 let people principal role scope =
                     AccessView.ofActor (
@@ -244,7 +244,11 @@ let tests =
                     "Owner limitation"
 
                 Expect.isTrue (Access.humanOnlyRole Role.DataSteward) "Steward is human only"
-                Expect.stringContains (meaning "DATA_STEWARD") "For people" "Steward limitation"
+
+                Expect.stringContains
+                    (meaning "DATA_STEWARD")
+                    "Only human accounts"
+                    "Steward limitation"
 
                 Expect.isFalse
                     (Access.policy Role.Auditor |> List.contains Capability.ManageAccess)

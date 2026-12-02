@@ -1,11 +1,11 @@
-# People and access
+# Accounts and access
 
-Open **People and access** from Administration in the sidebar or from **More** on a phone.
+Open **Accounts and access** from Administration in the sidebar or from **More** on a phone.
 **Add person** lists the available registration and access-request operations. Choose a row's detail
 in its action menu. Access history and the access and export log show an event per row and open its
 details in a dialog. Settings groups language, appearance, browser sessions and **About ClaimCore**.
 
-Use **People and access** to add accounts, update names and contact details, and assign roles. An owner can
+Use **Accounts and access** to add accounts, update names and contact details, and assign roles. An owner can
 make these changes. An auditor can review people and access without changing them. See the
 [operating guide](operating.md#access-review-and-sessions) for identity-provider and session controls.
 
@@ -54,7 +54,7 @@ registering someone does not change their sign-in-provider membership.
 
 Sign in with an identity that has never been bound to an account, then choose **Request access**.
 A service can submit the same request with `claimcore people requests submit`. Checking status does not
-send a request. Sending again refreshes the current request. An owner sees it in People and access. Review the issuer and subject as the sign-in
+send a request. Sending again refreshes the current request. An owner sees it in Accounts and access. Review the issuer and subject as the sign-in
 identity. The identity provider supplies any name and username hints without verification. An email
 hint shows whether the provider verified that address. Confirm the identity with a trusted source,
 check the suggested profile details, choose roles, and type the subject to add the account.

@@ -27,7 +27,8 @@ module CaseListPosition =
         | CaseListOrder.Recent -> CaseListPosition.Recent(changedAt, CaseReference.key reference)
         | CaseListOrder.Received ->
             CaseListPosition.Received(receivedOn, CaseReference.key reference)
-        | CaseListOrder.FollowUp -> CaseListPosition.FollowUp(followUp, CaseReference.key reference)
+        | CaseListOrder.NextReminder ->
+            CaseListPosition.FollowUp(followUp, CaseReference.key reference)
 
 type CaseReportPosition =
     {
@@ -179,9 +180,9 @@ module Cursors =
                 |> Option.map (CaseSearchText.value >> JsonValue.String)
                 |> Option.defaultValue JsonValue.Null
                 "order", JsonValue.String(CaseListOrder.token filter.Order)
-                "nextActionTiming",
-                filter.NextActionTiming
-                |> Option.map (NextActionTiming.token >> JsonValue.String)
+                "nextReminderTiming",
+                filter.NextReminderTiming
+                |> Option.map (NextReminderTiming.token >> JsonValue.String)
                 |> Option.defaultValue JsonValue.Null
                 "assignment",
                 filter.Assignment
@@ -292,7 +293,7 @@ module Cursors =
                         |> Option.defaultValue JsonValue.Null
                         "reference", JsonValue.String(CaseReference.key reference)
                     ]
-            | CaseListOrder.FollowUp, CaseListPosition.FollowUp(date, reference) ->
+            | CaseListOrder.NextReminder, CaseListPosition.FollowUp(date, reference) ->
                 JsonValue.Object
                     [
                         "followUpDate",
@@ -335,7 +336,7 @@ module Cursors =
                 |> Option.map (fun date -> CaseListPosition.Received(Some date, after))
             | _ -> None
         | JsonValue.Object [ "followUpDate", date; "reference", JsonValue.String after ] when
-            order = CaseListOrder.FollowUp && reference after
+            order = CaseListOrder.NextReminder && reference after
             ->
             match date with
             | JsonValue.Null -> Some(CaseListPosition.FollowUp(None, after))

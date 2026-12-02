@@ -101,10 +101,10 @@ module ReminderScreen =
                                     "label.caseState"
                                     Prominence.Secondary
                                     (PresentedValue.Code(
-                                        Vocabulary.name NextActionTiming.vocabulary,
+                                        Vocabulary.name NextReminderTiming.vocabulary,
                                         Vocabulary.token
-                                            NextActionTiming.vocabulary
-                                            NextActionTiming.Inactive
+                                            NextReminderTiming.vocabulary
+                                            NextReminderTiming.Inactive
                                     ))
                         yield
                             value

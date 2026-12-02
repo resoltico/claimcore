@@ -5,7 +5,7 @@
     "machineMade": true
   },
   "ui.viewWithCount": {
-    "text": "{view} · {count}",
+    "text": "{view} ، {count}",
     "source": "4f68d246b148",
     "machineMade": true
   },
@@ -15,8 +15,9 @@
     "machineMade": true
   },
   "ui.caseReport": {
-    "text": "تقرير الحالات",
-    "source": "de231f61cd50"
+    "text": "تقرير الملفات",
+    "source": "de231f61cd50",
+    "machineMade": true
   },
   "ui.reportPage": {
     "text": "صفحة التقرير {page}",
@@ -31,8 +32,9 @@
     "source": "b4c20d320a54"
   },
   "ui.caseSelectionInvalid": {
-    "text": "لا يمكن استخدام تحديد المطالبات هذا.",
-    "source": "e0237f2d710a"
+    "text": "لا يمكن استخدام هذا التحديد للملفات.",
+    "source": "e0237f2d710a",
+    "machineMade": true
   },
   "ui.caseSelectionRepairField": {
     "text": "صحّح الحقل أو امسحه لاستخدام عوامل التصفية المتبقية.",
@@ -143,16 +145,19 @@
     "source": "7d9eb7acb13e"
   },
   "ui.conflict.kept": {
-    "text": "احتُفظ بمسودتك. راجع التغييرات قبل إعدادها وفق أحدث نسخة.",
-    "source": "8613834e4066"
+    "text": "احتُفظ بمسودتك. راجع التغييرات قبل إعدادها وفق أحدث إصدار.",
+    "source": "8613834e4066",
+    "machineMade": true
   },
   "ui.conflict.loading": {
-    "text": "جارٍ تحميل أحدث نسخة…",
-    "source": "69b1810710e3"
+    "text": "جارٍ تحميل أحدث إصدار…",
+    "source": "69b1810710e3",
+    "machineMade": true
   },
   "ui.conflict.reviewLatest": {
-    "text": "المراجعة وفق أحدث نسخة",
-    "source": "f0124537d549"
+    "text": "المراجعة وفق أحدث إصدار",
+    "source": "f0124537d549",
+    "machineMade": true
   },
   "ui.continuePeopleRequest": {
     "text": "متابعة الطلب الحالي",
@@ -211,8 +216,9 @@
     "source": "ad65deea3ecb"
   },
   "ui.editSummary": {
-    "text": "تعديل الملخص",
-    "source": "c04f3d9cb841"
+    "text": "تعديل خلاصة معالجة الملف",
+    "source": "732bb0a64015",
+    "machineMade": true
   },
   "ui.enterDetails": {
     "text": "إدخال التفاصيل",
@@ -239,8 +245,9 @@
     "source": "58d1af18c648"
   },
   "ui.formatPreview": {
-    "text": "معاينة: {date} · {amount}",
-    "source": "e598c70b2351"
+    "text": "معاينة: {date} ، {amount}",
+    "source": "e598c70b2351",
+    "machineMade": true
   },
   "ui.generalOperationLookup": {
     "text": "البحث العام عن العمليات",
@@ -334,10 +341,6 @@
     "text": "الشهر التالي",
     "source": "74e53211fef4"
   },
-  "ui.noViews": {
-    "text": "لا توجد عروض عمل متاحة.",
-    "source": "3e86bd3913b7"
-  },
   "ui.observeOperation": {
     "text": "البحث عن النتيجة المسجلة",
     "source": "6afd2a4b367f"
@@ -394,10 +397,6 @@
     "text": "التغييرات غير المؤكدة",
     "source": "5907dc3e66b9"
   },
-  "ui.recoveryCleanupUnavailable": {
-    "text": "النتيجة معروفة، لكن تعذر مسح هذه المحاولة المحلية. احتُفظ بهويتها؛ يمكنك التحقق من الحالة مجددًا.",
-    "source": "1dc1592f82ad"
-  },
   "ui.recoveryDescription": {
     "text": "تعذر تأكيد تسجيل هذه التغييرات. يتحقق ClaimCore منها نيابةً عنك. بعد مرور {window} على إعداد التغيير، يمكن للتحقق الناجح أن يؤكد نهائيًا عدم تسجيله في السجل الحالي. بعد الاستعادة، اطلب من مشغّل التثبيت تأكيد أن السجل المستعاد يغطي النتيجة السابقة قبل تكرار التغيير.",
     "source": "ce73c48c3904",
@@ -413,8 +412,9 @@
     "machineMade": true
   },
   "ui.recoveryEarlierFormat": {
-    "text": "تم الاحتفاظ بسجل الاسترداد السابق. استخدم إصدار ClaimCore والتثبيت المطابقين له للتحقق من العمليات التي لم تُحسم.",
-    "source": "822ed469aee8"
+    "text": "حُفظت سجلات الاسترداد السابقة. استخدم إصدار ClaimCore السابق وخدمته للتحقق من تلك التغييرات.",
+    "source": "822ed469aee8",
+    "machineMade": true
   },
   "ui.recoveryDamagedRecord": {
     "text": "تعذّر تحديد بعض سجلات الاسترداد أو قراءتها. تم الاحتفاظ بها. إذا كنت تعرف معرّف العملية، يمكنك التحقق منها مباشرةً.",
@@ -492,10 +492,6 @@
     "text": "تاريخ العمل الآن هو {date}. حدّث لتحديث تواريخ الاستحقاق.",
     "source": "efb3f0ec78c4"
   },
-  "ui.shell.checkNow": {
-    "text": "تحقق الآن",
-    "source": "2937cffb37ab"
-  },
   "ui.shell.unresolved": {
     "text": "التغييرات غير المؤكدة: {count}",
     "source": "dbbc216f94f3"
@@ -540,17 +536,9 @@
     "text": "الكل",
     "source": "75304cf77db0"
   },
-  "ui.timeline.empty": {
-    "text": "لا يوجد نشاط لعرضه.",
-    "source": "5ddccb9ef206"
-  },
   "ui.timeline.filter": {
     "text": "تصفية النشاط",
     "source": "3b9995d82ed9"
-  },
-  "ui.timeline.more": {
-    "text": "تحميل المزيد",
-    "source": "ac8991ef0101"
   },
   "ui.timeline.title": {
     "text": "النشاط",
@@ -589,12 +577,14 @@
     "source": "28d554a1cdb1"
   },
   "ui.openCase": {
-    "text": "فتح المطالبة",
-    "source": "c9479e041f82"
+    "text": "فتح الملف",
+    "source": "c9479e041f82",
+    "machineMade": true
   },
   "ui.recoveryIdentityOnly": {
-    "text": "يُحفظ هنا معرّف التغيير فقط. لا تُحفظ تفاصيل المطالبة ولا الطلب الأصلي.",
-    "source": "17dd96ae28f7"
+    "text": "يُحفظ هنا معرّف التغيير فقط. لا تُحفظ تفاصيل الملف ولا الطلب الأصلي.",
+    "source": "17dd96ae28f7",
+    "machineMade": true
   },
   "ui.choiceNotOffered": {
     "text": "هذا الخيار غير متاح وفقًا للبيانات الحالية.",
@@ -633,8 +623,9 @@
     "source": "e3c4b2089bc4"
   },
   "ui.clearCaseRestriction": {
-    "text": "إزالة قيد الملف",
-    "source": "76ab14deda9c"
+    "text": "امسح قيد الملف",
+    "source": "76ab14deda9c",
+    "machineMade": true
   },
   "ui.attachments.cancelTransfer": {
     "text": "إلغاء النقل",
@@ -652,17 +643,13 @@
     "machineMade": true
   },
   "ui.attachments.transferStopping": {
-    "text": "جارٍ إلغاء النقل.",
+    "text": "جارٍ إيقاف النقل.",
     "source": "3dddcab53e5a",
     "machineMade": true
   },
   "ui.attachments.file": {
     "text": "اختر ملفًا",
     "source": "3e10c3cd6e0d"
-  },
-  "ui.attachments.empty": {
-    "text": "لا توجد مرفقات حالية.",
-    "source": "6d2a34c560f7"
   },
   "ui.previousPage": {
     "text": "الصفحة السابقة",
@@ -688,10 +675,6 @@
   "ui.exportReportCsv": {
     "text": "تصدير التقرير بصيغة CSV",
     "source": "59502c05a50e"
-  },
-  "ui.browserSessions": {
-    "text": "جلسات متصفح ClaimCore",
-    "source": "afe6f30a2564"
   },
   "ui.applyFilters": {
     "text": "تطبيق عوامل التصفية",
@@ -777,10 +760,6 @@
     "text": "عوامل التصفية",
     "source": "546ebb8eb993"
   },
-  "ui.filtersSheetCount": {
-    "text": "عوامل التصفية ({count})",
-    "source": "da897ba78973"
-  },
   "ui.rowActionLabel": {
     "text": "{action}: {row}",
     "source": "87eab2e0b1df"
@@ -830,8 +809,8 @@
     "machineMade": true
   },
   "ui.terminationScopeMismatch": {
-    "text": "هناك طلب محفوظ يخص حسابًا أو تثبيتًا أو هدفًا آخر. عُد إلى ذلك الاختيار لاستئنافه.",
-    "source": "6f0b981f41a2",
+    "text": "يخص طلب الإنهاء المحفوظ حسابًا مسجّلًا للدخول أو سجلًا أو حسابًا مختارًا مختلفًا. ارجع إلى ذلك الاختيار لاستئنافه.",
+    "source": "cda54e858278",
     "machineMade": true
   },
   "ui.forgetTermination": {

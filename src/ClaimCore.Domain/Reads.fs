@@ -34,7 +34,7 @@ type CaseListOrder =
     | Reference
     | Recent
     | Received
-    | FollowUp
+    | NextReminder
 
 [<RequireQualifiedAccess>]
 type CaseAssignment =
@@ -58,16 +58,16 @@ module CaseAssignment =
                 ]
 
 [<RequireQualifiedAccess>]
-type NextActionTiming =
+type NextReminderTiming =
     | Overdue
     | Today
     | Upcoming
     | Unscheduled
     | Inactive
 
-module NextActionTiming =
+module NextReminderTiming =
     let vocabulary =
-        Vocabulary.ofUnion<NextActionTiming> "nextActionTiming" TokenCasing.ScreamingSnake None
+        Vocabulary.ofUnion<NextReminderTiming> "nextReminderTiming" TokenCasing.ScreamingSnake None
 
     let token = Vocabulary.token vocabulary
 
@@ -76,11 +76,11 @@ module NextActionTiming =
             WorkSelection.All [ WorkSelection.activeOpen; WorkSelection.Fact timing ]
 
         match value with
-        | NextActionTiming.Inactive -> WorkSelection.Not WorkSelection.activeOpen
-        | NextActionTiming.Overdue -> active (WorkPredicate.NextDue ReminderDue.Overdue)
-        | NextActionTiming.Today -> active (WorkPredicate.NextDue ReminderDue.Today)
-        | NextActionTiming.Upcoming -> active (WorkPredicate.NextDue ReminderDue.Upcoming)
-        | NextActionTiming.Unscheduled -> active WorkPredicate.NoNextDue
+        | NextReminderTiming.Inactive -> WorkSelection.Not WorkSelection.activeOpen
+        | NextReminderTiming.Overdue -> active (WorkPredicate.NextDue ReminderDue.Overdue)
+        | NextReminderTiming.Today -> active (WorkPredicate.NextDue ReminderDue.Today)
+        | NextReminderTiming.Upcoming -> active (WorkPredicate.NextDue ReminderDue.Upcoming)
+        | NextReminderTiming.Unscheduled -> active WorkPredicate.NoNextDue
 
     let at (today: DateOnly) lifecycle status (nextDue: CalendarDate option) =
         Vocabulary.all vocabulary
@@ -137,7 +137,7 @@ type CaseListFilter<'text> =
         View: CaseView option
         ResponsibleActor: ActorId option
         Assignment: CaseAssignment option
-        NextActionTiming: NextActionTiming option
+        NextReminderTiming: NextReminderTiming option
         Dates: Map<CaseDateFilter, CalendarDate>
     }
 
@@ -166,8 +166,8 @@ module CaseListFilter =
                 filter.Assignment
                 |> Option.map CaseAssignment.plan
                 |> Option.defaultValue (WorkSelection.All [])
-                filter.NextActionTiming
-                |> Option.map NextActionTiming.plan
+                filter.NextReminderTiming
+                |> Option.map NextReminderTiming.plan
                 |> Option.defaultValue (WorkSelection.All [])
                 WorkSelection.Fact(WorkPredicate.Responsible filter.ResponsibleActor)
                 for item in CaseDateFilter.all do
@@ -184,7 +184,7 @@ module CaseListFilter =
             View = None
             ResponsibleActor = None
             Assignment = None
-            NextActionTiming = None
+            NextReminderTiming = None
             Dates = Map.empty
         }
 
@@ -229,7 +229,7 @@ module CaseListFilter =
                     View = input.View
                     ResponsibleActor = input.ResponsibleActor
                     Assignment = input.Assignment
-                    NextActionTiming = input.NextActionTiming
+                    NextReminderTiming = input.NextReminderTiming
                     Dates = input.Dates
                 })
 

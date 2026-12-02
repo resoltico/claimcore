@@ -73,8 +73,9 @@
     "source": "637731605ab4"
   },
   "cli.family.people": {
-    "text": "人员与访问权限",
-    "source": "1e133caaec46"
+    "text": "账户和访问权限",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "cli.family.call": {
     "text": "发送一个结构化请求",
@@ -105,8 +106,9 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "后续事项与跟进",
-    "source": "a57f1425ef1b"
+    "text": "下一个提醒与跟进",
+    "source": "15a57eaa58a6",
+    "machineMade": true
   },
   "cli.family.schema": {
     "text": "查阅协议结构定义",
@@ -173,7 +175,8 @@
     "text": "读取文本和 JSON 分页时会重新检查访问权限，可能需要从第一页重新开始。如果支持 --consistent-snapshot，可以用它要求登记册状态保持一致。\nCSV 会检查专用的续页游标，不能与 --consistent-snapshot 一起使用。如果 --all --format csv 的后续页面被拒绝，已写入 stdout 的字节会保留，命令会提示导出未完成并退出。",
     "source": "446bd2885523",
     "machineMade": true
-  },  "cli.help.recovery": {
+  },
+  "cli.help.recovery": {
     "text": "使用 `recovery list` 列出未确认的更改。\n使用 `recovery check ATTEMPT_ID` 检查一项；交互检查会等待最终回答。\n使用 --format json 获取机器可读输出。\n重启后恢复检查之前的更改，不会重新发送。",
     "source": "bd12b72bd432"
   },
@@ -205,10 +208,6 @@
     "text": "直接角色：{direct}；来自安装实例的角色：{inherited}；生效角色：{effective}",
     "source": "db07af8055e6"
   },
-  "cli.text.peopleHistoryEmpty": {
-    "text": "没有符合此选择条件的权限更改。",
-    "source": "551e9e8904a3"
-  },
   "cli.text.code": {
     "text": "代码",
     "source": "340f463033e0"
@@ -222,8 +221,9 @@
     "source": "c1410b481e98"
   },
   "cli.text.grants": {
-    "text": "角色授权",
-    "source": "b3e1c95a4be3"
+    "text": "角色分配",
+    "source": "920f9fb81509",
+    "machineMade": true
   },
   "cli.text.next": {
     "text": "下一步",
@@ -240,10 +240,6 @@
   "cli.text.recoveryAttempt": {
     "text": "尝试 {attemptId}：{subject} {act}；操作 {operationId}。",
     "source": "a77f720ac98e"
-  },
-  "cli.text.recoveryCleanupUnavailable": {
-    "text": "结果已知，但无法清除此本地尝试。其标识信息已保留；您可以再次查询状态。",
-    "source": "1dc1592f82ad"
   },
   "cli.text.recoveryEmpty": {
     "text": "此账户和安装实例没有未确认的更改。",
@@ -350,8 +346,9 @@
     "source": "a17c1133a2f4"
   },
   "cli.usage.versionOptions": {
-    "text": "version 只接受 --json。",
-    "source": "bbbcd3dc2798"
+    "text": "`version` 命令只接受 --json。",
+    "source": "0fc41b54d5b1",
+    "machineMade": true
   },
   "cli.review.typeTarget": {
     "text": "输入 {target} 以确认： ",
@@ -436,10 +433,6 @@
   "cli.text.operationalUnresolved": {
     "text": "未确认命令的响应。重复执行可能影响更新的状态。",
     "source": "36c6a1c8ce7e"
-  },
-  "cli.family.browserSessions": {
-    "text": "ClaimCore 浏览器会话",
-    "source": "afe6f30a2564"
   },
   "cli.family.party": {
     "text": "案件当事方",

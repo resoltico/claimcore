@@ -62,7 +62,7 @@ const current = (history: "NONE" | "SUMMARY" | "FULL") =>
     {
       regions: [
         ...caseIdentityScreen.regions,
-        { role: "NEXT_ACTIONS", content: { kind: "TABLE", columns: [], rows: [] } },
+        { role: "NEXT_REMINDERS", content: { kind: "TABLE", columns: [], rows: [] } },
       ],
     },
   );

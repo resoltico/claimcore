@@ -36,24 +36,27 @@
     "source": "b336d0025bb8"
   },
   "task.people.changeSignInIdentity.done": {
-    "text": "已更改登录身份。",
-    "source": "9a28ccbca4ce"
+    "text": "已更新登录身份。",
+    "source": "9a28ccbca4ce",
+    "machineMade": true
   },
   "task.people.recoverOwner.label": {
     "text": "恢复安装所有者权限",
     "source": "bbb46788e17a"
   },
   "task.people.recoverOwner.meaning": {
-    "text": "恢复某人作为安装所有者的访问权限，或注册新的所有者。",
-    "source": "1a53d78003ba"
+    "text": "恢复用户账户的安装所有者权限，或注册新的所有者。",
+    "source": "ba92124f89ac",
+    "machineMade": true
   },
   "diagnostic.IDENTITY_RESERVED": {
     "text": "此登录身份已为另一账户保留。",
     "source": "72ab98b5f222"
   },
   "diagnostic.NO_CHANGES": {
-    "text": "此账户已使用该登录身份。",
-    "source": "f185cbe05a8f"
+    "text": "请至少更改一个值。",
+    "source": "819e0906065e",
+    "machineMade": true
   },
   "notice.changesOwnSignInIdentity": {
     "text": "以后使用当前身份登录时，将无法打开此账户。",
@@ -68,8 +71,9 @@
     "source": "2c651083c926"
   },
   "task.case.close.label": {
-    "text": "结案",
-    "source": "5cad104f0e26"
+    "text": "关闭案件",
+    "source": "5cad104f0e26",
+    "machineMade": true
   },
   "task.case.close.meaning": {
     "text": "记录结束处理的原因，并在需要时添加结案备注。",
@@ -88,8 +92,9 @@
     "source": "17b6161410d5"
   },
   "task.case.decide.meaning": {
-    "text": "记录或替换决定赔付的金额和币种。这不会转账。",
-    "source": "17d0f005a684"
+    "text": "记录赔付决定日期和应付金额。此操作不会转账。",
+    "source": "d2bc13447440",
+    "machineMade": true
   },
   "task.people.disable.label": {
     "text": "停用账户",
@@ -112,7 +117,7 @@
     "source": "29b338cac964"
   },
   "task.case.erase.meaning": {
-    "text": "从在线登记册永久删除案件的私密详情以及相关案件链接的备注和目标。案件 ID、编号和变更记录仍保留。存放在其他位置的副本不受影响。",
+    "text": "从在线登记册永久删除案件的私密详情以及相关案件链接的备注和目标。案件 ID、编号和更改记录仍保留。存放在其他位置的副本不受影响。",
     "source": "dcda559d78d8",
     "machineMade": true
   },
@@ -121,8 +126,9 @@
     "source": "55056e69d504"
   },
   "task.people.eraseProfile.meaning": {
-    "text": "永久删除此账户保存的姓名和联系方式。登录身份、角色及已记录的工作仍会保留。此前的更改将显示“原账户”。",
-    "source": "871f791ea524"
+    "text": "永久删除此账户保存的姓名和联系方式。登录身份、角色和已记录的工作保持不变。早期更改将显示“以前的账户”。",
+    "source": "4da51952f1fb",
+    "machineMade": true
   },
   "task.people.grant.label": {
     "text": "授予角色",
@@ -182,24 +188,28 @@
     "source": "80f73f9e9a9b"
   },
   "task.reminder.complete.meaning": {
-    "text": "将此事项标记为已完成。如果这是最后一项，案件将需要安排下一事项。",
-    "source": "47465ff6d73b"
+    "text": "将此事项标记为已完成。如果这是最后一项，案件将需要安排下一条提醒。",
+    "source": "6b2eddcedcf1",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.label": {
-    "text": "完成并安排下一事项",
-    "source": "329a45fe88c6"
+    "text": "完成并安排下一条提醒",
+    "source": "21000a21bc5a",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.meaning": {
-    "text": "一并完成此提醒并安排下一事项。",
-    "source": "6da6febc07ca"
+    "text": "一并完成此提醒并安排下一条提醒。",
+    "source": "081e37c869f8",
+    "machineMade": true
   },
   "task.reminder.create.label": {
     "text": "添加提醒",
     "source": "cd566803bf39"
   },
   "task.reminder.create.meaning": {
-    "text": "为此案件安排下一事项。",
-    "source": "c072c5b2420d"
+    "text": "为此案件安排下一条提醒。",
+    "source": "6fae74668c67",
+    "machineMade": true
   },
   "task.reminder.reopen.label": {
     "text": "重新开启提醒",
@@ -218,8 +228,9 @@
     "source": "d87307f6a6cd"
   },
   "task.case.reopen.label": {
-    "text": "重新开案",
-    "source": "e1469dc1ace7"
+    "text": "重新开启案件",
+    "source": "e1469dc1ace7",
+    "machineMade": true
   },
   "task.case.reopen.meaning": {
     "text": "请说明恢复处理此案件的原因。",
@@ -281,10 +292,6 @@
     "text": "此账户已启用，在当前情境下可用。",
     "source": "db97f1889d60"
   },
-  "actorAvailability.DISABLED.label": {
-    "text": "已停用",
-    "source": "75081b593d15"
-  },
   "actorAvailability.DISABLED.meaning": {
     "text": "此账户已停用。",
     "source": "63ff145c9d59"
@@ -313,15 +320,17 @@
   },
   "attention.ASSIGNEE_UNAVAILABLE.label": {
     "text": "负责人不可用",
-    "source": "4606d45b02f8"
+    "source": "f5a70e0c561b",
+    "machineMade": true
   },
   "attention.DUE_TODAY.label": {
     "text": "今日到期",
     "source": "19e82138c35f"
   },
-  "attention.NO_NEXT_ACTION.label": {
-    "text": "未安排下一事项",
-    "source": "ddec78195f2c"
+  "attention.NO_PENDING_REMINDER.label": {
+    "text": "未安排下一条提醒",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "attention.OVERDUE.label": {
     "text": "已逾期",
@@ -331,21 +340,19 @@
     "text": "可结案",
     "source": "1081a44daea5"
   },
-  "attention.UNASSIGNED.label": {
-    "text": "未分配",
-    "source": "14d33bd014e6"
-  },
   "capability.CLOSE.label": {
     "text": "关闭和重新打开案件",
     "source": "f4f11e40da2c"
   },
   "capability.DECIDE.label": {
-    "text": "记录付款决定",
-    "source": "2ff9882dcfbc"
+    "text": "记录赔付决定",
+    "source": "2ff9882dcfbc",
+    "machineMade": true
   },
   "capability.MANAGE_ACCESS.label": {
-    "text": "管理人员和访问权限",
-    "source": "da7fc871fa3c"
+    "text": "管理账户和访问权限",
+    "source": "fee02d09b2f1",
+    "machineMade": true
   },
   "capability.MANAGE_CASE_WORK.label": {
     "text": "管理案件工作",
@@ -379,9 +386,9 @@
     "text": "作废、恢复和永久删除案件",
     "source": "06f9c12509e0"
   },
-  "caseOrder.FOLLOW_UP.label": {
-    "text": "下一步操作",
-    "source": "365987d015f7",
+  "caseOrder.NEXT_REMINDER.label": {
+    "text": "下一条提醒",
+    "source": "153fddb917f5",
     "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
@@ -391,10 +398,6 @@
   "caseOrder.RECENT.label": {
     "text": "最近更改",
     "source": "5c79d33c3443"
-  },
-  "caseOrder.REFERENCE.label": {
-    "text": "案件编号",
-    "source": "14546393a90a"
   },
   "correction.CLEAR.label": {
     "text": "清除已记录的值",
@@ -450,7 +453,8 @@
   },
   "diagnostic.EXPECTED_REVISION_RANGE": {
     "text": "请使用适用于此请求的整数版本号，且不得大于 9007199254740991。",
-    "source": "a82d300fdff6"
+    "source": "c019a05caf2d",
+    "machineMade": true
   },
   "diagnostic.FORMATTING_CHARACTER": {
     "text": "不允许使用不可见的格式字符。",
@@ -461,8 +465,9 @@
     "source": "0194b02210ae"
   },
   "diagnostic.HUMAN_PRINCIPAL_REQUIRED": {
-    "text": "只有人员账户可以拥有此角色。",
-    "source": "c3f69b4c3767"
+    "text": "只有用户账户可以拥有此角色。",
+    "source": "85bbe298ed56",
+    "machineMade": true
   },
   "diagnostic.IDEMPOTENCY_CONFLICT": {
     "text": "此操作 ID 已用于其他更改。请使用新 ID。",
@@ -477,16 +482,18 @@
     "source": "a9f9cf5ee60b"
   },
   "diagnostic.LAST_OWNER": {
-    "text": "ClaimCore 至少需要一位已启用且拥有所有者角色的人员。",
-    "source": "e5fb2d35e0dd"
+    "text": "ClaimCore 至少需要一个拥有所有者角色的启用用户账户。",
+    "source": "f04a4ae7acdb",
+    "machineMade": true
   },
   "diagnostic.MALFORMED_UNICODE": {
     "text": "文本包含无效字符。",
     "source": "a60aa3e9de29"
   },
   "diagnostic.NOT_AUTHORIZED": {
-    "text": "进行此更改需要 {required} 角色。请联系所有者。",
-    "source": "65cd70b67bcc"
+    "text": "使用此功能需要 {required} 角色。请向所有者申请访问权限。",
+    "source": "b1b6fc7322fa",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_REQUIRED": {
     "text": "请使用发送更改时创建的 UUID 版本 7。",
@@ -497,8 +504,9 @@
     "source": "2dcace3f1d8c"
   },
   "diagnostic.PRINCIPAL_FORMAT": {
-    "text": "请使用规范的 HTTPS 身份签发方地址，以及符合身份主体类型的有效主体标识。",
-    "source": "01b2620de3a4"
+    "text": "请使用规范的 HTTPS 签发方地址，以及符合登录身份类型的有效主体标识。",
+    "source": "94ca113632de",
+    "machineMade": true
   },
   "diagnostic.REFERENCE_FORMAT": {
     "text": "请使用 ClaimCore 分配的完整案件编号，包括校验位。",
@@ -541,25 +549,17 @@
     "text": "请至少选择一个要更新或清除的值。",
     "source": "bb8165d6ecb9"
   },
-  "nextActionTiming.INACTIVE.label": {
+  "nextReminderTiming.INACTIVE.label": {
     "text": "非活动工作",
     "source": "346b4b8084da"
   },
-  "nextActionTiming.OVERDUE.label": {
-    "text": "已逾期",
-    "source": "d660945bc299"
-  },
-  "nextActionTiming.TODAY.label": {
+  "nextReminderTiming.TODAY.label": {
     "text": "今日到期",
     "source": "19e82138c35f"
   },
-  "nextActionTiming.UNSCHEDULED.label": {
+  "nextReminderTiming.UNSCHEDULED.label": {
     "text": "无待办提醒",
     "source": "6b50d5836921"
-  },
-  "nextActionTiming.UPCOMING.label": {
-    "text": "即将到期",
-    "source": "5f1a2542e4e4"
   },
   "endpoint.people.grants.label": {
     "text": "查看角色",
@@ -578,8 +578,9 @@
     "source": "5f18e1d68412"
   },
   "endpoint.people.list.label": {
-    "text": "列出人员",
-    "source": "59c1126b3c3c"
+    "text": "列出账户",
+    "source": "e26b707730e7",
+    "machineMade": true
   },
   "endpoint.people.list.meaning": {
     "text": "列出账户和可用的访问权限更改。",
@@ -598,8 +599,9 @@
     "source": "e7f7b6ed470d"
   },
   "endpoint.case.assignees.meaning": {
-    "text": "列出可担任此案件负责人的人员。",
-    "source": "a35f48894530"
+    "text": "列出有资格负责此案件的用户账户。",
+    "source": "0e44dc9dc608",
+    "machineMade": true
   },
   "endpoint.case.get.label": {
     "text": "查看案件",
@@ -619,7 +621,8 @@
   },
   "endpoint.case.summary.label": {
     "text": "案件汇总",
-    "source": "8c0199f1bc6e"
+    "source": "8c0199f1bc6e",
+    "machineMade": true
   },
   "endpoint.case.summary.meaning": {
     "text": "统计您可查看的案件，并按币种合计索赔金额和应付金额。",
@@ -722,8 +725,9 @@
     "source": "521e33aecb98"
   },
   "field.receivedDate.label": {
-    "text": "接收日期",
-    "source": "49f19beeecf4"
+    "text": "收到日期",
+    "source": "31b37c027ba0",
+    "machineMade": true
   },
   "field.limit.label": {
     "text": "每页数量",
@@ -813,18 +817,6 @@
     "text": "索赔",
     "source": "4ca41db02825"
   },
-  "headline.CLOSED.label": {
-    "text": "已结案",
-    "source": "c21ead0614e7"
-  },
-  "headline.DECIDED.label": {
-    "text": "已作决定",
-    "source": "30ba702eee51"
-  },
-  "headline.ERASED.label": {
-    "text": "已永久删除",
-    "source": "1c9a70fabcb6"
-  },
   "headline.NO_PAYMENT_DUE.label": {
     "text": "无需付款",
     "source": "0caa7591b0dc",
@@ -834,19 +826,6 @@
     "text": "应付金额已覆盖",
     "source": "78b970f674e0",
     "machineMade": true
-  },
-  "headline.OVERPAID.label": {
-    "text": "超额付款",
-    "source": "c93dce4211a4",
-    "machineMade": true
-  },
-  "headline.UNDECIDED.label": {
-    "text": "待决定",
-    "source": "00cc364fc524"
-  },
-  "headline.VOIDED.label": {
-    "text": "已作废",
-    "source": "9f9ae2c9bcba"
   },
   "host.ANTIFORGERY_REJECTED": {
     "text": "无法验证您的会话。请重新加载页面。",
@@ -940,9 +919,9 @@
     "text": "案件视图",
     "source": "b60903f2b2c4"
   },
-  "input.nextActionTiming.label": {
-    "text": "下一步操作的时效",
-    "source": "c5223a1a88f7",
+  "input.nextReminderTiming.label": {
+    "text": "下一个提醒的时效",
+    "source": "c3b1f8066d12",
     "machineMade": true
   },
   "input.includeInactive.label": {
@@ -1021,10 +1000,6 @@
     "text": "已启用",
     "source": "92c1cdfdf4cb"
   },
-  "label.exactReferenceMatch": {
-    "text": "编号精确匹配",
-    "source": "9b014424509f"
-  },
   "label.financialFactsPreserved": {
     "text": "案件财务资料和付款记录会保留。",
     "source": "8df077677daa"
@@ -1034,21 +1009,23 @@
     "source": "3a235c6fa105"
   },
   "label.missingPlanCases": {
-    "text": "未安排下一事项的案件",
-    "source": "b054f536e0ec"
+    "text": "未安排下一条提醒的案件",
+    "source": "e29e9daeead7",
+    "machineMade": true
   },
   "label.morePendingReminders": {
     "text": "更多提醒：{count}",
     "source": "f38709773c32"
   },
-  "label.nextActionDate": {
-    "text": "下一步操作日期",
-    "source": "650541dbca03",
+  "label.nextReminderDate": {
+    "text": "下一个提醒日期",
+    "source": "b7f2b22ea438",
     "machineMade": true
   },
-  "label.noNextAction": {
-    "text": "此打开的案件尚未安排下一事项。",
-    "source": "60c2cc2ccb4d"
+  "label.noPendingReminder": {
+    "text": "此打开的案件尚未安排下一条提醒。",
+    "source": "af9a83c43185",
+    "machineMade": true
   },
   "label.notRecorded": {
     "text": "未记录",
@@ -1072,7 +1049,8 @@
   },
   "label.reminderRevision": {
     "text": "提醒版本",
-    "source": "931f4169d420"
+    "source": "fc9a5f8da6ef",
+    "machineMade": true
   },
   "label.reviewTitle": {
     "text": "审阅更改",
@@ -1080,7 +1058,8 @@
   },
   "label.revisionLabel": {
     "text": "版本",
-    "source": "2e516d68f42f"
+    "source": "dd167905de0d",
+    "machineMade": true
   },
   "label.unassignedCases": {
     "text": "未分配的案件",
@@ -1088,7 +1067,8 @@
   },
   "label.unavailableAssigneeCases": {
     "text": "负责人不可用的案件",
-    "source": "49f4f5aa7c96"
+    "source": "4c573bf9ebf2",
+    "machineMade": true
   },
   "label.workChangedAt": {
     "text": "工作更改时间",
@@ -1100,7 +1080,8 @@
   },
   "label.workRevision": {
     "text": "工作版本",
-    "source": "adee42d56301"
+    "source": "8ec5818d9824",
+    "machineMade": true
   },
   "lifecycle.ACTIVE.label": {
     "text": "活动",
@@ -1111,7 +1092,7 @@
     "source": "1c9a70fabcb6"
   },
   "lifecycle.ERASED.meaning": {
-    "text": "案件已永久删除。案件 ID、编号和变更记录仍保留。",
+    "text": "案件已永久删除。案件 ID、编号和更改记录仍保留。",
     "source": "d2e2e959534f",
     "machineMade": true
   },
@@ -1257,8 +1238,9 @@
     "source": "700b2825d9eb"
   },
   "scope.CASE.label": {
-    "text": "单个案件",
-    "source": "bb4ad0b2b38b"
+    "text": "单案件件",
+    "source": "bb4ad0b2b38b",
+    "machineMade": true
   },
   "scope.INSTALLATION.label": {
     "text": "所有案件",
@@ -1304,14 +1286,6 @@
     "text": "案件资料",
     "source": "98e3e674db65"
   },
-  "timelineKind.REMINDER.label": {
-    "text": "提醒",
-    "source": "31757bbfa17e"
-  },
-  "timelineKind.WORK.label": {
-    "text": "工作",
-    "source": "104ab9213e28"
-  },
   "view.ALL.label": {
     "text": "全部",
     "source": "a52ace420f21"
@@ -1344,9 +1318,10 @@
     "text": "需要关注",
     "source": "c1ebc7817870"
   },
-  "view.NO_NEXT_ACTION.label": {
-    "text": "未安排下一事项",
-    "source": "ddec78195f2c"
+  "view.NO_PENDING_REMINDER.label": {
+    "text": "未安排下一条提醒",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "view.OVERDUE.label": {
     "text": "已逾期",
@@ -1391,10 +1366,6 @@
   "requesterState.ACTIVE.meaning": {
     "text": "您的账户已启用并已分配角色。",
     "source": "3d9d53cbd83c"
-  },
-  "requesterState.NO_ROLES.label": {
-    "text": "尚未分配角色",
-    "source": "0d59908d2b75"
   },
   "requesterState.NO_ROLES.meaning": {
     "text": "此账户没有访问角色。请联系所有者授予访问权限。",
@@ -1541,8 +1512,9 @@
     "source": "83aeff49e156"
   },
   "endpoint.people.requests.dismiss.meaning": {
-    "text": "删除此申请，不会授予访问权限。",
-    "source": "0201b260d157"
+    "text": "移除此申请，不会授予访问权限。",
+    "source": "0201b260d157",
+    "machineMade": true
   },
   "caseStage.OPENED.label": {
     "text": "已开案",
@@ -1553,8 +1525,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "应付金额覆盖情况",
-    "source": "5ad88498af13",
+    "text": "已确认付款覆盖",
+    "source": "ff1859357bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1562,8 +1534,9 @@
     "source": "c21ead0614e7"
   },
   "input.responsibleActorFilter.label": {
-    "text": "负责账户筛选",
-    "source": "dd2b256041d7"
+    "text": "负责人筛选",
+    "source": "e2839a467cdc",
+    "machineMade": true
   },
   "diagnostic.NOT_OFFERED": {
     "text": "此操作不可用。案件状态：{state}。请审阅最新案件。",
@@ -1578,8 +1551,9 @@
     "source": "dfc39a02ed75"
   },
   "task.people.admit.meaning": {
-    "text": "添加包含姓名和首批角色的人员账户或服务账户。",
-    "source": "57a856554f42"
+    "text": "添加包含姓名和首批角色的账户账户或服务账户。",
+    "source": "9ac2ddd33439",
+    "machineMade": true
   },
   "field.grants.label": {
     "text": "角色",
@@ -1622,8 +1596,9 @@
     "source": "c2eb8cd9d956"
   },
   "label.recommendedNext": {
-    "text": "建议下一步",
-    "source": "3dfcba725b2b"
+    "text": "建议",
+    "source": "bc92e0e35c9a",
+    "machineMade": true
   },
   "label.notApplicable": {
     "text": "不适用",
@@ -1634,8 +1609,9 @@
     "source": "e4cea0827a11"
   },
   "label.installationOperator": {
-    "text": "系统运营者",
-    "source": "50798fd4c355"
+    "text": "安装运营者",
+    "source": "50798fd4c355",
+    "machineMade": true
   },
   "label.recordedBy": {
     "text": "记录人",
@@ -1773,32 +1749,37 @@
     "source": "571e2d58954c"
   },
   "field.expectedRevision.hint": {
-    "text": "更改前请审阅对象的最新状态。",
-    "source": "b34e81e4f1ba"
+    "text": "编辑前请查看最新保存的内容。",
+    "source": "b34e81e4f1ba",
+    "machineMade": true
   },
   "field.reason.hint": {
     "text": "需要进行此更改的原因。",
     "source": "5807ee313f68"
   },
   "field.principal.kind.rule": {
-    "text": "目标身份主体是自然人还是服务。",
-    "source": "a4da4348fde8"
+    "text": "指定登录身份属于用户账户还是服务账户。",
+    "source": "47ee5fa95d50",
+    "machineMade": true
   },
   "field.principal.kind.hint": {
-    "text": "选择自然人或服务账户。",
-    "source": "9299fa620354"
+    "text": "选择用户账户或服务账户。",
+    "source": "f3f87211e7cd",
+    "machineMade": true
   },
   "field.principal.issuer.rule": {
-    "text": "目标身份主体准确的 HTTPS 签发方地址。",
-    "source": "8792a731d1ce"
+    "text": "目标登录身份的确切 HTTPS 签发方地址。",
+    "source": "beb302020cde",
+    "machineMade": true
   },
   "field.principal.issuer.hint": {
     "text": "此账户的登录服务提供方。",
     "source": "f498f8b21cc0"
   },
   "field.principal.subject.rule": {
-    "text": "目标身份主体不可变的主体或客户端 ID。",
-    "source": "4aa545f644eb"
+    "text": "目标登录身份不可变的主体或客户端 ID。",
+    "source": "d1266b4fe2bd",
+    "machineMade": true
   },
   "field.principal.subject.hint": {
     "text": "登录服务提供方使用的账户标识符。",
@@ -1806,11 +1787,13 @@
   },
   "field.profile.displayName.hint": {
     "text": "在 ClaimCore 中向他人显示的姓名或名称。",
-    "source": "f8b0c52d2976"
+    "source": "abf0f89b25ff",
+    "machineMade": true
   },
   "field.profile.contact.hint": {
-    "text": "可选，提供此人的联系方式。",
-    "source": "f80f8b36b4e5"
+    "text": "选填此账户的联系方式。",
+    "source": "c40419be0609",
+    "machineMade": true
   },
   "field.grants.rule": {
     "text": "1 至 {maximumGrants} 个不同的角色与案件组合。请使用准确编号指定案件。",
@@ -1874,31 +1857,36 @@
   },
   "field.expectedWorkRevision.rule": {
     "text": "您已审阅的工作版本。财务资料的版本独立计算。",
-    "source": "24802e421c07"
+    "source": "8367845c96d8",
+    "machineMade": true
   },
   "field.expectedWorkRevision.hint": {
-    "text": "更改前先查阅最新工作资料。",
-    "source": "bca0fe53b07f"
+    "text": "编辑前先查看最新的工作详情。",
+    "source": "bca0fe53b07f",
+    "machineMade": true
   },
   "field.expectedReminderRevision.rule": {
     "text": "请使用您已审阅的此提醒的正整数版本号。其他提醒的版本独立计算。",
-    "source": "a55c9de3f238"
+    "source": "0d06e24db334",
+    "machineMade": true
   },
   "field.expectedReminderRevision.hint": {
     "text": "更改前先查阅最新提醒。",
     "source": "212bd0b60272"
   },
   "input.scope.rule": {
-    "text": "角色适用于整个安装实例还是单个案件。",
-    "source": "203e1f55cc8f"
+    "text": "角色适用于整个安装实例还是单案件件。",
+    "source": "203e1f55cc8f",
+    "machineMade": true
   },
   "input.scope.hint": {
     "text": "选择此角色的适用范围。",
     "source": "784a1e8ee628"
   },
   "input.actorId.rule": {
-    "text": "为查阅授权或权限历史记录而选择的已注册账户。",
-    "source": "97dd1b90af90"
+    "text": "输入账户的 UUID。",
+    "source": "80981e297dbb",
+    "machineMade": true
   },
   "input.actorId.hint": {
     "text": "选择要审阅谁的访问权限。",
@@ -1933,8 +1921,9 @@
     "source": "f7d985fc86fb"
   },
   "input.responsibleActorFilter.rule": {
-    "text": "在您可查阅的范围内，仅返回由所选账户负责的案件。其他筛选条件会进一步缩小结果范围。",
-    "source": "368701d9a38a"
+    "text": "在您可查阅的范围内，仅返回由所选负责人处理的案件。其他筛选条件会进一步缩小结果范围。",
+    "source": "285b686608d4",
+    "machineMade": true
   },
   "input.reminderView.rule": {
     "text": "选择标准提醒视图。明确指定的状态、责任分配、日期、文本和所属案件筛选条件会进一步缩小结果范围。",
@@ -1949,8 +1938,9 @@
     "source": "2e4de5dc64ba"
   },
   "input.order.rule": {
-    "text": "按参考编号、案件事实的最近变更、接收日期或最早的待办提醒日期排序。变更按从新到旧排序。接收和提醒日期按从早到晚排序，无日期的排在最后。如值相同，则按参考编号排序。",
-    "source": "9bf08ffbeef7"
+    "text": "按参考编号、案件资料的最近更改、收到日期或最早的待处理提醒日期排序。更改按从新到旧排列。收到日期和提醒日期按从早到晚排列，无日期的排在最后。相同时按参考编号排列。",
+    "source": "9bf08ffbeef7",
+    "machineMade": true
   },
   "input.order.hint": {
     "text": "选择结果的排列方式。",
@@ -1960,9 +1950,10 @@
     "text": "按负责人筛选您可查看的案件。仅有查看权限并不使任何人成为负责人。",
     "source": "c1fd9ddc9516"
   },
-  "input.nextActionTiming.rule": {
-    "text": "按最早的待办提醒为每个案件分类：已逾期、今天、即将到期、无待办提醒或非活动。提醒队列中的单条提醒日期使用另一筛选条件。",
-    "source": "4ee74c3f8c1a"
+  "input.nextReminderTiming.rule": {
+    "text": "按最早的待办提醒为每案件件分类：已逾期、今天、即将到期、无待办提醒或非活动。提醒队列中的单条提醒日期使用另一筛选条件。",
+    "source": "4ee74c3f8c1a",
+    "machineMade": true
   },
   "input.reminderState.rule": {
     "text": "选择当前待办、已完成或已取消的记录。省略时选择待办提醒。",
@@ -2054,12 +2045,14 @@
     "source": "08d843e2c987"
   },
   "task.case.close.done": {
-    "text": "已结案。",
-    "source": "e474c5de64f5"
+    "text": "案件已关闭。",
+    "source": "e474c5de64f5",
+    "machineMade": true
   },
   "task.case.reopen.done": {
-    "text": "已重新开案。",
-    "source": "2f0851679340"
+    "text": "案件已重新开启。",
+    "source": "2f0851679340",
+    "machineMade": true
   },
   "task.case.void.done": {
     "text": "已作废案件。",
@@ -2082,8 +2075,8 @@
     "source": "c808ff2c3abd"
   },
   "task.case.erase.consequence": {
-    "text": "此操作将从在线登记册永久清除私密详情、附件以及相关案件链接的备注和目标。案件 ID、编号和变更记录仍保留。存放在其他位置的副本不受影响。",
-    "source": "6a61e703c96d",
+    "text": "这会从当前登记册永久删除私密详情、附件以及相关案件的备注和目标。案件 ID、编号和更改记录仍保留。其他位置保存的副本不受影响。",
+    "source": "f321e6898ede",
     "machineMade": true
   },
   "task.people.register.done": {
@@ -2108,7 +2101,8 @@
   },
   "task.people.eraseProfile.consequence": {
     "text": "这会永久删除保存的名称和联系方式。先前的更改会显示匿名账户名称。",
-    "source": "59d90d4c6095"
+    "source": "a8af8c3aa4bc",
+    "machineMade": true
   },
   "task.people.grant.done": {
     "text": "已授予角色。",
@@ -2163,8 +2157,9 @@
     "source": "8b94105daf2b"
   },
   "task.reminder.completeAndPlanNext.done": {
-    "text": "已完成提醒并安排下一事项。",
-    "source": "99dc5d907128"
+    "text": "已完成提醒并安排下一条提醒。",
+    "source": "517d4d197f41",
+    "machineMade": true
   },
   "endpoint.people.requests.dismiss.done": {
     "text": "已忽略访问申请。",
@@ -2287,8 +2282,9 @@
     "source": "2249bd503ec4"
   },
   "view.PEOPLE.label": {
-    "text": "人员与访问权限",
-    "source": "1e133caaec46"
+    "text": "账户和访问权限",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "view.OPERATIONS.label": {
     "text": "操作",
@@ -2303,8 +2299,9 @@
     "source": "45989de49fb7"
   },
   "field.directorySearch.label": {
-    "text": "搜索人员",
-    "source": "8a7e7f1bc563"
+    "text": "搜索账户",
+    "source": "904f3f107245",
+    "machineMade": true
   },
   "field.directorySearch.hint": {
     "text": "搜索当前保存的名称或联系方式。",
@@ -2319,8 +2316,9 @@
     "source": "334357fa72e6"
   },
   "label.caseRoleAssignments": {
-    "text": "单个案件的角色分配",
-    "source": "56c44e688151"
+    "text": "单案件件的角色分配",
+    "source": "56c44e688151",
+    "machineMade": true
   },
   "label.directRoles": {
     "text": "直接角色",
@@ -2411,16 +2409,19 @@
     "source": "919616461a99"
   },
   "input.roleFilter.hint": {
-    "text": "查找已分配此角色的人员，包括已停用账户。",
-    "source": "af740161e26b"
+    "text": "查找已分配此角色的账户，包括已停用账户。",
+    "source": "fb3112ed6597",
+    "machineMade": true
   },
   "input.roleFilter.rule": {
-    "text": "匹配整个安装实例或单个案件中已识别的角色分配。此筛选不检查当前权限，也不检查账户是否启用。",
-    "source": "7c1f18508d0a"
+    "text": "匹配整个安装实例或单案件件中已识别的角色分配。此筛选不检查当前权限，也不检查账户是否启用。",
+    "source": "7c1f18508d0a",
+    "machineMade": true
   },
   "role.OWNER.meaning": {
-    "text": "管理人员、个人资料和角色。不授予案件访问权限。",
-    "source": "d4b58dce6be6"
+    "text": "管理账户、个人资料和角色。不授予案件访问权限。",
+    "source": "f4922d2fcc44",
+    "machineMade": true
   },
   "role.CASE_READER.meaning": {
     "text": "查看案件及其基本历史记录。",
@@ -2431,20 +2432,24 @@
     "source": "1c5e9dc7aa0f"
   },
   "role.CASE_HANDLER.meaning": {
-    "text": "处理案件：记录决定、关闭和重新打开案件，并查看完整历史记录。只有人员可管理责任分配、摘要和提醒。新建案件需要对此角色授予所有案件的权限。",
-    "source": "10c565c43b6f"
+    "text": "处理案件：记录决定、关闭和重新打开案件，并查看完整历史记录。只有账户可管理责任分配、摘要和提醒。新建案件需要对此角色授予所有案件的权限。",
+    "source": "7093544b3e28",
+    "machineMade": true
   },
   "role.PAYMENT_RECORDER.meaning": {
-    "text": "记录和清除付款日期，查看案件及其基本历史记录。不发送款项。",
-    "source": "fdc63f0a37f2"
+    "text": "记录和清空付款日期，并查看案件及基本历史。不会发送款项。",
+    "source": "fdc63f0a37f2",
+    "machineMade": true
   },
   "role.DATA_STEWARD.meaning": {
-    "text": "作废、恢复和永久删除案件，查看案件及其基本历史记录。仅适用于人员。",
-    "source": "9dcf59f71051"
+    "text": "作废、恢复或永久删除案件，并查看案件及基本历史。只有用户账户可以拥有此角色。",
+    "source": "908b83e17f56",
+    "machineMade": true
   },
   "role.AUDITOR.meaning": {
-    "text": "查看案件及其完整历史记录。拥有此角色的所有案件权限时，还可查看人员、访问权限和访问和导出日志。不能更改任何内容。",
-    "source": "cc1e93613910"
+    "text": "查看案件及其完整历史记录。拥有此角色的所有案件权限时，还可查看账户、访问权限和访问和导出日志。不能更改任何内容。",
+    "source": "ad459d365859",
+    "machineMade": true
   },
   "timeline.event.responsibilityAssigned": {
     "text": "已指定 {person} 负责",
@@ -2491,8 +2496,9 @@
     "source": "8c4f1a5f4c44"
   },
   "timeline.event.reminderCompletedAndPlanned": {
-    "text": "已完成“{completedAction}”；已安排“{nextAction}”，到期日期为 {nextDue}",
-    "source": "d237d430694e"
+    "text": "已完成“{completedAction}”；已安排“{nextReminder}”，到期日期为 {nextDue}",
+    "source": "d5f74459e998",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_OUT_OF_WINDOW": {
     "text": "此更改准备已久，或此设备的时钟不准确。请重新准备。",
@@ -2591,9 +2597,10 @@
     "text": "此更改未被记录。",
     "source": "2b5a10b7c7ee"
   },
-  "label.nextActions": {
-    "text": "下一事项",
-    "source": "f6eb77625278"
+  "label.nextReminders": {
+    "text": "下一条提醒",
+    "source": "6a7eb7faae62",
+    "machineMade": true
   },
   "label.results": {
     "text": "结果",
@@ -2692,10 +2699,6 @@
     "text": "部分已付",
     "source": "04739c2e8186"
   },
-  "headline.PARTLY_PAID.label": {
-    "text": "部分已付",
-    "source": "04739c2e8186"
-  },
   "diagnostic.PAYMENT_AMOUNT_POSITIVE": {
     "text": "请输入大于零的付款金额。",
     "source": "dc72fea18ef9"
@@ -2758,7 +2761,8 @@
   },
   "field.noteText.hint": {
     "text": "为处理此案件的人员撰写备注。",
-    "source": "57ecb9740904"
+    "source": "0d2c4a00f945",
+    "machineMade": true
   },
   "field.noteText.label": {
     "text": "备注",
@@ -2777,14 +2781,6 @@
     "source": "8a7525b1492f"
   },
   "subject.NOTE.label": {
-    "text": "备注",
-    "source": "d8da2c49df39"
-  },
-  "timelineFilter.NOTES.label": {
-    "text": "备注",
-    "source": "8a7525b1492f"
-  },
-  "timelineKind.NOTE.label": {
     "text": "备注",
     "source": "d8da2c49df39"
   },
@@ -2830,8 +2826,9 @@
     "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID": {
-    "text": "单个案件范围请选择案件编号或 ID；所有案件范围请勿填写这两项。",
-    "source": "8cd27490b35d"
+    "text": "单案件件范围请选择案件编号或 ID；所有案件范围请勿填写这两项。",
+    "source": "8cd27490b35d",
+    "machineMade": true
   },
   "diagnostic.CASE_ID_REQUIRED.gui": {
     "text": "请输入非空的案件 UUID。",
@@ -2843,64 +2840,75 @@
     "machineMade": true
   },
   "diagnostic.CASE_SELECTION_INVALID.gui": {
-    "text": "单个案件范围请选择案件编号或 ID；所有案件范围请勿填写这两项。",
-    "source": "8cd27490b35d"
+    "text": "单案件件范围请选择案件编号或 ID；所有案件范围请勿填写这两项。",
+    "source": "8cd27490b35d",
+    "machineMade": true
   },
   "diagnostic.ACTOR_CHANGED": {
     "text": "此账户在你审阅后发生了变化。请审阅最新账户后重试。",
     "source": "357d6749b470"
   },
   "diagnostic.FAMILY_CHANGED": {
-    "text": "删除复核已过期。请读取当前案件并重新复核删除。",
-    "source": "557a2c5fec7b"
+    "text": "永久删除复核已过期。请读取当前案件并重新复核永久删除。",
+    "source": "557a2c5fec7b",
+    "machineMade": true
   },
   "field.erasureReviewToken.hint": {
     "text": "请重新读取案件以获取新令牌。",
     "source": "3295efe5f5f4"
   },
   "field.erasureReviewToken.label": {
-    "text": "删除复核令牌",
-    "source": "2dfc6a6b977f"
+    "text": "永久删除复核令牌",
+    "source": "2dfc6a6b977f",
+    "machineMade": true
   },
   "field.erasureReviewToken.rule": {
-    "text": "请使用读取当前案件时返回的删除复核令牌。",
-    "source": "3bd321be769e"
+    "text": "请使用读取当前案件时返回的永久删除复核令牌。",
+    "source": "3bd321be769e",
+    "machineMade": true
   },
   "change.CASE.recorded": {
     "text": "已记录案件事实",
     "source": "8e5b5d6ba758"
   },
   "change.PAYMENT.recorded": {
-    "text": "已记录付款变更",
-    "source": "5fda4f37c572"
+    "text": "已记录付款更改",
+    "source": "5fda4f37c572",
+    "machineMade": true
   },
   "change.WORK.recorded": {
-    "text": "已记录案件处理工作",
-    "source": "d970b01f341f"
+    "text": "已记录案件处理详情",
+    "source": "d970b01f341f",
+    "machineMade": true
   },
   "change.REMINDER.recorded": {
-    "text": "已记录提醒变更",
-    "source": "6050baf70370"
+    "text": "已记录提醒更改",
+    "source": "6050baf70370",
+    "machineMade": true
   },
   "change.NOTE.recorded": {
-    "text": "已记录备注变更",
-    "source": "db3aa5c9b123"
+    "text": "已记录备注更改",
+    "source": "db3aa5c9b123",
+    "machineMade": true
   },
   "change.PERSON.recorded": {
-    "text": "已记录账户变更",
-    "source": "6d1a5a30e98a"
+    "text": "已记录账户更改",
+    "source": "6d1a5a30e98a",
+    "machineMade": true
   },
   "timeline.event.noteAdded": {
     "text": "已添加备注",
     "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
-    "text": "已删除备注",
-    "source": "b9096ff4a83e"
+    "text": "已移除备注",
+    "source": "b9096ff4a83e",
+    "machineMade": true
   },
   "change.NOTE.removed": {
-    "text": "已删除备注",
-    "source": "b9096ff4a83e"
+    "text": "已移除备注",
+    "source": "b9096ff4a83e",
+    "machineMade": true
   },
   "label.profile": {
     "text": "已保存的个人资料",
@@ -2939,12 +2947,14 @@
     "source": "3200239466d8"
   },
   "label.reminderQueueHint": {
-    "text": "这里的到期筛选适用于每条提醒。案件列表使用每个案件最早的提醒。",
-    "source": "f1ad60c57bf8"
+    "text": "这里的到期筛选适用于每条提醒。案件列表使用每案件件最早的提醒。",
+    "source": "f1ad60c57bf8",
+    "machineMade": true
   },
   "label.noPeople": {
-    "text": "没有可显示的人员。",
-    "source": "6a83dad36c14"
+    "text": "没有可显示的账户。",
+    "source": "db059c51d2da",
+    "machineMade": true
   },
   "label.noCases": {
     "text": "没有可显示的案件。",
@@ -2983,8 +2993,9 @@
     "source": "758595a14f42"
   },
   "label.recordChanged": {
-    "text": "此记录已更改",
-    "source": "77ee8a08f97c"
+    "text": "此记录已更新",
+    "source": "77ee8a08f97c",
+    "machineMade": true
   },
   "label.noAccessRequests": {
     "text": "没有待处理的访问申请。",
@@ -3024,12 +3035,14 @@
     "source": "ea8522212fcf"
   },
   "endpoint.people.terminateSessions.label": {
-    "text": "结束此人的 ClaimCore 浏览器会话",
-    "source": "ae1df620470c"
+    "text": "结束此账户的 ClaimCore 浏览器会话",
+    "source": "21ab3aa6736f",
+    "machineMade": true
   },
   "endpoint.people.terminateSessions.meaning": {
-    "text": "结束此人的所有 ClaimCore 浏览器会话。身份提供商会话、凭据和独立的持有者令牌仍然有效。完成后创建的会话可能保留，已获准的工作可能完成。",
-    "source": "c04853b26aaf"
+    "text": "结束此账户的所有 ClaimCore 浏览器会话。身份提供商会话、凭据和独立的持有者令牌仍然有效。完成后创建的会话可能保留，已获准的工作可能完成。",
+    "source": "95848150be6a",
+    "machineMade": true
   },
   "label.sessionsTerminated": {
     "text": "ClaimCore 浏览器会话已结束。",
@@ -3125,8 +3138,9 @@
     "source": "bcc1ec813cc8"
   },
   "field.partyRole.hint": {
-    "text": "选择该当事方的参与方式。",
-    "source": "9caf1ecfe5c5"
+    "text": "选择该当事方的当事方式。",
+    "source": "9caf1ecfe5c5",
+    "machineMade": true
   },
   "field.partyName.label": {
     "text": "当事方姓名",
@@ -3134,7 +3148,8 @@
   },
   "field.partyName.hint": {
     "text": "如已知，请输入个人或机构名称。",
-    "source": "caa49fb92e3f"
+    "source": "08818ee135dc",
+    "machineMade": true
   },
   "field.partyDetails.label": {
     "text": "当事方详细信息",
@@ -3157,12 +3172,14 @@
     "source": "1f25f0b7d151"
   },
   "field.expectedPartyRevision.label": {
-    "text": "已审阅的当事方修订版本",
-    "source": "c97597a3cfb7"
+    "text": "已审阅的当事方版本版本",
+    "source": "c97597a3cfb7",
+    "machineMade": true
   },
   "field.expectedPartyRevision.hint": {
-    "text": "使用您审阅过的修订版本。",
-    "source": "7750a2981772"
+    "text": "编辑前请检查相关方的最新资料。",
+    "source": "7750a2981772",
+    "machineMade": true
   },
   "diagnostic.PARTY_ID_REQUIRED": {
     "text": "请使用当事方的 UUID。",
@@ -3212,13 +3229,10 @@
     "text": "当事方",
     "source": "dfa82f21b3f3"
   },
-  "timelineKind.PARTY.label": {
-    "text": "当事方",
-    "source": "dfa82f21b3f3"
-  },
   "change.PARTY.recorded": {
-    "text": "已记录当事方变更",
-    "source": "c7a2307e491a"
+    "text": "已记录当事方更改",
+    "source": "c7a2307e491a",
+    "machineMade": true
   },
   "partyRole.CLAIMANT.short": {
     "text": "索赔人",
@@ -3409,8 +3423,9 @@
     "source": "c5bf180354f0"
   },
   "closureOutcome.DUPLICATE.meaning": {
-    "text": "另一个案件涵盖同一索赔。",
-    "source": "1de6fbb9df56"
+    "text": "另一案件件涵盖同一索赔。",
+    "source": "1de6fbb9df56",
+    "machineMade": true
   },
   "closureOutcome.OTHER.meaning": {
     "text": "因其他原因结束处理。",
@@ -3497,8 +3512,9 @@
     "source": "6b9cb1614d67"
   },
   "change.LINK.recorded": {
-    "text": "案件关联已更改",
-    "source": "b6f71c022a4f"
+    "text": "相关案件已更新",
+    "source": "b6f71c022a4f",
+    "machineMade": true
   },
   "field.linkId.label": {
     "text": "关联 ID",
@@ -3732,7 +3748,8 @@
   },
   "caseGrouping.RECEIVED_MONTH.meaning": {
     "text": "按收到月份对案件分组。",
-    "source": "b288e3155277"
+    "source": "3f185fe04ce7",
+    "machineMade": true
   },
   "caseGrouping.RECEIVED_MONTH.short": {
     "text": "收到月份",
@@ -3755,12 +3772,14 @@
     "source": "f6ddfa19a83e"
   },
   "caseGrouping.RESPONSIBLE.meaning": {
-    "text": "按负责账户对案件分组。",
-    "source": "8e9fa169feb4"
+    "text": "按负责人对案件分组。",
+    "source": "12d953944af4",
+    "machineMade": true
   },
   "caseGrouping.RESPONSIBLE.short": {
-    "text": "负责账户",
-    "source": "0d7bbaffe6c2"
+    "text": "负责人",
+    "source": "9b1c45de70ba",
+    "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.meaning": {
     "text": "按登记日至结案日或今天的天数对案件分组。",
@@ -3771,8 +3790,9 @@
     "source": "ae44008a27ba"
   },
   "missingCaseGroup.NOT_RECORDED.meaning": {
-    "text": "收到日期尚未记录。",
-    "source": "b27951f8eab1"
+    "text": "未记录收到日期。",
+    "source": "6766a5433f92",
+    "machineMade": true
   },
   "missingCaseGroup.NOT_RECORDED.short": {
     "text": "未记录",
@@ -3787,8 +3807,9 @@
     "source": "b7cbf1a8527f"
   },
   "missingCaseGroup.UNASSIGNED.meaning": {
-    "text": "案件未指定负责账户。",
-    "source": "f723e9ebc74f"
+    "text": "案件未指定负责人。",
+    "source": "b55c00cd4ac0",
+    "machineMade": true
   },
   "missingCaseGroup.UNASSIGNED.short": {
     "text": "未分配",
@@ -3886,10 +3907,6 @@
     "text": "结案结果",
     "source": "f6ddfa19a83e"
   },
-  "caseGrouping.RESPONSIBLE.label": {
-    "text": "负责账户",
-    "source": "0d7bbaffe6c2"
-  },
   "caseGrouping.DAYS_OPEN.label": {
     "text": "处理天数",
     "source": "ae44008a27ba"
@@ -3901,10 +3918,6 @@
   "missingCaseGroup.NOT_CLOSED.label": {
     "text": "未结案",
     "source": "b7cbf1a8527f"
-  },
-  "missingCaseGroup.UNASSIGNED.label": {
-    "text": "未分配",
-    "source": "14d33bd014e6"
   },
   "label.summaryGroups": {
     "text": "案件分组",
@@ -3951,8 +3964,9 @@
     "source": "1741020c66e0"
   },
   "digest.subject": {
-    "text": "每日提醒摘要（{count}）",
-    "source": "04909ee7d167"
+    "text": "每日提醒每日简报（{count}）",
+    "source": "04909ee7d167",
+    "machineMade": true
   },
   "digest.link": {
     "text": "在 {url} 打开您的提醒。",
@@ -3979,20 +3993,23 @@
     "source": "e04e8b1f370c"
   },
   "field.profile.digestEmail.label": {
-    "text": "摘要邮箱",
-    "source": "81eb0536cde2"
+    "text": "每日简报邮箱",
+    "source": "81eb0536cde2",
+    "machineMade": true
   },
   "field.profile.digestEmail.hint": {
-    "text": "输入接收每日提醒摘要的地址。",
-    "source": "a87bcf123cbf"
+    "text": "输入接收每日提醒每日简报的地址。",
+    "source": "a87bcf123cbf",
+    "machineMade": true
   },
   "field.profile.digestEmail.rule": {
     "text": "请使用不超过 {maximumCharacters} 个字符的电子邮件地址。",
     "source": "838b9cde3f52"
   },
   "diagnostic.EMAIL_ADDRESS_INVALID": {
-    "text": "请输入包含一个 @ 符号且域名含点的电子邮件地址。",
-    "source": "a768ac9fcda4"
+    "text": "请输入不含显示名称或空格的电子邮件地址，例如 name@example.org。",
+    "source": "3a947ce8b15f",
+    "machineMade": true
   },
   "digestCount.OVERDUE_DEADLINES.line": {
     "text": "已逾期截止事项 — {count}",
@@ -4087,8 +4104,9 @@
     "source": "04df59792174"
   },
   "task.attachment.withdraw.consequence": {
-    "text": "该文件将不再能从登记册获取。在案件被清除以前，文件仍占用案件的存储额度。",
-    "source": "801fa748ec70"
+    "text": "该文件将不再能从登记册获取。在案件被永久删除以前，文件仍占用案件的存储额度。",
+    "source": "801fa748ec70",
+    "machineMade": true
   },
   "task.attachment.withdraw.done": {
     "text": "已撤回附件。",
@@ -4198,17 +4216,10 @@
     "text": "附件",
     "source": "040d2b3689dd"
   },
-  "timelineKind.ATTACHMENT.label": {
-    "text": "附件",
-    "source": "040d2b3689dd"
-  },
-  "timelineFilter.ATTACHMENTS.label": {
-    "text": "附件",
-    "source": "634de1147750"
-  },
   "change.ATTACHMENT.recorded": {
-    "text": "已记录附件变更",
-    "source": "b2b61553b5df"
+    "text": "已记录附件更改",
+    "source": "b2b61553b5df",
+    "machineMade": true
   },
   "endpoint.attachment.download.label": {
     "text": "下载",
@@ -4243,25 +4254,20 @@
     "text": "移除当事方",
     "source": "e842bc4acd74"
   },
-  "empty.nextActions": {
-    "text": "此案件没有后续行动。",
-    "source": "ed6df5906626"
+  "empty.nextReminders": {
+    "text": "此案件没有待处理提醒。",
+    "source": "1e0fb393bbb4",
+    "machineMade": true
   },
   "empty.work": {
-    "text": "未记录处理详情。",
-    "source": "36840a34f818"
+    "text": "未记录工作详情。",
+    "source": "36840a34f818",
+    "machineMade": true
   },
   "task.case.reviseDecision.label": {
-    "text": "更改付款决定",
-    "source": "4236683d2784"
-  },
-  "collection.parties.label": {
-    "text": "当事方",
-    "source": "2729f5dd4807"
-  },
-  "collection.peopleGrants.label": {
-    "text": "角色",
-    "source": "c25337055464"
+    "text": "更改赔付决定",
+    "source": "4236683d2784",
+    "machineMade": true
   },
   "collection.peopleGrants.item": {
     "text": "角色 {number}",
@@ -4292,8 +4298,9 @@
     "source": "5ddccb9ef206"
   },
   "empty.accessHistory": {
-    "text": "没有符合所选条件的权限变更。",
-    "source": "551e9e8904a3"
+    "text": "没有符合所选条件的权限更改。",
+    "source": "551e9e8904a3",
+    "machineMade": true
   },
   "empty.disclosureTrail": {
     "text": "没有符合所选条件的访问或导出记录。",
@@ -4340,28 +4347,34 @@
     "source": "3f1b2f078556"
   },
   "label.shown.cases.zero": {
-    "text": "已显示 {count} 个案件",
-    "source": "19e47162fe28"
+    "text": "已显示 {count} 案件件",
+    "source": "19e47162fe28",
+    "machineMade": true
   },
   "label.shown.cases.one": {
-    "text": "已显示 {count} 个案件",
-    "source": "07be532c1f47"
+    "text": "已显示 {count} 案件件",
+    "source": "07be532c1f47",
+    "machineMade": true
   },
   "label.shown.cases.two": {
-    "text": "已显示 {count} 个案件",
-    "source": "19e47162fe28"
+    "text": "已显示 {count} 案件件",
+    "source": "19e47162fe28",
+    "machineMade": true
   },
   "label.shown.cases.few": {
-    "text": "已显示 {count} 个案件",
-    "source": "19e47162fe28"
+    "text": "已显示 {count} 案件件",
+    "source": "19e47162fe28",
+    "machineMade": true
   },
   "label.shown.cases.many": {
-    "text": "已显示 {count} 个案件",
-    "source": "19e47162fe28"
+    "text": "已显示 {count} 案件件",
+    "source": "19e47162fe28",
+    "machineMade": true
   },
   "label.shown.cases.other": {
-    "text": "已显示 {count} 个案件",
-    "source": "19e47162fe28"
+    "text": "已显示 {count} 案件件",
+    "source": "19e47162fe28",
+    "machineMade": true
   },
   "label.shown.reminders.zero": {
     "text": "已显示 {count} 条提醒",
@@ -4388,28 +4401,34 @@
     "source": "27845c867e0f"
   },
   "label.shown.people.zero": {
-    "text": "已显示 {count} 人",
-    "source": "ec1d836d913f"
+    "text": "已显示 {count} 个账户",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.one": {
-    "text": "已显示 {count} 人",
-    "source": "df617913dd61"
+    "text": "已显示 {count} 个账户",
+    "source": "879450a2be8e",
+    "machineMade": true
   },
   "label.shown.people.two": {
-    "text": "已显示 {count} 人",
-    "source": "ec1d836d913f"
+    "text": "已显示 {count} 个账户",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.few": {
-    "text": "已显示 {count} 人",
-    "source": "ec1d836d913f"
+    "text": "已显示 {count} 个账户",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.many": {
-    "text": "已显示 {count} 人",
-    "source": "ec1d836d913f"
+    "text": "已显示 {count} 个账户",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.other": {
-    "text": "已显示 {count} 人",
-    "source": "ec1d836d913f"
+    "text": "已显示 {count} 个账户",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "task.reminder.complete.reviewed": {
     "text": "填写详情后完成…",
@@ -4420,8 +4439,9 @@
     "source": "0d20d2d4b6a2"
   },
   "label.addPerson": {
-    "text": "添加人员",
-    "source": "66848b5361f4"
+    "text": "添加账户",
+    "source": "ee7ee5830f09",
+    "machineMade": true
   },
   "label.caseWorklistCaption": {
     "text": "{attention} 项需关注 · 共 {total} 项",
@@ -4460,8 +4480,9 @@
     "source": "a77099b9ff99"
   },
   "empty.paymentDecision": {
-    "text": "尚无付款决定",
-    "source": "fe604fb9208a"
+    "text": "尚无赔付决定",
+    "source": "fe604fb9208a",
+    "machineMade": true
   },
   "label.count.payments.zero": {
     "text": "{count}笔付款",
@@ -4584,12 +4605,9 @@
     "source": "43a0751e47d9"
   },
   "label.paymentDecision": {
-    "text": "付款决定",
-    "source": "57372fefe301"
-  },
-  "label.person": {
-    "text": "人员",
-    "source": "6007db63e18e"
+    "text": "赔付决定",
+    "source": "57372fefe301",
+    "machineMade": true
   },
   "label.useAccountId": {
     "text": "使用账户 ID {id}",
@@ -4612,8 +4630,9 @@
     "source": "f46bfa171169"
   },
   "label.attachmentFileChanged": {
-    "text": "文件在读取期间发生了变化。请重新选择该文件。",
-    "source": "aa3223e6c972"
+    "text": "文件在读取期间被修改。请重新选择该文件。",
+    "source": "aa3223e6c972",
+    "machineMade": true
   },
   "label.attachmentSingleFile": {
     "text": "每次拖放或粘贴一个文件。",
@@ -4633,7 +4652,7 @@
     "machineMade": true
   },
   "diagnostic.TRAVERSAL_CHANGED": {
-    "text": "结果已更改。请从第一页重新开始。",
+    "text": "结果已更新。请从第一页重新开始。",
     "source": "665b6f15d945",
     "machineMade": true
   },
@@ -4792,11 +4811,6 @@
     "source": "a9326845d984",
     "machineMade": true
   },
-  "label.paymentsNeedReview": {
-    "text": "付款需要复核",
-    "source": "089412a8dedd",
-    "machineMade": true
-  },
   "label.keepCurrentSelection": {
     "text": "保留当前选项",
     "source": "d64220d1c205",
@@ -4819,7 +4833,7 @@
   },
   "disclosureKind.CASE_ASSIGNEES.label": {
     "text": "案件负责人",
-    "source": "91f6cd2b8968",
+    "source": "484e079f6527",
     "machineMade": true
   },
   "disclosureKind.CASE_LIST.label": {
@@ -4833,7 +4847,7 @@
     "machineMade": true
   },
   "disclosureKind.CASE_PARTIES.label": {
-    "text": "案件相关方",
+    "text": "案件当事方",
     "source": "8eb8f1a7c97c",
     "machineMade": true
   },
@@ -4853,7 +4867,7 @@
     "machineMade": true
   },
   "disclosureKind.DIGEST.label": {
-    "text": "提醒摘要",
+    "text": "提醒每日简报",
     "source": "b0c80c0e513f",
     "machineMade": true
   },
@@ -4874,17 +4888,17 @@
   },
   "disclosureKind.PEOPLE_DIRECTORY.label": {
     "text": "账户目录",
-    "source": "b8577c4e7e24",
+    "source": "3132b11c0d6a",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_GRANTS.label": {
-    "text": "账户授权",
-    "source": "d6f0fba9e75d",
+    "text": "角色分配",
+    "source": "920f9fb81509",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_HISTORY.label": {
     "text": "账户历史",
-    "source": "1f5aed75c05c",
+    "source": "fb6268d1fd68",
     "machineMade": true
   },
   "disclosureKind.REMINDER_LIST.label": {
@@ -4903,7 +4917,7 @@
     "machineMade": true
   },
   "disclosureKind.REVISION_CONFLICT.label": {
-    "text": "审核后的案件变更",
+    "text": "审核后的案件更改",
     "source": "e8267c9cd91a",
     "machineMade": true
   },
@@ -4963,12 +4977,12 @@
     "machineMade": true
   },
   "input.consistentSnapshot.label": {
-    "text": "保持登记册状态一致",
+    "text": "保持相同的登记册状态",
     "source": "1eee71db4a0b",
     "machineMade": true
   },
   "input.consistentSnapshot.rule": {
-    "text": "如果在加载更多结果时登记册发生变化，请从第一页重新开始。",
+    "text": "如果加载更多结果时登记册有更新，请从第一页重新开始。",
     "source": "6a6641f6f2ee",
     "machineMade": true
   },
@@ -5026,5 +5040,38 @@
     "text": "请求已记录。角色分配保持不变。",
     "source": "477f33873008",
     "machineMade": true
+  },
+  "diagnostic.MONEY_FRACTION_DIGITS": {
+    "text": "此货币最多允许 {maximumFractionalDigits} 位小数。",
+    "source": "a9312fc3c10e",
+    "machineMade": true
+  },
+  "diagnostic.REQUESTER_NOT_ACTIVE": {
+    "text": "{state}。",
+    "source": "b862d3415e86",
+    "machineMade": true
+  },
+  "notice.caseReferenceCheckDigits": {
+    "text": "请检查案件编号的最后两位数字。",
+    "source": "80fdd75fbcb3",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.meaning": {
+    "text": "更改已记录的赔付决定中的指定信息。未填写的值保持原样。",
+    "source": "0cbab19b7fbd",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.done": {
+    "text": "赔付决定已更改。",
+    "source": "b853b9393650",
+    "machineMade": true
+  },
+  "label.browserSessions": {
+    "text": "ClaimCore 浏览器会话",
+    "source": "afe6f30a2564"
+  },
+  "notice.recoveryCleanupUnavailable": {
+    "text": "结果已知，但无法清除此本地尝试。其标识信息已保留；您可以再次查询状态。",
+    "source": "1dc1592f82ad"
   }
 }

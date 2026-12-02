@@ -12,7 +12,7 @@ preparation receives scoped queries and passes its candidate bytes through a fre
 | Surface | Protected subjects and authorization cut | Audit evidence |
 | --- | --- | --- |
 | Case detail | Selected case and its embedded records at the read snapshot | Requester and authorized direct Case ID under Case read |
-| Notes, parties, assignees, payments and attachment descriptors | Selected case and the rows returned by the subresource in the read snapshot | Requester, subresource kind, authorized Case ID and returned row count |
+| Notes, parties, responsible people, payments and attachment descriptors | Selected case and the rows returned by the subresource in the read snapshot | Requester, subresource kind, authorized Case ID and returned row count |
 | Case list, search, summary and work views | Scoped rows, separate exact-reference matches or aggregates at the read snapshot | List row count and individually disclosed Case IDs, including a separately returned match. Aggregates omit contributor IDs |
 | Reminder detail and list | Scoped case work in the read snapshot | Requester and read kind. Detail records the authorized Case ID. Lists record their row count and disclosed parent Case IDs |
 | Related cases | Source and readable live target in the same snapshot. A source handler may receive a separate opaque removal handle for an active inaccessible target. Visible totals count readable peers only. | Evidence of the containing case read |

@@ -25,7 +25,6 @@
     <EmbeddedResource Include="../../src/ClaimCore.Presentation/Messages/Localization/LocalizationPolicy.fs" LogicalName="ClaimCore.BrowserCatalogPolicy.fs" />
     <EmbeddedResource Include="../../web/locales/*.json" LogicalName="ClaimCore.Localization.%(Filename).browser%(Extension)" />
     <EmbeddedResource Include="../../src/ClaimCore.Cli/Localization/*.json" LogicalName="ClaimCore.Localization.%(Filename).cli%(Extension)" />
-    <EmbeddedResource Include="../../src/ClaimCore.Presentation/Messages/Localization/*.json" Exclude="../../src/ClaimCore.Presentation/Messages/Localization/glossary.json" LogicalName="ClaimCore.Localization.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="../../src/ClaimCore.Presentation/Messages/Localization/glossary.json" LogicalName="ClaimCore.Glossary.json" />
+    <EmbeddedResource Include="../../src/ClaimCore.Presentation/Messages/Localization/*.json" LogicalName="ClaimCore.Localization.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -167,7 +167,7 @@ import sys
 import unittest
 
 sys.path.insert(0, "eng")
-suites = [unittest.defaultTestLoader.loadTestsFromName(name) for name in ("test_versioning", "test_native_completion")]
+suites = [unittest.defaultTestLoader.loadTestsFromName(name) for name in ("test_versioning", "test_native_completion", "test_check_vocabulary")]
 if any(suite.countTestCases() == 0 for suite in suites):
     sys.exit("A required engineering test module is empty.")
 result = unittest.TextTestRunner().run(unittest.TestSuite(suites))

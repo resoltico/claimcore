@@ -123,7 +123,7 @@ type TimelineEvent =
     | ReminderReopened of action: ReminderAction * due: CalendarDate
     | ReminderCompletedAndPlanned of
         completedAction: ReminderAction *
-        nextAction: ReminderAction *
+        nextReminder: ReminderAction *
         nextDue: CalendarDate
 
 [<RequireQualifiedAccess>]

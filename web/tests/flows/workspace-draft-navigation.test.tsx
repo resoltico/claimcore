@@ -53,7 +53,7 @@ it("keeps an idle authored draft until explicit consent for navigation and sign 
   await user.click(screen.getByRole("button", { name: "Settings" }));
   await screen.findByRole("heading", { name: "Settings", level: 1 });
   expect(screen.queryByRole("dialog")).toBeNull();
-  await user.click(screen.getByRole("link", { name: "People and access" }));
+  await user.click(screen.getByRole("link", { name: "Accounts and access" }));
   expect(screen.getByRole("dialog")).toBeVisible();
   expect(logout).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: "Keep editing" }));

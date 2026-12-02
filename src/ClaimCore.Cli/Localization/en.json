@@ -1,133 +1,606 @@
 {
-  "cli.family.attachment": "Case attachments",
-  "cli.attachment.unresolved": "Upload unconfirmed. Check the original operation with {statusCommand}. If you cannot recover the exact reviewed file, wait for a final absence before starting another upload.",
-  "cli.attachment.saved": "Attachment saved.",
-  "cli.attachment.destinationInvalid": "Choose a valid output path in an existing directory.",
-  "cli.attachment.destinationOccupied": "The output path already exists.",
-  "cli.attachment.possiblePartialFile": "The output could not be written completely. A partial file may remain.",
-  "cli.attachment.outputFailed": "The attachment could not be saved at the selected destination.",
-  "cli.help.defaultValue": "Defaults to {value}.",
-  "cli.beforeDispatchFailure": "Unexpected failure before dispatch.",
-  "cli.callbackAccepted": "Signed in. You can close this tab and return to the terminal.",
-  "cli.callbackRefused": "Authentication response refused.",
-  "cli.configurationIssue": "{setting}: {issue}.",
-  "cli.delivery.unresolved": "Change unconfirmed. Check it with {statusCommand}, or retry the exact request with {retryCommand} while the same history is intact. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
-  "cli.failure.AUTHENTICATION_FAILED": "Authentication failed.",
-  "cli.failure.CANCELLED": "The request was cancelled.",
-  "cli.failure.CONFIGURATION_INVALID": "CLI configuration is invalid.",
-  "cli.failure.CONTRACT_MISMATCH": "This CLI and the service are different versions. Use the CLI from the same ClaimCore release as the service.",
-  "cli.failure.INSTALLATION_MISMATCH": "Not sent: this request belongs to another installation. Resolve it against its original installation; prepare a fresh request for this installation.",
-  "cli.failure.INTERNAL": "An internal client error occurred.",
-  "cli.failure.INVALID_FRAME": "The input frame is invalid.",
-  "cli.failure.INVALID_RESPONSE": "The service response is invalid.",
-  "cli.failure.RECOVERY_UNAVAILABLE": "Not sent: the local record of unconfirmed changes cannot be saved. Check free space and permissions for the configured recovery state directory, then try again.",
-  "cli.failure.SERVICE_UNAVAILABLE": "The service is unavailable.",
-  "cli.family.disclosure": "View the access and export log",
-  "cli.family.people": "People and access",
-  "cli.family.call": "Send one structured request",
-  "cli.family.case": "Case facts and decisions",
-  "cli.family.configure": "Save public connection settings or show their sources",
-  "cli.family.context": "Your account and installation",
-  "cli.family.help": "Read help topics",
-  "cli.family.operation": "Check whether changes were recorded",
-  "cli.family.recovery": "Unconfirmed changes on this computer",
-  "cli.family.reminder": "Next actions and follow-ups",
-  "cli.family.schema": "Read protocol schemas",
-  "cli.family.batch": "Process structured requests in one session",
-  "cli.family.shell": "Run interactive commands with one sign-in",
-  "cli.family.version": "Display the product version",
-  "cli.family.work": "Responsibility and handling summary",
-  "cli.help.call": "`call` reads one JSON request from stdin; `batch` reads one request per line.\nIf a change request has no operation ID, the CLI creates one and prints it.\nSee docs/integrating.md#cli-use for the exact request format and limits.\nUse each stdout frame for its request verdict and the batch exit for the whole run. At EOF, pending work (4) takes precedence over faults (3), refusals (2), and success (0). An uncertain write, cancellation, invalid framing that cannot be resumed, or failed output stops the batch. Failed machine output exits 3, or 4 if a write is unconfirmed.",
-  "cli.help.commands": "Run {command} for commands.",
-  "cli.help.dryRunUsage": "With --dry-run: {usage}",
-  "cli.help.configuration": "Settings are saved in ~/.config/claimcore/profile.json. Environment variables override them.\nSecrets are never saved; supply them through a file.\nRun `claimcore configure --show` to see effective values and their sources.\nSee docs/integrating.md#cli-use.",
-  "cli.help.configure": "Save public connection, language and display-locale settings in the profile.\nLanguage selects wording; --display-locale selects dates and numbers. Display locale uses flag, CLAIMCORE_DISPLAY_LOCALE, profile, then the language default.\nRun `claimcore configure --show` to inspect effective values and their sources.\nSupply secrets through files; they are never saved in the profile.\nSee docs/integrating.md#cli-use.",
-  "cli.help.delivery": "If delivery is unconfirmed, exit code 4 prints the exact request.\nUse `claimcore recovery list` and `claimcore recovery check` to look up the original operation. Once a change is {window} old, a successful check can confirm final absence in the current history.\nWhile the same history is intact, resending the exact request cannot record the change twice. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
-  "cli.help.examples": "Prepare requests offline, inspect schemas, then send an admitted frame.",
-  "cli.help.globalOptions": "Global options",
-  "cli.help.help": "Explore command families or select a topic. Use --format json for structured help, or help exit-codes for process results.",
-  "cli.help.layout": "ClaimCore structured HTTPS client. Help and discovery work offline; call and batch require authentication.\n{body}",
-  "cli.help.liveTraversal": "Text and JSON page reads recheck access and may require restarting the traversal. Use --consistent-snapshot where offered to require the same register state.\nCSV checks its own continuation and cannot be combined with --consistent-snapshot. With --all --format csv, a later refusal leaves earlier bytes on stdout and exits with an incomplete export diagnostic.",
-  "cli.help.recovery": "List unconfirmed changes with `recovery list`.\nCheck one with `recovery check ATTEMPT_ID`; interactive checks wait for a final answer.\nUse --format json for machine output.\nRestart recovery checks earlier changes without resending them.",
-  "cli.help.schema": "Inspect the request and response schemas. Schema output is JSON.",
-  "cli.help.shell": "Run commands interactively; use `exit` or EOF to leave.\nSign-in tokens and command history stay in memory until you leave.\nCtrl-C cancels the current command.\nSee docs/integrating.md#cli-use for quoting and recovery rules.",
-  "cli.help.version": "Show the client version.",
-  "cli.review.confirm": "Record these changes? [y/N] ",
-  "cli.shell.exitCode": "Exit code: {code}",
-  "cli.shell.invalidLine": "Unterminated quote or trailing backslash. The command was not run.",
-  "cli.text.accessSources": "Direct roles: {direct}; installation-derived roles: {inherited}; effective: {effective}",
-  "cli.text.peopleHistoryEmpty": "No access changes match this selection.",
-  "cli.text.code": "Code",
-  "cli.text.cursorReached": "Stopped at cursor {cursor}.",
-  "cli.text.editorCleanupUnavailable": "Private editor text cleanup failed. No request was prepared. Review your local temporary files before retrying.",
-  "cli.text.grants": "Grants",
-  "cli.text.next": "Next",
-  "cli.text.notRecorded": "Not recorded.",
-  "cli.text.observed": "Observed {observed} · business date {businessDate} ({timeZone})",
-  "cli.text.recoveryAttempt": "Attempt {attemptId}: {subject} {act}; operation {operationId}.",
-  "cli.text.recoveryCleanupUnavailable": "The outcome is known, but this local attempt could not be cleared. Its identity has been kept; you can check status again.",
-  "cli.text.recoveryEmpty": "No unconfirmed changes for this account and installation.",
-  "cli.text.state": "State",
-  "cli.text.uncertain": "Outcome unresolved. Keep the exact retry frame printed on stderr; retrying the identical request is safe.",
-  "cli.text.workBusinessDate": "Work business date",
-  "cli.text.workTimeZone": "Work business zone",
-  "cli.usage.configureOptions": "Configure accepts --show alone or the documented public settings. Secret options are refused.",
-  "cli.usage.duplicateOption": "Option supplied more than once: {flag}.",
-  "cli.usage.extraOperand": "Unexpected operand: {operand}.",
-  "cli.usage.helpOptions": "Use help [topic | family [verb]] with --format text|json, optional --language and optional --display-locale.",
-  "cli.usage.helpTopic": "Unknown help topic.",
-  "cli.usage.invalidChoice": "Invalid value {value} for {flag}; expected {allowed}.",
-  "cli.usage.invalidInteger": "Invalid whole-number value {value} for {flag}.",
-  "cli.usage.invalidValue": "Invalid value {value} for {flag}.",
-  "cli.usage.invocation": "Invalid invocation of {command}. This command accepts no options or operands.",
-  "cli.usage.missingOperand": "Missing operand: {operand}.",
-  "cli.usage.missingOption": "Missing option: {flag}.",
-  "cli.usage.missingValue": "Missing value for {flag}.",
-  "cli.usage.notApplicable": "{flag} does not apply with {because}.",
-  "cli.usage.requestTooLarge": "The prepared request must not exceed {maximumBytes} UTF-8 bytes.",
-  "cli.usage.schemaOptions": "Schema accepts a name or an endpoint and direction, without options.",
-  "cli.usage.schemaSelector": "Unknown schema selection. Use a schema name or an endpoint followed by request or response.",
-  "cli.usage.suggestion": "Did you mean {suggestion}?",
-  "cli.usage.synopsis": "Usage: {synopsis}",
-  "cli.usage.unknownCommand": "Unknown command \"{command}\".",
-  "cli.usage.unknownOption": "Unknown option: {flag}.",
-  "cli.usage.unknownOptionFor": "Unknown option \"{flag}\" for \"{command}\".",
-  "cli.usage.versionOptions": "Version accepts only --json.",
-  "cli.review.typeTarget": "Type {target} to confirm: ",
-  "cli.text.pageCount": "Results: {count}.",
-  "cli.text.pageMore": "More available — use --cursor {cursor}.",
-  "cli.text.pageMoreAll": "More available — use --cursor {cursor} or --all.",
-  "cli.next.correctInput": "Correct the reported inputs and try again.",
-  "cli.next.readCurrent": "Read the current record and review it before trying again.",
-  "cli.next.retrySafe": "Retry the exact same request.",
-  "cli.next.investigate": "Stop and ask an administrator to investigate.",
-  "cli.next.askAccess": "Ask an owner to check your access.",
-  "cli.next.askRoles": "Ask an owner for the {roles} role.",
-  "cli.next.reviewLatest": "Read the latest record and review the changes before trying again.",
-  "cli.next.reviewCommand": "Run {command} and review the changes.",
-  "cli.next.conflictMore": "More changes — run {command}.",
-  "cli.family.note": "Case notes",
-  "cli.help.exitCodes": "{success} Success.\n{rejected} Request refused.\n{failed} Failure; inspect delivery before retrying.\n{unknown} Outcome unknown; check the original operation.\n{usage} Usage error.\n{internalError} Local CLI error.\n{cancelled} Cancelled.",
-  "cli.family.payment": "Case payment entries",
-  "cli.usage.shellInteractiveRequired": "shell requires an interactive terminal and interactive sign-in. Use batch for piped requests.",
-  "cli.text.recoveryRefusedAttempt": "Refused, awaiting final confirmation — attempt {attemptId}: {subject} {act}; operation {operationId}.",
-  "cli.usage.invalidRange": "{flag} must be between {minimum} and {maximum}; received {value}.",
-  "cli.failure.AUTHENTICATION_TIMEOUT": "Sign-in was not completed within two minutes. Run the command again and complete sign-in in the browser.",
-  "cli.text.operationalUnresolved": "The command's answer was not confirmed. Repeating it may affect newer state.",
-  "cli.family.browserSessions": "ClaimCore browser sessions",
-  "cli.family.party": "Case parties",
-  "cli.family.link": "Related case links",
-  "cli.usage.invalidUuid": "Use a UUID in hyphenated form for {flag}.",
-  "cli.usage.invalidBoolean": "Use true or false for {flag}.",
-  "cli.usage.collectionJson": "Use valid JSON for each {flag} row.",
-  "cli.usage.collectionDuplicateMember": "Use each member at most once in a {flag} row.",
-  "cli.usage.collectionExpectedObject": "Supply one JSON object for each {flag} row.",
-  "cli.usage.collectionUnknownMember": "Use only the member names listed in help for {flag}.",
-  "cli.usage.collectionInvalidMember": "Use the member types and choices listed in help for {flag}.",
-  "cli.usage.collectionTooLarge": "The {flag} row exceeds the size limit.",
-  "cli.usage.collectionCount": "Supply between {minimum} and {maximum} rows for {flag}.",
-  "cli.failure.RECOVERY_ROOT_NOT_ABSOLUTE": "Set {setting} to an absolute directory path to use local recovery.",
-  "cli.contractIdentities": "CLI contract: {local}. Service contract: {host}.",
-  "cli.usage.configureShowFromShell": "Run {command} from your operating system’s terminal.",
-  "cli.browserOpenManually": "Open this address in your browser to sign in: {url}"
+  "cli.family.attachment": {
+    "text": "Case attachments",
+    "terms": [
+      "attachment",
+      "case"
+    ]
+  },
+  "cli.attachment.unresolved": {
+    "text": "Upload unconfirmed. Check the original operation with {statusCommand}. If you cannot recover the exact reviewed file, wait for a final absence before starting another upload.",
+    "terms": []
+  },
+  "cli.attachment.saved": {
+    "text": "Attachment saved.",
+    "terms": [
+      "attachment"
+    ]
+  },
+  "cli.attachment.destinationInvalid": {
+    "text": "Choose a valid output path in an existing directory.",
+    "terms": []
+  },
+  "cli.attachment.destinationOccupied": {
+    "text": "The output path already exists.",
+    "terms": []
+  },
+  "cli.attachment.possiblePartialFile": {
+    "text": "The output could not be written completely. A partial file may remain.",
+    "terms": []
+  },
+  "cli.attachment.outputFailed": {
+    "text": "The attachment could not be saved at the selected destination.",
+    "terms": [
+      "attachment"
+    ]
+  },
+  "cli.help.defaultValue": {
+    "text": "Defaults to {value}.",
+    "terms": []
+  },
+  "cli.beforeDispatchFailure": {
+    "text": "Unexpected failure before dispatch.",
+    "terms": []
+  },
+  "cli.callbackAccepted": {
+    "text": "Signed in. You can close this tab and return to the terminal.",
+    "terms": []
+  },
+  "cli.callbackRefused": {
+    "text": "Authentication response refused.",
+    "terms": []
+  },
+  "cli.configurationIssue": {
+    "text": "{setting}: {issue}.",
+    "terms": []
+  },
+  "cli.delivery.unresolved": {
+    "text": "Change unconfirmed. Check it with {statusCommand}, or retry the exact request with {retryCommand} while the same history is intact. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.failure.AUTHENTICATION_FAILED": {
+    "text": "Authentication failed.",
+    "terms": []
+  },
+  "cli.failure.CANCELLED": {
+    "text": "The request was cancelled.",
+    "terms": [
+      "cancel"
+    ]
+  },
+  "cli.failure.CONFIGURATION_INVALID": {
+    "text": "CLI configuration is invalid.",
+    "terms": []
+  },
+  "cli.failure.CONTRACT_MISMATCH": {
+    "text": "This CLI and the service are different versions. Use the CLI from the same ClaimCore release as the service.",
+    "terms": [
+      "version"
+    ]
+  },
+  "cli.failure.INSTALLATION_MISMATCH": {
+    "text": "Not sent: this request belongs to another installation. Resolve it against its original installation; prepare a fresh request for this installation.",
+    "terms": [
+      "installation"
+    ]
+  },
+  "cli.failure.INTERNAL": {
+    "text": "An internal client error occurred.",
+    "terms": []
+  },
+  "cli.failure.INVALID_FRAME": {
+    "text": "The input frame is invalid.",
+    "terms": []
+  },
+  "cli.failure.INVALID_RESPONSE": {
+    "text": "The service response is invalid.",
+    "terms": []
+  },
+  "cli.failure.RECOVERY_UNAVAILABLE": {
+    "text": "Not sent: the local record of unconfirmed changes cannot be saved. Check free space and permissions for the configured recovery state directory, then try again.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.failure.SERVICE_UNAVAILABLE": {
+    "text": "The service is unavailable.",
+    "terms": []
+  },
+  "cli.family.disclosure": {
+    "text": "View the access and export log",
+    "terms": []
+  },
+  "cli.family.people": {
+    "text": "Accounts and access",
+    "terms": [
+      "account"
+    ]
+  },
+  "cli.family.call": {
+    "text": "Send one structured request",
+    "terms": []
+  },
+  "cli.family.case": {
+    "text": "Case facts and decisions",
+    "terms": [
+      "case"
+    ]
+  },
+  "cli.family.configure": {
+    "text": "Save public connection settings or show their sources",
+    "terms": []
+  },
+  "cli.family.context": {
+    "text": "Your account and installation",
+    "terms": [
+      "account",
+      "installation"
+    ]
+  },
+  "cli.family.help": {
+    "text": "Read help topics",
+    "terms": []
+  },
+  "cli.family.operation": {
+    "text": "Check whether changes were recorded",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.family.recovery": {
+    "text": "Unconfirmed changes on this computer",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.family.reminder": {
+    "text": "Next reminders and follow-ups",
+    "terms": [
+      "followUp",
+      "reminder"
+    ]
+  },
+  "cli.family.schema": {
+    "text": "Read protocol schemas",
+    "terms": []
+  },
+  "cli.family.batch": {
+    "text": "Process structured requests in one session",
+    "terms": []
+  },
+  "cli.family.shell": {
+    "text": "Run interactive commands with one sign-in",
+    "terms": []
+  },
+  "cli.family.version": {
+    "text": "Display the product version",
+    "terms": [
+      "productVersion"
+    ],
+    "not": [
+      "version"
+    ]
+  },
+  "cli.family.work": {
+    "text": "Responsibility and handling summary",
+    "terms": [
+      "handlingSummary"
+    ],
+    "not": [
+      "summary"
+    ]
+  },
+  "cli.help.call": {
+    "text": "`call` reads one JSON request from stdin; `batch` reads one request per line.\nIf a change request has no operation ID, the CLI creates one and prints it.\nSee docs/integrating.md#cli-use for the exact request format and limits.\nUse each stdout frame for its request verdict and the batch exit for the whole run. At EOF, pending work (4) takes precedence over faults (3), refusals (2), and success (0). An uncertain write, cancellation, invalid framing that cannot be resumed, or failed output stops the batch. Failed machine output exits 3, or 4 if a write is unconfirmed.",
+    "terms": [
+      "cancel",
+      "change",
+      "operationId"
+    ]
+  },
+  "cli.help.commands": {
+    "text": "Run {command} for commands.",
+    "terms": []
+  },
+  "cli.help.dryRunUsage": {
+    "text": "With --dry-run: {usage}",
+    "terms": []
+  },
+  "cli.help.configuration": {
+    "text": "Settings are saved in ~/.config/claimcore/profile.json. Environment variables override them.\nSecrets are never saved; supply them through a file.\nRun `claimcore configure --show` to see effective values and their sources.\nSee docs/integrating.md#cli-use.",
+    "terms": []
+  },
+  "cli.help.configure": {
+    "text": "Save public connection, language and display-locale settings in the profile.\nLanguage selects wording; --display-locale selects dates and numbers. Display locale uses flag, CLAIMCORE_DISPLAY_LOCALE, profile, then the language default.\nRun `claimcore configure --show` to inspect effective values and their sources.\nSupply secrets through files; they are never saved in the profile.\nSee docs/integrating.md#cli-use.",
+    "terms": []
+  },
+  "cli.help.delivery": {
+    "text": "If delivery is unconfirmed, exit code 4 prints the exact request.\nUse `claimcore recovery list` and `claimcore recovery check` to look up the original operation. Once a change is {window} old, a successful check can confirm final absence in the current history.\nWhile the same history is intact, resending the exact request cannot record the change twice. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.help.examples": {
+    "text": "Prepare requests offline, inspect schemas, then send an admitted frame.",
+    "terms": []
+  },
+  "cli.help.globalOptions": {
+    "text": "Global options",
+    "terms": []
+  },
+  "cli.help.help": {
+    "text": "Explore command families or select a topic. Use --format json for structured help, or help exit-codes for process results.",
+    "terms": []
+  },
+  "cli.help.layout": {
+    "text": "ClaimCore structured HTTPS client. Help and discovery work offline; call and batch require authentication.\n{body}",
+    "terms": []
+  },
+  "cli.help.liveTraversal": {
+    "text": "Text and JSON page reads recheck access and may require restarting the traversal. Use --consistent-snapshot where offered to require the same register state.\nCSV checks its own continuation and cannot be combined with --consistent-snapshot. With --all --format csv, a later refusal leaves earlier bytes on stdout and exits with an incomplete export diagnostic.",
+    "terms": [
+      "register"
+    ]
+  },
+  "cli.help.recovery": {
+    "text": "List unconfirmed changes with `recovery list`.\nCheck one with `recovery check ATTEMPT_ID`; interactive checks wait for a final answer.\nUse --format json for machine output.\nRestart recovery checks earlier changes without resending them.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.help.schema": {
+    "text": "Inspect the request and response schemas. Schema output is JSON.",
+    "terms": []
+  },
+  "cli.help.shell": {
+    "text": "Run commands interactively; use `exit` or EOF to leave.\nSign-in tokens and command history stay in memory until you leave.\nCtrl-C cancels the current command.\nSee docs/integrating.md#cli-use for quoting and recovery rules.",
+    "terms": []
+  },
+  "cli.help.version": {
+    "text": "Show the client version.",
+    "terms": [
+      "version"
+    ]
+  },
+  "cli.review.confirm": {
+    "text": "Record these changes? [y/N] ",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.shell.exitCode": {
+    "text": "Exit code: {code}",
+    "terms": []
+  },
+  "cli.shell.invalidLine": {
+    "text": "Unterminated quote or trailing backslash. The command was not run.",
+    "terms": []
+  },
+  "cli.text.accessSources": {
+    "text": "Direct roles: {direct}; installation-derived roles: {inherited}; effective: {effective}",
+    "terms": [
+      "installation"
+    ]
+  },
+  "cli.text.code": {
+    "text": "Code",
+    "terms": []
+  },
+  "cli.text.cursorReached": {
+    "text": "Stopped at cursor {cursor}.",
+    "terms": []
+  },
+  "cli.text.editorCleanupUnavailable": {
+    "text": "Private editor text cleanup failed. No request was prepared. Review your local temporary files before retrying.",
+    "terms": []
+  },
+  "cli.text.grants": {
+    "text": "Role assignments",
+    "terms": [
+      "roleAssignment"
+    ]
+  },
+  "cli.text.next": {
+    "text": "Next",
+    "terms": []
+  },
+  "cli.text.notRecorded": {
+    "text": "Not recorded.",
+    "terms": []
+  },
+  "cli.text.observed": {
+    "text": "Observed {observed} · business date {businessDate} ({timeZone})",
+    "terms": []
+  },
+  "cli.text.recoveryAttempt": {
+    "text": "Attempt {attemptId}: {subject} {act}; operation {operationId}.",
+    "terms": []
+  },
+  "cli.text.recoveryEmpty": {
+    "text": "No unconfirmed changes for this account and installation.",
+    "terms": [
+      "account",
+      "change",
+      "installation"
+    ]
+  },
+  "cli.text.state": {
+    "text": "State",
+    "terms": []
+  },
+  "cli.text.uncertain": {
+    "text": "Outcome unresolved. Keep the exact retry frame printed on stderr; retrying the identical request is safe.",
+    "terms": []
+  },
+  "cli.text.workBusinessDate": {
+    "text": "Work business date",
+    "terms": []
+  },
+  "cli.text.workTimeZone": {
+    "text": "Work business zone",
+    "terms": []
+  },
+  "cli.usage.configureOptions": {
+    "text": "Configure accepts --show alone or the documented public settings. Secret options are refused.",
+    "terms": []
+  },
+  "cli.usage.duplicateOption": {
+    "text": "Option supplied more than once: {flag}.",
+    "terms": []
+  },
+  "cli.usage.extraOperand": {
+    "text": "Unexpected operand: {operand}.",
+    "terms": []
+  },
+  "cli.usage.helpOptions": {
+    "text": "Use help [topic | family [verb]] with --format text|json, optional --language and optional --display-locale.",
+    "terms": []
+  },
+  "cli.usage.helpTopic": {
+    "text": "Unknown help topic.",
+    "terms": []
+  },
+  "cli.usage.invalidChoice": {
+    "text": "Invalid value {value} for {flag}; expected {allowed}.",
+    "terms": []
+  },
+  "cli.usage.invalidInteger": {
+    "text": "Invalid whole-number value {value} for {flag}.",
+    "terms": []
+  },
+  "cli.usage.invalidValue": {
+    "text": "Invalid value {value} for {flag}.",
+    "terms": []
+  },
+  "cli.usage.invocation": {
+    "text": "Invalid invocation of {command}. This command accepts no options or operands.",
+    "terms": []
+  },
+  "cli.usage.missingOperand": {
+    "text": "Missing operand: {operand}.",
+    "terms": []
+  },
+  "cli.usage.missingOption": {
+    "text": "Missing option: {flag}.",
+    "terms": []
+  },
+  "cli.usage.missingValue": {
+    "text": "Missing value for {flag}.",
+    "terms": []
+  },
+  "cli.usage.notApplicable": {
+    "text": "{flag} does not apply with {because}.",
+    "terms": []
+  },
+  "cli.usage.requestTooLarge": {
+    "text": "The prepared request must not exceed {maximumBytes} UTF-8 bytes.",
+    "terms": []
+  },
+  "cli.usage.schemaOptions": {
+    "text": "Schema accepts a name or an endpoint and direction, without options.",
+    "terms": []
+  },
+  "cli.usage.schemaSelector": {
+    "text": "Unknown schema selection. Use a schema name or an endpoint followed by request or response.",
+    "terms": []
+  },
+  "cli.usage.suggestion": {
+    "text": "Did you mean {suggestion}?",
+    "terms": []
+  },
+  "cli.usage.synopsis": {
+    "text": "Usage: {synopsis}",
+    "terms": []
+  },
+  "cli.usage.unknownCommand": {
+    "text": "Unknown command \"{command}\".",
+    "terms": []
+  },
+  "cli.usage.unknownOption": {
+    "text": "Unknown option: {flag}.",
+    "terms": []
+  },
+  "cli.usage.unknownOptionFor": {
+    "text": "Unknown option \"{flag}\" for \"{command}\".",
+    "terms": []
+  },
+  "cli.usage.versionOptions": {
+    "text": "The `version` command accepts only --json.",
+    "terms": [],
+    "not": [
+      "version"
+    ]
+  },
+  "cli.review.typeTarget": {
+    "text": "Type {target} to confirm: ",
+    "terms": []
+  },
+  "cli.text.pageCount": {
+    "text": "Results: {count}.",
+    "terms": []
+  },
+  "cli.text.pageMore": {
+    "text": "More available — use --cursor {cursor}.",
+    "terms": []
+  },
+  "cli.text.pageMoreAll": {
+    "text": "More available — use --cursor {cursor} or --all.",
+    "terms": []
+  },
+  "cli.next.correctInput": {
+    "text": "Correct the reported inputs and try again.",
+    "terms": []
+  },
+  "cli.next.readCurrent": {
+    "text": "Read the current record and review it before trying again.",
+    "terms": []
+  },
+  "cli.next.retrySafe": {
+    "text": "Retry the exact same request.",
+    "terms": []
+  },
+  "cli.next.investigate": {
+    "text": "Stop and ask an administrator to investigate.",
+    "terms": []
+  },
+  "cli.next.askAccess": {
+    "text": "Ask an owner to check your access.",
+    "terms": [
+      "owner"
+    ]
+  },
+  "cli.next.askRoles": {
+    "text": "Ask an owner for the {roles} role.",
+    "terms": [
+      "owner"
+    ]
+  },
+  "cli.next.reviewLatest": {
+    "text": "Read the latest record and review the changes before trying again.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.next.reviewCommand": {
+    "text": "Run {command} and review the changes.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.next.conflictMore": {
+    "text": "More changes — run {command}.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.family.note": {
+    "text": "Case notes",
+    "terms": [
+      "case",
+      "note"
+    ]
+  },
+  "cli.help.exitCodes": {
+    "text": "{success} Success.\n{rejected} Request refused.\n{failed} Failure; inspect delivery before retrying.\n{unknown} Outcome unknown; check the original operation.\n{usage} Usage error.\n{internalError} Local CLI error.\n{cancelled} Cancelled.",
+    "terms": [
+      "cancel"
+    ]
+  },
+  "cli.family.payment": {
+    "text": "Case payment entries",
+    "terms": [
+      "case",
+      "payment"
+    ]
+  },
+  "cli.usage.shellInteractiveRequired": {
+    "text": "shell requires an interactive terminal and interactive sign-in. Use batch for piped requests.",
+    "terms": []
+  },
+  "cli.text.recoveryRefusedAttempt": {
+    "text": "Refused, awaiting final confirmation — attempt {attemptId}: {subject} {act}; operation {operationId}.",
+    "terms": []
+  },
+  "cli.usage.invalidRange": {
+    "text": "{flag} must be between {minimum} and {maximum}; received {value}.",
+    "terms": []
+  },
+  "cli.failure.AUTHENTICATION_TIMEOUT": {
+    "text": "Sign-in was not completed within two minutes. Run the command again and complete sign-in in the browser.",
+    "terms": []
+  },
+  "cli.text.operationalUnresolved": {
+    "text": "The command's answer was not confirmed. Repeating it may affect newer state.",
+    "terms": []
+  },
+  "cli.family.party": {
+    "text": "Case parties",
+    "terms": [
+      "case",
+      "party"
+    ]
+  },
+  "cli.family.link": {
+    "text": "Related case links",
+    "terms": [
+      "relatedCase"
+    ],
+    "not": [
+      "case"
+    ]
+  },
+  "cli.usage.invalidUuid": {
+    "text": "Use a UUID in hyphenated form for {flag}.",
+    "terms": []
+  },
+  "cli.usage.invalidBoolean": {
+    "text": "Use true or false for {flag}.",
+    "terms": []
+  },
+  "cli.usage.collectionJson": {
+    "text": "Use valid JSON for each {flag} row.",
+    "terms": []
+  },
+  "cli.usage.collectionDuplicateMember": {
+    "text": "Use each member at most once in a {flag} row.",
+    "terms": []
+  },
+  "cli.usage.collectionExpectedObject": {
+    "text": "Supply one JSON object for each {flag} row.",
+    "terms": []
+  },
+  "cli.usage.collectionUnknownMember": {
+    "text": "Use only the member names listed in help for {flag}.",
+    "terms": []
+  },
+  "cli.usage.collectionInvalidMember": {
+    "text": "Use the member types and choices listed in help for {flag}.",
+    "terms": []
+  },
+  "cli.usage.collectionTooLarge": {
+    "text": "The {flag} row exceeds the size limit.",
+    "terms": []
+  },
+  "cli.usage.collectionCount": {
+    "text": "Supply between {minimum} and {maximum} rows for {flag}.",
+    "terms": []
+  },
+  "cli.failure.RECOVERY_ROOT_NOT_ABSOLUTE": {
+    "text": "Set {setting} to an absolute directory path to use local recovery.",
+    "terms": []
+  },
+  "cli.contractIdentities": {
+    "text": "CLI contract: {local}. Service contract: {host}.",
+    "terms": []
+  },
+  "cli.usage.configureShowFromShell": {
+    "text": "Run {command} from your operating system’s terminal.",
+    "terms": []
+  },
+  "cli.browserOpenManually": {
+    "text": "Open this address in your browser to sign in: {url}",
+    "terms": []
+  }
 }

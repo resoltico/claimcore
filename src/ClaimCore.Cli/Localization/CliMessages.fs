@@ -35,7 +35,7 @@ type CliMessage =
     | [<MessageKey("cli.family.link")>] LinkCommands
     | [<MessageKey("cli.family.payment")>] PaymentCommands
     | [<MessageKey("cli.family.reminder")>] ReminderCommands
-    | [<MessageKey("cli.family.browserSessions")>] BrowserSessions
+    | [<MessageKey("label.browserSessions")>] BrowserSessions
     | [<MessageKey("cli.text.notRecorded")>] NotRecorded
     | [<MessageKey("cli.text.operationalUnresolved")>] OperationalUnresolved
     | [<MessageKey("cli.next.correctInput")>] NextCorrectInput
@@ -115,7 +115,7 @@ type CliMessage =
     | [<MessageKey("label.revisionLabel")>] RevisionLabel
 
     | [<MessageKey("cli.text.editorCleanupUnavailable")>] EditorCleanupUnavailable
-    | [<MessageKey("cli.text.recoveryCleanupUnavailable")>] RecoveryCleanupUnavailable
+    | [<MessageKey("notice.recoveryCleanupUnavailable")>] RecoveryCleanupUnavailable
     | [<MessageKey("cli.text.recoveryEmpty")>] RecoveryEmpty
     | [<MessageKey("cli.text.recoveryAttempt")>] RecoveryAttempt of
         attemptId: string *
@@ -134,7 +134,7 @@ type CliMessage =
     | [<MessageKey("cli.text.pageCount")>] PageCount of count: string
     | [<MessageKey("cli.text.pageMore")>] PageMore of cursor: string
     | [<MessageKey("cli.text.pageMoreAll")>] PageMoreAll of cursor: string
-    | [<MessageKey("cli.text.peopleHistoryEmpty")>] PeopleHistoryEmpty
+    | [<MessageKey("empty.accessHistory")>] PeopleHistoryEmpty
     | [<MessageKey("cli.text.accessSources")>] AccessSources of
         direct: string *
         inherited: string *

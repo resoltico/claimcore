@@ -187,15 +187,15 @@ it("an unrelated name edit preserves partial dates while deselection clears only
   selectFact("receivedDate");
   selectFact("policyNumber");
   changeField("Incident date", "");
-  changeField("Received", "");
+  changeField("Received date", "");
   await enter(user, "day", "12");
-  const notified = screen.getByRole("group", { name: "Received" });
+  const notified = screen.getByRole("group", { name: "Received date" });
   await user.click(notified.querySelector<HTMLElement>('[data-type="month"]')!);
   await user.keyboard("10");
   await user.type(screen.getByRole("textbox", { name: "Policy number" }), " edited");
   await user.click(screen.getByRole("checkbox", { name: "Change Incident date" }));
   await settings(user);
-  const retained = screen.getByRole("group", { name: "Received" });
+  const retained = screen.getByRole("group", { name: "Received date" });
   expect(retained.querySelector('[data-type="month"]')).toHaveAttribute("aria-valuenow", "10");
   await user.click(screen.getByRole("checkbox", { name: "Change Incident date" }));
   expect(segment("day")).toHaveAttribute("aria-valuenow", "1");

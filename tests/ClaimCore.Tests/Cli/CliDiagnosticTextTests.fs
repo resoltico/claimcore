@@ -258,7 +258,7 @@ let nextAndConflicts =
 
                         Expect.isFalse
                             (unchanged.Contains "NONE_REQUIRED" || unchanged.Contains "Action:")
-                            "Do not print internal next-action tokens"
+                            "Do not print internal next-reminder tokens"
 
                         let access =
                             DiagnosticText.refusalLines

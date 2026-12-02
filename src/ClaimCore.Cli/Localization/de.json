@@ -73,8 +73,9 @@
     "source": "637731605ab4"
   },
   "cli.family.people": {
-    "text": "Personen und Zugriff",
-    "source": "1e133caaec46"
+    "text": "Konten und Zugriff",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "cli.family.call": {
     "text": "Eine strukturierte Anfrage senden",
@@ -105,8 +106,9 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "Nächster Schrittn und Nachverfolgung",
-    "source": "a57f1425ef1b"
+    "text": "Nächste Wiedervorlagen und Folgeaufgaben",
+    "source": "15a57eaa58a6",
+    "machineMade": true
   },
   "cli.family.schema": {
     "text": "Protokollschemata lesen",
@@ -125,8 +127,9 @@
     "source": "1b36334e67e1"
   },
   "cli.family.work": {
-    "text": "Zuständigkeit und Bearbeitungsnotiz",
-    "source": "cc58af0433de"
+    "text": "Zuständigkeit und Bearbeitungszusammenfassung",
+    "source": "cc58af0433de",
+    "machineMade": true
   },
   "cli.help.call": {
     "text": "`call` liest eine JSON-Anfrage von stdin; `batch` liest eine Anfrage pro Zeile.\nFehlt einer Änderungsanfrage die Vorgangs-ID, erstellt die CLI eine und gibt sie aus.\nFormat und Grenzen: docs/integrating.md#cli-use.\nDen Ausgang einer Anfrage zeigt ihr stdout-Frame, den des gesamten Laufs der Exitcode von batch. Am Eingabeende haben ausstehende Ergebnisse (4) Vorrang vor Fehlern (3), Ablehnungen (2) und Erfolg (0). Ein unbestätigter Schreibvorgang, Abbruch, eine fehlende sichere Framegrenze oder ein Ausgabefehler beendet den Stapel. Bei fehlgeschlagener Maschinenausgabe gilt 3, bei unbestätigtem Schreibvorgang 4.",
@@ -173,7 +176,8 @@
     "text": "Text- und JSON-Seiten prüfen den Zugriff erneut und können einen Neustart ab Seite eins erfordern. Mit --consistent-snapshot muss der Registerzustand gleich bleiben, sofern die Option angeboten wird.\nCSV prüft seinen eigenen Fortsetzungscursor. --consistent-snapshot ist dabei unzulässig. Wird bei --all --format csv eine spätere Seite abgelehnt, bleiben die bereits geschriebenen Bytes auf stdout erhalten. Der Befehl endet mit einem Hinweis auf den unvollständigen Export.",
     "source": "446bd2885523",
     "machineMade": true
-  },  "cli.help.recovery": {
+  },
+  "cli.help.recovery": {
     "text": "Zeigen Sie unbestätigte Änderungen mit `recovery list` an.\nPrüfen Sie eine mit `recovery check ATTEMPT_ID`; interaktive Prüfungen warten auf die endgültige Antwort.\nNutzen Sie --format json für maschinenlesbare Ausgabe.\nNach einem Neustart werden frühere Änderungen geprüft und nicht erneut gesendet.",
     "source": "bd12b72bd432"
   },
@@ -205,10 +209,6 @@
     "text": "Direkte Rollen: {direct}; aus der Installation abgeleitete Rollen: {inherited}; wirksam: {effective}",
     "source": "db07af8055e6"
   },
-  "cli.text.peopleHistoryEmpty": {
-    "text": "Keine Änderungen an Zugriffsrechten passen zu dieser Auswahl.",
-    "source": "551e9e8904a3"
-  },
   "cli.text.code": {
     "text": "Code",
     "source": "340f463033e0"
@@ -222,8 +222,9 @@
     "source": "c1410b481e98"
   },
   "cli.text.grants": {
-    "text": "Zuweisungen",
-    "source": "b3e1c95a4be3"
+    "text": "Rollenzuweisungen",
+    "source": "920f9fb81509",
+    "machineMade": true
   },
   "cli.text.next": {
     "text": "Weiter",
@@ -240,10 +241,6 @@
   "cli.text.recoveryAttempt": {
     "text": "Versuch {attemptId}: {subject} {act}; Vorgang {operationId}.",
     "source": "a77f720ac98e"
-  },
-  "cli.text.recoveryCleanupUnavailable": {
-    "text": "Das Ergebnis ist bekannt, aber dieser lokale Versuch konnte nicht entfernt werden. Seine Kennung wurde aufbewahrt; Sie können den Status erneut prüfen.",
-    "source": "1dc1592f82ad"
   },
   "cli.text.recoveryEmpty": {
     "text": "Keine unbestätigten Änderungen für dieses Konto und diese Installation.",
@@ -350,8 +347,9 @@
     "source": "a17c1133a2f4"
   },
   "cli.usage.versionOptions": {
-    "text": "Version akzeptiert nur --json.",
-    "source": "bbbcd3dc2798"
+    "text": "Der Befehl `version` akzeptiert nur --json.",
+    "source": "0fc41b54d5b1",
+    "machineMade": true
   },
   "cli.review.typeTarget": {
     "text": "Geben Sie zur Bestätigung {target} ein: ",
@@ -436,10 +434,6 @@
   "cli.text.operationalUnresolved": {
     "text": "Die Antwort des Befehls wurde nicht bestätigt. Eine Wiederholung kann einen neueren Zustand beeinflussen.",
     "source": "36c6a1c8ce7e"
-  },
-  "cli.family.browserSessions": {
-    "text": "ClaimCore-Browsersitzungen",
-    "source": "afe6f30a2564"
   },
   "cli.family.party": {
     "text": "Parteien eines Falls",

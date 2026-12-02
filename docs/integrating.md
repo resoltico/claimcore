@@ -78,7 +78,7 @@ Attachment upload accepts it.
 ## Authenticate
 
 An administrator registers the exact principal: issuer, account kind and immutable subject/client ID.
-A display name or email address grants no access. See [People and access](people-and-access.md).
+A display name or email address grants no access. See [Accounts and access](people-and-access.md).
 
 For the CLI, start with `claimcore help configuration` and `claimcore configure`. Keep public connection
 settings in the profile and supply credentials through the documented private-file settings. Use
@@ -233,17 +233,17 @@ stream audited server pages with one header.
 ### Case and reminder work selection
 
 In case list, summary and export selections, `view: "DUE_TODAY"` matches active, open cases
-with any pending reminder on the observed business date. `nextActionTiming` filters the case's
-earliest pending reminder. The same case can match `DUE_TODAY` and have `nextActionTiming: "OVERDUE"`.
-Case work returns `nextActionDate` and `nextActionTiming`. In a case list or its CSV, `nextAction.due`
-is the reminder date and `nextAction.timing` is its classification. Summary facets use
-`nextActionTiming`. The reminder selection still uses `due` for individual reminder dates.
+with any pending reminder on the observed business date. `nextReminderTiming` filters the case's
+earliest pending reminder. The same case can match `DUE_TODAY` and have `nextReminderTiming: "OVERDUE"`.
+Case work returns `nextReminderDate` and `nextReminderTiming`. In a case list or its CSV, `nextReminder.due`
+is the reminder date and `nextReminder.timing` is its classification. Summary facets use
+`nextReminderTiming`. The reminder selection still uses `due` for individual reminder dates.
 
 In Cases and Reminders, `view: "MINE"` selects active, open work assigned to the requester
 while they have both Read case and Manage case work. `assignment: "ASSIGNED_TO_ME"` selects
 the recorded assignment within current read scope and intersects with the other filters. Use
 the applicable inactive selection to include readable closed assignments. Case selections use
-`nextActionTiming` for the earliest reminder.
+`nextReminderTiming` for the earliest reminder.
 
 ### Work view counts
 
@@ -628,7 +628,7 @@ expected media, filename, identity encoding and installation on every page befor
 Each page has its own authorized release cut and audit event. Cases validate selected IDs,
 sort keys and whether case contents remain present. Reminders validate selected reminder IDs
 and due order. Case reports validate membership, facets, contributions, groups and responsible
-account captions. The CSV group key for a responsible account is its stable Actor ID. An
+account captions. The CSV group key for a responsible person is its stable Actor ID. An
 insertion before the cursor, a change in order, a report change or a change to the authorized
 selection can refuse even the final page with `TRAVERSAL_CHANGED`. Start a fresh traversal
 after this refusal. Loss of access can also refuse the request.

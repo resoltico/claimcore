@@ -109,9 +109,9 @@ let private qualify () =
                 let! expected, _ = dates database current.Work.Basis
 
                 let due =
-                    if utc < expected then NextActionTiming.Overdue
-                    elif utc > expected then NextActionTiming.Upcoming
-                    else NextActionTiming.Today
+                    if utc < expected then NextReminderTiming.Overdue
+                    elif utc > expected then NextReminderTiming.Upcoming
+                    else NextReminderTiming.Today
 
                 Expect.equal
                     current.Work.Basis.BusinessDate
@@ -119,7 +119,7 @@ let private qualify () =
                     "The work observation uses its own database instant"
 
                 Expect.equal
-                    current.Work.NextActionTiming
+                    current.Work.NextReminderTiming
                     due
                     "Due status follows the installation date rather than the UTC or presentation calendar"
 

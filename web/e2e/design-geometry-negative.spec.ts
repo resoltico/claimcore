@@ -313,7 +313,7 @@ const anatomyWitnesses = [
   {
     id: "G5b",
     body: `<div class="worklist"><div class="data-table"><table><tbody><tr><td>
-      <div class="chip-list"><span class="chip">Undecided</span><span class="chip">No next action</span><span class="chip">Unassigned</span></div>
+      <div class="chip-list"><span class="chip">Undecided</span><span class="chip">No pending reminder</span><span class="chip">Unassigned</span></div>
       </td></tr></tbody></table></div></div>`,
     css: ".worklist table { --table-layout: wide } .chip-list { display: flex; flex-wrap: wrap; width: 18rem } .chip { width: 5.5rem }",
     defect: ".chip-list { width: 14rem }",
@@ -321,7 +321,7 @@ const anatomyWitnesses = [
   {
     id: "G5c",
     body: `<div class="data-table"><table><tbody><tr><td>
-      <div class="chip-list"><span class="chip">No next action</span></div>
+      <div class="chip-list"><span class="chip">No pending reminder</span></div>
       </td></tr></tbody></table></div>`,
     css: ".chip-list { width: 18rem } .chip { display: inline-block; width: 8rem }",
     defect: ".chip { width: 3rem }",

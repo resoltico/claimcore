@@ -77,7 +77,8 @@ let main arguments =
 
         if checking then
             if
-                (AuthoredMessages.requiredIssues ()).IsEmpty
+                MessageRegisters.verifyVocabulary ()
+                && (AuthoredMessages.requiredIssues ()).IsEmpty
                 && ArtifactPublication.check output artifacts
             then
                 0

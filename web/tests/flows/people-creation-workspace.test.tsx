@@ -12,7 +12,7 @@ const start = async () => {
   listRoute();
   render(<PeoplePanel onLockChange={vi.fn()} />);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Add person" }));
+  await user.click(await screen.findByRole("button", { name: "Add account" }));
   await user.click(screen.getByRole("menuitem", { name: "Register account" }));
   await screen.findByRole("dialog", { name: "Register account" });
   return { user, preview };
@@ -116,7 +116,7 @@ it("cannot switch uncertain registration and preserves its exact reviewed reques
   await waitForReviewConfirm();
   await user.click(reviewConfirm());
   await screen.findByRole("button", { name: "Send again" });
-  expect(screen.getByRole("button", { name: "Add person", hidden: true })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Add account", hidden: true })).toBeDisabled();
   await user.click(
     within(screen.getByRole("dialog")).getAllByRole("button", { name: "Close" })[0]!,
   );

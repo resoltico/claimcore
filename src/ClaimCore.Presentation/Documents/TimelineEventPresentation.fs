@@ -53,7 +53,7 @@ module TimelineEventPresentation =
                 "reminderCompletedAndPlanned"
                 [
                     "completedAction", PresentedValue.Text(ReminderAction.format completed)
-                    "nextAction", PresentedValue.Text(ReminderAction.format next)
+                    "nextReminder", PresentedValue.Text(ReminderAction.format next)
                     "nextDue", PresentedValue.Date due
                 ]
         | _ -> invalidArg "event" "Use an event with typed arguments."
@@ -100,7 +100,7 @@ module TimelineEventPresentation =
                     "reminderCompleted", [ "action" ]
                     "reminderCancelled", [ "action" ]
                     "reminderReopened", [ "action"; "due" ]
-                    "reminderCompletedAndPlanned", [ "completedAction"; "nextAction"; "nextDue" ]
+                    "reminderCompletedAndPlanned", [ "completedAction"; "nextReminder"; "nextDue" ]
                 ] do
                 yield "timeline.event." + key, Set.ofList arguments
         ]

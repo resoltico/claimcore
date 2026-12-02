@@ -75,7 +75,7 @@ module AuthoredMessages =
 
     let requiredIssues () = required (issues ())
 
-    let private root () =
+    let internal root () =
         let rec find directory =
             if File.Exists(Path.Combine(directory, "ClaimCore.slnx")) then
                 Some directory

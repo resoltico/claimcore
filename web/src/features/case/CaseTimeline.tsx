@@ -234,7 +234,7 @@ export const CaseTimeline = ({
         {result.loading ? <p role="status">{p.text("ui.loading")}</p> : null}
         <ResultPages views={suppressed ? [] : views} roles={["ACTIVITY", "RESULTS"]} />
         {result.page !== null && result.items.length === 0 && !result.loading ? (
-          <p>{p.text("ui.timeline.empty")}</p>
+          <p>{p.text("empty.activity")}</p>
         ) : null}
         <div className="worklist-actions" role="group" aria-label={p.text("ui.timeline.title")}>
           {result.message === null ? null : (
@@ -258,7 +258,7 @@ export const CaseTimeline = ({
                 void result.load(result.cursor);
               }}
             >
-              {p.text("ui.timeline.more")}
+              {p.text("ui.loadMore")}
             </Button>
           )}
         </div>

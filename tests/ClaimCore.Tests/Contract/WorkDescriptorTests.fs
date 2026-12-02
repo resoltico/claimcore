@@ -257,7 +257,7 @@ let tests =
                         Attention = []
                         Stages = CaseStageDisplay.Erased
                         Disposition = None
-                        NextActions = []
+                        NextReminders = []
                         Notes =
                             {
                                 Items = []
