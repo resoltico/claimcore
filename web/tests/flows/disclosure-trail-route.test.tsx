@@ -102,7 +102,8 @@ it("submits the applied trail filters on all pages and replaces results when fil
   await screen.findByText("unfiltered-case");
 
   const picker = screen.getByRole("combobox", { name: "Account" });
-  await user.type(picker, actorId);
+  await user.click(picker);
+  await user.paste(actorId);
   await chooseOption(user, picker, actorId);
   await user.type(screen.getByRole("textbox", { name: "Case reference or ID" }), caseId);
   await chooseOption(user, screen.getByRole("combobox", { name: "Event kind" }), "CASE_READ");
