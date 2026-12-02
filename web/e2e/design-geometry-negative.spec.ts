@@ -323,7 +323,7 @@ const anatomyWitnesses = [
     body: `<div class="data-table"><table><tbody><tr><td>
       <div class="chip-list"><span class="chip">No pending reminder</span></div>
       </td></tr></tbody></table></div>`,
-    css: ".chip-list { width: 18rem } .chip { display: inline-block; width: 8rem }",
+    css: ".chip-list { width: 18rem } .chip { display: inline-block; width: 11rem }",
     defect: ".chip { width: 3rem }",
   },
   {

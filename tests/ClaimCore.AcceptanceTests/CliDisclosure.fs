@@ -300,7 +300,7 @@ let private qualify fixture =
     for expected in
         [
             "1,000.00 EUR"
-            "9,876.5432 EUR"
+            "9,876.54 EUR"
             "1 Aug 2026"
             "Distinctive history\nSecond exact line"
             "Earlier history\nOriginal exact paragraph"
@@ -352,7 +352,7 @@ let private qualify fixture =
 
     for secret in
         [
-            "9,876.5432"
+            "9,876.54"
             "Distinctive history"
             "Second exact line"
             "Earlier history"

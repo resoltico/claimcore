@@ -152,4 +152,9 @@
     flex-wrap: wrap;
     gap: var(--space-3);
   }
+
+  .settings-navigation a {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
 }

@@ -40,7 +40,7 @@ const ownerGrant = async (page: Page, active: boolean) => {
   });
 };
 const prepareAdmission = async (page: Page, issuer: string, subject: string) => {
-  await startPeopleCreation(page, "⟦ÀÀdd pëërsöön⟧");
+  await startPeopleCreation(page, "⟦ÀÀdd ààccööüünt⟧");
   const dialog = page.getByRole("dialog");
   await chooseChoice(page, "input:principal.kind", "SERVICE");
   await expect(dialog.locator('[name="input:principal.issuer"]')).toHaveValue(issuer);
