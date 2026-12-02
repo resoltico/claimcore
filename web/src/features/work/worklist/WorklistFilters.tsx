@@ -117,7 +117,9 @@ const WorkChoice = ({ query, onChange, input }: Props & { input: (typeof inputs)
           onChange(isTerm("assignment", value) ? { ...rest, assignment: value } : rest);
         } else {
           const { nextReminderTiming: _timing, ...rest } = query;
-          onChange(isTerm("nextReminderTiming", value) ? { ...rest, nextReminderTiming: value } : rest);
+          onChange(
+            isTerm("nextReminderTiming", value) ? { ...rest, nextReminderTiming: value } : rest,
+          );
         }
       }}
     />

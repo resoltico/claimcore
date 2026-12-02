@@ -293,7 +293,9 @@ it("resumes the same request after Escape and remount, isolated by requester and
     </SessionContext>,
   );
   expect(screen.queryByRole("button", { name: "Resume unconfirmed termination" })).toBeNull();
-  expect(screen.getByText(/different signed-in account, register or selected account/u)).toBeVisible();
+  expect(
+    screen.getByText(/different signed-in account, register or selected account/u),
+  ).toBeVisible();
 
   resumed.rerender(
     <SessionContext value={fresh}>
