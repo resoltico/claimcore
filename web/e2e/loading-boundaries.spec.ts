@@ -129,9 +129,15 @@ test("offline Settings navigation guard preserves raw entry, review identity and
   await page.waitForLoadState("networkidle");
   await page.context().setOffline(true);
   const editorUrl = page.url();
-  await (await settingsNavigation(page)).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "The browser is offline. Draft text stays in this tab.",
+  );
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/settings");
   await expect(page.locator(".settings-panel")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeFocused();
+  await expect(page.locator(".workspace-shell")).toBeHidden();
+  await expect(page.getByRole("region", { name: "Browser sessions" })).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "Discard these draft changes?" })).toHaveCount(0);
   await page.locator("[data-return-workspace]").click();
   await expect(page).toHaveURL(editorUrl);

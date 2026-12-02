@@ -5,7 +5,7 @@ import {
   dimensionCaseTitle,
   type Dimension,
 } from "./design-matrix-plan";
-import { settledWorkspaceHeader } from "./workspace-navigation";
+import { settledWorkspaceHeader, settlePopupTriggerScroll } from "./workspace-navigation";
 import { clippedControlEdges } from "./layout-support";
 import { fillBusinessField } from "./typed-entry";
 import { expect, test, type Page, type TestInfo, type Request } from "./fixtures";
@@ -534,6 +534,7 @@ test.describe("adopted work surface design matrix", () => {
     await expect
       .poll(() => dialog.evaluate((node) => node.contains(document.activeElement)))
       .toBe(true);
+    await settlePopupTriggerScroll(payee);
     await payee.click();
     await expect(payee).toHaveAttribute("aria-expanded", "true");
     expect(await workFrame(dialog)).toEqual(selectionFrame);

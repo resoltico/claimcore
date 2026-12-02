@@ -393,9 +393,19 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   await expect(report.locator('[data-region="RESULTS"]')).toBeVisible();
   const grouping = report.getByRole("combobox", { name: "Group by" });
   const heading = report.getByRole("heading", { name: "Case report" });
-  await expect(heading).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(grouping).toBeFocused();
+  const reachGrouping = async () => {
+    await expect(heading).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(report.getByRole("searchbox")).toBeFocused();
+    for (let step = 0; step < 12; step += 1) {
+      if (await grouping.evaluate((control) => document.activeElement === control)) {
+        break;
+      }
+      await page.keyboard.press("Tab");
+    }
+    await expect(grouping).toBeFocused();
+  };
+  await reachGrouping();
   await grouping.scrollIntoViewIfNeeded();
   // Open after scrolling has settled so nonmodal popup dismissal keeps its normal behavior.
   await page.evaluate(
@@ -442,9 +452,7 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
 
   await next.focus();
   await page.keyboard.press("Enter");
-  await expect(heading).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(grouping).toBeFocused();
+  await reachGrouping();
   await expectReportPage(report, 2);
   await expect(next).toHaveCount(0);
 

@@ -404,8 +404,11 @@ const WorkspaceArea = ({
     </WorkspaceContents>
   );
 };
-const WorkspaceRoute = (props: WorkspaceRouteProps) => (
-  <SettingsWorkspace route={props.route}>
+const WorkspaceRoute = ({
+  offlineSettings,
+  ...props
+}: WorkspaceRouteProps & { offlineSettings: HTMLElement | null }) => (
+  <SettingsWorkspace route={props.route} offlineOutlet={offlineSettings}>
     {(route) => <WorkspaceArea {...props} route={route} />}
   </SettingsWorkspace>
 );
@@ -524,7 +527,7 @@ const requesterTasks = (requester: ActiveRequester | null): ReadonlyArray<TaskId
 const inactiveRequester = (requester: RequesterDocument | null) =>
   requester?.subject.state === "ACTIVE" ? null : requester;
 const draftScope = (owner: WorkspaceOwner | null) => owner?.authorityEpoch ?? 0;
-export const Dashboard = () => {
+export const Dashboard = ({ offlineSettings = null }: { offlineSettings?: HTMLElement | null }) => {
   const route = useRoute();
   const { context, requester, actorContext, presentation, views, active, noViews } =
     useWorkspaceAccess(route);
@@ -641,6 +644,7 @@ export const Dashboard = () => {
                             <WorkspaceRoute
                               key={route.screen === "missing" ? "missing" : ownerIdentity}
                               route={route}
+                              offlineSettings={offlineSettings}
                               caseNavigation={caseNavigation}
                               onFind={find.onFind}
                               views={views}

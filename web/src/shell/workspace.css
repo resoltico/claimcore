@@ -10,6 +10,10 @@
     border-block-start: var(--border-width) solid var(--border-subtle);
   }
 
+  .task-field-grid > div:has(> .field-group) {
+    align-self: start;
+  }
+
   .task-field-section + .task-field-grid {
     margin-block-start: var(--space-5);
   }

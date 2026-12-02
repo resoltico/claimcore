@@ -118,6 +118,10 @@
   }
 
   @media (width >= 64rem) {
+    .task-field-grid > :not(.task-field-wide, :only-child) .field-label-row {
+      min-block-size: calc(2 * var(--text-sm) * var(--line-body));
+    }
+
     .case-fact-groups {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -380,20 +384,12 @@
       white-space: nowrap;
     }
 
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
-      inline-size: 32%;
-    }
-
     .worklist .data-table td:is([data-column="policyNumber"], [data-column="caseReference"]) {
       --measure-identifier: none;
     }
 
-    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
-      inline-size: 13%;
-    }
-
-    .worklist .data-table td[data-column="headline"]:not(:has(.chip-list > :nth-child(3))) {
-      inline-size: auto;
+    .worklist .data-table td:is([data-column="claimants"], [data-column="nextReminder"]) {
+      --measure-text: 7rem;
     }
   }
 
@@ -422,6 +418,13 @@
     }
   }
 
+  @container data-table (width >= 64rem) {
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
+      inline-size: 28%;
+      --measure-chips: 22rem;
+    }
+  }
+
   @container data-table (width >= 69rem) {
     /* Prefer one line for chip groups while retaining their measure and the table's minimum widths. */
     .data-table
@@ -430,6 +433,12 @@
       ) {
       inline-size: 31%;
       --measure-chips: 22rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .worklist .data-table td[data-column="headline"]:not(:has(.chip-list > :nth-child(3))) {
+      inline-size: auto;
     }
   }
 

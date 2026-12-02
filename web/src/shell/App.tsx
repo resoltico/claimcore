@@ -1,8 +1,10 @@
+import { Button } from "../ui/Button";
+import { navigate } from "../routing/navigation";
 import { SessionDraftContext } from "../session/SessionDraft";
 import { loginPath } from "../routing/loginPath";
 import { usePresentation } from "../presentation/context";
 import { DocumentTitleScope } from "../hooks/useDocumentTitle";
-import { useContext, useState, useSyncExternalStore } from "react";
+import { useContext, useState, useSyncExternalStore, type Ref } from "react";
 import { useRoute } from "../routing/useRoute";
 import { MissingPage } from "./MissingPage";
 import { LoginScreen } from "./LoginScreen";
@@ -84,9 +86,41 @@ const SessionEntry = () => {
   return route.screen === "missing" ? <MissingPage /> : <SessionFeedback />;
 };
 
+const OfflineWorkspace = ({
+  authenticated,
+  settingsOutlet,
+}: {
+  authenticated: boolean;
+  settingsOutlet: Ref<HTMLDivElement>;
+}) => {
+  const route = useRoute();
+  return (
+    <>
+      <p className="network-status" role="status">
+        <Message id="ui.browserOffline" />
+      </p>
+      {authenticated && (
+        <div className="offline-settings">
+          {route.screen !== "settings" && (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                navigate("/settings");
+              }}
+            >
+              <Message id="ui.settings" />
+            </Button>
+          )}
+          <div ref={settingsOutlet} />
+        </div>
+      )}
+    </>
+  );
+};
 const SessionContent = () => {
   const { state } = useSessionContext();
   const [established, setEstablished] = useState(false);
+  const [offlineSettings, setOfflineSettings] = useState<HTMLDivElement | null>(null);
   const authenticated = state.kind === "authenticated";
   const online = useSyncExternalStore(observeConnectivity, browserOnline);
   const active = authenticated && online;
@@ -95,10 +129,8 @@ const SessionContent = () => {
   }
   return (
     <>
-      {online ? null : (
-        <p className="network-status" role="status">
-          <Message id="ui.browserOffline" />
-        </p>
+      {!online && (
+        <OfflineWorkspace authenticated={authenticated} settingsOutlet={setOfflineSettings} />
       )}
       <div hidden={!active} inert={!active}>
         <DocumentTitleScope active={active}>
@@ -106,7 +138,7 @@ const SessionContent = () => {
           state.kind !== "anonymous" &&
           state.kind !== "signingOut" &&
           state.kind !== "ended" ? (
-            <Dashboard />
+            <Dashboard offlineSettings={online ? null : offlineSettings} />
           ) : null}
         </DocumentTitleScope>
       </div>
