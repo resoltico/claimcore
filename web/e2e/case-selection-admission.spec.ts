@@ -27,7 +27,7 @@ test("admits a complete Cases URL before dispatch and reconstructs invalid and r
   page.on("request", observe);
 
   const title = page.locator("#case-list-title");
-  const invalid = page.getByText("لا يمكن استخدام تحديد المطالبات هذا.", { exact: true });
+  const invalid = page.getByText("لا يمكن استخدام هذا التحديد للملفات.", { exact: true });
 
   await page.goto("/cases?view=ALL&q=%C0%AF", { waitUntil: "networkidle" });
   await settledWorkspaceHeader(page);

@@ -7,8 +7,9 @@
     min-inline-size: 0;
     max-inline-size: var(--width-settings);
   }
-  .settings-panel .section-card-heading > div {
+  :is(.settings-panel, .settings-workspace) .section-card-heading > div {
     min-inline-size: 0;
+    max-inline-size: 100%;
     overflow-wrap: break-word;
   }
   .settings-options {
