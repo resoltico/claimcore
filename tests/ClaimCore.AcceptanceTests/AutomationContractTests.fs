@@ -38,21 +38,24 @@ let private qualify python =
         let start = PublishedProcesses.start python [ "-I"; consumer ] fixture.Environment
         start.RedirectStandardInput <- true
 
+        let report (stdout: byte array) (stderr: byte array) =
+            if stdout.Length > 0 then
+                Console.Write(Encoding.UTF8.GetString stdout)
+
+            if stderr.Length > 0 then
+                Console.Error.Write(Encoding.UTF8.GetString stderr)
+
         let result =
-            PublishedProcesses.run
-                240_000
-                start
-                (Some(JsonSerializer.SerializeToUtf8Bytes descriptor))
+            try
+                PublishedProcesses.run
+                    240_000
+                    start
+                    (Some(JsonSerializer.SerializeToUtf8Bytes descriptor))
+            with :? ClaimCore.TestSupport.BoundedProcessFailure as failure ->
+                report failure.StandardOutput failure.StandardError
+                reraise ()
 
-        let stdout = Encoding.UTF8.GetString result.StandardOutput
-        let stderr = Encoding.UTF8.GetString result.StandardError
-
-        if stdout.Length > 0 then
-            Console.Write stdout
-
-        if stderr.Length > 0 then
-            Console.Error.Write stderr
-
+        report result.StandardOutput result.StandardError
         Expect.equal result.ExitCode 0 "Independent consumer completed against the published build"
         fixture.Complete()
     }

@@ -1,7 +1,6 @@
 """Independent HTTPS and subprocess consumer for the disposable published ClaimCore fixture."""
 import csv
 import errno
-import fcntl
 from hashlib import sha256
 from http.client import HTTPSConnection
 import io
@@ -190,7 +189,12 @@ def success_frame(result, code):
     return decode(result.stdout)
 
 
+passed_groups = 0
+
+
 def note(label):
+    global passed_groups
+    passed_groups += 1
     print(f"PASS {label}", flush=True)
 
 
@@ -348,10 +352,16 @@ def open_case(policy, amount=None):
     return {"kind": "ID", "caseId": accepted["data"]["subject"]["caseId"]}
 
 
-target = open_case("PROBE-exact", "999999999999999999.9999")
+precision_probe = {"task": "case.open", "operationId": str(uuid.uuid7()),
+                   "binding": {"kind": "CASE", "expectedRevision": 0},
+                   "inputs": {"field:claimedAmount": "999999999999999999.9999",
+                              "field:claimedCurrency": "EUR"}}
+precision_refusal = outcome(http("operation.preview", precision_probe), "REJECTED")
+assert b"MONEY_FRACTION_DIGITS" in encode(precision_refusal)
+target = open_case("PROBE-exact", "999999999999999999.99")
 open_case("PROBE-zero", "0")
 read = outcome(http("case.get", {"target": target}))["data"]
-assert "999999999999999999.9999" in encode(read).decode() and "Rīga العربية 🙂" in encode(read).decode()
+assert "999999999999999999.99" in encode(read).decode() and "Rīga العربية 🙂" in encode(read).decode()
 assert re.fullmatch(r".*\.\d{6}Z", read["changedAt"])
 export_contract = contract["paths"]["/api/export"]["post"]["responses"]["200"]["headers"]
 csv_only = ("ClaimCore-Installation", "Content-Encoding", "Content-Disposition", "ClaimCore-Export-Complete")
@@ -453,22 +463,66 @@ def declined(args, answer=None, environment=env, path="/api/operation.execute", 
     control.write_bytes(encode({"id": str(uuid.uuid4()), "path": "/unused", "status": -1}))
 
 
+def invalid_consent(args, first_path, expected_line, environment=env):
+    identity = str(uuid.uuid7())
+    control = Path(fixture["directory"]) / "redirect-control.json"
+    evidence = Path(fixture["directory"]) / "redirect-evidence.json"
+    before = evidence.read_bytes() if evidence.exists() else None
+    control.write_bytes(encode({"id": str(uuid.uuid4()), "path": first_path, "status": -1}))
+    try:
+        result = cli(args + ["--operation-id", identity, "--format=json", "--language", "en"],
+                     environment=environment)
+        assert result.returncode == 64 and result.stdout == b"", result.returncode
+        lines = result.stderr.splitlines()
+        assert len(lines) == 2 and expected_line in lines[0], lines
+        assert b"Run claimcore help " in lines[1], lines[1]
+        assert (evidence.read_bytes() if evidence.exists() else None) == before, (
+            "invalid consent reached its first application request"
+        )
+    finally:
+        control.write_bytes(encode({"id": str(uuid.uuid4()), "path": "/unused", "status": -1}))
+    outcome(http("operation.get", {"operationId": identity}), "PENDING")
+
+
 reference_confirmation = ["case", "erase", read["caseReference"], "--expected-revision", "8",
                           "--erasure-review-token", "synthetic-review-token"]
 declined(reference_confirmation, b"wrong\n")
 declined(reference_confirmation, b"\x04")
 for interrupt in (signal.SIGINT, signal.SIGTERM):
     declined(reference_confirmation, interrupt=interrupt)
-declined(reference_confirmation)
-declined(reference_confirmation + ["--confirm", "wrong"])
-declined(["case","erase","--case-id",target["caseId"],"--expected-revision","8",
-          "--erasure-review-token","synthetic-review-token"])
+invalid_consent(reference_confirmation, "/api/context", b"Missing option: --confirm.")
+invalid_consent(reference_confirmation + ["--confirm", "wrong"], "/api/context",
+                b"Invalid value wrong for --confirm")
+invalid_consent(["case","erase","--case-id",target["caseId"],"--expected-revision","8",
+                 "--erasure-review-token","synthetic-review-token"],
+                "/api/operation.preview", b"Missing option: --confirm.")
+invalid_consent(["attachment","add",read["caseReference"],"--file",str(synthetic_file)],
+                "/api/operation.preview", b"Missing option: --confirm.", editor)
 declined(["people","admit","--principal-kind","human","--issuer","https://identity.example/",
           "--subject","synthetic-new-principal","--name","Synthetic candidate","--grant",
           '{"input:role":"CASE_HANDLER","input:scope":{"kind":"INSTALLATION"}}'], b"wrong\n")
 declined(["attachment","add",read["caseReference"],"--file",str(synthetic_file)],
          b"no\n", editor, path="/api/attachment.upload")
 note("CLI named JSON declines and SIGINT/SIGTERM at the PTY prompt send no mutation")
+note("CLI noninteractive consent usage rejects before an application request")
+
+confirmed_id = str(uuid.uuid7())
+confirmed_text = "Synthetic note recorded before its closed output"
+reader, writer = os.pipe()
+os.close(reader)
+try:
+    closed = cli(["note", "add", read["caseReference"], "--text", confirmed_text,
+                  "--operation-id", confirmed_id, "--format", "json", "--language", "en"],
+                 environment=editor, stdout=writer)
+finally:
+    os.close(writer)
+assert closed.returncode == 3, (closed.returncode, closed.stderr[:180])
+assert f"Change recorded ({confirmed_id}).".encode() in closed.stderr, closed.stderr[:180]
+assert b"UNCERTAIN" not in closed.stderr
+outcome(http("operation.get", {"operationId": confirmed_id}), "ACCEPTED")
+notes = outcome(http("case.notes", {"target": target, "limit": 20}))["data"]
+assert confirmed_text.encode() in encode(notes)
+note("CLI-3 closed stdout after an accepted write reports the recorded identity")
 
 def shell_decline(interrupt):
     operation = str(uuid.uuid7())
@@ -483,10 +537,6 @@ def shell_decline(interrupt):
     output_master, output_slave = pty.openpty()
     guidance, frames = bytearray(), bytearray()
     streams = {input_master: guidance, output_master: frames}
-
-    def controlling_terminal():
-        os.setsid()
-        fcntl.ioctl(input_slave, termios.TIOCSCTTY, 0)
 
     def collect(timeout):
         ready, _, _ = select.select(list(streams), [], [], timeout)
@@ -515,7 +565,8 @@ def shell_decline(interrupt):
             ["dotnet", fixture["cli"], "shell"],
             cwd=fixture["directory"], env={**editor, "TERM": "xterm-256color"},
             stdin=input_slave, stdout=output_slave, stderr=input_slave,
-            preexec_fn=controlling_terminal,
+            # Deliver signals directly. Two terminal streams need no controlling terminal.
+            start_new_session=True,
         ) as child:
             os.close(input_slave)
             os.close(output_slave)
@@ -634,4 +685,4 @@ journal = success_frame(cli(["recovery", "list", "--format", "json"], environmen
 assert any(attempt["operationId"] == late_id and not attempt["refused"] for attempt in journal["recovery"])
 assert outcome(http("operation.get", {"operationId": late_id}), "ACCEPTED")["data"]
 note("CLI late signal after affirmative confirmation preserves recovery journal and original receipt")
-print(f"SUMMARY 14 groups passed, {json_replies} JSON replies independently admitted", flush=True)
+print(f"SUMMARY {passed_groups} groups passed, {json_replies} JSON replies independently admitted", flush=True)
