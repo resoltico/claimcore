@@ -38,31 +38,6 @@ module internal ReplyText =
 
     let private presenterFor =
         function
-        | EndpointId.Actor(ActorEndpoint.Query QueryTaskId.WorkViews) ->
-            presenter Api.workViews (fun details rendering _ reply ->
-                match reply with
-                | RepresentationReply.Human value ->
-                    let outcome =
-                        match value.Outcome with
-                        | HumanReadOutcome.Succeeded document ->
-                            let rows =
-                                document.Screen.Regions
-                                |> List.filter (fun region -> region.Role <> RegionRole.Totals)
-
-                            HumanReadOutcome.Succeeded
-                                { document with
-                                    Screen = Screen.withRegions rows document.Screen
-                                }
-                        | other -> other
-
-                    HumanText.read details rendering { value with Outcome = outcome }
-                | RepresentationReply.Data outcome ->
-                    DiagnosticText.readLinesFor
-                        rendering
-                        None
-                        (fun _ -> invalidOp "Human text requires a HUMAN success response.")
-                        outcome)
-            |> snd
         | EndpointId.Actor(ActorEndpoint.Query QueryTaskId.OperationGet) ->
             presenter Api.operationGet (fun details rendering _ reply ->
                 OperationText.getLinesWithDetails details rendering reply)

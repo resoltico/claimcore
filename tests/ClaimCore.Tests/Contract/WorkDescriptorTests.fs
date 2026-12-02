@@ -166,24 +166,46 @@ let tests =
                     Expect.equal
                         (screen.Regions |> List.map _.Role)
                         [ RegionRole.Results ]
-                        "One combined results region"
+                        "One result table identifies distinct work areas"
 
-                    match screen.Regions.Head.Content with
-                    | RegionContent.Table table ->
-                        Expect.equal
-                            (table.Rows |> List.map _.Key)
-                            [ "CASE:MINE"; "CASE:ALL"; "REMINDER:CANCELLED" ]
-                            "Stable identities distinguish the two vocabularies"
+                    let rows =
+                        screen.Regions
+                        |> List.collect (fun region ->
+                            match region.Content with
+                            | RegionContent.Table table -> table.Rows
+                            | _ -> failtest "Expected a result table")
 
-                        Expect.equal
-                            (table.Rows |> List.map (fun row -> List.last row.Values))
-                            [
-                                PresentedValue.Count 0L
-                                PresentedValue.Count 9L
-                                PresentedValue.Count 2L
-                            ]
-                            "Zero and producer order are retained"
-                    | _ -> failtest "Expected a result table")
+                    Expect.equal
+                        (rows |> List.map _.Key)
+                        [ "CASE:MINE"; "CASE:ALL"; "REMINDER:CANCELLED" ]
+                        "Stable identities distinguish the two vocabularies"
+
+                    Expect.equal
+                        (rows |> List.map (fun row -> List.last row.Values))
+                        [
+                            PresentedValue.Count 0L
+                            PresentedValue.Count 9L
+                            PresentedValue.Count 2L
+                        ]
+                        "Zero and producer order are retained"
+
+                    let text =
+                        WorkViewsScreen.document WorkViewsRequest.overview counts
+                        |> ViewText.renderDocument true (RenderingContext.forLanguage "en")
+
+                    let lines = String.concat "\n" text
+
+                    Expect.stringContains
+                        lines
+                        "Work area"
+                        "The subject column identifies each view"
+
+                    Expect.stringContains lines "Cases" "Case views name their subject"
+                    Expect.stringContains lines "Reminders" "Reminder views name their subject"
+
+                    Expect.isFalse
+                        (text |> List.exists (fun line -> line.StartsWith "Cases:"))
+                        "Navigation totals do not duplicate result counters")
             testCase "full case facts retain non-listed fields and pair money once" (fun () ->
                 let reference = DomainInputs.reference "CC-J4K6-DM18-AA8G-2QMK-28"
 

@@ -6740,5 +6740,6 @@
   "label.externalReferences": {
     "text": "Policy number and insurer claim reference",
     "terms": []
-  }
+  },
+  "label.workArea": {"text": "Work area", "terms": []}
 }

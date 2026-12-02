@@ -5106,5 +5106,6 @@
     "text": "Polises numurs un apdrošinātāja prasījuma atsauce",
     "source": "93de75de2ac5",
     "machineMade": true
-  }
+  },
+  "label.workArea": {"text": "Darba joma", "source": "6e04f9c51695", "machineMade": true}
 }

@@ -5173,5 +5173,6 @@
     "text": "보험증권 번호 및 보험사 청구 참조번호",
     "source": "93de75de2ac5",
     "machineMade": true
-  }
+  },
+  "label.workArea": {"text": "업무 영역", "source": "6e04f9c51695", "machineMade": true}
 }

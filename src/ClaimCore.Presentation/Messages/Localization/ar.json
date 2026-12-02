@@ -5128,5 +5128,6 @@
     "text": "رقم الوثيقة ومرجع مطالبة شركة التأمين",
     "source": "93de75de2ac5",
     "machineMade": true
-  }
+  },
+  "label.workArea": {"text": "مجال العمل", "source": "6e04f9c51695", "machineMade": true}
 }

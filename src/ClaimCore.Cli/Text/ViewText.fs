@@ -247,7 +247,7 @@ module internal ViewText =
                 let lines key actions links =
                     ((actions |> List.collect (ControlHints.commandLines rendering))
                      @ (links |> List.map ControlHints.link))
-                    |> List.map (fun line -> line + " # " + key)
+                    |> List.map (fun line -> line, key)
 
                 let numbered index actions link =
                     lines (string (index + 1)) actions (Option.toList link)
@@ -284,7 +284,9 @@ module internal ViewText =
 
                         lines "1" region.Actions (Option.toList region.Link) @ rows)
 
-                onDocument @ onScreen |> List.distinct
+                onScreen @ onDocument
+                |> List.distinctBy fst
+                |> List.map (fun (line, key) -> line + " # " + key)
             else
                 recommendation |> List.collect (ControlHints.action rendering)
 
