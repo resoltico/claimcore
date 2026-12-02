@@ -36,6 +36,11 @@ hash-consistent malformed inputs, stale authored sources and a Chromium reload a
 compiled Web packages served over local HTTP. Unfiltered browser acceptance runs that witness on
 the first Chromium shard before the browser journeys.
 
+When reusing a checkout after an isolated verification run, inspect registered worktrees with
+`git worktree list --porcelain`. Preview expired registrations with `git worktree prune --dry-run
+--verbose` and prune them when the preview lists only the registrations you intend to remove. A
+worktree that still exists may contain another run’s results or uncommitted changes.
+
 ## Project boundaries
 
 The table below defines project ownership. Supported contracts are documented in
