@@ -195,6 +195,7 @@ to the ClaimCore database and roles when managing PostgreSQL yourself.
 ### Initialize the register
 
 Initialize with `claimcore-server initialize ZONE --owner-issuer URL --owner-subject SUBJECT --owner-name NAME`.
+Use the exact issuer URL published by your sign-in provider. For an issuer at the bare HTTPS origin, include the trailing slash. `initialize` and `recover-owner` return a typed issuer or sign-in ID reason for invalid inputs without including the submitted values.
 Supply `--owner-contact TEXT` and repeat `--owner-role ROLE` as needed. The canonical IANA business zone is fixed for the installation. PostgreSQL must provide `pg_trgm` 1.6 before initialization/full restore; the owner
 installs it in protected `public`. Runtime credentials receive no DDL authority.
 
