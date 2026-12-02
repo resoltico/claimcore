@@ -75,8 +75,16 @@
   .case-work-controls {
     display: flex;
     flex-wrap: wrap;
+    min-inline-size: 0;
     gap: var(--space-2);
   }
+
+  .case-work-controls button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
   .case-work .region-heading {
     align-items: start;
   }
