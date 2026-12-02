@@ -88,7 +88,7 @@ it("consumes the current correction choices instead of offering the declaration'
         { kind: "CASE", target, expectedRevision: 7 },
         {},
         undefined,
-        { "group:registration": ["KEEP"], "group:decision": ["KEEP"] },
+        { "group:decision": [] },
       ),
     ],
   };
@@ -106,7 +106,7 @@ it("consumes the current correction choices instead of offering the declaration'
     onFieldsChange: vi.fn(),
   };
   const view = render(<TaskInputs {...props} />);
-  expect(screen.getAllByRole("radio")).toHaveLength(2);
+  expect(screen.getAllByRole("radio")).toHaveLength(1);
   view.rerender(
     <TaskInputs
       {...props}
@@ -115,7 +115,7 @@ it("consumes the current correction choices instead of offering the declaration'
         { kind: "CASE", target, expectedRevision: 7 },
         {},
         undefined,
-        { "group:registration": ["KEEP", "UPDATE"], "group:decision": ["KEEP"] },
+        { "group:decision": ["CLEAR"] },
       )}
       current={{
         ...correction,
@@ -125,13 +125,13 @@ it("consumes the current correction choices instead of offering the declaration'
             { kind: "CASE", target, expectedRevision: 7 },
             {},
             undefined,
-            { "group:registration": ["KEEP", "UPDATE"], "group:decision": ["KEEP"] },
+            { "group:decision": ["CLEAR"] },
           ),
         ],
       }}
     />,
   );
-  expect(screen.getAllByRole("radio")).toHaveLength(3);
+  expect(screen.getAllByRole("radio")).toHaveLength(2);
 });
 
 it("binds collection controls and errors to row keys and consumes Domain role admission metadata", () => {
@@ -223,7 +223,7 @@ it("preserves a selected correction choice when current Core choices stop offeri
         { kind: "CASE", target, expectedRevision: 7 },
         {},
         undefined,
-        { "group:registration": ["KEEP", "UPDATE"], "group:decision": ["KEEP", "UPDATE"] },
+        { "group:decision": [] },
       )}
       task={operationTask("case.correct")}
       binding={{ kind: "CASE", target, expectedRevision: 7 }}
@@ -235,11 +235,11 @@ it("preserves a selected correction choice when current Core choices stop offeri
             { kind: "CASE", target, expectedRevision: 7 },
             {},
             undefined,
-            { "group:registration": ["KEEP", "UPDATE"], "group:decision": ["KEEP", "UPDATE"] },
+            { "group:decision": [] },
           ),
         ],
       }}
-      values={{ "group:registration": "KEEP", "group:decision": "CLEAR" }}
+      values={{ "group:decision": "CLEAR" }}
       disabled={false}
       errors={{}}
       onChange={change}
@@ -383,8 +383,8 @@ it.each([
     task: "case.correct",
     currency: "payableCurrency",
     inputs: ["field:payableAmount", "field:payableCurrency"],
-    values: { "group:registration": "KEEP", "group:decision": "UPDATE" },
-    correction: { registration: ["KEEP", "UPDATE"], decision: ["KEEP", "UPDATE", "CLEAR"] },
+    values: {},
+    correction: { decision: ["CLEAR"] },
     expected: { "field:payableAmount": "", "field:payableCurrency": "" },
   },
 ] satisfies ReadonlyArray<{
@@ -393,8 +393,7 @@ it.each([
   inputs: TaskInputId[];
   values: FormValues;
   correction: {
-    registration: ReadonlyArray<"KEEP" | "UPDATE">;
-    decision: ReadonlyArray<"KEEP" | "UPDATE" | "CLEAR">;
+    decision: ReadonlyArray<"CLEAR">;
   } | null;
   expected: FormValues;
 }>)(
@@ -411,7 +410,6 @@ it.each([
           correction === null
             ? {}
             : {
-                "group:registration": correction.registration,
                 "group:decision": correction.decision,
               },
         )}

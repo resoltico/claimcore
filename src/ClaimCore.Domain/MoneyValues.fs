@@ -95,28 +95,24 @@ module Money =
     let currency (Money(_, currency)) = Currency.format currency
     let amount (Money(amount, _)) = amount
     let currencyValue (Money(_, currency)) = currency
-    let create amount currency = Money(amount, currency)
     let MaximumIntegerDigits = Amount.MaximumIntegerDigits
     let MaximumFractionalDigits = Amount.MaximumFractionalDigits
     let CurrencyCharacters = Currency.Characters
 
-    /// The ISO minimum never removes meaningful digits from the canonical accepted amount.
-    /// Authored trailing zeros are not a separate retained precision contract.
     let minimumDisplayScale currency =
-        Map.tryFind (Currency.format currency) CurrencyMinorUnits.all
-        |> Option.defaultValue 0
+        Map.find (Currency.format currency) CurrencyMinorUnits.all
+
+    let create amount currency =
+        let maximum = minimumDisplayScale currency
+        let value = Amount.value amount
+
+        if Decimal.Round(value, maximum) = value then
+            Ok(Money(amount, currency))
+        else
+            Error(Violation.MoneyFractionDigits maximum)
 
     let displayScale money =
-        let canonical = format money
-        let separator = canonical.IndexOf('.')
-
-        let fractional =
-            if separator < 0 then
-                0
-            else
-                canonical.Length - separator - 1
-
-        max (minimumDisplayScale (currencyValue money)) fractional
+        minimumDisplayScale (currencyValue money)
 
     let descriptor =
         {

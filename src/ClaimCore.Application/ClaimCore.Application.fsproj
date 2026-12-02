@@ -60,6 +60,7 @@
     <Compile Include="Reads/TransactionPages.fs" />
     <Compile Include="Reads/PartyStorage.fs" />
     <Compile Include="Reads/RegisterReads.fs" />
+    <Compile Include="Storage/PersonAcquisition.fs" />
     <Compile Include="Reads/AccessReads.fs" />
     <Compile Include="Reads/CaseLinkStorage.fs" />
     <Compile Include="Reads/FamilyReads.fs" />
@@ -70,7 +71,6 @@
     <Compile Include="Reads/LedgerReads.fs" />
     <Compile Include="Reads/PeopleReads.fs" />
     <Compile Include="Storage/CaseFamilyAcquisition.fs" />
-    <Compile Include="Storage/PersonAcquisition.fs" />
     <Compile Include="Execution/ExecutionEnvironment.fs" />
     <Compile Include="Storage/WriteTransaction.fs" />
     <Compile Include="Execution/Engine.fs" />

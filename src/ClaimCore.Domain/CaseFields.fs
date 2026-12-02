@@ -296,6 +296,21 @@ module GroupValues =
             | Ok _ -> None
             | Error problem -> Some(field, problem))
 
+    let internal moneyIssues (values: (BusinessField * Result<Admitted, Violation>) list) =
+        let byField = Map.ofList values
+
+        values
+        |> List.choose (fun (field, value) ->
+            match (BusinessField.describe field).Pairs, value with
+            | Some currencyField, Ok(Admitted.Amount amount) ->
+                match Map.tryFind currencyField byField with
+                | Some(Ok(Admitted.Currency currency)) ->
+                    match Money.create amount currency with
+                    | Ok _ -> None
+                    | Error violation -> Some(field, violation)
+                | _ -> None
+            | _ -> None)
+
     let admitted parsed =
         parsed
         |> List.map (fun (field, result) ->
@@ -350,7 +365,9 @@ module Registration =
 
     let claimed record =
         Option.map2
-            Money.create
+            (fun amount currency ->
+                Money.create amount currency
+                |> Result.defaultWith (fun _ -> invalidOp "Invalid admitted claimed amount."))
             (optional BusinessField.ClaimedAmount record |> Option.map FieldValue.amount)
             (optional BusinessField.ClaimedCurrency record |> Option.map FieldValue.currency)
 
@@ -375,7 +392,18 @@ module Registration =
             then
                 Error "A field requires its declared value kind."
             else
-                Ok(Registration values))
+                let members = GroupValues.items values |> Map.ofList
+
+                match
+                    Map.tryFind BusinessField.ClaimedAmount members,
+                    Map.tryFind BusinessField.ClaimedCurrency members
+                with
+                | None, None -> Ok(Registration values)
+                | Some(Admitted.Amount amount), Some(Admitted.Currency currency) ->
+                    Money.create amount currency
+                    |> Result.map (fun _ -> Registration values)
+                    |> Result.mapError (fun _ -> "Invalid claimed amount precision.")
+                | _ -> Error "A claimed amount requires a currency.")
 
     let replace members value =
         GroupValues.merge members (values value) |> create
@@ -407,7 +435,7 @@ module Registration =
             | false, true -> [ BusinessField.ClaimedAmount, Violation.TextRequired ]
             | _ -> []
 
-        let errors = GroupValues.errors admitted @ paired
+        let errors = GroupValues.errors admitted @ GroupValues.moneyIssues admitted @ paired
 
         if List.isEmpty errors then
             GroupValues.admitted admitted |> create |> Result.defaultWith invalidOp |> Ok
@@ -459,12 +487,14 @@ module Decision =
             BusinessField.PayableAmount, Admitted.Amount amount
             BusinessField.PayableCurrency, Admitted.Currency currency ],
           ([] | [ BusinessField.DecisionBasis, Admitted.Note _ ]) ->
-            Ok
+            Money.create amount currency
+            |> Result.map (fun money ->
                 {
                     Date = date
-                    Payable = Money.create amount currency
+                    Payable = money
                     Basis = basis |> List.tryHead |> Option.map (snd >> FieldValue.note)
-                }
+                })
+            |> Result.mapError (fun _ -> "Invalid payable amount precision.")
         | _ -> Error "Invalid decision members."
 
     let clearBasis decision = { decision with Basis = None }
@@ -490,7 +520,7 @@ module Decision =
 
     let internal parsePreparedWith admit prepared =
         let parsed = prepared |> GroupValues.check admit
-        let errors = GroupValues.errors parsed
+        let errors = GroupValues.errors parsed @ GroupValues.moneyIssues parsed
 
         if List.isEmpty errors then
             GroupValues.admitted parsed |> create |> Result.defaultWith invalidOp |> Ok
@@ -569,15 +599,16 @@ module Payment =
             BusinessField.PaidAmount, Admitted.Amount amount
             BusinessField.PaidCurrency, Admitted.Currency currency ] ->
             PaymentAmount.validate amount
-            |> Result.map (fun amount ->
+            |> Result.bind (fun admitted -> Money.create admitted currency)
+            |> Result.map (fun money ->
                 {
                     Date = date
-                    Money = Money.create amount currency
+                    Money = money
                     Direction = PaymentDirection.defaultValue
                     Reference = None
                     Payee = None
                 })
-            |> Result.mapError (fun _ -> "A payment amount must be positive.")
+            |> Result.mapError (fun _ -> "Invalid payment amount or currency precision.")
         | _ -> Error "Invalid payment members."
 
     let values (record: Payment) =
@@ -608,7 +639,7 @@ module Payment =
                     | value -> Ok value))
             |> GroupValues.check admit
 
-        let errors = GroupValues.errors parsed
+        let errors = GroupValues.errors parsed @ GroupValues.moneyIssues parsed
 
         if List.isEmpty errors then
             GroupValues.admitted parsed |> create |> Result.defaultWith invalidOp |> Ok

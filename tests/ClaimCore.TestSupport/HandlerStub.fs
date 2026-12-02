@@ -148,6 +148,7 @@ type internal ScriptedStore
                     Cases = Map.empty
                     HasScopedCases = false
                     HasAssignedRoles = current.IsSome
+                    RequesterStatus = None
                 }
             AssignedRoles =
                 if current.IsSome then

@@ -32,7 +32,10 @@ let private parse admit fields =
 let check inputs =
     Parsing.check (CaseParsing.values >> parse (fun _ -> Ok)) inputs
 
-let private gate = FamilyRules.active true
+let private gate =
+    CaseRules.gate true (fun state ->
+        state.Case.Value.Content
+        |> Option.exists (fun content -> content.Finance.Decision.IsNone))
 
 let availability environment state binding =
     let offered =
@@ -97,7 +100,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decideRetained
             DecisionFactsAvailable = CaseRules.contentAvailable
             Describe = PartDescriptions.family

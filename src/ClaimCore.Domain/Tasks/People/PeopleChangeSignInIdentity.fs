@@ -54,7 +54,7 @@ let private decide context environment state binding inputs =
         PersonInputs.identity kind inputs
         |> Result.bind (fun principal ->
             if principal = state.Actor.Principal then
-                Error(Refusal.People PeopleRefusal.NoChanges)
+                Error(Refusal.NoChanges)
             else
                 PersonRules.signInIdentity state principal environment
                 |> Result.bind (fun naturalKey ->
@@ -82,6 +82,6 @@ let task =
             Availability = availability
             DecisionFactsAvailable = fun _ _ -> true
             Describe = ClaimCore.Domain.Changes.PartDescriptions.person
-            Decide = decide
+            Plan = decide
             DecideRetained = decide
         }

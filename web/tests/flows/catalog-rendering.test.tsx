@@ -16,7 +16,6 @@ import {
   type RequestByEndpoint,
 } from "@contracts/client";
 import { taskForCommand } from "../../src/protocol/taskCatalog";
-import { fireEvent } from "@testing-library/react";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
 import { createPresenter } from "../../src/presentation/presenter";
 import { defaults } from "../../src/presentation/preferences";
@@ -53,8 +52,6 @@ const currentFor = (kind: ActKind): CurrentCase => {
   const seedsByAct: Partial<Record<ActKind, Record<string, InputAtom>>> = {
     "case.correct": {
       ...prefixedInputs("field:", caseFields.registration),
-      "group:registration": "KEEP",
-      "group:decision": "KEEP",
       "field:paymentDecisionDate": "2026-09-03",
       "field:payableAmount": "5",
       "field:payableCurrency": "EUR",
@@ -77,7 +74,6 @@ const currentFor = (kind: ActKind): CurrentCase => {
     undefined,
     kind === "case.correct"
       ? {
-          "group:registration": correctionChoices.registration,
           "group:decision": correctionChoices.decision,
         }
       : {},
@@ -133,7 +129,6 @@ const authorCase = (kind: ActKind) => {
       input("policyNumber", "Synthetic replacement");
       break;
     case "case.correct":
-      fireEvent.click(document.querySelector('input[name="group:registration"][value="UPDATE"]')!);
       input("policyNumber", "Synthetic correction");
       break;
     case "case.decide":
@@ -331,9 +326,7 @@ const assertAuthoredCase = (request: CaseInput) => {
       break;
     case "case.correct":
       expect(request.inputs).toMatchObject({
-        "group:registration": "UPDATE",
         "field:policyNumber": "Synthetic correction",
-        "group:decision": "KEEP",
       });
       break;
     case "case.void":

@@ -49,7 +49,7 @@ let decide context environment (state: DecisionFacts option) binding inputs =
             parse currentKind inputs
             |> Result.bind (fun command ->
                 if before.Value.Plan = Some command.Plan then
-                    Error(Refusal.Reminder ReminderRuleRefusal.NoChanges)
+                    Error(Refusal.NoChanges)
                 else
                     let admitted =
                         if
@@ -88,7 +88,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decideRetained
             DecisionFactsAvailable = ReminderRules.planAvailable
             Describe = PartDescriptions.family

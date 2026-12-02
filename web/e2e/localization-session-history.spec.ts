@@ -181,7 +181,7 @@ test("keeps exact old and new facts in the real timeline view", async ({ page })
       expectedRevision: 2,
     },
     inputs: {
-      "field:claimedAmount": "9876.5432",
+      "field:claimedAmount": "9876.54",
       "field:claimedCurrency": "EUR",
       "field:incidentDate": "2026-09-07",
       "field:receivedDate": "2026-09-08",
@@ -194,7 +194,7 @@ test("keeps exact old and new facts in the real timeline view", async ({ page })
   await event.getByRole("button", { name: "View details", exact: true }).click();
   const row = page.getByRole("dialog", { name: "View details", exact: true });
   await expect(row).toContainText("1,200.50 EUR");
-  await expect(row).toContainText("9,876.5432 EUR");
+  await expect(row).toContainText("9,876.54 EUR");
   await expect(row).toContainText("01/09/2026");
   await expect(row).toContainText("07/09/2026");
   expect(

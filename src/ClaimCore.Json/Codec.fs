@@ -63,6 +63,9 @@ module Codec =
     let variant tag constructor project fields =
         CodecUnions.variant tag constructor project fields
 
+    let variantResult tag constructor project fields =
+        CodecUnions.variantResult tag constructor project fields
+
     /// Own a tagged alternative schema independently of the enclosing union.
     let namedTaggedVariant name (source: Variant<'U>) = { source with SchemaName = Some name }
 

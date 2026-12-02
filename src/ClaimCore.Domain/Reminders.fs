@@ -182,9 +182,7 @@ type Reminder =
         }
 
 [<RequireQualifiedAccess>]
-type ReminderRuleRefusal =
-    | NotOffered of state: ReminderState
-    | NoChanges
+type ReminderRuleRefusal = NotOffered of state: ReminderState
 
 module Reminder =
     let id (value: Reminder) = value.Id

@@ -50,6 +50,13 @@ module DiagnosticCodecs =
                  |> field "maximumIntegerDigits" fst (count 1L)
                  |> field "maximumFractionalDigits" snd (count 0L))
             variant
+                (codeName (nameof Violation.MoneyFractionDigits))
+                Violation.MoneyFractionDigits
+                (function
+                | Violation.MoneyFractionDigits maximum -> Some maximum
+                | _ -> None)
+                (record id |> field "maximumFractionalDigits" id (count 0L))
+            variant
                 (codeName (nameof Violation.GrantCountRange))
                 Violation.GrantCountRange
                 (function
@@ -175,6 +182,15 @@ module DiagnosticCodecs =
             | Refusal.Access value -> Some value
             | _ -> None))
         @ [
+            variant
+                "REQUESTER_NOT_ACTIVE"
+                (AccessRefusal.RequesterNotActive >> Refusal.Access)
+                (function
+                | Refusal.Access(AccessRefusal.RequesterNotActive state) -> Some state
+                | _ -> None)
+                (record id
+                 |> actionField RecommendedAction.AskForAccess
+                 |> field "state" id (VocabularyCodec.create RequesterKind.vocabulary))
             variant
                 "NOT_AUTHORIZED"
                 (AccessRefusal.NotAuthorized >> Refusal.Access)

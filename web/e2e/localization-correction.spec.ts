@@ -33,7 +33,10 @@ const expectAuthored = (bytes: Buffer, caseId: string, modes: Modes, revision: n
   expect(authored).toMatchObject({
     task: "case.correct",
     binding: { target: { kind: "ID", caseId }, expectedRevision: revision },
-    inputs: { "group:registration": modes.registration, "group:decision": modes.decision },
+    inputs: {
+      ...(modes.registration === "UPDATE" ? { "field:claimedAmount": "1.0000" } : {}),
+      ...(modes.decision === "UPDATE" ? { "field:payableAmount": modes.payable } : {}),
+    },
   });
 };
 const expectClaimantWarning = async (field: Locator, language: "en" | "lv" | "ar") => {
@@ -82,17 +85,11 @@ const preserveChoice = async (page: Page, modes: Modes) => {
     await expect(
       page.getByRole("button", { name: ui(language, "label.reviewTitle"), exact: true }),
     ).toBeVisible();
-    for (const group of ["registration", "decision"] as const) {
-      const control = choiceGroup(page, `group:${group}`);
-      await expect(control.locator(`input[value="${modes[group]}"]`)).toBeChecked();
-      await expect(control).toHaveAccessibleName(
-        ui(
-          language,
-          group === "registration" ? "group.registration.label" : "group.decision.label",
-        ),
-      );
-      await expect(control).toHaveAccessibleDescription(correctionHint[language]);
-    }
+    const control = choiceGroup(page, "group:decision");
+    const selected = modes.decision === "CLEAR" ? "CLEAR" : "";
+    await expect(control.locator(`input[value="${selected}"]`)).toBeChecked();
+    await expect(control).toHaveAccessibleName(ui(language, "group.decision.label"));
+    await expect(control).toHaveAccessibleDescription(correctionHint[language]);
     if (modes.registration === "UPDATE") {
       await expect(page.locator('input[name="field:claimedAmount"]')).toHaveValue("1.0000");
     }
@@ -121,7 +118,7 @@ for (const status of ["CLOSED"] as const) {
         await selectLanguage(page, language);
         if (browserName === "chromium" && language === "en" && registration === "UPDATE") {
           await page.setViewportSize({ width: 1440, height: 1000 });
-          await choiceGroup(page, "group:registration").scrollIntoViewIfNeeded();
+          await page.locator('input[data-selects-fields~="policyNumber"]').scrollIntoViewIfNeeded();
           await page.screenshot({ path: testInfo.outputPath("correction-groups-en-light.png") });
         }
         const pending = await pauseJsonReply(page, "operation.preview");

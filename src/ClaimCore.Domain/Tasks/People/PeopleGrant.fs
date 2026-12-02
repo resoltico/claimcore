@@ -77,7 +77,7 @@ let task =
                 fun principal access _ -> PersonRules.permissionFor declaration principal access
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decide
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.person

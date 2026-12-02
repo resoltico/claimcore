@@ -1602,10 +1602,8 @@ let internal partialUpdatesAndPaymentPeople fixture =
         let correction =
             Map.ofList
                 [
-                    Submissions.input (InputTarget.Group RecordGroup.Registration),
-                    SubmissionValue.Text "KEEP"
-                    Submissions.input (InputTarget.Group RecordGroup.Decision),
-                    SubmissionValue.Text "UPDATE"
+
+
                     Submissions.field BusinessField.PayableAmount, SubmissionValue.Text "800.00"
                     Submissions.field BusinessField.PayableCurrency, SubmissionValue.Text "EUR"
                 ]
@@ -1671,10 +1669,8 @@ let internal partialUpdatesAndPaymentPeople fixture =
                 "case.correct"
                 (Map.ofList
                     [
-                        Submissions.input (InputTarget.Group RecordGroup.Registration),
-                        SubmissionValue.Text "KEEP"
-                        Submissions.input (InputTarget.Group RecordGroup.Decision),
-                        SubmissionValue.Text "UPDATE"
+
+
                         Submissions.field BusinessField.PaymentDecisionDate,
                         SubmissionValue.Text "9999-12-31"
                     ])

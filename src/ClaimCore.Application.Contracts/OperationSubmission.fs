@@ -845,13 +845,6 @@ module SubmissionAssembly =
         |> List.choose (fun input ->
             match input.DefaultText, input.Input with
             | Some text, _ -> Some(input.Input, SubmissionValue.Text text)
-            | None, TaskInputId.Target(InputTarget.Group _) when
-                input.Source = InputSource.Authored
-                ->
-                Some(
-                    input.Input,
-                    SubmissionValue.Text(CorrectionGroupAction.token CorrectionGroupAction.Keep)
-                )
             | _ -> None)
         |> Map.ofList
 

@@ -97,11 +97,11 @@ let tests =
                     "1.0000 EUR"
                     "The human consumer uses supplied scale"
 
-                let lower = read (money "1.2345" (JsonValue.Integer 0L)) |> CaseBuilders.accepted
+                let lower = read (money "1.23" (JsonValue.Integer 0L)) |> CaseBuilders.accepted
 
                 Expect.equal
                     (TextDescriptorValue.render (RenderingContext.forLanguage "en") lower)
-                    "1.2345 EUR"
+                    "1.23 EUR"
                     "Formatting never removes meaningful exact digits")
             testCase
                 "missing wrong typed and out of range scales are structural refusals"

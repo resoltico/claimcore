@@ -17,46 +17,73 @@ module internal AccessReads =
             Limit: int
         }
 
-    let globalReadFacts (tx: ReadTx) principal =
+    let admitRequester (tx: ReadTx) principal (view: AccessView) =
         task {
-            let! usable = Credentials.admits tx principal
-            let! facts = Projections.globalReadFacts tx.Connection principal tx.CancellationToken
+            match view.Actor with
+            | Some actor when not actor.Enabled -> return view
+            | Some _ ->
+                let! usable = Credentials.admits tx principal
 
-            return
-                if usable then
-                    facts
-                else
-                    { facts with
-                        People = AccessView.empty
-                        AssignedRoles = []
-                    }
+                return
+                    if usable then
+                        view
+                    else
+                        { AccessView.empty with
+                            RequesterStatus = Some RequesterKind.SignInRequired
+                        }
+            | None ->
+                let! association = PersonAcquisition.association tx principal None
+
+                match association with
+                | PrincipalAssociation.Former ->
+                    return
+                        { view with
+                            RequesterStatus = Some RequesterKind.FormerIdentity
+                        }
+                | PrincipalAssociation.NeverBound ->
+                    let! pending = AccessRequests.pending tx principal
+
+                    return
+                        { view with
+                            RequesterStatus =
+                                if pending then Some RequesterKind.AccessPending else None
+                        }
+                | PrincipalAssociation.Current _ ->
+                    return
+                        invalidOp
+                            "A requester without a current actor cannot have a current association."
         }
 
-    let access (tx: ReadTx) principal caseId =
+    let globalReadFacts (tx: ReadTx) principal =
         task {
-            match! Credentials.admits tx principal with
-            | false -> return AccessView.empty
-            | true ->
-                match caseId with
-                | Some id ->
-                    return! Projections.actor tx.Connection principal [ id ] tx.CancellationToken
-                | None ->
-                    return!
-                        Projections.actorWithVisibility tx.Connection principal tx.CancellationToken
+            let! facts = Projections.globalReadFacts tx.Connection principal tx.CancellationToken
+            let! people = admitRequester tx principal facts.People
+
+            return
+                { facts with
+                    People = people
+                    AssignedRoles = if people.Actor.IsSome then facts.AssignedRoles else []
+                }
         }
 
     let accessCases (tx: ReadTx) (principal, ids) =
         task {
-            match! Credentials.admits tx principal with
-            | false -> return AccessView.empty
-            | true ->
-                return!
-                    Projections.actor
-                        tx.Connection
-                        principal
-                        (List.distinct ids)
-                        tx.CancellationToken
+            let! view =
+                Projections.actor tx.Connection principal (List.distinct ids) tx.CancellationToken
+
+            return! admitRequester tx principal view
         }
+
+    let access (tx: ReadTx) principal caseId =
+        match caseId with
+        | Some id -> accessCases tx (principal, [ id ])
+        | None ->
+            task {
+                let! view =
+                    Projections.actorWithVisibility tx.Connection principal tx.CancellationToken
+
+                return! admitRequester tx principal view
+            }
 
     let assigneePage (tx: ReadTx) (query: AssigneeQuery) =
         let connection = tx.Connection

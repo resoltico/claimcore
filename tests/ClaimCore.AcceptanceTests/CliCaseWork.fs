@@ -504,10 +504,7 @@ let qualify (fixture: PublishedFixture.Fixture) =
         "correct"
         4
         [
-            "--registration"
-            "keep"
-            "--decision"
-            "update"
+
             "--payable-amount"
             "21"
             "--payable-currency"
@@ -521,12 +518,10 @@ let qualify (fixture: PublishedFixture.Fixture) =
         "correct"
         5
         [
-            "--registration"
-            "update"
+
             "--incident-description"
             paidDescription
-            "--decision"
-            "keep"
+
         ]
     |> ignore
 

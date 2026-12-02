@@ -47,8 +47,8 @@ module internal CommandControlCodecs =
             choice
                 "DismissAccessRequestControl"
                 [
-                    alternative PrincipalKind.Human PrincipalKey.MaximumHumanSubjectCharacters
-                    alternative PrincipalKind.Service PrincipalKey.MaximumServiceSubjectCharacters
+                    alternative PrincipalKind.Human PrincipalKey.MaximumSignInIdCharacters
+                    alternative PrincipalKind.Service PrincipalKey.MaximumSignInIdCharacters
                 ]
         | CommandTaskId.TerminateOwnSessions ->
             record ()

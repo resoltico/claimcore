@@ -202,6 +202,7 @@ let tests =
                             Actor = Some account
                             Installation = [ Role.Owner; Role.CaseRegistrar ]
                             HasAssignedRoles = true
+                            RequesterStatus = None
                         }
 
                     let offers =

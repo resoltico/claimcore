@@ -86,7 +86,7 @@ let private precisionAndRoundTripTests =
         "precision and round trips"
         [
             testCase "maximum amount stays exact" (fun () ->
-                let maximum = "999999999999999999.9999"
+                let maximum = "999999999999999999.99"
 
                 let claim = opening [ BusinessField.ClaimedAmount, maximum ] |> accepted
 

@@ -12,9 +12,9 @@ module internal CodecUnions =
     open CodecRecords
 
     /// A case whose payload members sit beside the tag member in one object.
-    let variant
+    let variantResult
         tag
-        (ctor: 'P -> 'U)
+        (ctor: string -> 'P -> Result<'U, Problem>)
         (tryGet: 'U -> 'P option)
         (fields: Fields<'P, 'P>)
         : Variant<'U> =
@@ -22,7 +22,8 @@ module internal CodecUnions =
             Discriminator = tag
             SchemaName = None
             Validation = fields.Validation
-            ReadCase = fun path element -> fields.ReadMembers path element |> Result.map ctor
+            ReadCase =
+                fun path element -> fields.ReadMembers path element |> Result.bind (ctor path)
             WriteCase =
                 fun value ->
                     tryGet value
@@ -30,6 +31,9 @@ module internal CodecUnions =
             CaseShape = Schema.Object(fields.MemberShapes, fields.OptionalNames)
             CaseDefinitions = fields.MemberDefinitions
         }
+
+    let variant tag ctor tryGet fields =
+        variantResult tag (fun _ payload -> Ok(ctor payload)) tryGet fields
 
     /// A case that carries nothing but its tag.
     let unitVariant tag (value: 'U) : Variant<'U> =

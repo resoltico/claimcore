@@ -871,8 +871,7 @@ let private closedFinancialExceptions () =
             "case.correct"
             (Map.ofList
                 [
-                    Submissions.input (InputTarget.Group RecordGroup.Registration),
-                    SubmissionValue.Text "KEEP"
+
                     Submissions.input (InputTarget.Group RecordGroup.Decision),
                     SubmissionValue.Text "CLEAR"
                 ])

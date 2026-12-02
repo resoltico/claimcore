@@ -185,15 +185,20 @@ module internal Engine =
             else
                 let! access = ExecutionEnvironment.requester tx context.Principal
 
-                if
-                    declaration.Exposure <> TaskExposure.Operator
-                    && not (Access.validActor context.Principal access)
-                then
-                    return
-                        Error(
-                            ExecutionStop.Refused(Refusal.Access AccessRefusal.ResourceUnavailable)
-                        )
-                else
+                let refusal =
+                    if declaration.Exposure = TaskExposure.Operator then
+                        None
+                    else
+                        AccessView.inactiveRefusal access
+                        |> Option.orElseWith (fun () ->
+                            if Access.validActor context.Principal access then
+                                None
+                            else
+                                Some(Refusal.Access AccessRefusal.ResourceUnavailable))
+
+                match refusal with
+                | Some reason -> return Error(ExecutionStop.Refused reason)
+                | None ->
                     let! existing =
                         OperationStorage.find tx.Connection tx.Cipher operation tx.CancellationToken
 

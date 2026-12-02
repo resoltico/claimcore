@@ -214,12 +214,14 @@ module RequestGate =
         task {
             match postShapeWith acceptsMedia origin maximumBytes context with
             | Error reason -> return Error reason
-            | Ok() when headerOnly && not (hasSingletonAntiforgery context) ->
-                return Error GateFailure.AntiforgeryRejected
             | Ok() ->
-                match! validateAntiforgery antiforgery context with
+                match! verifiedPrincipal configuration context with
                 | Error failure -> return Error failure
-                | Ok() -> return! verifiedPrincipal configuration context
+                | Ok _ when headerOnly && not (hasSingletonAntiforgery context) ->
+                    return Error GateFailure.AntiforgeryRejected
+                | Ok principal ->
+                    let! validated = validateAntiforgery antiforgery context
+                    return validated |> Result.map (fun () -> principal)
         }
 
     let private actorPostWith

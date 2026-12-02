@@ -133,10 +133,6 @@ let internal checkScopedAdvice fixture (actor: ServiceContext) reference =
                 HistoryAccess.Full
                 "Case-scoped full history is advised"
 
-            let _correction =
-                value.Advice.Correction
-                |> Option.defaultWith (fun () -> failtest "Correct needs choices")
-
             Expect.contains
                 value.Advice.Acts
                 (TaskId.ofLiteral "case.correct")
@@ -253,12 +249,6 @@ let internal revokedAdvice fixture =
                     )
                 )
             )
-            |> Map.add
-                (Submissions.input (InputTarget.Group RecordGroup.Registration))
-                (SubmissionValue.Text "UPDATE")
-            |> Map.add
-                (Submissions.input (InputTarget.Group RecordGroup.Decision))
-                (SubmissionValue.Text "KEEP")
 
         let pending = request fixture 35 reference 2L "case.correct" correction
 

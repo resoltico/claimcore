@@ -1,7 +1,7 @@
 namespace ClaimCore.Domain
 
 open System
-open System.Text
+open System.Text.RegularExpressions
 
 [<Struct; System.Runtime.CompilerServices.IsReadOnly>]
 type ContactText = private ContactText of PartyName
@@ -29,26 +29,34 @@ module EmailAddress =
     let descriptor = ScalarText.descriptor None (Some MaximumCharacters)
     let format (EmailAddress value) = value
 
+    let private dotAtom =
+        Regex(
+            @"\A[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*\z",
+            RegexOptions.CultureInvariant
+        )
+
+    let private domainLabel =
+        Regex(@"\A[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\z", RegexOptions.CultureInvariant)
+
     let parse (value: string) =
         let invalid = Error Violation.EmailAddressInvalid
 
-        if not (UnicodeText.isPersisted value) then
+        if String.IsNullOrEmpty value || value.Length > MaximumCharacters then
             invalid
         else
-            let count (text: string) = text.EnumerateRunes() |> Seq.length
-
             match value.Split '@' with
             | [| local; domain |] when
-                count local >= 1
-                && count local <= MaximumLocalCharacters
-                && count value <= MaximumCharacters
-                && domain.Contains '.'
-                && not (
-                    value.EnumerateRunes()
-                    |> Seq.exists (fun rune -> Rune.IsWhiteSpace rune || Rune.IsControl rune)
-                )
+                local.Length <= MaximumLocalCharacters && dotAtom.IsMatch local
                 ->
-                Ok(EmailAddress value)
+                let labels = domain.Split '.'
+
+                if
+                    labels.Length >= 2
+                    && Array.forall (fun (label: string) -> domainLabel.IsMatch label) labels
+                then
+                    Ok(EmailAddress value)
+                else
+                    invalid
             | _ -> invalid
 
 [<RequireQualifiedAccess>]

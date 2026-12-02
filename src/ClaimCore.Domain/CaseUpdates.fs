@@ -45,7 +45,8 @@ module MoneyInput =
             @ UpdateParsing.errors currencyField currency
 
         if List.isEmpty issues then
-            Ok(Money.create (UpdateParsing.value amount) (UpdateParsing.value currency))
+            Money.create (UpdateParsing.value amount) (UpdateParsing.value currency)
+            |> Result.mapError (fun violation -> [ amountField, violation ])
         else
             Error issues
 
@@ -96,7 +97,7 @@ module private UpdateFields =
             | Some value ->
                 FieldValue.parse (BusinessField.describe field).Kind value |> Result.map Some)
 
-    let admitPrepared emptyTarget admit prepared =
+    let admitPrepared admit prepared =
         let parsed =
             prepared
             |> List.map (fun (field, result) ->
@@ -112,13 +113,20 @@ module private UpdateFields =
 
         if not issues.IsEmpty then
             Error issues
-        elif List.isEmpty prepared then
-            Error [ emptyTarget, Violation.UpdateRequired ]
         else
-            parsed
-            |> List.map (fun (field, result) -> field, UpdateParsing.value result)
-            |> Map.ofList
-            |> Ok
+            let admitted =
+                parsed |> List.map (fun (field, result) -> field, UpdateParsing.value result)
+
+            let issues =
+                admitted
+                |> List.choose (fun (field, value) ->
+                    value |> Option.map (fun value -> field, Ok value))
+                |> GroupValues.moneyIssues
+
+            if List.isEmpty issues then
+                Ok(Map.ofList admitted)
+            else
+                Error issues
 
 module RegistrationUpdate =
     let changes (RegistrationUpdate fields: ValidRegistrationUpdate) = Map.toList fields
@@ -167,7 +175,7 @@ module RegistrationUpdateInput =
         UpdateFields.prepare fields
 
     let internal parsePreparedWith admit prepared =
-        UpdateFields.admitPrepared BusinessField.IncidentDate admit prepared
+        UpdateFields.admitPrepared admit prepared
         |> Result.bind (fun fields ->
             match
                 Map.tryFind BusinessField.ClaimedAmount fields,
@@ -264,7 +272,7 @@ module DecisionUpdateInput =
         values input |> Map.ofList |> UpdateFields.prepare
 
     let internal parsePreparedWith admit prepared =
-        UpdateFields.admitPrepared BusinessField.PaymentDecisionDate admit prepared
+        UpdateFields.admitPrepared admit prepared
         |> Result.map (fun fields ->
             let value field =
                 Map.tryFind field fields |> Option.flatten
@@ -282,6 +290,8 @@ module DecisionUpdateInput =
                     | Some amount, Some currency ->
                         Some(
                             Money.create (FieldValue.amount amount) (FieldValue.currency currency)
+                            |> Result.defaultWith (fun _ ->
+                                invalidOp "Invalid admitted payable amount.")
                         )
                     | None, None -> None
                     | _ -> invalidOp "A prepared decision update retains its complete money pair."

@@ -13,7 +13,12 @@ let private emailBoundaries () =
 
     accepts "example+digest@sample.test"
     accepts (String.replicate 64 "x" + "@sample.test")
-    accepts ("x@" + String.replicate 250 "b" + ".c")
+    let label = String.replicate 63 "b"
+
+    let address tail =
+        String.replicate 64 "x" + "@" + label + "." + label + "." + tail
+
+    accepts (address (String.replicate 61 "c"))
 
     for value in
         [
@@ -24,7 +29,18 @@ let private emailBoundaries () =
             "a@sample.test\r\n"
             "a\u0000@sample.test"
             String.replicate 65 "x" + "@sample.test"
-            "x@" + String.replicate 251 "b" + ".c"
+            address (String.replicate 62 "c")
+            "<a@b.c>"
+            "a@."
+            "a@b..c"
+            "a@-b.c"
+            "a@b-.c"
+            "a@b_c.d"
+            "a..b@sample.test"
+            "a.@sample.test"
+            ".a@sample.test"
+            "a@" + String.replicate 64 "b" + ".c"
+            "a\u202e@sample.test"
         ] do
         Expect.equal
             (EmailAddress.parse value)

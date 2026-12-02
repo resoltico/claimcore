@@ -81,7 +81,9 @@ let private writeSnapshot (database: PostgresFixture.Database) =
 
         Expect.equal
             reply.Outcome
-            (ExecuteResult.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (ExecuteResult.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NotRegistered)
+            ))
             "The released write snapshot still refuses the unknown caller"
 
         let! after = verified database

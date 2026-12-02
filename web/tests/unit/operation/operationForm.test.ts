@@ -23,14 +23,21 @@ const correction = (registrationChoice: string, decisionChoice: string) => {
         expectedRevision: 0,
       }),
     ),
-    "group:registration": registrationChoice,
-    "field:policyNumber": authored.registration.policyNumber,
-    "field:claimedAmount": authored.registration.claimedAmount,
-    "field:claimedCurrency": authored.registration.claimedCurrency,
-    "group:decision": decisionChoice,
-    "field:paymentDecisionDate": authored.decision.paymentDecisionDate,
-    "field:payableAmount": authored.decision.payableAmount,
-    "field:payableCurrency": authored.decision.payableCurrency,
+    ...(registrationChoice === "UPDATE"
+      ? {
+          "field:policyNumber": authored.registration.policyNumber,
+          "field:claimedAmount": authored.registration.claimedAmount,
+          "field:claimedCurrency": authored.registration.claimedCurrency,
+        }
+      : {}),
+    ...(decisionChoice === "UPDATE"
+      ? {
+          "field:paymentDecisionDate": authored.decision.paymentDecisionDate,
+          "field:payableAmount": authored.decision.payableAmount,
+          "field:payableCurrency": authored.decision.payableCurrency,
+        }
+      : {}),
+    ...(decisionChoice === "CLEAR" ? { "group:decision": "CLEAR" } : {}),
   };
   return assembleOperation(
     operationEntry({ subject: "CASE", kind: "case.correct" }),

@@ -11,7 +11,7 @@ open System
 /// https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml
 /// XML SHA256 33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff.
 /// Excludes fund-marked and X-prefixed non-national codes; retains XAF/XCD/XOF/XPF/XCG.
-/// These vocabularies do not impose per-currency minor-unit admission rules.
+/// Money uses the numeric minor units of each offered currency.
 module CodeVocabularies =
     let countryAsOf = "2026-11-13"
     let currencyAsOf = "2026-09-17"

@@ -114,6 +114,7 @@
     <Compile Include="Tasks/Case/CaseWithdrawDecision.fs" />
     <Compile Include="Tasks/Case/CaseAmendRegistration.fs" />
     <Compile Include="Tasks/Case/CaseDecide.fs" />
+    <Compile Include="Tasks/Case/CaseReviseDecision.fs" />
     <Compile Include="Tasks/Case/CaseRecordPayment.fs" />
     <Compile Include="Tasks/Case/CaseRemovePayment.fs" />
     <Compile Include="Tasks/Case/CaseCorrectPayment.fs" />

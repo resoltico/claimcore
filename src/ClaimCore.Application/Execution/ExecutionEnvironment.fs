@@ -11,11 +11,9 @@ open ClaimCore.Application.Reads
 module internal ExecutionEnvironment =
     let requester (tx: ReadTx) principal =
         task {
-            match! Credentials.admits tx principal with
-            | false -> return AccessView.empty
-            | true ->
-                let! person = PersonAcquisition.principal tx principal
-                return person |> Option.map Person.access |> AccessView.ofActor
+            let! person = PersonAcquisition.principal tx principal
+            let view = person |> Option.map Person.access |> AccessView.ofActor
+            return! AccessReads.admitRequester tx principal view
         }
 
     /// Existing identities require current authority, not fresh decision facts or child projections.

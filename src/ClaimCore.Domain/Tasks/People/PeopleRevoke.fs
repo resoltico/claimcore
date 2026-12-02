@@ -60,7 +60,13 @@ let availability environment (state: Person option) binding =
                 |> Seq.toList)
             |> Set.ofList
 
-    { offered with Selections = selections }
+    if state |> Option.exists (fun person -> person.Grants.IsEmpty) then
+        { offered with
+            Applicable = false
+            Blocked = offered.Blocked |> Option.orElse (Some Refusal.NoChanges)
+        }
+    else
+        { offered with Selections = selections }
 
 let decide context environment (state: Person option) binding inputs =
     PersonRules.admit
@@ -74,14 +80,12 @@ let decide context environment (state: Person option) binding inputs =
         |> Result.bind (fun command ->
             PersonRules.resolveGrant environment command.Grant
             |> Result.bind (fun grant ->
-                // Revoking an absent grant is accepted; active-grant admission does not apply here.
-                let protectedOwner =
+                TaskChanges.requireEffect (Map.containsKey grant state.Grants)
+                |> Result.bind (fun () ->
                     if grant.Role = Role.Owner && grant.Scope = Scope.Installation then
                         PersonRules.protectOwner environment state
                     else
-                        Ok()
-
-                protectedOwner
+                        Ok())
                 |> Result.map (fun () ->
                     [
                         PersonRules.change
@@ -102,7 +106,7 @@ let task =
                 fun principal access _ -> PersonRules.permissionFor declaration principal access
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decide
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.person

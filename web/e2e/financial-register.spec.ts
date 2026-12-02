@@ -61,8 +61,8 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
 
   const marker = `FINANCE-${randomUUID().slice(0, 8)}`;
   const day = (value: string) => `2026-08-${value}`;
-  const ceiling = "999999999999999999.9999";
-  const almost = "999999999999999999.9998";
+  const ceiling = "999999999999999999.99";
+  const almost = "999999999999999999.98";
   const booked = async (command: RequestByEndpoint["operation.execute"]) => {
     const preview = await workRequest(page, "operation.preview", command, access);
     expect(preview.outcome.kind).toBe("REVIEWED");
@@ -361,17 +361,10 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   );
   await check("10", 1, "0", 1, day("05"));
   await expectHeadline(a, "OVERPAID", "Overpaid");
-  const usd = await transfer(a, "06", "1.2345", "USD", [["USD", null, "1.2345"]]);
-  await check("10", 1, "0", 1, day("06"), { USD: "1.2345" });
-  const returned = await transfer(
-    a,
-    "07",
-    "12.0001",
-    "EUR",
-    [["EUR", "10", "-2.0001"]],
-    "RETURNED",
-  );
-  await check("-2.0001", 1, "0", 1, day("07"), { USD: "1.2345" });
+  const usd = await transfer(a, "06", "1.23", "USD", [["USD", null, "1.23"]]);
+  await check("10", 1, "0", 1, day("06"), { USD: "1.23" });
+  const returned = await transfer(a, "07", "12.01", "EUR", [["EUR", "10", "-2.01"]], "RETURNED");
+  await check("-2.01", 1, "0", 1, day("07"), { USD: "1.23" });
   const cross = mintOperationId();
   const corrected = await change(
     a,
@@ -381,13 +374,13 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       binding: { ...binding(a), paymentId: returned },
       inputs: {
         "field:paymentDate": day("08"),
-        "field:paidAmount": "1.2345",
+        "field:paidAmount": "1.23",
         "field:paidCurrency": "USD",
       },
     },
     [
-      ["EUR", "-2.0001", "10"],
-      ["USD", "1.2345", "0"],
+      ["EUR", "-2.01", "10"],
+      ["USD", "1.23", "0"],
     ],
   );
   expect(
@@ -487,13 +480,13 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
     "CORRECTION_NO_CHANGES",
   );
 
-  const jpy = await transfer(a, "11", "7.0001", "JPY", [["JPY", null, "7.0001"]]);
-  await check("10", 1, "0", 1, day("11"), { JPY: "7.0001", USD: "0" });
-  await remove(a, jpy, [["JPY", "7.0001", null]]);
+  const jpy = await transfer(a, "11", "7", "JPY", [["JPY", null, "7"]]);
+  await check("10", 1, "0", 1, day("11"), { JPY: "7", USD: "0" });
+  await remove(a, jpy, [["JPY", "7", null]]);
   await check("10", 1, "0", 1, day("08"), { USD: "0" });
-  await remove(a, usd, [["USD", "0", "-1.2345"]]);
-  await check("10", 1, "0", 1, day("08"), { USD: "-1.2345" });
-  await remove(a, cross, [["USD", "-1.2345", null]]);
+  await remove(a, usd, [["USD", "0", "-1.23"]]);
+  await check("10", 1, "0", 1, day("08"), { USD: "-1.23" });
+  await remove(a, cross, [["USD", "-1.23", null]]);
   await check("10", 1, "0", 1, day("05"));
 
   for (const invalid of ["1000000000000000000", "0.00001", "0"]) {
@@ -512,18 +505,18 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
     );
   }
   await transfer(b, "02", almost, "EUR", [["EUR", null, almost]]);
-  await check("1000000000000000009.9998", 2, "0", 1, day("05"));
+  await check("1000000000000000009.98", 2, "0", 1, day("05"));
   await expect((await detail(b)).locator("meter")).toHaveCount(0);
   await decide(b, ceiling);
-  await check("1000000000000000009.9998", 2, ceiling, 2, day("05"));
+  await check("1000000000000000009.98", 2, ceiling, 2, day("05"));
   const near = await detail(b);
-  const caption = "Net paid 999,999,999,999,999,999.9998 EUR of 999,999,999,999,999,999.9999 EUR";
+  const caption = "Net paid 999,999,999,999,999,999.98 EUR of 999,999,999,999,999,999.99 EUR";
   await expect(near.locator("meter")).toHaveCount(1);
   await expect(near.getByRole("meter", { name: caption })).toHaveAttribute("value", "999");
   await expect(near.locator("meter")).toHaveAttribute("max", "1000");
   expect(run("get", b.reference, "--format", "text")).toContain(caption);
-  await transfer(b, "09", "0.0001", "EUR", [["EUR", almost, ceiling]]);
-  await check("1000000000000000009.9999", 2, ceiling, 2, day("05"));
+  await transfer(b, "09", "0.01", "EUR", [["EUR", almost, ceiling]]);
+  await check("1000000000000000009.99", 2, ceiling, 2, day("05"));
   await expectHeadline(b, "PAYABLE_COVERED", "Payable covered");
   const covered = page.locator(".case-detail");
   await expect(covered.locator("meter")).toHaveCount(1);
@@ -531,15 +524,15 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   await expect(
     covered.locator(".case-stage-list").getByText("Payable covered", { exact: true }),
   ).toBeVisible();
-  await transfer(b, "10", ceiling, "EUR", [["EUR", ceiling, "1999999999999999999.9998"]]);
-  await check("2000000000000000009.9998", 2, ceiling, 2, day("05"));
+  await transfer(b, "10", ceiling, "EUR", [["EUR", ceiling, "1999999999999999999.98"]]);
+  await check("2000000000000000009.98", 2, ceiling, 2, day("05"));
   await expect((await detail(b)).locator("meter")).toHaveCount(0);
   const activity = run("timeline", a.reference, "--format", "csv", "--all");
-  expect(activity).toContain(",netPaid,10,-2.0001,EUR,EUR\r\n");
+  expect(activity).toContain(",netPaid,10,-2.01,EUR,EUR\r\n");
   expect(activity).toContain(",'=synthetic,,\r\n");
 
   await decide(c, ceiling);
-  await transfer(c, "09", "0.0001", "EUR", [["EUR", null, "0.0001"]]);
+  await transfer(c, "09", "0.01", "EUR", [["EUR", null, "0.01"]]);
   const smallest = await detail(c);
   await expect(smallest.locator("meter")).toHaveCount(1);
   await expect(smallest.getByRole("meter", { name: /Net paid 0\.0001 EUR/u })).toHaveAttribute(

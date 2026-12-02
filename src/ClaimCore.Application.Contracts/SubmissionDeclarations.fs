@@ -139,17 +139,3 @@ module SubmissionDeclarations =
 
     let fixedSeed (input: TaskInputDeclaration) =
         input.Source = InputSource.Authored && input.Mode <> TaskInputMode.Update
-
-    /// Correction fields are authored only while their declared group is explicitly updated.
-    let activation (inputs: TaskInputDeclaration list) (input: TaskInputDeclaration) =
-        match input.Input with
-        | TaskInputId.Target(InputTarget.Field field) ->
-            (BusinessField.describe field).Group
-            |> Option.bind (fun group ->
-                let group = TaskInputId.Target(InputTarget.Group group)
-
-                if inputs |> List.exists (fun declared -> declared.Input = group) then
-                    Some(group, CorrectionGroupAction.token CorrectionGroupAction.Update)
-                else
-                    None)
-        | _ -> None

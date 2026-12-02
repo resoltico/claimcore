@@ -76,8 +76,7 @@ let caseAdvice state =
                 Reason = Refusal.Case(CaseRefusal.NotOffered headline)
             })
 
-    CaseAdvice.create [] None HistoryAccess.None blocked
-    |> Result.defaultWith invalidOp
+    CaseAdvice.create [] HistoryAccess.None blocked |> Result.defaultWith invalidOp
 
 let caseListPage page =
     {

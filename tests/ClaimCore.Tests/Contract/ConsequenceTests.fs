@@ -14,6 +14,7 @@ let private acts =
         (TaskId.ofLiteral "case.amendRegistration"), Consequence.Routine
         (TaskId.ofLiteral "case.correct"), Consequence.Routine
         (TaskId.ofLiteral "case.decide"), Consequence.Routine
+        (TaskId.ofLiteral "case.reviseDecision"), Consequence.Routine
         (TaskId.ofLiteral "case.withdrawDecision"), Consequence.Routine
         (TaskId.ofLiteral "case.recordPayment"), Consequence.Routine
         (TaskId.ofLiteral "case.removePayment"), Consequence.Routine

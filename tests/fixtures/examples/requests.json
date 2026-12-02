@@ -423,13 +423,11 @@
           "expectedRevision": 1
         },
         "inputs": {
-          "group:registration": "UPDATE",
           "field:incidentDate": "2026-01-01",
           "field:receivedDate": "2026-01-01",
           "field:incidentCountry": "LV",
           "field:claimedAmount": "0",
           "field:claimedCurrency": "EUR",
-          "group:decision": "UPDATE",
           "field:paymentDecisionDate": "2026-01-01",
           "field:payableAmount": "0",
           "field:payableCurrency": "EUR",
@@ -546,13 +544,11 @@
           "expectedRevision": 1
         },
         "inputs": {
-          "group:registration": "UPDATE",
           "field:incidentDate": "2026-01-01",
           "field:receivedDate": "2026-01-01",
           "field:incidentCountry": "LV",
           "field:claimedAmount": "0",
           "field:claimedCurrency": "EUR",
-          "group:decision": "UPDATE",
           "field:paymentDecisionDate": "2026-01-01",
           "field:payableAmount": "0",
           "field:payableCurrency": "EUR",

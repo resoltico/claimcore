@@ -144,6 +144,9 @@ workload and host capacity.
 
 ## Install a fresh register
 
+Earlier development format-14 stores require a fresh installation. The public format number
+remains 14 and the installation identity distinguishes the new baseline.
+
 Use matching service, browser and CLI builds. Initialize an empty database with the current
 [SQL baseline](../db/baseline.sql) and provision a matching independent [recovery
 witness](../db/witness.sql). The service and owner commands check the exact

@@ -180,13 +180,13 @@ let tests =
                         "Noneditable update hint stays dormant"
 
                     let correction = declaration "case.correct"
-                    let group = TaskInputId.Target(InputTarget.Group RecordGroup.Registration)
-                    let explicit = Map.ofList [ group, SubmissionValue.Text "UPDATE" ]
+                    let group = TaskInputId.Target(InputTarget.Group RecordGroup.Decision)
+                    let explicit = Map.ofList [ group, SubmissionValue.Text "CLEAR" ]
 
                     Expect.equal
                         (SubmissionAssembly.withDefaults correction explicit |> Map.find group)
-                        (SubmissionValue.Text "UPDATE")
-                        "Explicit authored default selection wins")
+                        (SubmissionValue.Text "CLEAR")
+                        "An explicit clear is retained")
             testCase
                 "invalid bound operation control returns a codec problem without throwing"
                 (fun () ->

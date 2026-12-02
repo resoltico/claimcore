@@ -166,13 +166,7 @@ let tests =
                             5
                             3L
                             "case.correct"
-                            (values [ BusinessField.PolicyNumber, InputValue.Null ]
-                             |> Map.add
-                                 (TaskInputId.Target(InputTarget.Group RecordGroup.Registration))
-                                 (InputValue.Text "UPDATE")
-                             |> Map.add
-                                 (TaskInputId.Target(InputTarget.Group RecordGroup.Decision))
-                                 (InputValue.Text "KEEP"))
+                            (values [ BusinessField.PolicyNumber, InputValue.Null ])
                             (Some decided)
 
                     Expect.isNone

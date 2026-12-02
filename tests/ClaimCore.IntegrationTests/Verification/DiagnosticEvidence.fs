@@ -240,15 +240,14 @@ let internal stateScenarios () =
             )
         )
 
-    let correct registrationChoice decisionChoice fields =
-        "case.correct",
-        fields
-        |> Map.add
-            (Submissions.input (InputTarget.Group RecordGroup.Registration))
-            (SubmissionValue.Text registrationChoice)
-        |> Map.add
-            (Submissions.input (InputTarget.Group RecordGroup.Decision))
-            (SubmissionValue.Text decisionChoice)
+    let correct fields = "case.correct", fields
+
+    let clearDecision =
+        Map.ofList
+            [
+                Submissions.input (InputTarget.Group RecordGroup.Decision),
+                SubmissionValue.Text "CLEAR"
+            ]
 
     let registration =
         Submissions.updates (
@@ -263,8 +262,8 @@ let internal stateScenarios () =
         [ closed ], closed
         [ closed ], decided
         [ decided ], ("case.amendRegistration", registration)
-        [ decided ], correct "UPDATE" "KEEP" registration
-        [ closed ], correct "KEEP" "CLEAR" Map.empty
+        [ decided ], correct registration
+        [ closed ], correct clearDecision
         [ voided ], payment
         [],
         ("case.removePayment",
@@ -283,7 +282,7 @@ let internal stateScenarios () =
                  Submissions.input InputTarget.Reason, SubmissionValue.Text "Synthetic reason"
              ])
         [ "case.erase", Map.empty ], closed
-        [ decided; payment ], correct "KEEP" "UPDATE" (decisionUpdate decision)
+        [ decided; payment ], correct (decisionUpdate decision)
     ]
 
 let internal stateEvidence () =

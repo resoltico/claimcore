@@ -385,29 +385,9 @@ let private terminalDataBoundaries () =
         + string (char 0x85)
         + "\u202Ename"
 
-    let principal =
-        PrincipalKey.human "https://issuer.example/" dangerous
-        |> Result.defaultWith (fun _ ->
-            failtest "Terminal rendering must not tighten identity admission")
-
-    let actor: Actor =
-        {
-            ActorId =
-                ActorId.create (System.Guid.Parse "10000000-0000-7000-8000-000000000003")
-                |> Option.get
-            Principal = principal
-            Enabled = true
-            Profile = None
-        }
-
     for language in LocalizationPolicy.languages do
         for text in
             [
-                ViewText.render
-                    (RenderingContext.forLanguage language)
-                    (PeopleScreen.actor (ActorReviewItem.ofActor [] actor)
-                     |> ScreenEntries.factScreen)
-                |> String.concat "\n"
                 ReplyTextFormat.displayed (RenderingContext.forLanguage language) (Some dangerous)
                 UsageText.render language [] [ UsageError.ExtraOperand dangerous ]
             ] do
@@ -415,11 +395,6 @@ let private terminalDataBoundaries () =
             Expect.isFalse (text.Contains('\r')) "Data cannot overwrite a line"
             Expect.isFalse (text.Contains('\b')) "Data cannot erase text"
             Expect.isFalse (text.Contains('\u202E')) "Data cannot reverse its visible identity"
-
-    Expect.equal
-        (PrincipalKey.parts principal |> fun (_, _, subject) -> subject)
-        dangerous
-        "Stored identity remains exact"
 
 [<Tests>]
 let tests =
@@ -433,7 +408,7 @@ let tests =
                 "terminal encoding escapes controls but preserves Arabic and joining"
                 terminalEscapeProfile
             testCase
-                "terminal data boundaries escape admitted identity and usage controls"
+                "terminal data boundaries escape reply and usage controls"
                 terminalDataBoundaries
             testCase
                 "invisible supplementary and joining scalars have explicit identities"

@@ -13,7 +13,7 @@ open ClaimCore.Application.Verification
 open ClaimCore.TestSupport.StoreFixtures
 
 let private token = CancellationToken.None
-let private maximum = "999999999999999999.9999"
+let private maximum = "999999999999999999.99"
 
 let private execute fixture owner number reference revision taskName values =
     task {
@@ -104,7 +104,7 @@ let private setup fixture =
                 {
                     Reference = "TRIAGE-C"
                     Notification = "2026-08-02"
-                    Amount = "0.0001"
+                    Amount = "0.01"
                     Currency = "USD"
                 }
 
@@ -246,12 +246,12 @@ let internal exactTotals fixture =
 
         Expect.equal
             (totals (all.Rows |> List.choose _.Claimed))
-            [ "EUR", "1999999999999999999.9998"; "USD", "0.0001" ]
+            [ "EUR", "1999999999999999999.98"; "USD", "0.01" ]
             "Exact per-currency sums retain voided amounts and exclude erased amounts"
 
         Expect.equal
             (totals (all.Rows |> List.choose _.Payable))
-            [ "EUR", "1999999999999999999.9998" ]
+            [ "EUR", "1999999999999999999.98" ]
             "No decimal overflow or currency conversion"
 
         let! active =
@@ -265,7 +265,7 @@ let internal exactTotals fixture =
 
         Expect.equal
             (totals (active.Rows |> List.choose _.Claimed))
-            [ "EUR", maximum; "USD", "0.0001" ]
+            [ "EUR", maximum; "USD", "0.01" ]
             "Facets are not self-excluding"
 
         let mine =
@@ -500,7 +500,7 @@ let internal assignmentExcludesForbiddenRoles fixture =
 
         Expect.equal
             (totals (filtered.Rows |> List.choose _.Claimed))
-            [ "USD", "0.0001" ]
+            [ "USD", "0.01" ]
             "Only the valid opened case contributes"
 
         let! visible = summary viewer CaseListFilter.empty<string>

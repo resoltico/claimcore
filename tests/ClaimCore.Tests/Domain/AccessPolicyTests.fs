@@ -49,10 +49,24 @@ let private matrix () =
         Expect.isNone (Role.parse token) "Unsupported role names refuse"
 
 let private invalidPrincipals () =
-    for value in [ String([| char 0xD800 |]); "a\u0000b"; "a﷐b"; "a￿b" ] do
-        Expect.isError
-            (PrincipalKey.human "https://issuer.example/" value)
-            "Identity text has permanent Unicode bounds"
+    for admit in [ PrincipalKey.human; PrincipalKey.service ] do
+        for value in [ "!"; "exact subject"; String.replicate 255 "~" ] do
+            Expect.isOk (admit "https://issuer.example/" value) "Printable ASCII sign-in ID"
+
+        for value in
+            [
+                String([| char 0xD800 |])
+                "a\u0000b"
+                "a﷐b"
+                "a￿b"
+                "a\tb"
+                " leading"
+                "trailing "
+                ""
+                "résumé"
+                String.replicate 256 "x"
+            ] do
+            Expect.isError (admit "https://issuer.example/" value) "Invalid sign-in ID"
 
 let private invalidActors () =
     Expect.isNone

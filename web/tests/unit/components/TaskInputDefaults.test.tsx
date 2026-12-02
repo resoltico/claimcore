@@ -26,10 +26,10 @@ const selected = (container: HTMLElement) =>
     ),
   ].map((input) => input.value);
 
-it("displays the generated missing correction-group default without acquiring authored changes", () => {
+it("leaves the decision unchanged without acquiring a correction", () => {
   const props = correction({});
   const view = render(<TaskInputs {...props} />);
-  expect(selected(view.container)).toEqual(["KEEP"]);
+  expect(selected(view.container)).toEqual([""]);
   expect(props.onChange).not.toHaveBeenCalled();
   expect(props.onFieldsChange).not.toHaveBeenCalled();
   expect(props.values).toEqual({});
@@ -39,23 +39,20 @@ it.each(["", null, "INVALID", 0, false] satisfies ReadonlyArray<FormValue>)(
   (value) => {
     const props = correction({ "group:decision": value });
     const view = render(<TaskInputs {...props} />);
-    expect(selected(view.container)).toEqual([]);
+    expect(selected(view.container)).toEqual(value === "" || value === null ? [""] : []);
     expect(props.onChange).not.toHaveBeenCalled();
     expect(props.onFieldsChange).not.toHaveBeenCalled();
     expect(props.values).toEqual({ "group:decision": value });
   },
 );
-it.each(["KEEP", "UPDATE", "CLEAR"] as const)(
-  "retains explicit supported correction choice %s",
-  (value) => {
-    const props = correction({ "group:decision": value });
-    const view = render(<TaskInputs {...props} />);
-    expect(selected(view.container)).toEqual([value]);
-    expect(props.onChange).not.toHaveBeenCalled();
-  },
-);
-it("keeps UPDATE seeds dormant while a group is explicitly selected", () => {
-  const props = correction({ "group:decision": "UPDATE" });
+it.each(["CLEAR"] as const)("retains explicit supported correction choice %s", (value) => {
+  const props = correction({ "group:decision": value });
+  const view = render(<TaskInputs {...props} />);
+  expect(selected(view.container)).toEqual([value]);
+  expect(props.onChange).not.toHaveBeenCalled();
+});
+it("keeps UPDATE seeds dormant while no field was authored", () => {
+  const props = correction({});
   const view = render(
     <TaskInputs
       {...props}
@@ -70,10 +67,10 @@ it("keeps UPDATE seeds dormant while a group is explicitly selected", () => {
       )}
     />,
   );
-  expect(selected(view.container)).toEqual(["UPDATE"]);
+  expect(selected(view.container)).toEqual([""]);
   expect(view.container.querySelector('[name="field:payableAmount"]')).toBeNull();
   expect(props.onFieldsChange).not.toHaveBeenCalled();
-  expect(props.values).toEqual({ "group:decision": "UPDATE" });
+  expect(props.values).toEqual({});
 });
 it("leaves grant scope unset when adding an editable collection row", async () => {
   const changed = vi.fn<(input: string, value: FormValue) => void>();

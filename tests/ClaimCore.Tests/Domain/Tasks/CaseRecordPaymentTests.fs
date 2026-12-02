@@ -51,7 +51,7 @@ let tests =
                             environment
                             (Some(DecisionFacts.fromReplay state))
                             (caseBinding state)
-                            (paymentInputs "2026-02-02" "25.1234" "EUR")
+                            (paymentInputs "2026-02-02" "25.12" "EUR")
                         |> accepted
 
                     Expect.equal
@@ -64,7 +64,7 @@ let tests =
 
                     Expect.equal
                         (ClaimCore.TestSupport.CaseFixtures.netPaid "EUR" finance)
-                        "25.1234"
+                        "25.12"
                         "No decimal loss"
 
                     Expect.equal finance.PaymentCount 1L "One active entry"
@@ -74,7 +74,7 @@ let tests =
                          |> Map.find (operation 3)
                          |> _.Value.Entry
                          |> Option.map (PaymentEntry.amount >> Amount.value))
-                        (Some 25.1234M)
+                        (Some 25.12M)
                         "Accepted entry values")
             testCase "active payment count may cross fifty and each effect stays bounded" (fun () ->
                 let after =

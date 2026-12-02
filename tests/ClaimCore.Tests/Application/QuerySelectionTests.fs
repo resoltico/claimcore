@@ -34,7 +34,7 @@ let private peopleAndCursor () =
             DomainInputs.workBasis
             (ClaimCore.TestSupport.Inputs.caseListPage (page))
             read)
-        (Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+        (Error(Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)))
         "Visibility precedes token parsing"
 
     Expect.equal
@@ -48,7 +48,7 @@ let private peopleAndCursor () =
                 Limit = page.Limit
             }
             read)
-        (Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+        (Error(Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)))
         "People precedes token parsing"
 
     Expect.equal
@@ -117,13 +117,10 @@ let private peopleAndCursor () =
             grants
             ungranted
             view)
-        (Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+        (Error(Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)))
         "Grant review needs installation people"
 
-    Expect.equal
-        (Advice.views owner ungranted)
-        [ View.Operations ]
-        "A valid ungranted actor retains recovery without business or people views"
+    Expect.equal (Advice.views owner ungranted) [] "A roleless account has no actor views"
 
     Expect.isEmpty (Advice.installationOffers owner ungranted) "Context carries no implied offers"
 
@@ -321,7 +318,7 @@ let private context () =
                 Limit = 50
             }
             scoped)
-        (Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+        (Error(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadAccess)))
         "Scoped audit cannot enumerate installation actors"
 
     Expect.isTrue

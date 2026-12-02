@@ -14,6 +14,7 @@ module Registry =
             ClaimCore.Domain.Tasks.Case.AmendRegistration.task
             ClaimCore.Domain.Tasks.Case.Correct.task
             ClaimCore.Domain.Tasks.Case.Decide.task
+            ClaimCore.Domain.Tasks.Case.ReviseDecision.task
             ClaimCore.Domain.Tasks.Case.WithdrawDecision.task
             ClaimCore.Domain.Tasks.Case.RecordPayment.task
             ClaimCore.Domain.Tasks.Case.RemovePayment.task

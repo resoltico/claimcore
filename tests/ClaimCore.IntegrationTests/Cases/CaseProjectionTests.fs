@@ -203,7 +203,7 @@ let private projectionFields: CaseFields =
                     [
                         BusinessField.PolicyNumber, ("Synthetic claimant")
                         BusinessField.InsurerClaimReference, ("Synthetic insurer")
-                        BusinessField.ClaimedAmount, ("1234.5678")
+                        BusinessField.ClaimedAmount, ("1234.56")
                     ]
                     (DomainInputs.registration)
             )
@@ -215,10 +215,10 @@ let private projectionFields: CaseFields =
                             BusinessField.PaymentDecisionDate,
                             Admitted.Date(CaseFixtures.date "2026-08-04")
                             BusinessField.PayableAmount,
-                            Admitted.Amount(Money.amount (CaseFixtures.money "987.6543" "USD"))
+                            Admitted.Amount(Money.amount (CaseFixtures.money "987.65" "USD"))
                             BusinessField.PayableCurrency,
                             Admitted.Currency(
-                                Money.currencyValue (CaseFixtures.money "987.6543" "USD")
+                                Money.currencyValue (CaseFixtures.money "987.65" "USD")
                             )
                         ]
                 ))
@@ -228,7 +228,7 @@ let private projectionFields: CaseFields =
                         (DomainInputs.paymentFrom
                             [
                                 BusinessField.PaymentDate, "2026-08-05"
-                                BusinessField.PaidAmount, "987.6543"
+                                BusinessField.PaidAmount, "987.65"
                                 BusinessField.PaidCurrency, "USD"
                             ])
                 ]
@@ -277,9 +277,9 @@ let private projectionBindings () =
                 "responsible_actor", box DBNull.Value
                 "follow_up", box DBNull.Value
                 "deadline_due", box DBNull.Value
-                "claimed_amount", box "1234.5678"
+                "claimed_amount", box "1234.56"
                 "claimed_currency", box "EUR"
-                "payable_amount", box "987.6543"
+                "payable_amount", box "987.65"
                 "payable_currency", box "USD"
                 "payment_review", box false
                 "outcome", box "SETTLED"

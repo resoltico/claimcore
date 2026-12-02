@@ -65,7 +65,7 @@ let tests =
                     let date = TaskInputId.Target(InputTarget.Field BusinessField.PaymentDate)
 
                     let advice =
-                        CaseAdvice.create offered None HistoryAccess.None blocked
+                        CaseAdvice.create offered HistoryAccess.None blocked
                         |> required
                         |> CaseAdvice.withOffers
                             [

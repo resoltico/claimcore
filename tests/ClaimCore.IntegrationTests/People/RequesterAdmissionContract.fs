@@ -347,7 +347,7 @@ let internal lifecycle fixture =
 
         acceptedPeople turnedOff
 
-        for caller in [ principal "unknown-input-caller"; disabled ] do
+        for caller in [ principal "unknown-input-caller"; disabled; roleless ] do
             let current = core fixture caller
 
             for label, query in reads fixture current do
@@ -355,7 +355,7 @@ let internal lifecycle fixture =
 
                 Expect.equal
                     actual
-                    "RESOURCE_UNAVAILABLE"
+                    "REQUESTER_NOT_ACTIVE"
                     (label + " must hide business validation from unavailable callers")
 
             for input in malformedWrites fixture do
@@ -363,7 +363,7 @@ let internal lifecycle fixture =
 
                 Expect.equal
                     actual
-                    "RESOURCE_UNAVAILABLE"
+                    "REQUESTER_NOT_ACTIVE"
                     "Unavailable execute caller receives no business input detail"
 
                 let! reply = Service.previewSubmission current input token
@@ -371,7 +371,7 @@ let internal lifecycle fixture =
 
                 Expect.equal
                     actual
-                    "RESOURCE_UNAVAILABLE"
+                    "REQUESTER_NOT_ACTIVE"
                     "Unavailable preview caller receives no business input detail"
 
             for operation in [ id fixture 80200; Guid.Empty ] do
@@ -380,7 +380,7 @@ let internal lifecycle fixture =
 
                 Expect.equal
                     actual
-                    "RESOURCE_UNAVAILABLE"
+                    "REQUESTER_NOT_ACTIVE"
                     "Both absent valid and empty IDs retain requester privacy"
 
         for label, query in reads fixture owner do
@@ -402,20 +402,6 @@ let internal lifecycle fixture =
             let! actual = code (Task.FromResult preview.Outcome)
             Expect.equal actual "INVALID_INPUT" "Enabled preview retains the same input diagnostics"
 
-        let roleless = core fixture roleless
-        let! empty = Service.operationGet roleless { OperationId = Guid.Empty } token
-        let! actual = code (Task.FromResult empty.Outcome)
-
-        Expect.equal
-            actual
-            "INVALID_INPUT"
-            "A valid enabled roleless caller retains own recovery validation"
-
-        let! pending = Service.operationGet roleless { OperationId = id fixture 80201 } token
-
-        match pending.Outcome with
-        | Outcome.Succeeded(OperationLookupResult.Pending _) -> ()
-        | other -> failtestf "Roleless fresh absence must remain pending: %A" other
 
     }
 

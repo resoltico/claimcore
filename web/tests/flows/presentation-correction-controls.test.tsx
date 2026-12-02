@@ -36,12 +36,9 @@ const paidCase: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
-      [...registrationInputs, ...decisionInputs, "group:registration", "group:decision"],
+      [...registrationInputs, ...decisionInputs, "group:decision"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -109,13 +106,9 @@ it.each(["en", "lv", "ar"])("submits machine correction modes in %s", async (lan
       current: paidCase,
     }),
   );
-  const registration = document.querySelector<HTMLSelectElement>(
-    '[role="radiogroup"][id="field-group:registration"]',
-  )!;
   const decisionControls = document.querySelector<HTMLSelectElement>(
     '[role="radiogroup"][id="field-group:decision"]',
   )!;
-  await chooseOption(user, registration, "UPDATE");
   await chooseOption(user, decisionControls, "CLEAR");
   selectFact("claimedAmount");
   const amount = document.querySelector<HTMLInputElement>(
@@ -125,7 +118,6 @@ it.each(["en", "lv", "ar"])("submits machine correction modes in %s", async (lan
   await user.type(amount, "1.0000");
   for (const next of ["ar", "lv", "en"]) {
     await setEditorLanguage(user, next);
-    expect(selectedOption(registration)).toBe("UPDATE");
     expect(selectedOption(decisionControls)).toBe("CLEAR");
     expect(amount).toHaveValue("1.0000");
     expect(globalThis.fetch).not.toHaveBeenCalled();
@@ -137,7 +129,6 @@ it.each(["en", "lv", "ar"])("submits machine correction modes in %s", async (lan
   expect({ task: draftAt(0).task, inputs: draftAt(0).inputs }).toMatchObject({
     task: "case.correct",
     inputs: {
-      "group:registration": "UPDATE",
       "field:claimedAmount": "1.0000",
       "field:claimedCurrency": "EUR",
       "group:decision": "CLEAR",

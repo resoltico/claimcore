@@ -116,10 +116,11 @@ let private replace today entry ((date, amount, currency), (direction, reference
 
         let previousMoney = PaymentEntry.money entry
 
-        let money =
+        let! money =
             Money.create
                 (defaultArg amount (Money.amount previousMoney))
                 (defaultArg currency (Money.currencyValue previousMoney))
+            |> Parsing.at (InputTarget.Field BusinessField.PaidAmount)
 
         return
             PaymentEntry.create
@@ -174,7 +175,7 @@ let decide context environment (state: DecisionFacts option) binding inputs =
 
             do!
                 if replacement = entry then
-                    Error(Rejection.Refused(Refusal.Case CaseRefusal.CorrectionNoChanges))
+                    Error(Rejection.Refused(Refusal.NoChanges))
                 else
                     Ok()
 
@@ -278,7 +279,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decideRetained
             DecisionFactsAvailable = RemovePayment.decisionFactsAvailable
             Describe = PartDescriptions.family

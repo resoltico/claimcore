@@ -421,6 +421,7 @@ let mutationSummary =
         let payable =
             PresentedValue.money (
                 Money.create (Amount.parse "100" |> accepted) (Currency.parse "EUR" |> accepted)
+                |> accepted
             )
 
         let table =

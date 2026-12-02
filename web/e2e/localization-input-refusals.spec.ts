@@ -38,7 +38,7 @@ const forgedCorrection = async (page: Page, reference: string) => {
         },
         expectedRevision: 2,
       },
-      inputs: { "group:registration": "KEEP", "group:decision": "CLEAR" },
+      inputs: { "group:decision": "CLEAR" },
     }),
   });
   expect(reply.status).toBe(200);
@@ -158,11 +158,8 @@ for (const language of ["en", "lv", "ar"] as const) {
     await expect(page.getByRole("dialog").locator("[data-open-settings]")).toBeVisible();
     await selectLanguage(page, language);
     const mode = page.locator('input[type="radio"][name="group:decision"]');
-    await expect(mode).toHaveCount(1);
-    await expect(mode).toHaveValue("KEEP");
-    await expect(mode).toBeChecked();
+    await expect(mode).toHaveCount(0);
     await forgedCorrection(page, reference);
-    await expect(mode).toHaveValue("KEEP");
-    await expect(mode).toBeChecked();
+    await expect(mode).toHaveCount(0);
   });
 }

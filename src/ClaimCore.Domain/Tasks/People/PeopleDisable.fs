@@ -26,6 +26,11 @@ let availability environment state binding =
     let offered = PersonRules.availability declaration environment state binding
 
     match offered.Blocked, state with
+    | _, Some state when not state.Actor.Enabled ->
+        { offered with
+            Applicable = false
+            Blocked = offered.Blocked |> Option.orElse (Some Refusal.NoChanges)
+        }
     | None, Some state ->
         match PersonRules.protectOwner environment state with
         | Ok() -> offered
@@ -55,7 +60,7 @@ let task =
                 fun principal access _ -> PersonRules.permissionFor declaration principal access
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decide
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.person

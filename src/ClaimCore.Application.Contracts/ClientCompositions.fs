@@ -21,7 +21,6 @@ module ClientCompositions =
     let assignment = declared "work.update"
     let reminderCreation = declared "reminder.create"
     let reminderCompletion = declared "reminder.complete"
-    let paymentDecision = declared "case.decide"
     let noteRemoval = declared "note.remove"
     let paymentRemoval = declared "case.removePayment"
     let paymentCorrection = declared "case.correctPayment"

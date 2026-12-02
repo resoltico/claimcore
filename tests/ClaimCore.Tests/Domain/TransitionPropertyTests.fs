@@ -346,7 +346,12 @@ let private availabilityProperty =
                 let accepted =
                     execute (500 + index) sequence actual model false witness |> Result.isOk
 
-                accepted = Set.contains witness.Task expected)
+                let operation = ClaimCore.Tests.TaskBuilders.operation (500 + index)
+
+                let expectedChange =
+                    Oracle.advance model false witness operation sequence |> Option.isSome
+
+                accepted = expectedChange)
             |> List.forall id
 
         return offers = expected && executionMatches

@@ -15,10 +15,7 @@ module PrincipalKey =
     let MaximumIssuerCharacters = 2048
 
     [<Literal>]
-    let MaximumHumanSubjectCharacters = 512
-
-    [<Literal>]
-    let MaximumServiceSubjectCharacters = 256
+    let MaximumSignInIdCharacters = 255
 
     let issuerScheme = Uri.UriSchemeHttps
 
@@ -41,10 +38,12 @@ module PrincipalKey =
         with :? UriFormatException ->
             false
 
-    let private identifier maximum value =
-        not (String.IsNullOrWhiteSpace value)
-        && value.Length <= maximum
-        && UnicodeText.isPersisted value
+    let private identifier (value: string) =
+        not (String.IsNullOrEmpty value)
+        && value.Length <= MaximumSignInIdCharacters
+        && value[0] <> ' '
+        && value[value.Length - 1] <> ' '
+        && Seq.forall (fun character -> character >= ' ' && character <= '~') value
 
     let ofKind kind issuerValue subject =
         let issue target value =
@@ -56,11 +55,6 @@ module PrincipalKey =
                     Violation.PrincipalFormat
             )
 
-        let maximum =
-            match kind with
-            | PrincipalKind.Human -> MaximumHumanSubjectCharacters
-            | PrincipalKind.Service -> MaximumServiceSubjectCharacters
-
         let validIssuer =
             if isIssuer issuerValue then
                 Ok()
@@ -68,7 +62,7 @@ module PrincipalKey =
                 Error(issue InputTarget.PrincipalIssuer issuerValue)
 
         let validSubject =
-            if identifier maximum subject then
+            if identifier subject then
                 Ok()
             else
                 Error(issue InputTarget.PrincipalSubject subject)
@@ -190,6 +184,7 @@ type AccessView =
         Cases: Map<CaseId, Role list>
         HasScopedCases: bool
         HasAssignedRoles: bool
+        RequesterStatus: RequesterKind option
     }
 
 module AccessView =
@@ -200,6 +195,7 @@ module AccessView =
             Cases = Map.empty
             HasScopedCases = false
             HasAssignedRoles = false
+            RequesterStatus = None
         }
 
     let ofActor (actor: ActorAccess option) =
@@ -230,7 +226,21 @@ module AccessView =
                 Cases = cases
                 HasScopedCases = false
                 HasAssignedRoles = not actor.Grants.IsEmpty
+                RequesterStatus = None
             }
+
+    let requesterKind view =
+        match view.RequesterStatus, view.Actor with
+        | Some status, _ -> status
+        | None, None -> RequesterKind.NotRegistered
+        | None, Some actor when not actor.Enabled -> RequesterKind.Disabled
+        | None, Some _ when not view.HasAssignedRoles -> RequesterKind.NoRoles
+        | None, Some _ -> RequesterKind.Active
+
+    let inactiveRefusal view =
+        match requesterKind view with
+        | RequesterKind.Active -> None
+        | status -> Some(Refusal.Access(AccessRefusal.RequesterNotActive status))
 
 [<RequireQualifiedAccess>]
 type CaseVisibility =

@@ -41,7 +41,11 @@ module FinancialCodecs =
         (record Money.create: Fields<Money, _>)
         |> field "amount" Money.amount amount
         |> field "currency" Money.currencyValue currency
-        |> build
+        |> buildResult (fun path _ ->
+            {
+                Path = path
+                Reason = "Invalid currency precision."
+            })
 
     let private direction = VocabularyCodec.create PaymentDirection.vocabulary
 

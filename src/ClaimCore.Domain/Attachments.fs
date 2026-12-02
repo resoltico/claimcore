@@ -144,7 +144,8 @@ module AttachmentName =
                 then
                     result.Append(rune.ToString()) |> ignore
 
-        let cleanBasename = result.ToString().Normalize(NormalizationForm.FormC).Trim('.')
+        let cleanBasename =
+            result.ToString().Normalize(NormalizationForm.FormC).TrimEnd('.')
 
         let cleaned =
             if deviceName (basename.Trim('.')) && not (deviceName cleanBasename) then

@@ -26,7 +26,6 @@ type TaskChoiceId =
     | ReminderKind
     | ReminderKindFilter
     | DeadlineOutcomeFilter
-    | RegistrationCorrection
     | DecisionCorrection
     | GroupBy
 
@@ -64,12 +63,7 @@ module TaskChoiceId =
         | TaskChoiceId.ReminderDue -> vocabularyTokens ReminderDue.vocabulary
         | TaskChoiceId.PaymentDirection -> vocabularyTokens PaymentDirection.vocabulary
         | TaskChoiceId.ClosureOutcome -> vocabularyTokens ClosureOutcome.vocabulary
-        | TaskChoiceId.RegistrationCorrection ->
-            CorrectionGroupAction.actions RecordGroup.Registration
-            |> List.map CorrectionGroupAction.token
-        | TaskChoiceId.DecisionCorrection ->
-            CorrectionGroupAction.actions RecordGroup.Decision
-            |> List.map CorrectionGroupAction.token
+        | TaskChoiceId.DecisionCorrection -> vocabularyTokens CorrectionGroupAction.vocabulary
 
     let vocabularyName =
         function
@@ -96,7 +90,6 @@ module TaskChoiceId =
         | TaskChoiceId.ReminderDue -> Vocabulary.name ReminderDue.vocabulary
         | TaskChoiceId.PaymentDirection -> Vocabulary.name PaymentDirection.vocabulary
         | TaskChoiceId.ClosureOutcome -> Vocabulary.name ClosureOutcome.vocabulary
-        | TaskChoiceId.RegistrationCorrection
         | TaskChoiceId.DecisionCorrection -> Vocabulary.name CorrectionGroupAction.vocabulary
 
     let ofInput =
@@ -124,13 +117,11 @@ module TaskChoiceId =
         | TaskInputId.DeadlineOutcomeFilter -> Some TaskChoiceId.DeadlineOutcomeFilter
         | TaskInputId.ReminderKindFilter -> Some TaskChoiceId.ReminderKindFilter
         | TaskInputId.ReminderDue -> Some TaskChoiceId.ReminderDue
-        | TaskInputId.Target(InputTarget.Group RecordGroup.Registration) ->
-            Some TaskChoiceId.RegistrationCorrection
         | TaskInputId.Target(InputTarget.Group RecordGroup.Decision) ->
             Some TaskChoiceId.DecisionCorrection
-        | TaskInputId.Target(InputTarget.Group RecordGroup.Payment)
         | TaskInputId.Target(InputTarget.Field BusinessField.Outcome) ->
             Some TaskChoiceId.ClosureOutcome
+        | TaskInputId.Target(InputTarget.Group(RecordGroup.Registration | RecordGroup.Payment))
         | TaskInputId.Target(InputTarget.Field _)
         | TaskInputId.Target(InputTarget.OperationId | InputTarget.ErasureReviewToken | InputTarget.ExpectedRevision | InputTarget.ExpectedWorkRevision | InputTarget.ExpectedReminderRevision | InputTarget.Reason | InputTarget.PrincipalIssuer | InputTarget.PrincipalSubject | InputTarget.CaseId | InputTarget.ProfileDisplayName | InputTarget.ProfileContact | InputTarget.ProfileDigestEmail | InputTarget.DirectorySearch | InputTarget.Grants | InputTarget.Limit | InputTarget.Cursor | InputTarget.Text | InputTarget.ReminderId | InputTarget.NoteId | InputTarget.NoteText | InputTarget.AttachmentId | InputTarget.AttachmentName | InputTarget.AttachmentLength | InputTarget.AttachmentDigest | InputTarget.Parties | InputTarget.PartyId | InputTarget.PartyName | InputTarget.PartyDetails | InputTarget.ExpectedPartyRevision | InputTarget.PaymentId | InputTarget.PaymentReference | InputTarget.PaymentPayee | InputTarget.ReminderAction | InputTarget.ReminderDueDate | InputTarget.LinkId | InputTarget.LinkTarget | InputTarget.LinkTargetReference | InputTarget.LinkTargetId | InputTarget.LinkNote | InputTarget.ReminderDoneOn)
         | TaskInputId.ActorId

@@ -26,8 +26,11 @@ module internal OperationQueries =
                     (target |> Option.bind snd)
                     outcome
 
-            if not (Access.validActor services.Principal caller) then
-                return capture None QueryResults.unavailable
+            if
+                (AccessView.inactiveRefusal caller).IsSome
+                || not (Access.validActor services.Principal caller)
+            then
+                return capture None (QueryResults.unavailableFor caller)
             else
                 let! entry =
                     OperationStorage.findStructure

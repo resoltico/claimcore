@@ -115,7 +115,7 @@ module internal CaseLookupQueries =
                                                         return
                                                             Outcome.Failed
                                                                 CoreFault.StoreIntegrityError
-                                            | _ -> return unavailable
+                                            | _ -> return unavailableFor actor
                                         }
                                 CancellationToken = token
                             }
@@ -194,7 +194,7 @@ module internal CaseLookupQueries =
                                                                             record.CaseId
                                                                     )
                                                             }
-                                            | _ -> return unavailable
+                                            | _ -> return unavailableFor actor
                                         }
                             }
 

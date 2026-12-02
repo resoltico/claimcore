@@ -36,12 +36,9 @@ const current = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
       registrationInputs,
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -55,12 +52,9 @@ const current = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
-      [...registrationInputs, ...decisionInputs, "group:registration", "group:decision"],
+      [...registrationInputs, ...decisionInputs, "group:decision"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -74,12 +68,9 @@ const current = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
       ["field:outcome", "field:closingNote"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),

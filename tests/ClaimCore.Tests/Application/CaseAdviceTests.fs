@@ -19,6 +19,7 @@ let private kinds =
         (TaskId.ofLiteral "case.amendRegistration")
         (TaskId.ofLiteral "case.correct")
         (TaskId.ofLiteral "case.decide")
+        (TaskId.ofLiteral "case.reviseDecision")
         (TaskId.ofLiteral "case.withdrawDecision")
         (TaskId.ofLiteral "case.recordPayment")
         (TaskId.ofLiteral "case.removePayment")
@@ -42,34 +43,33 @@ let private blocked =
 let model =
     testCase "case advice requires a complete unambiguous unavailable-act explanation" (fun () ->
         Expect.isOk
-            (CaseAdvice.create [] None HistoryAccess.None blocked)
+            (CaseAdvice.create [] HistoryAccess.None blocked)
             "Literal complete inventory is valid"
 
         Expect.isError
-            (CaseAdvice.create [] None HistoryAccess.None (List.tail blocked))
+            (CaseAdvice.create [] HistoryAccess.None (List.tail blocked))
             "A missing Open reason is detected"
 
         Expect.isError
-            (CaseAdvice.create [] None HistoryAccess.None (blocked @ [ List.head blocked ]))
+            (CaseAdvice.create [] HistoryAccess.None (blocked @ [ List.head blocked ]))
             "Duplicate reasons are detected"
 
         Expect.isError
-            (CaseAdvice.create [ (TaskId.ofLiteral "case.void") ] None HistoryAccess.None blocked)
+            (CaseAdvice.create [ (TaskId.ofLiteral "case.void") ] HistoryAccess.None blocked)
             "Offered acts cannot also be blocked"
 
         let invalid =
             { List.head blocked with
-                Reason = Refusal.Case CaseRefusal.CorrectionNoChanges
+                Reason = Refusal.NoChanges
             }
 
         Expect.isError
-            (CaseAdvice.create [] None HistoryAccess.None (invalid :: List.tail blocked))
+            (CaseAdvice.create [] HistoryAccess.None (invalid :: List.tail blocked))
             "A no-change result is not a state-availability explanation"
 
         let advice =
             CaseAdvice.create
                 [ (TaskId.ofLiteral "case.void") ]
-                None
                 HistoryAccess.None
                 (blocked |> List.filter (fun item -> item.Act <> (TaskId.ofLiteral "case.void")))
             |> accepted

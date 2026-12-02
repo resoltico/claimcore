@@ -149,15 +149,6 @@ module internal ReviewDocumentParts =
             [
                 match review.Target with
                 | ReviewTarget.Opening -> ()
-                | ReviewTarget.Person _ when
-                    review.PeopleAccess
-                    |> Option.exists (fun access -> access.AssignmentChanged = Some false)
-                    ->
-                    {
-                        MessageId = "label.review.noAssignmentChange"
-                        Reason = None
-                        Tone = NoticeTone.Info
-                    }
                 | _ ->
                     {
                         MessageId = PresentationKeys.consequence review.Task

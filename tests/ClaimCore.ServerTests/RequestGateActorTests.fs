@@ -247,14 +247,27 @@ let private browserShapeRefusals () =
             (fun request -> request.Request.ContentLength <- Nullable 33L)
             GateFailure.BodyTooLarge
 
+        Expect.equal calls.Value 0 "Unsafe origin and request shape cannot reach authentication"
+
         let csrfRequest = cookieContext provider
 
         Expect.equal
             (actorPostWith refusingAntiforgery csrfRequest)
             (Error GateFailure.AntiforgeryRejected)
-            "CSRF refusal precedes actor authentication"
+            "An authenticated browser needs an antiforgery token"
 
-        Expect.equal calls.Value 0 "Unsafe browser transport cannot reach authentication")
+        Expect.equal calls.Value 1 "Antiforgery follows the ticket check")
+
+let private endedSession () =
+    withAuthentication (AuthenticateResult.Fail("synthetic ended session")) (fun provider calls ->
+        let request = cookieContext provider
+
+        Expect.equal
+            (actorPostWith refusingAntiforgery request)
+            (Error GateFailure.SessionRejected)
+            "An ended session takes precedence over an invalid antiforgery token"
+
+        Expect.equal calls.Value 1 "The ticket is checked once")
 
 let private getShapeRefusals () =
     withAuthentication (servicePrincipal "claimcore-cli" "person-1") (fun provider calls ->
@@ -287,6 +300,7 @@ let tests =
             testCase
                 "bearer transport refuses unsafe shapes before authentication"
                 bearerShapeRefusals
+            testCase "an ended browser session takes precedence over antiforgery" endedSession
             testCase "browser cookie gate binds and rechecks a human actor" browserIdentity
             testCase
                 "browser cookie refuses unsafe transport before actor lookup"

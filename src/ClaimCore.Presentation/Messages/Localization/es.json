@@ -432,10 +432,6 @@
     "text": "No se permiten caracteres de control.",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "Elige al menos una corrección que cambie el expediente.",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "Una corrección solo puede sustituir o eliminar un valor ya registrado en este expediente.",
     "source": "50abf836badc"
@@ -517,10 +513,6 @@
     "text": "Usa un UUID de recordatorio no vacío.",
     "source": "6909c3db0033"
   },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "La actualización del recordatorio debe cambiar la acción o la fecha.",
-    "source": "3ebb87d06f00"
-  },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "Este elemento no existe o no tienes acceso a él.",
     "source": "cca0cfa8f6ae"
@@ -548,10 +540,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "Selecciona al menos un valor para actualizar o eliminar.",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "No cambiaría ningún valor de la tramitación.",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "Tramitación inactiva",
@@ -4263,7 +4251,7 @@
     "text": "No se han registrado detalles de la gestión.",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "Cambiar la decisión de pago",
     "source": "4236683d2784"
   },
@@ -4467,7 +4455,7 @@
     "text": "Registrar pago",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "Cambiar decisión",
     "source": "a77099b9ff99"
   },
@@ -5032,11 +5020,6 @@
   "label.review.accessUnavailable": {
     "text": "No disponible",
     "source": "ca1844969742",
-    "machineMade": true
-  },
-  "label.review.noAssignmentChange": {
-    "text": "Las asignaciones de roles seguirán igual.",
-    "source": "a7cb890e5f37",
     "machineMade": true
   },
   "label.review.recordedNoAssignmentChange": {

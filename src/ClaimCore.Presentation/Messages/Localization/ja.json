@@ -432,10 +432,6 @@
     "text": "制御文字は使用できません。",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "案件を変更する訂正を少なくとも1つ選択してください。",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "訂正で置換または削除できるのは、この案件に既に記録されている値だけです。",
     "source": "50abf836badc"
@@ -517,10 +513,6 @@
     "text": "空でないリマインダーUUIDを使用してください。",
     "source": "6909c3db0033"
   },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "リマインダーの更新では、作業内容または日付を変更する必要があります。",
-    "source": "3ebb87d06f00"
-  },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "この項目が存在しないか、アクセス権がありません。",
     "source": "cca0cfa8f6ae"
@@ -548,10 +540,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "更新または削除する値を1つ以上選択してください。",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "案件業務の値に変更がありません。",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "対象外の業務",
@@ -4263,7 +4251,7 @@
     "text": "対応の詳細は記録されていません。",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "支払決定を変更",
     "source": "4236683d2784"
   },
@@ -4467,7 +4455,7 @@
     "text": "支払いを記録",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "決定を変更",
     "source": "a77099b9ff99"
   },
@@ -5032,11 +5020,6 @@
   "label.review.accessUnavailable": {
     "text": "利用不可",
     "source": "ca1844969742",
-    "machineMade": true
-  },
-  "label.review.noAssignmentChange": {
-    "text": "ロールの割り当ては変わりません。",
-    "source": "a7cb890e5f37",
     "machineMade": true
   },
   "label.review.recordedNoAssignmentChange": {

@@ -163,14 +163,14 @@ let tests =
                             decided (),
                             [
                                 "case.correct"
-                                "case.decide"
+                                "case.reviseDecision"
                                 "case.withdrawDecision"
                                 "case.recordPayment"
                             ]
                             decided () |> pay 3 "2026-02-02" "25",
                             [
                                 "case.correct"
-                                "case.decide"
+                                "case.reviseDecision"
                                 "case.withdrawDecision"
                                 "case.recordPayment"
                                 "case.removePayment"
@@ -179,7 +179,7 @@ let tests =
                             decided () |> pay 3 "2026-02-02" "1000",
                             [
                                 "case.correct"
-                                "case.decide"
+                                "case.reviseDecision"
                                 "case.withdrawDecision"
                                 "case.recordPayment"
                                 "case.removePayment"
@@ -188,7 +188,7 @@ let tests =
                             zero,
                             [
                                 "case.correct"
-                                "case.decide"
+                                "case.reviseDecision"
                                 "case.withdrawDecision"
                                 "case.recordPayment"
                             ]

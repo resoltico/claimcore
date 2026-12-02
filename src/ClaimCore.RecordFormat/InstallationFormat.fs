@@ -7,4 +7,4 @@ module InstallationFormat =
 
     /// Binds stores and ledger roots to this grammar independently of public format numbering.
     [<Literal>]
-    let Identity = "claimcore-format-14-attachment-preview-projection"
+    let Identity = "claimcore-format-14-field-admission"

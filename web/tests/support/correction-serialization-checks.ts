@@ -17,8 +17,9 @@ export const expectCorrection = (
   >;
   const expected: Record<string, unknown> = { ...literal.inputs };
   for (const group of ["registration", "decision"] as const) {
-    if (literal.inputs[`group:${group}`] === "UPDATE") {
-      Object.assign(expected, prefixedInputs("field:", authored[group]));
+    const fields = prefixedInputs("field:", authored[group]);
+    if (Object.keys(fields).some((key) => Object.hasOwn(literal.inputs, key))) {
+      Object.assign(expected, fields);
     }
   }
   expect(actual.inputs).toEqual(expected);

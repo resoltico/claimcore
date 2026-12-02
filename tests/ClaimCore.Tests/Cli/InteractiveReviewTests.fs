@@ -86,20 +86,7 @@ let private caseReply =
                         Reason = Refusal.Case(CaseRefusal.NotOffered CaseHeadline.Undecided)
                     })
 
-            CaseAdvice.create
-                offers
-                (Some
-                    {
-                        Registration = [ CorrectionGroupAction.Keep; CorrectionGroupAction.Update ]
-                        Decision =
-                            [
-                                CorrectionGroupAction.Keep
-                                CorrectionGroupAction.Update
-                                CorrectionGroupAction.Clear
-                            ]
-                    })
-                HistoryAccess.None
-                blocked
+            CaseAdvice.create offers HistoryAccess.None blocked
             |> Result.defaultWith invalidOp
             |> CaseAdvice.withOffers (
                 offers
@@ -114,19 +101,7 @@ let private caseReply =
                         else
                             Binding.Case(CaseSelector.Id current.CaseId, current.Revision)
 
-                    let seeds =
-                        if task = TaskId.ofLiteral "case.correct" then
-                            [
-                                TaskInputId.Target(InputTarget.Group RecordGroup.Registration),
-                                InputValue.Text "KEEP"
-                                TaskInputId.Target(InputTarget.Group RecordGroup.Decision),
-                                InputValue.Text "KEEP"
-                            ]
-                            |> Map.ofList
-                        else
-                            Map.empty
-
-                    Inputs.offeredTask (TaskId.token task) binding seeds)
+                    Inputs.offeredTask (TaskId.token task) binding Map.empty)
             )
     }
 
@@ -674,18 +649,14 @@ let tests =
                     "JSON omission remains usage-invalid"
 
                 Expect.equal h.Calls.Count 0 "No remote call was made")
-            testCase "omitted correction groups mean KEEP and stay out of the review" (fun () ->
+            testCase "omitted correction groups stay out of the review" (fun () ->
                 let h = harness (RenderingContext.forLanguage "en") (Some "n") Scenario.Accepted
 
                 run [ "case"; "correct"; "CC-5NRH-CGNQ-4TR4-80B2-30" ] h |> ignore
 
                 let values = (caseInput h.Calls[2] |> Submissions.command).Inputs.Values
 
-                for group in [ RecordGroup.Registration; RecordGroup.Decision ] do
-                    Expect.equal
-                        values[TaskInputId.Target(InputTarget.Group group)]
-                        (InputValue.Text "KEEP")
-                        "Unselected correction groups retain their facts"
+                Expect.isEmpty values "No fixed correction selectors are added"
 
                 let rendered = String.concat "\n" h.Text
 

@@ -91,8 +91,7 @@ let tests =
                     (rejected "case.amendRegistration" json)
                     "Shape admission or the task-owned syntax check rejects incomplete/nested money"
 
-            let decision json =
-                "{\"group:registration\":\"KEEP\",\"group:decision\":\"UPDATE\"," + json + "}"
+            let decision json = "{" + json + "}"
 
             let complete =
                 valid

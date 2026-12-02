@@ -7,7 +7,6 @@ import { strictByteProfile } from "@contracts/client";
 it("detaches replacement values and preserves decimal spelling after authoring changes", () => {
   const values = {
     ...valuesFor("case.correct"),
-    "group:registration": "UPDATE",
     "field:policyNumber": "Before",
     "field:claimedAmount": "1.0000",
     "field:claimedCurrency": "EUR",
@@ -18,7 +17,7 @@ it("detaches replacement values and preserves decimal spelling after authoring c
   if (
     request.binding.kind !== "CASE" ||
     request.task !== "case.correct" ||
-    request.inputs["group:registration"] !== "UPDATE"
+    request.inputs["field:policyNumber"] !== "Before"
   ) {
     throw new Error("Missing correction fixture.");
   }

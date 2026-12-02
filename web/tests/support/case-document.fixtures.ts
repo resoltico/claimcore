@@ -64,6 +64,5 @@ export const decisionInputs = taskDefinitions
   .inputs.filter((input) => input.source === "AUTHORED")
   .map((input) => input.id);
 export const correctionChoices = {
-  registration: ["KEEP", "UPDATE"],
-  decision: ["KEEP", "UPDATE", "CLEAR"],
+  decision: ["CLEAR"],
 } as const;

@@ -58,7 +58,7 @@ let private staleReview (fixture: PublishedFixture.Fixture) input reference =
     let update =
         RegistrationUpdateInput.create
             [
-                BusinessField.ClaimedAmount, Some "9876.5432"
+                BusinessField.ClaimedAmount, Some "9876.54"
                 BusinessField.ClaimedCurrency, Some "EUR"
                 BusinessField.IncidentDate, Some "2026-09-07"
                 BusinessField.ReceivedDate, Some "2026-09-08"

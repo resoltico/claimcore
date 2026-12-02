@@ -253,7 +253,7 @@ let nextAndConflicts =
                         let unchanged =
                             DiagnosticText.refusalLines
                                 (RenderingContext.forLanguage language)
-                                (Refusal.Case CaseRefusal.CorrectionNoChanges)
+                                (Refusal.NoChanges)
                             |> String.concat "\n"
 
                         Expect.isFalse

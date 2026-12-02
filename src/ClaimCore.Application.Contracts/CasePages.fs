@@ -7,6 +7,10 @@ open System
 type CaseSummaryFacts =
     {
         Parties: Map<PartyRole, PartyName list>
+        PolicyNumber: Identifier option
+        InsurerClaimReference: Identifier option
+        IncidentDate: CalendarDate option
+        IncidentCountry: CountryCode option
     }
 
 type CaseReportGroupingFacts =
@@ -74,6 +78,7 @@ type CaseSummaryPage =
         Offers: InstallationOffer list
         NextCursor: string option
         ExactReference: ExactCaseReference option
+        WrongReferenceCheckDigits: bool
         AuthorizedScopeEmpty: bool
         ViewCounts: CaseViewCount list
     }

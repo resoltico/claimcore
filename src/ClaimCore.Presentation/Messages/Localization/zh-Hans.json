@@ -432,10 +432,6 @@
     "text": "不允许使用控制字符。",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "请至少选择一项会更改案件的更正。",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "只能替换或清除此案件中已记录的值。",
     "source": "50abf836badc"
@@ -517,10 +513,6 @@
     "text": "请使用非空的提醒 UUID。",
     "source": "6909c3db0033"
   },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "更新提醒时必须更改事项或日期。",
-    "source": "3ebb87d06f00"
-  },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "此项目不存在，或您没有访问权限。",
     "source": "cca0cfa8f6ae"
@@ -548,10 +540,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "请至少选择一个要更新或清除的值。",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "案件工作中的任何值都不会改变。",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "非活动工作",
@@ -4263,7 +4251,7 @@
     "text": "未记录处理详情。",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "更改付款决定",
     "source": "4236683d2784"
   },
@@ -4467,7 +4455,7 @@
     "text": "记录付款",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "更改决定",
     "source": "a77099b9ff99"
   },
@@ -5032,11 +5020,6 @@
   "label.review.accessUnavailable": {
     "text": "不可用",
     "source": "ca1844969742",
-    "machineMade": true
-  },
-  "label.review.noAssignmentChange": {
-    "text": "角色分配将保持不变。",
-    "source": "a7cb890e5f37",
     "machineMade": true
   },
   "label.review.recordedNoAssignmentChange": {

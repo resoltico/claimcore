@@ -52,22 +52,6 @@ type RequesterWithoutRoles =
     }
 
 [<RequireQualifiedAccess>]
-type RequesterKind =
-    | Active
-    | NoRoles
-    | Disabled
-    | NotRegistered
-    | AccessPending
-    | FormerIdentity
-    | SignInRequired
-
-module RequesterKind =
-    let vocabulary =
-        Vocabulary.ofUnion<RequesterKind> "requesterState" TokenCasing.ScreamingSnake None
-
-    let token = Vocabulary.token vocabulary
-
-[<RequireQualifiedAccess>]
 type RequesterState =
     | Active of ActorContext
     | NoRoles of RequesterWithoutRoles

@@ -16,36 +16,6 @@ module internal Advice =
         else
             HistoryAccess.None
 
-    let private correction (offers: (TaskDeclaration * Availability) list) =
-        offers
-        |> List.tryPick (fun (_, availability) ->
-            if availability.Blocked.IsSome then
-                None
-            else
-                match
-                    Map.tryFind
-                        (TaskInputId.Target(InputTarget.Group RecordGroup.Registration))
-                        availability.Choices,
-                    Map.tryFind
-                        (TaskInputId.Target(InputTarget.Group RecordGroup.Decision))
-                        availability.Choices
-                with
-                | Some registration, Some decision ->
-                    let parse values =
-                        values
-                        |> List.map (fun value ->
-                            Vocabulary.tryParse CorrectionGroupAction.vocabulary value
-                            |> Option.defaultWith (fun () ->
-                                invalidOp
-                                    "A declared correction choice is not in its domain vocabulary."))
-
-                    Some
-                        {
-                            CorrectionChoices.Registration = parse registration
-                            Decision = parse decision
-                        }
-                | _ -> None)
-
     let caseRecord
         (services: ServiceContext)
         (tx: ReadTx)
@@ -230,7 +200,6 @@ module internal Advice =
                 match
                     CaseAdvice.create
                         acts
-                        (correction offers)
                         (history services.Principal actor (Scope.Case state.Id))
                         blocked
                     |> Result.bind (CaseAdvice.withRecommendation recommendation)
@@ -336,6 +305,6 @@ module internal Advice =
                 View.Cases
             if Access.can principal actor Capability.ReadAccess Scope.Installation then
                 View.People
-            if Access.validActor principal actor then
+            if Access.validActor principal actor && (AccessView.inactiveRefusal actor).IsNone then
                 View.Operations
         ]

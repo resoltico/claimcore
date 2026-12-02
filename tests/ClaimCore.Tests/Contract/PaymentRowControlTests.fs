@@ -17,7 +17,6 @@ let private fullyPaid tasks =
     let advice =
         CaseAdvice.create
             tasks
-            None
             HistoryAccess.None
             ((Inputs.caseAdvice snapshot.State).Blocked
              |> List.filter (fun blocked -> not (List.contains blocked.Act tasks)))

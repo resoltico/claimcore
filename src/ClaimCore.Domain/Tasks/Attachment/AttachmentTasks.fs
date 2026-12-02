@@ -92,7 +92,7 @@ let add =
                         binding
                         capability
                         active
-            Decide =
+            Plan =
                 fun context environment state binding inputs ->
                     addDecision
                         context
@@ -173,7 +173,7 @@ let withdraw =
                         binding
                         capability
                         (withdrawGate binding)
-            Decide = withdrawDecision
+            Plan = withdrawDecision
             DecideRetained = withdrawDecision
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.family

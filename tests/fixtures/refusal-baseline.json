@@ -76,11 +76,6 @@
       "target": null
     },
     {
-      "code": "CORRECTION_NO_CHANGES",
-      "action": "NoneRequired",
-      "target": null
-    },
-    {
       "code": "HUMAN_PRINCIPAL_REQUIRED",
       "action": "CorrectInput",
       "target": null
@@ -395,11 +390,6 @@
       ]
     },
     {
-      "code": "WORK_NO_CHANGES",
-      "action": "NoneRequired",
-      "target": null
-    },
-    {
       "code": "ASSIGNEE_UNAVAILABLE",
       "action": "ReviewLatest",
       "target": null
@@ -475,11 +465,6 @@
           "code": "TOO_LONG"
         }
       ]
-    },
-    {
-      "code": "REMINDER_NO_CHANGES",
-      "action": "NoneRequired",
-      "target": null
     },
     {
       "code": "NOT_OFFERED",
