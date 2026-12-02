@@ -60,11 +60,11 @@ it("maps every reachable standalone Core destination and preserves its selection
         order: "RECENT",
         assignment: "ASSIGNED_TO_ME",
         responsibleActor: actorId,
-        nextActionTiming: "TODAY",
+        nextReminderTiming: "TODAY",
       },
     }),
   ).toBe(
-    `/cases?view=ALL&status=OPENED&progress=UNDECIDED&lifecycle=ACTIVE&q=A+B&order=RECENT&assignment=ASSIGNED_TO_ME&responsibleActor=${actorId}&nextActionTiming=TODAY`,
+    `/cases?view=ALL&status=OPENED&progress=UNDECIDED&lifecycle=ACTIVE&q=A+B&order=RECENT&assignment=ASSIGNED_TO_ME&responsibleActor=${actorId}&nextReminderTiming=TODAY`,
   );
   expect(
     coreLinkPath({

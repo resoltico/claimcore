@@ -320,7 +320,7 @@ let private reminderTimelineLimit () =
     let oldAction =
         ReminderAction.parse (String(char 2, ReminderAction.MaximumBytes)) |> required
 
-    let nextAction =
+    let nextReminder =
         ReminderAction.parse (String(char 3, ReminderAction.MaximumBytes)) |> required
 
     let first = ReminderId.ofOperationId (CaseFixtures.operationId id)
@@ -340,7 +340,7 @@ let private reminderTimelineLimit () =
                     Some
                         {
                             Before = Some oldAction
-                            After = Some nextAction
+                            After = Some nextReminder
                         }
                 Due = Some { Before = Some due; After = Some due }
                 Kind = None
@@ -372,7 +372,7 @@ let private reminderTimelineLimit () =
                     Some
                         {
                             Before = None
-                            After = Some nextAction
+                            After = Some nextReminder
                         }
                 Due = Some { Before = None; After = Some due }
                 Kind = None
@@ -388,12 +388,12 @@ let private reminderTimelineLimit () =
     for kind, event, changes, highlights, _ in
         [
             (TaskId.ofLiteral "reminder.update"),
-            TimelineEvent.ReminderChanged nextAction,
+            TimelineEvent.ReminderChanged nextReminder,
             [ updated ],
             [ TimelineHighlight.Reminder(0, [ TimelineFacet.Action; TimelineFacet.Due ]) ],
             None
             (TaskId.ofLiteral "reminder.completeAndPlanNext"),
-            TimelineEvent.ReminderCompletedAndPlanned(oldAction, nextAction, due),
+            TimelineEvent.ReminderCompletedAndPlanned(oldAction, nextReminder, due),
             [ completed; planned ],
             [],
             Some(next, Revision.first)

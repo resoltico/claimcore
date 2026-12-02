@@ -389,7 +389,7 @@ it("returns an accepted open operation to Dashboard through its committed transi
     changeField(label, value);
   };
   fill("Incident date", "2026-09-01");
-  fill("Received", "2026-09-02");
+  fill("Received date", "2026-09-02");
   fill("Country", "LV");
   fill("Policy number", "Synthetic claimant");
   fill("Insurer claim reference", "Synthetic insurer");

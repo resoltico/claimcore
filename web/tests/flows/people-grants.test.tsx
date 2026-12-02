@@ -561,7 +561,7 @@ it("focuses the stable actors heading during a pending reload and keeps it after
   await act(() => Promise.resolve().then(refresh));
   expect(screen.queryByRole("link", { name: /listed-/u })).toBeNull();
   await focusedBack();
-  const heading = screen.getByRole("heading", { name: "People and access" });
+  const heading = screen.getByRole("heading", { name: "Accounts and access" });
   await waitFor(() => {
     expect(heading).toHaveFocus();
   });
@@ -604,7 +604,7 @@ it("focuses the actors heading when a page-two origin is absent from refreshed p
   expect(screen.queryByText(`listed-${second}`)).toBeNull();
   await focusedBack();
   await waitFor(() => {
-    expect(screen.getByRole("heading", { name: "People and access" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Accounts and access" })).toHaveFocus();
   });
 });
 it("does not restore actor focus when global disclosure refusal removes the selected pane", async () => {
@@ -640,7 +640,7 @@ it("focuses the people route heading without restoring an actor after disclosure
   fireEvent.click(screen.getByRole("button", { name: "More roles" }));
   await waitFor(() => {
     expect(screen.queryByRole("heading", { name: `header-${first}` })).toBeNull();
-    expect(screen.getByRole("heading", { name: "People and access", level: 1 })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Accounts and access", level: 1 })).toHaveFocus();
   });
   expect(
     focus.mock.contexts.some((target) => target instanceof HTMLElement && target.id === origin.id),

@@ -129,7 +129,7 @@ module Terms =
             sectionTerms
             views CaseView.vocabulary
             views ReminderView.vocabulary
-            rendered NextActionTiming.vocabulary
+            rendered NextReminderTiming.vocabulary
             rendered WorkChoice.vocabulary
             rendered ReminderState.vocabulary
             rendered DigestCountKind.vocabulary
@@ -172,10 +172,10 @@ module Terms =
                 Labels =
                     [
                         "CASE_FACT", "timelineKind.CASE_FACT.label"
-                        "WORK", "timelineKind.WORK.label"
-                        "REMINDER", "timelineKind.REMINDER.label"
-                        "NOTE", "timelineKind.NOTE.label"
-                        "PARTY", "timelineKind.PARTY.label"
+                        "WORK", "section.work.label"
+                        "REMINDER", "subject.REMINDER.label"
+                        "NOTE", "subject.NOTE.label"
+                        "PARTY", "subject.PARTY.label"
                     ]
             }
             rendered ActSubject.vocabulary

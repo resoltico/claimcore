@@ -515,8 +515,8 @@
             "caseId": "20000000-0000-7000-8000-000000000001",
             "work": {
               "responsible": null,
-              "nextActionDate": null,
-              "nextActionTiming": "UNSCHEDULED",
+              "nextReminderDate": null,
+              "nextReminderTiming": "UNSCHEDULED",
               "basis": {
                 "observedAt": "2026-01-01T12:00:00.000000Z",
                 "businessDate": "2026-01-01",
@@ -526,10 +526,10 @@
               "changedAt": null,
               "recordedBy": null,
               "summary": null,
-              "nextAction": null,
+              "nextReminder": null,
               "pendingReminders": 0,
               "overdueReminders": 0,
-              "needsNextAction": true,
+              "needsNextReminder": true,
               "canUpdateSummary": false,
               "canAssign": false,
               "canCreateReminder": false,
@@ -537,7 +537,7 @@
               "summaryRecordedBy": null
             },
             "headline": "NO_PAYMENT_DUE",
-            "attention": ["NO_NEXT_ACTION", "UNASSIGNED", "READY_TO_CLOSE"],
+            "attention": ["NO_PENDING_REMINDER", "UNASSIGNED", "READY_TO_CLOSE"],
             "stages": {
               "kind": "TRACKER",
               "current": "PAID",
@@ -583,7 +583,7 @@
               ]
             },
             "disposition": null,
-            "nextActions": [],
+            "nextReminders": [],
             "changedAt": "2026-11-04T12:00:00.000000Z",
             "recordedBy": {
               "actorId": "10000000-0000-7000-8000-000000000001",
@@ -636,8 +636,8 @@
                 "changedAt": "2026-09-07T12:00:00.000000Z",
                 "caseId": "20000000-0000-7000-8000-000000000001",
                 "headline": "UNDECIDED",
-                "attention": ["NO_NEXT_ACTION", "UNASSIGNED"],
-                "nextAction": null,
+                "attention": ["NO_PENDING_REMINDER", "UNASSIGNED"],
+                "nextReminder": null,
                 "responsible": null,
                 "pendingReminders": 0,
                 "stages": {
@@ -682,7 +682,7 @@
                 "caseId": "20000000-0000-7000-8000-000000000001",
                 "headline": "VOIDED",
                 "attention": [],
-                "nextAction": null,
+                "nextReminder": null,
                 "responsible": null,
                 "pendingReminders": 0,
                 "stages": null,
@@ -716,7 +716,7 @@
                 "caseId": "20000000-0000-7000-8000-000000000001",
                 "headline": "ERASED",
                 "attention": [],
-                "nextAction": null,
+                "nextReminder": null,
                 "responsible": null,
                 "pendingReminders": 0,
                 "stages": null,
@@ -835,7 +835,7 @@
                   "count": 2
                 }
               ],
-              "nextActionTiming": [
+              "nextReminderTiming": [
                 {
                   "value": "OVERDUE",
                   "count": 0
@@ -933,7 +933,7 @@
                         "reminderId": "30000000-0000-7000-8000-000000000003",
                         "action": {
                           "before": null,
-                          "after": "Next action"
+                          "after": "Next reminder"
                         },
                         "due": {
                           "before": null,
@@ -955,7 +955,7 @@
                     "event": {
                       "kind": "REMINDER_PLANNED",
                       "messageId": "timeline.event.reminderPlanned",
-                      "action": "Next action",
+                      "action": "Next reminder",
                       "due": "2026-01-02"
                     },
                     "highlights": []
@@ -1916,7 +1916,7 @@
                 "count": 3
               },
               {
-                "view": "NO_NEXT_ACTION",
+                "view": "NO_PENDING_REMINDER",
                 "count": 4
               },
               {
@@ -3262,7 +3262,7 @@
                   "count": 2
                 }
               ],
-              "nextActionTiming": [
+              "nextReminderTiming": [
                 {
                   "value": "OVERDUE",
                   "count": 0

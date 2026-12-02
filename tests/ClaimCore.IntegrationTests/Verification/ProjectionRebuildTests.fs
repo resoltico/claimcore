@@ -133,7 +133,7 @@ let private repairs database =
                 "Actor rows and people are restored before referenced case work"
 
             Expect.equal
-                current.Work.NextActionDate
+                current.Work.NextReminderDate
                 (Some(DomainInputs.date "2027-12-31"))
                 "Planned date survives replacement"
         | _ -> failtest "Rebuilt work must remain readable"

@@ -184,7 +184,7 @@ let tests =
                     CaseView.Mine, 0L
                     CaseView.Overdue, 1L
                     CaseView.DueToday, 0L
-                    CaseView.NoNextAction, 0L
+                    CaseView.NoPendingReminder, 0L
                     CaseView.Unassigned, 1L
                     CaseView.Undecided, 1L
                     CaseView.DecidedUnpaid, 0L

@@ -41,8 +41,9 @@
     "source": "cbc456852dbe"
   },
   "cli.failure.CONTRACT_MISMATCH": {
-    "text": "このCLIとサービスのバージョンが異なります。サービスと同じClaimCoreリリースのCLIを使用してください。",
-    "source": "74dd9495b897"
+    "text": "このCLIとサービスの版が異なります。サービスと同じClaimCoreリリースのCLIを使用してください。",
+    "source": "74dd9495b897",
+    "machineMade": true
   },
   "cli.failure.INSTALLATION_MISMATCH": {
     "text": "未送信：このリクエストは別の設置環境に属します。元の設置環境で結果を確定し、この設置環境には新しいリクエストを準備してください。",
@@ -73,8 +74,9 @@
     "source": "637731605ab4"
   },
   "cli.family.people": {
-    "text": "利用者とアクセス権限",
-    "source": "1e133caaec46"
+    "text": "アカウントとアクセス",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "cli.family.call": {
     "text": "構造化されたリクエストを1つ送信します",
@@ -105,8 +107,9 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "次の作業とフォローアップ",
-    "source": "a57f1425ef1b"
+    "text": "次のリマインダーとフォローアップ",
+    "source": "15a57eaa58a6",
+    "machineMade": true
   },
   "cli.family.schema": {
     "text": "プロトコルのスキーマを表示します",
@@ -173,7 +176,8 @@
     "text": "テキストと JSON のページではアクセス権を再確認し、最初のページからのやり直しが必要な場合があります。--consistent-snapshot が利用できる場合は、台帳の状態が変わっていないことを要求できます。\nCSV は専用の継続カーソルを検証します。--consistent-snapshot は併用できません。--all --format csv で後続ページが拒否された場合、stdout に出力済みのデータは残り、エクスポートが不完全であることを通知して終了します。",
     "source": "446bd2885523",
     "machineMade": true
-  },  "cli.help.recovery": {
+  },
+  "cli.help.recovery": {
     "text": "`recovery list`で未確認の変更を一覧表示します。\n`recovery check ATTEMPT_ID`で確認します。対話モードでは回答の確定を待ちます。\n機械向け出力には--format jsonを使用してください。\n再起動後の確認は以前の変更を再送信しません。",
     "source": "bd12b72bd432"
   },
@@ -186,8 +190,9 @@
     "source": "019061e9599f"
   },
   "cli.help.version": {
-    "text": "クライアントのバージョンを表示します。",
-    "source": "03909c9f41c8"
+    "text": "クライアントの版を表示します。",
+    "source": "03909c9f41c8",
+    "machineMade": true
   },
   "cli.review.confirm": {
     "text": "この変更を記録しますか？ [はい/いいえ（既定）] ",
@@ -205,10 +210,6 @@
     "text": "直接の役割：{direct}、設置環境からの役割：{inherited}、有効な役割：{effective}",
     "source": "db07af8055e6"
   },
-  "cli.text.peopleHistoryEmpty": {
-    "text": "選択条件に一致する権限の変更はありません。",
-    "source": "551e9e8904a3"
-  },
   "cli.text.code": {
     "text": "コード",
     "source": "340f463033e0"
@@ -218,12 +219,14 @@
     "source": "db9f554fac80"
   },
   "cli.text.editorCleanupUnavailable": {
-    "text": "非公開のエディターテキストを削除できませんでした。リクエストは準備されていません。再試行前にローカルの一時ファイルを確認してください。",
-    "source": "c1410b481e98"
+    "text": "非公開のエディターテキストを整理できませんでした。リクエストは準備されていません。再試行前にローカルの一時ファイルを確認してください。",
+    "source": "c1410b481e98",
+    "machineMade": true
   },
   "cli.text.grants": {
-    "text": "権限の割り当て",
-    "source": "b3e1c95a4be3"
+    "text": "役割の割り当て",
+    "source": "920f9fb81509",
+    "machineMade": true
   },
   "cli.text.next": {
     "text": "次へ",
@@ -240,10 +243,6 @@
   "cli.text.recoveryAttempt": {
     "text": "試行{attemptId}：{subject} {act}、操作{operationId}。",
     "source": "a77f720ac98e"
-  },
-  "cli.text.recoveryCleanupUnavailable": {
-    "text": "結果は判明していますが、このローカルの試行を削除できませんでした。識別情報は保持されており、再度状態を確認できます。",
-    "source": "1dc1592f82ad"
   },
   "cli.text.recoveryEmpty": {
     "text": "このアカウントとインストール環境に未確認の変更はありません。",
@@ -350,8 +349,9 @@
     "source": "a17c1133a2f4"
   },
   "cli.usage.versionOptions": {
-    "text": "versionには--jsonのみ指定できます。",
-    "source": "bbbcd3dc2798"
+    "text": "`version` コマンドには --json のみ指定できます。",
+    "source": "0fc41b54d5b1",
+    "machineMade": true
   },
   "cli.review.typeTarget": {
     "text": "確認するには{target}を入力してください： ",
@@ -436,10 +436,6 @@
   "cli.text.operationalUnresolved": {
     "text": "コマンドの応答を確認できませんでした。繰り返すと、より新しい状態に影響する可能性があります。",
     "source": "36c6a1c8ce7e"
-  },
-  "cli.family.browserSessions": {
-    "text": "ClaimCore のブラウザーセッション",
-    "source": "afe6f30a2564"
   },
   "cli.family.party": {
     "text": "案件の関係者",

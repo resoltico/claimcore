@@ -136,7 +136,7 @@ it.each([false, true])(
         <BrowserSessionCommands scope={scope} actions={[person]} />
       </SessionContext>,
     );
-    await confirm("End this person’s ClaimCore browser sessions");
+    await confirm("End this account’s ClaimCore browser sessions");
     await screen.findByText("ClaimCore browser sessions ended.");
     expect(vi.mocked(fetch).mock.calls[0]?.[0]).toBe("/api/people.terminateSessions");
     const request = requestText(vi.mocked(fetch).mock.calls[0]?.[1]?.body);
@@ -293,7 +293,9 @@ it("resumes the same request after Escape and remount, isolated by requester and
     </SessionContext>,
   );
   expect(screen.queryByRole("button", { name: "Resume unconfirmed termination" })).toBeNull();
-  expect(screen.getByText(/different account, register or selected person/u)).toBeVisible();
+  expect(
+    screen.getByText(/different signed-in account, register or selected account/u),
+  ).toBeVisible();
 
   resumed.rerender(
     <SessionContext value={fresh}>
@@ -665,7 +667,7 @@ it("revalidates the selected person's exact control before settling it", async (
   );
   await confirm("Resume unconfirmed termination");
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    /different account, register or selected person/u,
+    /different signed-in account, register or selected account/u,
   );
   expect(grants).toHaveBeenCalledOnce();
   expect(transport).not.toHaveBeenCalled();

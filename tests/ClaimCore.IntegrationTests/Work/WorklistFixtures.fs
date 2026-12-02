@@ -353,7 +353,7 @@ let expected fixture (filter: CaseListFilter<string>) =
 
     let ordered =
         match filter.Order with
-        | CaseListOrder.FollowUp // These foundation witnesses have no scheduled follow-up.
+        | CaseListOrder.NextReminder // These foundation witnesses have no scheduled follow-up.
         | CaseListOrder.Reference ->
             cases
             |> List.sortWith (fun a b ->

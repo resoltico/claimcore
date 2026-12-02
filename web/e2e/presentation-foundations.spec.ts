@@ -638,7 +638,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
                       },
                       {
                         kind: "TEXT",
-                        value: "Core next action",
+                        value: "Core next reminder",
                       },
                       {
                         kind: "ACTOR",
@@ -656,7 +656,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
             },
             {
               role: "FACTS",
-              titleId: "label.exactReferenceMatch",
+              titleId: "label.exactReference",
               content: {
                 kind: "ENTRIES",
                 entries: [
@@ -735,7 +735,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
   await expect(views).toHaveText(["Overdue 7", "Needs attention 2"]);
   await expect(views.last()).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".table-view tbody")).toContainText("Payable covered");
-  await expect(page.locator(".table-view tbody")).toContainText("Core next action");
+  await expect(page.locator(".table-view tbody")).toContainText("Core next reminder");
   await expect(page.locator(".table-view tbody")).toContainText("Responsible profile");
   await expect(page.getByRole("button", { name: "Find a case", exact: true })).toBeVisible();
   expect(requests).toEqual([
@@ -2359,7 +2359,7 @@ test("case panels follow compact reading order while a work draft survives respo
             },
           },
           {
-            role: "NEXT_ACTIONS",
+            role: "NEXT_REMINDERS",
             content: {
               kind: "TABLE",
               columns: [],
@@ -2394,7 +2394,7 @@ test("case panels follow compact reading order while a work draft survives respo
   });
   await expect(
     page.getByRole("heading", {
-      name: "Next actions",
+      name: "Next reminders",
       exact: true,
     }),
   ).toBeVisible();
@@ -2710,7 +2710,7 @@ test("People uses core roles and state without row reads and forwards known-zero
     waitUntil: "commit",
   });
   const table = page.getByRole("table", {
-    name: "People and access",
+    name: "Accounts and access",
   });
   const row = table.getByRole("row").filter({
     hasText: "People owner",

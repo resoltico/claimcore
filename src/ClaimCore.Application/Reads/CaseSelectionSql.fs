@@ -43,9 +43,9 @@ module internal CaseSelectionSql =
         @ (Vocabulary.all CaseAssignment.vocabulary
            |> List.map (fun value ->
                "assignment:" + CaseAssignment.token value, CaseAssignment.token value))
-        @ (Vocabulary.all NextActionTiming.vocabulary
+        @ (Vocabulary.all NextReminderTiming.vocabulary
            |> List.map (fun value ->
-               "due:" + NextActionTiming.token value, NextActionTiming.token value))
+               "due:" + NextReminderTiming.token value, NextReminderTiming.token value))
 
     let private token parameter key =
         let index =
@@ -203,11 +203,11 @@ module internal CaseSelectionSql =
             (fun value -> "assignment:" + CaseAssignment.token value)
             CaseAssignment.plan
 
-    let nextActionTiming =
+    let nextReminderTiming =
         classification
-            NextActionTiming.vocabulary
-            (fun value -> "due:" + NextActionTiming.token value)
-            NextActionTiming.plan
+            NextReminderTiming.vocabulary
+            (fun value -> "due:" + NextReminderTiming.token value)
+            NextReminderTiming.plan
 
     let predicate (selection: CaseSelection) =
         let filters =

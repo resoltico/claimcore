@@ -238,7 +238,7 @@ module internal Advice =
                                 PaymentPayees = payees
                                 Stages = stages
                                 Disposition = None
-                                NextActions = []
+                                NextReminders = []
                                 Notes =
                                     {
                                         Items = []

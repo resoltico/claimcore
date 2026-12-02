@@ -15,7 +15,7 @@ import type { CurrentCase } from "../../protocol/types";
 import type { ReminderActHandler } from "../work/reminderActions";
 
 import type { FormValues } from "../../protocol/forms";
-import { CaseNextActions } from "./CaseNextActions";
+import { CaseNextReminders } from "./CaseNextReminders";
 import { WorkOperation } from "../work/WorkOperation";
 import { CaseAttachments } from "./CaseAttachments";
 import { CaseNotes } from "./CaseNotes";
@@ -175,7 +175,7 @@ export const useCaseWorkPanels = ({
     });
   };
   // Parent refresh masks the exact read without remounting its refusal-notification latch.
-  const nextActions = (
+  const nextReminders = (
     <>
       <RoutedReminder
         enabled={disclosureAvailable}
@@ -186,7 +186,7 @@ export const useCaseWorkPanels = ({
         onDisclosureRefused={onChanged}
       />
       {disclosureAvailable ? (
-        <CaseNextActions
+        <CaseNextReminders
           current={current}
           canCreate={editor === null && reminderCreate !== undefined}
           onCreate={() => {
@@ -320,7 +320,7 @@ export const useCaseWorkPanels = ({
   };
   return {
     work,
-    nextActions,
+    nextReminders,
     notes,
     attachments,
     operation,

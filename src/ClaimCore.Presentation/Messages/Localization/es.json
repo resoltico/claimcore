@@ -44,16 +44,18 @@
     "source": "bbb46788e17a"
   },
   "task.people.recoverOwner.meaning": {
-    "text": "Restablece el acceso de una persona como propietaria de la instalación o registra a un nuevo propietario.",
-    "source": "1a53d78003ba"
+    "text": "Restablece el acceso de una cuenta como propietaria de la instalación o registra a un nuevo propietario.",
+    "source": "ba92124f89ac",
+    "machineMade": true
   },
   "diagnostic.IDENTITY_RESERVED": {
     "text": "Esta identidad de inicio de sesión está reservada para otra cuenta.",
     "source": "72ab98b5f222"
   },
   "diagnostic.NO_CHANGES": {
-    "text": "Esta cuenta ya utiliza esta identidad de inicio de sesión.",
-    "source": "f185cbe05a8f"
+    "text": "Cambia al menos un valor.",
+    "source": "819e0906065e",
+    "machineMade": true
   },
   "notice.changesOwnSignInIdentity": {
     "text": "Si inicias sesión con tu identidad actual, ya no podrás abrir esta cuenta.",
@@ -88,8 +90,9 @@
     "source": "17b6161410d5"
   },
   "task.case.decide.meaning": {
-    "text": "Registrar o sustituir el importe y la moneda de la decisión. Esto no envía dinero.",
-    "source": "17d0f005a684"
+    "text": "Registra la fecha de la decisión y el importe a pagar. Esta acción no transfiere dinero.",
+    "source": "d2bc13447440",
+    "machineMade": true
   },
   "task.people.disable.label": {
     "text": "Desactivar la cuenta",
@@ -108,8 +111,9 @@
     "source": "94ba3463b2e3"
   },
   "task.case.erase.label": {
-    "text": "Suprimir",
-    "source": "29b338cac964"
+    "text": "Suprimir expediente",
+    "source": "29b338cac964",
+    "machineMade": true
   },
   "task.case.erase.meaning": {
     "text": "Suprima del registro activo los datos privados del expediente y las notas y referencias de destino de los vínculos entre expedientes. Se conservan el ID, la referencia y el registro de cambios del expediente. Las copias guardadas en otros lugares se mantienen.",
@@ -121,8 +125,9 @@
     "source": "55056e69d504"
   },
   "task.people.eraseProfile.meaning": {
-    "text": "Suprimir permanentemente el nombre y los datos de contacto guardados de esta cuenta. Se conservan su identidad de acceso, roles y trabajo registrado. Los cambios anteriores mostrarán «Cuenta anterior».",
-    "source": "871f791ea524"
+    "text": "Suprime el nombre y los datos de contacto guardados de esta cuenta. Se conservan su identidad de inicio de sesión, sus roles y el trabajo registrado. Los cambios anteriores mostrarán «Cuenta anterior».",
+    "source": "4da51952f1fb",
+    "machineMade": true
   },
   "task.people.grant.label": {
     "text": "Asignar un rol",
@@ -166,8 +171,9 @@
     "source": "d28eb327714f"
   },
   "task.case.reinstate.meaning": {
-    "text": "Restaure el estado abierto o cerrado que tenía el caso antes de su anulación.",
-    "source": "91fba3c074d8"
+    "text": "Restaure el estado abierto o cerrado que tenía el expediente antes de su anulación.",
+    "source": "91fba3c074d8",
+    "machineMade": true
   },
   "task.reminder.cancel.label": {
     "text": "Cancelar el recordatorio",
@@ -182,24 +188,28 @@
     "source": "80f73f9e9a9b"
   },
   "task.reminder.complete.meaning": {
-    "text": "Marcar esta acción como completada. Si era la última, el expediente necesitará una próxima acción.",
-    "source": "47465ff6d73b"
+    "text": "Marcar esta acción como completada. Si era la última, el expediente necesitará una próximo recordatorio.",
+    "source": "6b2eddcedcf1",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.label": {
-    "text": "Completar y planificar la próxima acción",
-    "source": "329a45fe88c6"
+    "text": "Completar y planificar la próximo recordatorio",
+    "source": "21000a21bc5a",
+    "machineMade": true
   },
   "task.reminder.completeAndPlanNext.meaning": {
-    "text": "Completar este recordatorio y planificar la próxima acción a la vez.",
-    "source": "6da6febc07ca"
+    "text": "Completar este recordatorio y planificar la próximo recordatorio a la vez.",
+    "source": "081e37c869f8",
+    "machineMade": true
   },
   "task.reminder.create.label": {
     "text": "Añadir un recordatorio",
     "source": "cd566803bf39"
   },
   "task.reminder.create.meaning": {
-    "text": "Planificar la próxima acción de este expediente.",
-    "source": "c072c5b2420d"
+    "text": "Planificar la próximo recordatorio de este expediente.",
+    "source": "6fae74668c67",
+    "machineMade": true
   },
   "task.reminder.reopen.label": {
     "text": "Reabrir el recordatorio",
@@ -230,8 +240,9 @@
     "source": "13287c1eda24"
   },
   "task.people.revoke.meaning": {
-    "text": "Eliminar la asignación del rol seleccionado.",
-    "source": "4bd25ffa16ef"
+    "text": "Quita la asignación del rol seleccionado.",
+    "source": "4bd25ffa16ef",
+    "machineMade": true
   },
   "task.people.setProfile.label": {
     "text": "Actualizar el perfil",
@@ -242,8 +253,9 @@
     "source": "eee65a67f467"
   },
   "task.work.update.label": {
-    "text": "Actualizar la tramitación",
-    "source": "a55a9d3a672f"
+    "text": "Actualizar la tramitación del expediente",
+    "source": "a55a9d3a672f",
+    "machineMade": true
   },
   "task.work.update.meaning": {
     "text": "Cambiar la persona responsable o actualizar el resumen de tramitación.",
@@ -281,10 +293,6 @@
     "text": "La cuenta está activada y disponible en este contexto.",
     "source": "db97f1889d60"
   },
-  "actorAvailability.DISABLED.label": {
-    "text": "Desactivada",
-    "source": "75081b593d15"
-  },
   "actorAvailability.DISABLED.meaning": {
     "text": "La cuenta se ha desactivado.",
     "source": "63ff145c9d59"
@@ -312,16 +320,18 @@
     "source": "14d33bd014e6"
   },
   "attention.ASSIGNEE_UNAVAILABLE.label": {
-    "text": "Responsable no disponible",
-    "source": "4606d45b02f8"
+    "text": "Persona responsable no disponible",
+    "source": "f5a70e0c561b",
+    "machineMade": true
   },
   "attention.DUE_TODAY.label": {
     "text": "Vence hoy",
     "source": "19e82138c35f"
   },
-  "attention.NO_NEXT_ACTION.label": {
-    "text": "Sin próxima acción",
-    "source": "ddec78195f2c"
+  "attention.NO_PENDING_REMINDER.label": {
+    "text": "Sin próximo recordatorio",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "attention.OVERDUE.label": {
     "text": "Vencido",
@@ -330,10 +340,6 @@
   "attention.READY_TO_CLOSE.label": {
     "text": "Listo para cerrar",
     "source": "1081a44daea5"
-  },
-  "attention.UNASSIGNED.label": {
-    "text": "Sin asignar",
-    "source": "14d33bd014e6"
   },
   "capability.CLOSE.label": {
     "text": "Cerrar y reabrir expedientes",
@@ -344,12 +350,14 @@
     "source": "2ff9882dcfbc"
   },
   "capability.MANAGE_ACCESS.label": {
-    "text": "Gestionar personas y acceso",
-    "source": "da7fc871fa3c"
+    "text": "Gestionar cuentas y acceso",
+    "source": "fee02d09b2f1",
+    "machineMade": true
   },
   "capability.MANAGE_CASE_WORK.label": {
-    "text": "Gestionar la tramitación",
-    "source": "df43d3bc49f6"
+    "text": "Gestionar la tramitación del expediente",
+    "source": "df43d3bc49f6",
+    "machineMade": true
   },
   "capability.READ_ACCESS.label": {
     "text": "Ver acceso",
@@ -379,9 +387,9 @@
     "text": "Anular, restablecer y suprimir expedientes",
     "source": "06f9c12509e0"
   },
-  "caseOrder.FOLLOW_UP.label": {
-    "text": "Próxima acción",
-    "source": "365987d015f7",
+  "caseOrder.NEXT_REMINDER.label": {
+    "text": "Próximo recordatorio",
+    "source": "153fddb917f5",
     "machineMade": true
   },
   "caseOrder.RECEIVED.label": {
@@ -392,13 +400,10 @@
     "text": "Modificados recientemente",
     "source": "5c79d33c3443"
   },
-  "caseOrder.REFERENCE.label": {
-    "text": "Referencia del expediente",
-    "source": "14546393a90a"
-  },
   "correction.CLEAR.label": {
-    "text": "Eliminar el valor registrado",
-    "source": "726a6f95d697"
+    "text": "Vaciar el valor registrado",
+    "source": "726a6f95d697",
+    "machineMade": true
   },
   "correction.KEEP.label": {
     "text": "Conservar los datos actuales",
@@ -433,8 +438,9 @@
     "source": "27b9975ce3fa"
   },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
-    "text": "Una corrección solo puede sustituir o eliminar un valor ya registrado en este expediente.",
-    "source": "50abf836badc"
+    "text": "Una corrección solo puede sustituir o vaciar un valor ya registrado en este expediente.",
+    "source": "50abf836badc",
+    "machineMade": true
   },
   "diagnostic.COUNTRY_FORMAT": {
     "text": "Use un código de país asignado oficialmente según ISO 3166-1 o XK. Consulte el esquema de ayuda para ver los códigos admitidos.",
@@ -450,7 +456,8 @@
   },
   "diagnostic.EXPECTED_REVISION_RANGE": {
     "text": "Usa una versión entera válida para esta solicitud, no superior a 9007199254740991.",
-    "source": "a82d300fdff6"
+    "source": "c019a05caf2d",
+    "machineMade": true
   },
   "diagnostic.FORMATTING_CHARACTER": {
     "text": "No se permiten caracteres de formato invisibles.",
@@ -461,8 +468,9 @@
     "source": "0194b02210ae"
   },
   "diagnostic.HUMAN_PRINCIPAL_REQUIRED": {
-    "text": "Solo una persona puede tener este rol.",
-    "source": "c3f69b4c3767"
+    "text": "Solo una cuenta humana puede tener este rol.",
+    "source": "85bbe298ed56",
+    "machineMade": true
   },
   "diagnostic.IDEMPOTENCY_CONFLICT": {
     "text": "Este ID de operación ya se usó para otro cambio. Usa un ID nuevo.",
@@ -477,16 +485,18 @@
     "source": "a9f9cf5ee60b"
   },
   "diagnostic.LAST_OWNER": {
-    "text": "ClaimCore necesita al menos una persona habilitada con el rol Propietario.",
-    "source": "e5fb2d35e0dd"
+    "text": "ClaimCore necesita al menos una cuenta humana habilitada con el rol de propietario.",
+    "source": "f04a4ae7acdb",
+    "machineMade": true
   },
   "diagnostic.MALFORMED_UNICODE": {
     "text": "El texto contiene caracteres no válidos.",
     "source": "a60aa3e9de29"
   },
   "diagnostic.NOT_AUTHORIZED": {
-    "text": "Necesitas el rol {required} para realizar este cambio. Consulta a un propietario.",
-    "source": "65cd70b67bcc"
+    "text": "Necesitas el rol {required} para usar esta función. Pide acceso a un propietario.",
+    "source": "b1b6fc7322fa",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_REQUIRED": {
     "text": "Usa un UUID de versión 7 creado al enviar el cambio.",
@@ -497,8 +507,9 @@
     "source": "2dcace3f1d8c"
   },
   "diagnostic.PRINCIPAL_FORMAT": {
-    "text": "Usa un emisor HTTPS canónico y un identificador válido para el tipo de identidad.",
-    "source": "01b2620de3a4"
+    "text": "Usa un emisor HTTPS canónico y un identificador válido para el tipo de identidad de inicio de sesión.",
+    "source": "94ca113632de",
+    "machineMade": true
   },
   "diagnostic.REFERENCE_FORMAT": {
     "text": "Use la referencia completa del expediente asignada por ClaimCore, incluidos sus dígitos de control.",
@@ -538,28 +549,21 @@
     "source": "2de6ea967f87"
   },
   "diagnostic.UPDATE_REQUIRED": {
-    "text": "Selecciona al menos un valor para actualizar o eliminar.",
-    "source": "bb8165d6ecb9"
+    "text": "Selecciona al menos un valor para actualizar o vaciar.",
+    "source": "bb8165d6ecb9",
+    "machineMade": true
   },
-  "nextActionTiming.INACTIVE.label": {
+  "nextReminderTiming.INACTIVE.label": {
     "text": "Tramitación inactiva",
     "source": "346b4b8084da"
   },
-  "nextActionTiming.OVERDUE.label": {
-    "text": "Vencido",
-    "source": "d660945bc299"
-  },
-  "nextActionTiming.TODAY.label": {
+  "nextReminderTiming.TODAY.label": {
     "text": "Vence hoy",
     "source": "19e82138c35f"
   },
-  "nextActionTiming.UNSCHEDULED.label": {
+  "nextReminderTiming.UNSCHEDULED.label": {
     "text": "Sin recordatorios pendientes",
     "source": "6b50d5836921"
-  },
-  "nextActionTiming.UPCOMING.label": {
-    "text": "Próximos vencimientos",
-    "source": "5f1a2542e4e4"
   },
   "endpoint.people.grants.label": {
     "text": "Ver roles",
@@ -578,8 +582,9 @@
     "source": "5f18e1d68412"
   },
   "endpoint.people.list.label": {
-    "text": "Listar personas",
-    "source": "59c1126b3c3c"
+    "text": "Listar cuentas",
+    "source": "e26b707730e7",
+    "machineMade": true
   },
   "endpoint.people.list.meaning": {
     "text": "Mostrar las cuentas y los cambios de acceso disponibles.",
@@ -590,16 +595,19 @@
     "source": "5560b349dac5"
   },
   "endpoint.case.parties.label": {
-    "text": "Partes actuales del caso",
-    "source": "5d8f5eacf8ed"
+    "text": "Partes actuales del expediente",
+    "source": "5d8f5eacf8ed",
+    "machineMade": true
   },
   "endpoint.case.parties.meaning": {
-    "text": "Enumera las partes actuales de este caso.",
-    "source": "e7f7b6ed470d"
+    "text": "Enumera las partes actuales de este expediente.",
+    "source": "e7f7b6ed470d",
+    "machineMade": true
   },
   "endpoint.case.assignees.meaning": {
-    "text": "Mostrar las personas que pueden ser responsables de este expediente.",
-    "source": "a35f48894530"
+    "text": "Enumera las cuentas humanas que pueden hacerse responsables de este expediente.",
+    "source": "0e44dc9dc608",
+    "machineMade": true
   },
   "endpoint.case.get.label": {
     "text": "Ver un expediente",
@@ -722,8 +730,9 @@
     "source": "521e33aecb98"
   },
   "field.receivedDate.label": {
-    "text": "Recibido",
-    "source": "49f19beeecf4"
+    "text": "Fecha de recepción",
+    "source": "31b37c027ba0",
+    "machineMade": true
   },
   "field.limit.label": {
     "text": "Tamaño de página",
@@ -750,16 +759,18 @@
     "source": "72bc76e515ef"
   },
   "field.principal.issuer.label": {
-    "text": "Proveedor de acceso",
-    "source": "b4dae55609bd"
+    "text": "Proveedor de inicio de sesión",
+    "source": "b4dae55609bd",
+    "machineMade": true
   },
   "field.principal.kind.label": {
     "text": "Tipo de cuenta",
     "source": "dac7998fba76"
   },
   "field.principal.subject.label": {
-    "text": "ID de acceso",
-    "source": "2b715e4af906"
+    "text": "ID de inicio de sesión",
+    "source": "2b715e4af906",
+    "machineMade": true
   },
   "field.profile.contact.label": {
     "text": "Datos de contacto",
@@ -813,18 +824,6 @@
     "text": "Reclamación",
     "source": "4ca41db02825"
   },
-  "headline.CLOSED.label": {
-    "text": "Cerrado",
-    "source": "c21ead0614e7"
-  },
-  "headline.DECIDED.label": {
-    "text": "Con decisión",
-    "source": "30ba702eee51"
-  },
-  "headline.ERASED.label": {
-    "text": "Suprimido",
-    "source": "1c9a70fabcb6"
-  },
   "headline.NO_PAYMENT_DUE.label": {
     "text": "No hay ningún pago pendiente",
     "source": "0caa7591b0dc",
@@ -834,19 +833,6 @@
     "text": "Importe a pagar cubierto",
     "source": "78b970f674e0",
     "machineMade": true
-  },
-  "headline.OVERPAID.label": {
-    "text": "Pagado en exceso",
-    "source": "c93dce4211a4",
-    "machineMade": true
-  },
-  "headline.UNDECIDED.label": {
-    "text": "Sin decisión",
-    "source": "00cc364fc524"
-  },
-  "headline.VOIDED.label": {
-    "text": "Anulado",
-    "source": "9f9ae2c9bcba"
   },
   "host.ANTIFORGERY_REJECTED": {
     "text": "No se pudo verificar tu sesión. Recarga la página.",
@@ -940,14 +926,15 @@
     "text": "Vista de expedientes",
     "source": "b60903f2b2c4"
   },
-  "input.nextActionTiming.label": {
-    "text": "Plazo de la próxima acción",
-    "source": "c5223a1a88f7",
+  "input.nextReminderTiming.label": {
+    "text": "Plazo de la próximo recordatorio",
+    "source": "c3b1f8066d12",
     "machineMade": true
   },
   "input.includeInactive.label": {
-    "text": "Incluir la tramitación inactiva",
-    "source": "8ca6c3a219c2"
+    "text": "Incluir la tramitación de expedientes inactivos",
+    "source": "8ca6c3a219c2",
+    "machineMade": true
   },
   "input.lifecycle.label": {
     "text": "Ciclo de vida",
@@ -1021,10 +1008,6 @@
     "text": "Activada",
     "source": "92c1cdfdf4cb"
   },
-  "label.exactReferenceMatch": {
-    "text": "Coincidencia exacta de la referencia",
-    "source": "9b014424509f"
-  },
   "label.financialFactsPreserved": {
     "text": "Se conservan los datos financieros y los registros de pago del expediente.",
     "source": "8df077677daa"
@@ -1034,21 +1017,23 @@
     "source": "3a235c6fa105"
   },
   "label.missingPlanCases": {
-    "text": "Expedientes sin próxima acción",
-    "source": "b054f536e0ec"
+    "text": "Expedientes sin próximo recordatorio",
+    "source": "e29e9daeead7",
+    "machineMade": true
   },
   "label.morePendingReminders": {
     "text": "Más recordatorios: {count}",
     "source": "f38709773c32"
   },
-  "label.nextActionDate": {
-    "text": "Fecha de la próxima acción",
-    "source": "650541dbca03",
+  "label.nextReminderDate": {
+    "text": "Fecha de la próximo recordatorio",
+    "source": "b7f2b22ea438",
     "machineMade": true
   },
-  "label.noNextAction": {
-    "text": "Este expediente abierto no tiene una próxima acción prevista.",
-    "source": "60c2cc2ccb4d"
+  "label.noPendingReminder": {
+    "text": "Este expediente abierto no tiene una próximo recordatorio prevista.",
+    "source": "af9a83c43185",
+    "machineMade": true
   },
   "label.notRecorded": {
     "text": "Sin registrar",
@@ -1072,7 +1057,8 @@
   },
   "label.reminderRevision": {
     "text": "Versión del recordatorio",
-    "source": "931f4169d420"
+    "source": "fc9a5f8da6ef",
+    "machineMade": true
   },
   "label.reviewTitle": {
     "text": "Revisar los cambios",
@@ -1080,15 +1066,17 @@
   },
   "label.revisionLabel": {
     "text": "Versión",
-    "source": "2e516d68f42f"
+    "source": "dd167905de0d",
+    "machineMade": true
   },
   "label.unassignedCases": {
     "text": "Expedientes sin asignar",
     "source": "c43513ee0ef3"
   },
   "label.unavailableAssigneeCases": {
-    "text": "Expedientes con responsable no disponible",
-    "source": "49f4f5aa7c96"
+    "text": "Expedientes con una persona responsable no disponible",
+    "source": "4c573bf9ebf2",
+    "machineMade": true
   },
   "label.workChangedAt": {
     "text": "Tramitación modificada el",
@@ -1100,7 +1088,8 @@
   },
   "label.workRevision": {
     "text": "Versión de la tramitación",
-    "source": "adee42d56301"
+    "source": "8ec5818d9824",
+    "machineMade": true
   },
   "lifecycle.ACTIVE.label": {
     "text": "Activo",
@@ -1289,8 +1278,9 @@
     "source": "31757bbfa17e"
   },
   "subject.WORK.label": {
-    "text": "Tramitación",
-    "source": "a81fc1d573ac"
+    "text": "Tramitación del expediente",
+    "source": "a81fc1d573ac",
+    "machineMade": true
   },
   "timelineFilter.FACTS.label": {
     "text": "Datos del expediente",
@@ -1303,14 +1293,6 @@
   "timelineKind.CASE_FACT.label": {
     "text": "Dato del expediente",
     "source": "98e3e674db65"
-  },
-  "timelineKind.REMINDER.label": {
-    "text": "Recordatorio",
-    "source": "31757bbfa17e"
-  },
-  "timelineKind.WORK.label": {
-    "text": "Tramitación",
-    "source": "104ab9213e28"
   },
   "view.ALL.label": {
     "text": "Todos",
@@ -1344,9 +1326,10 @@
     "text": "Requieren atención",
     "source": "c1ebc7817870"
   },
-  "view.NO_NEXT_ACTION.label": {
-    "text": "Sin próxima acción",
-    "source": "ddec78195f2c"
+  "view.NO_PENDING_REMINDER.label": {
+    "text": "Sin próximo recordatorio",
+    "source": "6b50d5836921",
+    "machineMade": true
   },
   "view.OVERDUE.label": {
     "text": "Vencidos",
@@ -1377,8 +1360,9 @@
     "source": "9f9ae2c9bcba"
   },
   "workChange.CLEAR.label": {
-    "text": "Eliminar",
-    "source": "83b12c2216ef"
+    "text": "Vaciar",
+    "source": "83b12c2216ef",
+    "machineMade": true
   },
   "workChange.SET.label": {
     "text": "Establecer",
@@ -1391,10 +1375,6 @@
   "requesterState.ACTIVE.meaning": {
     "text": "Tu cuenta está activada y tiene roles asignados.",
     "source": "3d9d53cbd83c"
-  },
-  "requesterState.NO_ROLES.label": {
-    "text": "Sin roles asignados",
-    "source": "0d59908d2b75"
   },
   "requesterState.NO_ROLES.meaning": {
     "text": "Esta cuenta no tiene roles de acceso. Pide acceso a un propietario.",
@@ -1541,8 +1521,9 @@
     "source": "83aeff49e156"
   },
   "endpoint.people.requests.dismiss.meaning": {
-    "text": "Eliminar esta solicitud sin conceder acceso.",
-    "source": "0201b260d157"
+    "text": "Quita esta solicitud sin conceder acceso.",
+    "source": "0201b260d157",
+    "machineMade": true
   },
   "caseStage.OPENED.label": {
     "text": "Abierto",
@@ -1553,8 +1534,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "Cobertura del importe a pagar",
-    "source": "5ad88498af13",
+    "text": "Cobertura del pago confirmada",
+    "source": "ff1859357bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1562,8 +1543,9 @@
     "source": "c21ead0614e7"
   },
   "input.responsibleActorFilter.label": {
-    "text": "Filtro de cuenta responsable",
-    "source": "dd2b256041d7"
+    "text": "Filtro de persona responsable",
+    "source": "e2839a467cdc",
+    "machineMade": true
   },
   "diagnostic.NOT_OFFERED": {
     "text": "Esta acción no está disponible. Estado del expediente: {state}. Revisa la última versión del expediente.",
@@ -1578,8 +1560,9 @@
     "source": "dfc39a02ed75"
   },
   "task.people.admit.meaning": {
-    "text": "Añadir una persona o una cuenta de servicio con nombre y sus primeros roles.",
-    "source": "57a856554f42"
+    "text": "Añadir una cuenta o una cuenta de servicio con nombre y sus primeros roles.",
+    "source": "9ac2ddd33439",
+    "machineMade": true
   },
   "field.grants.label": {
     "text": "Roles",
@@ -1622,8 +1605,9 @@
     "source": "c2eb8cd9d956"
   },
   "label.recommendedNext": {
-    "text": "Próxima acción recomendada",
-    "source": "3dfcba725b2b"
+    "text": "Recomendación",
+    "source": "bc92e0e35c9a",
+    "machineMade": true
   },
   "label.notApplicable": {
     "text": "No aplicable",
@@ -1781,24 +1765,28 @@
     "source": "5807ee313f68"
   },
   "field.principal.kind.rule": {
-    "text": "Si la identidad de destino es una persona o un servicio.",
-    "source": "a4da4348fde8"
+    "text": "Si la identidad de inicio de sesión es una cuenta o un servicio.",
+    "source": "47ee5fa95d50",
+    "machineMade": true
   },
   "field.principal.kind.hint": {
-    "text": "Elige una persona o una cuenta de servicio.",
-    "source": "9299fa620354"
+    "text": "Elige una cuenta humana o de servicio.",
+    "source": "f3f87211e7cd",
+    "machineMade": true
   },
   "field.principal.issuer.rule": {
-    "text": "El emisor HTTPS exacto de la identidad de destino.",
-    "source": "8792a731d1ce"
+    "text": "El emisor HTTPS exacto de la identidad de inicio de sesión.",
+    "source": "beb302020cde",
+    "machineMade": true
   },
   "field.principal.issuer.hint": {
     "text": "El proveedor de inicio de sesión de esta cuenta.",
     "source": "f498f8b21cc0"
   },
   "field.principal.subject.rule": {
-    "text": "El identificador inmutable de sujeto o de cliente de la identidad de destino.",
-    "source": "4aa545f644eb"
+    "text": "El identificador inmutable de sujeto o de cliente de la identidad de inicio de sesión.",
+    "source": "d1266b4fe2bd",
+    "machineMade": true
   },
   "field.principal.subject.hint": {
     "text": "El identificador de la cuenta en el proveedor de inicio de sesión.",
@@ -1806,11 +1794,13 @@
   },
   "field.profile.displayName.hint": {
     "text": "El nombre que verán las personas en ClaimCore.",
-    "source": "f8b0c52d2976"
+    "source": "abf0f89b25ff",
+    "machineMade": true
   },
   "field.profile.contact.hint": {
-    "text": "Datos opcionales para contactar con esta persona.",
-    "source": "f80f8b36b4e5"
+    "text": "Datos opcionales para contactar con esta cuenta.",
+    "source": "c40419be0609",
+    "machineMade": true
   },
   "field.grants.rule": {
     "text": "De 1 a {maximumGrants} pares distintos de rol y expediente. Identifica el expediente por su referencia exacta.",
@@ -1874,7 +1864,8 @@
   },
   "field.expectedWorkRevision.rule": {
     "text": "La versión de tramitación que revisaste. Las versiones de los datos financieros son independientes.",
-    "source": "24802e421c07"
+    "source": "8367845c96d8",
+    "machineMade": true
   },
   "field.expectedWorkRevision.hint": {
     "text": "Consulta los últimos datos de tramitación antes de modificarlos.",
@@ -1882,7 +1873,8 @@
   },
   "field.expectedReminderRevision.rule": {
     "text": "Usa la versión positiva de este recordatorio exacto que revisaste. Los demás recordatorios tienen versiones independientes.",
-    "source": "a55c9de3f238"
+    "source": "0d06e24db334",
+    "machineMade": true
   },
   "field.expectedReminderRevision.hint": {
     "text": "Consulta la última versión del recordatorio antes de modificarlo.",
@@ -1897,8 +1889,9 @@
     "source": "784a1e8ee628"
   },
   "input.actorId.rule": {
-    "text": "El actor registrado seleccionado para revisar las asignaciones o el historial de acceso.",
-    "source": "97dd1b90af90"
+    "text": "Introduce el UUID de la cuenta.",
+    "source": "80981e297dbb",
+    "machineMade": true
   },
   "input.actorId.hint": {
     "text": "Elige de quién quieres revisar el acceso.",
@@ -1933,8 +1926,9 @@
     "source": "f7d985fc86fb"
   },
   "input.responsibleActorFilter.rule": {
-    "text": "Limitar los expedientes a la cuenta responsable seleccionada dentro de tu ámbito de lectura. Los demás filtros restringen aún más los resultados.",
-    "source": "368701d9a38a"
+    "text": "Limitar los expedientes a la persona responsable seleccionada dentro de tu ámbito de lectura. Los demás filtros restringen aún más los resultados.",
+    "source": "285b686608d4",
+    "machineMade": true
   },
   "input.reminderView.rule": {
     "text": "Elige una vista estándar de recordatorios. Los filtros explícitos de estado, asignación, fecha, texto y expediente restringen aún más sus resultados.",
@@ -1949,8 +1943,9 @@
     "source": "2e4de5dc64ba"
   },
   "input.order.rule": {
-    "text": "Ordene por referencia, último cambio de datos del caso, fecha de recepción o primera fecha de recordatorio pendiente. Los cambios más recientes aparecen primero. Las fechas de recepción y de recordatorio más antiguas aparecen primero y las que faltan, al final. La referencia resuelve los empates.",
-    "source": "9bf08ffbeef7"
+    "text": "Ordene por referencia, último cambio de datos del expediente, fecha de recepción o primera fecha de recordatorio pendiente. Los cambios más recientes aparecen primero. Las fechas de recepción y de recordatorio más antiguas aparecen primero y las que faltan, al final. La referencia resuelve los empates.",
+    "source": "9bf08ffbeef7",
+    "machineMade": true
   },
   "input.order.hint": {
     "text": "Elige cómo ordenar los resultados.",
@@ -1960,7 +1955,7 @@
     "text": "Filtra los expedientes visibles por persona responsable. El acceso de lectura por sí solo no hace a nadie responsable.",
     "source": "c1fd9ddc9516"
   },
-  "input.nextActionTiming.rule": {
+  "input.nextReminderTiming.rule": {
     "text": "Clasificar cada expediente por su recordatorio pendiente más próximo: vencido, hoy, próximo, sin recordatorio pendiente o inactivo. Las fechas individuales de la cola de recordatorios usan otro filtro.",
     "source": "4ee74c3f8c1a"
   },
@@ -1985,16 +1980,18 @@
     "source": "d7cfcb3fc991"
   },
   "group.decision.rule": {
-    "text": "Conservar la decisión, actualizar los datos seleccionados o eliminarla. El importe y la moneda deben indicarse juntos.",
-    "source": "76320d908964"
+    "text": "Conserva la decisión, actualiza los datos seleccionados o vacía la decisión. Indica el importe y la moneda juntos.",
+    "source": "76320d908964",
+    "machineMade": true
   },
   "group.decision.hint": {
     "text": "Elige qué datos cambiar.",
     "source": "d7cfcb3fc991"
   },
   "group.payment.rule": {
-    "text": "Conservar, sustituir, confirmar de nuevo o eliminar la fecha de pago registrada. Confirmarla de nuevo conserva la fecha; eliminarla no reembolsa dinero.",
-    "source": "91a10732687a"
+    "text": "Conserva, sustituye o vacía la fecha de pago registrada. Vaciarla no reembolsa dinero.",
+    "source": "91a10732687a",
+    "machineMade": true
   },
   "group.payment.hint": {
     "text": "Elige qué datos cambiar.",
@@ -2082,8 +2079,8 @@
     "source": "c808ff2c3abd"
   },
   "task.case.erase.consequence": {
-    "text": "Esto suprime permanentemente del registro activo los datos privados, los adjuntos y las notas y referencias de destino de los vínculos entre expedientes. Se conservan el ID, la referencia y el registro de cambios del expediente. Las copias guardadas en otros lugares se mantienen.",
-    "source": "6a61e703c96d",
+    "text": "Suprime los datos privados, los adjuntos y las notas y destinos de los expedientes relacionados del registro activo. Se conservan el ID y la referencia del expediente y el historial de cambios. Las copias guardadas en otro lugar no se ven afectadas.",
+    "source": "f321e6898ede",
     "machineMade": true
   },
   "task.people.register.done": {
@@ -2108,7 +2105,8 @@
   },
   "task.people.eraseProfile.consequence": {
     "text": "Esto suprime permanentemente el nombre y los datos de contacto guardados. Los cambios anteriores muestran un nombre de cuenta anónimo.",
-    "source": "59d90d4c6095"
+    "source": "a8af8c3aa4bc",
+    "machineMade": true
   },
   "task.people.grant.done": {
     "text": "Rol asignado.",
@@ -2123,8 +2121,9 @@
     "source": "8cb5dd549927"
   },
   "task.people.revoke.consequence": {
-    "text": "Esto elimina la asignación del rol seleccionado.",
-    "source": "04f9c1d1eb16"
+    "text": "Se quita la asignación del rol seleccionado.",
+    "source": "04f9c1d1eb16",
+    "machineMade": true
   },
   "task.people.enable.done": {
     "text": "Cuenta activada.",
@@ -2139,8 +2138,9 @@
     "source": "ecd5b17ec840"
   },
   "task.work.update.done": {
-    "text": "Tramitación actualizada.",
-    "source": "fbdedb4562e0"
+    "text": "Tramitación del expediente actualizada.",
+    "source": "fbdedb4562e0",
+    "machineMade": true
   },
   "task.reminder.create.done": {
     "text": "Recordatorio añadido.",
@@ -2163,8 +2163,9 @@
     "source": "8b94105daf2b"
   },
   "task.reminder.completeAndPlanNext.done": {
-    "text": "Recordatorio completado y próxima acción planificada.",
-    "source": "99dc5d907128"
+    "text": "Recordatorio completado y próximo recordatorio planificada.",
+    "source": "517d4d197f41",
+    "machineMade": true
   },
   "endpoint.people.requests.dismiss.done": {
     "text": "Solicitud de acceso descartada.",
@@ -2287,8 +2288,9 @@
     "source": "2249bd503ec4"
   },
   "view.PEOPLE.label": {
-    "text": "Personas y acceso",
-    "source": "1e133caaec46"
+    "text": "Cuentas y acceso",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "view.OPERATIONS.label": {
     "text": "Operaciones",
@@ -2303,8 +2305,9 @@
     "source": "45989de49fb7"
   },
   "field.directorySearch.label": {
-    "text": "Buscar personas",
-    "source": "8a7e7f1bc563"
+    "text": "Buscar cuentas",
+    "source": "904f3f107245",
+    "machineMade": true
   },
   "field.directorySearch.hint": {
     "text": "Buscar en los nombres o datos de contacto guardados actualmente.",
@@ -2412,15 +2415,17 @@
   },
   "input.roleFilter.hint": {
     "text": "Buscar personas con este rol asignado, incluidas las cuentas desactivadas.",
-    "source": "af740161e26b"
+    "source": "fb3112ed6597",
+    "machineMade": true
   },
   "input.roleFilter.rule": {
     "text": "Buscar asignaciones de roles reconocidas en la instalación o en expedientes individuales. Este filtro no comprueba las capacidades actuales ni si la cuenta está activada.",
     "source": "7c1f18508d0a"
   },
   "role.OWNER.meaning": {
-    "text": "Gestiona personas, perfiles y roles. No da acceso a expedientes.",
-    "source": "d4b58dce6be6"
+    "text": "Gestiona cuentas, perfiles y roles. No da acceso a expedientes.",
+    "source": "f4922d2fcc44",
+    "machineMade": true
   },
   "role.CASE_READER.meaning": {
     "text": "Ve expedientes y su historial básico.",
@@ -2431,20 +2436,24 @@
     "source": "1c5e9dc7aa0f"
   },
   "role.CASE_HANDLER.meaning": {
-    "text": "Gestiona expedientes: registra decisiones, cierra y reabre expedientes y ve el historial completo. Solo las personas gestionan responsabilidades, resúmenes y recordatorios. Abrir expedientes nuevos requiere este rol para todos los expedientes.",
-    "source": "10c565c43b6f"
+    "text": "Gestiona expedientes. Registra decisiones, cierra y reabre expedientes y consulta todo el historial. Solo las cuentas humanas pueden gestionar responsabilidades, resúmenes y recordatorios. Para abrir expedientes nuevos se necesita este rol para todos los expedientes.",
+    "source": "7093544b3e28",
+    "machineMade": true
   },
   "role.PAYMENT_RECORDER.meaning": {
-    "text": "Registra y quita fechas de pago y ve expedientes y su historial básico. No envía dinero.",
-    "source": "fdc63f0a37f2"
+    "text": "Registra y vacía fechas de pago y consulta expedientes y su historial básico. No envía dinero.",
+    "source": "fdc63f0a37f2",
+    "machineMade": true
   },
   "role.DATA_STEWARD.meaning": {
-    "text": "Anula, restablece y suprime expedientes y ve expedientes y su historial básico. Solo para personas.",
-    "source": "9dcf59f71051"
+    "text": "Anula, restablece y suprime expedientes y consulta su historial básico. Solo las cuentas humanas pueden tener este rol.",
+    "source": "908b83e17f56",
+    "machineMade": true
   },
   "role.AUDITOR.meaning": {
-    "text": "Ve expedientes y su historial completo. Con este rol para todos los expedientes, también ve personas, acceso y el registro de acceso y exportación. No puede cambiar nada.",
-    "source": "cc1e93613910"
+    "text": "Consulta expedientes y su historial completo. Con este rol para todos los expedientes, también consulta las cuentas, el acceso y el registro de acceso y exportación. No puede cambiar nada.",
+    "source": "ad459d365859",
+    "machineMade": true
   },
   "timeline.event.responsibilityAssigned": {
     "text": "Se asignó la responsabilidad a {person}",
@@ -2455,8 +2464,9 @@
     "source": "c7f660305433"
   },
   "timeline.event.workRecorded": {
-    "text": "Tramitación actualizada",
-    "source": "3dceb48f1eb4"
+    "text": "Tramitación del expediente actualizada",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
   },
   "timeline.event.handlingSummaryAdded": {
     "text": "Resumen de tramitación añadido",
@@ -2467,8 +2477,9 @@
     "source": "d3f10a0b9c6d"
   },
   "timeline.event.handlingSummaryCleared": {
-    "text": "Resumen de tramitación eliminado",
-    "source": "36f0669f42f8"
+    "text": "Resumen de tramitación vaciado",
+    "source": "36f0669f42f8",
+    "machineMade": true
   },
   "timeline.event.reminderPlanned": {
     "text": "Recordatorio «{action}» planificado para {due}",
@@ -2491,8 +2502,9 @@
     "source": "8c4f1a5f4c44"
   },
   "timeline.event.reminderCompletedAndPlanned": {
-    "text": "«{completedAction}» completado; «{nextAction}» planificado para {nextDue}",
-    "source": "d237d430694e"
+    "text": "«{completedAction}» completado; «{nextReminder}» planificado para {nextDue}",
+    "source": "d5f74459e998",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_OUT_OF_WINDOW": {
     "text": "Este cambio se preparó hace demasiado tiempo o el reloj del dispositivo es incorrecto. Prepáralo de nuevo.",
@@ -2548,8 +2560,9 @@
     "source": "fc339bac371e"
   },
   "diagnostic.PRINCIPAL_FORMAT.gui": {
-    "text": "Comprueba el proveedor de acceso y el ID de cuenta.",
-    "source": "5a875ddb5598"
+    "text": "Comprueba el proveedor de inicio de sesión y el ID de cuenta.",
+    "source": "5a875ddb5598",
+    "machineMade": true
   },
   "field.policyNumber.label": {
     "text": "Número de póliza",
@@ -2591,9 +2604,10 @@
     "text": "Este cambio no se registró.",
     "source": "2b5a10b7c7ee"
   },
-  "label.nextActions": {
-    "text": "Próximas acciones",
-    "source": "f6eb77625278"
+  "label.nextReminders": {
+    "text": "Próximos recordatorios",
+    "source": "6a7eb7faae62",
+    "machineMade": true
   },
   "label.results": {
     "text": "Resultados",
@@ -2608,20 +2622,23 @@
     "source": "b6f1129ef877"
   },
   "task.case.removePayment.label": {
-    "text": "Eliminar asiento de pago",
-    "source": "3765d89e8401"
+    "text": "Quitar asiento de pago",
+    "source": "3765d89e8401",
+    "machineMade": true
   },
   "task.case.removePayment.selectionPrompt": {
     "text": "Elija el registro de pago que desea quitar.",
     "source": "58f0e00f40b7"
   },
   "task.case.removePayment.meaning": {
-    "text": "Eliminar un asiento de pago registrado por error. Esto no reembolsa ni revierte una transferencia. El historial anterior se conserva.",
-    "source": "839063316dd5"
+    "text": "Quita un asiento de pago registrado por error. Esto no reembolsa ni revierte una transferencia. Se conserva el historial anterior.",
+    "source": "839063316dd5",
+    "machineMade": true
   },
   "task.case.removePayment.done": {
-    "text": "Asiento de pago eliminado.",
-    "source": "0aa96c610f64"
+    "text": "Asiento de pago quitado.",
+    "source": "0aa96c610f64",
+    "machineMade": true
   },
   "field.paidAmount.label": {
     "text": "Importe pagado",
@@ -2656,8 +2673,9 @@
     "source": "4e0e99e689fe"
   },
   "field.paymentId.hint": {
-    "text": "Elija el asiento de pago que desea eliminar.",
-    "source": "58f0e00f40b7"
+    "text": "Elija el asiento de pago que desea quitar.",
+    "source": "58f0e00f40b7",
+    "machineMade": true
   },
   "label.paymentDecisionAndPayments": {
     "text": "Decisión de pago y pagos",
@@ -2692,10 +2710,6 @@
     "text": "Pagado parcialmente",
     "source": "04739c2e8186"
   },
-  "headline.PARTLY_PAID.label": {
-    "text": "Pagado parcialmente",
-    "source": "04739c2e8186"
-  },
   "diagnostic.PAYMENT_AMOUNT_POSITIVE": {
     "text": "Introduzca un importe de pago mayor que cero.",
     "source": "dc72fea18ef9"
@@ -2721,12 +2735,14 @@
     "source": "41497abc12f4"
   },
   "task.note.remove.done": {
-    "text": "Nota eliminada.",
-    "source": "bb424a5bfe68"
+    "text": "Nota quitada.",
+    "source": "bb424a5bfe68",
+    "machineMade": true
   },
   "task.note.remove.label": {
-    "text": "Eliminar nota",
-    "source": "c06bd11ad0f6"
+    "text": "Quitar nota",
+    "source": "c06bd11ad0f6",
+    "machineMade": true
   },
   "task.note.remove.meaning": {
     "text": "Ocultar esta nota de las notas actuales. Su texto permanece en el historial completo hasta la supresión del expediente.",
@@ -2758,7 +2774,8 @@
   },
   "field.noteText.hint": {
     "text": "Escriba una nota para las personas que tramitan este expediente.",
-    "source": "57ecb9740904"
+    "source": "0d2c4a00f945",
+    "machineMade": true
   },
   "field.noteText.label": {
     "text": "Nota",
@@ -2777,14 +2794,6 @@
     "source": "8a7525b1492f"
   },
   "subject.NOTE.label": {
-    "text": "Nota",
-    "source": "d8da2c49df39"
-  },
-  "timelineFilter.NOTES.label": {
-    "text": "Notas",
-    "source": "8a7525b1492f"
-  },
-  "timelineKind.NOTE.label": {
     "text": "Nota",
     "source": "d8da2c49df39"
   },
@@ -2817,8 +2826,9 @@
     "source": "aa08b7d30ad9"
   },
   "label.caseState": {
-    "text": "Estado del caso",
-    "source": "19cc1fc68f2a"
+    "text": "Estado del expediente",
+    "source": "19cc1fc68f2a",
+    "machineMade": true
   },
   "diagnostic.CASE_ID_REQUIRED": {
     "text": "Introduce un UUID de expediente no vacío.",
@@ -2847,24 +2857,29 @@
     "source": "8cd27490b35d"
   },
   "diagnostic.ACTOR_CHANGED": {
-    "text": "Esta cuenta cambió desde tu revisión. Revisa la cuenta actual antes de intentarlo de nuevo.",
-    "source": "357d6749b470"
+    "text": "Esta cuenta ha cambiado desde que la consultaste. Consulta la cuenta actual antes de intentarlo de nuevo.",
+    "source": "357d6749b470",
+    "machineMade": true
   },
   "diagnostic.FAMILY_CHANGED": {
-    "text": "La revisión del borrado ya no está vigente. Consulte el caso actual y vuelva a revisar el borrado.",
-    "source": "557a2c5fec7b"
+    "text": "La comprobación de la supresión ya no está vigente. Consulta el expediente actual y comprueba la supresión de nuevo.",
+    "source": "557a2c5fec7b",
+    "machineMade": true
   },
   "field.erasureReviewToken.hint": {
-    "text": "Consulte el caso de nuevo para obtener un token nuevo.",
-    "source": "3295efe5f5f4"
+    "text": "Consulte el expediente de nuevo para obtener un token nuevo.",
+    "source": "3295efe5f5f4",
+    "machineMade": true
   },
   "field.erasureReviewToken.label": {
-    "text": "Token de revisión del borrado",
-    "source": "2dfc6a6b977f"
+    "text": "Token de confirmación de la supresión",
+    "source": "2dfc6a6b977f",
+    "machineMade": true
   },
   "field.erasureReviewToken.rule": {
-    "text": "Use el token de revisión del borrado devuelto al consultar el caso actual.",
-    "source": "3bd321be769e"
+    "text": "Usa el token de confirmación de la supresión obtenido al consultar el expediente actual.",
+    "source": "3bd321be769e",
+    "machineMade": true
   },
   "change.CASE.recorded": {
     "text": "Datos del expediente registrados",
@@ -2875,8 +2890,9 @@
     "source": "5fda4f37c572"
   },
   "change.WORK.recorded": {
-    "text": "Gestión del expediente registrada",
-    "source": "d970b01f341f"
+    "text": "Tramitación del expediente registrada",
+    "source": "d970b01f341f",
+    "machineMade": true
   },
   "change.REMINDER.recorded": {
     "text": "Cambio del recordatorio registrado",
@@ -2895,12 +2911,14 @@
     "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
-    "text": "Nota eliminada",
-    "source": "b9096ff4a83e"
+    "text": "Nota quitada",
+    "source": "b9096ff4a83e",
+    "machineMade": true
   },
   "change.NOTE.removed": {
-    "text": "Nota eliminada",
-    "source": "b9096ff4a83e"
+    "text": "Nota quitada",
+    "source": "b9096ff4a83e",
+    "machineMade": true
   },
   "label.profile": {
     "text": "Perfil guardado",
@@ -2943,8 +2961,9 @@
     "source": "f1ad60c57bf8"
   },
   "label.noPeople": {
-    "text": "No hay personas que mostrar.",
-    "source": "6a83dad36c14"
+    "text": "No hay cuentas que mostrar.",
+    "source": "db059c51d2da",
+    "machineMade": true
   },
   "label.noCases": {
     "text": "No hay expedientes que mostrar.",
@@ -2980,7 +2999,8 @@
   },
   "label.queueDescription": {
     "text": "Busca y continúa la tramitación de los expedientes que requieren atención.",
-    "source": "758595a14f42"
+    "source": "758595a14f42",
+    "machineMade": true
   },
   "label.recordChanged": {
     "text": "Este registro ha cambiado",
@@ -3003,7 +3023,7 @@
     "source": "480d7f933767"
   },
   "task.case.correctPayment.meaning": {
-    "text": "Cambie los datos seleccionados de un pago. Omita los datos que quiera conservar, incluido el beneficiario original tras su eliminación. Borre expresamente la referencia o el beneficiario. El recibo identifica ambos registros.",
+    "text": "Cambia los datos seleccionados de un asiento de pago. Omite los datos que quieras conservar, incluido el beneficiario original después de quitarlo. Vacía expresamente la referencia o el beneficiario. El comprobante identifica ambos asientos.",
     "source": "cc5e912ffeda",
     "machineMade": true
   },
@@ -3024,12 +3044,14 @@
     "source": "ea8522212fcf"
   },
   "endpoint.people.terminateSessions.label": {
-    "text": "Finalizar las sesiones de navegador de ClaimCore de esta persona",
-    "source": "ae1df620470c"
+    "text": "Finalizar las sesiones de navegador de ClaimCore de esta cuenta",
+    "source": "21ab3aa6736f",
+    "machineMade": true
   },
   "endpoint.people.terminateSessions.meaning": {
-    "text": "Finalice todas las sesiones de navegador de ClaimCore de esta persona. Las sesiones del proveedor de identidad, las credenciales y los tokens de portador independientes siguen siendo válidos. Las sesiones creadas después de finalizar pueden permanecer, y el trabajo ya admitido puede completarse.",
-    "source": "c04853b26aaf"
+    "text": "Finaliza todas las sesiones de navegador de ClaimCore de esta cuenta. Las sesiones del proveedor de identidad, las credenciales y los tokens de portador independientes siguen siendo válidos. Las sesiones nuevas pueden seguir activas y las operaciones ya admitidas pueden terminar.",
+    "source": "95848150be6a",
+    "machineMade": true
   },
   "label.sessionsTerminated": {
     "text": "Sesiones de navegador de ClaimCore finalizadas.",
@@ -3101,16 +3123,19 @@
     "source": "6b1a78c5238e"
   },
   "task.party.remove.label": {
-    "text": "Retirar parte",
-    "source": "e842bc4acd74"
+    "text": "Quitar parte",
+    "source": "e842bc4acd74",
+    "machineMade": true
   },
   "task.party.remove.meaning": {
-    "text": "Retira esta parte del expediente actual. Los datos anteriores se conservan en el historial.",
-    "source": "d3483defc1e0"
+    "text": "Quita esta parte del expediente actual. Los datos anteriores se conservan en el historial.",
+    "source": "d3483defc1e0",
+    "machineMade": true
   },
   "task.party.remove.done": {
-    "text": "Parte retirada.",
-    "source": "8eadc0c2cd4b"
+    "text": "Parte quitada.",
+    "source": "8eadc0c2cd4b",
+    "machineMade": true
   },
   "field.parties.label": {
     "text": "Partes",
@@ -3134,7 +3159,8 @@
   },
   "field.partyName.hint": {
     "text": "Indica el nombre de la persona u organización si lo conoces.",
-    "source": "caa49fb92e3f"
+    "source": "08818ee135dc",
+    "machineMade": true
   },
   "field.partyDetails.label": {
     "text": "Datos de la parte",
@@ -3161,8 +3187,9 @@
     "source": "c97597a3cfb7"
   },
   "field.expectedPartyRevision.hint": {
-    "text": "Usa la versión que revisaste.",
-    "source": "7750a2981772"
+    "text": "Consulta los datos actuales de la parte antes de cambiarlos.",
+    "source": "7750a2981772",
+    "machineMade": true
   },
   "diagnostic.PARTY_ID_REQUIRED": {
     "text": "Usa el UUID de la parte.",
@@ -3209,10 +3236,6 @@
     "source": "f97e9da0e3b8"
   },
   "subject.PARTY.label": {
-    "text": "Parte",
-    "source": "dfa82f21b3f3"
-  },
-  "timelineKind.PARTY.label": {
     "text": "Parte",
     "source": "dfa82f21b3f3"
   },
@@ -3297,8 +3320,9 @@
     "source": "c93dce4211a4"
   },
   "attention.PAYMENTS_NEED_REVIEW.label": {
-    "text": "Pagos pendientes de revisión",
-    "source": "089412a8dedd"
+    "text": "Pagos pendientes de comprobar",
+    "source": "089412a8dedd",
+    "machineMade": true
   },
   "field.direction.label": {
     "text": "Sentido",
@@ -3353,8 +3377,9 @@
     "source": "cdfdf1e344d9"
   },
   "label.removedPayee": {
-    "text": "Parte retirada",
-    "source": "551b332ea085"
+    "text": "Parte quitada",
+    "source": "551b332ea085",
+    "machineMade": true
   },
   "closureOutcome.SETTLED.label": {
     "text": "Resuelto",
@@ -3485,8 +3510,9 @@
     "source": "b6a1194f2cbd"
   },
   "task.link.remove.done": {
-    "text": "Se quitó el vínculo con el expediente.",
-    "source": "1f4e65eb51e2"
+    "text": "Se quitó el vínculo con el expediente relacionado.",
+    "source": "1f4e65eb51e2",
+    "machineMade": true
   },
   "task.link.remove.consequence": {
     "text": "Confirme que estos expedientes ya no deben estar vinculados aquí.",
@@ -3497,8 +3523,9 @@
     "source": "6b9cb1614d67"
   },
   "change.LINK.recorded": {
-    "text": "Se cambiaron los vínculos con expedientes",
-    "source": "b6f71c022a4f"
+    "text": "Se cambiaron los expedientes relacionados",
+    "source": "b6f71c022a4f",
+    "machineMade": true
   },
   "field.linkId.label": {
     "text": "ID del vínculo",
@@ -3570,8 +3597,9 @@
     "source": "0b19bbdf75d7"
   },
   "diagnostic.LINK_ID_REQUIRED": {
-    "text": "Seleccione un vínculo existente con un expediente.",
-    "source": "e9d1ed956838"
+    "text": "Selecciona un vínculo existente con un expediente relacionado.",
+    "source": "e9d1ed956838",
+    "machineMade": true
   },
   "diagnostic.SELF_LINK": {
     "text": "Un expediente no puede vincularse consigo mismo.",
@@ -3670,8 +3698,9 @@
     "source": "a3992441536e"
   },
   "attention.DEADLINE_OVERDUE.description": {
-    "text": "Este caso abierto tiene un plazo pendiente que ya ha vencido.",
-    "source": "7e1744821734"
+    "text": "Este expediente abierto tiene un plazo pendiente que ya ha vencido.",
+    "source": "7e1744821734",
+    "machineMade": true
   },
   "reminderKindSelection.ANY.label": {
     "text": "Cualquiera",
@@ -3723,72 +3752,82 @@
     "source": "fe701387e12a"
   },
   "caseGrouping.REGISTERED_MONTH.meaning": {
-    "text": "Los casos se agrupan por mes de registro.",
-    "source": "ae3d6f1c8ffc"
+    "text": "Los expedientes se agrupan por mes de registro.",
+    "source": "ae3d6f1c8ffc",
+    "machineMade": true
   },
   "caseGrouping.REGISTERED_MONTH.short": {
     "text": "Mes de registro",
     "source": "dd554f0973f8"
   },
   "caseGrouping.RECEIVED_MONTH.meaning": {
-    "text": "Los casos se agrupan por mes de recepción.",
-    "source": "b288e3155277"
+    "text": "Agrupa por el mes de la fecha de recepción.",
+    "source": "3f185fe04ce7",
+    "machineMade": true
   },
   "caseGrouping.RECEIVED_MONTH.short": {
     "text": "Mes de recepción",
     "source": "00ffd9e08922"
   },
   "caseGrouping.CLOSED_MONTH.meaning": {
-    "text": "Los casos se agrupan por mes de cierre.",
-    "source": "c5d5dceb580f"
+    "text": "Los expedientes se agrupan por mes de cierre.",
+    "source": "c5d5dceb580f",
+    "machineMade": true
   },
   "caseGrouping.CLOSED_MONTH.short": {
     "text": "Mes de cierre",
     "source": "93bb1e4268d2"
   },
   "caseGrouping.OUTCOME.meaning": {
-    "text": "Los casos se agrupan por el motivo de cierre registrado.",
-    "source": "a21f9b310b0b"
+    "text": "Los expedientes se agrupan por el motivo de cierre registrado.",
+    "source": "a21f9b310b0b",
+    "machineMade": true
   },
   "caseGrouping.OUTCOME.short": {
     "text": "Resultado del cierre",
     "source": "f6ddfa19a83e"
   },
   "caseGrouping.RESPONSIBLE.meaning": {
-    "text": "Los casos se agrupan por cuenta responsable.",
-    "source": "8e9fa169feb4"
+    "text": "Los expedientes se agrupan por persona responsable.",
+    "source": "12d953944af4",
+    "machineMade": true
   },
   "caseGrouping.RESPONSIBLE.short": {
-    "text": "Cuenta responsable",
-    "source": "0d7bbaffe6c2"
+    "text": "Persona responsable",
+    "source": "9b1c45de70ba",
+    "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.meaning": {
-    "text": "Los casos se agrupan por los días entre el registro y el cierre o la fecha actual.",
-    "source": "b652cc66dd22"
+    "text": "Los expedientes se agrupan por los días entre el registro y el cierre o la fecha actual.",
+    "source": "b652cc66dd22",
+    "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.short": {
     "text": "Días abierto",
     "source": "ae44008a27ba"
   },
   "missingCaseGroup.NOT_RECORDED.meaning": {
-    "text": "La fecha de recepción sigue sin registrarse.",
-    "source": "b27951f8eab1"
+    "text": "No se registró la fecha de recepción.",
+    "source": "6766a5433f92",
+    "machineMade": true
   },
   "missingCaseGroup.NOT_RECORDED.short": {
     "text": "Sin registrar",
     "source": "b37c7879f6c3"
   },
   "missingCaseGroup.NOT_CLOSED.meaning": {
-    "text": "El caso carece de un cierre vigente.",
-    "source": "76849d9b138b"
+    "text": "El expediente carece de un cierre vigente.",
+    "source": "76849d9b138b",
+    "machineMade": true
   },
   "missingCaseGroup.NOT_CLOSED.short": {
     "text": "Sin cerrar",
     "source": "b7cbf1a8527f"
   },
   "missingCaseGroup.UNASSIGNED.meaning": {
-    "text": "El caso carece de una cuenta responsable.",
-    "source": "f723e9ebc74f"
+    "text": "El expediente carece de una persona responsable.",
+    "source": "b55c00cd4ac0",
+    "machineMade": true
   },
   "missingCaseGroup.UNASSIGNED.short": {
     "text": "Sin asignar",
@@ -3815,28 +3854,34 @@
     "source": "1741020c66e0"
   },
   "daysOpenBand.0-30.meaning": {
-    "text": "Casos que estuvieron abiertos durante 0–30 días.",
-    "source": "d3c631833478"
+    "text": "expedientes que estuvieron abiertos durante 0–30 días.",
+    "source": "d3c631833478",
+    "machineMade": true
   },
   "daysOpenBand.31-90.meaning": {
-    "text": "Casos que estuvieron abiertos durante 31–90 días.",
-    "source": "5d2ccee1f1bd"
+    "text": "expedientes que estuvieron abiertos durante 31–90 días.",
+    "source": "5d2ccee1f1bd",
+    "machineMade": true
   },
   "daysOpenBand.91-180.meaning": {
-    "text": "Casos que estuvieron abiertos durante 91–180 días.",
-    "source": "2089667c657c"
+    "text": "expedientes que estuvieron abiertos durante 91–180 días.",
+    "source": "2089667c657c",
+    "machineMade": true
   },
   "daysOpenBand.181-365.meaning": {
-    "text": "Casos que estuvieron abiertos durante 181–365 días.",
-    "source": "5819d0c5a152"
+    "text": "expedientes que estuvieron abiertos durante 181–365 días.",
+    "source": "5819d0c5a152",
+    "machineMade": true
   },
   "daysOpenBand.366+.meaning": {
-    "text": "Casos que estuvieron abiertos durante 366 días o más.",
-    "source": "837d5938f0ed"
+    "text": "expedientes que estuvieron abiertos durante 366 días o más.",
+    "source": "837d5938f0ed",
+    "machineMade": true
   },
   "input.groupBy.rule": {
-    "text": "Elige cómo agrupar los casos en este resumen.",
-    "source": "b0fc5523db39"
+    "text": "Elige cómo agrupar los expedientes en este resumen.",
+    "source": "b0fc5523db39",
+    "machineMade": true
   },
   "input.registeredFrom.label": {
     "text": "Registrado desde",
@@ -3886,10 +3931,6 @@
     "text": "Resultado del cierre",
     "source": "f6ddfa19a83e"
   },
-  "caseGrouping.RESPONSIBLE.label": {
-    "text": "Cuenta responsable",
-    "source": "0d7bbaffe6c2"
-  },
   "caseGrouping.DAYS_OPEN.label": {
     "text": "Días abierto",
     "source": "ae44008a27ba"
@@ -3902,33 +3943,34 @@
     "text": "Sin cerrar",
     "source": "b7cbf1a8527f"
   },
-  "missingCaseGroup.UNASSIGNED.label": {
-    "text": "Sin asignar",
-    "source": "14d33bd014e6"
-  },
   "label.summaryGroups": {
-    "text": "Grupos de casos",
-    "source": "c295f65dce5d"
+    "text": "Grupos de expedientes",
+    "source": "c295f65dce5d",
+    "machineMade": true
   },
   "label.reportingCurrency": {
     "text": "Moneda",
     "source": "3ac1a9ec4fa7"
   },
   "label.claimedCases": {
-    "text": "Casos con importe reclamado",
-    "source": "55cbe9265b02"
+    "text": "expedientes con importe reclamado",
+    "source": "55cbe9265b02",
+    "machineMade": true
   },
   "label.payableCases": {
-    "text": "Casos con importe a pagar",
-    "source": "fab41a03a6d4"
+    "text": "expedientes con importe a pagar",
+    "source": "fab41a03a6d4",
+    "machineMade": true
   },
   "label.netPaidCases": {
-    "text": "Casos con pagos",
-    "source": "18df4bc8ea1d"
+    "text": "expedientes con pagos",
+    "source": "18df4bc8ea1d",
+    "machineMade": true
   },
   "notice.summaryCurrentFacts": {
-    "text": "Este resumen refleja los datos de los casos cuando se preparó.",
-    "source": "c980016168ba"
+    "text": "Este resumen refleja los datos de los expedientes cuando se preparó.",
+    "source": "c980016168ba",
+    "machineMade": true
   },
   "daysOpenBand.0-30.label": {
     "text": "0–30 días",
@@ -3951,8 +3993,9 @@
     "source": "1741020c66e0"
   },
   "digest.subject": {
-    "text": "Resumen diario de recordatorios ({count})",
-    "source": "04909ee7d167"
+    "text": "Boletín diario de recordatorios ({count})",
+    "source": "04909ee7d167",
+    "machineMade": true
   },
   "digest.link": {
     "text": "Abre tus recordatorios en {url}.",
@@ -3979,20 +4022,23 @@
     "source": "e04e8b1f370c"
   },
   "field.profile.digestEmail.label": {
-    "text": "Correo del resumen",
-    "source": "81eb0536cde2"
+    "text": "Correo del boletín",
+    "source": "81eb0536cde2",
+    "machineMade": true
   },
   "field.profile.digestEmail.hint": {
-    "text": "Indica la dirección que recibirá el resumen diario de recordatorios.",
-    "source": "a87bcf123cbf"
+    "text": "Indica la dirección que recibirá el boletín diario de recordatorios.",
+    "source": "a87bcf123cbf",
+    "machineMade": true
   },
   "field.profile.digestEmail.rule": {
     "text": "Usa una dirección de correo de hasta {maximumCharacters} caracteres.",
     "source": "838b9cde3f52"
   },
   "diagnostic.EMAIL_ADDRESS_INVALID": {
-    "text": "Indica una dirección de correo con una sola arroba y un punto en el dominio.",
-    "source": "a768ac9fcda4"
+    "text": "Escribe una dirección sin nombre visible ni espacios, como name@example.org.",
+    "source": "3a947ce8b15f",
+    "machineMade": true
   },
   "digestCount.OVERDUE_DEADLINES.line": {
     "text": "Plazos vencidos — {count}",
@@ -4087,8 +4133,9 @@
     "source": "04df59792174"
   },
   "task.attachment.withdraw.consequence": {
-    "text": "El archivo dejará de estar disponible en el registro. Sus bytes seguirán contando para los límites de almacenamiento hasta que se borre el expediente.",
-    "source": "801fa748ec70"
+    "text": "El archivo ya no estará disponible en el registro. Sus bytes seguirán contando para los límites de almacenamiento hasta que se suprima el expediente.",
+    "source": "801fa748ec70",
+    "machineMade": true
   },
   "task.attachment.withdraw.done": {
     "text": "Adjunto retirado.",
@@ -4175,8 +4222,9 @@
     "source": "4b3fbe47932c"
   },
   "diagnostic.ATTACHMENT_PAYLOAD_MISMATCH": {
-    "text": "El archivo subido difiere del revisado. Selecciónalo de nuevo e inicia otra revisión.",
-    "source": "f11297a14f39"
+    "text": "El archivo subido difiere del que comprobaste. Selecciónalo de nuevo y vuelve a comprobarlo.",
+    "source": "f11297a14f39",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DUPLICATE": {
     "text": "El archivo ya está adjunto al expediente.",
@@ -4197,14 +4245,6 @@
   "subject.ATTACHMENT.label": {
     "text": "Adjunto",
     "source": "040d2b3689dd"
-  },
-  "timelineKind.ATTACHMENT.label": {
-    "text": "Adjunto",
-    "source": "040d2b3689dd"
-  },
-  "timelineFilter.ATTACHMENTS.label": {
-    "text": "Adjuntos",
-    "source": "634de1147750"
   },
   "change.ATTACHMENT.recorded": {
     "text": "Cambio de adjunto registrado",
@@ -4243,25 +4283,19 @@
     "text": "Quitar parte",
     "source": "e842bc4acd74"
   },
-  "empty.nextActions": {
-    "text": "No hay próximas acciones para este caso.",
-    "source": "ed6df5906626"
+  "empty.nextReminders": {
+    "text": "No hay próximos recordatorios para este expediente.",
+    "source": "1e0fb393bbb4",
+    "machineMade": true
   },
   "empty.work": {
-    "text": "No se han registrado detalles de la gestión.",
-    "source": "36840a34f818"
+    "text": "No hay detalles de tramitación registrados.",
+    "source": "36840a34f818",
+    "machineMade": true
   },
   "task.case.reviseDecision.label": {
     "text": "Cambiar la decisión de pago",
     "source": "4236683d2784"
-  },
-  "collection.parties.label": {
-    "text": "Partes",
-    "source": "2729f5dd4807"
-  },
-  "collection.peopleGrants.label": {
-    "text": "Roles",
-    "source": "c25337055464"
   },
   "collection.peopleGrants.item": {
     "text": "Rol {number}",
@@ -4272,8 +4306,9 @@
     "source": "e53a93625e74"
   },
   "collection.peopleGrants.remove": {
-    "text": "Eliminar el rol",
-    "source": "9a1fb81f279f"
+    "text": "Quitar rol",
+    "source": "9a1fb81f279f",
+    "machineMade": true
   },
   "empty.notes": {
     "text": "No hay notas registradas.",
@@ -4388,28 +4423,34 @@
     "source": "27845c867e0f"
   },
   "label.shown.people.zero": {
-    "text": "{count} personas mostradas",
-    "source": "ec1d836d913f"
+    "text": "{count} cuentas mostradas",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.one": {
-    "text": "{count} persona mostrada",
-    "source": "df617913dd61"
+    "text": "{count} cuenta mostrada",
+    "source": "879450a2be8e",
+    "machineMade": true
   },
   "label.shown.people.two": {
-    "text": "{count} personas mostradas",
-    "source": "ec1d836d913f"
+    "text": "{count} cuentas mostradas",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.few": {
-    "text": "{count} personas mostradas",
-    "source": "ec1d836d913f"
+    "text": "{count} cuentas mostradas",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.many": {
-    "text": "{count} personas mostradas",
-    "source": "ec1d836d913f"
+    "text": "{count} cuentas mostradas",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "label.shown.people.other": {
-    "text": "{count} personas mostradas",
-    "source": "ec1d836d913f"
+    "text": "{count} cuentas mostradas",
+    "source": "5a5aa987d6bd",
+    "machineMade": true
   },
   "task.reminder.complete.reviewed": {
     "text": "Completar con detalles…",
@@ -4420,8 +4461,9 @@
     "source": "0d20d2d4b6a2"
   },
   "label.addPerson": {
-    "text": "Añadir una persona",
-    "source": "66848b5361f4"
+    "text": "Añadir una cuenta",
+    "source": "ee7ee5830f09",
+    "machineMade": true
   },
   "label.caseWorklistCaption": {
     "text": "{attention} requieren atención · {total} en total",
@@ -4586,10 +4628,6 @@
   "label.paymentDecision": {
     "text": "Decisión de pago",
     "source": "57372fefe301"
-  },
-  "label.person": {
-    "text": "Persona",
-    "source": "6007db63e18e"
   },
   "label.useAccountId": {
     "text": "Usar el ID de cuenta {id}",
@@ -4788,13 +4826,8 @@
     "machineMade": true
   },
   "label.settledWithoutCoverage": {
-    "text": "Caso liquidado sin cubrir el importe a pagar",
+    "text": "Liquidado sin cubrir el importe a pagar",
     "source": "a9326845d984",
-    "machineMade": true
-  },
-  "label.paymentsNeedReview": {
-    "text": "Los pagos requieren revisión",
-    "source": "089412a8dedd",
     "machineMade": true
   },
   "label.keepCurrentSelection": {
@@ -4818,8 +4851,8 @@
     "machineMade": true
   },
   "disclosureKind.CASE_ASSIGNEES.label": {
-    "text": "Personas disponibles para asignar al expediente",
-    "source": "91f6cd2b8968",
+    "text": "Personas responsables de expedientes",
+    "source": "484e079f6527",
     "machineMade": true
   },
   "disclosureKind.CASE_LIST.label": {
@@ -4853,7 +4886,7 @@
     "machineMade": true
   },
   "disclosureKind.DIGEST.label": {
-    "text": "Resumen de recordatorios",
+    "text": "Boletín de recordatorios",
     "source": "b0c80c0e513f",
     "machineMade": true
   },
@@ -4873,18 +4906,18 @@
     "machineMade": true
   },
   "disclosureKind.PEOPLE_DIRECTORY.label": {
-    "text": "Directorio de personas",
-    "source": "b8577c4e7e24",
+    "text": "Directorio de cuentas",
+    "source": "3132b11c0d6a",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_GRANTS.label": {
-    "text": "Roles asignados a las cuentas",
-    "source": "d6f0fba9e75d",
+    "text": "Asignaciones de roles",
+    "source": "920f9fb81509",
     "machineMade": true
   },
   "disclosureKind.PEOPLE_HISTORY.label": {
-    "text": "Historial de acceso",
-    "source": "1f5aed75c05c",
+    "text": "Historial de cuentas",
+    "source": "fb6268d1fd68",
     "machineMade": true
   },
   "disclosureKind.REMINDER_LIST.label": {
@@ -4903,7 +4936,7 @@
     "machineMade": true
   },
   "disclosureKind.REVISION_CONFLICT.label": {
-    "text": "Cambios del expediente desde la revisión",
+    "text": "Cambios del expediente desde que lo consultaste",
     "source": "e8267c9cd91a",
     "machineMade": true
   },
@@ -4938,17 +4971,17 @@
     "machineMade": true
   },
   "notice.receiptUnavailable": {
-    "text": "El comprobante no está disponible. Consulte la operación con su ID original.",
+    "text": "El comprobante no está disponible. Busca la operación con su ID de operación original.",
     "source": "f23e5cdf6158",
     "machineMade": true
   },
   "input.cases.label": {
-    "text": "Selección de casos (JSON)",
+    "text": "Selección de expedientes (JSON)",
     "source": "be31164a1edd",
     "machineMade": true
   },
   "input.cases.rule": {
-    "text": "Proporciona una selección de la lista de casos como objeto JSON sin campos de paginación.",
+    "text": "Proporciona una selección de la lista de expedientes como objeto JSON sin campos de paginación.",
     "source": "140996d2ccdf",
     "machineMade": true
   },
@@ -5025,6 +5058,40 @@
   "label.review.recordedNoAssignmentChange": {
     "text": "Se registró la solicitud. Las asignaciones de roles siguieron igual.",
     "source": "477f33873008",
+    "machineMade": true
+  },
+  "diagnostic.MONEY_FRACTION_DIGITS": {
+    "text": "Usa como máximo {maximumFractionalDigits} decimales para esta moneda.",
+    "source": "a9312fc3c10e",
+    "machineMade": true
+  },
+  "diagnostic.REQUESTER_NOT_ACTIVE": {
+    "text": "{state}.",
+    "source": "b862d3415e86",
+    "machineMade": true
+  },
+  "notice.caseReferenceCheckDigits": {
+    "text": "Comprueba los dos últimos dígitos de la referencia del expediente.",
+    "source": "80fdd75fbcb3",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.meaning": {
+    "text": "Cambia los datos elegidos de una decisión de pago registrada. Los valores que omitas se conservan.",
+    "source": "0cbab19b7fbd",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.done": {
+    "text": "Se ha cambiado la decisión de pago.",
+    "source": "b853b9393650",
+    "machineMade": true
+  },
+  "label.browserSessions": {
+    "text": "Sesiones de navegador de ClaimCore",
+    "source": "afe6f30a2564"
+  },
+  "notice.recoveryCleanupUnavailable": {
+    "text": "El resultado se conoce, pero no se pudo limpiar este intento local. Se conserva su identidad; puedes volver a comprobar el estado.",
+    "source": "1dc1592f82ad",
     "machineMade": true
   }
 }

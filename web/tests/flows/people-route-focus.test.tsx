@@ -119,7 +119,7 @@ it("focuses the selected person dialog and restores its originating control on r
   });
   const user = userEvent.setup();
   render(<Dashboard />);
-  await user.click(await screen.findByRole("link", { name: "People and access" }));
+  await user.click(await screen.findByRole("link", { name: "Accounts and access" }));
   const origin = (await screen.findAllByRole("link", { name: "focus-origin" }))[0]!;
   await user.click(origin);
   const heading = await screen.findByRole("dialog", { name: "focus-origin" });
@@ -132,6 +132,6 @@ it("focuses the selected person dialog and restores its originating control on r
     expect(origin).toHaveFocus();
   });
   expect(origin).not.toHaveAttribute("tabindex", "-1");
-  expect(screen.getByRole("heading", { name: "People and access", level: 1 })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Accounts and access", level: 1 })).toBeVisible();
   expect(document.querySelectorAll("h1")).toHaveLength(1);
 });

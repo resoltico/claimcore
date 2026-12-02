@@ -60,7 +60,7 @@ run `claimcore work views` to inspect work queues or `claimcore operation get OP
 English is the source. The interface also offers Latvian, Arabic, Korean, Japanese, Simplified Chinese,
 Traditional Chinese, Spanish and German. Language and regional formats are independent. Arabic
 supports right-to-left layout. Translations are AI-assisted and await human linguistic review.
-See [language review](docs/glossary.md#language-review).
+See the [glossary](docs/glossary.md) and [translation checks](docs/contributing.md#core-presentation-and-copy).
 
 ## Support and licensing
 

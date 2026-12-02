@@ -32,7 +32,7 @@ export const workspaceSettingsNavigation = async (page: Page): Promise<Locator> 
   await showAccountActions(page);
   return page.locator('[data-menu-item="settings"], .shell-more a[href="/settings"]');
 };
-export const startPeopleCreation = async (page: Page, label = "Add person") => {
+export const startPeopleCreation = async (page: Page, label = "Add account") => {
   await page.getByRole("button", { name: label, exact: true }).click();
   await page.locator('[data-menu-item="people.admit"]').click();
 };

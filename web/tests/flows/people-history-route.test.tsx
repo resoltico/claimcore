@@ -185,7 +185,7 @@ it("applies and clears the Actor filter through the history route", async () => 
   showHistory("");
   await screen.findByText("Current target one");
   const user = userEvent.setup();
-  const actor = () => screen.getByRole("combobox", { name: "Person" });
+  const actor = () => screen.getByRole("combobox", { name: "Account" });
   await user.type(actor(), second);
   await user.keyboard("{Enter}");
   await screen.findByText("Current target two");

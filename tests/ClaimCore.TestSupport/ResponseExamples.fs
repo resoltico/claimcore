@@ -95,7 +95,7 @@ let caseRead: CaseReadModel =
         Attention = []
         Stages = DomainInputs.stageDisplay snapshot.State
         Disposition = None
-        NextActions = []
+        NextReminders = []
         Notes =
             {
                 Items = []
@@ -382,7 +382,7 @@ let internal replies () : IEndpointOutput list =
                             {
                                 Total = 0L
                                 Assignment = []
-                                NextActionTiming = []
+                                NextReminderTiming = []
                                 Lifecycles = []
                                 Statuses = []
                                 Progress = []

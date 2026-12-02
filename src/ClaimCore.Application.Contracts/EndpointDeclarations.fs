@@ -76,7 +76,7 @@ module EndpointDeclarations =
             TaskInputId.CaseView
             TaskInputId.ResponsibleActorFilter
             TaskInputId.Assignment
-            TaskInputId.NextActionTiming
+            TaskInputId.NextReminderTiming
             TaskInputId.Order
             target InputTarget.Text
             yield! CaseDateFilter.all |> List.map TaskInputId.CaseDate

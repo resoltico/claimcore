@@ -353,7 +353,7 @@ For a Keycloak realm with the ClaimCore theme installed, set the realm's login t
 `claimcore` so both the web and native CLI clients use it.
 
 
-Use [People and access](people-and-access.md) for account, profile and role tasks. An Owner manages
+Use [Accounts and access](people-and-access.md) for account, profile and role tasks. An Owner manages
 access; an Auditor with that role for all cases can review it. Inspect each account's grant pages through
 the final continuation: row summaries do not list every assignment.
 

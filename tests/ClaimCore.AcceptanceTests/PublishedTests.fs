@@ -285,7 +285,7 @@ let private erasedView (tombstone: JsonElement) =
             "headline"
             "latestPayments"
             "mine"
-            "nextActions"
+            "nextReminders"
             "notes"
             "parties"
             "partyActs"
@@ -319,9 +319,9 @@ let private erasedView (tombstone: JsonElement) =
         "No prior stewardship reason survives"
 
     Expect.equal
-        (tombstone.GetProperty("nextActions").GetArrayLength())
+        (tombstone.GetProperty("nextReminders").GetArrayLength())
         0
-        "No next-action text survives"
+        "No next-reminder text survives"
 
     Expect.equal
         (tombstone.GetProperty("latestPayments").GetArrayLength())
@@ -365,12 +365,12 @@ let private erasedView (tombstone: JsonElement) =
         "Erasure discloses no responsible account"
 
     Expect.equal
-        (work.GetProperty("nextActionDate").ValueKind)
+        (work.GetProperty("nextReminderDate").ValueKind)
         JsonValueKind.Null
-        "Erasure discloses no next action date"
+        "Erasure discloses no pending reminder date"
 
     Expect.equal
-        (work.GetProperty("nextActionTiming").GetString())
+        (work.GetProperty("nextReminderTiming").GetString())
         "INACTIVE"
         "An erased identity cannot remain actionable work"
 

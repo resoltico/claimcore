@@ -30,7 +30,7 @@ the work over without clearing its reminder dates.
 **Decided and not fully paid** includes partly paid cases. Cases ready to close and active cases with financial exceptions need attention too.
 A case with several attention reasons counts once. **Due today** includes any active, open case
 with a pending reminder on the business date, including cases that also appear in **Overdue**.
-**Next action timing** classifies the earliest pending reminder. Select **Today** in Reminders for
+**Next reminder timing** classifies the earliest pending reminder. Select **Today** in Reminders for
 individual reminders dated today.
 
 Search matches issued references, policy numbers, insurer claim references, party names and
@@ -58,7 +58,7 @@ and remain separate by currency. **Load more** adds a page from the same registe
 claimcore case list --view needs-attention
 claimcore case list --responsible-actor ACTOR-ID
 claimcore case list --view closed --assignment assigned-to-me
-claimcore case list --view due-today --next-action-timing overdue
+claimcore case list --view due-today --next-reminder-timing overdue
 claimcore case summary --view mine
 ```
 
@@ -100,7 +100,7 @@ and clears its private target and note, including links detached earlier.
 ## Open the case workspace
 
 The header identifies the case. The tracker shows recorded stages; Claim, Payment decision and payments,
-Notes and Activity occupy the main column. Work and Next actions sit beside them. The primary action is
+Notes and Activity occupy the main column. Work and Next reminders sit beside them. The primary action is
 the core's recommendation. **More actions** groups the other offered changes, including data stewardship.
 Activity and receipt details show the recorded comparisons and IDs,
 versions and copy controls.
@@ -153,11 +153,11 @@ summary edits also permit a closed active case. If someone loses access or is di
 remains visible as unavailable so another handler can take over. Summary author and time follow actual
 text changes, independently of assignment.
 
-Add next actions with a short action and planned date. Choose Follow-up or Deadline. Pending
+Add next reminders with a short action and planned date. Choose Follow-up or Deadline. Pending
 deadlines past their due date appear first in case attention. To complete a reminder, enter when
 the action was done or use today's business date. A completion date cannot be in the future.
 Deadlines completed by their due date show Met. Later completions show Missed. **Complete and plan
-next action** records both changes together. Reopening a completed or cancelled action requires a date.
+next reminder** records both changes together. Reopening a completed or cancelled action requires a date.
 
 Closing or voiding preserves pending actions and their dates. Reopening a closed case or
 reinstating a previously open case returns pending actions to active queues. A previously closed

@@ -90,7 +90,7 @@ let private read () =
         Advice = advice
         LatestPayments = [ PaymentEntry.recorded ResponseExamples.receipt.OperationId payment ]
         PaymentPayees = []
-        NextActions = [ next ]
+        NextReminders = [ next ]
     }
 
 let private rowActions document role =
@@ -127,7 +127,7 @@ let tests =
                     ))
                     "Payment identity and version stay together"
 
-                let reminder = rowActions document RegionRole.NextActions |> List.exactlyOne
+                let reminder = rowActions document RegionRole.NextReminders |> List.exactlyOne
 
                 Expect.equal
                     reminder.Task

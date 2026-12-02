@@ -168,7 +168,8 @@
   },
   "ui.copyFallback": {
     "text": "Kopēšanas alternatīva: {label}",
-    "source": "540c6468b0a7"
+    "source": "540c6468b0a7",
+    "machineMade": true
   },
   "ui.countryName": {
     "text": "{code}: {name}",
@@ -211,8 +212,9 @@
     "source": "ad65deea3ecb"
   },
   "ui.editSummary": {
-    "text": "Rediģēt kopsavilkumu",
-    "source": "c04f3d9cb841"
+    "text": "Rediģēt apstrādes kopsavilkumu",
+    "source": "732bb0a64015",
+    "machineMade": true
   },
   "ui.enterDetails": {
     "text": "Ievade",
@@ -334,10 +336,6 @@
     "text": "Nākamais mēnesis",
     "source": "74e53211fef4"
   },
-  "ui.noViews": {
-    "text": "Nav pieejamu darba skatu.",
-    "source": "3e86bd3913b7"
-  },
   "ui.observeOperation": {
     "text": "Meklēt reģistrēto iznākumu",
     "source": "6afd2a4b367f"
@@ -394,10 +392,6 @@
     "text": "Neapstiprinātās izmaiņas",
     "source": "5907dc3e66b9"
   },
-  "ui.recoveryCleanupUnavailable": {
-    "text": "Rezultāts ir zināms, bet šo lokālo mēģinājumu neizdevās notīrīt. Tā identitāte ir saglabāta; varat vēlreiz pārbaudīt statusu.",
-    "source": "1dc1592f82ad"
-  },
   "ui.recoveryDescription": {
     "text": "Neizdevās apstiprināt, vai šīs izmaiņas tika reģistrētas. ClaimCore tās pārbauda jūsu vietā. Kad kopš izmaiņas sagatavošanas ir pagājis {window}, sekmīga pārbaude var galīgi apstiprināt, ka tās nav pašreizējā vēsturē. Pēc atjaunošanas pirms izmaiņas atkārtošanas lūdziet operatoram apstiprināt, ka atjaunotā vēsture aptver iepriekšējo iznākumu.",
     "source": "ce73c48c3904",
@@ -413,12 +407,14 @@
     "machineMade": true
   },
   "ui.recoveryEarlierFormat": {
-    "text": "Iepriekšējais atkopšanas žurnāls ir saglabāts. Lai pārbaudītu neatrisinātās darbības, izmantojiet tam atbilstošo ClaimCore versiju un instalāciju.",
-    "source": "822ed469aee8"
+    "text": "Iepriekšējie atkopšanas ieraksti ir saglabāti. Lai pārbaudītu šīs izmaiņas, izmantojiet iepriekšējo ClaimCore versiju un pakalpojumu.",
+    "source": "822ed469aee8",
+    "machineMade": true
   },
   "ui.recoveryDamagedRecord": {
-    "text": "Dažus atkopšanas ierakstus nevarēja identificēt vai nolasīt. Tie ir saglabāti. Ja zināt darbības ID, varat to pārbaudīt tieši.",
-    "source": "b169f2312f6d"
+    "text": "Dažus atkopšanas ierakstus nevarēja identificēt vai nolasīt. Tie ir saglabāti. Ja zināt operācijas ID, varat to pārbaudīt tieši.",
+    "source": "b169f2312f6d",
+    "machineMade": true
   },
   "ui.recoveryListingUnavailable": {
     "text": "Atkopšanas identitātes nevar nolasīt vai atjaunināt. Esošie ieraksti ir saglabāti. Atjaunojiet piekļuvi krātuvei vai pirms atkārtota mēģinājuma atrisiniet vecākos ierakstus ar atbilstošo klientu.",
@@ -492,10 +488,6 @@
     "text": "Darba datums tagad ir {date}. Atsvaidziniet, lai atjauninātu termiņus.",
     "source": "efb3f0ec78c4"
   },
-  "ui.shell.checkNow": {
-    "text": "Pārbaudīt tagad",
-    "source": "2937cffb37ab"
-  },
   "ui.shell.unresolved": {
     "text": "Neapstiprinātās izmaiņas: {count}",
     "source": "dbbc216f94f3"
@@ -540,17 +532,9 @@
     "text": "Viss",
     "source": "75304cf77db0"
   },
-  "ui.timeline.empty": {
-    "text": "Nav aktivitātes, ko rādīt.",
-    "source": "5ddccb9ef206"
-  },
   "ui.timeline.filter": {
     "text": "Filtrēt darbības",
     "source": "3b9995d82ed9"
-  },
-  "ui.timeline.more": {
-    "text": "Ielādēt vairāk",
-    "source": "ac8991ef0101"
   },
   "ui.timeline.title": {
     "text": "Darbības",
@@ -633,8 +617,9 @@
     "source": "e3c4b2089bc4"
   },
   "ui.clearCaseRestriction": {
-    "text": "Noņemt lietas ierobežojumu",
-    "source": "76ab14deda9c"
+    "text": "Notīrīt lietas ierobežojumu",
+    "source": "76ab14deda9c",
+    "machineMade": true
   },
   "ui.attachments.cancelTransfer": {
     "text": "Atcelt pārsūtīšanu",
@@ -660,10 +645,6 @@
     "text": "Izvēlēties failu",
     "source": "3e10c3cd6e0d"
   },
-  "ui.attachments.empty": {
-    "text": "Nav pašreizēju pielikumu.",
-    "source": "6d2a34c560f7"
-  },
   "ui.previousPage": {
     "text": "Iepriekšējā lapa",
     "source": "1208ec01f223"
@@ -688,10 +669,6 @@
   "ui.exportReportCsv": {
     "text": "Eksportēt pārskatu CSV formātā",
     "source": "59502c05a50e"
-  },
-  "ui.browserSessions": {
-    "text": "ClaimCore pārlūka sesijas",
-    "source": "afe6f30a2564"
   },
   "ui.applyFilters": {
     "text": "Lietot filtrus",
@@ -758,8 +735,9 @@
     "source": "2bd873d6c734"
   },
   "ui.viewReceipt": {
-    "text": "Skatīt kvīti",
-    "source": "3e6385652ed9"
+    "text": "Skatīt apliecinājumu",
+    "source": "3e6385652ed9",
+    "machineMade": true
   },
   "ui.export": {
     "text": "Eksportēt",
@@ -776,10 +754,6 @@
   "ui.filtersSheet": {
     "text": "Filtri",
     "source": "546ebb8eb993"
-  },
-  "ui.filtersSheetCount": {
-    "text": "Filtri ({count})",
-    "source": "da897ba78973"
   },
   "ui.rowActionLabel": {
     "text": "{action}: {row}",
@@ -820,7 +794,7 @@
     "machineMade": true
   },
   "ui.terminationOutsideWindow": {
-    "text": "Iepriekšējais pieprasījums pašlaik ir ārpus atkopšanas perioda. Tā saglabātais pieprasījuma ID tiek paturēts.",
+    "text": "Iepriekšējo pieprasījumu vairs nevar atgūt. Saglabātais pieprasījuma ID tiek paturēts.",
     "source": "7e1313e139df",
     "machineMade": true
   },
@@ -830,8 +804,8 @@
     "machineMade": true
   },
   "ui.terminationScopeMismatch": {
-    "text": "Saglabātais pieprasījums attiecas uz citu kontu, instalāciju vai mērķi. Lai to turpinātu, atgriezieties pie attiecīgās izvēles.",
-    "source": "6f0b981f41a2",
+    "text": "Saglabātais pieprasījums attiecas uz citu pierakstīto kontu, reģistru vai atlasīto kontu. Lai to turpinātu, atgriezieties pie attiecīgās izvēles.",
+    "source": "cda54e858278",
     "machineMade": true
   },
   "ui.forgetTermination": {

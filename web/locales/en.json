@@ -1,208 +1,800 @@
 {
-  "ui.filtersWithCount": "Filters ({count})",
-  "ui.viewWithCount": "{view} · {count}",
-  "ui.calendarFor": "Calendar: {field}",
-  "ui.caseReport": "Case report",
-  "ui.reportPage": "Report page {page}",
-  "ui.nextReportPage": "Next report page",
-  "ui.restartReport": "Restart report",
-  "ui.caseSelectionInvalid": "This Cases selection cannot be used.",
-  "ui.caseSelectionRepairField": "Correct the field or clear it to use the remaining filters.",
-  "ui.caseSelectionChooseValue": "Choose one value to keep. Edit it if needed, then apply the correction.",
-  "ui.caseSelectionApply": "Apply correction",
-  "ui.caseSelectionClear": "Clear field",
-  "ui.reportingDates": "Reporting dates",
-  "ui.about": "About ClaimCore",
-  "ui.accent": "Accent colour",
-  "ui.accentBlue": "Blue",
-  "ui.accentGreen": "Green",
-  "ui.accentSet": "Accent set to {value}.",
-  "ui.accessState.check": "Check access",
-  "ui.actDescription": "{label}: {meaning}",
-  "ui.actorRequestRetained": "Your current request is kept. Continue it or discard it before starting another action.",
-  "ui.after": "After: {value}",
-  "ui.anyFilter": "Any",
-  "ui.appearance": "Appearance",
-  "ui.before": "Before: {value}",
-  "ui.canonicalCopyHint": "Copy this value.",
-  "ui.changeActDescription": "Discard this draft and choose another act?",
-  "ui.changeActTitle": "Discard these draft changes?",
-  "ui.changeFact": "Change {field}",
-  "ui.changeResponsible": "Change",
-  "ui.checkOutcome": "Check status",
-  "ui.checkUnresolvedOperation": "Check now",
-  "ui.checking": "Checking",
-  "ui.clearFilters": "Clear filters",
-  "ui.close": "Close",
-  "ui.conflict.kept": "Your draft is kept. Review the changes before preparing it against the latest version.",
-  "ui.conflict.loading": "Loading the latest version…",
-  "ui.conflict.reviewLatest": "Review against latest",
-  "ui.continuePeopleRequest": "Continue current request",
-  "ui.copied": "{label} copied.",
-  "ui.copy": "Copy {label}",
-  "ui.copyFallback": "{label} copy fallback",
-  "ui.countryName": "{code}: {name}",
-  "ui.countryUnassigned": "{code} is not a known country code. Check it.",
-  "ui.currentMode": "Currently {value}",
-  "ui.defaultAccent": "Default",
-  "ui.detectedLanguage": "Detected from your browser",
-  "ui.discardAndChange": "Discard and change action",
-  "ui.discardAndLeave": "Discard and leave",
-  "ui.discardUnknownDescription": "This change may already be recorded. If you discard it, this page can no longer send it again.",
-  "ui.displayLocale": "Date and number format",
-  "ui.displayLocaleSet": "Date and number format set to {value}.",
-  "ui.editSummary": "Edit summary",
-  "ui.enterDetails": "Enter details",
-  "ui.exactCaseReference": "{label} (exact)",
-  "ui.exactPrincipalSubject": "Enter the exact sign-in ID.",
-  "ui.exactOperationId": "Exact operation ID",
-  "ui.filters": "More filters",
-  "ui.findCase": "Find a case",
-  "ui.formatPreview": "Preview: {date} · {amount}",
-  "ui.generalOperationLookup": "General operation lookup",
-  "ui.incompleteResponse": "ClaimCore sent an incomplete response.",
-  "ui.keepEditing": "Keep editing",
-  "ui.language": "Interface language",
-  "ui.languageAppearance": "Language & appearance",
-  "ui.languageLoadFailed": "The language could not be loaded. Your working language is unchanged.",
-  "ui.languageRegion": "Language & region",
-  "ui.languageSet": "Language set to {value}.",
-  "ui.leaveDraftDescription": "Discard this draft and leave the editor?",
-  "ui.leaveUnchanged": "Leave unchanged",
-  "ui.loading": "Loading…",
-  "ui.loadingCases": "Loading cases…",
-  "ui.loadingCurrentCase": "Loading current case…",
-  "ui.loadingHistory": "Loading activity…",
-  "ui.loadingLanguage": "Loading language…",
-  "ui.loadingSession": "Loading session…",
-  "ui.signInIncomplete": "Sign-in could not be completed.",
-  "ui.restartSignIn": "Restart sign-in",
-  "ui.lookingUp": "Looking up…",
-  "ui.manualFilters": "Manual filters",
-  "ui.modeSet": "Colour mode set to {value}.",
-  "ui.moreCaseActions": "More actions",
-  "ui.nextMonth": "Next month",
-  "ui.noViews": "No work views are available.",
-  "ui.observeOperation": "Look up recorded result",
-  "ui.operationLookup": "Operation lookup",
-  "ui.operationUnresolved": "Not confirmed yet.",
-  "ui.pageNotFound": "Page not found",
-  "ui.pageNotFoundDescription": "The address does not identify a ClaimCore page.",
-  "ui.pairedFacts": "{first} and {second}",
-  "ui.preferencesNotSaved": "Preferences work for this session but could not be saved in this browser.",
-  "ui.preparingRecovery": "Saving…",
-  "ui.previewing": "Reviewing…",
-  "ui.previousMonth": "Previous month",
-  "ui.primary": "Primary",
-  "ui.pseudo": "Expanded English (layout test)",
-  "ui.recordOptionalFact": "Record {field} (optional)",
-  "ui.recovery": "Unconfirmed changes",
-  "ui.recoveryCleanupUnavailable": "The outcome is known, but this local attempt could not be cleared. Its identity has been kept; you can check status again.",
-  "ui.recoveryDescription": "We could not confirm whether these changes were recorded. ClaimCore checks them for you. Once a change is {window} old, a successful check can confirm final absence in the current history. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
-  "ui.recoveryEmpty": "No unconfirmed changes.",
-  "ui.recoveryCoordinationUnavailable": "Automatic recovery is paused. Check a saved operation manually, or restore browser storage to resume automatic checks.",
-  "ui.recoveryEarlierFormat": "Your earlier recovery records are preserved. Use the previous ClaimCore version and service to check those changes.",
-  "ui.recoveryDamagedRecord": "Some recovery records could not be identified or read. They are preserved. If you know an operation ID, you can check it directly.",
-  "ui.recoveryListingUnavailable": "Recovery identities cannot be read or updated. Existing records are preserved. Restore storage access, or resolve older records with the matching client before retrying.",
-  "ui.recoveryUnavailable": "Not sent: recovery storage is unavailable. Enable site storage or free space, then retry. Your request has not been sent.",
-  "ui.refreshWork": "Refresh work",
-  "ui.reloadContract": "Reload page",
-  "ui.reloadCurrentCase": "Reload current case",
-  "ui.reloadInterface": "Reload interface",
-  "ui.retryExact": "Send again",
-  "ui.retryExactDescription": "Send again resends exactly the same change; it cannot be recorded twice. If you leave this page, open Unconfirmed changes to see the answer.",
-  "ui.retryLanguage": "Retry language",
-  "ui.retryView": "Retry loading",
-  "ui.returnToCase": "Return to case",
-  "ui.returnToEdit": "Return to editing",
-  "ui.review.checked": "Checked {when}.",
-  "ui.rightToLeft": "Right-to-left",
-  "ui.scalarCount": "Characters: {count}/{maximum}",
-  "ui.settings": "Settings",
-  "ui.settingsIntroduction": "These preferences apply to this browser. They never change recorded values.",
-  "ui.shell.businessDateChanged": "The business date is now {date}. Refresh to update due dates.",
-  "ui.shell.checkNow": "Check now",
-  "ui.shell.unresolved": "Unconfirmed changes: {count}",
-  "ui.signIn": "Sign in",
-  "ui.signInTitle": "Sign in to the case register",
-  "ui.signOut": "Sign out",
-  "ui.submitting": "Recording…",
-  "ui.theme": "Theme",
-  "ui.themeAccessibility": "Both accents support light and dark modes. Your device’s contrast settings are respected automatically.",
-  "ui.themeDark": "Dark",
-  "ui.themeLight": "Light",
-  "ui.themeSystem": "Match device",
-  "ui.timeline.all": "Everything",
-  "ui.timeline.empty": "No activity to show.",
-  "ui.timeline.filter": "Filter activity",
-  "ui.timeline.more": "Load more",
-  "ui.timeline.title": "Activity",
-  "ui.tryAgain": "Try again",
-  "ui.unchangedUntilSubmit": "Nothing is recorded until you confirm.",
-  "ui.viewLoadFailed": "This view could not be loaded. Retry loading, or reload when you are ready to leave your current work.",
-  "ui.viewLoading": "Loading view…",
-  "ui.worklistSearch": "Filter this view",
-  "ui.moreNotes": "More notes",
-  "ui.notePlaceholder": "Write a note…",
-  "ui.showAllNotes": "Show all notes",
-  "ui.openCase": "Open case",
-  "ui.recoveryIdentityOnly": "Only the change identity is saved here. Case details and the original request are not stored.",
-  "ui.choiceNotOffered": "Not available with the current facts.",
-  "ui.morePayments": "More payments",
-  "ui.showAllPayments": "Show all payments",
-  "ui.resourceUnavailable": "This item is unavailable.",
-  "ui.moreRoles": "More roles",
-  "ui.reloadRoles": "Reload roles",
-  "ui.rolesEnd": "All roles are shown.",
-  "ui.rolesPartial": "Only some roles are shown.",
-  "ui.downloadFailed": "The browser could not save the download. Try again.",
-  "ui.clearCaseRestriction": "Clear case restriction",
-  "ui.attachments.cancelTransfer": "Cancel transfer",
-  "ui.attachments.previewReady": "Preview ready.",
-  "ui.attachments.transferPending": "Attachment transfer in progress.",
-  "ui.attachments.transferStopping": "Cancelling the transfer.",
-  "ui.attachments.file": "Choose a file",
-  "ui.attachments.empty": "No current attachments.",
-  "ui.previousPage": "Previous page",
-  "ui.nextPage": "Next page",
-  "ui.documentPage": "Page {page} of {count}",
-  "ui.exportCasesCsv": "Case list (CSV)",
-  "ui.csvDownloadStarted": "CSV download started.",
-  "ui.exportReportCsv": "Export report CSV",
-  "ui.browserSessions": "ClaimCore browser sessions",
-  "ui.applyFilters": "Apply filters",
-  "ui.cancelChanges": "Cancel",
-  "ui.accountAccessHistory": "Account access history",
-  "ui.legalLicense": "License",
-  "ui.legalSource": "Source for this build",
-  "ui.legalProjectNotice": "Licensing and source details",
-  "ui.legalThirdParty": "Third-party notices",
-  "ui.legalCommercial": "Commercial terms",
-  "ui.more": "More",
-  "ui.viewDetails": "View details",
-  "ui.actionsFor": "Actions for {row}",
-  "ui.moreViews": "More views",
-  "ui.loadMore": "Load more",
-  "ui.updatedAt": "Updated {time}",
-  "ui.refresh": "Refresh",
-  "ui.breadcrumb": "Breadcrumb",
-  "ui.viewReceipt": "View receipt",
-  "ui.export": "Export",
-  "ui.refreshFailed": "Couldn’t refresh",
-  "ui.retryRefresh": "Retry",
-  "ui.filtersSheet": "Filters",
-  "ui.filtersSheetCount": "Filters ({count})",
-  "ui.rowActionLabel": "{action}: {row}",
-  "ui.attachments.drop": "Drop or paste a file",
-  "ui.incompatiblePreferences": "ClaimCore cannot read your saved preferences. Changes apply only to this session until you reset them.",
-  "ui.resetSavedPreferences": "Reset saved preferences",
-  "ui.resumeTermination": "Resume unconfirmed termination",
-  "ui.newTermination": "Start a new termination",
-  "ui.resumeTerminationDescription": "Check the saved result of the earlier request. Later sessions will stay open.",
-  "ui.newTerminationDescription": "A new request can end newer sessions. Earlier request IDs are kept while they can still be recovered.",
-  "ui.terminationOutsideWindow": "The earlier request is outside the current recovery window. Its saved request ID is kept.",
-  "ui.terminationRecoveryExpired": "The earlier termination request has expired. Its result is still unconfirmed.",
-  "ui.terminationScopeMismatch": "A saved termination belongs to a different account, register or selected person. Return to that selection to resume it.",
-  "ui.forgetTermination": "Forget expired request",
-  "ui.terminationRecoveryDamaged": "Some saved termination requests could not be read."
+  "ui.filtersWithCount": {
+    "text": "Filters ({count})",
+    "terms": []
+  },
+  "ui.viewWithCount": {
+    "text": "{view} · {count}",
+    "terms": []
+  },
+  "ui.calendarFor": {
+    "text": "Calendar: {field}",
+    "terms": []
+  },
+  "ui.caseReport": {
+    "text": "Case report",
+    "terms": ["case"]
+  },
+  "ui.reportPage": {
+    "text": "Report page {page}",
+    "terms": []
+  },
+  "ui.nextReportPage": {
+    "text": "Next report page",
+    "terms": []
+  },
+  "ui.restartReport": {
+    "text": "Restart report",
+    "terms": []
+  },
+  "ui.caseSelectionInvalid": {
+    "text": "This Cases selection cannot be used.",
+    "terms": ["case"]
+  },
+  "ui.caseSelectionRepairField": {
+    "text": "Correct the field or clear it to use the remaining filters.",
+    "terms": ["clear"]
+  },
+  "ui.caseSelectionChooseValue": {
+    "text": "Choose one value to keep. Edit it if needed, then apply the correction.",
+    "terms": []
+  },
+  "ui.caseSelectionApply": {
+    "text": "Apply correction",
+    "terms": []
+  },
+  "ui.caseSelectionClear": {
+    "text": "Clear field",
+    "terms": ["clear"]
+  },
+  "ui.reportingDates": {
+    "text": "Reporting dates",
+    "terms": []
+  },
+  "ui.about": {
+    "text": "About ClaimCore",
+    "terms": []
+  },
+  "ui.accent": {
+    "text": "Accent colour",
+    "terms": []
+  },
+  "ui.accentBlue": {
+    "text": "Blue",
+    "terms": []
+  },
+  "ui.accentGreen": {
+    "text": "Green",
+    "terms": []
+  },
+  "ui.accentSet": {
+    "text": "Accent set to {value}.",
+    "terms": []
+  },
+  "ui.accessState.check": {
+    "text": "Check access",
+    "terms": []
+  },
+  "ui.actDescription": {
+    "text": "{label}: {meaning}",
+    "terms": []
+  },
+  "ui.actorRequestRetained": {
+    "text": "Your current request is kept. Continue it or discard it before starting another action.",
+    "terms": []
+  },
+  "ui.after": {
+    "text": "After: {value}",
+    "terms": []
+  },
+  "ui.anyFilter": {
+    "text": "Any",
+    "terms": []
+  },
+  "ui.appearance": {
+    "text": "Appearance",
+    "terms": []
+  },
+  "ui.before": {
+    "text": "Before: {value}",
+    "terms": []
+  },
+  "ui.canonicalCopyHint": {
+    "text": "Copy this value.",
+    "terms": ["copy"]
+  },
+  "ui.changeActDescription": {
+    "text": "Discard this draft and choose another act?",
+    "terms": []
+  },
+  "ui.changeActTitle": {
+    "text": "Discard these draft changes?",
+    "terms": ["change"]
+  },
+  "ui.changeFact": {
+    "text": "Change {field}",
+    "terms": [],
+    "not": ["change"]
+  },
+  "ui.changeResponsible": {
+    "text": "Change",
+    "terms": [],
+    "not": ["change"]
+  },
+  "ui.checkOutcome": {
+    "text": "Check status",
+    "terms": []
+  },
+  "ui.checkUnresolvedOperation": {
+    "text": "Check now",
+    "terms": []
+  },
+  "ui.checking": {
+    "text": "Checking",
+    "terms": []
+  },
+  "ui.clearFilters": {
+    "text": "Clear filters",
+    "terms": ["clear"]
+  },
+  "ui.close": {
+    "text": "Close",
+    "terms": []
+  },
+  "ui.conflict.kept": {
+    "text": "Your draft is kept. Review the changes before preparing it against the latest version.",
+    "terms": ["change", "version"]
+  },
+  "ui.conflict.loading": {
+    "text": "Loading the latest version…",
+    "terms": ["version"]
+  },
+  "ui.conflict.reviewLatest": {
+    "text": "Review against latest",
+    "terms": []
+  },
+  "ui.continuePeopleRequest": {
+    "text": "Continue current request",
+    "terms": []
+  },
+  "ui.copied": {
+    "text": "{label} copied.",
+    "terms": ["copy"]
+  },
+  "ui.copy": {
+    "text": "Copy {label}",
+    "terms": ["copy"]
+  },
+  "ui.copyFallback": {
+    "text": "{label} copy fallback",
+    "terms": ["copy"]
+  },
+  "ui.countryName": {
+    "text": "{code}: {name}",
+    "terms": []
+  },
+  "ui.countryUnassigned": {
+    "text": "{code} is not a known country code. Check it.",
+    "terms": []
+  },
+  "ui.currentMode": {
+    "text": "Currently {value}",
+    "terms": []
+  },
+  "ui.defaultAccent": {
+    "text": "Default",
+    "terms": []
+  },
+  "ui.detectedLanguage": {
+    "text": "Detected from your browser",
+    "terms": []
+  },
+  "ui.discardAndChange": {
+    "text": "Discard and change action",
+    "terms": [],
+    "not": ["change"]
+  },
+  "ui.discardAndLeave": {
+    "text": "Discard and leave",
+    "terms": []
+  },
+  "ui.discardUnknownDescription": {
+    "text": "This change may already be recorded. If you discard it, this page can no longer send it again.",
+    "terms": ["change"]
+  },
+  "ui.displayLocale": {
+    "text": "Date and number format",
+    "terms": []
+  },
+  "ui.displayLocaleSet": {
+    "text": "Date and number format set to {value}.",
+    "terms": []
+  },
+  "ui.editSummary": {
+    "text": "Edit handling summary",
+    "terms": ["handlingSummary"],
+    "not": ["summary"]
+  },
+  "ui.enterDetails": {
+    "text": "Enter details",
+    "terms": []
+  },
+  "ui.exactCaseReference": {
+    "text": "{label} (exact)",
+    "terms": []
+  },
+  "ui.exactPrincipalSubject": {
+    "text": "Enter the exact sign-in ID.",
+    "terms": ["signInId"]
+  },
+  "ui.exactOperationId": {
+    "text": "Exact operation ID",
+    "terms": ["operationId"]
+  },
+  "ui.filters": {
+    "text": "More filters",
+    "terms": []
+  },
+  "ui.findCase": {
+    "text": "Find a case",
+    "terms": ["case"]
+  },
+  "ui.formatPreview": {
+    "text": "Preview: {date} · {amount}",
+    "terms": []
+  },
+  "ui.generalOperationLookup": {
+    "text": "General operation lookup",
+    "terms": []
+  },
+  "ui.incompleteResponse": {
+    "text": "ClaimCore sent an incomplete response.",
+    "terms": []
+  },
+  "ui.keepEditing": {
+    "text": "Keep editing",
+    "terms": []
+  },
+  "ui.language": {
+    "text": "Interface language",
+    "terms": []
+  },
+  "ui.languageAppearance": {
+    "text": "Language & appearance",
+    "terms": []
+  },
+  "ui.languageLoadFailed": {
+    "text": "The language could not be loaded. Your working language is unchanged.",
+    "terms": []
+  },
+  "ui.languageRegion": {
+    "text": "Language & region",
+    "terms": []
+  },
+  "ui.languageSet": {
+    "text": "Language set to {value}.",
+    "terms": []
+  },
+  "ui.leaveDraftDescription": {
+    "text": "Discard this draft and leave the editor?",
+    "terms": []
+  },
+  "ui.leaveUnchanged": {
+    "text": "Leave unchanged",
+    "terms": []
+  },
+  "ui.loading": {
+    "text": "Loading…",
+    "terms": []
+  },
+  "ui.loadingCases": {
+    "text": "Loading cases…",
+    "terms": ["case"]
+  },
+  "ui.loadingCurrentCase": {
+    "text": "Loading current case…",
+    "terms": ["case"]
+  },
+  "ui.loadingHistory": {
+    "text": "Loading activity…",
+    "terms": []
+  },
+  "ui.loadingLanguage": {
+    "text": "Loading language…",
+    "terms": []
+  },
+  "ui.loadingSession": {
+    "text": "Loading session…",
+    "terms": []
+  },
+  "ui.signInIncomplete": {
+    "text": "Sign-in could not be completed.",
+    "terms": []
+  },
+  "ui.restartSignIn": {
+    "text": "Restart sign-in",
+    "terms": []
+  },
+  "ui.lookingUp": {
+    "text": "Looking up…",
+    "terms": []
+  },
+  "ui.manualFilters": {
+    "text": "Manual filters",
+    "terms": []
+  },
+  "ui.modeSet": {
+    "text": "Colour mode set to {value}.",
+    "terms": []
+  },
+  "ui.moreCaseActions": {
+    "text": "More actions",
+    "terms": []
+  },
+  "ui.nextMonth": {
+    "text": "Next month",
+    "terms": []
+  },
+  "ui.observeOperation": {
+    "text": "Look up recorded result",
+    "terms": []
+  },
+  "ui.operationLookup": {
+    "text": "Operation lookup",
+    "terms": []
+  },
+  "ui.operationUnresolved": {
+    "text": "Not confirmed yet.",
+    "terms": []
+  },
+  "ui.pageNotFound": {
+    "text": "Page not found",
+    "terms": []
+  },
+  "ui.pageNotFoundDescription": {
+    "text": "The address does not identify a ClaimCore page.",
+    "terms": []
+  },
+  "ui.pairedFacts": {
+    "text": "{first} and {second}",
+    "terms": []
+  },
+  "ui.preferencesNotSaved": {
+    "text": "Preferences work for this session but could not be saved in this browser.",
+    "terms": []
+  },
+  "ui.preparingRecovery": {
+    "text": "Saving…",
+    "terms": []
+  },
+  "ui.previewing": {
+    "text": "Reviewing…",
+    "terms": []
+  },
+  "ui.previousMonth": {
+    "text": "Previous month",
+    "terms": []
+  },
+  "ui.primary": {
+    "text": "Primary",
+    "terms": []
+  },
+  "ui.pseudo": {
+    "text": "Expanded English (layout test)",
+    "terms": []
+  },
+  "ui.recordOptionalFact": {
+    "text": "Record {field} (optional)",
+    "terms": []
+  },
+  "ui.recovery": {
+    "text": "Unconfirmed changes",
+    "terms": ["change"]
+  },
+  "ui.recoveryDescription": {
+    "text": "We could not confirm whether these changes were recorded. ClaimCore checks them for you. Once a change is {window} old, a successful check can confirm final absence in the current history. After a restore, ask the operator to confirm coverage of the earlier outcome before repeating the change.",
+    "terms": ["change"]
+  },
+  "ui.recoveryEmpty": {
+    "text": "No unconfirmed changes.",
+    "terms": ["change"]
+  },
+  "ui.recoveryCoordinationUnavailable": {
+    "text": "Automatic recovery is paused. Check a saved operation manually, or restore browser storage to resume automatic checks.",
+    "terms": []
+  },
+  "ui.recoveryEarlierFormat": {
+    "text": "Your earlier recovery records are preserved. Use the previous ClaimCore version and service to check those changes.",
+    "terms": ["change", "version"]
+  },
+  "ui.recoveryDamagedRecord": {
+    "text": "Some recovery records could not be identified or read. They are preserved. If you know an operation ID, you can check it directly.",
+    "terms": ["operationId"]
+  },
+  "ui.recoveryListingUnavailable": {
+    "text": "Recovery identities cannot be read or updated. Existing records are preserved. Restore storage access, or resolve older records with the matching client before retrying.",
+    "terms": []
+  },
+  "ui.recoveryUnavailable": {
+    "text": "Not sent: recovery storage is unavailable. Enable site storage or free space, then retry. Your request has not been sent.",
+    "terms": []
+  },
+  "ui.refreshWork": {
+    "text": "Refresh work",
+    "terms": []
+  },
+  "ui.reloadContract": {
+    "text": "Reload page",
+    "terms": []
+  },
+  "ui.reloadCurrentCase": {
+    "text": "Reload current case",
+    "terms": ["case"]
+  },
+  "ui.reloadInterface": {
+    "text": "Reload interface",
+    "terms": []
+  },
+  "ui.retryExact": {
+    "text": "Send again",
+    "terms": []
+  },
+  "ui.retryExactDescription": {
+    "text": "Send again resends exactly the same change; it cannot be recorded twice. If you leave this page, open Unconfirmed changes to see the answer.",
+    "terms": ["change"]
+  },
+  "ui.retryLanguage": {
+    "text": "Retry language",
+    "terms": []
+  },
+  "ui.retryView": {
+    "text": "Retry loading",
+    "terms": []
+  },
+  "ui.returnToCase": {
+    "text": "Return to case",
+    "terms": ["case"]
+  },
+  "ui.returnToEdit": {
+    "text": "Return to editing",
+    "terms": []
+  },
+  "ui.review.checked": {
+    "text": "Checked {when}.",
+    "terms": []
+  },
+  "ui.rightToLeft": {
+    "text": "Right-to-left",
+    "terms": []
+  },
+  "ui.scalarCount": {
+    "text": "Characters: {count}/{maximum}",
+    "terms": []
+  },
+  "ui.settings": {
+    "text": "Settings",
+    "terms": []
+  },
+  "ui.settingsIntroduction": {
+    "text": "These preferences apply to this browser. They never change recorded values.",
+    "terms": [],
+    "not": ["change"]
+  },
+  "ui.shell.businessDateChanged": {
+    "text": "The business date is now {date}. Refresh to update due dates.",
+    "terms": []
+  },
+  "ui.shell.unresolved": {
+    "text": "Unconfirmed changes: {count}",
+    "terms": ["change"]
+  },
+  "ui.signIn": {
+    "text": "Sign in",
+    "terms": []
+  },
+  "ui.signInTitle": {
+    "text": "Sign in to the case register",
+    "terms": ["case", "register"]
+  },
+  "ui.signOut": {
+    "text": "Sign out",
+    "terms": []
+  },
+  "ui.submitting": {
+    "text": "Recording…",
+    "terms": []
+  },
+  "ui.theme": {
+    "text": "Theme",
+    "terms": []
+  },
+  "ui.themeAccessibility": {
+    "text": "Both accents support light and dark modes. Your device’s contrast settings are respected automatically.",
+    "terms": []
+  },
+  "ui.themeDark": {
+    "text": "Dark",
+    "terms": []
+  },
+  "ui.themeLight": {
+    "text": "Light",
+    "terms": []
+  },
+  "ui.themeSystem": {
+    "text": "Match device",
+    "terms": []
+  },
+  "ui.timeline.all": {
+    "text": "Everything",
+    "terms": []
+  },
+  "ui.timeline.filter": {
+    "text": "Filter activity",
+    "terms": []
+  },
+  "ui.timeline.title": {
+    "text": "Activity",
+    "terms": []
+  },
+  "ui.tryAgain": {
+    "text": "Try again",
+    "terms": []
+  },
+  "ui.unchangedUntilSubmit": {
+    "text": "Nothing is recorded until you confirm.",
+    "terms": []
+  },
+  "ui.viewLoadFailed": {
+    "text": "This view could not be loaded. Retry loading, or reload when you are ready to leave your current work.",
+    "terms": []
+  },
+  "ui.viewLoading": {
+    "text": "Loading view…",
+    "terms": []
+  },
+  "ui.worklistSearch": {
+    "text": "Filter this view",
+    "terms": []
+  },
+  "ui.moreNotes": {
+    "text": "More notes",
+    "terms": ["note"]
+  },
+  "ui.notePlaceholder": {
+    "text": "Write a note…",
+    "terms": ["note"]
+  },
+  "ui.showAllNotes": {
+    "text": "Show all notes",
+    "terms": ["note"]
+  },
+  "ui.openCase": {
+    "text": "Open case",
+    "terms": ["case"]
+  },
+  "ui.recoveryIdentityOnly": {
+    "text": "Only the change identity is saved here. Case details and the original request are not stored.",
+    "terms": ["case", "change"]
+  },
+  "ui.choiceNotOffered": {
+    "text": "Not available with the current facts.",
+    "terms": []
+  },
+  "ui.morePayments": {
+    "text": "More payments",
+    "terms": ["payment"]
+  },
+  "ui.showAllPayments": {
+    "text": "Show all payments",
+    "terms": ["payment"]
+  },
+  "ui.resourceUnavailable": {
+    "text": "This item is unavailable.",
+    "terms": []
+  },
+  "ui.moreRoles": {
+    "text": "More roles",
+    "terms": []
+  },
+  "ui.reloadRoles": {
+    "text": "Reload roles",
+    "terms": []
+  },
+  "ui.rolesEnd": {
+    "text": "All roles are shown.",
+    "terms": []
+  },
+  "ui.rolesPartial": {
+    "text": "Only some roles are shown.",
+    "terms": []
+  },
+  "ui.downloadFailed": {
+    "text": "The browser could not save the download. Try again.",
+    "terms": []
+  },
+  "ui.clearCaseRestriction": {
+    "text": "Clear case restriction",
+    "terms": ["case", "clear"]
+  },
+  "ui.attachments.cancelTransfer": {
+    "text": "Cancel transfer",
+    "terms": ["cancel"]
+  },
+  "ui.attachments.previewReady": {
+    "text": "Preview ready.",
+    "terms": []
+  },
+  "ui.attachments.transferPending": {
+    "text": "Attachment transfer in progress.",
+    "terms": ["attachment"]
+  },
+  "ui.attachments.transferStopping": {
+    "text": "Cancelling the transfer.",
+    "terms": []
+  },
+  "ui.attachments.file": {
+    "text": "Choose a file",
+    "terms": []
+  },
+  "ui.previousPage": {
+    "text": "Previous page",
+    "terms": []
+  },
+  "ui.nextPage": {
+    "text": "Next page",
+    "terms": []
+  },
+  "ui.documentPage": {
+    "text": "Page {page} of {count}",
+    "terms": []
+  },
+  "ui.exportCasesCsv": {
+    "text": "Case list (CSV)",
+    "terms": ["case"]
+  },
+  "ui.csvDownloadStarted": {
+    "text": "CSV download started.",
+    "terms": []
+  },
+  "ui.exportReportCsv": {
+    "text": "Export report CSV",
+    "terms": []
+  },
+  "ui.applyFilters": {
+    "text": "Apply filters",
+    "terms": []
+  },
+  "ui.cancelChanges": {
+    "text": "Cancel",
+    "terms": ["cancel"]
+  },
+  "ui.accountAccessHistory": {
+    "text": "Account access history",
+    "terms": ["account"]
+  },
+  "ui.legalLicense": {
+    "text": "License",
+    "terms": []
+  },
+  "ui.legalSource": {
+    "text": "Source for this build",
+    "terms": []
+  },
+  "ui.legalProjectNotice": {
+    "text": "Licensing and source details",
+    "terms": []
+  },
+  "ui.legalThirdParty": {
+    "text": "Third-party notices",
+    "terms": [],
+    "not": ["party"]
+  },
+  "ui.legalCommercial": {
+    "text": "Commercial terms",
+    "terms": []
+  },
+  "ui.more": {
+    "text": "More",
+    "terms": []
+  },
+  "ui.viewDetails": {
+    "text": "View details",
+    "terms": []
+  },
+  "ui.actionsFor": {
+    "text": "Actions for {row}",
+    "terms": []
+  },
+  "ui.moreViews": {
+    "text": "More views",
+    "terms": []
+  },
+  "ui.loadMore": {
+    "text": "Load more",
+    "terms": []
+  },
+  "ui.updatedAt": {
+    "text": "Updated {time}",
+    "terms": []
+  },
+  "ui.refresh": {
+    "text": "Refresh",
+    "terms": []
+  },
+  "ui.breadcrumb": {
+    "text": "Breadcrumb",
+    "terms": []
+  },
+  "ui.viewReceipt": {
+    "text": "View receipt",
+    "terms": ["receipt"]
+  },
+  "ui.export": {
+    "text": "Export",
+    "terms": []
+  },
+  "ui.refreshFailed": {
+    "text": "Couldn’t refresh",
+    "terms": []
+  },
+  "ui.retryRefresh": {
+    "text": "Retry",
+    "terms": []
+  },
+  "ui.filtersSheet": {
+    "text": "Filters",
+    "terms": []
+  },
+  "ui.rowActionLabel": {
+    "text": "{action}: {row}",
+    "terms": []
+  },
+  "ui.attachments.drop": {
+    "text": "Drop or paste a file",
+    "terms": []
+  },
+  "ui.incompatiblePreferences": {
+    "text": "ClaimCore cannot read your saved preferences. Changes apply only to this session until you reset them.",
+    "terms": ["change"]
+  },
+  "ui.resetSavedPreferences": {
+    "text": "Reset saved preferences",
+    "terms": []
+  },
+  "ui.resumeTermination": {
+    "text": "Resume unconfirmed termination",
+    "terms": []
+  },
+  "ui.newTermination": {
+    "text": "Start a new termination",
+    "terms": []
+  },
+  "ui.resumeTerminationDescription": {
+    "text": "Check the saved result of the earlier request. Later sessions will stay open.",
+    "terms": []
+  },
+  "ui.newTerminationDescription": {
+    "text": "A new request can end newer sessions. Earlier request IDs are kept while they can still be recovered.",
+    "terms": []
+  },
+  "ui.terminationOutsideWindow": {
+    "text": "The earlier request is outside the current recovery window. Its saved request ID is kept.",
+    "terms": []
+  },
+  "ui.terminationRecoveryExpired": {
+    "text": "The earlier termination request has expired. Its result is still unconfirmed.",
+    "terms": []
+  },
+  "ui.terminationScopeMismatch": {
+    "text": "The saved termination belongs to a different signed-in account, register or selected account. Return to that selection to resume it.",
+    "terms": ["account", "register"]
+  },
+  "ui.forgetTermination": {
+    "text": "Forget expired request",
+    "terms": []
+  },
+  "ui.terminationRecoveryDamaged": {
+    "text": "Some saved termination requests could not be read.",
+    "terms": []
+  }
 }

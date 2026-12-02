@@ -147,7 +147,7 @@ const CurrentPresentation = ({
     <>
       <div className="case-workspace">
         <div className="case-work-panels">
-          <div className="case-area-next">{panels.nextActions}</div>
+          <div className="case-area-next">{panels.nextReminders}</div>
           <div className="case-area-work">{panels.work}</div>
         </div>
         <div className="case-record-panels">

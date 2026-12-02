@@ -280,8 +280,8 @@ let internal assignmentAndDisclosure fixture =
             "Reminder does not advance work revision"
 
         Expect.equal
-            current.Work.NextActionTiming
-            NextActionTiming.Upcoming
+            current.Work.NextReminderTiming
+            NextReminderTiming.Upcoming
             "Future planned reminder is supported"
 
         Expect.equal current.Work.PendingReminders 1L "Reminder units"
@@ -681,16 +681,16 @@ let internal dueFiltersAndOrder fixture =
 
         for due, expected in
             [
-                NextActionTiming.Overdue, "WORK-OVERDUE"
-                NextActionTiming.Today, "WORK-TODAY"
-                NextActionTiming.Upcoming, "WORK-UPCOMING"
-                NextActionTiming.Unscheduled, "WORK-UNSCHEDULED"
+                NextReminderTiming.Overdue, "WORK-OVERDUE"
+                NextReminderTiming.Today, "WORK-TODAY"
+                NextReminderTiming.Upcoming, "WORK-UPCOMING"
+                NextReminderTiming.Unscheduled, "WORK-UNSCHEDULED"
             ] do
             let! page =
                 list
                     owner
                     { CaseListFilter.empty with
-                        NextActionTiming = Some due
+                        NextReminderTiming = Some due
                     }
 
             Expect.equal
@@ -760,7 +760,7 @@ let internal dueFiltersAndOrder fixture =
         let! overview = Service.workViews owner WorkViewsRequest.overview token
         let overview = read overview
         Expect.equal (caseCount CaseView.All overview) 4L "Global scope"
-        Expect.equal (caseCount CaseView.NoNextAction overview) 1L "No placeholders"
+        Expect.equal (caseCount CaseView.NoPendingReminder overview) 1L "No placeholders"
         Expect.equal (caseCount CaseView.Overdue overview) 1L "Case units"
         Expect.equal (reminderCount ReminderView.Overdue overview) 1L "Reminder units"
         Expect.equal (caseCount CaseView.Unassigned overview) 3L "Explicit responsibility"
@@ -787,7 +787,7 @@ let internal dueFiltersAndOrder fixture =
         let! after = Service.workViews owner WorkViewsRequest.overview token
 
         Expect.equal
-            (caseCount CaseView.NoNextAction (read after))
+            (caseCount CaseView.NoPendingReminder (read after))
             2L
             "Last completion accepts and creates monitored attention"
 
@@ -1320,8 +1320,8 @@ let internal lifecycleAndErasure fixture =
         let! inactive = get owner caseId
 
         Expect.equal
-            (read inactive).Work.NextActionTiming
-            NextActionTiming.Inactive
+            (read inactive).Work.NextReminderTiming
+            NextReminderTiming.Inactive
             "Closed work inactive"
 
         Expect.equal
@@ -1343,7 +1343,7 @@ let internal lifecycleAndErasure fixture =
         let! active = get owner caseId
 
         Expect.equal
-            ((read active).Work.NextActionDate |> Option.map CalendarDate.format)
+            ((read active).Work.NextReminderDate |> Option.map CalendarDate.format)
             (Some "2027-12-31")
             "Reactivation retains exact date"
 
@@ -1444,7 +1444,7 @@ let internal lifecycleAndErasure fixture =
         let! current = get owner caseId
         Expect.equal (read current).Snapshot.State CaseState.Erased "Erased parent masks content"
         Expect.isNone (read current).Work.Summary "No current summary"
-        Expect.isNone (read current).Work.NextActionDate "No current due payload"
+        Expect.isNone (read current).Work.NextReminderDate "No current due payload"
 
         let! stored =
             fixture.Store.Read
@@ -1783,7 +1783,7 @@ let internal finiteDateRange fixture =
                         Page = { AfterCursor = caseCursor; Limit = 1 }
                         Filter =
                             { CaseListFilter.empty with
-                                Order = CaseListOrder.FollowUp
+                                Order = CaseListOrder.NextReminder
                             }
                     }
                     token
@@ -1918,12 +1918,12 @@ let internal pairedPage fixture =
                 "Reminder counts have reminder units"
 
             Expect.equal
-                (first.NextAction |> Option.map (fun next -> ReminderAction.format next.Action))
+                (first.NextReminder |> Option.map (fun next -> ReminderAction.format next.Action))
                 (Some "First pending action")
-                "The minimum pending date supplies the next action"
+                "The minimum pending date supplies the next reminder"
 
             Expect.equal
-                (first.NextAction |> Option.map (fun next -> CalendarDate.format next.Due))
+                (first.NextReminder |> Option.map (fun next -> CalendarDate.format next.Due))
                 (Some "0001-01-01")
                 "The derived date is preserved at the Gregorian boundary"
 
@@ -1937,7 +1937,7 @@ let internal pairedPage fixture =
             let empty = page.Items[1]
 
             Expect.equal
-                (empty.NextAction, empty.Responsible, empty.PendingReminders)
+                (empty.NextReminder, empty.Responsible, empty.PendingReminders)
                 (None, None, 0L)
                 "The next parent has no invented work values"
 

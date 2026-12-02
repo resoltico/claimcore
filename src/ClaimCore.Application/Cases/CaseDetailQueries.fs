@@ -96,8 +96,8 @@ module internal CaseDetailQueries =
 
                 match work, stages with
                 | Ok((work, _) as workWithFacts), Ok(stages, disposition, changedAt, recordedBy) ->
-                    let! nextActions =
-                        CaseWorkReads.nextActions
+                    let! nextReminders =
+                        CaseWorkReads.nextReminders
                             services
                             tx
                             work
@@ -123,7 +123,7 @@ module internal CaseDetailQueries =
                     let validPayments =
                         payments.Length = int (min (int64 PaymentPaging.PreviewLimit) count)
 
-                    match nextActions, notes with
+                    match nextReminders, notes with
                     | Error fault, _
                     | _, Error fault -> return Outcome.Failed fault
                     | Ok _, Ok _ when not validPayments ->
@@ -150,7 +150,7 @@ module internal CaseDetailQueries =
                                         { current with
                                             RelatedCases = relatedCases
                                             Disposition = disposition
-                                            NextActions = items
+                                            NextReminders = items
                                             Notes = notes.Notes
                                         })
                                 Outcome.Rejected

@@ -101,7 +101,7 @@ let private idleConfirmation () =
                                         Mine = false
                                         Work = Inputs.workView CliReplyFixtures.snapshot.State
                                         Disposition = None
-                                        NextActions = []
+                                        NextReminders = []
                                         Notes =
                                             {
                                                 Items = []

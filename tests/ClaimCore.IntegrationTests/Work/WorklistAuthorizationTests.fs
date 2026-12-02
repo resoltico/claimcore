@@ -179,7 +179,7 @@ let tests =
                 "An installation read must exclude the refused scope and retain unrelated cases"
 
             let row = List.exactlyOne page.Items
-            Expect.isNone row.NextAction "A case without reminders has no next-action identity"
+            Expect.isNone row.NextReminder "A case without reminders has no next-reminder identity"
             Expect.isNone row.Responsible "An unassigned case has no responsible actor reference"
             Expect.equal row.PendingReminders 0L "The list exposes the core pending count"
 
@@ -190,7 +190,7 @@ let tests =
 
             Expect.equal
                 row.Attention
-                [ CaseAttention.NoNextAction; CaseAttention.Unassigned ]
+                [ CaseAttention.NoPendingReminder; CaseAttention.Unassigned ]
                 "A readable open case reports independent attention reasons"
         | _ -> failtestf "Expected an authorized unrelated-case page, got %A" listed
 
@@ -246,7 +246,7 @@ let tests =
 
                 Expect.equal
                     model.Attention
-                    [ CaseAttention.NoNextAction; CaseAttention.Unassigned ]
+                    [ CaseAttention.NoPendingReminder; CaseAttention.Unassigned ]
                     "Detail and listing agree"
             | result -> failtestf "Expected readable detail, got %A" result
 
@@ -285,7 +285,7 @@ let tests =
                 1L
                 "The current snapshot includes the created reminder"
 
-            match row.NextAction with
+            match row.NextReminder with
             | Some next ->
                 Expect.equal
                     (ReminderId.value next.ReminderId)
@@ -304,7 +304,7 @@ let tests =
 
                 Expect.equal
                     next.Timing
-                    NextActionTiming.Upcoming
+                    NextReminderTiming.Upcoming
                     "Due state uses the snapshot business date"
-            | None -> failtest "A pending reminder must have a next action"
+            | None -> failtest "A pending reminder must have a next reminder"
         | result -> failtestf "Expected readable scheduled case, got %A" result)

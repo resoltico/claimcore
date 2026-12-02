@@ -202,7 +202,7 @@ module PaymentsScreen =
                             "settledWithoutCoverage"
                             "label.settledWithoutCoverage"
                             Prominence.Primary
-                            (PresentedValue.Message "label.paymentsNeedReview")
+                            (PresentedValue.Message "attention.PAYMENTS_NEED_REVIEW.label")
                     match assessment.Comparison with
                     | Some comparison when PayableComparison.noPaymentDue comparison ->
                         value

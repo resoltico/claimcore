@@ -3,7 +3,7 @@ import { templateParts } from "./templates";
 
 export type ChromeMessageKey = keyof typeof english;
 export const chromeShapes = Object.fromEntries(
-  Object.entries(english).map(([key, text]) => [
+  Object.entries(english).map(([key, { text }]) => [
     key,
     Object.fromEntries(
       templateParts(text)
@@ -13,7 +13,7 @@ export const chromeShapes = Object.fromEntries(
   ]),
 );
 export const bootMessages = {
-  loading: english["ui.loading"],
-  retry: english["ui.tryAgain"],
-  reload: english["ui.reloadInterface"],
+  loading: english["ui.loading"].text,
+  retry: english["ui.tryAgain"].text,
+  reload: english["ui.reloadInterface"].text,
 };

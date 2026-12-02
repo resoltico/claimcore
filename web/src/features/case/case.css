@@ -42,6 +42,10 @@
     gap: var(--space-4);
   }
 
+  .case-work-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   @container (width >= 56rem) {
     .case-workspace {
       grid-template-columns:
@@ -75,8 +79,16 @@
   .case-work-controls {
     display: flex;
     flex-wrap: wrap;
+    min-inline-size: 0;
     gap: var(--space-2);
   }
+
+  .case-work-controls button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
   .case-work .region-heading {
     align-items: start;
   }

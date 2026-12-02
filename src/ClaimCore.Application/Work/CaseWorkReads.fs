@@ -24,7 +24,7 @@ module internal CaseWorkReads =
                 |> Option.map (fun assigned ->
                     assigned.ActorId, assigned.Availability = ActorAvailability.Available)
             HasPendingDueToday = hasPendingDueToday
-            NextPendingDue = work.NextActionDate
+            NextPendingDue = work.NextReminderDate
             PaymentsNeedReview = record.Index.PaymentReview = Some true
             NextDeadlineDue = record.Index.DeadlineDue
             ReportDates = Some(record.ReportDates, record.Index.ReceivedOn)
@@ -115,14 +115,14 @@ module internal CaseWorkReads =
                     let followUp = next |> Option.map Reminder.due
 
                     let due =
-                        NextActionTiming.at
+                        NextReminderTiming.at
                             basis.BusinessDate
                             (CaseState.lifecycle record.Snapshot.State)
                             (fields |> Option.map _.Status)
                             followUp
 
                     let pending = summary |> Option.map _.Pending |> Option.defaultValue 0L
-                    let actionable = due <> NextActionTiming.Inactive
+                    let actionable = due <> NextReminderTiming.Inactive
 
                     let view =
                         {
@@ -167,21 +167,22 @@ module internal CaseWorkReads =
                                             | None ->
                                                 result <- Error CoreFault.StoreIntegrityError
                                                 None))
-                            NextAction = if erased then None else next |> Option.map Reminder.action
+                            NextReminder =
+                                if erased then None else next |> Option.map Reminder.action
                             PendingReminders = if erased then 0L else pending
                             OverdueReminders =
                                 if actionable then
                                     summary |> Option.map _.Overdue |> Option.defaultValue 0L
                                 else
                                     0L
-                            NeedsNextAction = actionable && pending = 0L
+                            NeedsNextReminder = actionable && pending = 0L
                             CanUpdateSummary = false
                             CanAssign = false
                             CanCreateReminder = false
                             Responsible = if erased then None else responsible
-                            NextActionDate = if erased then None else followUp
+                            NextReminderDate = if erased then None else followUp
                             Basis = basis
-                            NextActionTiming = due
+                            NextReminderTiming = due
                         }
 
                     result <-
@@ -264,7 +265,7 @@ module internal CaseWorkReads =
                 | _ -> None)
 
     /// A bounded set of current pending rows under the same authorized case-read snapshot.
-    let nextActions
+    let nextReminders
         (services: ServiceContext)
         (tx: ReadTx)
         (work: CaseWorkView)

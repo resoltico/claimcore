@@ -55,7 +55,7 @@ let private qualify fixture =
                     CaseView.Mine, 0L
                     CaseView.Overdue, 0L
                     CaseView.DueToday, 0L
-                    CaseView.NoNextAction, 3L
+                    CaseView.NoPendingReminder, 3L
                     CaseView.Unassigned, 3L
                     CaseView.Undecided, 1L
                     CaseView.DecidedUnpaid, 1L
@@ -127,7 +127,7 @@ let private qualify fixture =
                     CaseView.Mine, 1L
                     CaseView.Overdue, 1L
                     CaseView.DueToday, 1L
-                    CaseView.NoNextAction, 0L
+                    CaseView.NoPendingReminder, 0L
                     CaseView.Unassigned, 2L
                     CaseView.Undecided, 1L
                     CaseView.DecidedUnpaid, 1L
@@ -293,7 +293,7 @@ let private qualify fixture =
                     CaseView.Mine, 0L
                     CaseView.Overdue, 0L
                     CaseView.DueToday, 0L
-                    CaseView.NoNextAction, 0L
+                    CaseView.NoPendingReminder, 0L
                     CaseView.Unassigned, 0L
                     CaseView.Undecided, 0L
                     CaseView.DecidedUnpaid, 0L
@@ -390,7 +390,7 @@ let private translatorNegative fixture =
                 ForbiddenRoles = []
                 Filter =
                     { CaseListFilter.empty<CaseSearchText> with
-                        NextActionTiming = Some NextActionTiming.Today
+                        NextReminderTiming = Some NextReminderTiming.Today
                     }
             }
 

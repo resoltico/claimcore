@@ -33,7 +33,7 @@ type TaskInputId =
     | TimelineFilter
     | Order
     | Assignment
-    | NextActionTiming
+    | NextReminderTiming
     | ReminderState
     | ReminderDue
     | ReminderKindFilter
@@ -79,7 +79,7 @@ module TaskInputId =
         | TaskInputId.ReminderView -> "reminderView"
         | TaskInputId.TimelineFilter -> "timelineFilter"
         | TaskInputId.Order -> "order"
-        | TaskInputId.NextActionTiming -> "nextActionTiming"
+        | TaskInputId.NextReminderTiming -> "nextReminderTiming"
         | TaskInputId.Assignment -> "assignment"
         | TaskInputId.CaseDate date -> CaseDateFilter.token date
         | TaskInputId.GroupBy -> "groupBy"
@@ -112,7 +112,7 @@ module TaskInputId =
             TaskInputId.TimelineFilter
             TaskInputId.Order
             TaskInputId.Assignment
-            TaskInputId.NextActionTiming
+            TaskInputId.NextReminderTiming
             TaskInputId.ReminderState
             TaskInputId.ReminderDue
             TaskInputId.ReminderKindFilter

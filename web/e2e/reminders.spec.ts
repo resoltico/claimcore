@@ -124,7 +124,7 @@ test("supports multiple independently revised reminders, terminal records, reope
   expect(first.operationId).not.toBe(second.operationId);
   await expect(
     page.locator(
-      ".case-reminders .next-action-controls, .reminder-list .table-view tbody > tr:not(.table-group)",
+      ".case-reminders .next-reminder-controls, .reminder-list .table-view tbody > tr:not(.table-group)",
     ),
   ).toHaveCount(2);
   await expect(
@@ -156,7 +156,7 @@ test("supports multiple independently revised reminders, terminal records, reope
   );
   // Cancellation has no editable inputs and Core declares automatic preview.
   await recordWorkReview(page, "REMINDER");
-  await expect(page.locator(".case-title-line .chip-list")).toContainText("No next action");
+  await expect(page.locator(".case-title-line .chip-list")).toContainText("No pending reminder");
   await selectCaseReminderState(page, "COMPLETED");
   await expect(reminderRows(page)).toHaveCount(1);
   await expect(page.locator(".reminder-list")).not.toContainText("Overdue");
@@ -179,7 +179,7 @@ test("supports multiple independently revised reminders, terminal records, reope
   expect(current.outcome.data.revision).toBe(1);
   expect(current.outcome.data.work.revision).toBe(0);
   expect(current.outcome.data.work.pendingReminders).toBe(1);
-  expect(current.outcome.data.work.needsNextAction).toBe(false);
+  expect(current.outcome.data.work.needsNextReminder).toBe(false);
   await expectAccessible(page);
 });
 test("a compound action has one correlated accepting operation and a new reminder with that identity", async ({
@@ -537,9 +537,9 @@ test("paid description correction preserves payment, then a closed case accepts 
   ).toHaveCount(0);
   const pending = reminderRows(page);
   await expect(pending).toHaveCount(1);
-  await expect(pending).toContainText(ui("en", "nextActionTiming.INACTIVE.label"));
+  await expect(pending).toContainText(ui("en", "nextReminderTiming.INACTIVE.label"));
   await expect(pending.locator("[data-column='timing']")).toHaveText(
-    ui("en", "nextActionTiming.INACTIVE.label"),
+    ui("en", "nextReminderTiming.INACTIVE.label"),
   );
   await pending.locator("button[aria-haspopup]").click();
   await expect(page.locator('[data-menu-item="reminder.cancel"]')).toBeVisible();
@@ -577,8 +577,8 @@ test("paid description correction preserves payment, then a closed case accepts 
   expect(current.outcome.data.work).toMatchObject({
     revision: 1,
     pendingReminders: 0,
-    needsNextAction: false,
-    nextActionTiming: "INACTIVE",
+    needsNextReminder: false,
+    nextReminderTiming: "INACTIVE",
   });
 });
 test("a single-line action retains raw linebreaks for core refusal instead of silently rewriting pasted text", async ({
@@ -895,7 +895,7 @@ test("published reminder rows show server timing in case and queue views across 
   );
   for (const item of await reminderRows(page).all()) {
     await expect(item.locator("..").locator('th[scope="rowgroup"]')).toContainText(
-      ui("ar", "nextActionTiming.INACTIVE.label"),
+      ui("ar", "nextReminderTiming.INACTIVE.label"),
     );
     await expect(item.locator('[data-column="due"] .chip')).toHaveCount(0);
   }

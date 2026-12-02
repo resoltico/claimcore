@@ -100,19 +100,21 @@ module CaseListScreen =
                         |> Option.defaultValue (PresentedValue.Absent "view.UNASSIGNED.label")
             }
             {
-                Key = "nextAction"
+                Key = "nextReminder"
                 LabelId = "field.reminderAction.label"
                 Prominence = Prominence.Secondary
                 IsMoney = false
                 Read =
                     fun row ->
-                        row.NextAction
+                        row.NextReminder
                         |> Option.map (fun next ->
                             PresentedValue.Text(ReminderAction.format next.Action))
-                        |> Option.defaultValue (PresentedValue.Absent "view.NO_NEXT_ACTION.label")
+                        |> Option.defaultValue (
+                            PresentedValue.Absent "view.NO_PENDING_REMINDER.label"
+                        )
             }
             column "nextDue" "field.reminderDueDate.label" Prominence.Secondary false (fun row ->
-                row.NextAction |> Option.map _.Due |> optional PresentedValue.Date)
+                row.NextReminder |> Option.map _.Due |> optional PresentedValue.Date)
             {
                 Key = "changedAt"
                 LabelId = "label.changedAt"
@@ -178,7 +180,7 @@ module CaseListScreen =
                     Joins =
                         match column.Key with
                         | "attention" -> Some "headline"
-                        | "nextDue" -> Some "nextAction"
+                        | "nextDue" -> Some "nextReminder"
                         | _ -> None
                 })
 

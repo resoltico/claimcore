@@ -114,7 +114,7 @@ let redesignDeclarations =
                             "claimants", primary
                             "claimedAmount", secondary
                             "responsible", secondary
-                            "nextAction", secondary
+                            "nextReminder", secondary
                             "nextDue", secondary
                             "attention", primary
                             "insurers", detail
@@ -130,7 +130,7 @@ let redesignDeclarations =
                         (table.Columns
                          |> List.choose (fun column ->
                              column.Joins |> Option.map (fun target -> column.Key, target)))
-                        [ "nextDue", "nextAction"; "attention", "headline" ]
+                        [ "nextDue", "nextReminder"; "attention", "headline" ]
                         "Human Cases declares its two joins"
 
                     Expect.equal
@@ -210,21 +210,22 @@ let redesignDeclarations =
                         "An absent optional fact is explicit"
 
                     match
-                        (regions |> List.find (fun region -> region.Role = RegionRole.NextActions))
+                        (regions
+                         |> List.find (fun region -> region.Role = RegionRole.NextReminders))
                             .Content
                     with
                     | RegionContent.Table table ->
-                        Expect.isEmpty table.Sections "Next actions excludes the old summary"
-                    | _ -> failtest "Next actions require a table"
+                        Expect.isEmpty table.Sections "Next reminders excludes the old summary"
+                    | _ -> failtest "Next reminders require a table"
 
                     let nextOnly =
                         regions
-                        |> List.filter (fun region -> region.Role = RegionRole.NextActions)
+                        |> List.filter (fun region -> region.Role = RegionRole.NextReminders)
                         |> Screen.create
 
                     Expect.equal
                         (ViewText.renderSelected false (RenderingContext.forLanguage "en") nextOnly)
-                        [ "No next actions for this case." ]
+                        [ "No pending reminders for this case." ]
                         "CLI renders the empty message in place of the column headers")
             testCase "an empty case party table names its own empty state" (fun () ->
                 let original = ResponseExamples.caseRead
@@ -631,7 +632,7 @@ let tests =
                     RegionRole.Facts
                     RegionRole.Payments
                     RegionRole.Work
-                    RegionRole.NextActions
+                    RegionRole.NextReminders
                     RegionRole.Notes
                     RegionRole.Details
                 ]

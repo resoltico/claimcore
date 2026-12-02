@@ -335,7 +335,7 @@ const WorkspaceContents = ({
 }) => {
   const p = usePresentation();
   const [opened, setOpened] = useState(advertised);
-  useDocumentTitle(!advertised && !opened && noViews ? p.text("ui.noViews") : null);
+  useDocumentTitle(!advertised && !opened && noViews ? p.text("empty.workViews") : null);
   if (advertised && !opened) {
     setOpened(true);
   }
@@ -347,7 +347,7 @@ const WorkspaceContents = ({
   }
   if (noViews) {
     return (
-      <Page id="workspace-no-views-title" title={p.text("ui.noViews")}>
+      <Page id="workspace-no-views-title" title={p.text("empty.workViews")}>
         {null}
       </Page>
     );

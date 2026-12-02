@@ -149,9 +149,9 @@ that reference. Its row shows the claimant, claimed amount, headline and work at
 **Needs attention** includes the new case. **Mine** includes it only after responsibility is explicitly
 assigned to your account.
 
-## Plan the next action
+## Plan the next reminder
 
-A newly opened case needs a next action. In Next actions, choose
+A newly opened case needs a next reminder. In Next reminders, choose
 **Add reminder**, enter a single-line action and a planned date, review and confirm. Past and future
 planned dates are allowed. Creating a reminder preserves the case's financial facts.
 

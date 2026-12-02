@@ -302,7 +302,7 @@ let qualify (fixture: PublishedFixture.Fixture) =
         "OPEN establishes the empty independent work root"
 
     Expect.isTrue
-        (initial.GetProperty("work").GetProperty("needsNextAction").GetBoolean())
+        (initial.GetProperty("work").GetProperty("needsNextReminder").GetBoolean())
         "Opening without a plan is accepted and needs attention"
 
     Expect.equal
@@ -435,8 +435,8 @@ let qualify (fixture: PublishedFixture.Fixture) =
     let refreshed = Encoding.UTF8.GetString last.StandardOutput
 
     let currentCoverage =
-        Regex.IsMatch(refreshed, @"\bNo next action\b")
-        && refreshed.Contains("No next actions for this case.", StringComparison.Ordinal)
+        Regex.IsMatch(refreshed, @"\bNo pending reminder\b")
+        && refreshed.Contains("No pending reminders for this case.", StringComparison.Ordinal)
 
     if not currentCoverage then
         FixtureFiles.write fixture.Directory "last-completion-human.stdout" last.StandardOutput
@@ -444,7 +444,7 @@ let qualify (fixture: PublishedFixture.Fixture) =
 
     Expect.isTrue
         currentCoverage
-        "Human output refreshes core attention and the empty next-actions section after last completion"
+        "Human output refreshes core attention and the empty next-reminders section after last completion"
 
     let afterWork = current ()
 
@@ -464,12 +464,12 @@ let qualify (fixture: PublishedFixture.Fixture) =
         "Terminal reminders do not provide coverage"
 
     Expect.isTrue
-        (afterWork.GetProperty("work").GetProperty("needsNextAction").GetBoolean())
+        (afterWork.GetProperty("work").GetProperty("needsNextReminder").GetBoolean())
         "Core still identifies the actionable case's missing plan"
 
     Expect.isTrue
         (afterWork.GetProperty("attention").EnumerateArray()
-         |> Seq.exists (fun value -> value.GetString() = "NO_NEXT_ACTION"))
+         |> Seq.exists (fun value -> value.GetString() = "NO_PENDING_REMINDER"))
         "The refreshed attention comes from the core current view"
 
     fact "amend-registration" 1 [ "--policy-number"; "CLI selected fact" ] |> ignore
@@ -621,7 +621,7 @@ let qualify (fixture: PublishedFixture.Fixture) =
         "Financial lifecycle edits never overwrite work"
 
     Expect.isTrue
-        (final.GetProperty("work").GetProperty("needsNextAction").GetBoolean())
+        (final.GetProperty("work").GetProperty("needsNextReminder").GetBoolean())
         "Reopening reevaluates missing-plan attention without a fake reminder"
 
     Expect.isTrue
@@ -780,7 +780,7 @@ let qualify (fixture: PublishedFixture.Fixture) =
         [
             "--view"
             "due-today"
-            "--next-action-timing"
+            "--next-reminder-timing"
             "overdue"
             "--text"
             reference
@@ -798,9 +798,9 @@ let qualify (fixture: PublishedFixture.Fixture) =
         "Due today retains a case with older pending work"
 
     Expect.equal
-        (dueToday.GetProperty("nextAction").GetProperty("timing").GetString())
+        (dueToday.GetProperty("nextReminder").GetProperty("timing").GetString())
         "OVERDUE"
-        "The same case has overdue next action timing"
+        "The same case has overdue next reminder timing"
 
     Expect.stringContains
         (text ([ "case"; "list" ] @ todaySelection))
@@ -816,7 +816,7 @@ let qualify (fixture: PublishedFixture.Fixture) =
             0
 
     let csv = Encoding.UTF8.GetString caseCsv.StandardOutput
-    Expect.stringContains csv "nextAction.timing" "The published CSV names the classification"
+    Expect.stringContains csv "nextReminder.timing" "The published CSV names the classification"
     Expect.stringContains csv reference "Published CLI CSV keeps the overlapping case"
 
     assertCurrent true
@@ -944,7 +944,7 @@ let partyConflict =
 
             Expect.stringContains
                 output
-                "Revision: 2"
+                "Version: 2"
                 "Native text presents the actual revision from the HUMAN reply"
 
             Expect.stringContains
@@ -986,7 +986,7 @@ let partyConflict =
 
                 Expect.stringContains
                     text
-                    "Revision: 2"
+                    "Version: 2"
                     "Automation text shows the current revision"
 
                 if not details.IsEmpty then

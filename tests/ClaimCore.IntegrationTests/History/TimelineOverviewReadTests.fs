@@ -454,7 +454,7 @@ let tests =
                                 "reminder.completeAndPlanNext"
                                 (Some((ReminderId.value original), (1L)))
                                 (ClaimCore.TestSupport.Submissions.reminderPlan
-                                    ("Private paired next action")
+                                    ("Private paired next reminder")
                                     ("2026-11-10")))
 
                     let completed, next =
@@ -562,7 +562,7 @@ let tests =
                             "reminder.update"
                             (Some((ReminderId.value next.ReminderId), (52L)))
                             (ClaimCore.TestSupport.Submissions.reminderPlan
-                                ("Future next action")
+                                ("Future next reminder")
                                 ("2026-11-21")))
                     |> ignore
 
@@ -667,7 +667,7 @@ let tests =
                     Expect.equal
                         (disclosed nextBirth).Overview.Event
                         (TimelineEvent.ReminderPlanned(
-                            ReminderAction.parse "Private paired next action" |> required,
+                            ReminderAction.parse "Private paired next reminder" |> required,
                             CaseFixtures.date "2026-11-10"
                         ))
                         "Birth context is scoped before overview construction"
@@ -684,7 +684,7 @@ let tests =
                             "First authored action"
                             "2026-11-08"
                             "Future original action"
-                            "Future next action"
+                            "Future next reminder"
                         ] do
                         Expect.isFalse
                             (birthWire.Contains(forbidden, StringComparison.Ordinal))
@@ -706,10 +706,10 @@ let tests =
 
                     for forbidden in
                         [
-                            "Private paired next action"
+                            "Private paired next reminder"
                             "2026-11-10"
                             "Future original action"
-                            "Future next action"
+                            "Future next reminder"
                         ] do
                         Expect.isFalse
                             (oldWire.Contains(forbidden, StringComparison.Ordinal))
@@ -720,7 +720,7 @@ let tests =
                             "First authored action"
                             "2026-11-08"
                             "Future original action"
-                            "Future next action"
+                            "Future next reminder"
                         ] do
                         Expect.isFalse
                             (nextWire.Contains(forbidden, StringComparison.Ordinal))

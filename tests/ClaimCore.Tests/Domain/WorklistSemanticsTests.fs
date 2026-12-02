@@ -121,7 +121,7 @@ let attention =
                     Expect.equal
                         actual
                         [
-                            CaseAttention.NoNextAction
+                            CaseAttention.NoPendingReminder
                             CaseAttention.Unassigned
                             CaseAttention.ReadyToClose
                         ]
@@ -235,7 +235,7 @@ let views =
                 "MINE"
                 "OVERDUE"
                 "DUE_TODAY"
-                "NO_NEXT_ACTION"
+                "NO_PENDING_REMINDER"
                 "UNASSIGNED"
                 "UNDECIDED"
                 "DECIDED_UNPAID"
@@ -256,7 +256,7 @@ let views =
                 "DEADLINE_OVERDUE"
                 "OVERDUE"
                 "DUE_TODAY"
-                "NO_NEXT_ACTION"
+                "NO_PENDING_REMINDER"
                 "UNASSIGNED"
                 "ASSIGNEE_UNAVAILABLE"
                 "PAYMENTS_NEED_REVIEW"
@@ -326,7 +326,7 @@ let predicates =
                         CaseView.DecidedUnpaid, CaseProgress.Decided, None
                         CaseView.Overdue, CaseProgress.Paid, Some(date "2026-11-03")
                         CaseView.DueToday, CaseProgress.Decided, Some(date "2026-11-04")
-                        CaseView.NoNextAction, CaseProgress.Paid, None
+                        CaseView.NoPendingReminder, CaseProgress.Paid, None
                     ] do
                     Expect.isTrue
                         (CaseView.matches today actor view (opened progress due))
@@ -499,10 +499,10 @@ let classificationPlans =
                 for state in states do
                     for due, expected in
                         [
-                            None, NextActionTiming.Unscheduled
-                            Some(date "2026-11-03"), NextActionTiming.Overdue
-                            Some(date "2026-11-04"), NextActionTiming.Today
-                            Some(date "2026-11-05"), NextActionTiming.Upcoming
+                            None, NextReminderTiming.Unscheduled
+                            Some(date "2026-11-03"), NextReminderTiming.Overdue
+                            Some(date "2026-11-04"), NextReminderTiming.Today
+                            Some(date "2026-11-05"), NextReminderTiming.Upcoming
                         ] do
                         let current = facts state None due
 
@@ -511,17 +511,17 @@ let classificationPlans =
                             | CaseState.Active(CaseStatus.Opened, _) -> true
                             | _ -> false
 
-                        let expected = if actionable then expected else NextActionTiming.Inactive
+                        let expected = if actionable then expected else NextReminderTiming.Inactive
 
                         let matching =
-                            Vocabulary.all NextActionTiming.vocabulary
+                            Vocabulary.all NextReminderTiming.vocabulary
                             |> List.filter (fun value ->
                                 WorkSelection.evaluate
                                     today
                                     (Some actor)
                                     current
                                     None
-                                    (NextActionTiming.plan value))
+                                    (NextReminderTiming.plan value))
 
                         Expect.equal
                             matching
@@ -529,7 +529,7 @@ let classificationPlans =
                             "Exactly the literal due classification matches"
 
                         Expect.equal
-                            (NextActionTiming.at
+                            (NextReminderTiming.at
                                 today
                                 (CaseState.lifecycle state)
                                 (CaseState.fields state |> Option.map fst)
@@ -571,7 +571,7 @@ let classificationPlans =
                             Statuses = [ CaseStatus.Closed ]
                             Progress = [ CaseProgress.Decided; CaseProgress.Paid ]
                             Assignment = Some CaseAssignment.AssignedToMe
-                            NextActionTiming = Some NextActionTiming.Inactive
+                            NextReminderTiming = Some NextReminderTiming.Inactive
                             ResponsibleActor = Some actor
                         }
 

@@ -298,10 +298,6 @@
     "text": "下個月",
     "source": "74e53211fef4"
   },
-  "ui.noViews": {
-    "text": "沒有可用的工作視圖。",
-    "source": "3e86bd3913b7"
-  },
   "ui.observeOperation": {
     "text": "查詢已記錄的結果",
     "source": "6afd2a4b367f"
@@ -358,12 +354,8 @@
     "text": "未確認的更改",
     "source": "5907dc3e66b9"
   },
-  "ui.recoveryCleanupUnavailable": {
-    "text": "結果已知，但無法清除此本地嘗試。其識別資訊已保留；您可以再次查詢狀態。",
-    "source": "1dc1592f82ad"
-  },
   "ui.recoveryDescription": {
-    "text": "無法確認這些變更是否已記錄。ClaimCore 會為您檢查。 變更準備滿 {window} 後，成功的查詢可以最終確認目前的歷程記錄中沒有這項變更。 從備份還原後，請先由維運人員確認還原後的歷程記錄涵蓋先前的結果，再重複這項變更。",
+    "text": "無法確認這些更改是否已記錄。ClaimCore 會為您檢查。 更改準備滿 {window} 後，成功的查詢可以最終確認目前的歷程記錄中沒有這項更改。 從備份還原後，請先由維運人員確認還原後的歷程記錄涵蓋先前的結果，再重複這項更改。",
     "source": "ce73c48c3904",
     "machineMade": true
   },
@@ -377,7 +369,7 @@
     "machineMade": true
   },
   "ui.recoveryEarlierFormat": {
-    "text": "先前的復原記錄已保留。請使用先前的 ClaimCore 版本及其對應的服務檢查這些變更。",
+    "text": "先前的復原記錄已保留。請使用先前的 ClaimCore 版本及其對應的服務檢查這些更改。",
     "source": "822ed469aee8",
     "machineMade": true
   },
@@ -454,10 +446,6 @@
     "text": "業務日期現為 {date}。請刷新以更新到期日期。",
     "source": "efb3f0ec78c4"
   },
-  "ui.shell.checkNow": {
-    "text": "立即檢查",
-    "source": "2937cffb37ab"
-  },
   "ui.shell.unresolved": {
     "text": "未確認的更改：{count}",
     "source": "dbbc216f94f3"
@@ -467,8 +455,9 @@
     "source": "bfd402b2f6f3"
   },
   "ui.signInTitle": {
-    "text": "登入理賠登記簿",
-    "source": "df2702f36960"
+    "text": "登入案件登記冊",
+    "source": "df2702f36960",
+    "machineMade": true
   },
   "ui.signOut": {
     "text": "退出登入",
@@ -530,14 +519,6 @@
     "text": "全部",
     "source": "75304cf77db0"
   },
-  "ui.timeline.empty": {
-    "text": "沒有可顯示的活動。",
-    "source": "5ddccb9ef206"
-  },
-  "ui.timeline.more": {
-    "text": "載入更多",
-    "source": "ac8991ef0101"
-  },
   "ui.accessState.check": {
     "text": "檢查存取權限",
     "source": "abb9a172a69b"
@@ -575,8 +556,9 @@
     "source": "0dfe1d63c9d8"
   },
   "ui.editSummary": {
-    "text": "編輯摘要",
-    "source": "c04f3d9cb841"
+    "text": "編輯處理摘要",
+    "source": "732bb0a64015",
+    "machineMade": true
   },
   "ui.moreNotes": {
     "text": "更多備註",
@@ -662,10 +644,6 @@
     "text": "選取檔案",
     "source": "3e10c3cd6e0d"
   },
-  "ui.attachments.empty": {
-    "text": "目前沒有附件。",
-    "source": "6d2a34c560f7"
-  },
   "ui.previousPage": {
     "text": "上一頁",
     "source": "1208ec01f223"
@@ -690,10 +668,6 @@
   "ui.exportReportCsv": {
     "text": "匯出報告 CSV",
     "source": "59502c05a50e"
-  },
-  "ui.browserSessions": {
-    "text": "ClaimCore 瀏覽器工作階段",
-    "source": "afe6f30a2564"
   },
   "ui.applyFilters": {
     "text": "套用篩選條件",
@@ -760,8 +734,9 @@
     "source": "2bd873d6c734"
   },
   "ui.viewReceipt": {
-    "text": "檢視收據",
-    "source": "3e6385652ed9"
+    "text": "檢視回執",
+    "source": "3e6385652ed9",
+    "machineMade": true
   },
   "ui.export": {
     "text": "匯出",
@@ -779,10 +754,6 @@
     "text": "篩選條件",
     "source": "546ebb8eb993"
   },
-  "ui.filtersSheetCount": {
-    "text": "篩選條件（{count}）",
-    "source": "da897ba78973"
-  },
   "ui.rowActionLabel": {
     "text": "{action}：{row}",
     "source": "87eab2e0b1df"
@@ -792,7 +763,7 @@
     "source": "4ee57a15a346"
   },
   "ui.incompatiblePreferences": {
-    "text": "ClaimCore 無法讀取您儲存的偏好設定。在重設之前，變更僅適用於本次工作階段。",
+    "text": "ClaimCore 無法讀取您儲存的偏好設定。在重設之前，更改僅適用於本次工作階段。",
     "source": "e68a6f605405",
     "machineMade": true
   },
@@ -832,8 +803,8 @@
     "machineMade": true
   },
   "ui.terminationScopeMismatch": {
-    "text": "有一項已儲存的請求屬於其他帳戶、安裝或目標。請返回相應的選擇以繼續。",
-    "source": "6f0b981f41a2",
+    "text": "儲存的終止請求屬於另一個登入帳戶、登記冊或選定帳戶。請返回相應的選擇以繼續。",
+    "source": "cda54e858278",
     "machineMade": true
   },
   "ui.forgetTermination": {

@@ -995,10 +995,10 @@
       "scalar": null
     },
     {
-      "name": "nextActionTiming",
-      "labelId": "input.nextActionTiming.label",
+      "name": "nextReminderTiming",
+      "labelId": "input.nextReminderTiming.label",
       "hintId": null,
-      "ruleId": "input.nextActionTiming.rule",
+      "ruleId": "input.nextReminderTiming.rule",
       "scalar": null
     },
     {

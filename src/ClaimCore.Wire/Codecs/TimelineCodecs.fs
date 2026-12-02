@@ -292,7 +292,7 @@ module TimelineCodecs =
                     (record (fun completed next due -> completed, next, due)
                      |> fixedField "messageId" "timeline.event.reminderCompletedAndPlanned"
                      |> field "completedAction" (fun (value, _, _) -> value) reminderAction
-                     |> field "nextAction" (fun (_, value, _) -> value) reminderAction
+                     |> field "nextReminder" (fun (_, value, _) -> value) reminderAction
                      |> field "nextDue" (fun (_, _, value) -> value) calendarDate)
         ]
 

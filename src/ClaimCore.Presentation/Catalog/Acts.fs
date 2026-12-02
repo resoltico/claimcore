@@ -5,7 +5,31 @@ open ClaimCore.Application.Contracts
 
 /// Message identities follow the declared concept and its consequence, never a task switch.
 module PresentationKeys =
-    let code vocabulary token = vocabulary + "." + token + ".label"
+    let code vocabulary token =
+        match vocabulary, token with
+        | "actorAvailability", "DISABLED" -> "accountState.DISABLED.label"
+        | "requesterState", "NO_ROLES" -> "accountState.NO_ROLES.label"
+        | "headline", "CLOSED" -> "status.CLOSED.label"
+        | "headline", "DECIDED" -> "progress.DECIDED.label"
+        | "headline", "ERASED" -> "lifecycle.ERASED.label"
+        | "headline", "OVERPAID" -> "progress.OVERPAID.label"
+        | "headline", "PARTLY_PAID" -> "progress.PARTLY_PAID.label"
+        | "headline", "UNDECIDED" -> "progress.UNDECIDED.label"
+        | "headline", "VOIDED" -> "lifecycle.VOIDED.label"
+        | "nextReminderTiming", "OVERDUE" -> "reminderDue.OVERDUE.label"
+        | "nextReminderTiming", "UPCOMING" -> "reminderDue.UPCOMING.label"
+        | "caseOrder", "REFERENCE" -> "field.caseReference.label"
+        | "caseGrouping", "RESPONSIBLE" -> "field.responsibleActor.label"
+        | "attention", "UNASSIGNED" -> "assignment.UNASSIGNED.label"
+        | "missingCaseGroup", "UNASSIGNED" -> "assignment.UNASSIGNED.label"
+        | "timelineKind", "WORK" -> "section.work.label"
+        | "timelineKind", "REMINDER" -> "subject.REMINDER.label"
+        | "timelineKind", "NOTE" -> "subject.NOTE.label"
+        | "timelineKind", "PARTY" -> "subject.PARTY.label"
+        | "timelineKind", "ATTACHMENT" -> "subject.ATTACHMENT.label"
+        | "timelineFilter", "NOTES" -> "section.notes.label"
+        | "timelineFilter", "ATTACHMENTS" -> "section.attachments.label"
+        | _ -> vocabulary + "." + token + ".label"
 
     let consequence act =
         let declaration = TaskConsequences.declaration act

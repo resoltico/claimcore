@@ -112,7 +112,7 @@ const setup = (mayReadGrants: boolean, row = owner, cursor: string | null = null
 it("shows core account state and raw roles with one native person link and no row grant reads", async () => {
   const grants = mockEndpoint("people.grants");
   const select = setup(true);
-  const table = await screen.findByRole("table", { name: "People and access" });
+  const table = await screen.findByRole("table", { name: "Accounts and access" });
   await within(table).findByText(displayName);
   expect(
     within(table)
@@ -156,7 +156,7 @@ it("keeps disclosed table facts when Core omits its person link", async () => {
       owner.values[3]!,
     ],
   });
-  const table = await screen.findByRole("table", { name: "People and access" });
+  const table = await screen.findByRole("table", { name: "Accounts and access" });
   await within(table).findByText(displayName);
   expect(within(table).getAllByRole("cell")).toHaveLength(4);
   expect(within(table).queryByRole("link")).toBeNull();
@@ -206,9 +206,9 @@ it("sends literal name/contact and raw role filters to the server, resets its cu
   await user.click(screen.getByRole("button", { name: "Load more" }));
   expect(listing.mock.calls[1]![1]).toEqual({ limit: 50, cursor: "opaque-next" });
   const literal = "Ａ名+س@example.invalid";
-  await user.type(screen.getByRole("searchbox", { name: "Search people" }), literal);
+  await user.type(screen.getByRole("searchbox", { name: "Search accounts" }), literal);
   await chooseOption(user, screen.getByRole("combobox", { name: "Role filter" }), "CASE_READER");
-  await user.type(screen.getByRole("searchbox", { name: "Search people" }), "{Enter}");
+  await user.type(screen.getByRole("searchbox", { name: "Search accounts" }), "{Enter}");
   await screen.findByText("Server selected result");
   expect(listing.mock.calls[2]![1]).toEqual({ limit: 50, role: "CASE_READER" });
   expect(listing.mock.calls[3]![1]).toEqual({ limit: 50, text: literal, role: "CASE_READER" });

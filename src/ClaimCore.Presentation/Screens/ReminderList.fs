@@ -50,7 +50,7 @@ module ReminderListScreen =
                 optional (code DeadlineOutcome.vocabulary) item.DeadlineOutcome)
             column "timing" "input.reminderDue.label" Prominence.Primary false (fun item ->
                 if not item.Active then
-                    code NextActionTiming.vocabulary NextActionTiming.Inactive
+                    code NextReminderTiming.vocabulary NextReminderTiming.Inactive
                 else
                     optional (code ReminderDue.vocabulary) item.Timing)
             column "claimants" "label.claimants" Prominence.Secondary false (fun item ->
@@ -145,7 +145,10 @@ module ReminderListScreen =
                 (fun row -> not row.Active && Reminder.state row.Reminder = ReminderState.Completed)
                 "label.reminderCancelledInactive",
                 (fun row -> not row.Active && Reminder.state row.Reminder = ReminderState.Cancelled)
-                (Vocabulary.messageKey NextActionTiming.vocabulary NextActionTiming.Inactive "label"),
+                (Vocabulary.messageKey
+                    NextReminderTiming.vocabulary
+                    NextReminderTiming.Inactive
+                    "label"),
                 (fun row ->
                     row.Timing.IsNone && Reminder.state row.Reminder = ReminderState.Pending)
             ]

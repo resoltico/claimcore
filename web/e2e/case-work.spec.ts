@@ -93,7 +93,7 @@ test("records future planned work and scoped responsibility, then finds the case
   expect(accepted.outcome.data.revision).toBe(1);
   expect(accepted.outcome.data.work.revision).toBe(1);
   expect(accepted.outcome.data.work.responsible?.actorId).toBe(actorId);
-  expect(accepted.outcome.data.work.nextActionDate).toBe(planned);
+  expect(accepted.outcome.data.work.nextReminderDate).toBe(planned);
   await expect(
     reminderRows(page)
       .filter({

@@ -100,8 +100,9 @@
     "source": "637731605ab4"
   },
   "cli.family.people": {
-    "text": "Personas un piekļuve",
-    "source": "1e133caaec46"
+    "text": "Konti un piekļuve",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "cli.family.call": {
     "text": "Nosūtīt vienu strukturētu pieprasījumu",
@@ -132,8 +133,9 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "Nākamās darbības un atgādinājumi",
-    "source": "a57f1425ef1b"
+    "text": "Nākamie atgādinājumi un turpmākās darbības",
+    "source": "15a57eaa58a6",
+    "machineMade": true
   },
   "cli.family.schema": {
     "text": "Lasīt protokola shēmas",
@@ -152,8 +154,9 @@
     "source": "1b36334e67e1"
   },
   "cli.family.work": {
-    "text": "Atbildība un izskatīšanas kopsavilkums",
-    "source": "cc58af0433de"
+    "text": "Atbildība un apstrādes kopsavilkums",
+    "source": "cc58af0433de",
+    "machineMade": true
   },
   "cli.help.call": {
     "text": "`call` nolasa vienu JSON pieprasījumu no standarta ievades; `batch` nolasa vienu pieprasījumu katrā rindā.\nJa izmaiņas pieprasījumam nav operācijas ID, CLI to izveido un izdrukā.\nPrecīzu formātu un ierobežojumus skatiet docs/integrating.md#cli-use.\nPieprasījuma rezultātu lasiet tā stdout kadrā, bet visas izpildes rezultātu nosakiet pēc batch izejas koda. Ievades beigās prioritāte ir neizlemtiem rezultātiem (4), tad kļūdām (3), atteikumiem (2) un panākumiem (0). Neapstiprināts ieraksts, atcelšana, ievade bez drošas kadra robežas vai izvades kļūme aptur batch. Mašīnlasāmas izvades kļūme dod kodu 3 vai 4, ja ieraksts nav apstiprināts.",
@@ -200,7 +203,8 @@
     "text": "Lasot teksta un JSON lapas, piekļuve tiek pārbaudīta atkārtoti, tāpēc var būt jāsāk no pirmās lapas. Izmantojiet --consistent-snapshot, ja šī opcija ir pieejama, lai pieprasītu nemainīgu reģistra stāvokli.\nCSV pārbauda savu turpinājuma kursoru, un to nevar apvienot ar --consistent-snapshot. Ja ar --all --format csv tiek atteikta kāda nākamā lapa, stdout jau ierakstītie baiti paliek un komanda beidzas ar paziņojumu par nepabeigtu eksportu.",
     "source": "446bd2885523",
     "machineMade": true
-  },  "cli.help.recovery": {
+  },
+  "cli.help.recovery": {
     "text": "Ar `recovery list` skatiet neapstiprinātās izmaiņas.\nAr `recovery check ATTEMPT_ID` pārbaudiet vienu izmaiņu; interaktīvā pārbaude gaida galīgu atbildi.\nMašīnlasāmai izvadei izmantojiet --format json.\nPēc restartēšanas pārbaude iepriekšējās izmaiņas nenosūta atkārtoti.",
     "source": "bd12b72bd432"
   },
@@ -232,10 +236,6 @@
     "text": "Tiešās lomas: {direct}; no instalācijas mantotās lomas: {inherited}; spēkā: {effective}",
     "source": "db07af8055e6"
   },
-  "cli.text.peopleHistoryEmpty": {
-    "text": "Šai atlasei nav atbilstošu pilnvaru izmaiņu.",
-    "source": "551e9e8904a3"
-  },
   "cli.text.code": {
     "text": "Kods",
     "source": "340f463033e0"
@@ -249,8 +249,9 @@
     "source": "c1410b481e98"
   },
   "cli.text.grants": {
-    "text": "Lomas",
-    "source": "b3e1c95a4be3"
+    "text": "Lomu piešķīrumi",
+    "source": "920f9fb81509",
+    "machineMade": true
   },
   "cli.text.next": {
     "text": "Nākamais",
@@ -268,13 +269,10 @@
     "text": "Mēģinājums {attemptId}: {subject} {act}; darbība {operationId}.",
     "source": "a77f720ac98e"
   },
-  "cli.text.recoveryCleanupUnavailable": {
-    "text": "Rezultāts ir zināms, bet šo lokālo mēģinājumu neizdevās notīrīt. Tā identitāte ir saglabāta; varat vēlreiz pārbaudīt statusu.",
-    "source": "1dc1592f82ad"
-  },
   "cli.text.recoveryEmpty": {
-    "text": "Šim kontam un uzstādījumam nav neapstiprinātu izmaiņu.",
-    "source": "ab182357bd00"
+    "text": "Šim kontam un instalācijai nav neapstiprinātu izmaiņu.",
+    "source": "ab182357bd00",
+    "machineMade": true
   },
   "cli.text.state": {
     "text": "Stāvoklis",
@@ -377,8 +375,9 @@
     "source": "a17c1133a2f4"
   },
   "cli.usage.versionOptions": {
-    "text": "Version pieņem tikai --json.",
-    "source": "bbbcd3dc2798"
+    "text": "Komanda `version` pieņem tikai --json.",
+    "source": "0fc41b54d5b1",
+    "machineMade": true
   },
   "cli.review.typeTarget": {
     "text": "Lai apstiprinātu, ievadiet {target}: ",
@@ -464,10 +463,6 @@
     "text": "Komandas atbilde nav apstiprināta. Atkārtošana var ietekmēt jaunāku stāvokli.",
     "source": "36c6a1c8ce7e"
   },
-  "cli.family.browserSessions": {
-    "text": "ClaimCore pārlūkprogrammas sesijas",
-    "source": "afe6f30a2564"
-  },
   "cli.family.party": {
     "text": "Lietas dalībnieki",
     "source": "8eb8f1a7c97c"
@@ -501,8 +496,9 @@
     "source": "d6f035190064"
   },
   "cli.usage.collectionInvalidMember": {
-    "text": "Izmantojiet palīdzībā norādītos {flag} lauku tipus un izvēles.",
-    "source": "de16aec361f4"
+    "text": "Izmantojiet palīdzībā norādītos {flag} lauku veidus un izvēles.",
+    "source": "de16aec361f4",
+    "machineMade": true
   },
   "cli.usage.collectionTooLarge": {
     "text": "{flag} rinda pārsniedz lieluma ierobežojumu.",

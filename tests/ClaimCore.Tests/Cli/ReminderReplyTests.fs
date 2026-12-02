@@ -151,7 +151,7 @@ let tests =
 
                 Expect.equal
                     parent.Value
-                    (PresentedValue.Code("nextActionTiming", "INACTIVE"))
+                    (PresentedValue.Code("nextReminderTiming", "INACTIVE"))
                     "The supplied coarse parent state remains unchanged"
 
                 let output =

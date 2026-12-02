@@ -85,11 +85,11 @@ let tests =
                         99202,
                         "reminder.completeAndPlanNext",
                         Some(id fixture 99201, 1L),
-                        Submissions.reminderPlan "Next action" "2027-12-31"
+                        Submissions.reminderPlan "Next reminder" "2027-12-31"
                         99203,
                         "reminder.update",
                         Some(id fixture 99202, 1L),
-                        Submissions.reminderPlan "Updated next action" "2027-12-31"
+                        Submissions.reminderPlan "Updated next reminder" "2027-12-31"
                     ] do
                     let! _ =
                         execute

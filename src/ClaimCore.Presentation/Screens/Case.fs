@@ -48,15 +48,15 @@ module CaseScreen =
                         Prominence.Secondary
                         (optional (HandlingSummary.format >> PresentedValue.Narrative) work.Summary)
                     value
-                        "nextAction"
+                        "nextReminder"
                         "field.reminderAction.label"
                         Prominence.Primary
-                        (optional (ReminderAction.format >> PresentedValue.Text) work.NextAction)
+                        (optional (ReminderAction.format >> PresentedValue.Text) work.NextReminder)
                     value
                         "followUp"
-                        "label.nextActionDate"
+                        "label.nextReminderDate"
                         Prominence.Secondary
-                        (optional PresentedValue.Date work.NextActionDate)
+                        (optional PresentedValue.Date work.NextReminderDate)
                     value
                         "pendingReminders"
                         "label.pendingReminders"
@@ -453,7 +453,7 @@ module CaseScreen =
                             }
                     ),
                     TaskAffordances.reminder row)
-                reply.NextActions
+                reply.NextReminders
             |> ReminderListScreen.recommendCompletion
 
         let details =
@@ -594,10 +594,10 @@ module CaseScreen =
 
                     yield
                         region
-                            RegionRole.NextActions
-                            (Some "label.nextActions")
+                            RegionRole.NextReminders
+                            (Some "label.nextReminders")
                             (RegionContent.Table next)
-                        |> withEmpty "empty.nextActions"
+                        |> withEmpty "empty.nextReminders"
 
                     yield
                         region

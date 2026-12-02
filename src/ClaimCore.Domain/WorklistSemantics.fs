@@ -109,7 +109,7 @@ type CaseView =
     | Mine
     | Overdue
     | DueToday
-    | NoNextAction
+    | NoPendingReminder
     | Unassigned
     | Undecided
     | DecidedUnpaid
@@ -132,7 +132,7 @@ type CaseAttention =
     | DeadlineOverdue
     | Overdue
     | DueToday
-    | NoNextAction
+    | NoPendingReminder
     | Unassigned
     | AssigneeUnavailable
     | PaymentsNeedReview
@@ -261,7 +261,7 @@ module CaseAttention =
                 WorkSelection.Fact(WorkPredicate.NextDeadlineDue ReminderDue.Overdue)
             | CaseAttention.Overdue -> WorkSelection.Fact(WorkPredicate.NextDue ReminderDue.Overdue)
             | CaseAttention.DueToday -> WorkSelection.Fact WorkPredicate.PendingDueToday
-            | CaseAttention.NoNextAction -> WorkSelection.Fact WorkPredicate.NoNextDue
+            | CaseAttention.NoPendingReminder -> WorkSelection.Fact WorkPredicate.NoNextDue
             | CaseAttention.Unassigned -> WorkSelection.Fact WorkPredicate.Unassigned
             | CaseAttention.AssigneeUnavailable ->
                 WorkSelection.Fact WorkPredicate.AssigneeUnavailable
@@ -318,7 +318,7 @@ module CaseView =
             WorkSelection.Any(CaseAttention.all |> List.map CaseAttention.plan)
         | CaseView.Overdue -> CaseAttention.plan CaseAttention.Overdue
         | CaseView.DueToday -> CaseAttention.plan CaseAttention.DueToday
-        | CaseView.NoNextAction -> CaseAttention.plan CaseAttention.NoNextAction
+        | CaseView.NoPendingReminder -> CaseAttention.plan CaseAttention.NoPendingReminder
         | CaseView.Unassigned -> CaseAttention.plan CaseAttention.Unassigned
         | CaseView.Undecided ->
             WorkSelection.All

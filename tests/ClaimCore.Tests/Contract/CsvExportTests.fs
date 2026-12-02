@@ -230,9 +230,9 @@ let completeByteGoldens =
                                         ]
                             }
                     Headline = CaseHeadline.Undecided
-                    Attention = [ CaseAttention.NoNextAction; CaseAttention.Unassigned ]
+                    Attention = [ CaseAttention.NoPendingReminder; CaseAttention.Unassigned ]
                     Stages = None
-                    NextAction = None
+                    NextReminder = None
                     Responsible = None
                     PendingReminders = 0L
                     Grouping =
@@ -269,7 +269,7 @@ let completeByteGoldens =
             Expect.equal
                 caseBytes
                 (expected
-                    "caseId,caseReference,revision,workRevision,state.kind,headline,attention,claimants,insurers,policyNumber,insurerClaimReference,incidentDate,incidentCountry,registeredOn,receivedOn,closedOn,daysOpen,outcome,currency,claimed,payable,netPaid,paymentCount,latestTransferDate,responsible.actorId,responsible.displayName.value,responsible.displayName.kind,responsible.availability,nextAction.reminderId,nextAction.action,nextAction.due,nextAction.timing,pendingReminders,changedAt,basis.businessDate,basis.timeZone"
+                    "caseId,caseReference,revision,workRevision,state.kind,headline,attention,claimants,insurers,policyNumber,insurerClaimReference,incidentDate,incidentCountry,registeredOn,receivedOn,closedOn,daysOpen,outcome,currency,claimed,payable,netPaid,paymentCount,latestTransferDate,responsible.actorId,responsible.displayName.value,responsible.displayName.kind,responsible.availability,nextReminder.reminderId,nextReminder.action,nextReminder.due,nextReminder.timing,pendingReminders,changedAt,basis.businessDate,basis.timeZone"
                     [
                         "019aa6a0-0000-7000-8000-000000000001"
                         "CC-1FN1-TM2B-BW5Y-TH15-14"
@@ -277,7 +277,7 @@ let completeByteGoldens =
                         "3"
                         "ACTIVE"
                         "UNDECIDED"
-                        "NO_NEXT_ACTION;UNASSIGNED"
+                        "NO_PENDING_REMINDER;UNASSIGNED"
                         "\"'=CSV, α \"\"quoted\"\"\""
                         "Insurer"
                         "POL-004"

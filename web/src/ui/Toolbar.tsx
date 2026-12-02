@@ -33,7 +33,7 @@ export const Toolbar = ({
           >
             {activeFilters === 0
               ? label
-              : p.text("ui.filtersSheetCount", { count: p.integer(activeFilters) })}
+              : p.text("ui.filtersWithCount", { count: p.integer(activeFilters) })}
           </Button>
           <Dialog
             title={label}

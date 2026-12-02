@@ -4,7 +4,7 @@ Choose a guide for your task.
 
 - Create a synthetic installation and record a case. [Getting started](getting-started.md)
 - Find assigned or due work, record case facts, and plan reminders. [Case work](case-work.md)
-- Add people, handle access requests, and review roles. [People and access](people-and-access.md)
+- Add people, handle access requests, and review roles. [Accounts and access](people-and-access.md)
 - Verify release artifacts, host the service, or restore a register. [Operating](operating.md)
 - Use HTTPS or CLI, validate results, and confirm uncertain delivery. [Integrating](integrating.md)
 - Find protected data and its disclosure evidence. [Privacy inventory](privacy-inventory.md)
@@ -14,4 +14,4 @@ Choose a guide for your task.
 `claimcore help` describes verbs and flags. OpenAPI defines the HTTPS requests and replies, and
 the examples provide synthetic request files. [OpenAPI](../contracts/openapi.json) · [Examples](../examples/README.md)
 
-See the [glossary](glossary.md) for terminology and translation review status.
+See the [glossary](glossary.md) for terminology.

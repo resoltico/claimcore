@@ -50,7 +50,7 @@ module Tones =
                 | CaseAttention.DeadlineOverdue
                 | CaseAttention.Overdue -> Tone.Danger
                 | CaseAttention.DueToday
-                | CaseAttention.NoNextAction
+                | CaseAttention.NoPendingReminder
                 | CaseAttention.Unassigned
                 | CaseAttention.AssigneeUnavailable
                 | CaseAttention.PaymentsNeedReview -> Tone.Warning

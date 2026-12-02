@@ -119,7 +119,7 @@ let internal queryCodecs () =
                         Mine = false
                         Work = Inputs.workView view.State
                         Disposition = None
-                        NextActions = []
+                        NextReminders = []
                         Notes =
                             {
                                 Items = []

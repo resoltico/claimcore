@@ -292,7 +292,7 @@ module RequestCodecs =
         (record (fun (filter: CaseListFilter<string>) assignment due view responsibleActor dates ->
             { filter with
                 Assignment = assignment
-                NextActionTiming = due
+                NextReminderTiming = due
                 View = view
                 ResponsibleActor = responsibleActor
                 Dates = dates
@@ -304,9 +304,9 @@ module RequestCodecs =
             _.Assignment
             (VocabularyCodec.create CaseAssignment.vocabulary)
         |> optionalField
-            "nextActionTiming"
-            _.NextActionTiming
-            (VocabularyCodec.create NextActionTiming.vocabulary)
+            "nextReminderTiming"
+            _.NextReminderTiming
+            (VocabularyCodec.create NextReminderTiming.vocabulary)
         |> optionalField "view" _.View (VocabularyCodec.create CaseView.vocabulary)
         |> optionalField
             "responsibleActor"

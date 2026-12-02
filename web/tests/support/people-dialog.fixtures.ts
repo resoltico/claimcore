@@ -6,7 +6,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 /** Enter through the offered People action; no operation editor exists before this consent. */
 export const openPersonEditor = async () => {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Add person" }));
+  await user.click(await screen.findByRole("button", { name: "Add account" }));
   await user.click(screen.getByRole("menuitem", { name: "Add from access request" }));
   return screen.findByRole("dialog", { name: "Add from access request" });
 };

@@ -17961,7 +17961,7 @@
                 "MINE",
                 "OVERDUE",
                 "DUE_TODAY",
-                "NO_NEXT_ACTION",
+                "NO_PENDING_REMINDER",
                 "UNASSIGNED",
                 "UNDECIDED",
                 "DECIDED_UNPAID",
@@ -18061,7 +18061,7 @@
                 "REFERENCE",
                 "RECENT",
                 "RECEIVED",
-                "FOLLOW_UP"
+                "NEXT_REMINDER"
               ]
             },
             "minItems": 0,
@@ -18078,7 +18078,7 @@
             "minItems": 0,
             "maxItems": 2
           },
-          "input:nextActionTiming": {
+          "input:nextReminderTiming": {
             "type": "array",
             "items": {
               "enum": [
@@ -18422,7 +18422,7 @@
           "input:assignment": {
             "$ref": "#/components/schemas/InputAtom"
           },
-          "input:nextActionTiming": {
+          "input:nextReminderTiming": {
             "$ref": "#/components/schemas/InputAtom"
           },
           "input:reminderState": {
@@ -21268,7 +21268,7 @@
               "REFERENCE",
               "RECENT",
               "RECEIVED",
-              "FOLLOW_UP"
+              "NEXT_REMINDER"
             ]
           },
           "assignment": {
@@ -21277,7 +21277,7 @@
               "UNASSIGNED"
             ]
           },
-          "nextActionTiming": {
+          "nextReminderTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -21292,7 +21292,7 @@
               "MINE",
               "OVERDUE",
               "DUE_TODAY",
-              "NO_NEXT_ACTION",
+              "NO_PENDING_REMINDER",
               "UNASSIGNED",
               "UNDECIDED",
               "DECIDED_UNPAID",
@@ -21410,7 +21410,7 @@
               "REFERENCE",
               "RECENT",
               "RECEIVED",
-              "FOLLOW_UP"
+              "NEXT_REMINDER"
             ]
           },
           "assignment": {
@@ -21419,7 +21419,7 @@
               "UNASSIGNED"
             ]
           },
-          "nextActionTiming": {
+          "nextReminderTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -21434,7 +21434,7 @@
               "MINE",
               "OVERDUE",
               "DUE_TODAY",
-              "NO_NEXT_ACTION",
+              "NO_PENDING_REMINDER",
               "UNASSIGNED",
               "UNDECIDED",
               "DECIDED_UNPAID",
@@ -21573,7 +21573,7 @@
           "count"
         ]
       },
-      "CaseNextAction": {
+      "CaseNextReminder": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -22600,7 +22600,7 @@
                 "DEADLINE_OVERDUE",
                 "OVERDUE",
                 "DUE_TODAY",
-                "NO_NEXT_ACTION",
+                "NO_PENDING_REMINDER",
                 "UNASSIGNED",
                 "ASSIGNEE_UNAVAILABLE",
                 "PAYMENTS_NEED_REVIEW",
@@ -22610,10 +22610,10 @@
             "minItems": 0,
             "maxItems": 8
           },
-          "nextAction": {
+          "nextReminder": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/CaseNextAction"
+                "$ref": "#/components/schemas/CaseNextReminder"
               },
               {
                 "type": "null"
@@ -22686,7 +22686,7 @@
           "state",
           "headline",
           "attention",
-          "nextAction",
+          "nextReminder",
           "responsible",
           "pendingReminders",
           "stages",
@@ -22808,7 +22808,7 @@
               "REFERENCE",
               "RECENT",
               "RECEIVED",
-              "FOLLOW_UP"
+              "NEXT_REMINDER"
             ]
           },
           "assignment": {
@@ -22817,7 +22817,7 @@
               "UNASSIGNED"
             ]
           },
-          "nextActionTiming": {
+          "nextReminderTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -22832,7 +22832,7 @@
               "MINE",
               "OVERDUE",
               "DUE_TODAY",
-              "NO_NEXT_ACTION",
+              "NO_PENDING_REMINDER",
               "UNASSIGNED",
               "UNDECIDED",
               "DECIDED_UNPAID",
@@ -22967,7 +22967,7 @@
               "REFERENCE",
               "RECENT",
               "RECEIVED",
-              "FOLLOW_UP"
+              "NEXT_REMINDER"
             ]
           },
           "assignment": {
@@ -22976,7 +22976,7 @@
               "UNASSIGNED"
             ]
           },
-          "nextActionTiming": {
+          "nextReminderTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -22991,7 +22991,7 @@
               "MINE",
               "OVERDUE",
               "DUE_TODAY",
-              "NO_NEXT_ACTION",
+              "NO_PENDING_REMINDER",
               "UNASSIGNED",
               "UNDECIDED",
               "DECIDED_UNPAID",
@@ -23649,7 +23649,7 @@
                 "DEADLINE_OVERDUE",
                 "OVERDUE",
                 "DUE_TODAY",
-                "NO_NEXT_ACTION",
+                "NO_PENDING_REMINDER",
                 "UNASSIGNED",
                 "ASSIGNEE_UNAVAILABLE",
                 "PAYMENTS_NEED_REVIEW",
@@ -23672,7 +23672,7 @@
               }
             ]
           },
-          "nextActions": {
+          "nextReminders": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReminderReadModel"
@@ -23755,7 +23755,7 @@
           "attention",
           "stages",
           "disposition",
-          "nextActions",
+          "nextReminders",
           "notes",
           "parties",
           "partyActs",
@@ -23776,7 +23776,7 @@
               "MINE",
               "OVERDUE",
               "DUE_TODAY",
-              "NO_NEXT_ACTION",
+              "NO_PENDING_REMINDER",
               "UNASSIGNED",
               "UNDECIDED",
               "DECIDED_UNPAID",
@@ -23942,7 +23942,7 @@
               }
             ]
           },
-          "nextAction": {
+          "nextReminder": {
             "oneOf": [
               {
                 "type": "string",
@@ -23965,7 +23965,7 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "needsNextAction": {
+          "needsNextReminder": {
             "type": "boolean"
           },
           "canUpdateSummary": {
@@ -23987,7 +23987,7 @@
               }
             ]
           },
-          "nextActionDate": {
+          "nextReminderDate": {
             "oneOf": [
               {
                 "type": "string",
@@ -24001,7 +24001,7 @@
               }
             ]
           },
-          "nextActionTiming": {
+          "nextReminderTiming": {
             "enum": [
               "OVERDUE",
               "TODAY",
@@ -24021,16 +24021,16 @@
           "summary",
           "summaryChangedAt",
           "summaryRecordedBy",
-          "nextAction",
+          "nextReminder",
           "pendingReminders",
           "overdueReminders",
-          "needsNextAction",
+          "needsNextReminder",
           "canUpdateSummary",
           "canAssign",
           "canCreateReminder",
           "responsible",
-          "nextActionDate",
-          "nextActionTiming",
+          "nextReminderDate",
+          "nextReminderTiming",
           "basis"
         ]
       },
@@ -24075,10 +24075,10 @@
             "minItems": 0,
             "maxItems": 2
           },
-          "nextActionTiming": {
+          "nextReminderTiming": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/NextActionTimingCount"
+              "$ref": "#/components/schemas/NextReminderTimingCount"
             },
             "minItems": 0,
             "maxItems": 5
@@ -24090,7 +24090,7 @@
           "status",
           "progress",
           "assignment",
-          "nextActionTiming"
+          "nextReminderTiming"
         ]
       },
       "CaseWorklistSummary": {
@@ -25430,7 +25430,7 @@
                   "REFERENCE",
                   "RECENT",
                   "RECEIVED",
-                  "FOLLOW_UP"
+                  "NEXT_REMINDER"
                 ]
               },
               {
@@ -28943,7 +28943,7 @@
           "after"
         ]
       },
-      "NextActionTimingCount": {
+      "NextReminderTimingCount": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -33470,7 +33470,7 @@
             "$ref": "#/components/schemas/PresentedCode.view"
           },
           {
-            "$ref": "#/components/schemas/PresentedCode.nextActionTiming"
+            "$ref": "#/components/schemas/PresentedCode.nextReminderTiming"
           },
           {
             "$ref": "#/components/schemas/PresentedCode.reminderDue"
@@ -33509,7 +33509,7 @@
             "principalKind": "#/components/schemas/PresentedCode.principalKind",
             "requesterState": "#/components/schemas/PresentedCode.requesterState",
             "view": "#/components/schemas/PresentedCode.view",
-            "nextActionTiming": "#/components/schemas/PresentedCode.nextActionTiming",
+            "nextReminderTiming": "#/components/schemas/PresentedCode.nextReminderTiming",
             "reminderDue": "#/components/schemas/PresentedCode.reminderDue",
             "reminderKind": "#/components/schemas/PresentedCode.reminderKind",
             "deadlineOutcome": "#/components/schemas/PresentedCode.deadlineOutcome"
@@ -33578,7 +33578,7 @@
               "DEADLINE_OVERDUE",
               "OVERDUE",
               "DUE_TODAY",
-              "NO_NEXT_ACTION",
+              "NO_PENDING_REMINDER",
               "UNASSIGNED",
               "ASSIGNEE_UNAVAILABLE",
               "PAYMENTS_NEED_REVIEW",
@@ -33889,12 +33889,12 @@
           "token"
         ]
       },
-      "PresentedCode.nextActionTiming": {
+      "PresentedCode.nextReminderTiming": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "vocabulary": {
-            "const": "nextActionTiming"
+            "const": "nextReminderTiming"
           },
           "kind": {
             "const": "CODE"
@@ -34346,7 +34346,7 @@
             "$ref": "#/components/schemas/PresentedCodes.view"
           },
           {
-            "$ref": "#/components/schemas/PresentedCodes.nextActionTiming"
+            "$ref": "#/components/schemas/PresentedCodes.nextReminderTiming"
           },
           {
             "$ref": "#/components/schemas/PresentedCodes.reminderDue"
@@ -34385,7 +34385,7 @@
             "principalKind": "#/components/schemas/PresentedCodes.principalKind",
             "requesterState": "#/components/schemas/PresentedCodes.requesterState",
             "view": "#/components/schemas/PresentedCodes.view",
-            "nextActionTiming": "#/components/schemas/PresentedCodes.nextActionTiming",
+            "nextReminderTiming": "#/components/schemas/PresentedCodes.nextReminderTiming",
             "reminderDue": "#/components/schemas/PresentedCodes.reminderDue",
             "reminderKind": "#/components/schemas/PresentedCodes.reminderKind",
             "deadlineOutcome": "#/components/schemas/PresentedCodes.deadlineOutcome"
@@ -34466,7 +34466,7 @@
                 "DEADLINE_OVERDUE",
                 "OVERDUE",
                 "DUE_TODAY",
-                "NO_NEXT_ACTION",
+                "NO_PENDING_REMINDER",
                 "UNASSIGNED",
                 "ASSIGNEE_UNAVAILABLE",
                 "PAYMENTS_NEED_REVIEW",
@@ -34835,12 +34835,12 @@
           "tokens"
         ]
       },
-      "PresentedCodes.nextActionTiming": {
+      "PresentedCodes.nextReminderTiming": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "vocabulary": {
-            "const": "nextActionTiming"
+            "const": "nextReminderTiming"
           },
           "kind": {
             "const": "CODES"
@@ -36751,7 +36751,7 @@
               "FACTS",
               "PAYMENTS",
               "WORK",
-              "NEXT_ACTIONS",
+              "NEXT_REMINDERS",
               "NOTES",
               "PARTIES",
               "RELATED_CASES",
@@ -39949,7 +39949,7 @@
                   ],
                   "properties": {
                     "role": {
-                      "const": "NEXT_ACTIONS"
+                      "const": "NEXT_REMINDERS"
                     }
                   }
                 },
@@ -40741,7 +40741,7 @@
           "input:timelineFilter",
           "input:order",
           "input:assignment",
-          "input:nextActionTiming",
+          "input:nextReminderTiming",
           "input:reminderState",
           "input:reminderDue",
           "input:reminderKind",
@@ -41538,7 +41538,7 @@
             "maxLength": 1024,
             "x-claimcore-maxUtf8Bytes": 1024
           },
-          "nextAction": {
+          "nextReminder": {
             "type": "string",
             "minLength": 1,
             "maxLength": 1024,
@@ -41556,7 +41556,7 @@
           "kind",
           "messageId",
           "completedAction",
-          "nextAction",
+          "nextReminder",
           "nextDue"
         ]
       },

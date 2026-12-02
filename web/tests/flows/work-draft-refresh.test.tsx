@@ -54,8 +54,8 @@ const readable = caseDocumentInput(
         },
       },
       {
-        role: "NEXT_ACTIONS",
-        titleId: "label.nextActions",
+        role: "NEXT_REMINDERS",
+        titleId: "label.nextReminders",
         content: {
           kind: "TABLE",
           columns: [
@@ -103,7 +103,7 @@ it("masks the prior session work draft and waits for a fresh read before offerin
   vi.stubGlobal("fetch", fetch);
   const view = render(detail("before"));
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Edit summary" }));
+  await user.click(await screen.findByRole("button", { name: "Edit handling summary" }));
   expect(screen.getByRole("dialog", { name: "Update case work" })).toHaveFocus();
   const field = screen.getByRole("textbox", { name: "Handling summary" });
   await user.type(field, "private work draft{Enter}ثانٍ");
@@ -119,14 +119,14 @@ it("masks the prior session work draft and waits for a fresh read before offerin
     await pending;
   });
   expect(screen.queryByDisplayValue("private work draft\nثانٍ")).toBeNull();
-  await user.click(await screen.findByRole("button", { name: "Edit summary" }));
+  await user.click(await screen.findByRole("button", { name: "Edit handling summary" }));
   const fresh = await screen.findByRole("textbox", { name: "Handling summary" });
   expect(fresh).toHaveValue("");
   await user.type(fresh, "New session draft");
   expect(fetch.mock.calls.every(([url]) => requestAddress(url) === "/api/case.get")).toBe(true);
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
   await user.click(await screen.findByRole("button", { name: "Discard and leave" }));
-  expect(await screen.findByRole("button", { name: "Edit summary" })).toHaveFocus();
+  expect(await screen.findByRole("button", { name: "Edit handling summary" })).toHaveFocus();
 });
 
 it("keeps the same draft owner through workspace rerenders without sending a mutation", async () => {
@@ -134,10 +134,10 @@ it("keeps the same draft owner through workspace rerenders without sending a mut
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   const view = render(detail("same-owner"));
-  await screen.findByRole("heading", { name: "Next actions" });
+  await screen.findByRole("heading", { name: "Next reminders" });
   const workspace = view.container.querySelector(".case-workspace");
   expect(view.container.querySelectorAll(".case-workspace .case-area-next")).toHaveLength(1);
-  await user.click(screen.getByRole("button", { name: "Edit summary" }));
+  await user.click(screen.getByRole("button", { name: "Edit handling summary" }));
   const field = screen.getByRole("textbox", { name: "Handling summary" });
   await user.type(field, "Saved across layout — ثانٍ");
   view.rerender(detail("same-owner"));

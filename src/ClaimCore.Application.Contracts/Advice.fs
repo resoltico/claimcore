@@ -28,16 +28,16 @@ type CaseWorkView =
         Summary: HandlingSummary option
         SummaryChangedAt: DateTimeOffset option
         SummaryRecordedBy: ActorRef option
-        NextAction: ReminderAction option
+        NextReminder: ReminderAction option
         PendingReminders: int64
         OverdueReminders: int64
-        NeedsNextAction: bool
+        NeedsNextReminder: bool
         CanUpdateSummary: bool
         CanAssign: bool
         CanCreateReminder: bool
         Responsible: ActorRef option
-        NextActionDate: CalendarDate option
-        NextActionTiming: NextActionTiming
+        NextReminderDate: CalendarDate option
+        NextReminderTiming: NextReminderTiming
         Basis: WorkDateBasis
     }
 
@@ -294,7 +294,7 @@ type CaseReadModel =
         Attention: CaseAttention list
         Stages: CaseStageDisplay
         Disposition: CaseDisposition option
-        NextActions: ReminderReadModel list
+        NextReminders: ReminderReadModel list
         Notes: CaseNotes
         Parties: CaseParty list
         PartyOffers: TaskOffer list

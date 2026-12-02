@@ -39,8 +39,8 @@ const cases: ReadonlyArray<CaseViewFixture> = [
   },
   {
     key: "no-next",
-    view: "NO_NEXT_ACTION",
-    label: { kind: "MESSAGE", messageId: "view.NO_NEXT_ACTION.label" },
+    view: "NO_PENDING_REMINDER",
+    label: { kind: "MESSAGE", messageId: "view.NO_PENDING_REMINDER.label" },
     count: { kind: "COUNT", value: 0 },
   },
   {

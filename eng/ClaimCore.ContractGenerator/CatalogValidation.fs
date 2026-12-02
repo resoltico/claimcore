@@ -106,7 +106,7 @@ module CatalogValidation =
             invalidOp ("Unreferenced " + owner + " message keys: " + String.concat ", " unused)
 
     let validateCatalogs (authored: Map<string, (string * string) list>) =
-        MessageRegisters.validate authored
+        MessageRegisters.validateCopy authored
 
         if (authored |> Map.keys |> Set.ofSeq) <> Set.ofList LocalizationPolicy.languages then
             invalidOp "Localization languages differ."

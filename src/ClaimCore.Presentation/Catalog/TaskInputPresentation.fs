@@ -52,7 +52,7 @@ module TaskInputPresentation =
         | TaskInputId.ReminderView
         | TaskInputId.TimelineFilter
         | TaskInputId.Order
-        | TaskInputId.NextActionTiming
+        | TaskInputId.NextReminderTiming
         | TaskInputId.CaseDate _
         | TaskInputId.GroupBy
         | TaskInputId.CountCases
@@ -69,7 +69,7 @@ module TaskInputPresentation =
         | TaskInputId.ResponsibleActorFilter
         | TaskInputId.ReminderView
         | TaskInputId.Assignment
-        | TaskInputId.NextActionTiming
+        | TaskInputId.NextReminderTiming
         | TaskInputId.ReminderState
         | TaskInputId.ReminderDue
         | TaskInputId.ReminderKindFilter

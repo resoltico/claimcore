@@ -136,9 +136,9 @@ test("Due today keeps an overdue case in its report and both server CSVs", async
     },
   });
 
-  const selection = { text: reference, view: "DUE_TODAY", nextActionTiming: "OVERDUE" } as const;
+  const selection = { text: reference, view: "DUE_TODAY", nextReminderTiming: "OVERDUE" } as const;
   const detail = readData(await workRequest(page, "case.get", { target }));
-  expect(detail.work.nextActionTiming).toBe("OVERDUE");
+  expect(detail.work.nextReminderTiming).toBe("OVERDUE");
   expect(detail.attention).toEqual(expect.arrayContaining(["DEADLINE_OVERDUE", "DUE_TODAY"]));
   expect(detail.attention).not.toContain("OVERDUE");
 
@@ -180,7 +180,7 @@ test("Due today keeps an overdue case in its report and both server CSVs", async
 
   const zero = readData(
     await workRequest(page, "work.views", {
-      cases: { ...selection, nextActionTiming: "UPCOMING" },
+      cases: { ...selection, nextReminderTiming: "UPCOMING" },
       reminders: { target, due: "UPCOMING" },
     }),
   );
@@ -193,12 +193,12 @@ test("Due today keeps an overdue case in its report and both server CSVs", async
     data: {
       counts: {
         total: 1,
-        nextActionTiming: expect.arrayContaining([{ value: "OVERDUE", count: 1 }]),
+        nextReminderTiming: expect.arrayContaining([{ value: "OVERDUE", count: 1 }]),
       },
     },
   });
 
-  const query = `view=DUE_TODAY&q=${encodeURIComponent(reference)}&nextActionTiming=OVERDUE`;
+  const query = `view=DUE_TODAY&q=${encodeURIComponent(reference)}&nextReminderTiming=OVERDUE`;
   await page.goto(`/cases?${query}`);
   await expect(
     page.getByRole("row").getByRole("link", { name: reference, exact: true }),
@@ -213,7 +213,7 @@ test("Due today keeps an overdue case in its report and both server CSVs", async
     "claimcore-cases.csv",
   );
   expect(cases.request).toEqual({ query: "case.list", selection });
-  expect(cases.text).toContain("nextAction.timing");
+  expect(cases.text).toContain("nextReminder.timing");
   expect(cases.text.split(reference)).toHaveLength(2);
 
   await page.goto(`/cases/report?${query}`);
@@ -238,7 +238,7 @@ test("Due today keeps an overdue case in its report and both server CSVs", async
   expect(summary.text.trim().split("\n")).toHaveLength(2);
 
   await page.goto(
-    `/cases?view=DUE_TODAY&q=${encodeURIComponent(reference)}&nextActionTiming=UPCOMING`,
+    `/cases?view=DUE_TODAY&q=${encodeURIComponent(reference)}&nextReminderTiming=UPCOMING`,
   );
   await expect(page.getByRole("tab", { name: /^Due today/u }).locator(".view-count")).toHaveText(
     "0",

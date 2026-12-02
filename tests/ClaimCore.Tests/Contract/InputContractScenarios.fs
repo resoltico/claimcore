@@ -140,7 +140,7 @@ let internal retainedText () =
                         Mine = false
                         Work = Inputs.workView snapshot.State
                         Disposition = None
-                        NextActions = []
+                        NextReminders = []
                         Notes =
                             {
                                 Items = []
@@ -293,7 +293,7 @@ let internal peopleFieldPresentation () =
             | TaskInputId.ReminderView
             | TaskInputId.TimelineFilter
             | TaskInputId.Order
-            | TaskInputId.NextActionTiming
+            | TaskInputId.NextReminderTiming
             | TaskInputId.CaseDate _
             | TaskInputId.GroupBy
             | TaskInputId.CountCases

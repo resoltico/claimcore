@@ -223,7 +223,7 @@ export const worklistPath = (query: WorklistQuery, path = "/cases"): string => {
     "order",
     "assignment",
     "responsibleActor",
-    "nextActionTiming",
+    "nextReminderTiming",
     ...reportDateFields,
   ] as const;
   for (const field of scalarFields) {

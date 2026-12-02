@@ -12,7 +12,7 @@ const localMessageKey = (reason: Extract<Notice, { kind: "local" }>["reason"]): 
     case "resourceUnavailable":
       return "ui.resourceUnavailable";
     case "recoveryCleanupUnavailable":
-      return "ui.recoveryCleanupUnavailable";
+      return "notice.recoveryCleanupUnavailable";
     case "recoveryCoordinationUnavailable":
       return "ui.recoveryCoordinationUnavailable";
     case "recoveryListingUnavailable":

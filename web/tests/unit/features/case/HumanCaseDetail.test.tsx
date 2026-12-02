@@ -25,7 +25,7 @@ const table = (role: Region["role"], key: string, caption: string): Region => ({
     kind: "TABLE",
     columns: [
       {
-        key: role === "NEXT_ACTIONS" ? "action" : "caption",
+        key: role === "NEXT_REMINDERS" ? "action" : "caption",
         labelId: "label.details",
         prominence: "PRIMARY",
         joins: null,
@@ -89,7 +89,7 @@ const document: HumanDocument = {
         },
       },
       table("PAYMENTS", paymentId, "Core payment caption Φ"),
-      table("NEXT_ACTIONS", reminderId, "Core next action caption Δ"),
+      table("NEXT_REMINDERS", reminderId, "Core next reminder caption Δ"),
     ],
   },
   subject: { kind: "CASE", caseId, revision: 4, workRevision: 6 },
@@ -185,7 +185,7 @@ it("renders Core case regions and binds offered edit/payment actions to typed co
     "Core case identity Ω",
     "Core work caption Χ",
     "Core payment caption Φ",
-    "Core next action caption Δ",
+    "Core next reminder caption Δ",
   ]) {
     expect(screen.getByText(caption)).toBeVisible();
   }
@@ -220,7 +220,7 @@ it("opens work editing with only the permitted semantic summary seed and no save
   await screen.findByText("Core work caption Χ");
   await userEvent.click(
     screen.getByRole("button", {
-      name: /edit summary/iu,
+      name: /edit handling summary/iu,
     }),
   );
   const input = screen.getByRole("textbox", {

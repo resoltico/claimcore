@@ -1,7 +1,8 @@
 {
   "cli.family.attachment": {
-    "text": "Archivos adjuntos del caso",
-    "source": "5c371fd9e78a"
+    "text": "Archivos adjuntos del expediente",
+    "source": "5c371fd9e78a",
+    "machineMade": true
   },
   "cli.help.defaultValue": {
     "text": "El valor predeterminado es {value}.",
@@ -73,8 +74,9 @@
     "source": "637731605ab4"
   },
   "cli.family.people": {
-    "text": "Personas y acceso",
-    "source": "1e133caaec46"
+    "text": "Cuentas y acceso",
+    "source": "e5e5c1404727",
+    "machineMade": true
   },
   "cli.family.call": {
     "text": "Enviar una solicitud estructurada",
@@ -105,8 +107,9 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "Próximas acciones y seguimiento",
-    "source": "a57f1425ef1b"
+    "text": "Próximos recordatorios y seguimientos",
+    "source": "15a57eaa58a6",
+    "machineMade": true
   },
   "cli.family.schema": {
     "text": "Consultar los esquemas del protocolo",
@@ -173,7 +176,8 @@
     "text": "Al leer páginas de texto o JSON se vuelve a comprobar el acceso y puede ser necesario empezar desde la primera página. Usa --consistent-snapshot, cuando esté disponible, para exigir el mismo estado del registro.\nCSV verifica su propio cursor de continuación y no admite --consistent-snapshot. Con --all --format csv, si se rechaza una página posterior, se conservan los bytes ya escritos en stdout y el comando termina con un aviso de exportación incompleta.",
     "source": "446bd2885523",
     "machineMade": true
-  },  "cli.help.recovery": {
+  },
+  "cli.help.recovery": {
     "text": "Consulta los cambios sin confirmar con `recovery list`.\nComprueba uno con `recovery check ATTEMPT_ID`; la comprobación interactiva espera una respuesta definitiva.\nUsa --format json para salida procesable.\nTras reiniciar, la recuperación comprueba cambios anteriores sin reenviarlos.",
     "source": "bd12b72bd432"
   },
@@ -205,10 +209,6 @@
     "text": "Roles directos: {direct}; roles derivados de la instalación: {inherited}; efectivos: {effective}",
     "source": "db07af8055e6"
   },
-  "cli.text.peopleHistoryEmpty": {
-    "text": "No hay cambios de acceso que coincidan con esta selección.",
-    "source": "551e9e8904a3"
-  },
   "cli.text.code": {
     "text": "Código",
     "source": "340f463033e0"
@@ -218,12 +218,14 @@
     "source": "db9f554fac80"
   },
   "cli.text.editorCleanupUnavailable": {
-    "text": "No se ha podido eliminar el texto privado del editor. No se ha preparado ninguna solicitud. Revisa tus archivos temporales locales antes de volver a intentarlo.",
-    "source": "c1410b481e98"
+    "text": "No se pudo limpiar el texto privado del editor. No se preparó ninguna solicitud. Comprueba los archivos temporales locales antes de intentarlo de nuevo.",
+    "source": "c1410b481e98",
+    "machineMade": true
   },
   "cli.text.grants": {
-    "text": "Asignaciones",
-    "source": "b3e1c95a4be3"
+    "text": "Asignaciones de roles",
+    "source": "920f9fb81509",
+    "machineMade": true
   },
   "cli.text.next": {
     "text": "Siguiente",
@@ -240,10 +242,6 @@
   "cli.text.recoveryAttempt": {
     "text": "Intento {attemptId}: {subject} {act}; operación {operationId}.",
     "source": "a77f720ac98e"
-  },
-  "cli.text.recoveryCleanupUnavailable": {
-    "text": "Se conoce el resultado, pero no se ha podido eliminar este intento local. Se ha conservado su identidad; puedes volver a comprobar el estado.",
-    "source": "1dc1592f82ad"
   },
   "cli.text.recoveryEmpty": {
     "text": "No hay cambios sin confirmar para esta cuenta e instalación.",
@@ -350,8 +348,9 @@
     "source": "a17c1133a2f4"
   },
   "cli.usage.versionOptions": {
-    "text": "Version solo acepta --json.",
-    "source": "bbbcd3dc2798"
+    "text": "El comando `version` solo acepta --json.",
+    "source": "0fc41b54d5b1",
+    "machineMade": true
   },
   "cli.review.typeTarget": {
     "text": "Escribe {target} para confirmar: ",
@@ -437,17 +436,14 @@
     "text": "No se confirmó la respuesta del comando. Repetirlo puede afectar un estado más reciente.",
     "source": "36c6a1c8ce7e"
   },
-  "cli.family.browserSessions": {
-    "text": "Sesiones de navegador de ClaimCore",
-    "source": "afe6f30a2564"
-  },
   "cli.family.party": {
     "text": "Partes del expediente",
     "source": "8eb8f1a7c97c"
   },
   "cli.family.link": {
-    "text": "Vínculos con expedientes",
-    "source": "99bba925fcb4"
+    "text": "Vínculos con expedientes relacionados",
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "Usa un UUID con guiones para {flag}.",

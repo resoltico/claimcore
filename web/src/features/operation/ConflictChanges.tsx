@@ -150,7 +150,7 @@ const ConflictPage = ({
       )}
       {cursor === null ? null : (
         <button type="button" disabled={loading} onClick={() => void load()}>
-          {p.text("ui.timeline.more")}
+          {p.text("ui.loadMore")}
         </button>
       )}
     </div>

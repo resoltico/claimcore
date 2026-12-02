@@ -24,7 +24,7 @@ export const RecoveryBanner = () => {
           });
         }}
       >
-        {p.text("ui.shell.checkNow")}
+        {p.text("ui.checkUnresolvedOperation")}
       </a>
     </aside>
   );

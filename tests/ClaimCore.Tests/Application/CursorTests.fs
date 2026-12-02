@@ -763,7 +763,7 @@ let reportCursor =
 
             let relative =
                 { filter with
-                    NextActionTiming = Some NextActionTiming.Overdue
+                    NextReminderTiming = Some NextReminderTiming.Overdue
                 }
 
             let bands = Some CaseGrouping.DaysOpen
