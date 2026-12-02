@@ -6,6 +6,7 @@ export const sendHttp = async (
   headers: Readonly<Record<string, string>>,
   body: BodyInit | undefined,
   signal: AbortSignal,
+  deferSessionLoss = false,
 ): Promise<Response> => {
   const response = await fetch(endpoint.path, {
     method: endpoint.method,
@@ -14,7 +15,7 @@ export const sendHttp = async (
     ...deliveryOptions(signal),
   });
   const credential = headers["X-ClaimCore-Antiforgery"];
-  if (response.status === 401 && credential !== undefined && !signal.aborted) {
+  if (response.status === 401 && credential !== undefined && !signal.aborted && !deferSessionLoss) {
     reportSessionLoss(credential);
   }
   return response;

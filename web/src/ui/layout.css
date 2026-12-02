@@ -349,6 +349,10 @@
 
 @layer layout {
   @media (min-width: 80rem) {
+    .workspace-main:has(.worklist) {
+      --gutter: var(--space-4);
+    }
+
     .worklist .data-table table {
       --secondary-cell-display: table-cell;
       --stack-display: none;
@@ -379,8 +383,8 @@
       inline-size: 32%;
     }
 
-    .worklist .data-table td[data-column="policyNumber"] .data-table-value {
-      max-inline-size: none;
+    .worklist .data-table td:is([data-column="policyNumber"], [data-column="caseReference"]) {
+      --measure-identifier: none;
     }
 
     .worklist .data-table :is(td, th)[data-column="nextReminder"] {

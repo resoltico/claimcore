@@ -781,6 +781,17 @@ const resolveOperationOptions = (
     ...(recoveryScope === undefined ? {} : { recoveryScope }),
   };
 };
+const draftOperationId = (phase: OperationState["delivery"]["phase"]) => {
+  switch (phase.kind) {
+    case "PREVIEWING":
+    case "PREPARING":
+    case "SUBMITTING":
+      return phase.source.prepared.input.operationId;
+    default:
+      return undefined;
+  }
+};
+
 const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerified: boolean) => {
   const store = useContext(SessionDraftContext);
   const restored = useRef<string | null>(null);
@@ -828,8 +839,9 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
         : Object.keys(draft.baseline).filter((field) => !Object.hasOwn(draft.values, field)),
       dates: accepted ? {} : draft.dateEntries,
       restorable: delivery.phase.kind === "EDITING" || delivery.phase.kind === "REVIEWING",
+      operationId: draftOperationId(delivery.phase),
     });
-  }, [delivery.phase.kind, dispatch, draft, key, owner, store]);
+  }, [delivery.phase, dispatch, draft, key, owner, store]);
 };
 
 /** One pure state owner; refs contain only effect scheduling and mounted-lifetime controls. */

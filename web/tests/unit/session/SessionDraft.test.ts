@@ -45,3 +45,18 @@ it("keeps ambiguous authoring readable without resuming it as a new submission",
   expect(draft.text()).toEqual(["Authored policy"]);
   expect(draft.resume({ ...owner, sessionEpoch: 6 }, authored.key)).toBeNull();
 });
+
+it("restores only the exact attempt refused by the host before invocation", () => {
+  const operationId = "01a23608-6b05-7222-a694-8e789726821f";
+  const draft = new SessionDraft();
+  const attempt = { ...authored, operationId, restorable: false };
+  draft.record(attempt);
+  draft.suspend(5, "unrelated operation");
+  expect(draft.resume({ ...owner, sessionEpoch: 6 }, authored.key)).toBeNull();
+
+  draft.suspend(5, operationId);
+  expect(draft.resume({ ...owner, sessionEpoch: 6 }, authored.key)).toEqual({
+    ...attempt,
+    restorable: true,
+  });
+});

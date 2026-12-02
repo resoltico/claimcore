@@ -99,7 +99,10 @@ const unconfirmedLogout: Notice = {
   diagnostic: { code: "LOGOUT_UNCONFIRMED", phase: null },
 };
 
-export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: number) => void) => {
+export const useSession = (
+  clearDraft?: () => void,
+  suspendDraft?: (epoch: number, refusedOperation?: string) => void,
+) => {
   const [state, setState] = useState<SessionState>({ kind: "loading", epoch: 0 });
   const epoch = useRef(0);
   const requestSerial = useRef(0);
@@ -157,12 +160,12 @@ export const useSession = (clearDraft?: () => void, suspendDraft?: (epoch: numbe
     if (state.kind !== "authenticated") {
       return;
     }
-    return observeSessionLoss((credential) => {
+    return observeSessionLoss((credential, refusedOperation) => {
       if (credential !== state.token || signingOut.current || ended.current) {
         return;
       }
       ended.current = true;
-      suspendDraft?.(state.epoch);
+      suspendDraft?.(state.epoch, refusedOperation);
       requestSerial.current += 1;
       read.current?.abort();
       setState({ kind: "ended", epoch: nextEpoch(epoch) });

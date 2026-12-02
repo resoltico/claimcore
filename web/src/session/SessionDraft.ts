@@ -15,6 +15,7 @@ export type AuthoredDraft = Readonly<{
   omitted: ReadonlyArray<string>;
   dates: DateEntryDrafts;
   restorable: boolean;
+  operationId?: string | undefined;
 }>;
 
 const sameAccount = (prior: PrincipalScope, current: PrincipalScope) =>
@@ -39,10 +40,13 @@ export class SessionDraft {
   private current: AuthoredDraft | null = null;
   private endedEpoch: number | null = null;
 
-  suspend = (epoch: number) => {
+  suspend = (epoch: number, refusedOperation?: string) => {
     this.endedEpoch = epoch;
-    if (this.current?.owner.sessionEpoch !== epoch) {
+    const draft = this.current;
+    if (draft?.owner.sessionEpoch !== epoch) {
       this.current = null;
+    } else if (refusedOperation !== undefined && refusedOperation === draft.operationId) {
+      this.current = { ...draft, restorable: true };
     }
   };
 

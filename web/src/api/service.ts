@@ -1,6 +1,7 @@
 import { captureBusinessDateObserver, type BusinessDateScope } from "./businessDateObservation";
 import type { PreparedRequest } from "../protocol/preparedRequest";
 import { sendHttp } from "./transport";
+import { reportSessionLoss } from "../session/sessionLoss";
 import { responseBytes } from "./responseBytes";
 import type { ApiResult, ServiceResponse } from "../protocol/types";
 import { withinResponseDeadline } from "./responseDeadline";
@@ -143,6 +144,25 @@ const result = async <K extends EndpointId, R extends Representation>(
   }
   return { kind: "deliveryFailure", notice: { kind: "invalidHttp", status: response.status } };
 };
+const reportOwnedSessionLoss = (
+  response: Response,
+  signal: AbortSignal,
+  reply: ApiResult<unknown>,
+  credential: string | undefined,
+  preparationId: string | undefined,
+) => {
+  if (
+    response.status === 401 &&
+    !signal.aborted &&
+    credential !== undefined &&
+    preparationId !== undefined
+  ) {
+    const rejectedBeforeDispatch =
+      reply.kind === "hostFailure" && reply.failure.code === "SESSION_REJECTED";
+    reportSessionLoss(credential, rejectedBeforeDispatch ? preparationId : undefined);
+  }
+};
+
 function send<K extends EndpointId>(
   id: K,
   credential: string | undefined,
@@ -159,6 +179,7 @@ function send<K extends EndpointId, R extends Representation>(
   input: RequestByEndpoint[K] | undefined,
   installationId: string | undefined,
   representation: R,
+  preparationId?: string,
 ): Promise<ApiResult<ServiceResponse<K, R>>>;
 function send<K extends EndpointId>(
   id: K,
@@ -168,6 +189,7 @@ function send<K extends EndpointId>(
   input: RequestByEndpoint[K] | undefined,
   installationId?: string,
   representation: Representation = "HUMAN",
+  preparationId?: string,
 ): Promise<ApiResult<ServiceResponse<K, Representation>>> {
   if (signal.aborted) {
     return Promise.resolve({
@@ -221,8 +243,15 @@ function send<K extends EndpointId>(
       return { kind: "deliveryFailure", notice: localNotice("cancelled"), dispatched: false };
     }
     try {
-      const response = await sendHttp(endpoint, headers, body, deliveredSignal);
+      const response = await sendHttp(
+        endpoint,
+        headers,
+        body,
+        deliveredSignal,
+        preparationId !== undefined,
+      );
       const reply = await result(id, response, deliveredSignal, input, representation);
+      reportOwnedSessionLoss(response, deliveredSignal, reply, credential, preparationId);
       if (!signal.aborted && !deliveredSignal.aborted && reply.kind === "outcome") {
         observeDate(reply.value);
       }
@@ -304,6 +333,7 @@ const uploadAttachment = (
   credential: string,
   installationId: string,
   callerSignal: AbortSignal,
+  firstWrite = false,
 ): Promise<ApiResult<ServiceResponse<"operation.execute">>> =>
   withinResponseDeadline(
     async (signal, admit) => {
@@ -338,6 +368,7 @@ const uploadAttachment = (
           },
           form,
           signal,
+          firstWrite,
         );
         const reply = await result(
           prepared.endpoint,
@@ -353,6 +384,13 @@ const uploadAttachment = (
               admit(value);
             }
           },
+        );
+        reportOwnedSessionLoss(
+          response,
+          signal,
+          reply,
+          credential,
+          firstWrite ? prepared.input.operationId : undefined,
         );
         if (
           reply.kind === "outcome" &&
@@ -418,15 +456,35 @@ export const service = {
     signal?: AbortSignal,
   ) =>
     withinResponseDeadline(
-      (owned) => send("operation.preview", credential, prepared.bytes, owned, prepared.input),
+      (owned) =>
+        send(
+          apiEndpoints.operationPreview,
+          credential,
+          prepared.bytes,
+          owned,
+          prepared.input,
+          undefined,
+          "HUMAN",
+          prepared.input.operationId,
+        ),
       signal,
     ),
   execute: (
     prepared: PreparedRequest<"operation.execute">,
     credential: string,
     installationId: string | undefined,
+    firstWrite = false,
   ) =>
     withinResponseDeadline((owned) =>
-      send(prepared.endpoint, credential, prepared.bytes, owned, prepared.input, installationId),
+      send(
+        prepared.endpoint,
+        credential,
+        prepared.bytes,
+        owned,
+        prepared.input,
+        installationId,
+        "HUMAN",
+        firstWrite ? prepared.input.operationId : undefined,
+      ),
     ),
 };
