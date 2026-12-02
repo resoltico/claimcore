@@ -18,6 +18,7 @@
 - Browser workspace documents load during authentication pressure. A session storage interruption keeps sign-in state distinct from an expired session or unconfirmed logout.
 - Readiness requires fresh primary and witness observations within their deadlines. Diagnose each component separately and allow the documented shutdown grace.
 - CSV reserves capacity before buffering, releases storage before delivery and bounds the total write. The streaming TLS profile correlates gateway and host logs.
+- Inspect and preview stale worktree registrations before pruning them after isolated verification. See the [contributing guide](docs/contributing.md#first-checkout).
 
 ## [0.25.0] - 2026-11-29
 
