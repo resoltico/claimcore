@@ -88,6 +88,8 @@ let private checkReplay steps =
     for index, step in List.indexed steps do
         let number = index + 10
 
+        let step = if step = 1 && name.IsNone then 0 else step
+
         let task, binding, values =
             match step with
             | 0 ->
@@ -551,7 +553,8 @@ let tests =
                                         (PaymentEntry.direction entry)
                                         (Money.create
                                             (Amount.parse "99" |> required)
-                                            (PaymentEntry.money entry |> Money.currencyValue))
+                                            (PaymentEntry.money entry |> Money.currencyValue)
+                                         |> required)
                                         (PaymentEntry.date entry)
                                         (PaymentEntry.reference entry)
                                         (PaymentEntry.payee entry)
@@ -602,26 +605,43 @@ let tests =
                             (Binding.People(person 2, Revision.first))
                             (grant "CASE_READER")
 
-                    let reaffirmed, four =
+                    let revoked, four =
                         build
                             three
                             4
                             principal
-                            "people.grant"
+                            "people.revoke"
                             (Binding.People(person 2, revise 2L))
                             (grant "CASE_READER")
 
-                    let erased, _ =
+                    let grantedAgain, five =
                         build
                             four
                             5
                             principal
-                            "people.eraseProfile"
+                            "people.grant"
                             (Binding.People(person 2, revise 3L))
+                            (grant "CASE_READER")
+
+                    let erased, _ =
+                        build
+                            five
+                            6
+                            principal
+                            "people.eraseProfile"
+                            (Binding.People(person 2, revise 4L))
                             InputMap.empty
 
                     let after =
-                        scan [ first; clear registered; clear granted; clear reaffirmed; erased ]
+                        scan
+                            [
+                                first
+                                clear registered
+                                clear granted
+                                clear revoked
+                                clear grantedAgain
+                                erased
+                            ]
                         |> required
                         |> Fold.complete
                         |> required
@@ -634,8 +654,8 @@ let tests =
 
                     Expect.equal
                         after.People[person 2].Grants[key]
-                        (EffectPosition.create (Sequence.create 4L |> Option.get) 0 |> Option.get)
-                        "The current grant belongs to its reaffirming person part")
+                        (EffectPosition.create (Sequence.create 5L |> Option.get) 0 |> Option.get)
+                        "The current grant belongs to the most recent actual grant")
             testCase "operator authority cannot replay a family operation" (fun () ->
                 let provisioned, state = owner ()
 

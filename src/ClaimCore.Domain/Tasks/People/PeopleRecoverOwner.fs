@@ -85,7 +85,7 @@ let private decide retained context (environment: PersonEnvironment) state bindi
 
                 if principal = person.Actor.Principal then
                     if person.Actor.Enabled && grants.IsEmpty then
-                        Error(Refusal.People PeopleRefusal.NoChanges)
+                        Error(Refusal.NoChanges)
                     else
                         Ok [ PersonRules.change context person true person.Profile grants ]
                 else
@@ -112,7 +112,7 @@ let task =
             Availability = availability
             Check = check
             DecisionFactsAvailable = fun _ _ -> true
-            Decide = decide false
+            Plan = decide false
             DecideRetained = decide true
             Describe = PartDescriptions.person
         }

@@ -83,22 +83,11 @@ let bare task =
 let amendment =
     witness "case.amendRegistration" (registrationValues "Changed Party")
 
-let correction =
-    let values = (business (registrationValues "Changed Party")).Values
+let correction = witness "case.correct" (registrationValues "Changed Party")
 
-    {
-        Task = "case.correct"
-        Inputs =
-            InputMap.create
-                (values
-                 |> Map.add
-                     (TaskInputId.Target(InputTarget.Group RecordGroup.Registration))
-                     (InputValue.Text "UPDATE")
-                 |> Map.add
-                     (TaskInputId.Target(InputTarget.Group RecordGroup.Decision))
-                     (InputValue.Text "KEEP"))
-                Map.empty
-            |> Option.get
+let revision =
+    { decide "800" with
+        Task = "case.reviseDecision"
     }
 
 let private reason task =
@@ -113,6 +102,7 @@ let samples =
         amendment
         correction
         decide "750"
+        revision
         bare "case.withdrawDecision"
         payment
         bare "case.removePayment"
@@ -155,7 +145,8 @@ let private activeEligible (fields: CaseFields) witness =
     match witness.Task with
     | "case.close" -> true
     | "case.amendRegistration" -> fields.Decision.IsNone
-    | "case.decide"
+    | "case.decide" -> fields.Decision.IsNone
+    | "case.reviseDecision" -> fields.Decision.IsSome
     | "case.recordPayment" -> true
     | "case.withdrawDecision" -> fields.Decision.IsSome
     | "case.removePayment"
@@ -215,7 +206,8 @@ let private changed (fields: CaseFields) witness =
         { fields with
             Registration = registration "Changed Party"
         }
-    | "case.decide" ->
+    | "case.decide"
+    | "case.reviseDecision" ->
         let value =
             DecisionInput.create
                 [
@@ -271,7 +263,12 @@ let advance (before: Model) stale witness operation sequence =
             | CaseState.Active fields, _ -> CaseState.Active(changed fields witness)
             | _ -> failtest "The independent eligibility table omitted a state."
 
-        if witness.Task = "case.correct" && state = before.Snapshot.State then
+        if
+            List.contains
+                witness.Task
+                [ "case.correct"; "case.amendRegistration"; "case.reviseDecision" ]
+            && state = before.Snapshot.State
+        then
             None
         else
             Some

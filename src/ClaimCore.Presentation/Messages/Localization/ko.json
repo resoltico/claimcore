@@ -432,10 +432,6 @@
     "text": "제어 문자는 사용할 수 없습니다.",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "청구 건을 변경하는 정정을 하나 이상 선택하세요.",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "이 청구 건에 이미 기록된 값만 정정하여 교체하거나 삭제할 수 있습니다.",
     "source": "50abf836badc"
@@ -517,10 +513,6 @@
     "text": "비어 있지 않은 후속 조치 UUID를 사용하세요.",
     "source": "6909c3db0033"
   },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "후속 조치를 수정할 때는 작업이나 날짜가 변경되어야 합니다.",
-    "source": "3ebb87d06f00"
-  },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "이 항목이 없거나 접근 권한이 없습니다.",
     "source": "cca0cfa8f6ae"
@@ -548,10 +540,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "수정하거나 삭제할 값을 하나 이상 선택하세요.",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "청구 건 업무 값이 변경되지 않습니다.",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "비활성 업무",
@@ -4263,7 +4251,7 @@
     "text": "처리 세부 정보가 기록되지 않았습니다.",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "지급 결정 변경",
     "source": "4236683d2784"
   },
@@ -4467,7 +4455,7 @@
     "text": "지급 기록",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "결정 변경",
     "source": "a77099b9ff99"
   },
@@ -5032,11 +5020,6 @@
   "label.review.accessUnavailable": {
     "text": "사용 불가",
     "source": "ca1844969742",
-    "machineMade": true
-  },
-  "label.review.noAssignmentChange": {
-    "text": "역할 할당은 그대로 유지됩니다.",
-    "source": "a7cb890e5f37",
     "machineMade": true
   },
   "label.review.recordedNoAssignmentChange": {

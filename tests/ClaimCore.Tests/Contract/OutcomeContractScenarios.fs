@@ -154,6 +154,7 @@ let internal queryCodecs () =
                     Offers = []
                     AuthorizedScopeEmpty = false
                     ExactReference = None
+                    WrongReferenceCheckDigits = false
                 }
         ))
 

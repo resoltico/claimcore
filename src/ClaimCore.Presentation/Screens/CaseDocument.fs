@@ -43,24 +43,8 @@ module HumanCaseDocument =
                                 else
                                     action
 
-                            let labelId =
-                                let hasDecision =
-                                    CaseState.fields value.Snapshot.State
-                                    |> Option.exists (fun facts -> facts.Finance.Decision.IsSome)
-
-                                if task = ClientCompositions.paymentDecision && hasDecision then
-                                    "task.case.decide.change"
-                                else
-                                    action.LabelId
-
                             Some
                                 { action with
-                                    LabelId = labelId
-                                    ShortLabelId =
-                                        if labelId = "task.case.decide.change" then
-                                            Some "task.case.decide.changeShortLabel"
-                                        else
-                                            action.ShortLabelId
                                     Blocked =
                                         availability.Blocked
                                         |> Option.map TaskAffordances.availability
@@ -137,24 +121,27 @@ module HumanCaseDocument =
             actions
             |> List.filter (supplies BusinessField.PaymentDate TaskInputMode.Required)
 
+        let selectsGroups action =
+            declarationInputs action
+            |> List.exists (fun input ->
+                match input.Input with
+                | TaskInputId.Target(InputTarget.Group _) -> true
+                | _ -> false)
+
         let decisionControls =
             actions
             |> List.filter (fun action ->
                 not (isRecommended action)
-                && supplies BusinessField.PayableAmount TaskInputMode.Required action)
+                && (supplies BusinessField.PayableAmount TaskInputMode.Required action
+                    || (supplies BusinessField.PayableAmount TaskInputMode.Update action
+                        && not (selectsGroups action))))
 
         let registrationControls =
             actions
             |> List.filter (fun action ->
                 not (isRecommended action)
                 && supplies BusinessField.ReceivedDate TaskInputMode.Update action
-                && not (
-                    declarationInputs action
-                    |> List.exists (fun input ->
-                        match input.Input with
-                        | TaskInputId.Target(InputTarget.Group _) -> true
-                        | _ -> false)
-                ))
+                && not (selectsGroups action))
 
         let recommended, actions = actions |> List.partition isRecommended
 

@@ -183,12 +183,12 @@ let internal peopleWire kind issuer subject =
 let internal principalAdmission () =
     let expected =
         [
-            true, "HUMAN", "https://issuer.example/", String.replicate 512 "a"
-            false, "HUMAN", "https://issuer.example/", String.replicate 513 "a"
-            true, "HUMAN", "https://issuer.example/", String.replicate 256 "\U0001f642"
+            true, "HUMAN", "https://issuer.example/", String.replicate 255 "a"
+            false, "HUMAN", "https://issuer.example/", String.replicate 256 "a"
+            false, "HUMAN", "https://issuer.example/", String.replicate 256 "\U0001f642"
             false, "HUMAN", "https://issuer.example/", String.replicate 257 "\U0001f642"
-            true, "SERVICE", "https://issuer.example/", String.replicate 256 "a"
-            false, "SERVICE", "https://issuer.example/", String.replicate 257 "a"
+            true, "SERVICE", "https://issuer.example/", String.replicate 255 "a"
+            false, "SERVICE", "https://issuer.example/", String.replicate 256 "a"
             true,
             "HUMAN",
             "https://issuer.example/"
@@ -204,7 +204,7 @@ let internal principalAdmission () =
             false, "HUMAN", "https://issuer.example/?q=x", "subject"
             false, "HUMAN", "https://issuer.example/#x", "subject"
             false, "HUMAN", "https://issuer.example/", " "
-            true, "HUMAN", "https://issuer.example/", "Unicode \U0001f642 subject"
+            false, "HUMAN", "https://issuer.example/", "Unicode \U0001f642 subject"
         ]
 
     for admitted, kind, issuer, subject in expected do

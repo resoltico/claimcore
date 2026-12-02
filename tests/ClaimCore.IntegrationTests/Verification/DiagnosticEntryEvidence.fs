@@ -227,7 +227,7 @@ let technicalCountEvidence () =
         DomainInputs.paymentFrom
             [
                 BusinessField.PaymentDate, "2026-08-20"
-                BusinessField.PaidAmount, "0.0001"
+                BusinessField.PaidAmount, "0.01"
                 BusinessField.PaidCurrency, "EUR"
             ]
         |> DomainInputs.admittedPayment

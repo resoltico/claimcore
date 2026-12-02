@@ -5,7 +5,7 @@ import {
   dimensionCaseTitle,
   type Dimension,
 } from "./design-matrix-plan";
-import { chooseChoice, settledWorkspaceHeader } from "./workspace-navigation";
+import { settledWorkspaceHeader } from "./workspace-navigation";
 import { clippedControlEdges } from "./layout-support";
 import { fillBusinessField } from "./typed-entry";
 import { expect, test, type Page, type TestInfo, type Request } from "./fixtures";
@@ -73,7 +73,6 @@ const expandedFilters = async (run: Run) => {
   await expect(trigger).toBeFocused();
 };
 const paidCorrectionReview = async (run: Run) => {
-  await chooseChoice(run.page, "group:decision", "UPDATE");
   await run.page.locator('input[data-selects-fields~="payableAmount"]').check();
   const amount = new Intl.NumberFormat(displayLocaleFor(run.dimension.language), {
     useGrouping: false,

@@ -19,7 +19,6 @@ import { preview as reviewed } from "../support/operation-hook.fixtures";
 import { prepareRequest } from "../../src/protocol/preparedRequest";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
 import { selectFact } from "../support/field-entry";
-import { chooseOption } from "../support/choice-entry";
 import { fillRegistrationInputs } from "../support/registration-inputs.fixtures";
 import { getButton, render, screen, waitFor } from "../support/presentation-test-support";
 import userEvent from "@testing-library/user-event";
@@ -252,12 +251,9 @@ const paidCase: CurrentCase = caseDocumentInput({
           payableAmount: "9.99",
           payableCurrency: "EUR",
         }),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
-      [...registrationInputs, ...decisionInputs, "group:registration", "group:decision"],
+      [...registrationInputs, ...decisionInputs, "group:decision"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -269,13 +265,6 @@ it("sends an explicit grouped correction and preserves all non-replaced groups",
   const current = paidCase;
   vi.mocked(globalThis.fetch).mockResolvedValueOnce(rejectedResponse(validationRefusal));
   render(editor(current, "case.correct"));
-  const registration = document.querySelector<HTMLSelectElement>(
-    '[role="radiogroup"][id="field-group:registration"]',
-  );
-  if (registration === null) {
-    throw new Error("Expected a registration correction selector.");
-  }
-  await chooseOption(user, registration, "UPDATE");
   selectFact("policyNumber");
   const policy = screen.getByLabelText("Policy number", {
     exact: true,
@@ -291,9 +280,7 @@ it("sends an explicit grouped correction and preserves all non-replaced groups",
   expect(draft).toMatchObject({
     task: "case.correct",
     inputs: {
-      "group:registration": "UPDATE",
       "field:policyNumber": "Corrected policy",
-      "group:decision": "KEEP",
     },
   });
 });

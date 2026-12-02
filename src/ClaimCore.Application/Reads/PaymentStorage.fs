@@ -57,7 +57,13 @@ module internal PaymentStorage =
             DatabaseSession.namedOptional<Guid> "payee_id" value
             |> Option.map (DatabaseSession.admitted PartyId.create)
 
-        PaymentEntry.create identity direction (Money.create amount currency) date reference payee
+        PaymentEntry.create
+            identity
+            direction
+            (Money.create amount currency |> accept)
+            date
+            reference
+            payee
         |> accept
 
     let payees connection parent entries token =

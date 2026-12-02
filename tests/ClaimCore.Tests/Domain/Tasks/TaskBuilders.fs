@@ -356,9 +356,4 @@ let pay number date amount (state: CaseFamily) =
     |> accepted
     |> apply state
 
-let correction registration decision values =
-    inputs (
-        text (InputTarget.Group RecordGroup.Registration) registration
-        :: text (InputTarget.Group RecordGroup.Decision) decision
-        :: values
-    )
+let clearDecision = inputs [ text (InputTarget.Group RecordGroup.Decision) "CLEAR" ]

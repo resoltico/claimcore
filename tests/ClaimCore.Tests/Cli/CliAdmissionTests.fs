@@ -166,6 +166,12 @@ let tests =
                         shown
                         "A literal quoted identifier cannot impersonate the line feed"
 
+                    Expect.isError
+                        (PrincipalKey.human "https://id.example/" control)
+                        "A control is refused as a sign-in ID"
+
+                    let subject = "synthetic\\nsubject"
+
                     let arguments value =
                         [
                             "people"
@@ -175,7 +181,7 @@ let tests =
                             "--issuer"
                             "https://id.example/"
                             "--subject"
-                            control
+                            subject
                             "--name"
                             "Authored name"
                             "--grant"
@@ -184,7 +190,8 @@ let tests =
                             value
                         ]
 
-                    let valid = Grammar.prepare identity (arguments shown) |> CaseBuilders.accepted
+                    let valid =
+                        Grammar.prepare identity (arguments subject) |> CaseBuilders.accepted
 
                     let wrong =
                         Grammar.prepare identity (arguments (spelling literal))

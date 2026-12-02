@@ -16,11 +16,7 @@ module internal RequestRefusals =
         task {
             let! actor = ExecutionEnvironment.requester tx services.Principal
 
-            return
-                if Access.validActor services.Principal actor then
-                    refusal
-                else
-                    Refusal.Access AccessRefusal.ResourceUnavailable
+            return AccessView.inactiveRefusal actor |> Option.defaultValue refusal
         }
 
     let read (services: ServiceContext) (token: CancellationToken) refusal =

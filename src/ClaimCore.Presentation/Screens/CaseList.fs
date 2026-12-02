@@ -46,6 +46,21 @@ module CaseListScreen =
                             PresentedValue.Text(
                                 names |> List.map PartyName.format |> String.concat "; "
                             ))
+            for field, read in
+                [
+                    BusinessField.PolicyNumber,
+                    (fun (facts: CaseSummaryFacts) -> facts.PolicyNumber)
+                    BusinessField.InsurerClaimReference, _.InsurerClaimReference
+                ] do
+                column
+                    (BusinessField.key field)
+                    (FieldPresentation.labelId field)
+                    Prominence.Detail
+                    false
+                    (fun row ->
+                        CaseState.fields row.State
+                        |> Option.bind read
+                        |> optional (Identifier.format >> PresentedValue.Text))
             for field, prominence, measure in
                 [
                     BusinessField.ClaimedAmount,
@@ -200,7 +215,23 @@ module CaseListScreen =
                      @ [ entryRegion RegionRole.Facts (Some "label.exactReference") facts ])
                     screen
 
-        screen
+        if reply.WrongReferenceCheckDigits then
+            let notice =
+                region
+                    RegionRole.Notice
+                    None
+                    (RegionContent.Notice
+                        [
+                            {
+                                MessageId = "notice.caseReferenceCheckDigits"
+                                Reason = None
+                                Tone = NoticeTone.Info
+                            }
+                        ])
+
+            Screen.withRegions (screen.Regions @ [ notice ]) screen
+        else
+            screen
 
     let document filter (value: CaseSummaryPage) =
         let screen =

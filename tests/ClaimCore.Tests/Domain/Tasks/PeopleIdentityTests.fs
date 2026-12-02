@@ -88,8 +88,7 @@ let tests =
                         2L
                         "The existing account advances one revision"
 
-                    change 4 None updated replacement
-                    |> expectRefusal (Refusal.People PeopleRefusal.NoChanges)
+                    change 4 None updated replacement |> expectRefusal (Refusal.NoChanges)
 
                     let returnToOld = change 4 (Some initial.Id) updated old |> accepted
 
@@ -220,5 +219,5 @@ let tests =
                         (Some recovered)
                         (personBinding recovered)
                         (inputs (signInInputs principal))
-                    |> expectRefusal (Refusal.People PeopleRefusal.NoChanges))
+                    |> expectRefusal (Refusal.NoChanges))
         ]

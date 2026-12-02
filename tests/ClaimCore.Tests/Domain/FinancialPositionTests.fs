@@ -159,7 +159,7 @@ let tests =
                     let position =
                         FinancialPosition.create None (Map.ofList [ eur, buckets ]) 1L |> accepted
 
-                    let added = entry 1 PaymentDirection.Paid "2026-11-01" "0.0001" "EUR"
+                    let added = entry 1 PaymentDirection.Paid "2026-11-01" "0.01" "EUR"
 
                     Expect.equal
                         (FinancialPosition.add added position)

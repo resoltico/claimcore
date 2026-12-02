@@ -123,9 +123,10 @@ const cleanupPeople = async (
   page: Page,
   context: BrowserContext | null,
   primary: Error | undefined,
+  ownsTemporaryGrant: boolean,
 ) => {
   const outcomes = await Promise.allSettled([
-    ownerGrant(page, false),
+    ...(ownsTemporaryGrant ? [ownerGrant(page, false)] : []),
     ...(context === null ? [] : [context.close()]),
   ]);
   const failures = outcomes.flatMap((outcome) => {
@@ -167,8 +168,10 @@ test("people review and uncertainty survive locale changes while refusal clears 
   const source = await syntheticPrincipals();
   let context: BrowserContext | null = null;
   let primary: Error | undefined;
+  let ownsTemporaryGrant = false;
   try {
     await ownerGrant(page, true);
+    ownsTemporaryGrant = true;
     context = await browser.newContext({
       baseURL: new URL(page.url()).origin,
       ignoreHTTPSErrors: true,
@@ -227,6 +230,7 @@ test("people review and uncertainty survive locale changes while refusal clears 
     expect(JSON.stringify(await recoveryRecords(steward))).not.toContain(subject);
     expect(writes).toEqual([prepared.bytes.toString("utf8")]);
     await ownerGrant(page, false);
+    ownsTemporaryGrant = false;
     await refusedRetry(steward, prepared.bytes);
     expect(writes).toEqual([prepared.bytes.toString("utf8"), prepared.bytes.toString("utf8")]);
     await expect(steward.locator('section[aria-labelledby="people-title"]')).toHaveCount(0);
@@ -237,6 +241,6 @@ test("people review and uncertainty survive locale changes while refusal clears 
     primary =
       error instanceof Error ? error : new Error("People workflow failed.", { cause: error });
   } finally {
-    await cleanupPeople(page, context, primary);
+    await cleanupPeople(page, context, primary, ownsTemporaryGrant);
   }
 });

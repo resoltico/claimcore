@@ -11,8 +11,6 @@ import { operationAffordance } from "../support/affordances.fixtures";
 import { reviewConfirm, waitForReviewConfirm } from "../support/review-controls";
 import { selectFact } from "../support/field-entry";
 
-import { chooseOption } from "../support/choice-entry";
-
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "../support/presentation-test-support";
@@ -33,12 +31,9 @@ const current: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
       registrationInputs,
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -52,12 +47,9 @@ const current: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
-      [...registrationInputs, ...decisionInputs, "group:registration", "group:decision"],
+      [...registrationInputs, ...decisionInputs, "group:decision"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -71,12 +63,9 @@ const current: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
       ["field:outcome", "field:closingNote"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -147,12 +136,7 @@ it.each(["case.amendRegistration", "case.correct"] as const)(
         initialAct: act,
       }),
     );
-    if (act === "case.correct") {
-      const mode = document.querySelector<HTMLElement>(
-        '[role="radiogroup"][id="field-group:registration"]',
-      )!;
-      await chooseOption(user, mode, "UPDATE");
-    }
+
     selectFact("policyNumber");
     const claimant = screen.getByRole("textbox", { name: "Policy number" });
     await user.clear(claimant);

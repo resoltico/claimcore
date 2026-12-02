@@ -163,13 +163,10 @@ let private malformed () =
     let ordinary =
         """{"acts":["case.close"],"correction":{"registration":["KEEP"],"decision":["KEEP"]},"history":"NONE","maintenance":{"generation":0,"pauseId":null},"recommended":null}"""
 
-    let missing =
-        """{"acts":["case.correct"],"history":"NONE","maintenance":{"generation":0,"pauseId":null},"recommended":null}"""
-
     for valid in
         [
             """{"acts":["case.close"],"history":"NONE","maintenance":{"generation":0,"pauseId":null},"recommended":"case.close"}"""
-            """{"acts":["case.correct"],"correction":{"registration":["KEEP"],"decision":["KEEP"]},"history":"NONE","maintenance":{"generation":0,"pauseId":null},"recommended":null}"""
+            """{"acts":["case.correct"],"history":"NONE","maintenance":{"generation":0,"pauseId":null},"recommended":null}"""
         ] do
         Expect.isOk
             (Codec.decode
@@ -178,13 +175,13 @@ let private malformed () =
                 (ClaimCore.Tests.AdviceWireFixtures.completeAdviceWire valid |> bytes))
             "The matching complete advice admits"
 
-    for raw in [ ordinary; missing ] do
+    for raw in [ ordinary ] do
         Expect.isError
             (Codec.decode
                 4096
                 ResponseCodecs.caseAdvice
                 (ClaimCore.Tests.AdviceWireFixtures.completeAdviceWire raw |> bytes))
-            "Correction advice is conditional"
+            "Retired group selectors are refused"
 
     Expect.isError
         (Codec.decode 1024 ResponseScalars.date (bytes "\"2026-02-30\""))

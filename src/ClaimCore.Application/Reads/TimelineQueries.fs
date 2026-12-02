@@ -85,7 +85,7 @@ module internal TimelineQueries =
                                 })
                             |> Result.map Outcome.Succeeded
                             |> Result.defaultWith Outcome.Failed
-            | _ -> return QueryResults.unavailable
+            | _ -> return QueryResults.unavailableFor view.Actor
         }
 
     let private readWith

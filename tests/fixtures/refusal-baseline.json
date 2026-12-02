@@ -37,6 +37,21 @@
       "target": null
     },
     {
+      "code": "REQUESTER_NOT_ACTIVE",
+      "action": "AskForAccess",
+      "target": null
+    },
+    {
+      "code": "INVALID_INPUT",
+      "action": "CorrectInput",
+      "issues": [
+        {
+          "field": "claimedAmount",
+          "code": "MONEY_FRACTION_DIGITS"
+        }
+      ]
+    },
+    {
       "code": "NOT_AUTHORIZED",
       "action": "AskForAccess",
       "target": null
@@ -73,11 +88,6 @@
     {
       "code": "CORRECTION_REQUIRES_EXISTING_VALUE",
       "action": "CorrectInput",
-      "target": null
-    },
-    {
-      "code": "CORRECTION_NO_CHANGES",
-      "action": "NoneRequired",
       "target": null
     },
     {
@@ -395,11 +405,6 @@
       ]
     },
     {
-      "code": "WORK_NO_CHANGES",
-      "action": "NoneRequired",
-      "target": null
-    },
-    {
       "code": "ASSIGNEE_UNAVAILABLE",
       "action": "ReviewLatest",
       "target": null
@@ -475,11 +480,6 @@
           "code": "TOO_LONG"
         }
       ]
-    },
-    {
-      "code": "REMINDER_NO_CHANGES",
-      "action": "NoneRequired",
-      "target": null
     },
     {
       "code": "NOT_OFFERED",

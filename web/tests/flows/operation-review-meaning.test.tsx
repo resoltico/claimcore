@@ -41,11 +41,9 @@ const correction: OperationSubmission = {
     expectedRevision: 1,
   },
   inputs: {
-    "group:registration": "UPDATE",
     "field:policyNumber": "KEEP",
     "field:claimedAmount": "12.3400",
     "field:claimedCurrency": "EUR",
-    "group:decision": "KEEP",
   },
 };
 const review: HumanReview = {

@@ -148,6 +148,30 @@ let tests =
     testList
         "digest SMTP transport"
         [
+            testTask "an invalid mailbox fails before relay acceptance" {
+                let smtp =
+                    {
+                        Host = "127.0.0.1"
+                        Port = 1
+                        Tls = DigestSmtpTls.Implicit
+                        Credentials = None
+                        TrustRoot = None
+                        From = MimeKit.MailboxAddress("", "digest@example.test")
+                    }
+
+                let! result =
+                    DigestSmtp.send
+                        smtp
+                        "<recipient@example.test>"
+                        "Synthetic digest"
+                        "Synthetic counts"
+                        CancellationToken.None
+
+                Expect.equal
+                    result
+                    DigestRelayResult.Refused
+                    "Malformed recipient is a definite refusal"
+            }
             testTask "losing the final SMTP response after DATA is uncertain" {
                 do! losesDataAcknowledgement ()
             }

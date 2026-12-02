@@ -37,7 +37,7 @@ let tests =
                         (Error problem)
                         "Search uses the name admission rules")
             testCase
-                "stored text and admitted queries use the same NFKC invariant lowercase rule"
+                "stored text and admitted queries use the same script-aware folding rule"
                 (fun () ->
                     let registration =
                         DomainInputs.registrationWith
@@ -59,7 +59,7 @@ let tests =
 
                     Expect.equal
                         (CaseSearch.text reference [] fields)
-                        "rīga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
+                        "riga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
                         "Only declared searchable values are joined by U+001F"
 
                     Expect.equal
@@ -80,10 +80,10 @@ let tests =
                     for description, expected in
                         [
                             "ＡＢＣ\nالعربية 😀",
-                            "abc\nالعربية 😀\u001frīga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
+                            "abc\nالعربية 😀\u001friga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
                             String.replicate 600 "X",
                             String.replicate 600 "x"
-                            + "\u001frīga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
+                            + "\u001friga%\u001fa_b\\c\u001fcc-55kw-ssj4-8hms-g1bh-73"
                         ] do
                         let described =
                             { fields with
@@ -101,12 +101,48 @@ let tests =
                         Expect.equal
                             (CaseSearch.text reference [] described)
                             expected
-                            "Search keeps descriptor order and exact NFKC text with paragraphs"
+                            "Search keeps descriptor order and script-aware searchable text with paragraphs"
 
                     Expect.equal
                         (CaseSearchText.parse "ＲĪＧＡ" |> admitted |> CaseSearchText.value)
-                        "rīga"
+                        "riga"
                         "Full-width Latin and Latvian case normalize independently of current culture")
+            testCase
+                "search folds Latin, Greek and Cyrillic accents and preserves other marks"
+                (fun () ->
+                    for authored, expected in
+                        [
+                            "Bērziņš", "berzins"
+                            "Café", "cafe"
+                            "Σίσυφος", "σισυφοσ"
+                            "Straße", "strasse"
+                            "Æ Œ Ø Đ Ł Ð Þ ı", "ae oe o d l d th i"
+                            "Йог", "иог"
+                            "が", "が"
+                            "한글", "한글"
+                            "عَرَبِيّ", "عَرَبِيّ"
+                            "क़", "क़"
+                        ] do
+                        Expect.equal (TextSearch.normalize authored) expected authored
+
+                    Expect.notEqual
+                        (TextSearch.normalize "か")
+                        (TextSearch.normalize "が")
+                        "Kana voicing")
+            testCase
+                "only reference-shaped search text with wrong check digits gets a notice"
+                (fun () ->
+                    Expect.isTrue
+                        (CaseReference.hasWrongCheckDigits "CC-7K3M-Q8T2-PW6D-X9HR-48")
+                        "Mistyped check digits"
+
+                    Expect.isFalse
+                        (CaseReference.hasWrongCheckDigits "CC-7K3M-Q8T2-PW6D-X9HR-49")
+                        "Valid reference"
+
+                    Expect.isFalse
+                        (CaseReference.hasWrongCheckDigits "CC-7K3M")
+                        "Partial reference is ordinary search text")
             testCase "range admission identifies each upper field" (fun () ->
                 let date raw = CalendarDate.parse raw |> admitted
 
@@ -159,7 +195,7 @@ let tests =
                         Lifecycle.Active
                         (Some CaseStatus.Opened)
                         (Some CaseProgress.Decided)
-                        (Some "rīga\u001finsurer\u001fcc-55kw-ssj4-8hms-g1bh-73"))
+                        (Some "riga\u001finsurer\u001fcc-55kw-ssj4-8hms-g1bh-73"))
                     "Every selected facet and text matches"
 
                 Expect.isFalse
@@ -168,7 +204,7 @@ let tests =
                         Lifecycle.Voided
                         (Some CaseStatus.Opened)
                         (Some CaseProgress.Decided)
-                        (Some "rīga"))
+                        (Some "riga"))
                     "A lifecycle miss is not hidden by matching text"
 
                 Expect.isFalse
@@ -177,7 +213,7 @@ let tests =
                         Lifecycle.Active
                         (Some CaseStatus.Closed)
                         (Some CaseProgress.Decided)
-                        (Some "rīga"))
+                        (Some "riga"))
                     "Status is independent"
 
                 Expect.isFalse
@@ -186,7 +222,7 @@ let tests =
                         Lifecycle.Active
                         (Some CaseStatus.Opened)
                         (Some CaseProgress.Paid)
-                        (Some "rīga"))
+                        (Some "riga"))
                     "Progress is independent"
 
                 Expect.isTrue

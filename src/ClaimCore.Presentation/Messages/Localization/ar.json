@@ -52,8 +52,9 @@
     "source": "72ab98b5f222"
   },
   "diagnostic.NO_CHANGES": {
-    "text": "يستخدم هذا الحساب هوية تسجيل الدخول هذه بالفعل.",
-    "source": "f185cbe05a8f"
+    "text": "غيّر قيمة واحدة على الأقل.",
+    "source": "819e0906065e",
+    "machineMade": true
   },
   "notice.changesOwnSignInIdentity": {
     "text": "لن تتمكّن من فتح هذا الحساب بتسجيل الدخول باستخدام هويتك الحالية.",
@@ -88,8 +89,9 @@
     "source": "17b6161410d5"
   },
   "task.case.decide.meaning": {
-    "text": "تسجيل أو استبدال المبلغ والعملة المقررين. لا يرسل ذلك أموالًا.",
-    "source": "17d0f005a684"
+    "text": "سجّل تاريخ القرار والمبلغ المستحق. لا يؤدي هذا الإجراء إلى تحويل الأموال.",
+    "source": "d2bc13447440",
+    "machineMade": true
   },
   "task.people.disable.label": {
     "text": "تعطيل الحساب",
@@ -432,10 +434,6 @@
     "text": "أحرف التحكم غير مسموحة.",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "اختر تصحيحًا واحدًا على الأقل يغير الملف.",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "يمكن للتصحيح استبدال أو مسح قيمة مسجّلة بالفعل في هذا الملف فقط.",
     "source": "50abf836badc"
@@ -489,8 +487,9 @@
     "source": "a60aa3e9de29"
   },
   "diagnostic.NOT_AUTHORIZED": {
-    "text": "لإجراء هذا التغيير تحتاج إلى دور {required}. اطلبه من أحد المالكين.",
-    "source": "65cd70b67bcc"
+    "text": "تحتاج إلى دور {required} لاستخدام هذه الميزة. اطلب من المالك منحك حق الوصول.",
+    "source": "b1b6fc7322fa",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_REQUIRED": {
     "text": "استخدم UUID بالإصدار 7 يُنشأ عند إرسال التغيير.",
@@ -516,10 +515,6 @@
   "diagnostic.REMINDER_ID_REQUIRED": {
     "text": "استخدم معرف UUID غير فارغ للتذكير.",
     "source": "6909c3db0033"
-  },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "يجب أن يغير تحديث التذكير الإجراء أو التاريخ.",
-    "source": "3ebb87d06f00"
   },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "هذا العنصر غير موجود أو ليس لديك صلاحية الوصول إليه.",
@@ -548,10 +543,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "حدد قيمة واحدة على الأقل لتحديثها أو مسحها.",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "لن تتغير أي قيمة في عمل الملف.",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "عمل غير نشط",
@@ -4138,8 +4129,9 @@
     "source": "838b9cde3f52"
   },
   "diagnostic.EMAIL_ADDRESS_INVALID": {
-    "text": "أدخل عنوان بريد إلكتروني بعلامة @ واحدة ونقطة في النطاق.",
-    "source": "a768ac9fcda4"
+    "text": "أدخل عنوان بريد إلكتروني من دون اسم عرض أو مسافات، مثل name@example.org.",
+    "source": "3a947ce8b15f",
+    "machineMade": true
   },
   "digestCount.OVERDUE_DEADLINES.line": {
     "text": "المواعيد النهائية المتأخرة — {count}",
@@ -4398,7 +4390,7 @@
     "text": "لم تُسجّل تفاصيل العمل.",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "تغيير قرار الدفع",
     "source": "4236683d2784"
   },
@@ -4602,7 +4594,7 @@
     "text": "تسجيل الدفعة",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "تغيير القرار",
     "source": "a77099b9ff99"
   },
@@ -5034,14 +5026,34 @@
     "source": "ca1844969742",
     "machineMade": true
   },
-  "label.review.noAssignmentChange": {
-    "text": "ستظل تعيينات الأدوار كما هي.",
-    "source": "a7cb890e5f37",
-    "machineMade": true
-  },
   "label.review.recordedNoAssignmentChange": {
     "text": "سُجّل الطلب. وظلت تعيينات الأدوار كما هي.",
     "source": "477f33873008",
+    "machineMade": true
+  },
+  "diagnostic.MONEY_FRACTION_DIGITS": {
+    "text": "الحد الأقصى للخانات العشرية في هذه العملة هو {maximumFractionalDigits}.",
+    "source": "a9312fc3c10e",
+    "machineMade": true
+  },
+  "diagnostic.REQUESTER_NOT_ACTIVE": {
+    "text": "{state}.",
+    "source": "b862d3415e86",
+    "machineMade": true
+  },
+  "notice.caseReferenceCheckDigits": {
+    "text": "تحقّق من آخر رقمين في مرجع الملف.",
+    "source": "80fdd75fbcb3",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.meaning": {
+    "text": "غيّر البيانات المحددة لقرار الدفع المسجّل. تبقى القيم التي لم تدخلها كما سُجّلت.",
+    "source": "0cbab19b7fbd",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.done": {
+    "text": "تم تغيير قرار الدفع.",
+    "source": "b853b9393650",
     "machineMade": true
   }
 }

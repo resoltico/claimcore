@@ -25,6 +25,7 @@ export const caseListData = (exactReference: ExactCaseReference | null) =>
           offers: [],
           basis: workBasis,
           exactReference,
+          wrongReferenceCheckDigits: false,
           authorizedScopeEmpty: exactReference === null,
           viewCounts: [],
         },

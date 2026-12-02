@@ -244,24 +244,16 @@ let tests =
                         (issues
                          |> List.exists (fun issue -> issue.Violation = Violation.FutureDate))
                         "A different date is a current assertion")
-            testCase
-                "an empty update is malformed even when the reviewed version is stale"
-                (fun () ->
-                    let state = family ()
+            testCase "an empty update still checks the reviewed version" (fun () ->
+                let state = family ()
 
-                    let issues =
-                        Amend.decide
-                            (context 2)
-                            environment
-                            (Some(DecisionFacts.fromReplay state))
-                            (Binding.Case(target state, Revision.zero))
-                            InputMap.empty
-                        |> expectInputs
-
-                    Expect.equal
-                        issues.Head.Violation
-                        Violation.UpdateRequired
-                        "The intended admission rule is exercised")
+                Amend.decide
+                    (context 2)
+                    environment
+                    (Some(DecisionFacts.fromReplay state))
+                    (Binding.Case(target state, Revision.zero))
+                    InputMap.empty
+                |> expectRefusal (Refusal.revisionConflict state.Case.Revision))
             testCase
                 "optional narrative and identifiers share ordinary keep and clear semantics"
                 (fun () ->

@@ -139,6 +139,69 @@ type Availability =
         Recommendation: int option
     }
 
+/// Compare effective values with the current facts, independent of sequence and version stamps.
+module internal TaskChanges =
+    let requireEffect changed =
+        if changed then Ok() else Error Refusal.NoChanges
+
+    let private check changesValue changes =
+        requireEffect (List.exists changesValue changes)
+        |> Result.map (fun () -> changes)
+        |> Result.mapError Rejection.ofRefusal
+
+    let private differs id parse current value =
+        parse id
+        |> Option.bind (fun id -> Map.tryFind id current)
+        |> Option.forall (fun (part: AcceptedPart<_>) -> part.Value <> value)
+
+    let family (before: DecisionFacts option) (changes: PartChange list) =
+        let changesValue change =
+            match before with
+            | None -> true
+            | Some state ->
+                match change.Value with
+                | PartValue.Case case ->
+                    let prior = state.Case.Value
+
+                    case.Lifecycle <> prior.Lifecycle
+                    || case.Handling <> prior.Handling
+                    || case.Content <> prior.Content
+                | PartValue.Work work ->
+                    let prior =
+                        state.Work |> Option.bind _.Value |> Option.defaultValue CaseWork.empty
+
+                    let next = defaultArg work CaseWork.empty
+                    next <> prior
+                | PartValue.Payment payment ->
+                    differs change.PartId OperationId.create state.Payments payment
+                | PartValue.Reminder reminder ->
+                    differs change.PartId ReminderId.create state.Reminders reminder
+                | PartValue.Attachment attachment ->
+                    differs change.PartId AttachmentId.create state.Attachments attachment
+                | PartValue.Party party -> differs change.PartId PartyId.create state.Parties party
+                | PartValue.Link link -> differs change.PartId LinkId.create state.Links link
+                | PartValue.Note note ->
+                    NoteId.create change.PartId
+                    |> Option.bind (fun id -> Map.tryFind id state.Notes)
+                    |> Option.forall (fun prior -> prior.Value.Removed <> note.Removed)
+                | PartValue.Person _ -> true
+
+        check changesValue changes
+
+    let person (before: Person option) (changes: PartChange list) =
+        let changesValue change =
+            match before, change.Value with
+            | Some state, PartValue.Person person ->
+                person.Enabled <> state.Actor.Enabled
+                || person.Profile <> state.Profile
+                || (person.Principal |> Option.exists ((<>) state.Actor.Principal))
+                || (person.Grants
+                    |> List.exists (fun assignment ->
+                        Map.containsKey assignment.Grant state.Grants <> assignment.Active))
+            | _ -> true
+
+        check changesValue changes
+
 [<NoEquality; NoComparison>]
 type FamilyTask =
     {
@@ -152,7 +215,7 @@ type FamilyTask =
                 -> Map<NoteId, NoteValue>
                 -> PartChange list
                 -> Result<DescribedPart list, RecordViolation>
-        Decide:
+        Plan:
             TaskContext
                 -> FamilyEnvironment
                 -> DecisionFacts option
@@ -167,6 +230,10 @@ type FamilyTask =
                 -> InputMap
                 -> Result<PartChange list, Rejection>
     }
+
+    member this.Decide context environment state binding inputs =
+        this.Plan context environment state binding inputs
+        |> Result.bind (TaskChanges.family state)
 
 [<NoComparison>]
 type AdmittedOpening =
@@ -215,7 +282,7 @@ type PersonTask =
         Availability: PersonEnvironment -> Person option -> Binding -> Availability
         DecisionFactsAvailable: Person option -> Binding -> bool
         Describe: Person option -> PartChange list -> Result<DescribedPart list, RecordViolation>
-        Decide:
+        Plan:
             TaskContext
                 -> PersonEnvironment
                 -> Person option
@@ -230,6 +297,10 @@ type PersonTask =
                 -> InputMap
                 -> Result<PartChange list, Rejection>
     }
+
+    member this.Decide context environment state binding inputs =
+        this.Plan context environment state binding inputs
+        |> Result.bind (TaskChanges.person state)
 
 namespace ClaimCore.Domain.Tasks
 

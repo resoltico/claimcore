@@ -22,8 +22,16 @@ let declaration =
 type private Command = { Enabled: bool }
 let check (_: InputMap) = []
 
-let availability environment state binding =
-    PersonRules.availability declaration environment state binding
+let availability environment (state: Person option) binding =
+    let offered = PersonRules.availability declaration environment state binding
+
+    if state |> Option.exists (fun person -> person.Actor.Enabled) then
+        { offered with
+            Applicable = false
+            Blocked = offered.Blocked |> Option.orElse (Some Refusal.NoChanges)
+        }
+    else
+        offered
 
 let decide context environment (state: Person option) binding (_: InputMap) =
     PersonRules.admit
@@ -48,7 +56,7 @@ let task =
                 fun principal access _ -> PersonRules.permissionFor declaration principal access
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decide
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.person

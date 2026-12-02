@@ -68,7 +68,10 @@ module ScreenEntries =
                             match value field.Field, value currency with
                             | Some(CaseFieldValue.Business(Admitted.Amount amount)),
                               Some(CaseFieldValue.Business(Admitted.Currency code)) ->
-                                PresentedValue.money (Money.create amount code)
+                                Money.create amount code
+                                |> Result.defaultWith (fun _ ->
+                                    invalidOp "Invalid presented money precision.")
+                                |> PresentedValue.money
                             | None, None -> absent
                             | _ -> invalidOp "A presented money pair must be complete."
                         | None ->

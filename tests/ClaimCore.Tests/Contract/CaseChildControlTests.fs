@@ -41,7 +41,6 @@ let private read () =
     let advice =
         CaseAdvice.create
             [ (TaskId.ofLiteral "case.removePayment") ]
-            None
             HistoryAccess.None
             ((Inputs.caseAdvice snapshot.State).Blocked
              |> List.filter (fun item -> item.Act <> (TaskId.ofLiteral "case.removePayment")))
@@ -149,7 +148,6 @@ let tests =
                     let advice =
                         CaseAdvice.create
                             [ (TaskId.ofLiteral "case.recordPayment") ]
-                            None
                             HistoryAccess.None
                             ((Inputs.caseAdvice value.Snapshot.State).Blocked
                              |> List.filter (fun item ->

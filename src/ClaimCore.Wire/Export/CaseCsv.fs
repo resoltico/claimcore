@@ -49,6 +49,22 @@ module CaseCsv =
                 Some(row.Attention |> List.map CaseAttention.token |> String.concat ";"))
             column "claimants" (parties PartyRole.Claimant)
             column "insurers" (parties PartyRole.Insurer)
+            column "policyNumber" (fun row ->
+                CaseState.fields row.State
+                |> Option.bind _.PolicyNumber
+                |> Option.map Identifier.format)
+            column "insurerClaimReference" (fun row ->
+                CaseState.fields row.State
+                |> Option.bind _.InsurerClaimReference
+                |> Option.map Identifier.format)
+            column "incidentDate" (fun row ->
+                CaseState.fields row.State
+                |> Option.bind _.IncidentDate
+                |> Option.map CalendarDate.format)
+            column "incidentCountry" (fun row ->
+                CaseState.fields row.State
+                |> Option.bind _.IncidentCountry
+                |> Option.map CountryCode.format)
             column "registeredOn" (fun row -> Some(CalendarDate.format row.Grouping.RegisteredOn))
             column "receivedOn" (fun row ->
                 row.Grouping.ReceivedOn |> Option.map CalendarDate.format)

@@ -28,8 +28,7 @@ type ConfirmationTarget =
 
 module ConfirmationTarget =
     // A quoted JSON spelling contains at most six characters per UTF-16 code unit plus quotes.
-    let maximumPrincipalTextCharacters =
-        6 * PrincipalKey.MaximumHumanSubjectCharacters + 2
+    let maximumPrincipalTextCharacters = 6 * PrincipalKey.MaximumSignInIdCharacters + 2
 
     let principal (subject: string) =
         // A leading quote distinguishes the quoted form from every verbatim spelling.

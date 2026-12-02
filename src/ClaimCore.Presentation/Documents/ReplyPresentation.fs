@@ -38,8 +38,6 @@ module RequesterAction =
 module Refusals =
     let private caseAction =
         function
-        | CaseRefusal.CorrectionNoChanges
-        | CaseRefusal.WorkNoChanges -> RecommendedAction.NoneRequired
         | CaseRefusal.SelfLink
         | CaseRefusal.DuplicateLink
         | CaseRefusal.LinkLimitReached
@@ -55,7 +53,7 @@ module Refusals =
         | Refusal.InvalidInput _
         | Refusal.CaseDateRange _
         | Refusal.OperationIdOutOfWindow _ -> RecommendedAction.CorrectInput
-        | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _) ->
+        | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _ | AccessRefusal.RequesterNotActive _) ->
             RecommendedAction.AskForAccess
         | Refusal.Case value -> caseAction value
         | Refusal.AttachmentDuplicate _
@@ -66,8 +64,7 @@ module Refusals =
         | Refusal.OperationClockUnavailable _
         | Refusal.IdempotencyConflict -> RecommendedAction.StopAndInvestigate
         | Refusal.AttachmentPreviewUnavailable
-        | Refusal.Reminder ReminderRuleRefusal.NoChanges
-        | Refusal.People PeopleRefusal.NoChanges -> RecommendedAction.NoneRequired
+        | Refusal.NoChanges -> RecommendedAction.NoneRequired
         | Refusal.People(PeopleRefusal.HumanPrincipalRequired | PeopleRefusal.RoleScopeNotApplicable | PeopleRefusal.IdentityReserved) ->
             RecommendedAction.CorrectInput
         | Refusal.People PeopleRefusal.ActorChanged -> RecommendedAction.RefreshPrecondition

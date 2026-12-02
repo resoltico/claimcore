@@ -38,7 +38,10 @@ module internal AccessRequestQueries =
                                                 Scope.Installation
                                         )
                                     then
-                                        return unavailable
+                                        return
+                                            Outcome.Rejected(
+                                                unauthorizedFor actor Capability.ManageAccess
+                                            )
                                     elif not (validLimit request.Limit) then
                                         return invalidLimit ()
                                     else
@@ -192,7 +195,7 @@ module internal AccessRequestQueries =
                                     then
                                         return
                                             Verdict.Refuse(
-                                                Refusal.Access AccessRefusal.ResourceUnavailable
+                                                unauthorizedFor actor Capability.ManageAccess
                                             )
                                     else
                                         match

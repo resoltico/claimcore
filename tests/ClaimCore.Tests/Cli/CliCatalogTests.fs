@@ -99,10 +99,8 @@ let private replacement () =
                 operationId
                 "--expected-revision"
                 "1"
-                "--registration"
-                "UPDATE"
-                "--decision"
-                "KEEP"
+
+
                 "--dry-run"
             ]
             @ registration

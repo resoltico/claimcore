@@ -180,8 +180,7 @@ let tests =
                                 "CC-WC4H-91H4-FRDA-133J-05"
                                 "--expected-revision"
                                 "7"
-                                "--registration"
-                                "update"
+
                                 "--clear-policy-number"
                                 "--insurer-claim-reference"
                                 "Edited insurer reference"
@@ -194,8 +193,7 @@ let tests =
                         value.Inputs.Values
                         (Map.ofList
                             [
-                                TaskInputId.Target(InputTarget.Group RecordGroup.Registration),
-                                InputValue.Text "UPDATE"
+
                                 TaskInputId.Target(InputTarget.Group RecordGroup.Decision),
                                 InputValue.Text "CLEAR"
                                 TaskInputId.Target(InputTarget.Field BusinessField.PolicyNumber),
@@ -294,8 +292,7 @@ let tests =
                                 "CC-WC4H-91H4-FRDA-133J-05"
                                 "--expected-revision"
                                 "1"
-                                "--decision"
-                                "keep"
+
                                 "--payable-amount"
                                 "10"
                             ]

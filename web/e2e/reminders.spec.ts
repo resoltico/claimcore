@@ -14,7 +14,6 @@ import { prefixedInputs } from "../tests/support/submission-inputs";
 import type { ResponseFor } from "@contracts/client";
 import { expectCaseReadsSettled } from "./case-readiness";
 import { operationId as mintOperationId } from "../src/operation/operationId";
-import { chooseChoice } from "./workspace-navigation";
 import { freshLoginWorkflowTimeout } from "./admission-window";
 import { registration } from "../tests/support/inputs";
 import { seedPresentation, selectLanguage, ui } from "./localization-support";
@@ -482,7 +481,6 @@ test("paid description correction preserves payment, then a closed case accepts 
   }
   await page.reload();
   await startAct(page, "case.correct", "en");
-  await chooseChoice(page, "group:registration", "UPDATE");
   await page.locator('input[data-selects-fields~="incidentDescription"]').check();
   const description = "Paid case description\nNo new payment assertion.";
   await fillBusinessField(page, "incidentDescription", description);
@@ -494,9 +492,7 @@ test("paid description correction preserves payment, then a closed case accepts 
   expect(requested).toMatchObject({
     task: "case.correct",
     inputs: {
-      "group:registration": "UPDATE",
       "field:incidentDescription": description,
-      "group:decision": "KEEP",
     },
   });
   await recordReviewed(page);

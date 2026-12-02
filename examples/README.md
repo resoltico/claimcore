@@ -19,6 +19,9 @@ claimcore call < examples/05-reopen.json
 claimcore call < examples/06-revise-decision.json
 ```
 
+The sixth call changes the recorded decision. Its omitted basis stays as recorded. Include
+`"field:decisionBasis": null` to clear it.
+
 Each successful change returns ACCEPTED and exit 0. Check each reply before sending the next input. A correlated NOT_SENT preparation failure means the intended operation has not been dispatched. The case ends at version 6, open, with EUR 750 paid against EUR 800 payable. No money is transferred or refunded. Structured calls carry the task, binding and declared input-token map. Creation has no target in its
 binding. ClaimCore assigns the permanent reference. The sample policy number is a searchable business fact. Payment changes update case totals
 and a payment record, so history can contain more entries than case versions. Human verbs use the same contract; after step

@@ -26,11 +26,10 @@ export const current: CurrentCase = {
         target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
         expectedRevision: 4,
       },
-      { "group:registration": "KEEP", "group:decision": "KEEP" },
+      {},
       [],
       {
-        "group:registration": ["KEEP", "UPDATE"],
-        "group:decision": ["KEEP", "UPDATE", "CLEAR"],
+        "group:decision": ["CLEAR"],
       },
     ),
     operationAffordance(
@@ -40,11 +39,10 @@ export const current: CurrentCase = {
         target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
         expectedRevision: 4,
       },
-      { "group:registration": "KEEP", "group:decision": "KEEP" },
+      {},
       [],
       {
-        "group:registration": ["KEEP", "UPDATE"],
-        "group:decision": ["KEEP", "UPDATE", "CLEAR"],
+        "group:decision": ["CLEAR"],
       },
     ),
     operationAffordance(
@@ -54,11 +52,10 @@ export const current: CurrentCase = {
         target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
         expectedRevision: 4,
       },
-      { "group:registration": "KEEP", "group:decision": "KEEP" },
+      {},
       [],
       {
-        "group:registration": ["KEEP", "UPDATE"],
-        "group:decision": ["KEEP", "UPDATE", "CLEAR"],
+        "group:decision": ["CLEAR"],
       },
     ),
   ],

@@ -33,15 +33,7 @@ let private caseRead () =
             })
 
     let advice =
-        CaseAdvice.create
-            [ (TaskId.ofLiteral "case.correct") ]
-            (Some
-                {
-                    Registration = [ CorrectionGroupAction.Keep; CorrectionGroupAction.Update ]
-                    Decision = [ CorrectionGroupAction.Keep; CorrectionGroupAction.Update ]
-                })
-            HistoryAccess.None
-            blocked
+        CaseAdvice.create [ (TaskId.ofLiteral "case.correct") ] HistoryAccess.None blocked
         |> Result.defaultWith failtest
 
     { original with

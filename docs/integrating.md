@@ -22,6 +22,20 @@ pattern. Its supported syntax is deliberately finite; it does not translate arbi
 The browser and CLI admit response bytes before applying the endpoint structure. Timestamp strings
 retain their precision.
 
+`case.decide` records the first payment decision on an open case. Use `case.reviseDecision` for
+an existing decision. For `case.correct`, authored fields select the affected group. Use
+`group:decision` with `CLEAR` to remove a decision and omit its fields in that request. Values
+omitted from an update remain recorded, and `null` clears a clearable value. An update that leaves
+all values as recorded returns `NO_CHANGES` without an accepted operation.
+
+Case list replies and Cases CSV include the policy number and insurer claim reference. CSV also
+includes incident date and country. Search folds accents in Latin, Greek and Cyrillic. A reference
+with invalid check digits adds a notice to the search results.
+
+Actor endpoints can return `REQUESTER_NOT_ACTIVE` with the requester state. Area access refusals
+use `NOT_AUTHORIZED`. A missing item and an item outside the caller’s access return the same
+`RESOURCE_UNAVAILABLE` reply. An ended browser session returns HTTP 401 before antiforgery validation.
+
 ## HTTP admission
 
 Use matching server, Web and CLI builds and regenerate API consumers from the current OpenAPI

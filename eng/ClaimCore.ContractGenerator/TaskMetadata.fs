@@ -9,20 +9,13 @@ open ClaimCore.Wire
 /// Emit declaration metadata for generic client acquisition.
 module TaskMetadata =
     let internal declarationSource () =
-        let input declarations (value: TaskInputDeclaration) =
+        let input (value: TaskInputDeclaration) =
             {|
                 id = TaskInputId.token value.Input
                 mode = TaskInputMode.token value.Mode
                 source = InputSource.token value.Source
                 clearable = value.Clearable
                 fixedSeed = SubmissionDeclarations.fixedSeed value
-                activeWhen =
-                    SubmissionDeclarations.activation declarations value
-                    |> Option.map (fun (input, selected) ->
-                        {|
-                            input = TaskInputId.token input
-                            value = selected
-                        |})
                 atom = string value.Atom |> _.ToUpperInvariant()
                 multiple = value.Multiple
                 retention = InputRetention.token value.Retention
@@ -149,7 +142,7 @@ module TaskMetadata =
 
                         TaskInputId.token key, atom)
                     |> Map.ofList
-                inputs = inputs |> List.map (input inputs)
+                inputs = inputs |> List.map input
                 collections =
                     collections
                     |> List.map (fun (collection: TaskCollectionDeclaration) ->
@@ -170,7 +163,7 @@ module TaskMetadata =
                                 |> List.map (fun (input, value) ->
                                     TaskInputId.token input, atom value)
                                 |> Map.ofList
-                            inputs = collection.Inputs |> List.map (input collection.Inputs)
+                            inputs = collection.Inputs |> List.map input
                         |})
             |}
 

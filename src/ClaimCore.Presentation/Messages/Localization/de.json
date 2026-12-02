@@ -432,10 +432,6 @@
     "text": "Steuerzeichen sind nicht erlaubt.",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "Wählen Sie mindestens eine Berichtigung, die den Fall ändert.",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "Eine Korrektur kann nur einen bereits in diesem Fall erfassten Wert ersetzen oder entfernen.",
     "source": "50abf836badc"
@@ -517,10 +513,6 @@
     "text": "Verwenden Sie eine nicht leere Wiedervorlages-UUID.",
     "source": "6909c3db0033"
   },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "Die Aktualisierung muss die Aufgabe oder das Datum der Wiedervorlage ändern.",
-    "source": "3ebb87d06f00"
-  },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "Dieses Element existiert nicht oder Sie haben keinen Zugriff darauf.",
     "source": "cca0cfa8f6ae"
@@ -548,10 +540,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "Wählen Sie mindestens einen Wert zum Aktualisieren oder Entfernen.",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "Kein Wert der Fallbearbeitung würde sich ändern.",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "Inaktive Bearbeitung",
@@ -4263,7 +4251,7 @@
     "text": "Es sind keine Bearbeitungsdetails erfasst.",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "Zahlungsentscheidung ändern",
     "source": "4236683d2784"
   },
@@ -4467,7 +4455,7 @@
     "text": "Zahlung erfassen",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "Entscheidung ändern",
     "source": "a77099b9ff99"
   },
@@ -5032,11 +5020,6 @@
   "label.review.accessUnavailable": {
     "text": "Nicht verfügbar",
     "source": "ca1844969742",
-    "machineMade": true
-  },
-  "label.review.noAssignmentChange": {
-    "text": "Die Rollenzuweisungen bleiben unverändert.",
-    "source": "a7cb890e5f37",
     "machineMade": true
   },
   "label.review.recordedNoAssignmentChange": {

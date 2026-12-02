@@ -265,8 +265,8 @@ export const paidCase = async (page: Page, status: "OPENED" | "CLOSED") => {
 export const chooseGroups = async (page: Page, modes: Modes, language: "en" | "lv" | "ar") => {
   await selectLanguage(page, language);
   await startAct(page, "case.correct", language);
-  for (const group of ["registration", "decision"] as const) {
-    await chooseChoice(page, `group:${group}`, modes[group]);
+  if (modes.decision === "CLEAR") {
+    await chooseChoice(page, "group:decision", "CLEAR");
   }
   const replacements = {
     registration: {

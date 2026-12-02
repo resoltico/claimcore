@@ -133,7 +133,7 @@ let tests =
                     (Some(DecisionFacts.fromReplay state))
                     (reminderBinding state id Revision.first)
                     (planInputs "Request photographs" "2026-11-16")
-                |> expectRefusal (Refusal.Reminder ReminderRuleRefusal.NoChanges))
+                |> expectRefusal (Refusal.NoChanges))
             testCase "availability selects the reminder named by the binding" (fun () ->
                 let state, id = reminder ()
 

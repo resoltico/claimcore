@@ -172,6 +172,7 @@ let reference value =
 
 let money amount currency =
     Money.create (Amount.parse amount |> accepted) (Currency.parse currency |> accepted)
+    |> accepted
 
 let private admitGroup values create =
     values

@@ -115,6 +115,7 @@ module internal DisclosureReads =
         | Refusal.IdempotencyConflict
         | Refusal.AttachmentCapacityReached
         | Refusal.AttachmentPreviewUnavailable
+        | Refusal.NoChanges
         | Refusal.InvalidCursor
         | Refusal.TraversalChanged
         | Refusal.CaseDateRange _
@@ -419,7 +420,11 @@ module internal DisclosureReads =
                                                 return Outcome.Succeeded content, Some disclosure
                                     | _ ->
                                         return
-                                            QueryResults.unavailable,
+                                            Outcome.Rejected(
+                                                QueryResults.unauthorizedFor
+                                                    view
+                                                    Capability.ReadDisclosureTrail
+                                            ),
                                             refused services.Principal view DisclosureKind.TrailRead
                                 }
                     }

@@ -52,17 +52,6 @@ module internal DigestSmtp =
         (ct: CancellationToken)
         =
         task {
-            use message =
-                new MimeMessage(Subject = subject, Body = new TextPart("plain", Text = body))
-
-            message.From.Add(configuration.From.Clone())
-
-            let recipient =
-                DigestMailbox.parse recipient
-                |> Option.defaultWith (fun () -> raise (FormatException("Invalid digest mailbox.")))
-
-            message.To.Add recipient
-
             let secure =
                 match configuration.Tls with
                 | DigestSmtpTls.Implicit -> SecureSocketOptions.SslOnConnect
@@ -72,6 +61,18 @@ module internal DigestSmtp =
             let mutable submitting = false
 
             try
+                use message =
+                    new MimeMessage(Subject = subject, Body = new TextPart("plain", Text = body))
+
+                message.From.Add(configuration.From.Clone())
+
+                let recipient =
+                    DigestMailbox.parse recipient
+                    |> Option.defaultWith (fun () ->
+                        raise (FormatException("Invalid digest mailbox.")))
+
+                message.To.Add recipient
+
                 do!
                     measure "greeting" (fun () ->
                         task {

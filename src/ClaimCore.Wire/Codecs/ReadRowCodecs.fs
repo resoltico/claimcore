@@ -92,8 +92,22 @@ module internal ReadRowCodecs =
         |> fieldMapWithPresence
 
     let private facts =
-        (record (fun parties -> { CaseSummaryFacts.Parties = parties }))
+        let identifier =
+            parsed Identifier.parse Identifier.format (boundedText 1 Identifier.MaximumCharacters)
+
+        (record (fun parties policyNumber insurerClaimReference incidentDate incidentCountry ->
+            {
+                CaseSummaryFacts.Parties = parties
+                PolicyNumber = policyNumber
+                InsurerClaimReference = insurerClaimReference
+                IncidentDate = incidentDate
+                IncidentCountry = incidentCountry
+            }))
         |> field "parties" (fun (facts: CaseSummaryFacts) -> facts.Parties) partySummary
+        |> field "policyNumber" _.PolicyNumber (nullable identifier)
+        |> field "insurerClaimReference" _.InsurerClaimReference (nullable identifier)
+        |> field "incidentDate" _.IncidentDate (nullable calendarDate)
+        |> field "incidentCountry" _.IncidentCountry (nullable countryCode)
 
     let private grouping =
         (record (fun registered received closed days outcome ->

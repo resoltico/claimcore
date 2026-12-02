@@ -71,7 +71,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decideRetained
             DecisionFactsAvailable = CaseRules.contentAvailable
             Describe = PartDescriptions.family

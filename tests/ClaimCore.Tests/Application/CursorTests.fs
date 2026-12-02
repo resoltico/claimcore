@@ -523,7 +523,7 @@ let private accessRequestBinding () =
         + String.replicate (PrincipalKey.MaximumIssuerCharacters - issuerPrefix.Length) "x"
 
     let principal =
-        PrincipalKey.human issuer (String.replicate PrincipalKey.MaximumHumanSubjectCharacters "\"")
+        PrincipalKey.human issuer (String.replicate PrincipalKey.MaximumSignInIdCharacters "\"")
         |> Result.defaultWith (string >> failtest)
 
     let after =

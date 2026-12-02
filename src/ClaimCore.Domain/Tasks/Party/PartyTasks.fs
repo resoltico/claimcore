@@ -297,7 +297,7 @@ let private editDecision
                      editParse prior (context.Decision.Lifetime = DecisionLifetime.Recorded) values
                      |> Result.bind (fun changed ->
                          if prior = changed then
-                             Error(Refusal.Case CaseRefusal.CorrectionNoChanges)
+                             Error(Refusal.NoChanges)
                          else
                              Ok(Some changed)))
             |> Result.map (fun content ->
@@ -322,7 +322,7 @@ let add =
             Availability =
                 fun environment state binding ->
                     availability addDeclaration environment state binding addGate
-            Decide = addDecision false
+            Plan = addDecision false
             DecideRetained = addDecision true
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.family
@@ -370,7 +370,7 @@ let private edit token removed inputs =
                             |> Option.defaultValue Map.empty
 
                         { offered with Seeds = seeds }
-            Decide = editDecision removed false
+            Plan = editDecision removed false
             DecideRetained = editDecision removed true
             DecisionFactsAvailable = fun _ _ -> true
             Describe = PartDescriptions.family

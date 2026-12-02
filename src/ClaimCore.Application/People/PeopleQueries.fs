@@ -18,7 +18,7 @@ module internal PeopleQueries =
 
     let selectActors installation principal (request: ActorListRequest) actor =
         if not (Access.can principal actor Capability.ReadAccess Scope.Installation) then
-            Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+            Error(unauthorizedFor actor Capability.ReadAccess)
         else
             currentActor principal actor
             |> Result.bind (fun _ ->
@@ -188,7 +188,7 @@ module internal PeopleQueries =
         (target: Actor option)
         =
         if not (Access.can principal actor Capability.ReadAccess Scope.Installation) then
-            Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+            Error(unauthorizedFor actor Capability.ReadAccess)
         else
             match currentActor principal actor, target with
             | Ok _, Some target when ActorId.value target.ActorId = request.ActorId ->
@@ -519,10 +519,9 @@ module internal PeopleQueries =
         (request: PeopleHistoryRequest)
         (target: ActorId option)
         =
-        if
-            not (Access.can principal actor Capability.ReadAccess Scope.Installation)
-            || (request.TargetActorId.IsSome && target.IsNone)
-        then
+        if not (Access.can principal actor Capability.ReadAccess Scope.Installation) then
+            Error(unauthorizedFor actor Capability.ReadAccess)
+        elif request.TargetActorId.IsSome && target.IsNone then
             Error(Refusal.Access AccessRefusal.ResourceUnavailable)
         else
             currentActor principal actor

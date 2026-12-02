@@ -142,7 +142,11 @@ const ChoiceInput = ({ input, errorKey = input.id, ...props }: ControlProps) => 
           : radioOptions
       }
       onChange={(value) => {
-        props.onChange(input.id, value);
+        if (metadata.kind === "GROUP" && value === "") {
+          props.onFieldsChange({}, [input.id]);
+        } else {
+          props.onChange(input.id, value);
+        }
       }}
     >
       <TaskInputHelp metadata={metadata} error={error} control={errorKey} />
@@ -691,30 +695,31 @@ const CollectionRows = ({
 export const TaskInputs = (props: Props) => {
   const inputProps = { ...props, defaults: props.task.defaults };
   const visible = props.task.inputs.filter((input) => permitted(input, props));
-  const groups = visible.filter((input) => taskInput(input.id).kind === "GROUP");
-  const groupNames = new Set(groups.map((input) => taskInput(input.id).group));
-  const ordinary = visible.filter(
-    (input) => taskInput(input.id).kind !== "GROUP" && !groupNames.has(taskInput(input.id).group),
+  const selectors = visible.filter((input) => taskInput(input.id).kind === "GROUP");
+  const sectionName = (input: Input) => taskInput(input.id).group;
+  const currentGroups = props.current?.screen.currentGroups ?? [];
+  const grouped = visible.filter(
+    (input) =>
+      input.mode === "UPDATE" && currentGroups.some((group) => group.group === sectionName(input)),
   );
+  const groups = new Set([...selectors, ...grouped].map(sectionName));
+  const ordinary = visible.filter((input) => !groups.has(sectionName(input)));
   return (
     <>
       <Fields inputs={ordinary} showSections {...inputProps} />
-      {groups.map((group) => {
-        const metadata = taskInput(group.id);
-        const children = visible.filter(
-          (input) =>
-            input !== group &&
-            taskInput(input.id).kind === "FIELD" &&
-            taskInput(input.id).group === metadata.group,
+      {[...groups].map((group) => {
+        const selector = selectors.find((input) => sectionName(input) === group);
+        const fields = visible.filter(
+          (input) => taskInput(input.id).kind === "FIELD" && sectionName(input) === group,
         );
         return (
-          <section className="correction-group" key={group.id}>
-            <InputControl input={group} {...inputProps} />
-            {props.values[group.id] === "UPDATE" ? (
-              <CorrectionInputs group={metadata.group} current={props.current}>
-                <Fields inputs={children} {...inputProps} />
+          <section className="correction-group" key={group}>
+            {selector === undefined ? null : <InputControl input={selector} {...inputProps} />}
+            {fields.length === 0 ? null : (
+              <CorrectionInputs group={group} current={props.current}>
+                <Fields inputs={fields} {...inputProps} />
               </CorrectionInputs>
-            ) : null}
+            )}
           </section>
         );
       })}

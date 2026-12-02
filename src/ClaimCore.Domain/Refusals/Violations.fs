@@ -34,6 +34,7 @@ type Violation =
     | CalendarDateRequired
     | FutureDate
     | DecimalFormat of integerDigits: int * fractionDigits: int
+    | MoneyFractionDigits of maximumFractionalDigits: int
     | CurrencyFormat
     | OperationIdRequired
     | ExpectedRevisionRange

@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
-- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Keep matching earlier software and keys for earlier backups and operation lookups.
+- Report specific owner issuer and sign-in ID errors from initialization and recovery, including a missing origin slash.
+- Refuse a revocation when its stored role assignment could never have been admitted, preserving the ledger for projection recovery.
+- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
+- Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
+- Amounts respect currency minor units. Sign-in IDs and digest addresses have stricter input rules. Attachment names retain usable extensions when the original stem is empty.
+- Actor refusals report inactive account state and area permissions. Ended browser sessions return HTTP 401.
+- Cases and CSV include policy numbers and insurer claim references. CSV includes incident date and country. Search folds accents and reports invalid reference check digits.
 - Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together for typed host failures and exact paths and headers. Omit the representation header on binary reads and CSV.
 - Update [CLI automation](docs/integrating.md#cli-use) for aggregate batch exits, nonzero incomplete output and correlated `NOT_SENT` preparation failures. Read individual frames for request outcomes.
 - For named JSON verbs, read confirmation guidance on stderr. Cancelled consent produces one correlated `NOT_SENT` frame and exits 130.
@@ -11,7 +17,7 @@
 - Use typed CSV and attachment refusal codes for automation. Attachment transfers still require verified delivery metadata. Wrong-method replies include `Allow`.
 - Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
 - Identify payment entries by reference and payment ID before choosing. Review the former entry, replacement and exact per-currency changes.
-- Review effective capabilities before changing roles. Authorized receipts say when the recorded request left assignments unchanged.
+- Review effective capabilities before changing roles. Requests that change no values are refused without recording a version.
 - Review returns focus to a visible heading. Discard confirmation starts at Keep editing, and exact confirmation explains mismatches before submission.
 - Use Try preview for eligible attachments. Cancel a pending transfer in Web. A cancelled upload that may have reached the server can be settled by operation ID.
 - CLI download refuses occupied output paths before sign-in. Downloads verify the selected attachment's bytes before creating an output file.
@@ -20,6 +26,7 @@
 - Readiness requires fresh primary and witness observations within their deadlines. Diagnose each component separately and allow the documented shutdown grace.
 - CSV reserves capacity before buffering, releases storage before delivery and bounds the total write. The streaming TLS profile correlates gateway and host logs.
 - Inspect and preview stale worktree registrations before pruning them after isolated verification. See the [contributing guide](docs/contributing.md#first-checkout).
+- Web builds derive production license checks and notices from pinned npm. Optional Canvas binaries receive the shared license text.
 
 ## [0.25.0] - 2026-11-29
 

@@ -142,7 +142,7 @@ let decide context environment (state: DecisionFacts option) binding inputs =
                     then
                         Error(Refusal.Case CaseRefusal.AssigneeUnavailable)
                     elif after = before then
-                        Error(Refusal.Case CaseRefusal.WorkNoChanges)
+                        Error(Refusal.NoChanges)
                     else
                         let admission =
                             match command.Update.Summary, context.Decision.Lifetime with
@@ -206,7 +206,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decideRetained
             DecisionFactsAvailable = decisionFactsAvailable
             Describe = PartDescriptions.family

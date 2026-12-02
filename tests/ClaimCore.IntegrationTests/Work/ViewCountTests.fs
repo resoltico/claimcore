@@ -222,12 +222,16 @@ let tests =
 
         StoreFixtures.acceptedPeople registered
 
-        for deniedPrincipal in [ denied; principal "unknown" PrincipalKey.human ] do
+        for deniedPrincipal, kind in
+            [
+                denied, RequesterKind.NoRoles
+                principal "unknown" PrincipalKey.human, RequesterKind.NotRegistered
+            ] do
             Expect.equal
                 (Service.workViews
                     (core deniedPrincipal)
                     WorkViewsRequest.overview
                     CancellationToken.None
                  |> get)
-                (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                (Outcome.Rejected(Refusal.Access(AccessRefusal.RequesterNotActive kind)))
                 "No count leaks to a caller without current read people")

@@ -36,6 +36,7 @@ let kindGoldens =
                         Money.create
                             (Amount.parse "100" |> CaseBuilders.accepted)
                             (Currency.parse "EUR" |> CaseBuilders.accepted)
+                        |> CaseBuilders.accepted
                     ),
                     [ [ "100.00 EUR" ]; [ "100,00 EUR" ]; [ "100.00 EUR" ] ]
                     PresentedValue.moneyTotal

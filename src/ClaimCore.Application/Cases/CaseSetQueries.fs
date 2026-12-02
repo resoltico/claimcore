@@ -24,7 +24,7 @@ module internal CaseSetQueries =
         currentActor principal actor
         |> Result.bind (fun actor ->
             match Access.visibility principal actor with
-            | None -> Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+            | None -> Error(unauthorizedFor actor Capability.ReadCase)
             | Some visibility ->
                 CaseListFilter.admit request.Filter
                 |> Result.mapError (function
@@ -120,13 +120,18 @@ module internal CaseSetQueries =
                 LatestTransferDate = latestTransfer
                 State =
                     CaseState.map
-                        (fun _ ->
+                        (fun fields ->
                             {
                                 CaseSummaryFacts.Parties =
                                     Vocabulary.all PartyRole.vocabulary
                                     |> List.map (fun role ->
                                         role, PartyContent.names role parties)
                                     |> Map.ofList
+                                PolicyNumber = Registration.policyNumber fields.Registration
+                                InsurerClaimReference =
+                                    Registration.insurerClaimReference fields.Registration
+                                IncidentDate = Registration.incidentDate fields.Registration
+                                IncidentCountry = Registration.country fields.Registration
                             })
                         record.Snapshot.State
             })
@@ -343,6 +348,11 @@ module internal CaseSetQueries =
                                                                     Items = items
                                                                     ViewCounts = counts
                                                                     ExactReference = exact
+                                                                    WrongReferenceCheckDigits =
+                                                                        request.Filter.Text
+                                                                        |> Option.exists
+                                                                            CaseReference
+                                                                                .hasWrongCheckDigits
                                                                     AuthorizedScopeEmpty =
                                                                         scopeEmpty
                                                                     Offers =

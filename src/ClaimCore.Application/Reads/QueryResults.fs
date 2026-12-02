@@ -41,11 +41,20 @@ module internal QueryResults =
         |> Result.mapError (fun violation ->
             Refusal.invalidInput (InputTarget.Field BusinessField.CaseReference, violation))
 
+    let unavailableFor actor =
+        match AccessView.inactiveRefusal actor with
+        | Some refusal -> Outcome.Rejected refusal
+        | None -> unavailable
+
+    let unauthorizedFor actor capability =
+        AccessView.inactiveRefusal actor
+        |> Option.defaultValue (Refusal.Access(AccessRefusal.NotAuthorized capability))
+
     let currentActor principal actor =
-        if Access.validActor principal actor then
-            Ok actor
-        else
-            Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+        match AccessView.inactiveRefusal actor with
+        | Some refusal -> Error refusal
+        | None when Access.validActor principal actor -> Ok actor
+        | None -> Error(Refusal.Access AccessRefusal.ResourceUnavailable)
 
     let readResult result = result |> Result.defaultWith failure
 

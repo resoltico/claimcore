@@ -111,8 +111,7 @@ let tests =
             testCase "monetary precision is never truncated when a table cannot fit" (fun () ->
                 let columns = [ column "money" "field.claimedAmount.label" Prominence.Primary 0 ]
 
-                let value =
-                    PresentedValue.money (DomainInputs.money "999999999999999999.9999" "EUR")
+                let value = PresentedValue.money (DomainInputs.money "999999999999999999.99" "EUR")
 
                 let output =
                     TextTable.rows
@@ -123,7 +122,7 @@ let tests =
 
                 Expect.equal
                     output
-                    [ "Clai…"; "999,999,999,999,999,999.9999 EUR" ]
+                    [ "Clai…"; "999,999,999,999,999,999.99 EUR" ]
                     "Narrow cards preserve every monetary digit for terminal wrapping"
 
                 let wide =
@@ -135,7 +134,7 @@ let tests =
 
                 Expect.equal
                     wide
-                    [ "999,999,999,999,999,999.9999 EUR" ]
+                    [ "  999,999,999,999,999,999.99 EUR" ]
                     "The reserved maximum width retains the complete amount")
             testCase
                 "redirected Arabic payment identities stay complete at 32 and 100 columns"
@@ -327,16 +326,16 @@ let terminalCells =
                         Expect.equal
                             (ReplyTextFormat.money
                                 (RenderingContext.forLanguage language)
-                                (DomainInputs.money "12345.6789" "EUR"))
-                            "12,345.6789 EUR"
+                                (DomainInputs.money "12345.67" "EUR"))
+                            "12,345.67 EUR"
                             "Canonical fractional text is exact"
 
                     for language in [ "de"; "es" ] do
                         Expect.equal
                             (ReplyTextFormat.money
                                 (RenderingContext.forLanguage language)
-                                (DomainInputs.money "12345.6789" "EUR"))
-                            "12.345,6789 EUR"
+                                (DomainInputs.money "12345.67" "EUR"))
+                            "12.345,67 EUR"
                             "Grouping does not change the amount"
 
                     Expect.equal (TextTable.width "담당자") 6 "Hangul occupies two cells per syllable")

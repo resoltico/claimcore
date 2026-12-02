@@ -52,16 +52,11 @@ module PresentedValueCodecs =
         patternedText 1 maximum pattern None
         |> parsed DecimalTotal.parseSigned DecimalTotal.format
 
-    let internal moneyFields =
-        (record (fun amount currency scale ->
-            {
-                PresentedMoney.Value = Money.create amount currency
-                DisplayScale = scale
-            })
-        : Fields<PresentedMoney, _>)
-        |> field "amount" (fun value -> Money.amount value.Value) amountValue
-        |> field "currency" (fun value -> Money.currencyValue value.Value) currencyValue
-        |> field "displayScale" _.DisplayScale displayScale
+    let private moneyFields =
+        record (fun amount currency scale -> amount, currency, scale)
+        |> field "amount" (fun (value, _, _) -> value) amountValue
+        |> field "currency" (fun (_, value, _) -> value) currencyValue
+        |> field "displayScale" (fun (_, _, scale) -> scale) displayScale
 
     let private totalFields =
         (record (fun amount currency scale ->
@@ -150,11 +145,24 @@ module PresentedValueCodecs =
         tagged
             "PresentedScalar"
             [
-                variant
+                variantResult
                     "MONEY"
-                    PresentedValue.Money
+                    (fun path (amount, currency, scale) ->
+                        Money.create amount currency
+                        |> Result.map (fun value ->
+                            PresentedValue.Money { Value = value; DisplayScale = scale })
+                        |> Result.mapError (fun _ ->
+                            {
+                                Path = path
+                                Reason = "Invalid currency precision."
+                            }))
                     (function
-                    | PresentedValue.Money value -> Some value
+                    | PresentedValue.Money value ->
+                        Some(
+                            Money.amount value.Value,
+                            Money.currencyValue value.Value,
+                            value.DisplayScale
+                        )
                     | _ -> None)
                     moneyFields
                 variant

@@ -26,27 +26,49 @@ let tests =
                         Expect.isNone
                             (Map.tryFind code CurrencyMinorUnits.all)
                             "Unknown and N.A. values prescribe no minimum")
-            testCase
-                "meaningful canonical precision wins over ISO minimum without retaining entered zeros"
-                (fun () ->
-                    for amount, currency, expected in
-                        [
-                            "100.0000", "EUR", 2
-                            "1234.5678", "EUR", 4
-                            "150000.0000", "JPY", 0
-                            "1.2000", "JPY", 1
-                            "0.01", "USD", 2
-                            "1", "BHD", 3
-                            "1.2345", "JPY", 4
-                        ] do
-                        Expect.equal
-                            (Money.displayScale (DomainInputs.money amount currency))
-                            expected
-                            "ISO scale never rounds away accepted meaningful digits"
+            testCase "money rejects fractional digits beyond each currency's minor units" (fun () ->
+                for amount, currency, expected in
+                    [
+                        "100.0000", "EUR", 2
+                        "1234.56", "EUR", 2
+                        "150000.0000", "JPY", 0
+                        "1", "JPY", 0
+                        "0.01", "USD", 2
+                        "1", "BHD", 3
+                        "1.234", "KWD", 3
+                    ] do
+                    Expect.equal
+                        (Money.displayScale (DomainInputs.money amount currency))
+                        expected
+                        "Valid currency scale preserves every accepted digit"
 
-                    for code in [ "EUR"; "JPY"; "BHD" ] do
-                        Expect.equal
-                            (Money.displayScale (DomainInputs.money "100.0000" code))
-                            (Money.displayScale (DomainInputs.money "100" code))
-                            "Trailing-zero input is an independent negative witness against stored decimal scale")
+                let parse amount currency =
+                    MoneyInput.parse
+                        BusinessField.ClaimedAmount
+                        BusinessField.ClaimedCurrency
+                        { Amount = amount; Currency = currency }
+
+                for amount, currency, maximum in
+                    [ "1.234", "EUR", 2; "1.5", "JPY", 0; "0.0001", "EUR", 2 ] do
+                    Expect.equal
+                        (parse amount currency)
+                        (Error
+                            [ BusinessField.ClaimedAmount, Violation.MoneyFractionDigits maximum ])
+                        "The amount issue carries the maximum for its currency"
+
+                Expect.isOk (parse "1.234" "KWD") "Three minor digits are usable"
+
+                Expect.equal
+                    CodeVocabularies.currencies.Length
+                    155
+                    "All offered currencies are covered"
+
+                for code in CodeVocabularies.currencies do
+                    Expect.isOk (parse "1" code) code
+
+                for code in [ "EUR"; "JPY"; "BHD" ] do
+                    Expect.equal
+                        (Money.displayScale (DomainInputs.money "100.0000" code))
+                        (Money.displayScale (DomainInputs.money "100" code))
+                        "Trailing-zero input is an independent negative witness against stored decimal scale")
         ]

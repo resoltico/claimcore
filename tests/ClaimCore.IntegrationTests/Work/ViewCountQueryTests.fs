@@ -333,14 +333,18 @@ let private qualify fixture =
 
         Expect.equal
             denied
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Revocation is enforced by the count read's current authorization snapshot"
 
         let! denied = Service.workViews service WorkViewsRequest.overview token
 
         Expect.equal
             denied
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Revoked access never discloses reminder counts"
     }
 

@@ -315,7 +315,11 @@ let tests =
 
                         Expect.equal
                             blocked
-                            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                            (Outcome.Rejected(
+                                Refusal.Access(
+                                    AccessRefusal.RequesterNotActive RequesterKind.SignInRequired
+                                )
+                            ))
                             "A held bearer cannot disclose its own receipt after the credential cut"
 
                         let! visible = lookup service operation
@@ -662,6 +666,19 @@ let tests =
                             })
 
                         acceptedPeople registered
+
+                        let! granted =
+                            grant
+                                service
+                                (OperationIds.fresh ())
+                                observer
+                                {
+                                    Role = Role.Owner
+                                    Scope = GrantTarget.Installation
+                                }
+                                true
+
+                        acceptedPeople granted
                         let operation = OperationIds.fresh ()
 
                         let! opened =

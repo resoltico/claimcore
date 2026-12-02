@@ -280,6 +280,15 @@ let tests =
                             .Replace("p_format<>14", "p_format<>13")
                         |> Encoding.UTF8.GetBytes))
             testCaseAsync
+                "the earlier attachment-preview format 14 identity refuses without mutation"
+                (let earlier = "claimcore-format-14-attachment-preview-projection"
+
+                 refusedInstallation earlier 14s (fun () ->
+                     File
+                         .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
+                         .Replace(Baseline.identifier, earlier)
+                     |> Encoding.UTF8.GetBytes))
+            testCaseAsync
                 "an earlier development baseline with the same format and a different checksum refuses untouched"
                 (refusedInstallation
                     Baseline.identifier

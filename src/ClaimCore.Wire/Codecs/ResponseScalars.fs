@@ -148,7 +148,11 @@ module ResponseScalars =
         (record Money.create: Fields<Money, _>)
         |> field "amount" Money.amount (parsed Amount.parse Amount.format amount)
         |> field "currency" Money.currencyValue currencyCode
-        |> build
+        |> buildResult (fun path _ ->
+            {
+                Path = path
+                Reason = "Invalid currency precision."
+            })
         |> named "Money"
 
 

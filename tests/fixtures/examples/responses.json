@@ -430,6 +430,14 @@
                   }
                 },
                 {
+                  "act": "case.reviseDecision",
+                  "reason": {
+                    "code": "NOT_AUTHORIZED",
+                    "action": "ASK_FOR_ACCESS",
+                    "required": "DECIDE"
+                  }
+                },
+                {
                   "act": "case.withdrawDecision",
                   "reason": {
                     "code": "NOT_AUTHORIZED",
@@ -616,6 +624,10 @@
                 "revision": 1,
                 "state": {
                   "kind": "ACTIVE",
+                  "policyNumber": null,
+                  "insurerClaimReference": null,
+                  "incidentDate": null,
+                  "incidentCountry": null,
                   "parties": {
                     "CLAIMANT": ["Synthetic claimant"],
                     "INSURER": ["Synthetic insurer"]
@@ -657,6 +669,10 @@
                 "revision": 2,
                 "state": {
                   "kind": "VOIDED",
+                  "policyNumber": null,
+                  "insurerClaimReference": null,
+                  "incidentDate": null,
+                  "incidentCountry": null,
                   "parties": {
                     "CLAIMANT": ["Synthetic claimant"],
                     "INSURER": ["Synthetic insurer"]
@@ -750,6 +766,7 @@
               "businessDate": "2026-01-01",
               "timeZone": "Etc/UTC"
             },
+            "wrongReferenceCheckDigits": false,
             "exactReference": {
               "caseId": "20000000-0000-7000-8000-000000000001",
               "caseReference": "CC-XE9K-MAK4-MB6P-FXMR-33"
@@ -1530,7 +1547,7 @@
                             "incidentDate": "2025-12-28",
                             "receivedDate": "2025-12-29",
                             "incidentCountry": "JP",
-                            "claimedAmount": "1234.5678",
+                            "claimedAmount": "1234.56",
                             "claimedCurrency": "EUR",
                             "incidentDescription": "Changed narrative",
                             "policyNumber": "After claimant",
@@ -1636,7 +1653,7 @@
                               "currency": "EUR"
                             },
                             "after": {
-                              "amount": "1234.5678",
+                              "amount": "1234.56",
                               "currency": "EUR"
                             }
                           }
@@ -2692,6 +2709,7 @@
             "items": [],
             "nextCursor": null,
             "offers": [],
+            "wrongReferenceCheckDigits": false,
             "exactReference": null,
             "authorizedScopeEmpty": true
           }

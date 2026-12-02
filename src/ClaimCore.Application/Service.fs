@@ -218,7 +218,10 @@ module Service =
                                     let! actor = AccessReads.access tx services.Principal None
 
                                     match actor.Actor with
-                                    | Some requester when Access.validActor services.Principal actor ->
+                                    | Some requester when
+                                        (AccessView.inactiveRefusal actor).IsNone
+                                        && Access.validActor services.Principal actor
+                                        ->
                                         match
                                             exportContinuation tx requester.ActorId continuation
                                         with
@@ -289,7 +292,7 @@ module Service =
                                                 Some requester.ActorId
                                     | _ ->
                                         return
-                                            QueryResults.unavailable,
+                                            QueryResults.unavailableFor actor,
                                             actor.Actor |> Option.map _.ActorId
                                 }
                     }

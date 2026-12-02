@@ -637,13 +637,7 @@ let private registrationIdentifiers (database: PostgresFixture.Database) =
                     RegistrationUpdateInput.values (
                         update [ BusinessField.InsurerClaimReference, Some "INSURER-UPDATED-18" ]
                     )
-                 )
-                 |> Map.add
-                     (Submissions.input (InputTarget.Group RecordGroup.Registration))
-                     (SubmissionValue.Text "UPDATE")
-                 |> Map.add
-                     (Submissions.input (InputTarget.Group RecordGroup.Decision))
-                     (SubmissionValue.Text "KEEP"))
+                ))
 
         accepted corrected |> ignore
         let! correctedReference = search "insurer-updated-18"

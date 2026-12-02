@@ -18,6 +18,14 @@ type OperatorFault =
     | PermissionDenied
     | TimeZoneInvalid
     | InitialOwnerInvalid
+    | OwnerIssuerRequired
+    | OwnerIssuerTooLong
+    | OwnerIssuerInvalidCharacters
+    | OwnerIssuerAbsoluteHttpsRequired
+    | OwnerIssuerUserInformationQueryOrFragment
+    | OwnerIssuerOriginSlashRequired
+    | OwnerIssuerNonCanonical
+    | OwnerSignInIdInvalid
     | OwnerRecoveryRefused
     | OwnerRecoveryNameRequired
     | OwnerRecoveryIdentityReserved

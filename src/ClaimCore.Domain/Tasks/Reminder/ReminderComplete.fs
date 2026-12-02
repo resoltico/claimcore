@@ -67,7 +67,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained =
                 fun context environment state binding _ ->
                     ReminderRules.retained

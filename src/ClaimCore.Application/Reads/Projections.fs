@@ -104,7 +104,7 @@ module internal Projections =
     let indexedMoney amount currency =
         match amount, currency with
         | None, None -> None
-        | Some amount, Some currency -> Some(Money.create amount currency)
+        | Some amount, Some currency -> Some(Money.create amount currency |> parsed)
         | _ -> raise (RecordCorruptException "Incomplete indexed amount and currency.")
 
     let caseOutcome row =
@@ -263,14 +263,26 @@ module internal Projections =
 
     let actor connection principal (caseIds: CaseId list) token =
         task {
+            let columns =
+                actorColumns
+                + ",EXISTS(SELECT 1 FROM claimcore.grants assigned WHERE assigned.actor_id=a.actor_id)"
+
             let! rows =
                 DatabaseSession.rows
                     connection
-                    (actorQuery actorColumns)
+                    (actorQuery columns)
                     (actorParameters principal caseIds)
                     token
 
-            return peopleRows principal rows
+            let view = peopleRows principal rows
+
+            return
+                match rows with
+                | [] -> view
+                | first :: _ ->
+                    { view with
+                        HasAssignedRoles = DatabaseSession.value<bool> 6 first
+                    }
         }
 
     let private globalActorQuery principal =

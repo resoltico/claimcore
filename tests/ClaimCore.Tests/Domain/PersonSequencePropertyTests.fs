@@ -36,6 +36,8 @@ let private check steps =
     for index, step in List.indexed steps do
         let number = index + 3
 
+        let step = if step = 3 && name.IsNone then 2 else step
+
         let task, values =
             match step with
             | 0 ->

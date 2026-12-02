@@ -353,7 +353,13 @@ let private lifecycle (database: PostgresFixture.Database) =
 
         acceptedPeople revoked
         let! revokedPreview = preview scopedReader current
-        assertUnavailable revokedPreview
+
+        Expect.equal
+            revokedPreview
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
+            "A roleless caller receives only their own status"
 
         let! stale = Service.executeSubmission owner staleErase token
 

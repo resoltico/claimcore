@@ -41,6 +41,8 @@ let tests =
                         "Re\u0301sume\u0301.txt", "Résumé.txt"
                         "safe\r\n\u202Ename.txt", "safename.txt"
                         "...", "attachment"
+                        "💥.png", "attachment.png"
+                        ".pdf", "attachment.pdf"
                         "-report.txt...", "_-report.txt"
                         "Con.tar.gz", "_Con.tar.gz"
                         "COM¹.jpg", "_COM.jpg"
@@ -113,6 +115,7 @@ let tests =
                 for candidate, canonical, refused in
                     [
                         "evidence.exe.", "evidence.exe", true
+                        ".exe", "attachment.exe", true
                         "evidence.exe ", "evidence.exe_", false
                         "evidence.txt:x.exe", "evidence.txtx.exe", true
                     ] do

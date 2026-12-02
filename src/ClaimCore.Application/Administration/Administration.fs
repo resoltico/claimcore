@@ -217,9 +217,7 @@ module internal LedgerAdministration =
 
                                 do! DatabaseSession.commit transaction token
                                 return OwnerRecoveryResult.Recovered(owner, operation)
-                            | Verdict.Refuse(Refusal.People PeopleRefusal.NoChanges) when
-                                actorId.IsSome
-                                ->
+                            | Verdict.Refuse(Refusal.NoChanges) when actorId.IsSome ->
                                 return OwnerRecoveryResult.Unchanged actorId.Value
                             | Verdict.Refuse(Refusal.People PeopleRefusal.IdentityReserved) ->
                                 return refuse OperatorFault.OwnerRecoveryIdentityReserved

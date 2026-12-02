@@ -181,7 +181,7 @@ let tests =
                         (Some(DecisionFacts.fromReplay state))
                         (Binding.Work(target state, Revision.first))
                         assignment
-                    |> expectRefusal (Refusal.Case CaseRefusal.WorkNoChanges))
+                    |> expectRefusal (Refusal.NoChanges))
             testCase
                 "permission uses the actual requester and maintenance in the action snapshot"
                 (fun () ->

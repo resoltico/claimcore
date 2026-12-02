@@ -21,7 +21,11 @@ let private moment = DateTimeOffset(2026, 10, 28, 12, 30, 0, TimeSpan.Zero)
 
 let private facts =
     {
-        CaseSummaryFacts.Parties =
+        CaseSummaryFacts.PolicyNumber = None
+        InsurerClaimReference = None
+        IncidentDate = None
+        IncidentCountry = None
+        Parties =
             Map.ofList
                 [
                     PartyRole.Claimant, [ DomainInputs.name "Synthetic, \"quoted\"\r\nclaimant" ]
@@ -81,6 +85,7 @@ let private page items next =
         NextCursor = next
         AuthorizedScopeEmpty = false
         ExactReference = None
+        WrongReferenceCheckDigits = false
     }
 
 let private prepared arguments =
@@ -615,6 +620,10 @@ let tests =
                             "attention"
                             "claimants"
                             "insurers"
+                            "policyNumber"
+                            "insurerClaimReference"
+                            "incidentDate"
+                            "incidentCountry"
                             "registeredOn"
                             "receivedOn"
                             "closedOn"
@@ -653,6 +662,10 @@ let tests =
                             ""
                             "Synthetic, \"quoted\"\r\nclaimant"
                             "Synthetic insurer"
+                            ""
+                            ""
+                            ""
+                            ""
                             "2026-08-31"
                             ""
                             ""
@@ -688,6 +701,10 @@ let tests =
                             "0"
                             "ERASED"
                             "ERASED"
+                            ""
+                            ""
+                            ""
+                            ""
                             ""
                             ""
                             ""

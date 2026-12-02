@@ -56,33 +56,33 @@ let tests =
                                 "1,234.50 EUR"
                                 "1,234.5000 EUR"
                                 "1,234 JPY"
-                                "1.2 JPY"
+                                "1 JPY"
                                 "1.000 BHD"
                                 "0.0000 EUR"
-                                "1,234.5678 EUR"
-                                "1,234.5678 JPY"
+                                "1,234.56 EUR"
+                                "1,234 JPY"
                             ]
                             "lv",
                             [
                                 "1\u00a0234,50 EUR"
                                 "1\u00a0234,5000 EUR"
                                 "1\u00a0234 JPY"
-                                "1,2 JPY"
+                                "1 JPY"
                                 "1,000 BHD"
                                 "0,0000 EUR"
-                                "1\u00a0234,5678 EUR"
-                                "1\u00a0234,5678 JPY"
+                                "1\u00a0234,56 EUR"
+                                "1\u00a0234 JPY"
                             ]
                             "ar",
                             [
                                 "1,234.50 EUR"
                                 "1,234.5000 EUR"
                                 "1,234 JPY"
-                                "1.2 JPY"
+                                "1 JPY"
                                 "1.000 BHD"
                                 "0.0000 EUR"
-                                "1,234.5678 EUR"
-                                "1,234.5678 JPY"
+                                "1,234.56 EUR"
+                                "1,234 JPY"
                             ]
                         ] do
                         let actual =
@@ -99,7 +99,7 @@ let tests =
                                     (DomainInputs.money "1234" "JPY")
                                 ReplyTextFormat.money
                                     (RenderingContext.forLanguage language)
-                                    (DomainInputs.money "1.2" "JPY")
+                                    (DomainInputs.money "1" "JPY")
                                 ReplyTextFormat.money
                                     (RenderingContext.forLanguage language)
                                     (DomainInputs.money "1" "BHD")
@@ -109,11 +109,11 @@ let tests =
                                     4
                                 ReplyTextFormat.moneyWithScale
                                     (RenderingContext.forLanguage language)
-                                    (DomainInputs.money "1234.5678" "EUR")
+                                    (DomainInputs.money "1234.56" "EUR")
                                     1
                                 ReplyTextFormat.money
                                     (RenderingContext.forLanguage language)
-                                    (DomainInputs.money "1234.5678" "JPY")
+                                    (DomainInputs.money "1234" "JPY")
                             ]
 
                         Expect.equal

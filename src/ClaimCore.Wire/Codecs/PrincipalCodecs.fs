@@ -48,8 +48,8 @@ module internal PrincipalCodecs =
         tagged
             "Principal"
             [
-                alternative PrincipalKind.Human PrincipalKey.MaximumHumanSubjectCharacters
-                alternative PrincipalKind.Service PrincipalKey.MaximumServiceSubjectCharacters
+                alternative PrincipalKind.Human PrincipalKey.MaximumSignInIdCharacters
+                alternative PrincipalKind.Service PrincipalKey.MaximumSignInIdCharacters
             ]
         |> Codec.interpret
             (fun path (input: PrincipalInput) ->

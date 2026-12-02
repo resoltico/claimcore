@@ -147,36 +147,6 @@ module ResponseCodecs =
                 DateOnly.ParseExact(value, CalendarDate.ExactFormat, CultureInfo.InvariantCulture))
             (fun value -> value.ToString("O", CultureInfo.InvariantCulture))
 
-    let correctionAdvice =
-        (record (fun registration decision ->
-            {
-                CorrectionChoices.Registration = registration
-                Decision = decision
-            })
-        : Fields<CorrectionChoices, _>)
-        |> field
-            "registration"
-            _.Registration
-            (list
-                2
-                (VocabularyCodec.select
-                    (fun value ->
-                        List.contains
-                            value
-                            (CorrectionGroupAction.actions RecordGroup.Registration))
-                    CorrectionGroupAction.vocabulary))
-        |> field
-            "decision"
-            _.Decision
-            (list
-                (CorrectionGroupAction.actions RecordGroup.Decision).Length
-                (VocabularyCodec.select
-                    (fun value ->
-                        List.contains value (CorrectionGroupAction.actions RecordGroup.Decision))
-                    CorrectionGroupAction.vocabulary))
-        |> build
-        |> named "CorrectionAdvice"
-
     let registerMaintenance =
         (record RegisterMaintenance.create: Fields<RegisterMaintenance, _>)
         |> field "generation" _.Generation (integer 0L SafeInteger.Maximum)
@@ -197,39 +167,34 @@ module ResponseCodecs =
         |> named "CaseTaskRefusal"
 
     let caseAdvice =
-        record (fun acts correction history maintenance recommended blocked ->
-            acts, correction, history, maintenance, recommended, blocked)
+        (record (fun acts history maintenance recommended blocked ->
+            acts, history, maintenance, recommended, blocked)
+        : Fields<
+            TaskId list * HistoryAccess * RegisterMaintenance * TaskId option * CaseTaskRefusal list,
+            _
+           >)
         |> field
             "acts"
-            (fun (acts, _, _, _, _, _) -> acts)
+            (fun (acts, _, _, _, _) -> acts)
             (list (TaskVocabulary.count ActSubject.Case) (TaskVocabulary.forSubject ActSubject.Case))
-        |> optionalField
-            "correction"
-            (fun (_, correction, _, _, _, _) -> correction)
-            correctionAdvice
-        |> field "history" (fun (_, _, history, _, _, _) -> history) historyAccess
-        |> field "maintenance" (fun (_, _, _, maintenance, _, _) -> maintenance) registerMaintenance
+        |> field "history" (fun (_, history, _, _, _) -> history) historyAccess
+        |> field "maintenance" (fun (_, _, maintenance, _, _) -> maintenance) registerMaintenance
         |> field
             "recommended"
-            (fun (_, _, _, _, recommended, _) -> recommended)
+            (fun (_, _, _, recommended, _) -> recommended)
             (nullable (TaskVocabulary.forSubject ActSubject.Case))
         |> field
             "blocked"
-            (fun (_, _, _, _, _, blocked) -> blocked)
+            (fun (_, _, _, _, blocked) -> blocked)
             (list (TaskVocabulary.count ActSubject.Case) blockedCaseAct)
         |> build
         |> interpret
-            (fun path (acts, correction, history, maintenance, recommended, blocked) ->
-                CaseAdvice.createDuringMaintenance maintenance acts correction history blocked
+            (fun path (acts, history, maintenance, recommended, blocked) ->
+                CaseAdvice.createDuringMaintenance maintenance acts history blocked
                 |> Result.bind (CaseAdvice.withRecommendation recommended)
                 |> Result.mapError (fun reason -> { Path = path; Reason = reason }))
             (fun (advice: CaseAdvice) ->
-                advice.Acts,
-                advice.Correction,
-                advice.History,
-                advice.Maintenance,
-                advice.Recommended,
-                advice.Blocked)
+                advice.Acts, advice.History, advice.Maintenance, advice.Recommended, advice.Blocked)
         |> enumPartition
             (TaskVocabulary.all
              |> List.filter (fun id ->
@@ -483,7 +448,7 @@ module ResponseCodecs =
             })
         : Fields<UnregisteredRequester, _>)
         |> field "issuer" _.Issuer (boundedText 1 PrincipalKey.MaximumIssuerCharacters)
-        |> field "subject" _.Subject (boundedText 1 PrincipalKey.MaximumHumanSubjectCharacters)
+        |> field "subject" _.Subject (boundedText 1 PrincipalKey.MaximumSignInIdCharacters)
         |> field "claims" _.Claims requesterClaims
 
     let private requesterState =
@@ -914,16 +879,18 @@ module ResponseCodecs =
         |> named "ExactCaseReference"
 
     let casesPage =
-        (record (fun items next offers basis exact authorizedScopeEmpty counts ->
-            {
-                Basis = basis
-                Items = items
-                NextCursor = next
-                Offers = offers
-                ExactReference = exact
-                AuthorizedScopeEmpty = authorizedScopeEmpty
-                ViewCounts = counts
-            })
+        (record
+            (fun items next offers basis exact wrongReferenceCheckDigits authorizedScopeEmpty counts ->
+                {
+                    Basis = basis
+                    Items = items
+                    NextCursor = next
+                    Offers = offers
+                    ExactReference = exact
+                    WrongReferenceCheckDigits = wrongReferenceCheckDigits
+                    AuthorizedScopeEmpty = authorizedScopeEmpty
+                    ViewCounts = counts
+                })
         : Fields<CaseSummaryPage, _>)
         |> field "items" _.Items (list 50 caseSummary)
         |> field
@@ -933,6 +900,7 @@ module ResponseCodecs =
         |> field "offers" _.Offers (list maximumInstallationOffers installationOffer)
         |> field "basis" _.Basis ResponseScalars.workDateBasis
         |> field "exactReference" _.ExactReference (nullable exactCaseReference)
+        |> field "wrongReferenceCheckDigits" _.WrongReferenceCheckDigits boolean
         |> field "authorizedScopeEmpty" _.AuthorizedScopeEmpty boolean
         |> field "viewCounts" _.ViewCounts (list CaseView.all.Length ViewCountCodecs.caseCount)
         |> build

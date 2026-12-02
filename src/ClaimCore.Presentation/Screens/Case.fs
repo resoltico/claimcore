@@ -613,18 +613,35 @@ module CaseScreen =
             ]
 
         |> Screen.withCurrentGroups (
-            match reply.Advice.Correction with
-            | None -> []
-            | Some choices ->
+            if not live then
+                []
+            else
+                let editable =
+                    reply.Advice.Offers
+                    |> List.collect (function
+                        | TaskOffer.Available(task, _, available) when available.Blocked.IsNone ->
+                            ClaimCore.Domain.Tasks.Registry.findDeclaration task
+                            |> Option.toList
+                            |> List.collect (fun declaration -> declaration.Inputs)
+                            |> List.choose (fun input ->
+                                if
+                                    input.Mode = TaskInputMode.Update
+                                    && List.contains input.Input available.Editable
+                                then
+                                    Some input.Input
+                                else
+                                    None)
+                        | _ -> [])
+                    |> Set.ofList
+
                 List.zip scalarGroups groups
                 |> List.choose (fun (group, section) ->
-                    let offered =
-                        match group with
-                        | RecordGroup.Registration -> choices.Registration
-                        | RecordGroup.Decision -> choices.Decision
-                        | RecordGroup.Payment -> []
+                    let updateAvailable =
+                        BusinessField.ofGroup group
+                        |> List.exists (fun field ->
+                            Set.contains (TaskAffordances.field field) editable)
 
-                    if live && List.contains CorrectionGroupAction.Update offered then
+                    if updateAvailable then
                         Some
                             {
                                 CurrentInputGroup.Group = group

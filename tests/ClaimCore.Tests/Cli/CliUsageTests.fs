@@ -33,10 +33,7 @@ let private correct =
         "REF"
         "--expected-revision"
         "1"
-        "--registration"
-        "keep"
-        "--decision"
-        "keep"
+
     ]
 
 let private examples =
@@ -87,19 +84,9 @@ let private examples =
         {
             Name = "invalid choice"
             Arguments =
-                [
-                    "case"
-                    "correct"
-                    "REF"
-                    "--expected-revision"
-                    "1"
-                    "--registration"
-                    "swap"
-                    "--decision"
-                    "keep"
-                ]
+                [ "case"; "correct"; "REF"; "--expected-revision"; "1"; "--decision"; "swap" ]
             Message = "invalidChoice"
-            Values = [ "flag", "--registration"; "value", "swap"; "allowed", "keep|update" ]
+            Values = [ "flag", "--decision"; "value", "swap"; "allowed", "clear" ]
             Suggestion = None
         }
         {

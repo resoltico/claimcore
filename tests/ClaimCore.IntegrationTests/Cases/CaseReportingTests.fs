@@ -1004,7 +1004,7 @@ let private contributionReconciliation (database: PostgresFixture.Database) =
             |> execute number target revision "case.recordPayment"
 
         do! transfer 21 firstTarget 2L "PAID" "5" "EUR"
-        do! transfer 22 firstTarget 3L "PAID" "7.0001" "USD"
+        do! transfer 22 firstTarget 3L "PAID" "7.01" "USD"
         do! transfer 23 secondTarget 1L "RETURNED" "5" "EUR"
 
         let who = CaseFixtures.actorId (id fixture 1)

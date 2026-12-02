@@ -52,8 +52,9 @@
     "source": "72ab98b5f222"
   },
   "diagnostic.NO_CHANGES": {
-    "text": "Šī pierakstīšanās identitāte jau tiek izmantota šim kontam.",
-    "source": "f185cbe05a8f"
+    "text": "Mainiet vismaz vienu vērtību.",
+    "source": "819e0906065e",
+    "machineMade": true
   },
   "notice.changesOwnSignInIdentity": {
     "text": "Pierakstoties ar pašreizējo identitāti, šo kontu vairs nevarēs atvērt.",
@@ -88,8 +89,9 @@
     "source": "17b6161410d5"
   },
   "task.case.decide.meaning": {
-    "text": "Reģistrēt vai aizstāt nolemto summu un valūtu. Tas nepārskaita naudu.",
-    "source": "17d0f005a684"
+    "text": "Reģistrējiet lēmuma datumu un maksājamo summu. Nauda netiek pārskaitīta.",
+    "source": "d2bc13447440",
+    "machineMade": true
   },
   "task.people.disable.label": {
     "text": "Atspējot kontu",
@@ -432,10 +434,6 @@
     "text": "Vadības rakstzīmes nav atļautas.",
     "source": "27b9975ce3fa"
   },
-  "diagnostic.CORRECTION_NO_CHANGES": {
-    "text": "Atlasiet vismaz vienu labojumu, kas maina lietu.",
-    "source": "d0fecfa24d82"
-  },
   "diagnostic.CORRECTION_REQUIRES_EXISTING_VALUE": {
     "text": "Labojums var aizstāt vai dzēst tikai jau reģistrētu šīs lietas vērtību.",
     "source": "50abf836badc"
@@ -489,8 +487,9 @@
     "source": "a60aa3e9de29"
   },
   "diagnostic.NOT_AUTHORIZED": {
-    "text": "Lai reģistrētu šo izmaiņu, nepieciešama loma {required}. Lūdziet to īpašniekam.",
-    "source": "65cd70b67bcc"
+    "text": "Lai izmantotu šo iespēju, nepieciešama loma {required}. Lūdziet īpašniekam piešķirt piekļuvi.",
+    "source": "b1b6fc7322fa",
+    "machineMade": true
   },
   "diagnostic.OPERATION_ID_REQUIRED": {
     "text": "Izmantojiet UUID 7. versiju, kas izveidota, nosūtot izmaiņu.",
@@ -516,10 +515,6 @@
   "diagnostic.REMINDER_ID_REQUIRED": {
     "text": "Izmantojiet netukšu atgādinājuma UUID.",
     "source": "6909c3db0033"
-  },
-  "diagnostic.REMINDER_NO_CHANGES": {
-    "text": "Atgādinājuma izmaiņai jāmaina darbība vai datums.",
-    "source": "3ebb87d06f00"
   },
   "diagnostic.RESOURCE_UNAVAILABLE": {
     "text": "Šī vienība nepastāv vai jums nav piekļuves tai.",
@@ -548,10 +543,6 @@
   "diagnostic.UPDATE_REQUIRED": {
     "text": "Atlasiet vismaz vienu vērtību mainīšanai vai noņemšanai.",
     "source": "bb8165d6ecb9"
-  },
-  "diagnostic.WORK_NO_CHANGES": {
-    "text": "Neviena lietas apstrādes vērtība nemainītos.",
-    "source": "e6095e0b5f69"
   },
   "nextActionTiming.INACTIVE.label": {
     "text": "Neaktīvs darbs",
@@ -4138,8 +4129,9 @@
     "source": "838b9cde3f52"
   },
   "diagnostic.EMAIL_ADDRESS_INVALID": {
-    "text": "Norādiet e-pasta adresi ar vienu @ zīmi un punktu domēnā.",
-    "source": "a768ac9fcda4"
+    "text": "Ievadiet e-pasta adresi bez adresāta vārda un atstarpēm, piemēram, name@example.org.",
+    "source": "3a947ce8b15f",
+    "machineMade": true
   },
   "digestCount.OVERDUE_DEADLINES.line": {
     "text": "Nokavētie termiņi — {count}",
@@ -4398,7 +4390,7 @@
     "text": "Lietas izskatīšanas informācija nav reģistrēta.",
     "source": "36840a34f818"
   },
-  "task.case.decide.change": {
+  "task.case.reviseDecision.label": {
     "text": "Mainīt lēmumu par maksājumu",
     "source": "4236683d2784"
   },
@@ -4602,7 +4594,7 @@
     "text": "Reģistrēt maksājumu",
     "source": "1ef3fba4680a"
   },
-  "task.case.decide.changeShortLabel": {
+  "task.case.reviseDecision.shortLabel": {
     "text": "Mainīt lēmumu",
     "source": "a77099b9ff99"
   },
@@ -5034,14 +5026,34 @@
     "source": "ca1844969742",
     "machineMade": true
   },
-  "label.review.noAssignmentChange": {
-    "text": "Lomu piešķīrumi paliks nemainīgi.",
-    "source": "a7cb890e5f37",
-    "machineMade": true
-  },
   "label.review.recordedNoAssignmentChange": {
     "text": "Pieprasījums ir reģistrēts. Lomu piešķīrumi palika nemainīgi.",
     "source": "477f33873008",
+    "machineMade": true
+  },
+  "diagnostic.MONEY_FRACTION_DIGITS": {
+    "text": "Šai valūtai izmantojiet ne vairāk kā {maximumFractionalDigits} zīmes aiz komata.",
+    "source": "a9312fc3c10e",
+    "machineMade": true
+  },
+  "diagnostic.REQUESTER_NOT_ACTIVE": {
+    "text": "{state}.",
+    "source": "b862d3415e86",
+    "machineMade": true
+  },
+  "notice.caseReferenceCheckDigits": {
+    "text": "Pārbaudiet lietas atsauces pēdējos divus ciparus.",
+    "source": "80fdd75fbcb3",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.meaning": {
+    "text": "Mainiet atlasītos reģistrētā lēmuma par maksājumu datus. Neievadītās vērtības paliek, kā reģistrētas.",
+    "source": "0cbab19b7fbd",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.done": {
+    "text": "Lēmums par maksājumu mainīts.",
+    "source": "b853b9393650",
     "machineMade": true
   }
 }

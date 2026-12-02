@@ -22,10 +22,10 @@ let tests =
                         "100", "EUR", "100.00 EUR"
                         "100.0000", "EUR", "100.00 EUR"
                         "150000", "JPY", "150,000 JPY"
-                        "1234.5678", "EUR", "1,234.5678 EUR"
+                        "1234.567", "KWD", "1,234.567 KWD"
                         "0.01", "USD", "0.01 USD"
                         "100.0000", "JPY", "100 JPY"
-                        "1234.5000", "JPY", "1,234.5 JPY"
+                        "1234.0000", "JPY", "1,234 JPY"
                         "1", "BHD", "1.000 BHD"
                     ] do
                     Expect.equal
@@ -38,25 +38,30 @@ let tests =
                 "all supported locales preserve exact decimal values at admission boundaries"
                 (fun () ->
                     for language, displayLocale in [ "en", "en-GB"; "lv", "lv-LV"; "ar", "ar-AE" ] do
-                        for amount in [ "0"; "0.0001"; "10.0100"; "999999999999999999.9999" ] do
-                            for currency in [ "EUR"; "JPY"; "BHD"; "XOF"; "XCG" ] do
-                                let value = DomainInputs.money amount currency
+                        for amount, currency in
+                            [
+                                "0", "EUR"
+                                "0.01", "XCG"
+                                "10.0100", "EUR"
+                                "999999999999999999.999", "BHD"
+                                "999999999999999999", "JPY"
+                                "1", "XOF"
+                            ] do
+                            let value = DomainInputs.money amount currency
 
-                                let rendered =
-                                    ReplyTextFormat.money
-                                        (RenderingContext.forLanguage language)
-                                        value
+                            let rendered =
+                                ReplyTextFormat.money (RenderingContext.forLanguage language) value
 
-                                let number = rendered.Substring(0, rendered.Length - 4)
+                            let number = rendered.Substring(0, rendered.Length - 4)
 
-                                Expect.equal
-                                    (Decimal.Parse(
-                                        number,
-                                        NumberStyles.Number,
-                                        CultureInfo.GetCultureInfo displayLocale
-                                    ))
-                                    (Money.value value)
-                                    "Human grouping and padding never pass through floating point or round the value")
+                            Expect.equal
+                                (Decimal.Parse(
+                                    number,
+                                    NumberStyles.Number,
+                                    CultureInfo.GetCultureInfo displayLocale
+                                ))
+                                (Money.value value)
+                                "Human grouping and padding never pass through floating point or round the value")
             testCase "canonical Money and JSON representations are unchanged" (fun () ->
                 let value = DomainInputs.money "100.0000" "EUR"
 

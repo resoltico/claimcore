@@ -36,7 +36,7 @@ module internal WorkQueries =
                         ForbiddenRoles = Access.invalidRoles services.Principal
                         Filter = CaseListFilter.empty
                     }
-            | _ -> Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+            | _ -> Error(QueryResults.unauthorizedFor actor Capability.ReadCase))
 
     let reminder (services: ServiceContext) (request: ReminderGetRequest) token =
         task {
@@ -167,7 +167,7 @@ module internal WorkQueries =
                                                                         }
                                                                 }
                                             | _ -> return QueryResults.unavailable
-                                        | _ -> return QueryResults.unavailable
+                                        | _ -> return QueryResults.unavailableFor view.Actor
                                     }
                             CancellationToken = token
                         })

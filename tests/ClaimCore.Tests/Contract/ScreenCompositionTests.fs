@@ -118,6 +118,8 @@ let redesignDeclarations =
                             "nextDue", secondary
                             "attention", primary
                             "insurers", detail
+                            "policyNumber", detail
+                            "insurerClaimReference", detail
                             "payableAmount", detail
                             "latestTransferDate", detail
                             "changedAt", detail
@@ -273,9 +275,9 @@ let redesignDeclarations =
                             reading.Snapshot.Revision
                         )
 
-                    let offer = Inputs.offeredTask "case.decide" binding Map.empty
+                    let actionWith task state =
+                        let offer = Inputs.offeredTask task binding Map.empty
 
-                    let actionWith state =
                         HumanCaseDocument.ofCore
                             { reading with
                                 Snapshot = { reading.Snapshot with State = state }
@@ -283,7 +285,7 @@ let redesignDeclarations =
                             }
                         |> _.Screen
                         |> Screen.affordances
-                        |> List.find (fun action -> TaskId.token action.Task = "case.decide")
+                        |> List.find (fun action -> TaskId.token action.Task = task)
 
                     let changed =
                         reading.Snapshot.State
@@ -296,13 +298,13 @@ let redesignDeclarations =
                             })
 
                     Expect.equal
-                        (actionWith reading.Snapshot.State).LabelId
+                        (actionWith "case.decide" reading.Snapshot.State).LabelId
                         "task.case.decide.label"
                         "First decision"
 
                     Expect.equal
-                        (actionWith changed).LabelId
-                        "task.case.decide.change"
+                        (actionWith "case.reviseDecision" changed).LabelId
+                        "task.case.reviseDecision.label"
                         "Existing decision")
             testCase
                 "current bindings omit inapplicable case tasks and retain actionable blocks"

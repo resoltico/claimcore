@@ -51,8 +51,9 @@ module internal AttachmentReads =
                                                 ->
                                                 read tx view parent
                                             | _ ->
-                                                System.Threading.Tasks.Task.FromResult
-                                                    QueryResults.unavailable
+                                                System.Threading.Tasks.Task.FromResult(
+                                                    QueryResults.unavailableFor view.Actor
+                                                )
 
                                         return capture view outcome
                                     }

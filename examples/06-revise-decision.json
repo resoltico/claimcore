@@ -1,7 +1,7 @@
 {
   "endpoint": "operation.execute",
   "input": {
-    "task": "case.decide",
+    "task": "case.reviseDecision",
     "binding": {
       "kind": "CASE",
       "target": {

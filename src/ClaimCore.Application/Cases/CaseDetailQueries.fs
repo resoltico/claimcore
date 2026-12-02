@@ -35,7 +35,7 @@ module internal CaseDetailQueries =
                         view.Case
                 )
             then
-                return unavailable
+                return unavailableFor view.Actor
             else
                 match view.Case with
                 | None -> return Outcome.Failed CoreFault.StoreIntegrityError
@@ -157,7 +157,7 @@ module internal CaseDetailQueries =
                                 Outcome.Failed
                 | Error fault, _
                 | _, Error fault -> return Outcome.Failed fault
-            | _ -> return unavailable
+            | _ -> return unavailableFor view.Actor
         }
 
     let get

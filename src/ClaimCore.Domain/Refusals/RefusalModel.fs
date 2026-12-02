@@ -72,11 +72,9 @@ module InputIssues =
 
 [<RequireQualifiedAccess>]
 type CaseRefusal =
-    | WorkNoChanges
     | AssigneeUnavailable
     | FamilyChanged
     | NotOffered of state: CaseHeadline
-    | CorrectionNoChanges
     | CorrectionRequiresExistingValue
     | PaymentNotFound
     | PartyLimit
@@ -94,12 +92,28 @@ type PeopleRefusal =
     | HumanPrincipalRequired
     | RoleScopeNotApplicable
     | IdentityReserved
-    | NoChanges
+
+[<RequireQualifiedAccess>]
+type RequesterKind =
+    | Active
+    | NoRoles
+    | Disabled
+    | NotRegistered
+    | AccessPending
+    | FormerIdentity
+    | SignInRequired
+
+module RequesterKind =
+    let vocabulary =
+        Vocabulary.ofUnion<RequesterKind> "requesterState" TokenCasing.ScreamingSnake None
+
+    let token = Vocabulary.token vocabulary
 
 [<RequireQualifiedAccess>]
 type AccessRefusal =
     | ResourceUnavailable
     | NotAuthorized of required: Capability
+    | RequesterNotActive of state: RequesterKind
 
 [<RequireQualifiedAccess>]
 type Refusal =
@@ -115,6 +129,7 @@ type Refusal =
     | AttachmentDuplicate of attachmentId: AttachmentId
     | AttachmentCapacityReached
     | AttachmentPreviewUnavailable
+    | NoChanges
     | InvalidCursor
     | TraversalChanged
     | CaseDateRange of upper: CaseDateFilter
@@ -131,10 +146,9 @@ module Refusal =
         function
         | Refusal.Case(CaseRefusal.NotOffered _)
         | Refusal.Reminder(ReminderRuleRefusal.NotOffered _) -> true
-        | Refusal.Case(CaseRefusal.WorkNoChanges | CaseRefusal.AssigneeUnavailable | CaseRefusal.FamilyChanged | CaseRefusal.CorrectionNoChanges | CaseRefusal.CorrectionRequiresExistingValue | CaseRefusal.PaymentNotFound | CaseRefusal.PartyLimit | CaseRefusal.SelfLink | CaseRefusal.DuplicateLink | CaseRefusal.LinkLimitReached)
-        | Refusal.Reminder ReminderRuleRefusal.NoChanges
-        | Refusal.People(PeopleRefusal.LastOwner | PeopleRefusal.DistinctOwnerRequired | PeopleRefusal.ActorAlreadyRegistered | PeopleRefusal.ActorUnknown | PeopleRefusal.ActorChanged | PeopleRefusal.HumanPrincipalRequired | PeopleRefusal.RoleScopeNotApplicable | PeopleRefusal.IdentityReserved | PeopleRefusal.NoChanges)
-        | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _)
+        | Refusal.Case(CaseRefusal.AssigneeUnavailable | CaseRefusal.FamilyChanged | CaseRefusal.CorrectionRequiresExistingValue | CaseRefusal.PaymentNotFound | CaseRefusal.PartyLimit | CaseRefusal.SelfLink | CaseRefusal.DuplicateLink | CaseRefusal.LinkLimitReached)
+        | Refusal.People(PeopleRefusal.LastOwner | PeopleRefusal.DistinctOwnerRequired | PeopleRefusal.ActorAlreadyRegistered | PeopleRefusal.ActorUnknown | PeopleRefusal.ActorChanged | PeopleRefusal.HumanPrincipalRequired | PeopleRefusal.RoleScopeNotApplicable | PeopleRefusal.IdentityReserved)
+        | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _ | AccessRefusal.RequesterNotActive _)
         | Refusal.InvalidInput _
         | Refusal.RevisionConflict _
         | Refusal.OperationIdOutOfWindow _
@@ -143,6 +157,7 @@ module Refusal =
         | Refusal.AttachmentDuplicate _
         | Refusal.AttachmentCapacityReached
         | Refusal.AttachmentPreviewUnavailable
+        | Refusal.NoChanges
         | Refusal.InvalidCursor
         | Refusal.TraversalChanged
         | Refusal.CaseDateRange _

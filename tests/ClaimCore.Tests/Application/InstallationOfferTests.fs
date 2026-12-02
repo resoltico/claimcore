@@ -27,6 +27,7 @@ let private access principal roles cases =
         Cases = Map.ofList cases
         HasScopedCases = not cases.IsEmpty
         HasAssignedRoles = not roles.IsEmpty || not cases.IsEmpty
+        RequesterStatus = None
     }
 
 [<Tests>]

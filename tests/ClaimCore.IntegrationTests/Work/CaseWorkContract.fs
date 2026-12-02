@@ -427,7 +427,7 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.equal
             noCounts
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadCase)))
             "People-only role learns no case counts"
 
         let pending =
@@ -506,7 +506,9 @@ let internal assignmentAndDisclosure fixture =
 
         Expect.equal
             hidden
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.NoRoles)
+            ))
             "Assignment cannot restore revoked access"
 
         let! stale =
@@ -1602,10 +1604,8 @@ let internal partialUpdatesAndPaymentPeople fixture =
         let correction =
             Map.ofList
                 [
-                    Submissions.input (InputTarget.Group RecordGroup.Registration),
-                    SubmissionValue.Text "KEEP"
-                    Submissions.input (InputTarget.Group RecordGroup.Decision),
-                    SubmissionValue.Text "UPDATE"
+
+
                     Submissions.field BusinessField.PayableAmount, SubmissionValue.Text "800.00"
                     Submissions.field BusinessField.PayableCurrency, SubmissionValue.Text "EUR"
                 ]
@@ -1671,10 +1671,8 @@ let internal partialUpdatesAndPaymentPeople fixture =
                 "case.correct"
                 (Map.ofList
                     [
-                        Submissions.input (InputTarget.Group RecordGroup.Registration),
-                        SubmissionValue.Text "KEEP"
-                        Submissions.input (InputTarget.Group RecordGroup.Decision),
-                        SubmissionValue.Text "UPDATE"
+
+
                         Submissions.field BusinessField.PaymentDecisionDate,
                         SubmissionValue.Text "9999-12-31"
                     ])

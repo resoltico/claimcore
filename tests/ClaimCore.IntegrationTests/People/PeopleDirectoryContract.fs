@@ -360,13 +360,7 @@ let internal corruptAssignment fixture =
                 "Filtered scope visibility still vetoes the inadmissible service role"
         | other -> failtestf "Assigned state is distinct from eligibility: %A" other
 
-        let! denied =
-            Service.get
-                core
-                {
-                    Target = CaseSelector.Reference "PEOPLE-CORRUPT"
-                }
-                token
+        let! denied = Service.get core { Target = CaseSelector.Id case.CaseId } token
 
         Expect.equal
             denied
@@ -378,7 +372,7 @@ let internal corruptAssignment fixture =
 
         Expect.equal
             hidden
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadCase)))
             "Assignment state does not add case-list visibility"
 
         let! person = directory owner service
@@ -430,26 +424,24 @@ let internal corruptAssignment fixture =
             person
             "Grant review retains the same actor state and bounded summary"
 
-        do!
-            grantRole
-                fixture
+        let! rejected =
+            grant
                 owner
-                1032
+                (id fixture 1032)
                 service
-                Role.DataSteward
-                (GrantTarget.caseId case.CaseId)
+                {
+                    Role = Role.DataSteward
+                    Scope = GrantTarget.caseId case.CaseId
+                }
                 false
 
-        let! repaired = directory owner service
-
         Expect.equal
-            repaired.State
-            AccountState.NoRoles
-            "Authorized removal restores roleless assignment state"
+            rejected.Outcome
+            (ExecuteResult.Failed CoreFault.StoreIntegrityError)
+            "A corrupt projection must not append a revocation that cannot replay"
 
-        Expect.isEmpty
-            repaired.Roles
-            "The invalid assignment remains removable without a new permission gate"
+        let! unchanged = directory owner service
+        Expect.equal unchanged person "A failed write leaves projection evidence intact"
     }
 
 let internal maximumRoles fixture =

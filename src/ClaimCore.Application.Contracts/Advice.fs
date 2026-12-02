@@ -52,12 +52,6 @@ type InstallationOffer =
     | Open of editable: TaskInputId list
     | PeopleAct of TaskId
 
-type CorrectionChoices =
-    {
-        Registration: CorrectionGroupAction list
-        Decision: CorrectionGroupAction list
-    }
-
 type CaseTaskRefusal = { Act: TaskId; Reason: Refusal }
 
 type CaseAdvice =
@@ -65,7 +59,6 @@ type CaseAdvice =
         {
             MaintenanceState: RegisterMaintenance
             OfferedActs: TaskId list
-            CorrectionChoices: CorrectionChoices option
             HistoryVisibility: HistoryAccess
             RecommendedAct: TaskId option
             BlockedActs: CaseTaskRefusal list
@@ -74,7 +67,6 @@ type CaseAdvice =
 
     member this.Maintenance = this.MaintenanceState
     member this.Acts = this.OfferedActs
-    member this.Correction = this.CorrectionChoices
     member this.History = this.HistoryVisibility
     member this.Recommended = this.RecommendedAct
     member this.Blocked = this.BlockedActs
@@ -92,18 +84,8 @@ module CaseAdvice =
         ClaimCore.Domain.Tasks.Registry.clientDeclarations
         |> List.filter (fun declaration -> declaration.Target = ActSubject.Case)
 
-    let private hasCorrectionChoices id =
-        caseTasks
-        |> List.exists (fun declaration ->
-            declaration.Id = id
-            && declaration.Inputs
-               |> List.exists (fun input ->
-                   input.Input = TaskInputId.Target(InputTarget.Group RecordGroup.Registration)))
-
-    let create acts correction history blocked =
-        if List.exists hasCorrectionChoices acts <> Option.isSome correction then
-            Error "Correction choices must be present exactly when Correct is offered."
-        elif blocked |> List.exists (fun blocked -> not (availabilityReason blocked.Reason)) then
+    let create acts history blocked =
+        if blocked |> List.exists (fun blocked -> not (availabilityReason blocked.Reason)) then
             Error "An unavailable act requires a permission, maintenance or state reason."
         elif
             (blocked |> List.map _.Act |> Set.ofList)
@@ -118,7 +100,6 @@ module CaseAdvice =
                 {
                     MaintenanceState = RegisterMaintenance.initial
                     OfferedActs = acts
-                    CorrectionChoices = correction
                     HistoryVisibility = history
                     RecommendedAct = None
                     TaskOffers = []
@@ -158,7 +139,6 @@ module CaseAdvice =
                             }
                         )
                     | offer -> offer)
-            CorrectionChoices = if maintenance.Active then None else advice.Correction
             RecommendedAct = if maintenance.Active then None else advice.Recommended
             BlockedActs =
                 if maintenance.Active then
@@ -181,14 +161,8 @@ module CaseAdvice =
                     advice.Blocked
         }
 
-    let createDuringMaintenance
-        (maintenance: RegisterMaintenance)
-        acts
-        (correction: CorrectionChoices option)
-        history
-        blocked
-        =
-        if maintenance.Active && (not (List.isEmpty acts) || correction.IsSome) then
+    let createDuringMaintenance (maintenance: RegisterMaintenance) acts history blocked =
+        if maintenance.Active && not (List.isEmpty acts) then
             Error "Maintenance advice cannot offer register writes."
         elif
             maintenance.Active
@@ -201,8 +175,7 @@ module CaseAdvice =
         then
             Error "Maintenance advice requires maintenance or permission reasons."
         else
-            create acts correction history blocked
-            |> Result.map (duringMaintenance maintenance)
+            create acts history blocked |> Result.map (duringMaintenance maintenance)
 
 type ActorContext =
     {

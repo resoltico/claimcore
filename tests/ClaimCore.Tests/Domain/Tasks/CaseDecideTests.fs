@@ -6,6 +6,12 @@ open ClaimCore.Domain.Aggregates
 open ClaimCore.Tests.TaskBuilders
 
 module Decide = ClaimCore.Domain.Tasks.Case.Decide
+module Revise = ClaimCore.Domain.Tasks.Case.ReviseDecision
+
+let private revise =
+    match Revise.task with
+    | ClaimCore.Domain.Tasks.Task.Family task -> task
+    | _ -> failtest "A decision revision must be a case task."
 
 [<Tests>]
 let tests =
@@ -18,7 +24,7 @@ let tests =
                     let state = decided () |> pay 3 "2026-02-02" "25.50"
 
                     let after =
-                        Decide.decide
+                        revise.Decide
                             (context 4)
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -55,6 +61,97 @@ let tests =
                         "Decision operations preserve every entry"
 
                     Expect.isNone withdrawn.Case.Value.Content.Value.Finance.Decision "Withdrawn")
+            testCase
+                "revision keeps an omitted basis, accepts an explicit clear and refuses no changes"
+                (fun () ->
+                    let opened = family ()
+                    let basis = TaskInputId.Target(InputTarget.Field BusinessField.DecisionBasis)
+                    let authored = decisionInputs "2026-02-01" "1000" "EUR"
+
+                    let recorded =
+                        Decide.decide
+                            (context 2)
+                            environment
+                            (Some(DecisionFacts.fromReplay opened))
+                            (caseBinding opened)
+                            (inputs (
+                                (basis, InputValue.Text "Policy section 4")
+                                :: Map.toList authored.Values
+                            ))
+                        |> accepted
+                        |> apply opened
+
+                    let record = DecisionFacts.fromReplay recorded
+
+                    Expect.isSome
+                        (Decide.availability environment (Some record) (caseBinding recorded))
+                            .Blocked
+                        "Recording is offered only for an undecided open case"
+
+                    let offer =
+                        revise.Availability environment (Some record) (caseBinding recorded)
+
+                    Expect.isNone offer.Blocked "Revision is offered after recording the decision"
+
+                    Expect.equal
+                        (Map.tryFind basis offer.Seeds)
+                        (Some(InputValue.Text "Policy section 4"))
+                        "Revision seeds the current basis"
+
+                    revise.Decide
+                        (context 3)
+                        environment
+                        (Some record)
+                        (caseBinding recorded)
+                        InputMap.empty
+                    |> expectRefusal Refusal.NoChanges
+
+                    let updated =
+                        revise.Decide
+                            (context 3)
+                            environment
+                            (Some record)
+                            (caseBinding recorded)
+                            (inputs
+                                [
+                                    text
+                                        (InputTarget.Field BusinessField.PaymentDecisionDate)
+                                        "2026-02-02"
+                                ])
+                        |> accepted
+                        |> apply recorded
+
+                    let decision (state: CaseFamily) =
+                        state.Case.Value.Content.Value.Finance.Decision.Value
+
+                    Expect.equal
+                        (Decision.basis (decision updated) |> Option.map NoteText.format)
+                        (Some "Policy section 4")
+                        "An omitted basis is retained"
+
+                    Expect.equal
+                        (Decision.date (decision updated) |> CalendarDate.format)
+                        "2026-02-02"
+                        "The authored date is recorded"
+
+                    let cleared =
+                        revise.Decide
+                            (context 4)
+                            environment
+                            (Some(DecisionFacts.fromReplay updated))
+                            (caseBinding updated)
+                            (inputs [ basis, InputValue.Null ])
+                        |> accepted
+                        |> apply updated
+
+                    Expect.isNone
+                        (Decision.basis (decision cleared))
+                        "Null clears the optional basis"
+
+                    Expect.equal
+                        (Decision.payable (decision cleared) |> Money.format)
+                        "1000"
+                        "The payable amount stays recorded")
             testCase "a decision can predate receipt" (fun () ->
                 let state = family ()
 
@@ -158,7 +255,7 @@ let tests =
                         }
 
                     let after =
-                        Decide.decide
+                        revise.Decide
                             early
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -175,7 +272,7 @@ let tests =
                         "Accepted date retained"
 
                     let changed =
-                        Decide.decide
+                        revise.Decide
                             early
                             environment
                             (Some(DecisionFacts.fromReplay state))

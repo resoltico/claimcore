@@ -363,6 +363,11 @@ module CaseReference =
             else
                 Error Violation.ReferenceFormat)
 
+    let hasWrongCheckDigits value =
+        match parseText value with
+        | Ok text when ScalarText.matches Grammar text -> Result.isError (parse text)
+        | _ -> false
+
     /// Encode all 80 input bits in big-endian order. The caller supplies entropy.
     let generate (entropy: byte array) =
         if entropy.Length <> EntropyBytes then

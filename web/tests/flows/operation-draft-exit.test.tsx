@@ -32,12 +32,9 @@ const current: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
       registrationInputs,
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -51,12 +48,9 @@ const current: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
-      [...registrationInputs, ...decisionInputs, "group:registration", "group:decision"],
+      [...registrationInputs, ...decisionInputs, "group:decision"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -70,12 +64,9 @@ const current: CurrentCase = caseDocumentInput({
       {
         ...prefixedInputs("field:", fields.registration ?? {}),
         ...prefixedInputs("field:", fields.finance.decision ?? {}),
-        "group:registration": "KEEP",
-        "group:decision": "KEEP",
       },
       ["field:outcome", "field:closingNote"],
       {
-        "group:registration": correctionChoices.registration,
         "group:decision": correctionChoices.decision,
       },
     ),
@@ -163,20 +154,15 @@ it("recognizes deselection as exact intent revert while preserving distinct amou
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
   expect(close).toHaveBeenCalledOnce();
 });
-it("protects hidden correction replacement edits after returning its mode to KEEP", async () => {
+it("protects authored correction edits on Back", async () => {
   const user = userEvent.setup();
   const close = open("case.correct");
-  const mode = document.querySelector<HTMLSelectElement>(
-    '[role="radiogroup"][id="field-group:registration"]',
-  )!;
-  await chooseOption(user, mode, "UPDATE");
   selectFact("policyNumber");
   await user.clear(
     screen.getByLabelText("Policy number", {
       exact: true,
     }),
   );
-  await chooseOption(user, mode, "KEEP");
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
   expect(close).not.toHaveBeenCalled();
   expect(
@@ -192,7 +178,7 @@ it("leaves a correction whose mode was changed and reverted without value edits"
     '[role="radiogroup"][id="field-group:decision"]',
   )!;
   await chooseOption(user, mode, "CLEAR");
-  await chooseOption(user, mode, "KEEP");
+  await chooseOption(user, mode, "");
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
   expect(close).toHaveBeenCalledOnce();
 });

@@ -126,7 +126,13 @@ type Affordance =
 
 module Affordance =
     let shortLabelIds =
-        [ "reminder.complete"; "case.close"; "case.decide"; "case.recordPayment" ]
+        [
+            "reminder.complete"
+            "case.close"
+            "case.decide"
+            "case.reviseDecision"
+            "case.recordPayment"
+        ]
         |> List.map (fun task -> task, "task." + task + ".shortLabel")
         |> Map.ofList
 

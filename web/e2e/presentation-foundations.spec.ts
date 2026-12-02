@@ -1151,7 +1151,7 @@ for (const language of ["en", "ar"] as const) {
                 prominence: "PRIMARY" as const,
                 value: {
                   kind: "MONEY" as const,
-                  amount: "1234.5678",
+                  amount: "1234.56",
                   currency: "EUR",
                   displayScale: 4,
                 },

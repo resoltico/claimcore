@@ -32,6 +32,7 @@ let private actor principal actorId roles cases : AccessView =
         Cases = Map.ofList cases
         HasScopedCases = not cases.IsEmpty
         HasAssignedRoles = not roles.IsEmpty || not cases.IsEmpty
+        RequesterStatus = None
     }
 
 let private worker =
@@ -325,7 +326,7 @@ let private ordering () =
                 EnabledOwners = 1
                 Actors = 5
                 Current = None
-                Expected = None
+                Expected = Some Refusal.NoChanges
             }
             {
                 Name = "missing case precedes human-only role"
@@ -385,7 +386,7 @@ let private ordering () =
                 EnabledOwners = 1
                 Actors = 5
                 Current = Some knownCase
-                Expected = None
+                Expected = Some Refusal.NoChanges
             }
             {
                 Name = "missing case precedes last-owner restriction"
@@ -405,7 +406,7 @@ let private ordering () =
                 EnabledOwners = 1
                 Actors = 5
                 Current = None
-                Expected = None
+                Expected = Some Refusal.NoChanges
             }
             {
                 Name = "last owner disable"
@@ -435,7 +436,7 @@ let private ordering () =
                 EnabledOwners = 1
                 Actors = 5
                 Current = None
-                Expected = None
+                Expected = Some Refusal.NoChanges
             }
             {
                 Name = "enable already enabled"
@@ -445,7 +446,7 @@ let private ordering () =
                 EnabledOwners = 2
                 Actors = 5
                 Current = None
-                Expected = None
+                Expected = Some Refusal.NoChanges
             }
             {
                 Name = "grant human missing case"

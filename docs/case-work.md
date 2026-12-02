@@ -116,8 +116,11 @@ selector receives the same refusal whether the case is missing or outside your a
 ## Decide and record payment
 
 Choose **Record payment decision** to enter the decision date, payable amount and currency, and
-optional decision basis. You can revise or withdraw a decision independently of recorded payments.
-A zero-payable decision with zero net paid shows **No payment due**.
+optional decision basis. On an open case with a recorded decision, choose **Change payment decision**
+to update it. Omitted values stay as recorded. Clear the basis explicitly when it no longer applies.
+A change that would leave all values as recorded is refused without adding a version. You can revise
+or withdraw a decision independently of recorded payments. A zero-payable decision with zero net
+paid shows **No payment due**. Enter amounts to the currency’s minor-unit precision.
 
 Use **Record actual payment** for each transfer or return. Enter the direction, the actual payment
 date, a positive amount and its own currency. Include the bank or letter reference and a payee

@@ -94,7 +94,7 @@ let private peopleFixture () =
     let prefix = "https://issuer.example/"
 
     let principal =
-        PrincipalKey.human (prefix + String('+', 2048 - prefix.Length)) (String(char 1, 512))
+        PrincipalKey.human (prefix + String('+', 2048 - prefix.Length)) (String('"', 255))
         |> Result.defaultWith (string >> failwith)
 
     let actor: Actor =

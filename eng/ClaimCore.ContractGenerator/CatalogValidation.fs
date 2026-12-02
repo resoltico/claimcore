@@ -66,8 +66,6 @@ module CatalogValidation =
         for KeyValue(_, key) in Affordance.shortLabelIds do
             matches key Set.empty
 
-        matches "task.case.decide.changeShortLabel" Set.empty
-
         for collection in
             TaskDeclarations.all
             |> List.collect _.Collections

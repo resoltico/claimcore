@@ -22,17 +22,10 @@ let declaration =
         (operation
          :: caseTarget
          :: revision
-         :: [
-             required (target (InputTarget.Group RecordGroup.Registration))
-             required (target (InputTarget.Group RecordGroup.Decision))
-         ]
+         :: optional (target (InputTarget.Group RecordGroup.Decision))
+         :: []
          @ group TaskInputMode.Update RecordGroup.Registration
          @ group TaskInputMode.Update RecordGroup.Decision)
-
-[<RequireQualifiedAccess>]
-type private RegistrationChoice =
-    | Keep
-    | Update of ValidRegistrationUpdate
 
 [<RequireQualifiedAccess>]
 type private DecisionChoice =
@@ -42,39 +35,33 @@ type private DecisionChoice =
 
 type private Command =
     {
-        Registration: RegistrationChoice
+        Registration: ValidRegistrationUpdate
         Decision: DecisionChoice
     }
 
-let private choice group inputs =
-    Parsing.text (InputTarget.Group group) inputs
+let private decisionInput = target (InputTarget.Group RecordGroup.Decision)
 
 let private hasFields group (inputs: InputMap) =
     BusinessField.ofGroup group
     |> List.exists (fun field -> Map.containsKey (Parsing.field field) inputs.Values)
 
-let private invalid group =
-    Error(Refusal.invalidInput (InputTarget.Group group, Violation.UpdateRequired))
-
-let private parse admit inputs fields =
-    let registration =
-        choice RecordGroup.Registration inputs
-        |> Result.bind (function
-            | "KEEP" when not (hasFields RecordGroup.Registration inputs) ->
-                Ok RegistrationChoice.Keep
-            | "UPDATE" ->
-                CaseParsing.registrationUpdate admit fields
-                |> Result.map RegistrationChoice.Update
-            | _ -> invalid RecordGroup.Registration)
+let private parse admit (inputs: InputMap) fields =
+    let registration = CaseParsing.registrationUpdate admit fields
 
     let decision =
-        choice RecordGroup.Decision inputs
-        |> Result.bind (function
-            | "KEEP" when not (hasFields RecordGroup.Decision inputs) -> Ok DecisionChoice.Keep
-            | "CLEAR" when not (hasFields RecordGroup.Decision inputs) -> Ok DecisionChoice.Clear
-            | "UPDATE" ->
-                CaseParsing.decisionUpdate admit fields |> Result.map DecisionChoice.Update
-            | _ -> invalid RecordGroup.Decision)
+        match Map.tryFind decisionInput inputs.Values with
+        | None when hasFields RecordGroup.Decision inputs ->
+            CaseParsing.decisionUpdate admit fields |> Result.map DecisionChoice.Update
+        | None -> Ok DecisionChoice.Keep
+        | Some(InputValue.Text "CLEAR") when not (hasFields RecordGroup.Decision inputs) ->
+            Ok DecisionChoice.Clear
+        | Some _ ->
+            Error(
+                Refusal.invalidInput (
+                    InputTarget.Group RecordGroup.Decision,
+                    Violation.UpdateRequired
+                )
+            )
 
     Admission.map2
         (fun registration decision ->
@@ -107,17 +94,16 @@ let private anyPermissionFor principal access id =
     else
         FamilyRules.permissionFor principal access (Scope.Case id) Capability.Register
 
-let private permissionsFor principal access id inputs =
+let private permissionsFor principal access id (inputs: InputMap) =
     anyPermissionFor principal access id
     |> Result.bind (fun () ->
         [
-            if choice RecordGroup.Registration inputs = Ok "UPDATE" then
+            if hasFields RecordGroup.Registration inputs then
                 yield
                     FamilyRules.permissionFor principal access (Scope.Case id) Capability.Register
             if
-                choice RecordGroup.Decision inputs
-                |> Result.toOption
-                |> Option.exists (fun value -> value = "UPDATE" || value = "CLEAR")
+                hasFields RecordGroup.Decision inputs
+                || Map.containsKey decisionInput inputs.Values
             then
                 yield FamilyRules.permissionFor principal access (Scope.Case id) Capability.Decide
         ]
@@ -131,16 +117,6 @@ let private anyPermission (environment: FamilyEnvironment) (state: DecisionFacts
 
 let private permissions (environment: FamilyEnvironment) (state: DecisionFacts) inputs =
     permissionsFor environment.RequesterPrincipal environment.Requester state.Id inputs
-
-let decisionChoices (finance: FinancialPosition) =
-    if finance.Decision.IsNone then
-        [ CorrectionGroupAction.Keep ]
-    else
-        [
-            CorrectionGroupAction.Keep
-            CorrectionGroupAction.Update
-            CorrectionGroupAction.Clear
-        ]
 
 let availability environment state binding =
     let offered =
@@ -159,12 +135,15 @@ let availability environment state binding =
     | None -> offered
     | Some state ->
         let canRegistration = can environment state Capability.Register
-        let canDecision = can environment state Capability.Decide
+        let content = state.Case.Value.Content
+
+        let canDecision =
+            can environment state Capability.Decide
+            && (content |> Option.exists (fun facts -> facts.Finance.Decision.IsSome))
 
         let editable =
             offered.Editable
             |> List.filter (function
-                | TaskInputId.Target(InputTarget.Group RecordGroup.Registration) -> canRegistration
                 | TaskInputId.Target(InputTarget.Group RecordGroup.Decision) -> canDecision
                 | TaskInputId.Target(InputTarget.Field field) ->
                     match (BusinessField.describe field).Group with
@@ -173,15 +152,6 @@ let availability environment state binding =
                     | _ -> true
                 | _ -> true)
 
-        let content = state.Case.Value.Content
-
-        let groupSeeds =
-            Map.ofList
-                [
-                    target (InputTarget.Group RecordGroup.Registration), InputValue.Text "KEEP"
-                    target (InputTarget.Group RecordGroup.Decision), InputValue.Text "KEEP"
-                ]
-
         let seeds =
             content
             |> Option.map (fun content ->
@@ -189,14 +159,6 @@ let availability environment state binding =
                     CaseFields.groupValues content.Registration content.Finance.Decision
                 ))
             |> Option.defaultValue Map.empty
-            |> Map.fold (fun seeds key value -> Map.add key value seeds) groupSeeds
-
-        let token = Vocabulary.token CorrectionGroupAction.vocabulary
-
-        let decision =
-            content
-            |> Option.map (fun content -> decisionChoices content.Finance)
-            |> Option.defaultValue [ CorrectionGroupAction.Keep ]
 
         { offered with
             Recommendation =
@@ -207,20 +169,18 @@ let availability environment state binding =
             Editable = editable
             Seeds = seeds
             Choices =
-                Map.ofList
-                    [
-                        target (InputTarget.Group RecordGroup.Registration),
-                        (if canRegistration then [ "KEEP"; "UPDATE" ] else [ "KEEP" ])
-                        target (InputTarget.Group RecordGroup.Decision),
-                        (if canDecision then List.map token decision else [ "KEEP" ])
-                    ]
+                if canDecision then
+                    Map.ofList
+                        [
+                            decisionInput,
+                            [ CorrectionGroupAction.token CorrectionGroupAction.Clear ]
+                        ]
+                else
+                    Map.empty
         }
 
 let private apply (before: CaseContent) command =
-    let registration =
-        match command.Registration with
-        | RegistrationChoice.Keep -> before.Registration
-        | RegistrationChoice.Update update -> RegistrationUpdate.apply update before.Registration
+    let registration = RegistrationUpdate.apply command.Registration before.Registration
 
     let decision =
         match command.Decision, before.Finance.Decision with
@@ -239,10 +199,9 @@ let private apply (before: CaseContent) command =
                 Finance = FinancialPosition.withDecision decision before.Finance
             }
 
-        if after = before then
-            Error(Rejection.Refused(Refusal.Case CaseRefusal.CorrectionNoChanges))
-        else
-            Ok after)
+        TaskChanges.requireEffect (after <> before)
+        |> Result.map (fun () -> after)
+        |> Result.mapError Rejection.ofRefusal)
 
 let decide (context: TaskContext) environment (state: DecisionFacts option) binding inputs =
     let fields = CaseParsing.values inputs
@@ -311,7 +270,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = decide
+            Plan = decide
             DecideRetained = decideRetained
             DecisionFactsAvailable = CaseRules.contentAvailable
             Describe = PartDescriptions.family

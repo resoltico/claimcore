@@ -73,7 +73,7 @@ it.each(["en", "lv", "ar"] as const)(
   },
 );
 it.each(["en", "lv", "ar"] as const)(
-  "describes each correction mode with its authored group meaning in %s",
+  "describes the optional decision clear with its Core group meaning in %s",
   (language) => {
     preferences(language);
     render(
@@ -98,13 +98,13 @@ it.each(["en", "lv", "ar"] as const)(
         onFieldsChange={vi.fn()}
       />,
     );
-    for (const name of ["registration", "decision"] as const) {
+    for (const name of ["decision"] as const) {
       const group = screen.getByRole("radiogroup", {
         name: catalogs[language][`group.${name}.label`],
       });
       expect(group).toHaveAccessibleDescription(catalogs[language][`group.${name}.hint`]);
       expect(group).not.toHaveAttribute("aria-invalid");
-      expect(group.querySelector('input[value="KEEP"]')).toBeChecked();
+      expect(group.querySelector('input[value=""]')).toBeChecked();
     }
   },
 );

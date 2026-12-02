@@ -102,15 +102,7 @@ let private amountProperty =
     property {
         let! sample = Gen.frequency [ 3, validAmount; 2, invalidAmount ]
 
-        let values =
-            Map.add
-                (TaskInputId.Target(InputTarget.Field BusinessField.ClaimedAmount))
-                (InputValue.Text sample.Raw)
-                TaskBuilders.openingInputs.Values
-
-        let inputs = InputMap.create values Map.empty |> Option.get
-
-        let result = admitOpening inputs
+        let result = Amount.parse sample.Raw
 
         return Result.isOk result = sample.Accepted
     }

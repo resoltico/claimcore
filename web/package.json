@@ -20,7 +20,7 @@
     "test:unit": "vitest run --configLoader runner",
     "test:unit:watch": "vitest --configLoader runner",
     "dead-code": "JITI_FS_CACHE=false knip && JITI_FS_CACHE=false knip --production",
-    "licenses:check": "license-checker-rseidelsohn --production --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0'",
+    "licenses:check": "node scripts/production-licenses.mjs",
     "theme": "node scripts/generate-theme.mjs"
   },
   "dependencies": {
@@ -45,7 +45,6 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "jsdom": "31.0.1",
     "knip": "6.49.0",
-    "license-checker-rseidelsohn": "5.0.1",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
     "postcss": "8.5.34",

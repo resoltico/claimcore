@@ -15171,6 +15171,9 @@
             "$ref": "#/components/schemas/Affordance.case.decide"
           },
           {
+            "$ref": "#/components/schemas/Affordance.case.reviseDecision"
+          },
+          {
             "$ref": "#/components/schemas/Affordance.case.withdrawDecision"
           },
           {
@@ -15292,6 +15295,7 @@
             "case.amendRegistration": "#/components/schemas/Affordance.case.amendRegistration",
             "case.correct": "#/components/schemas/Affordance.case.correct",
             "case.decide": "#/components/schemas/Affordance.case.decide",
+            "case.reviseDecision": "#/components/schemas/Affordance.case.reviseDecision",
             "case.withdrawDecision": "#/components/schemas/Affordance.case.withdrawDecision",
             "case.recordPayment": "#/components/schemas/Affordance.case.recordPayment",
             "case.removePayment": "#/components/schemas/Affordance.case.removePayment",
@@ -15606,12 +15610,11 @@
                 "field:payableAmount",
                 "field:payableCurrency",
                 "field:decisionBasis",
-                "group:registration",
                 "group:decision"
               ]
             },
             "minItems": 0,
-            "maxItems": 14
+            "maxItems": 13
           },
           "choices": {
             "$ref": "#/components/schemas/AffordanceChoices"
@@ -16077,6 +16080,66 @@
             },
             "minItems": 0,
             "maxItems": 1
+          },
+          "choices": {
+            "$ref": "#/components/schemas/AffordanceChoices"
+          },
+          "blocked": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HumanAdvice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "task",
+          "labelId",
+          "binding",
+          "seeds",
+          "editable",
+          "choices",
+          "blocked"
+        ]
+      },
+      "Affordance.case.reviseDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "const": "case.reviseDecision"
+          },
+          "labelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "shortLabelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "binding": {
+            "$ref": "#/components/schemas/Binding.CASE"
+          },
+          "seeds": {
+            "$ref": "#/components/schemas/AffordanceSeeds"
+          },
+          "editable": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "field:paymentDecisionDate",
+                "field:payableAmount",
+                "field:payableCurrency",
+                "field:decisionBasis"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 4
           },
           "choices": {
             "$ref": "#/components/schemas/AffordanceChoices"
@@ -17772,42 +17835,13 @@
             "minItems": 0,
             "maxItems": 5
           },
-          "group:registration": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "KEEP",
-                "UPDATE"
-              ]
-            },
-            "minItems": 0,
-            "maxItems": 2
-          },
           "group:decision": {
             "type": "array",
             "items": {
-              "enum": [
-                "KEEP",
-                "UPDATE",
-                "CLEAR"
-              ]
+              "const": "CLEAR"
             },
             "minItems": 0,
-            "maxItems": 3
-          },
-          "group:payment": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "SETTLED",
-                "DECLINED",
-                "WITHDRAWN",
-                "DUPLICATE",
-                "OTHER"
-              ]
-            },
-            "minItems": 0,
-            "maxItems": 5
+            "maxItems": 1
           },
           "input:principal.kind": {
             "type": "array",
@@ -19557,6 +19591,7 @@
                     "case.amendRegistration",
                     "case.correct",
                     "case.decide",
+                    "case.reviseDecision",
                     "case.withdrawDecision",
                     "case.recordPayment",
                     "case.removePayment",
@@ -19569,10 +19604,7 @@
                   ]
                 },
                 "minItems": 0,
-                "maxItems": 13
-              },
-              "correction": {
-                "$ref": "#/components/schemas/CorrectionAdvice"
+                "maxItems": 14
               },
               "history": {
                 "enum": [
@@ -19592,6 +19624,7 @@
                       "case.amendRegistration",
                       "case.correct",
                       "case.decide",
+                      "case.reviseDecision",
                       "case.withdrawDecision",
                       "case.recordPayment",
                       "case.removePayment",
@@ -19614,7 +19647,7 @@
                   "$ref": "#/components/schemas/CaseTaskRefusal"
                 },
                 "minItems": 0,
-                "maxItems": 13
+                "maxItems": 14
               }
             },
             "required": [
@@ -19827,6 +19860,59 @@
                       "properties": {
                         "act": {
                           "const": "case.decide"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "oneOf": [
+              {
+                "properties": {
+                  "acts": {
+                    "contains": {
+                      "const": "case.reviseDecision"
+                    },
+                    "minContains": 1
+                  },
+                  "blocked": {
+                    "contains": {
+                      "required": [
+                        "act"
+                      ],
+                      "properties": {
+                        "act": {
+                          "const": "case.reviseDecision"
+                        }
+                      }
+                    },
+                    "minContains": 0,
+                    "maxContains": 0
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "acts": {
+                    "contains": {
+                      "const": "case.reviseDecision"
+                    },
+                    "minContains": 0,
+                    "maxContains": 0
+                  },
+                  "blocked": {
+                    "contains": {
+                      "required": [
+                        "act"
+                      ],
+                      "properties": {
+                        "act": {
+                          "const": "case.reviseDecision"
                         }
                       }
                     },
@@ -23057,11 +23143,66 @@
               }
             },
             "required": []
+          },
+          "policyNumber": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "insurerClaimReference": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incidentDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+                "format": "date",
+                "minLength": 10,
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incidentCountry": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[A-Z]{2})(?![\\s\\S])",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "kind",
-          "parties"
+          "parties",
+          "policyNumber",
+          "insurerClaimReference",
+          "incidentDate",
+          "incidentCountry"
         ]
       },
       "CaseSummaryState.ERASED": {
@@ -23133,11 +23274,66 @@
               }
             },
             "required": []
+          },
+          "policyNumber": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "insurerClaimReference": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incidentDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+                "format": "date",
+                "minLength": 10,
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "incidentCountry": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:[A-Z]{2})(?![\\s\\S])",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "kind",
-          "parties"
+          "parties",
+          "policyNumber",
+          "insurerClaimReference",
+          "incidentDate",
+          "incidentCountry"
         ]
       },
       "CaseTaskRefusal": {
@@ -23150,6 +23346,7 @@
               "case.amendRegistration",
               "case.correct",
               "case.decide",
+              "case.reviseDecision",
               "case.withdrawDecision",
               "case.recordPayment",
               "case.removePayment",
@@ -23993,6 +24190,9 @@
               }
             ]
           },
+          "wrongReferenceCheckDigits": {
+            "type": "boolean"
+          },
           "authorizedScopeEmpty": {
             "type": "boolean"
           },
@@ -24011,6 +24211,7 @@
           "offers",
           "basis",
           "exactReference",
+          "wrongReferenceCheckDigits",
           "authorizedScopeEmpty",
           "viewCounts"
         ]
@@ -24270,7 +24471,7 @@
           "confirmationText": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 3074
+            "maxLength": 1532
           }
         },
         "required": [
@@ -24424,39 +24625,6 @@
           "data"
         ]
       },
-      "CorrectionAdvice": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "registration": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "KEEP",
-                "UPDATE"
-              ]
-            },
-            "minItems": 0,
-            "maxItems": 2
-          },
-          "decision": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "KEEP",
-                "UPDATE",
-                "CLEAR"
-              ]
-            },
-            "minItems": 0,
-            "maxItems": 3
-          }
-        },
-        "required": [
-          "registration",
-          "decision"
-        ]
-      },
       "CurrencyNetTotal": {
         "type": "object",
         "additionalProperties": false,
@@ -24544,9 +24712,6 @@
             "$ref": "#/components/schemas/DataRejection.REVISION_CONFLICT"
           },
           {
-            "$ref": "#/components/schemas/DataRejection.WORK_NO_CHANGES"
-          },
-          {
             "$ref": "#/components/schemas/DataRejection.ASSIGNEE_UNAVAILABLE"
           },
           {
@@ -24568,10 +24733,16 @@
             "$ref": "#/components/schemas/DataRejection.ATTACHMENT_CAPACITY_REACHED"
           },
           {
+            "$ref": "#/components/schemas/DataRejection.ATTACHMENT_PREVIEW_UNAVAILABLE"
+          },
+          {
             "$ref": "#/components/schemas/DataRejection.TRAVERSAL_CHANGED"
           },
           {
             "$ref": "#/components/schemas/DataRejection.RESOURCE_UNAVAILABLE"
+          },
+          {
+            "$ref": "#/components/schemas/DataRejection.REQUESTER_NOT_ACTIVE"
           },
           {
             "$ref": "#/components/schemas/DataRejection.NOT_AUTHORIZED"
@@ -24586,11 +24757,6 @@
             "CASE_DATE_RANGE": "#/components/schemas/DataRejection.CASE_DATE_RANGE",
             "INVALID_INPUT": "#/components/schemas/DataRejection.INVALID_INPUT",
             "REVISION_CONFLICT": "#/components/schemas/DataRejection.REVISION_CONFLICT",
-            "WORK_NO_CHANGES": "#/components/schemas/DataRejection.WORK_NO_CHANGES",
-            "CORRECTION_NO_CHANGES": "#/components/schemas/DataRejection.WORK_NO_CHANGES",
-            "REMINDER_NO_CHANGES": "#/components/schemas/DataRejection.WORK_NO_CHANGES",
-            "ATTACHMENT_PREVIEW_UNAVAILABLE": "#/components/schemas/DataRejection.WORK_NO_CHANGES",
-            "NO_CHANGES": "#/components/schemas/DataRejection.WORK_NO_CHANGES",
             "ASSIGNEE_UNAVAILABLE": "#/components/schemas/DataRejection.ASSIGNEE_UNAVAILABLE",
             "PAYMENT_NOT_FOUND": "#/components/schemas/DataRejection.ASSIGNEE_UNAVAILABLE",
             "PARTY_LIMIT": "#/components/schemas/DataRejection.ASSIGNEE_UNAVAILABLE",
@@ -24612,9 +24778,12 @@
             "IDEMPOTENCY_CONFLICT": "#/components/schemas/DataRejection.IDEMPOTENCY_CONFLICT",
             "ATTACHMENT_CAPACITY_REACHED": "#/components/schemas/DataRejection.ATTACHMENT_CAPACITY_REACHED",
             "REGISTER_MAINTENANCE": "#/components/schemas/DataRejection.ATTACHMENT_CAPACITY_REACHED",
+            "ATTACHMENT_PREVIEW_UNAVAILABLE": "#/components/schemas/DataRejection.ATTACHMENT_PREVIEW_UNAVAILABLE",
+            "NO_CHANGES": "#/components/schemas/DataRejection.ATTACHMENT_PREVIEW_UNAVAILABLE",
             "TRAVERSAL_CHANGED": "#/components/schemas/DataRejection.TRAVERSAL_CHANGED",
             "INVALID_CURSOR": "#/components/schemas/DataRejection.TRAVERSAL_CHANGED",
             "RESOURCE_UNAVAILABLE": "#/components/schemas/DataRejection.RESOURCE_UNAVAILABLE",
+            "REQUESTER_NOT_ACTIVE": "#/components/schemas/DataRejection.REQUESTER_NOT_ACTIVE",
             "NOT_AUTHORIZED": "#/components/schemas/DataRejection.NOT_AUTHORIZED"
           }
         }
@@ -24680,6 +24849,25 @@
           "code",
           "action",
           "attachmentId"
+        ]
+      },
+      "DataRejection.ATTACHMENT_PREVIEW_UNAVAILABLE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "ATTACHMENT_PREVIEW_UNAVAILABLE",
+              "NO_CHANGES"
+            ]
+          },
+          "action": {
+            "const": "NONE_REQUIRED"
+          }
+        },
+        "required": [
+          "code",
+          "action"
         ]
       },
       "DataRejection.CASE_DATE_RANGE": {
@@ -24953,6 +25141,34 @@
           "state"
         ]
       },
+      "DataRejection.REQUESTER_NOT_ACTIVE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "REQUESTER_NOT_ACTIVE"
+          },
+          "action": {
+            "const": "ASK_FOR_ACCESS"
+          },
+          "state": {
+            "enum": [
+              "ACTIVE",
+              "NO_ROLES",
+              "DISABLED",
+              "NOT_REGISTERED",
+              "ACCESS_PENDING",
+              "FORMER_IDENTITY",
+              "SIGN_IN_REQUIRED"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "action",
+          "state"
+        ]
+      },
       "DataRejection.RESOURCE_UNAVAILABLE": {
         "type": "object",
         "additionalProperties": false,
@@ -25016,28 +25232,6 @@
           "code",
           "action",
           "target"
-        ]
-      },
-      "DataRejection.WORK_NO_CHANGES": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "code": {
-            "enum": [
-              "WORK_NO_CHANGES",
-              "CORRECTION_NO_CHANGES",
-              "REMINDER_NO_CHANGES",
-              "ATTACHMENT_PREVIEW_UNAVAILABLE",
-              "NO_CHANGES"
-            ]
-          },
-          "action": {
-            "const": "NONE_REQUIRED"
-          }
-        },
-        "required": [
-          "code",
-          "action"
         ]
       },
       "DecimalTotal": {
@@ -25489,7 +25683,7 @@
               "input:principal.subject": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 512
+                "maxLength": 255
               }
             },
             "required": [
@@ -25518,7 +25712,7 @@
               "input:principal.subject": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 256
+                "maxLength": 255
               }
             },
             "required": [
@@ -27930,6 +28124,9 @@
             "$ref": "#/components/schemas/InputIssue.DECIMAL_FORMAT"
           },
           {
+            "$ref": "#/components/schemas/InputIssue.MONEY_FRACTION_DIGITS"
+          },
+          {
             "$ref": "#/components/schemas/InputIssue.GRANT_COUNT_RANGE"
           },
           {
@@ -27982,6 +28179,7 @@
             "PAYMENT_ID_REQUIRED": "#/components/schemas/InputIssue.TEXT_REQUIRED",
             "TOO_LONG": "#/components/schemas/InputIssue.TOO_LONG",
             "DECIMAL_FORMAT": "#/components/schemas/InputIssue.DECIMAL_FORMAT",
+            "MONEY_FRACTION_DIGITS": "#/components/schemas/InputIssue.MONEY_FRACTION_DIGITS",
             "GRANT_COUNT_RANGE": "#/components/schemas/InputIssue.GRANT_COUNT_RANGE",
             "PAGE_LIMIT_RANGE": "#/components/schemas/InputIssue.PAGE_LIMIT_RANGE"
           }
@@ -28061,6 +28259,41 @@
           "input",
           "row",
           "maximumGrants"
+        ]
+      },
+      "InputIssue.MONEY_FRACTION_DIGITS": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "MONEY_FRACTION_DIGITS"
+          },
+          "input": {
+            "$ref": "#/components/schemas/InputIssueTarget"
+          },
+          "row": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 47
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maximumFractionalDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "code",
+          "input",
+          "row",
+          "maximumFractionalDigits"
         ]
       },
       "InputIssue.PAGE_LIMIT_RANGE": {
@@ -29291,27 +29524,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "group:registration": {
-            "oneOf": [
-              {
-                "enum": [
-                  "KEEP",
-                  "UPDATE"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "group:decision": {
             "oneOf": [
               {
-                "enum": [
-                  "KEEP",
-                  "UPDATE",
-                  "CLEAR"
-                ]
+                "const": "CLEAR"
               },
               {
                 "type": "null"
@@ -29439,10 +29655,7 @@
             ]
           }
         },
-        "required": [
-          "group:registration",
-          "group:decision"
-        ]
+        "required": []
       },
       "OperationInputs.case.correctPayment": {
         "type": "object",
@@ -29812,6 +30025,53 @@
         "required": [
           "input:reason"
         ]
+      },
+      "OperationInputs.case.reviseDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field:paymentDecisionDate": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field:payableAmount": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field:payableCurrency": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field:decisionBasis": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": []
       },
       "OperationInputs.case.void": {
         "type": "object",
@@ -30612,6 +30872,7 @@
               "case.amendRegistration",
               "case.correct",
               "case.decide",
+              "case.reviseDecision",
               "case.withdrawDecision",
               "case.recordPayment",
               "case.removePayment",
@@ -30710,6 +30971,9 @@
           },
           {
             "$ref": "#/components/schemas/OperationSubmission.case.decide"
+          },
+          {
+            "$ref": "#/components/schemas/OperationSubmission.case.reviseDecision"
           },
           {
             "$ref": "#/components/schemas/OperationSubmission.case.withdrawDecision"
@@ -30821,6 +31085,7 @@
             "case.amendRegistration": "#/components/schemas/OperationSubmission.case.amendRegistration",
             "case.correct": "#/components/schemas/OperationSubmission.case.correct",
             "case.decide": "#/components/schemas/OperationSubmission.case.decide",
+            "case.reviseDecision": "#/components/schemas/OperationSubmission.case.reviseDecision",
             "case.withdrawDecision": "#/components/schemas/OperationSubmission.case.withdrawDecision",
             "case.recordPayment": "#/components/schemas/OperationSubmission.case.recordPayment",
             "case.removePayment": "#/components/schemas/OperationSubmission.case.removePayment",
@@ -31161,6 +31426,30 @@
           },
           "inputs": {
             "$ref": "#/components/schemas/OperationInputs.case.reopen"
+          }
+        },
+        "required": [
+          "task",
+          "operationId",
+          "binding",
+          "inputs"
+        ]
+      },
+      "OperationSubmission.case.reviseDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "const": "case.reviseDecision"
+          },
+          "operationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "binding": {
+            "$ref": "#/components/schemas/Binding.CASE"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/OperationInputs.case.reviseDecision"
           }
         },
         "required": [
@@ -33421,11 +33710,7 @@
             "const": "CODE"
           },
           "token": {
-            "enum": [
-              "KEEP",
-              "UPDATE",
-              "CLEAR"
-            ]
+            "const": "CLEAR"
           }
         },
         "required": [
@@ -33916,6 +34201,7 @@
               "case.amendRegistration",
               "case.correct",
               "case.decide",
+              "case.reviseDecision",
               "case.withdrawDecision",
               "case.recordPayment",
               "case.removePayment",
@@ -34126,7 +34412,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34154,7 +34440,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34188,7 +34474,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34216,7 +34502,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34254,7 +34540,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34284,7 +34570,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34315,7 +34601,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34337,14 +34623,10 @@
           "tokens": {
             "type": "array",
             "items": {
-              "enum": [
-                "KEEP",
-                "UPDATE",
-                "CLEAR"
-              ]
+              "const": "CLEAR"
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34375,7 +34657,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34405,7 +34687,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34458,7 +34740,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34486,7 +34768,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34515,7 +34797,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34544,7 +34826,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34575,7 +34857,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34605,7 +34887,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34633,7 +34915,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34661,7 +34943,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34692,7 +34974,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34721,7 +35003,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34749,7 +35031,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34778,7 +35060,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34811,7 +35093,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34844,7 +35126,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34872,7 +35154,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34900,7 +35182,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34927,6 +35209,7 @@
                 "case.amendRegistration",
                 "case.correct",
                 "case.decide",
+                "case.reviseDecision",
                 "case.withdrawDecision",
                 "case.recordPayment",
                 "case.removePayment",
@@ -34966,7 +35249,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -34995,7 +35278,7 @@
               ]
             },
             "minItems": 0,
-            "maxItems": 40
+            "maxItems": 41
           }
         },
         "required": [
@@ -35806,7 +36089,7 @@
           "subject": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 512
+            "maxLength": 255
           }
         },
         "required": [
@@ -35831,7 +36114,7 @@
           "subject": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 256
+            "maxLength": 255
           }
         },
         "required": [
@@ -36094,6 +36377,7 @@
               "case.amendRegistration",
               "case.correct",
               "case.decide",
+              "case.reviseDecision",
               "case.withdrawDecision",
               "case.recordPayment",
               "case.removePayment",
@@ -36869,6 +37153,7 @@
               "case.amendRegistration",
               "case.correct",
               "case.decide",
+              "case.reviseDecision",
               "case.withdrawDecision",
               "case.recordPayment",
               "case.removePayment",
@@ -38426,7 +38711,7 @@
           "subject": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 512
+            "maxLength": 255
           },
           "claims": {
             "$ref": "#/components/schemas/RequesterClaims"
@@ -38608,7 +38893,7 @@
           "subject": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 512
+            "maxLength": 255
           },
           "claims": {
             "$ref": "#/components/schemas/RequesterClaims"
@@ -39050,9 +39335,6 @@
             "$ref": "#/components/schemas/ScopedDiagnostic.INVALID_INPUT"
           },
           {
-            "$ref": "#/components/schemas/ScopedDiagnostic.WORK_NO_CHANGES"
-          },
-          {
             "$ref": "#/components/schemas/ScopedDiagnostic.ASSIGNEE_UNAVAILABLE"
           },
           {
@@ -39074,10 +39356,16 @@
             "$ref": "#/components/schemas/ScopedDiagnostic.ATTACHMENT_CAPACITY_REACHED"
           },
           {
+            "$ref": "#/components/schemas/ScopedDiagnostic.ATTACHMENT_PREVIEW_UNAVAILABLE"
+          },
+          {
             "$ref": "#/components/schemas/ScopedDiagnostic.TRAVERSAL_CHANGED"
           },
           {
             "$ref": "#/components/schemas/ScopedDiagnostic.RESOURCE_UNAVAILABLE"
+          },
+          {
+            "$ref": "#/components/schemas/ScopedDiagnostic.REQUESTER_NOT_ACTIVE"
           },
           {
             "$ref": "#/components/schemas/ScopedDiagnostic.NOT_AUTHORIZED"
@@ -39090,11 +39378,6 @@
             "OPERATION_ID_OUT_OF_WINDOW": "#/components/schemas/ScopedDiagnostic.OPERATION_ID_OUT_OF_WINDOW",
             "CASE_DATE_RANGE": "#/components/schemas/ScopedDiagnostic.CASE_DATE_RANGE",
             "INVALID_INPUT": "#/components/schemas/ScopedDiagnostic.INVALID_INPUT",
-            "WORK_NO_CHANGES": "#/components/schemas/ScopedDiagnostic.WORK_NO_CHANGES",
-            "CORRECTION_NO_CHANGES": "#/components/schemas/ScopedDiagnostic.WORK_NO_CHANGES",
-            "REMINDER_NO_CHANGES": "#/components/schemas/ScopedDiagnostic.WORK_NO_CHANGES",
-            "ATTACHMENT_PREVIEW_UNAVAILABLE": "#/components/schemas/ScopedDiagnostic.WORK_NO_CHANGES",
-            "NO_CHANGES": "#/components/schemas/ScopedDiagnostic.WORK_NO_CHANGES",
             "ASSIGNEE_UNAVAILABLE": "#/components/schemas/ScopedDiagnostic.ASSIGNEE_UNAVAILABLE",
             "PAYMENT_NOT_FOUND": "#/components/schemas/ScopedDiagnostic.ASSIGNEE_UNAVAILABLE",
             "PARTY_LIMIT": "#/components/schemas/ScopedDiagnostic.ASSIGNEE_UNAVAILABLE",
@@ -39116,9 +39399,12 @@
             "IDEMPOTENCY_CONFLICT": "#/components/schemas/ScopedDiagnostic.IDEMPOTENCY_CONFLICT",
             "ATTACHMENT_CAPACITY_REACHED": "#/components/schemas/ScopedDiagnostic.ATTACHMENT_CAPACITY_REACHED",
             "REGISTER_MAINTENANCE": "#/components/schemas/ScopedDiagnostic.ATTACHMENT_CAPACITY_REACHED",
+            "ATTACHMENT_PREVIEW_UNAVAILABLE": "#/components/schemas/ScopedDiagnostic.ATTACHMENT_PREVIEW_UNAVAILABLE",
+            "NO_CHANGES": "#/components/schemas/ScopedDiagnostic.ATTACHMENT_PREVIEW_UNAVAILABLE",
             "TRAVERSAL_CHANGED": "#/components/schemas/ScopedDiagnostic.TRAVERSAL_CHANGED",
             "INVALID_CURSOR": "#/components/schemas/ScopedDiagnostic.TRAVERSAL_CHANGED",
             "RESOURCE_UNAVAILABLE": "#/components/schemas/ScopedDiagnostic.RESOURCE_UNAVAILABLE",
+            "REQUESTER_NOT_ACTIVE": "#/components/schemas/ScopedDiagnostic.REQUESTER_NOT_ACTIVE",
             "NOT_AUTHORIZED": "#/components/schemas/ScopedDiagnostic.NOT_AUTHORIZED"
           }
         }
@@ -39159,6 +39445,25 @@
           },
           "action": {
             "const": "READ_CURRENT"
+          }
+        },
+        "required": [
+          "code",
+          "action"
+        ]
+      },
+      "ScopedDiagnostic.ATTACHMENT_PREVIEW_UNAVAILABLE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "ATTACHMENT_PREVIEW_UNAVAILABLE",
+              "NO_CHANGES"
+            ]
+          },
+          "action": {
+            "const": "NONE_REQUIRED"
           }
         },
         "required": [
@@ -39437,6 +39742,34 @@
           "state"
         ]
       },
+      "ScopedDiagnostic.REQUESTER_NOT_ACTIVE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "REQUESTER_NOT_ACTIVE"
+          },
+          "action": {
+            "const": "ASK_FOR_ACCESS"
+          },
+          "state": {
+            "enum": [
+              "ACTIVE",
+              "NO_ROLES",
+              "DISABLED",
+              "NOT_REGISTERED",
+              "ACCESS_PENDING",
+              "FORMER_IDENTITY",
+              "SIGN_IN_REQUIRED"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "action",
+          "state"
+        ]
+      },
       "ScopedDiagnostic.RESOURCE_UNAVAILABLE": {
         "type": "object",
         "additionalProperties": false,
@@ -39474,28 +39807,6 @@
           "code",
           "action",
           "target"
-        ]
-      },
-      "ScopedDiagnostic.WORK_NO_CHANGES": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "code": {
-            "enum": [
-              "WORK_NO_CHANGES",
-              "CORRECTION_NO_CHANGES",
-              "REMINDER_NO_CHANGES",
-              "ATTACHMENT_PREVIEW_UNAVAILABLE",
-              "NO_CHANGES"
-            ]
-          },
-          "action": {
-            "const": "NONE_REQUIRED"
-          }
-        },
-        "required": [
-          "code",
-          "action"
         ]
       },
       "Screen": {
@@ -41490,6 +41801,7 @@
               "case.amendRegistration",
               "case.correct",
               "case.decide",
+              "case.reviseDecision",
               "case.withdrawDecision",
               "case.recordPayment",
               "case.removePayment",

@@ -133,9 +133,7 @@ const authoredScalars = (
   values = grantFields(values);
   const inputs: Record<string, FormValues[string]> = {};
   for (const input of declaration.inputs) {
-    const dormant =
-      input.activeWhen !== null && values[input.activeWhen.input] !== input.activeWhen.value;
-    if (input.source === "AUTHORED" && !dormant && Object.hasOwn(values, input.id)) {
+    if (input.source === "AUTHORED" && Object.hasOwn(values, input.id)) {
       inputs[input.id] = values[input.id]!;
     }
   }

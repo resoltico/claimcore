@@ -16,9 +16,7 @@ let tests =
                 let state = decided ()
 
                 let values =
-                    correction
-                        "UPDATE"
-                        "UPDATE"
+                    inputs
                         [
                             text (InputTarget.Field BusinessField.ReceivedDate) "2026-03-01"
                             text (InputTarget.Field BusinessField.PaymentDecisionDate) "2026-03-02"
@@ -55,8 +53,8 @@ let tests =
                     environment
                     (Some(DecisionFacts.fromReplay state))
                     (caseBinding state)
-                    (correction "KEEP" "KEEP" [])
-                |> expectRefusal (Refusal.Case CaseRefusal.CorrectionNoChanges)
+                    InputMap.empty
+                |> expectRefusal (Refusal.NoChanges)
 
                 let closed = family () |> setCase Lifecycle.Active CaseStatus.Closed
 
@@ -65,7 +63,7 @@ let tests =
                     environment
                     (Some(DecisionFacts.fromReplay closed))
                     (caseBinding closed)
-                    (correction "KEEP" "CLEAR" [])
+                    clearDecision
                 |> expectRefusal (Refusal.Case CaseRefusal.CorrectionRequiresExistingValue)
 
                 let paid = state |> pay 3 "2026-02-02" "10"
@@ -75,7 +73,7 @@ let tests =
                     environment
                     (Some(DecisionFacts.fromReplay paid))
                     (caseBinding paid)
-                    (correction "KEEP" "CLEAR" [])
+                    clearDecision
                 |> accepted
                 |> apply paid
                 |> fun cleared ->
@@ -89,7 +87,7 @@ let tests =
 
                 Expect.equal
                     offer.Choices[TaskInputId.Target(InputTarget.Group RecordGroup.Decision)]
-                    [ "KEEP"; "UPDATE"; "CLEAR" ]
+                    [ "CLEAR" ]
                     "Core offers clearing even with payment entries")
             testCase "only asserted groups require their respective capabilities" (fun () ->
                 let state = decided ()
@@ -120,10 +118,7 @@ let tests =
                         environment
                         (Some(DecisionFacts.fromReplay state))
                         (caseBinding state)
-                        (correction
-                            "UPDATE"
-                            "KEEP"
-                            [ text (InputTarget.Field BusinessField.PolicyNumber) "Corrected" ]))
+                        (inputs [ text (InputTarget.Field BusinessField.PolicyNumber) "Corrected" ]))
                     "No decision assertion"
 
                 Correct.decide
@@ -131,7 +126,7 @@ let tests =
                     environment
                     (Some(DecisionFacts.fromReplay state))
                     (caseBinding state)
-                    (correction "KEEP" "CLEAR" [])
+                    clearDecision
                 |> expectRefusal (Refusal.Access(AccessRefusal.NotAuthorized Capability.Decide)))
             testCase
                 "closed paid corrections preserve payments and all independent current assertion issues"
@@ -157,9 +152,7 @@ let tests =
                             environment
                             (Some(DecisionFacts.fromReplay state))
                             (caseBinding state)
-                            (correction
-                                "KEEP"
-                                "UPDATE"
+                            (inputs
                                 [
                                     text
                                         (InputTarget.Field BusinessField.PayableAmount)
@@ -177,9 +170,7 @@ let tests =
                     Expect.equal after.Payments state.Payments "Every accepted entry is retained"
 
                     let invalid =
-                        correction
-                            "UPDATE"
-                            "UPDATE"
+                        inputs
                             [
                                 text (InputTarget.Field BusinessField.IncidentDate) "2026-11-20"
                                 text (InputTarget.Field BusinessField.ReceivedDate) "2026-11-21"
@@ -223,21 +214,17 @@ let tests =
                     environment
                     (Some(DecisionFacts.fromReplay state))
                     (caseBinding state)
-                    (correction
-                        "KEEP"
-                        "UPDATE"
+                    (inputs
                         [
                             text (InputTarget.Field BusinessField.PayableAmount) "1000.0000"
                             text (InputTarget.Field BusinessField.PayableCurrency) "EUR"
                         ])
-                |> expectRefusal (Refusal.Case CaseRefusal.CorrectionNoChanges))
+                |> expectRefusal (Refusal.NoChanges))
             testCase "description-only paid corrections preserve all financial facts" (fun () ->
-                let state = decided () |> pay 3 "2026-02-02" "25.1234"
+                let state = decided () |> pay 3 "2026-02-02" "25.12"
 
                 let values =
-                    correction
-                        "UPDATE"
-                        "KEEP"
+                    inputs
                         [
                             text
                                 (InputTarget.Field BusinessField.IncidentDescription)

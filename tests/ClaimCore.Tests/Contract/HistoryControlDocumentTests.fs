@@ -15,11 +15,7 @@ let tests =
 
         for access in [ HistoryAccess.Full; HistoryAccess.Summary; HistoryAccess.None ] do
             let advice =
-                CaseAdvice.create
-                    original.Advice.Acts
-                    original.Advice.Correction
-                    access
-                    original.Advice.Blocked
+                CaseAdvice.create original.Advice.Acts access original.Advice.Blocked
                 |> Result.defaultWith failtest
 
             let document = HumanCaseDocument.ofCore { original with Advice = advice }

@@ -72,7 +72,7 @@ let task =
                     | None -> Error FamilyRules.unavailable
             Check = check
             Availability = availability
-            Decide = apply false
+            Plan = apply false
             DecideRetained = apply true
             DecisionFactsAvailable =
                 fun state binding ->

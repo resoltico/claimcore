@@ -85,10 +85,9 @@ it("shows Core-offered alternatives when an unavailable act has no recommendatio
             target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
             expectedRevision: 4,
           },
-          { "group:registration": "KEEP", "group:decision": "KEEP" },
+          {},
           undefined,
           {
-            "group:registration": correctionChoices.registration,
             "group:decision": correctionChoices.decision,
           },
         ),
@@ -99,10 +98,9 @@ it("shows Core-offered alternatives when an unavailable act has no recommendatio
             target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
             expectedRevision: 4,
           },
-          { "group:registration": "KEEP", "group:decision": "KEEP" },
+          {},
           undefined,
           {
-            "group:registration": correctionChoices.registration,
             "group:decision": correctionChoices.decision,
           },
         ),
