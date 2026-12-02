@@ -163,7 +163,7 @@ let private samples =
             "duplicateOption", "تم تقديم الخيار أكثر من مرة: «flag»."
             "missingValue", "قيمة الخيار «flag» مفقودة."
             "schemaOptions", "يقبل schema اسمًا أو نقطة نهاية واتجاهًا، دون خيارات."
-            "versionOptions", "يقبل version الخيار --json فقط."
+            "versionOptions", "لا يقبل الأمر `version` سوى --json."
             "invocation", "استدعاء «command» غير صالح. لا يقبل هذا الأمر خيارات أو معاملات."
         ]
     ]
