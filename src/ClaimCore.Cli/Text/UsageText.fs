@@ -50,8 +50,14 @@ module UsageText =
             + MessageCatalogs.render language reason Map.empty
         | UsageError.InvalidInteger(flag, value) ->
             message language (CliMessage.InvalidInteger(flag, value))
-        | UsageError.InvalidUuid flag -> message language (CliMessage.InvalidUuid flag)
-        | UsageError.InvalidBoolean flag -> message language (CliMessage.InvalidBoolean flag)
+        | UsageError.InvalidUuid(flag, value) ->
+            message language (CliMessage.InvalidValue(flag, value))
+            + " "
+            + message language (CliMessage.InvalidUuid flag)
+        | UsageError.InvalidBoolean(flag, value) ->
+            message language (CliMessage.InvalidValue(flag, value))
+            + " "
+            + message language (CliMessage.InvalidBoolean flag)
         | UsageError.InvalidCollection(flag, problem) ->
             match problem with
             | CollectionProblem.MalformedJson -> CliMessage.InvalidCollectionJson flag

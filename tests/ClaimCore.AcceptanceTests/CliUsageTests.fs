@@ -71,7 +71,7 @@ let smoke =
                 start.Environment["NO_COLOR"] <- "1"
                 PublishedProcesses.run 8_000 start None
 
-            let invalidRecovery arguments text synopsis =
+            let invalidRecovery arguments text =
                 let result = recover arguments
                 let diagnostic = Encoding.UTF8.GetString result.StandardError
                 Expect.equal result.ExitCode 64 "Malformed recovery input fails as usage"
@@ -82,7 +82,10 @@ let smoke =
                     text
                     "The typed recovery diagnostic survives admission"
 
-                Expect.stringContains diagnostic synopsis "Use the recovery synopsis"
+                let lines = diagnostic.Split('\n')
+                Expect.equal lines.Length 3 "One diagnostic, one help line, then a final newline"
+                Expect.equal lines[1] "Run claimcore help recovery." "Use the recovery help path"
+                Expect.equal lines[2] "" "The diagnostic ends after its help line"
 
                 Expect.isFalse
                     (diagnostic.Contains "accepts no options or operands")
@@ -94,22 +97,18 @@ let smoke =
 
                 diagnostic
 
-            let invalidAttempt = "private-malformed-attempt"
+            let invalidAttempt = "synthetic-malformed-attempt"
 
             let uuid =
                 invalidRecovery
                     [ "check"; invalidAttempt; "--format"; "json"; "--language"; "en" ]
                     "Use a UUID in hyphenated form for ATTEMPT_ID."
-                    "claimcore recovery check ATTEMPT_ID"
 
-            Expect.isFalse
-                (uuid.Contains invalidAttempt)
-                "A malformed attempt identifier is redacted"
+            Expect.stringContains uuid invalidAttempt "The malformed attempt operand is named"
 
             invalidRecovery
                 [ "list"; "--display-locale"; "invalid-locale"; "--language"; "en" ]
                 "Invalid value invalid-locale for --display-locale"
-                "claimcore recovery list"
             |> ignore
 
             for flag, value in
@@ -118,7 +117,6 @@ let smoke =
                     invalidRecovery
                         ("list" :: arguments)
                         ("Invalid value " + value + " for " + flag)
-                        "claimcore recovery list"
                     |> ignore
 
                 let nextOption =
@@ -128,10 +126,7 @@ let smoke =
                         "--language=en"
 
                 for arguments in [ [ flag ]; [ flag; nextOption ] ] do
-                    invalidRecovery
-                        ("list" :: arguments)
-                        ("Missing value for " + flag + ".")
-                        "claimcore recovery list"
+                    invalidRecovery ("list" :: arguments) ("Missing value for " + flag + ".")
                     |> ignore
 
             for arguments in [ [ "list" ]; [ "check"; "70000000-0000-4000-8000-000000000001" ] ] do

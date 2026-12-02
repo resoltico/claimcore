@@ -176,10 +176,10 @@ let private nativeAcquisition () =
     for arguments, expected, machine in
         [
             [ "case"; "get"; "--case-id"; "wrong" ],
-            UsageError.InvalidUuid "--case-id",
+            UsageError.InvalidUuid("--case-id", "wrong"),
             "INVALID_UUID"
             [ "reminder"; "list"; "--include-inactive=maybe" ],
-            UsageError.InvalidBoolean "--include-inactive",
+            UsageError.InvalidBoolean("--include-inactive", "maybe"),
             "INVALID_BOOLEAN"
             [ "case"; "list"; "--limit"; "fraction" ],
             UsageError.InvalidInteger("--limit", "fraction"),

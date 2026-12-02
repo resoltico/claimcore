@@ -51,8 +51,8 @@ module Grammar =
         | UsageError.MissingOption flag
         | UsageError.InvalidInteger(flag, _)
         | UsageError.InvalidRange(flag, _, _, _)
-        | UsageError.InvalidUuid flag
-        | UsageError.InvalidBoolean flag
+        | UsageError.InvalidUuid(flag, _)
+        | UsageError.InvalidBoolean(flag, _)
         | UsageError.InvalidCollection(flag, _)
         | UsageError.InvalidCollectionCount(flag, _, _)
         | UsageError.InvalidValue(flag, _)
@@ -379,7 +379,8 @@ module Grammar =
                 | None -> Ok invocation
                 | Some id ->
                     Frames.bindInstallation id invocation
-                    |> Result.mapError (fun _ -> [ UsageError.InvalidUuid "--installation-id" ]))
+                    |> Result.mapError (fun _ ->
+                        [ UsageError.InvalidUuid("--installation-id", id.ToString("D")) ]))
             |> Result.map (fun invocation ->
                 {
                     Invocation =

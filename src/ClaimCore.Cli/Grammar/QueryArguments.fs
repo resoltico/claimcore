@@ -108,7 +108,7 @@ module internal QueryArguments =
                 | "true" -> Some(JsonValue.Boolean true)
                 | "false" -> Some(JsonValue.Boolean false)
                 | _ ->
-                    problems.Add(UsageError.InvalidBoolean(flag name))
+                    problems.Add(UsageError.InvalidBoolean(flag name, value))
                     None
             | CommandAtom.Integer ->
                 let maximum =

@@ -666,6 +666,9 @@ has a 131,072-byte allocation per frame excluding LF. A preceding CR counts, and
 last frame. Call counts all stdin bytes against the same allocation. Invocation and response
 schemas publish `x-claimcore-cli-framing`, including the wrapper depth and reply-byte headroom.
 The enclosed service payload follows the HTTP profile, including its outbound re-encoding limit.
+Scalar usage errors name the rejected option or operand, its supplied value and the rule on one
+line. The next line gives the relevant help command. Malformed collection diagnostics identify
+the structural problem without repeating private record contents.
 
 An attempted command that cannot obtain a required scope emits `NOT_SENT` with the attempted
 endpoint, any known operation ID and `result.preparationFailure`. Its step and cause distinguish an

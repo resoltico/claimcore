@@ -11,7 +11,7 @@
 - Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
 - Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
 - Use `--actions` for runnable CLI hints. Default text reads show results, the core recommendation and any next-page command.
-- CLI usage errors name the rejected input and direct users to its help topic. Review declines exit 130 in text and JSON.
+- CLI scalar usage errors name the rejected input, value and rule, then direct users to its help topic. Review declines exit 130 in text and JSON.
 - If stdout closes after a confirmed write, the CLI exits 3 and reports the recorded operation ID on stderr.
 - Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
 - Scope the local CLI configuration and state directories to the CLI process so other tools use their usual paths.

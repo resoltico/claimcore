@@ -174,10 +174,9 @@ module CliInvocations =
             match operands with
             | [ "list" ] -> admitted RecoveryAction.List
             | [ "check"; raw ] ->
-                match System.Guid.TryParseExact(raw, "D") with
-                | true, attempt when attempt <> System.Guid.Empty ->
-                    admitted (RecoveryAction.Attempt(RecoveryAttemptAction.Check, attempt))
-                | _ -> Error(UsageError.InvalidUuid "ATTEMPT_ID")
+                VerbOptions.uuid "ATTEMPT_ID" raw
+                |> Result.bind (fun attempt ->
+                    admitted (RecoveryAction.Attempt(RecoveryAttemptAction.Check, attempt)))
             | _ -> Error(UsageError.MissingOperand "list | check ATTEMPT_ID"))
 
     let private admitCommand command tail =
