@@ -1,49 +1,37 @@
 import { expect, test, type Page } from "./fixtures";
 
-import { freshLoginWorkflowTimeout } from "./admission-window";
-import {
-  expectAccessible,
-  expectHostFailure,
-  login,
-  progress,
-  seedSignedOut,
-} from "./session-helpers";
+import { freshLoginWorkflowTimeout, loginAdmissionStatus } from "./admission-window";
+import { expectAccessible, login, progress, seedSignedOut } from "./session-helpers";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const exhaustLoginWindow = async (page: Page) => {
-  let bounded = false;
-  // The shared host may already have consumed permits. A burst crosses at most one
-  // window boundary; eleven requests exceed both possible five-permit allocations.
-  const responses = await Promise.allSettled(
-    Array.from({ length: 11 }, () => page.request.get("/auth/login", { maxRedirects: 0 })),
-  );
-  for (const result of responses) {
-    if (result.status !== "fulfilled") {
-      throw new Error("E2E_RATE_REQUEST_FAILED");
-    }
-    const response = result.value;
-    if (response.status() === 429) {
-      expectHostFailure(
-        {
-          status: 429,
-          cacheControl: response.headers()["cache-control"] ?? null,
-          payload: await response.json(),
-        },
-        429,
-        "RATE_LIMITED",
+const exhaustLoginBucket = async (page: Page) => {
+  // Pairs exercise the token bucket within the two active interactive permits.
+  for (let batch = 0; batch < 45; batch += 1) {
+    const responses = await Promise.all(
+      Array.from({ length: 2 }, () => page.request.get("/auth/login", { maxRedirects: 0 })),
+    );
+    let bounded = false;
+    for (const response of responses) {
+      const status = loginAdmissionStatus(
+        response.status(),
+        response.headers(),
+        response.status() === 429 ? await response.text() : "",
       );
-      bounded = true;
-      continue;
+      if (status === 429) {
+        expect(response.headers()["cache-control"]).toContain("no-store");
+        bounded = true;
+      }
+      await response.dispose();
     }
-    if (response.status() !== 302) {
-      throw new Error(`E2E_RATE_STATUS_${response.status()}`);
+    if (bounded) {
+      return;
     }
   }
-  expect(bounded).toBe(true);
+  throw new Error("E2E_LOGIN_BUCKET_NOT_EXHAUSTED");
 };
 
-test("bounds repeated published login admission and recovers after its window", async ({
+test("bounds repeated published login admission and recovers after a token refills", async ({
   page,
 }) => {
   test.setTimeout(freshLoginWorkflowTimeout);
@@ -51,8 +39,8 @@ test("bounds repeated published login admission and recovers after its window", 
   await page.goto("/", { waitUntil: "commit" });
   await expect(page.getByRole("link", { name: "Sign in again" })).toBeVisible();
   await progress("rate-probing");
-  await exhaustLoginWindow(page);
-  await progress("rate-window-recovery-start");
+  await exhaustLoginBucket(page);
+  await progress("rate-refill-recovery-start");
   const challenges: number[] = [];
   page.on("response", (response) => {
     if (
