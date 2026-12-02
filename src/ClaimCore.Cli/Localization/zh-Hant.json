@@ -443,8 +443,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "請為 {flag} 使用帶連字號的 UUID。",
-    "source": "324b6ca181ab"
+    "text": "請為 {flag} 使用帶連字號的非零 UUID。",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "請為 {flag} 使用 true 或 false。",

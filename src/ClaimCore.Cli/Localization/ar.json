@@ -474,8 +474,9 @@
     "machineMade": true
   },
   "cli.usage.invalidUuid": {
-    "text": "استخدم معرّف UUID يتضمن الشرطات للخيار {flag}.",
-    "source": "324b6ca181ab"
+    "text": "استخدم معرّف UUID غير صفري يتضمن الشرطات للخيار {flag}.",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "استخدم true أو false للخيار {flag}.",

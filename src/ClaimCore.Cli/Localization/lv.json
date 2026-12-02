@@ -472,8 +472,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "Parametram {flag} izmantojiet UUID ar defisēm.",
-    "source": "324b6ca181ab"
+    "text": "Parametram {flag} izmantojiet nenulles UUID ar defisēm.",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "Parametram {flag} izmantojiet true vai false.",

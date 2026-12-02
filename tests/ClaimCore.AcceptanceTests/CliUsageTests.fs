@@ -29,6 +29,15 @@ let smoke =
                     [ "help"; "case"; "open" ], 0, "Open a case"
                     [ "schema"; "invocation" ], 0, "endpoint"
                     [ "case"; "get"; "--case-id"; caseId; "--dry-run" ], 0, "case.get"
+                    [
+                        "case"
+                        "get"
+                        "--case-id"
+                        "00000000-0000-0000-0000-000000000000"
+                        "--dry-run"
+                    ],
+                    64,
+                    "Use a nonzero UUID in hyphenated form for --case-id."
                 ] do
                 let result =
                     ProcessRunner.dotnet 8_000 cli arguments (Dictionary<string, string>()) None
@@ -102,7 +111,7 @@ let smoke =
             let uuid =
                 invalidRecovery
                     [ "check"; invalidAttempt; "--format"; "json"; "--language"; "en" ]
-                    "Use a UUID in hyphenated form for ATTEMPT_ID."
+                    "Use a nonzero UUID in hyphenated form for ATTEMPT_ID."
 
             Expect.stringContains uuid invalidAttempt "The malformed attempt operand is named"
 

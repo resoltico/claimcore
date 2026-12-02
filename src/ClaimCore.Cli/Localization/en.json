@@ -552,7 +552,7 @@
     ]
   },
   "cli.usage.invalidUuid": {
-    "text": "Use a UUID in hyphenated form for {flag}.",
+    "text": "Use a nonzero UUID in hyphenated form for {flag}.",
     "terms": []
   },
   "cli.usage.invalidBoolean": {

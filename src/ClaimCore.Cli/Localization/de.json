@@ -444,8 +444,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "Verwenden Sie für {flag} eine UUID mit Bindestrichen.",
-    "source": "324b6ca181ab"
+    "text": "Verwenden Sie für {flag} eine UUID ungleich null mit Bindestrichen.",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "Verwenden Sie für {flag} true oder false.",

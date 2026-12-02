@@ -446,8 +446,9 @@
     "machineMade": true
   },
   "cli.usage.invalidUuid": {
-    "text": "Usa un UUID con guiones para {flag}.",
-    "source": "324b6ca181ab"
+    "text": "Usa un UUID distinto de cero con guiones para {flag}.",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "Usa true o false para {flag}.",

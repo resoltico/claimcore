@@ -444,8 +444,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "{flag}에는 하이픈이 포함된 UUID를 사용하세요.",
-    "source": "324b6ca181ab"
+    "text": "{flag}에는 0이 아닌 하이픈 포함 UUID를 사용하세요.",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "{flag}에는 true 또는 false를 사용하세요.",

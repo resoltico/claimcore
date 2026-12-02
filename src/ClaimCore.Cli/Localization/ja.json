@@ -446,8 +446,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "{flag} にはハイフン付きの UUID を使用してください。",
-    "source": "324b6ca181ab"
+    "text": "{flag} にはゼロ以外のハイフン付き UUID を使用してください。",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "{flag} には true または false を指定してください。",
