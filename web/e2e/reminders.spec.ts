@@ -1117,7 +1117,9 @@ test("completing a list reminder focuses its receipt banner", async ({ page }) =
   ).toBeVisible();
 });
 
-test("a reminder date remains copyable and canonical beside the row link", async ({ page }) => {
+test("@engine a reminder date remains copyable and canonical beside the row link", async ({
+  page,
+}) => {
   await openAuthenticated(page);
   await seedPresentation(page, "en", "en-GB");
   const action = `Date selection ${randomUUID().slice(0, 8)}`;
