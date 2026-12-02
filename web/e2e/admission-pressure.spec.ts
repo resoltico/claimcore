@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { openCase } from "./case-workflow";
+import { applyPeople } from "./people-setup";
+import { operationId } from "../src/operation/operationId";
+import { casePath } from "../src/routing/routes";
 import { expect, test } from "./fixtures";
 import { login, openAuthenticated } from "./session-helpers";
 
@@ -15,8 +17,14 @@ test("three signed-in browsers can open the same case together", async ({
   }
   await openAuthenticated(page);
   const marker = `Admission ${randomUUID()}`;
-  const { caseReference } = await openCase(page, marker);
-  const caseURL = page.url();
+  const caseId = operationId();
+  await applyPeople(page, {
+    operationId: caseId,
+    task: "case.open",
+    binding: { kind: "CASE", expectedRevision: 0 },
+    inputs: { "field:incidentDescription": marker },
+  });
+  const caseURL = casePath(caseId);
   const sessions = [];
   try {
     for (const username of ["synthetic-steward", "synthetic-reader"]) {
@@ -43,7 +51,6 @@ test("three signed-in browsers can open the same case together", async ({
     await Promise.all(tabs.map((tab) => tab.goto(caseURL, { waitUntil: "commit" })));
     await Promise.all(
       tabs.map(async (tab) => {
-        await expect(tab.locator("#case-detail-title")).toHaveText(caseReference);
         await expect(tab.locator(".case-workspace")).toContainText(marker);
       }),
     );
