@@ -289,7 +289,7 @@ it("renders Core navigation totals instead of adding tab counts in the shell", a
     screen: {
       regions: [
         {
-          role: "TOTALS",
+          role: "CONTEXT",
           content: {
             kind: "ENTRIES",
             entries: [
