@@ -434,11 +434,22 @@
       inline-size: 31%;
       --measure-chips: 22rem;
     }
-  }
 
-  @media (min-width: 80rem) {
-    .worklist .data-table td[data-column="headline"]:not(:has(.chip-list > :nth-child(3))) {
-      inline-size: auto;
+    /* Keep room for both external references and the reminder, even beside a multi-chip status. */
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 20%;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 9%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(2)) {
+      inline-size: 16%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
+      inline-size: 29.5%;
     }
   }
 

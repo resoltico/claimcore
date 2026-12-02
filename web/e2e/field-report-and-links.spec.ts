@@ -367,13 +367,15 @@ const verifyReportDisclosure = async (page: Page) => {
       json: { hostFailure: { code: "SESSION_REJECTED", phase: "NOT_STARTED" } },
     }),
   );
+  const rejected = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/case.summary",
+  );
   await report.getByRole("button", { name: "Restart report" }).click();
-  await expect(retry).toBeVisible();
-  await expect(download).toBeDisabled();
+  expect((await rejected).status()).toBe(401);
+  await expect(page.getByRole("heading", { name: "Your session ended" })).toBeVisible();
+  await expect(report).toHaveCount(0);
+  await expect(download).toHaveCount(0);
   await page.unroute(summaryRoute);
-  await retry.click();
-  await expect(report.getByRole("button", { name: "Next report page" })).toBeVisible();
-  await expect(download).toBeEnabled();
 };
 
 const finishBrowserReport = async (page: Page, prefix: string) => {

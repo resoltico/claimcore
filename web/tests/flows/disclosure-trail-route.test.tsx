@@ -83,11 +83,19 @@ const showTrail = (allowed: boolean) => {
 afterEach(() => vi.unstubAllGlobals());
 
 it("submits the applied trail filters on all pages and replaces results when filters change", async () => {
-  const fetch = vi
-    .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(page("unfiltered-case"))
-    .mockResolvedValueOnce(page("selected-case", "older-events"))
-    .mockResolvedValueOnce(page("older-case"));
+  const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation((_path, options) => {
+    const body = JSON.parse(requestText(options?.body)) as {
+      actorId?: string;
+      cursor?: string;
+    };
+    if (body.cursor === "older-events") {
+      return Promise.resolve(page("older-case"));
+    }
+    if (body.actorId === actorId) {
+      return Promise.resolve(page("selected-case", "older-events"));
+    }
+    return Promise.resolve(page("unfiltered-case"));
+  });
   vi.stubGlobal("fetch", fetch);
   showTrail(true);
   const user = userEvent.setup();
