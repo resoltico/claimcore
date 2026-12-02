@@ -240,7 +240,9 @@ module LocalizationPolicy =
 
     let displayLocales = displayOptions |> List.map _.value
 
-    let displayOption locale = displayOptions |> List.find (fun option -> option.value = locale)
+    let displayOption locale =
+        displayOptions |> List.find (fun option -> option.value = locale)
+
     let defaultLanguage = "en"
     let defaultDisplayLocale = "en-GB"
 
