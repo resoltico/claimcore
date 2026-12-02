@@ -820,5 +820,6 @@
     "text": "Next page",
     "terms": [],
     "context": "Advancing a previewed PDF document"
-  }
+  },
+  "ui.titleWithContext": { "text": "{title} {separator} {context}", "terms": [] }
 }

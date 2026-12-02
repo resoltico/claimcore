@@ -119,6 +119,7 @@ const runNetwork = async (
   installationId?: string,
   signal?: AbortSignal,
   record?: RecoveryRecord,
+  firstWrite = false,
 ): Promise<OperationAction> => {
   if (effect.kind === "CHECK_OPERATION") {
     if (record === undefined || signal === undefined || effect.identity.owner === null) {
@@ -138,7 +139,12 @@ const runNetwork = async (
     effect,
     effect.kind === "PREVIEW"
       ? await service.preview(effect.source.prepared, effect.identity.credential, signal)
-      : await service.execute(effect.source.prepared, effect.identity.credential, installationId),
+      : await service.execute(
+          effect.source.prepared,
+          effect.identity.credential,
+          installationId,
+          firstWrite,
+        ),
   );
 };
 const ownedNetworkRead = async (
@@ -330,10 +336,11 @@ const executeOwnedAttempt = async (
     journal,
     owned,
     () => stillCurrent() && signal?.aborted !== true,
-    () => {
+    (publication) => {
+      const firstWrite = publication === "inserted";
       context.handoff();
       if (upload === undefined) {
-        return runNetwork(executing, scope.installationId);
+        return runNetwork(executing, scope.installationId, undefined, undefined, firstWrite);
       }
       if (signal === undefined) {
         throw new Error("Attachment upload requires an owned cancellation signal.");
@@ -345,6 +352,7 @@ const executeOwnedAttempt = async (
           effect.identity.credential,
           scope.installationId,
           signal,
+          firstWrite,
         )
         .then((reply) => ({
           ...completion(executing, reply),

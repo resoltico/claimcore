@@ -84,7 +84,12 @@ export const initialAffordanceValues = (action: OperationAffordance): FormValues
   const values = { ...initialAffordanceSeeds(action) };
   for (const input of operationTask(action.task).inputs) {
     const prior = action.seeds[input.id];
-    if (input.source === "AUTHORED" && input.mode !== "UPDATE" && prior != null) {
+    if (
+      input.source === "AUTHORED" &&
+      input.mode !== "UPDATE" &&
+      prior !== null &&
+      prior !== undefined
+    ) {
       values[input.id] = prior;
     }
     if (

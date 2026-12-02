@@ -9,7 +9,7 @@ export const issueMeanings = {
     policyNumber: "The policy number used by the insurer.",
   },
   lv: {
-    incidentDate: "Kad notika negadījums.",
+    incidentDate: "Kad notika notikums.",
     claimedAmount: "Summa, ko pieprasa prasītājs.",
     claimedCurrency: "Izvēlieties valūtu pieprasītajai summai.",
     policyNumber: "Apdrošinātāja izmantotais polises numurs.",

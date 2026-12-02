@@ -24,7 +24,7 @@
 
   .retained-draft-text {
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .network-status {

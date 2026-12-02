@@ -19,15 +19,15 @@ import type { TypedFieldProps } from "./DateField";
 const CodeSuggestions = ({ items }: { items: CodeSuggestion[] }) => {
   const p = usePresentation();
   return (
-  <Popover className="code-popover">
-    <ListBox items={items}>
-      {(item) => (
-        <ListBoxItem id={item.code} textValue={item.code}>
-          <bdi>{item.code}</bdi> <bdi>{p.text("ui.inlineSeparator")}</bdi> {item.name}
-        </ListBoxItem>
-      )}
-    </ListBox>
-  </Popover>
+    <Popover className="code-popover">
+      <ListBox items={items}>
+        {(item) => (
+          <ListBoxItem id={item.code} textValue={item.code}>
+            <bdi>{item.code}</bdi> <bdi>{p.text("ui.inlineSeparator")}</bdi> {item.name}
+          </ListBoxItem>
+        )}
+      </ListBox>
+    </Popover>
   );
 };
 const CodeDescription = ({ field, value, error, sharedErrorId }: TypedFieldProps) => {

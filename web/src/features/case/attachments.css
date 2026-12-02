@@ -1,6 +1,6 @@
 @layer views {
   .case-attachments .file-drop + * {
-    margin-block-start: var(--space-4);
+    margin-block-start: var(--case-section-gap);
   }
 
   .case-attachments .data-table-controls-below > td {

@@ -39,6 +39,19 @@ const suggestionsFrom = (rows: ReadonlyArray<CaseSummary>): ReadonlyArray<Sugges
     state: { kind: "STATE", vocabulary: "headline", token: row.headline },
   }));
 
+const FindStatus = ({ empty, wrongDigits }: { empty: boolean; wrongDigits: boolean }) => {
+  const p = usePresentation();
+  if (!empty && !wrongDigits) {
+    return null;
+  }
+  return (
+    <div role="status">
+      {wrongDigits ? <p>{p.text("notice.caseReferenceCheckDigits")}</p> : null}
+      {empty ? <p>{p.text("label.noCases")}</p> : null}
+    </div>
+  );
+};
+
 const FindControl = ({
   close,
   returnFocusId,
@@ -241,15 +254,11 @@ const FindControl = ({
           )}
         </ListBox>
       </Autocomplete>
-      {suggestions?.display === display &&
-      cache.admitsDisplay(display) &&
-      (results.length === 0 || suggestions.wrongReferenceCheckDigits) ? (
-        <div role="status">
-          {suggestions.wrongReferenceCheckDigits ? (
-            <p>{p.text("notice.caseReferenceCheckDigits")}</p>
-          ) : null}
-          {results.length === 0 ? <p>{p.text("label.noCases")}</p> : null}
-        </div>
+      {suggestions?.display === display && cache.admitsDisplay(display) ? (
+        <FindStatus
+          empty={results.length === 0}
+          wrongDigits={suggestions.wrongReferenceCheckDigits}
+        />
       ) : null}
       {suggestionFailed ? (
         <Button

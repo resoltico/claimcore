@@ -407,7 +407,9 @@ const DataGrid = ({
       {controlsBelow && interaction.renderControls !== undefined ? (
         <tr className="data-table-controls-below">
           <td colSpan={columnsCount}>
-            {interaction.renderControls(row, () => { showDetails(row.key); })}
+            {interaction.renderControls(row, () => {
+              showDetails(row.key);
+            })}
           </td>
         </tr>
       ) : null}

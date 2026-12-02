@@ -72,7 +72,7 @@ const stewardAct = async (
   const action = dialog.locator("button[data-confirm-operation]");
   if (kind === "case.erase") {
     await expect(dialog).toContainText(
-      "This permanently clears private details, attachments and related-case notes and targets from the live register. The case ID, reference and record of changes remain. Copies held elsewhere are unaffected.",
+      "This erases private details, attachments and related-case notes and targets from the live register. The case ID, reference and record of changes remain. Copies held elsewhere are unaffected.",
     );
     const challenge = dialog.getByRole("textbox", {
       name: "Case reference (exact)",

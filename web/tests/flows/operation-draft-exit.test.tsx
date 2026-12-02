@@ -8,7 +8,6 @@ import {
 import { prefixedInputs } from "../support/submission-inputs";
 import { operationAffordance } from "../support/affordances.fixtures";
 
-
 import { chooseOption } from "../support/choice-entry";
 
 import { render, screen } from "../support/presentation-test-support";

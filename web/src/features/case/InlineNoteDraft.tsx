@@ -88,6 +88,7 @@ const useOwnedNoteDraft = (owner: Owner | null): { state: State; retained: Draft
         omitted: [],
         dates: {},
         restorable: draft.operationId === null,
+        operationId: draft.operationId ?? undefined,
       });
     }
   }, [draft, owner, sessionDraft]);

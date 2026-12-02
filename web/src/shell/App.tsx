@@ -12,7 +12,7 @@ import { SessionProvider } from "../session/SessionProvider";
 import { Message, NoticeView } from "../presentation/Message";
 const EndedSession = () => {
   const p = usePresentation();
-  const draft = useContext(SessionDraftContext)?.text() ?? [];
+  const draft = [...new Set(useContext(SessionDraftContext)?.text() ?? [])];
   return (
     <main className="login-shell">
       <section className="login-card" aria-labelledby="ended-session-title">
@@ -23,7 +23,11 @@ const EndedSession = () => {
         {draft.length === 0 ? null : (
           <section aria-label={p.text("ui.retainedDraft")}>
             <h2>{p.text("ui.retainedDraft")}</h2>
-            {draft.map((text, index) => <p className="retained-draft-text" key={index}><bdi>{text}</bdi></p>)}
+            {draft.map((text) => (
+              <p className="retained-draft-text" key={text}>
+                <bdi>{text}</bdi>
+              </p>
+            ))}
           </section>
         )}
       </section>
@@ -75,9 +79,13 @@ const observeConnectivity = (notify: () => void) => {
   };
 };
 
+const SessionEntry = () => {
+  const route = useRoute();
+  return route.screen === "missing" ? <MissingPage /> : <SessionFeedback />;
+};
+
 const SessionContent = () => {
   const { state } = useSessionContext();
-  const route = useRoute();
   const [established, setEstablished] = useState(false);
   const authenticated = state.kind === "authenticated";
   const online = useSyncExternalStore(observeConnectivity, browserOnline);
@@ -94,13 +102,15 @@ const SessionContent = () => {
       )}
       <div hidden={!active} inert={!active}>
         <DocumentTitleScope active={active}>
-          {established && state.kind !== "anonymous" && state.kind !== "signingOut" && state.kind !== "ended" ? (
+          {established &&
+          state.kind !== "anonymous" &&
+          state.kind !== "signingOut" &&
+          state.kind !== "ended" ? (
             <Dashboard />
           ) : null}
         </DocumentTitleScope>
       </div>
-      {online && !authenticated && route.screen === "missing" ? <MissingPage /> : null}
-      {online && !authenticated && route.screen !== "missing" ? <SessionFeedback /> : null}
+      {online && !authenticated ? <SessionEntry /> : null}
     </>
   );
 };

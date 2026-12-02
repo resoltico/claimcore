@@ -1,4 +1,5 @@
 import { localeNumbers } from "./localeNumbers";
+import { InvalidAmountEntry } from "../operation/submissionAssembly";
 import { isAmountText } from "../protocol/scalars";
 import { productMetadata } from "../protocol/productMetadata";
 import {
@@ -31,7 +32,7 @@ export const normalizeAmountEntry = (raw: string, locale: string): string | null
     return null;
   }
   const integer = groups.join("");
-  const fraction = pieces[1];
+  const [, fraction] = pieces;
   if (!/^[0-9]+$/u.test(integer) || (fraction !== undefined && !/^[0-9]+$/u.test(fraction))) {
     return null;
   }
@@ -59,12 +60,6 @@ export const captureAmountEntry = (
   typeof value === "string" && amountPaths(entry).has(path)
     ? { kind: "LOCALIZED_AMOUNT", text: value, locale }
     : value;
-
-export class InvalidAmountEntry extends Error {
-  constructor(readonly field: string) {
-    super("Invalid localized amount.");
-  }
-}
 
 /** Prefills are already canonical strings. Only authored entries need their captured locale. */
 export const normalizeAmountValues = (

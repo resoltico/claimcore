@@ -167,7 +167,15 @@ const ShellAccount = ({
   return (
     <ActionMenu
       id="workspace-account"
-      label={name === null ? label : `${label} ${p.text("ui.inlineSeparator")} ${name}`}
+      label={
+        name === null
+          ? label
+          : p.text("ui.titleWithContext", {
+              title: label,
+              separator: p.text("ui.inlineSeparator"),
+              context: name,
+            })
+      }
       items={items}
       trigger={
         <span className="shell-account-identity">

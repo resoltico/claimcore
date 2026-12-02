@@ -18,9 +18,14 @@ const amountOracle = (whole: string, fraction: string, locale: string) => {
 };
 const dateOracle = (year: string, month: string, day: string, locale: string) => {
   const iso = `${year}-${month}-${day}`;
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", calendar: "gregory", timeZone: "UTC" })
+  const localizedYear = locale === "ar-EG" ? arabicDigits(year) : year;
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    calendar: "gregory",
+    timeZone: "UTC",
+  })
     .formatToParts(new Date(`${iso}T00:00:00.000Z`))
-    .map((part) => part.type === "year" ? (locale === "ar-EG" ? arabicDigits(year) : year) : part.value)
+    .map((part) => (part.type === "year" ? localizedYear : part.value))
     .join("");
 };
 it("preserves canonical values and frozen request identity over 500 seeded display vectors", () => {

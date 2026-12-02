@@ -10,7 +10,11 @@ export const texts = <T extends Readonly<Record<string, { text: string }>>>(inpu
   Object.fromEntries(Object.entries(input).map(([key, value]) => [key, value.text])) as {
     [K in keyof T]: string;
   };
-export const coreCatalogs = { en: texts(coreEnglish), lv: texts(coreLatvian), ar: texts(coreArabic) };
+export const coreCatalogs = {
+  en: texts(coreEnglish),
+  lv: texts(coreLatvian),
+  ar: texts(coreArabic),
+};
 export const chromeCatalogs = {
   en: texts(chromeEnglish),
   lv: texts(chromeLatvian),

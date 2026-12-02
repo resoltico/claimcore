@@ -158,6 +158,7 @@ const WorklistFeedback = ({ page, action }: { page: CaseListPage; action: ReactN
   const p = usePresentation();
   const restart = useWorklistRestart(page);
   const filtered = Object.keys(page.query).some((key) => key !== "view" && key !== "order");
+  const current = page.message === null ? page.page : null;
   return (
     <>
       {page.message === null ? null : (
@@ -172,6 +173,9 @@ const WorklistFeedback = ({ page, action }: { page: CaseListPage; action: ReactN
             {p.text("ui.tryAgain")}
           </button>
         </div>
+      )}
+      {current === null ? null : (
+        <ScreenView view={current.screen} timeZone={current.basis.timeZone} roles={["NOTICE"]} />
       )}
       {page.page === null ||
       page.loading ||

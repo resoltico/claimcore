@@ -173,6 +173,42 @@ const amountRule = (p: ReturnType<typeof usePresentation>, currency: string): st
     : p.text("ui.amountEntryCurrencyExample", { example, digits: p.integer(minorUnits) });
 };
 
+const matchingCurrency = (task: OperationTaskDefinition, input: Input) => {
+  const section = catalogField(input)?.section;
+  if (section === undefined || section === null) {
+    return undefined;
+  }
+  return task.inputs.find((member) => {
+    const candidate = catalogField(member);
+    return candidate?.section === section && candidate.scalar.kind === "CURRENCY";
+  });
+};
+
+const retainedChoice = (input: Input, affordance: ControlProps["affordance"]) =>
+  input.retainedChoiceLabel === null
+    ? {}
+    : { retainedChoice: { value: seed(affordance, input.id), labelId: input.retainedChoiceLabel } };
+
+const scalarInput = (
+  p: ReturnType<typeof usePresentation>,
+  input: Input,
+  { task, values }: Pick<ControlProps, "task" | "values">,
+) => {
+  const field = taskScalar(input.id);
+  const original = values[input.id];
+  const text = formValueText(original);
+  if (field?.scalar.kind !== "AMOUNT") {
+    return { field, value: text, rule: undefined };
+  }
+  const currency = matchingCurrency(task, input);
+  const value = isLocalizedAmount(original) ? text : exactAmount(text, p.displayLocale);
+  const rule = amountRule(
+    p,
+    formValueText(currency === undefined ? undefined : values[currency.id]),
+  );
+  return { field, value, rule };
+};
+
 const InputControl = ({
   input,
   errorKey = input.id,
@@ -188,19 +224,7 @@ const InputControl = ({
   if (input.choices.length > 0) {
     return <ChoiceInput input={input} errorKey={errorKey} {...props} />;
   }
-  const original = props.values[input.id];
-  const field = taskScalar(input.id);
-  const amount = field?.scalar.kind === "AMOUNT";
-  const text = formValueText(original);
-  const value = amount && !isLocalizedAmount(original) ? exactAmount(text, p.displayLocale) : text;
-  const section = catalogField(input)?.section;
-  const money =
-    amount && section != null
-      ? props.task.inputs.find((member) => {
-          const candidate = catalogField(member);
-          return candidate?.section === section && candidate.scalar.kind === "CURRENCY";
-        })
-      : undefined;
+  const { field, value, rule } = scalarInput(p, input, props);
   const optional = input.mode === "OPTIONAL" && required !== true;
   const common = {
     optional,
@@ -225,14 +249,7 @@ const InputControl = ({
         metadata={metadata}
         caseId={props.current.subject.caseId}
         lookup={input.choicesFrom}
-        {...(input.retainedChoiceLabel === null
-          ? {}
-          : {
-              retainedChoice: {
-                value: seed(props.affordance, input.id),
-                labelId: input.retainedChoiceLabel,
-              },
-            })}
+        {...retainedChoice(input, props.affordance)}
       />
     );
   }
@@ -241,14 +258,7 @@ const InputControl = ({
       <CatalogField
         {...common}
         field={field}
-        {...(amount
-          ? {
-              rule: amountRule(
-                p,
-                formValueText(money === undefined ? undefined : props.values[money.id]),
-              ),
-            }
-          : {})}
+        {...(rule === undefined ? {} : { rule })}
         {...(peopleReference ? { description: p.text("label.existingCaseSelectionHint") } : {})}
       />
     );
@@ -323,7 +333,7 @@ const PairedInputs = ({ input, peer, ...props }: InputProps & { input: Input; pe
         hint: p.hint(currencyField),
         value: currency,
         fieldName: currencyField.name,
-        options: currencies.map((currency) => ({ id: currency.code, label: currency.code })),
+        options: currencies.map(({ code }) => ({ id: code, label: code })),
         onChange: (value) => {
           change(peer.id, value);
         },

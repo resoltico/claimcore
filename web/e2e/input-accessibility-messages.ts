@@ -8,7 +8,7 @@ const samples: Record<"en" | "lv" | "ar", Readonly<Record<string, string>>> = {
     "field.principal.subject.label": "Sign-in ID",
     "field.principal.subject.hint": "The account identifier from the sign-in provider.",
     "diagnostic.PRINCIPAL_FORMAT":
-      "Use a canonical HTTPS issuer and a valid subject for the principal kind.",
+      "Use a canonical HTTPS issuer and a valid subject for the sign-in identity kind.",
     "diagnostic.TEXT_REQUIRED": "A non-blank value is required.",
     "diagnostic.PAYMENT_EXCEEDS_PAYABLE": "The paid total cannot exceed the payable amount.",
     "field.caseReference.label": "Case reference",
@@ -20,12 +20,13 @@ const samples: Record<"en" | "lv" | "ar", Readonly<Record<string, string>>> = {
     "group.payment.hint": "Choose which details to change.",
   },
   lv: {
-    "field.principal.issuer.label": "Pieteikšanās nodrošinātājs",
-    "field.principal.issuer.hint": "Šī konta pieteikšanās pakalpojums.",
-    "field.principal.subject.label": "Pieteikšanās ID",
-    "field.principal.subject.hint": "Konta identifikators no pieteikšanās pakalpojuma.",
+    "field.principal.issuer.label": "Pierakstīšanās nodrošinātājs",
+    "field.principal.issuer.hint": "Šī konta pierakstīšanās nodrošinātājs.",
+    "field.principal.subject.label": "Pierakstīšanās ID",
+    "field.principal.subject.hint":
+      "Pierakstīšanās nodrošinātāja izmantotais konta identifikators.",
     "diagnostic.PRINCIPAL_FORMAT":
-      "Izmantojiet kanonisku HTTPS izdevēju un šim identitātes veidam derīgu subjektu.",
+      "Izmantojiet kanonisku HTTPS izdevēju un pierakstīšanās identitātes veidam derīgu subjektu.",
     "diagnostic.TEXT_REQUIRED": "Nepieciešama netukša vērtība.",
     "diagnostic.PAYMENT_EXCEEDS_PAYABLE":
       "Samaksātā kopsumma nedrīkst pārsniegt izmaksājamo summu.",
@@ -42,7 +43,8 @@ const samples: Record<"en" | "lv" | "ar", Readonly<Record<string, string>>> = {
     "field.principal.issuer.hint": "موفر تسجيل الدخول لهذا الحساب.",
     "field.principal.subject.label": "معرّف تسجيل الدخول",
     "field.principal.subject.hint": "معرّف الحساب لدى موفر تسجيل الدخول.",
-    "diagnostic.PRINCIPAL_FORMAT": "استخدم جهة إصدار HTTPS معيارية ومعرّف موضوع صالحًا لنوع الهوية.",
+    "diagnostic.PRINCIPAL_FORMAT":
+      "استخدم جهة إصدار HTTPS معيارية ومعرّف موضوع صالحًا لنوع هوية تسجيل الدخول.",
     "diagnostic.TEXT_REQUIRED": "يجب إدخال قيمة غير فارغة.",
     "diagnostic.PAYMENT_EXCEEDS_PAYABLE": "لا يجوز أن يتجاوز إجمالي المدفوع المبلغ المستحق.",
     "field.caseReference.label": "مرجع الملف",

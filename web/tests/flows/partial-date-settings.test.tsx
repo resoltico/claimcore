@@ -184,8 +184,6 @@ it("an unrelated edit and re-entering one date preserve the other partial date",
     }),
   );
 
-
-
   changeField("Incident date", "");
   changeField("Received date", "");
   await enter(user, "day", "12");

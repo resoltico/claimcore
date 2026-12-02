@@ -1392,6 +1392,7 @@ export type MessageArgs = {
   "ui.timeline.all": Readonly<Record<string, never>>;
   "ui.timeline.filter": Readonly<Record<string, never>>;
   "ui.timeline.title": Readonly<Record<string, never>>;
+  "ui.titleWithContext": { readonly "context": string; readonly "separator": string; readonly "title": string };
   "ui.tryAgain": Readonly<Record<string, never>>;
   "ui.unchangedUntilSubmit": Readonly<Record<string, never>>;
   "ui.unknownFilter": Readonly<Record<string, never>>;

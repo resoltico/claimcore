@@ -101,7 +101,9 @@ it("masks the prior session work draft and waits for a fresh read before offerin
       reads += 1;
       return reads === 2 ? pending : Promise.resolve(response());
     }
-    return new Promise<Response>(() => { /* Keep optional lookup reads pending. */ });
+    return new Promise<Response>(() => {
+      /* Keep optional lookup reads pending. */
+    });
   });
   vi.stubGlobal("fetch", fetch);
   const view = render(detail("before"));
@@ -126,7 +128,11 @@ it("masks the prior session work draft and waits for a fresh read before offerin
   const fresh = await screen.findByRole("textbox", { name: "Handling summary" });
   expect(fresh).toHaveValue("");
   await user.type(fresh, "New session draft");
-  expect(fetch.mock.calls.every(([url]) => ["/api/case.get", "/api/case.assignees"].includes(requestAddress(url)))).toBe(true);
+  expect(
+    fetch.mock.calls.every(([url]) =>
+      ["/api/case.get", "/api/case.assignees"].includes(requestAddress(url)),
+    ),
+  ).toBe(true);
   await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
   await user.click(await screen.findByRole("button", { name: "Discard and leave" }));
   expect(await screen.findByRole("button", { name: "Edit handling summary" })).toHaveFocus();
@@ -149,5 +155,9 @@ it("keeps the same draft owner through workspace rerenders without sending a mut
   view.rerender(detail("same-owner"));
   expect(screen.getByRole("textbox", { name: "Handling summary" })).toBe(field);
   expect(view.container.querySelector(".case-workspace")).toBe(workspace);
-  expect(fetch.mock.calls.every(([url]) => ["/api/case.get", "/api/case.assignees"].includes(requestAddress(url)))).toBe(true);
+  expect(
+    fetch.mock.calls.every(([url]) =>
+      ["/api/case.get", "/api/case.assignees"].includes(requestAddress(url)),
+    ),
+  ).toBe(true);
 });

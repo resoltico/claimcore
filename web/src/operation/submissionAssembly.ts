@@ -6,6 +6,14 @@ import {
 import { operationTask, taskScalar } from "../protocol/taskCatalog";
 import type { FormValues } from "../protocol/forms";
 
+export class InvalidAmountEntry extends Error {
+  readonly field: string;
+  constructor(field: string) {
+    super("Invalid localized amount.");
+    this.field = field;
+  }
+}
+
 type BindingBasis = Readonly<{
   selection?: Extract<OperationBinding, { kind: "WORK" }>["target"];
   values: Readonly<Record<string, string | number | undefined>>;
@@ -120,6 +128,46 @@ const comparisonValue = (
     : value;
 };
 
+const authoredInput = (
+  input: OperationTaskDefinition["inputs"][number],
+  values: FormValues,
+  seeds: FormValues,
+  editable: boolean,
+) => {
+  const saved = seeds[input.id];
+  if (!editable) {
+    return input.fixedSeed ? saved : undefined;
+  }
+  if (!Object.hasOwn(values, input.id)) {
+    return undefined;
+  }
+  const authored = values[input.id];
+  const value = input.clearable && authored === "" ? null : authored;
+  return input.mode === "UPDATE" && comparisonValue(input, value) === comparisonValue(input, saved)
+    ? undefined
+    : value;
+};
+
+const restorePairedSeed = (
+  merged: Record<string, FormValues[string]>,
+  allowed: ReadonlySet<string>,
+  seeds: FormValues,
+  authored: string,
+  peer: string,
+) => {
+  const saved = seeds[peer];
+  if (
+    allowed.has(authored) &&
+    allowed.has(peer) &&
+    Object.hasOwn(merged, authored) &&
+    !Object.hasOwn(merged, peer) &&
+    saved !== null &&
+    saved !== undefined
+  ) {
+    merged[peer] = saved;
+  }
+};
+
 /** Each update carries only differences from its observed seed. Required pairs remain atomic. */
 export const mergeSubmissionInputs = (
   declaration: OperationTaskDefinition,
@@ -136,41 +184,15 @@ export const mergeSubmissionInputs = (
     ),
   );
   for (const input of declaration.inputs) {
-    const saved = seeds[input.id];
-    if (!allowed.has(input.id)) {
-      if (input.fixedSeed && saved !== undefined) {
-        merged[input.id] = saved;
-      }
-      continue;
-    }
-    if (!Object.hasOwn(values, input.id)) {
-      continue;
-    }
-    const authored = values[input.id]!;
-    const value = input.clearable && authored === "" ? null : authored;
-    if (
-      input.mode !== "UPDATE" ||
-      comparisonValue(input, value) !== comparisonValue(input, saved)
-    ) {
+    const value = authoredInput(input, values, seeds, allowed.has(input.id));
+    if (value !== undefined) {
       merged[input.id] = value;
     }
   }
   for (const { id, pairedWith } of declaration.inputs) {
-    if (pairedWith === null || !allowed.has(id) || !allowed.has(pairedWith)) {
-      continue;
-    }
-    if (
-      Object.hasOwn(merged, id) &&
-      !Object.hasOwn(merged, pairedWith) &&
-      seeds[pairedWith] != null
-    ) {
-      merged[pairedWith] = seeds[pairedWith];
-    } else if (
-      Object.hasOwn(merged, pairedWith) &&
-      !Object.hasOwn(merged, id) &&
-      seeds[id] != null
-    ) {
-      merged[id] = seeds[id];
+    if (pairedWith !== null) {
+      restorePairedSeed(merged, allowed, seeds, id, pairedWith);
+      restorePairedSeed(merged, allowed, seeds, pairedWith, id);
     }
   }
   return merged;

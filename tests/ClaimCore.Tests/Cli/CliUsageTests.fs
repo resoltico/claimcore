@@ -128,7 +128,7 @@ let private samples =
             "duplicateOption", "Option supplied more than once: «flag»."
             "missingValue", "Missing value for «flag»."
             "schemaOptions", "Schema accepts a name or an endpoint and direction, without options."
-            "versionOptions", "Version accepts only --json."
+            "versionOptions", "The `version` command accepts only --json."
             "invocation",
             "Invalid invocation of «command». This command accepts no options or operands."
         ]
@@ -146,7 +146,7 @@ let private samples =
             "duplicateOption", "Opcija norādīta vairākas reizes: «flag»."
             "missingValue", "Trūkst vērtības opcijai «flag»."
             "schemaOptions", "Schema pieņem nosaukumu vai galapunktu un virzienu bez opcijām."
-            "versionOptions", "Version pieņem tikai --json."
+            "versionOptions", "Komanda `version` pieņem tikai --json."
             "invocation", "Nederīgs «command» izsaukums. Šī komanda nepieņem opcijas vai operandus."
         ]
         "ar",
@@ -163,7 +163,7 @@ let private samples =
             "duplicateOption", "تم تقديم الخيار أكثر من مرة: «flag»."
             "missingValue", "قيمة الخيار «flag» مفقودة."
             "schemaOptions", "يقبل schema اسمًا أو نقطة نهاية واتجاهًا، دون خيارات."
-            "versionOptions", "يقبل version الخيار --json فقط."
+            "versionOptions", "لا يقبل الأمر `version` سوى --json."
             "invocation", "استدعاء «command» غير صالح. لا يقبل هذا الأمر خيارات أو معاملات."
         ]
     ]

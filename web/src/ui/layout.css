@@ -349,9 +349,51 @@
 
 @layer layout {
   @media (min-width: 80rem) {
-    .worklist .data-table td[data-column="caseReference"] .data-table-value[data-kind="REFERENCE"] {
-      max-inline-size: none;
+    .workspace-main:has(.worklist) {
+      --gutter: var(--space-4);
+    }
+
+    .worklist .data-table table {
+      --secondary-cell-display: table-cell;
+      --stack-display: none;
+      --measure-text: 12rem;
+    }
+
+    .worklist .data-table td {
+      font-size: var(--text-xs);
+    }
+
+    .worklist .data-table .chip {
+      --chip-padding-inline: var(--space-1);
+    }
+
+    .worklist .data-table .actor-identity {
+      gap: var(--space-1);
+    }
+
+    .worklist .data-table .actor-identity .person-avatar {
+      inline-size: var(--space-5);
+      block-size: var(--space-5);
+    }
+
+    .worklist .data-table td[data-column="caseReference"] .identifier-value {
       white-space: nowrap;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 32%;
+    }
+
+    .worklist .data-table td:is([data-column="policyNumber"], [data-column="caseReference"]) {
+      --measure-identifier: none;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 13%;
+    }
+
+    .worklist .data-table td[data-column="headline"]:not(:has(.chip-list > :nth-child(3))) {
+      inline-size: auto;
     }
   }
 
@@ -386,7 +428,8 @@
       td:has(
         .data-table-value:is([data-kind="STATE"], [data-kind="CODES"]) .chip-list > :nth-child(2)
       ) {
-      inline-size: 27%;
+      inline-size: 31%;
+      --measure-chips: 22rem;
     }
   }
 

@@ -75,7 +75,7 @@ async function buildCutoverPair() {
     const path = join(locales, file);
     const catalog = await readJson(path);
     if (file === "en.json") {
-      catalog["ui.restartSignIn"] = newLabel;
+      catalog["ui.restartSignIn"].text = newLabel;
     } else {
       catalog["ui.restartSignIn"].source = sha256(newLabel).slice(0, 12);
     }

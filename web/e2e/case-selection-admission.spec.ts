@@ -27,7 +27,7 @@ test("admits a complete Cases URL before dispatch and reconstructs invalid and r
   page.on("request", observe);
 
   const title = page.locator("#case-list-title");
-  const invalid = page.getByText("لا يمكن استخدام تحديد المطالبات هذا.", { exact: true });
+  const invalid = page.getByText("لا يمكن استخدام هذا التحديد للملفات.", { exact: true });
 
   await page.goto("/cases?view=ALL&q=%C0%AF", { waitUntil: "networkidle" });
   await settledWorkspaceHeader(page);
@@ -242,4 +242,13 @@ test("repairs exactly one duplicate scalar and restores the original choices on 
   await expect(earlier).not.toBeChecked();
   await expect(later).not.toBeChecked();
   await expect(apply).toBeDisabled();
+});
+
+test("Cases preserves the supplied check-digit notice beside empty results", async ({ page }) => {
+  await openAuthenticated(page);
+  await page.goto("/cases?view=ALL&q=CC-7K3M-Q8T2-PW6D-X9HR-48");
+  await expect(
+    page.getByText("Check the last two digits of the case reference.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("No cases match this view.", { exact: true })).toBeVisible();
 });

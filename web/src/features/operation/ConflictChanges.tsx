@@ -4,7 +4,6 @@ import { operationTask, taskInput, taskScalar } from "../../protocol/taskCatalog
 import { isTerm, isVocabulary } from "../../presentation/terms";
 import { renderCatalogKey } from "../../presentation/messages";
 import { exactAmount } from "../../presentation/format";
-import type { TaskInputId } from "@contracts/client";
 import {
   apiEndpoints,
   requestEndpoint,
@@ -13,7 +12,13 @@ import {
   type ServiceResponse,
 } from "../../api/service";
 import { useEffect, useRef, useState, useId } from "react";
-import type { HistoryDisclosure, Screen, HumanDocument, CaseSelector } from "@contracts/client";
+import type {
+  HistoryDisclosure,
+  Screen,
+  HumanDocument,
+  CaseSelector,
+  TaskInputId,
+} from "@contracts/client";
 
 import { permitsHistory } from "../../api/historyDisclosure";
 import { isDisclosureRefused } from "../../api/outcomes";
@@ -163,10 +168,11 @@ const ConflictPage = ({
     </div>
   );
 };
-const comparisonValue = (p: ReturnType<typeof usePresentation>, input: TaskInputId, value: unknown): string => {
-  if (value === undefined) {
-    return p.text("label.changesWithheld");
-  }
+const comparisonValue = (
+  p: ReturnType<typeof usePresentation>,
+  input: TaskInputId,
+  value: unknown,
+): string => {
   if (value === null || value === "") {
     return p.text("label.notRecorded");
   }
@@ -178,10 +184,13 @@ const comparisonValue = (p: ReturnType<typeof usePresentation>, input: TaskInput
     return p.term(vocabulary, value);
   }
   switch (taskScalar(input)?.scalar.kind) {
-    case "AMOUNT": return exactAmount(value, p.displayLocale);
+    case "AMOUNT":
+      return exactAmount(value, p.displayLocale);
     case "CALENDAR_DATE":
-    case "PLANNED_DATE": return p.date(value);
-    default: return value;
+    case "PLANNED_DATE":
+      return p.date(value);
+    default:
+      return value;
   }
 };
 
@@ -189,26 +198,58 @@ const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }
   const p = usePresentation();
   const { source, latest } = snapshot;
   const { task, inputs, binding } = source.prepared.input;
-  const fields = operationTask(task).inputs.filter(({ id, source, fixedSeed }) => source === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id));
+  const fields = operationTask(task).inputs.filter(
+    ({ id, source: inputSource, fixedSeed }) =>
+      inputSource === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id),
+  );
   if (fields.length === 0 || latest === null) {
     return null;
   }
   const live = latest.current.disclosure !== "ERASED";
-  const current = live ? allActions(latest.current).find((action) =>
-    isOperationAffordance(action) && action.task === task && sameChild(binding, action.binding)) : undefined;
+  const current = live
+    ? allActions(latest.current).find(
+        (action) =>
+          isOperationAffordance(action) &&
+          action.task === task &&
+          sameChild(binding, action.binding),
+      )
+    : undefined;
   const reviewed = live && latest.current.history === "FULL" ? source.reviewedSeeds : undefined;
   const draft: Readonly<Record<string, unknown>> = inputs;
   return (
     <table className="conflict-comparison">
-      <thead><tr>{(["label.conflictField", "label.conflictLatest", "label.conflictReviewed", "label.conflictDraft"] as const).map((label) => <th key={label} scope="col">{p.text(label)}</th>)}</tr></thead>
-      <tbody>{fields.map(({ id }) => (
-        <tr key={id}>
-          <th scope="row">{renderCatalogKey(p, taskInput(id).labelId)}</th>
-          <td><bdi>{comparisonValue(p, id, current?.seeds[id])}</bdi></td>
-          <td><bdi>{comparisonValue(p, id, reviewed?.[id])}</bdi></td>
-          <td><bdi>{comparisonValue(p, id, draft[id])}</bdi></td>
+      <thead>
+        <tr>
+          {(
+            [
+              "label.conflictField",
+              "label.conflictLatest",
+              "label.conflictReviewed",
+              "label.conflictDraft",
+            ] as const
+          ).map((label) => (
+            <th key={label} scope="col">
+              {p.text(label)}
+            </th>
+          ))}
         </tr>
-      ))}</tbody>
+      </thead>
+      <tbody>
+        {fields.map(({ id }) => (
+          <tr key={id}>
+            <th scope="row">{renderCatalogKey(p, taskInput(id).labelId)}</th>
+            <td>
+              <bdi>{comparisonValue(p, id, current?.seeds[id])}</bdi>
+            </td>
+            <td>
+              <bdi>{comparisonValue(p, id, reviewed?.[id])}</bdi>
+            </td>
+            <td>
+              <bdi>{comparisonValue(p, id, draft[id])}</bdi>
+            </td>
+          </tr>
+        ))}
+      </tbody>
     </table>
   );
 };

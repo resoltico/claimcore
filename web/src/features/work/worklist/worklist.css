@@ -181,7 +181,7 @@
 
   .report-selection dd {
     margin-inline-start: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .worklist-filter-controls {
