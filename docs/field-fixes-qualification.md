@@ -21,8 +21,7 @@ earlier development format-14 stores. The WP2 startup control verifies refusal a
 
 The account and case controls started from the fresh register. The administration probes did their
 owner recoveries after the CLI checks because those recoveries replace the synthetic owner.
-The documentation close-out uses the same product code and generated contract contents as the
-tested revision.
+The close-out uses the same product code and generated contract contents as the tested revision.
 
 | Stage | Exit | Assertions | Observations |
 | --- | --- | --- | --- |
@@ -107,6 +106,12 @@ the generated profile and left the parent Node process's XDG state directory unc
   contract header on the probe. The successful browser run used the checkout’s contract identity.
   The amount probes compare authored decimals with the actual preview request. A separate local
   validation control checks malformed amounts for zero dispatched previews.
+- An isolated Find probe held the next authorization response. The dialog and case reference were
+  masked at the 15-second display deadline. Fresh authorization allowed the same case to reopen
+  Find and show the check-digit reason. An interrupted Find query must be entered again.
+- The hosted WebKit trace caught a setup payment form crossing that same deadline during amount
+  entry. The payment qualification now obtains fresh case authorization before each setup write.
+  The separate draft qualification checks masking, recovery and a fresh review after suspension.
 - The HTTP lab records the eager oversized write separately and verifies a structured refusal from
   a declared oversized body before its transfer. The CLI lab checks a pipe with no reader and
   confirms the recorded write independently.
