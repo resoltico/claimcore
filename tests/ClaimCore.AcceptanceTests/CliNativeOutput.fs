@@ -243,11 +243,13 @@ let private unicodeFrames fixture =
             "Unicode machine bytes remain admitted"
 
 let private humanActorData (fixture: PublishedFixture.Fixture) =
-    let subject =
+    let terminalText =
         "synthetic-\u001B[31m\r\n\t\b\u0085\u202Eالعربية\u200C\u200D-literal\\u{001B}"
 
     let operation = id ()
     let owner = interactiveEnvironment fixture "synthetic-owner" "valid"
+
+    let subject = "synthetic-cli-safety-" + operation
 
     let registered =
         CliCalls.verb
@@ -336,7 +338,7 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
 
     Expect.isTrue nameFirst "Primary rows identify the account by its exact authored name"
 
-    Expect.isFalse identityFirst "Neither the unsafe principal nor ID is the leading name"
+    Expect.isFalse identityFirst "Neither the technical principal nor ID is the leading name"
 
     // Generic rendering consumes the supplied HUMAN screen, not principal facts from DATA.
     fixture.TransformNextReply(
@@ -364,7 +366,7 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
                                                         value =
                                                             {|
                                                                 kind = "IDENTIFIER"
-                                                                value = subject
+                                                                value = terminalText
                                                             |}
                                                     |}
                                                 |]
