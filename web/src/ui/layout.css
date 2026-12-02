@@ -356,6 +356,7 @@
     .worklist .data-table table {
       --secondary-cell-display: table-cell;
       --stack-display: none;
+      --measure-text: 12rem;
     }
 
     .worklist .data-table td {
