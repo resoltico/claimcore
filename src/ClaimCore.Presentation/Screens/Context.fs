@@ -1,6 +1,7 @@
 namespace ClaimCore.Presentation
 
 open System
+open System.Globalization
 open ClaimCore.Domain
 open ClaimCore.Application.Contracts
 open ScreenEntries
@@ -275,6 +276,26 @@ module ContextScreen =
             [
                 entryRegion RegionRole.Identity heading identity
                 match reply.Requester with
+                | RequesterState.SignInRequired when reply.SignInRetryAt.IsSome ->
+                    region
+                        RegionRole.Notice
+                        None
+                        (RegionContent.Notice
+                            [
+                                {
+                                    MessageId = "requesterState.SIGN_IN_REQUIRED.retry"
+                                    Tone = NoticeTone.Info
+                                    Reason =
+                                        reply.SignInRetryAt
+                                        |> Option.map (fun timestamp ->
+                                            // The retry window lasts seconds. The usual minute display loses the cutoff.
+                                            timestamp.UtcDateTime.ToString(
+                                                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                                                CultureInfo.InvariantCulture
+                                            )
+                                            |> PresentedValue.Text)
+                                }
+                            ])
                 | RequesterState.AccessPending _ ->
                     region
                         RegionRole.Notice

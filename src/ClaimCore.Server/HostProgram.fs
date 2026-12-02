@@ -38,14 +38,16 @@ let private text value =
 
 let private help () =
     [
-        "ClaimCore.Server " + BuildIdentity.current.Version + " — HTTPS human interface"
-        "  ClaimCore.Server                 Start the configured HTTPS host"
-        "  ClaimCore.Server help            Show this configuration-free help"
-        "  ClaimCore.Server version         Show the compiled product version"
-        "  ClaimCore.Server version --json  Show compiled release identity as JSON"
-        "  ClaimCore.Server probe live      Probe this configured listener without opening a runtime"
-        "  ClaimCore.Server probe ready     Probe fresh primary and witness observations"
-        "  ClaimCore.Server probe recovery  Probe independent recovery admission"
+        "claimcore-server serve "
+        + BuildIdentity.current.Version
+        + " — HTTPS human interface"
+        "  claimcore-server serve           Start the configured HTTPS host"
+        "  claimcore-server serve --help    Show this configuration-free help"
+        "  claimcore-server serve --version  Show the compiled product version"
+        "  claimcore-server serve version --json  Show compiled release identity as JSON"
+        "  claimcore-server probe live      Probe this configured listener without opening a runtime"
+        "  claimcore-server probe ready     Probe fresh primary and witness observations"
+        "  claimcore-server probe recovery  Probe independent recovery admission"
         "Required settings (credentials are private file paths):"
         yield!
             WebSettings.required

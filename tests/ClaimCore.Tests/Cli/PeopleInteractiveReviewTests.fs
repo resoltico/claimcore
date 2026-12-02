@@ -376,7 +376,7 @@ let tests =
                 Expect.stringContains text "Current person" "The target has its core current name")
             testCase "stewardship statement is shown and decline never writes" (fun () ->
                 let code, calls, text, _ = run (baseWords "disable") (Some "no")
-                Expect.equal code 0 "Decline completes normally"
+                Expect.equal code 130 "Decline has the cancellation exit status"
 
                 Expect.equal
                     (calls |> List.map (Frames.endpoint >> _.Token))
@@ -400,7 +400,11 @@ let tests =
                         Some(operation.ToString("D")), 1
                     ] do
                     let code, calls, text, _ = run (baseWords "erase-profile") answer
-                    Expect.equal code 0 "Human completion"
+
+                    Expect.equal
+                        code
+                        (if expectedWrites = 1 then 0 else 130)
+                        "Exit identifies execution or decline"
 
                     Expect.equal
                         (calls

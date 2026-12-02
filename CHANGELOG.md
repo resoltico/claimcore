@@ -12,6 +12,12 @@
 - Keep keyboard focus on the route heading when the same account's workspace is rechecked.
 - Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
 - Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
+- Keep the selected account in audit filters without searching its display label again.
+- Use `--actions` for runnable CLI hints. Default text reads show results, the core recommendation and any next-page command.
+- CLI scalar usage errors name the rejected input, value and rule, then direct users to its help topic. Review declines exit 130 in text and JSON.
+- If stdout closes after a confirmed write, the CLI exits 3 and reports the recorded operation ID on stderr.
+- Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
+- Scope the local CLI configuration and state directories to the CLI process so other tools use their usual paths.
 - Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
 - Report specific owner issuer and sign-in ID errors from initialization and recovery, including a missing origin slash.
 - Refuse a revocation when its stored role assignment could never have been admitted, preserving the ledger for projection recovery.

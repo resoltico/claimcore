@@ -187,6 +187,7 @@ type internal ScriptedStore
                             |> Option.defaultValue PrincipalAssociation.NeverBound
                         RequestPending = false
                         CredentialUsable = true
+                        CredentialRetryAt = None
                         AuthorityVersion = 1L
                         TerminationCutoff = None
                         ObservedAt = observed

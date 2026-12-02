@@ -177,13 +177,13 @@ let tests =
                     "lv",
                     "Neaktīvs darbs",
                     [ "Termiņš nokavēts"; "Šodien"; "Gaidāms" ],
-                    [ "3 nov. 2026"; "1 nov. 2026"; "31 okt. 2026" ],
-                    "1 nov. 2026"
+                    [ "2026. gada 3. nov."; "2026. gada 1. nov."; "2026. gada 31. okt." ],
+                    "2026. gada 1. nov."
                     "ar",
                     "عمل غير نشط",
                     [ "متأخر"; "اليوم"; "قادم" ],
-                    [ "3 نوفمبر 2026"; "1 نوفمبر 2026"; "31 أكتوبر 2026" ],
-                    "1 نوفمبر 2026"
+                    [ "03\u200f/11\u200f/2026"; "01\u200f/11\u200f/2026"; "31\u200f/10\u200f/2026" ],
+                    "01\u200f/11\u200f/2026"
                 ] do
                 testCase
                     (language + " single and page preserve server timing and inactive work")

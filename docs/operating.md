@@ -385,6 +385,10 @@ retains the earlier authentication time does not qualify. Disablement, re-enable
 owner recovery retire protected sessions and bearer evidence for that actor. A restore adds a
 register-wide floor recorded by the independent witness and retires browser tickets and pending flows.
 
+A sign-in during the clock allowance immediately after re-enable or restore can still require a
+fresh identity-provider credential. Context can provide the first UTC time to retry. Wait until
+then and start sign-in again.
+
 Keep the shared key ring protected with mode 0700 and retain keys needed by live sessions and backups.
 Hosts sharing the database, key ring and application identity can share sessions. Logout takes effect
 across hosts, though previously admitted work may finish. Session deadlines survive restart. Storage
@@ -452,9 +456,11 @@ profiles only after an owner enters and confirms them.
 ## Disclosure trail
 
 An Auditor with an installation-wide grant can open **Access and export log** in Web or run
-`claimcore disclosure trail`. Filter by actor ID, case ID, event kind or UTC time range. Follow
-the continuation to review further pages. Open a row’s details or use `--details` in the CLI
-to see complete identifiers. Each authorized page read adds a trail-read event.
+`claimcore disclosure trail`. Filter by actor ID, case reference or ID, event kind, and the
+register’s business dates. The Web account picker searches while you type and retains the
+selected account without searching its display label again. Follow the continuation to review
+further pages. Open a row’s details or use `--details` in the CLI to see complete identifiers.
+Each authorized page read adds a trail-read event.
 
 The trail covers case details and work, lists and searches, people reads, operation receipts,
 attachments, exports, and attributable refusals. Refused selectors leave no case or attachment

@@ -250,8 +250,8 @@ let tests =
 
                 for locale, money, dateText, count in
                     [
-                        "lv-LV", "1\u00a0234,50 EUR", "4 nov. 2026", "12\u00a0345"
-                        "de-DE", "1.234,50 EUR", "4. Nov. 2026", "12.345"
+                        "lv-LV", "1\u00a0234,50 EUR", "2026. gada 4. nov.", "12\u00a0345"
+                        "de-DE", "1.234,50 EUR", "04.11.2026", "12.345"
                         "en-US", "1,234.50 EUR", "Nov 4, 2026", "12,345"
                     ] do
                     let rendering = context "en" locale
@@ -290,7 +290,7 @@ let tests =
 
                 Expect.equal
                     (ReplyTextFormat.date egypt date)
-                    "٤ نوفمبر ٢٠٢٦"
+                    "٠٤\u200f/١١\u200f/٢٠٢٦"
                     "Locale calendar digits"
 
                 let arabic = context "ar" "en-GB"
@@ -411,7 +411,7 @@ let tests =
                         [
                             "12.345"
                             "1.234,50 EUR"
-                            "4. Nov. 2026"
+                            "04.11.2026"
                             "12,345"
                             "1,234.50 EUR"
                             "4 Nov 2026"

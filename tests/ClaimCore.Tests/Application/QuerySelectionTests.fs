@@ -330,6 +330,28 @@ let tests =
     testList
         "pure query selections"
         [
+            testCase
+                "fresh sign-in advice accounts for issuer skew and whole-second claims"
+                (fun () ->
+                    let settled =
+                        System
+                            .DateTimeOffset(2026, 12, 1, 10, 0, 0, System.TimeSpan.Zero)
+                            .AddMilliseconds
+                            250
+
+                    let observed = settled.AddSeconds 1.
+
+                    let expected =
+                        System.DateTimeOffset(2026, 12, 1, 10, 0, 5, System.TimeSpan.Zero)
+
+                    Expect.equal
+                        (CredentialFreshness.retryAt observed settled)
+                        (Some expected)
+                        "An early refusal supplies a usable retry time"
+
+                    Expect.isNone
+                        (CredentialFreshness.retryAt expected settled)
+                        "Older refusals need no countdown")
             testCase "context and people observation preserve installation boundaries" context
             testCase "absent inaccessible and erased resources share refusal" resources
             testCase "current people precedes cursors and target review" peopleAndCursor

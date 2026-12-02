@@ -188,11 +188,19 @@ let private setSavedName example root (value: string) =
         (entry["value"] |> nonNull)["value"] <- JsonValue.Create value
 
 let private annotated language value points =
+    let separator =
+        match language with
+        | "ar" -> "، "
+        | "ja"
+        | "zh-Hans"
+        | "zh-Hant" -> "、"
+        | _ -> ", "
+
     let annotation =
         MessageCatalogs.render
             language
             "label.characterWarning"
-            (Map.ofList [ "characters", String.concat ", " points ])
+            (Map.ofList [ "characters", String.concat separator points ])
 
     value + " [" + annotation + "]"
 

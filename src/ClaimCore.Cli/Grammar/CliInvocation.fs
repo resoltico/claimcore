@@ -130,27 +130,32 @@ module CliInvocations =
             | _ -> Error(UsageError.UnknownCommand(String.concat " " operands, []))
         | _ -> Error(UsageError.UnknownCommand(String.concat " " operands, []))
 
+    let private unexpectedArgument (argument: string) =
+        if argument.StartsWith("-", System.StringComparison.Ordinal) then
+            UsageError.UnknownOption(argument, None)
+        else
+            UsageError.ExtraOperand argument
+
     let private admitVersion =
         function
         | [] -> Ok(CliInvocation.Version false)
         | [ "--json" ] -> Ok(CliInvocation.Version true)
-        | _ -> Error(UsageError.NotApplicable("arguments", "command"))
+        | "--json" :: argument :: _
+        | argument :: _ -> Error(unexpectedArgument argument)
 
     let private admitSchema arguments =
-        if
+        match
             arguments
-            |> List.exists (fun (item: string) ->
+            |> List.tryFind (fun (item: string) ->
                 item.StartsWith("-", System.StringComparison.Ordinal))
-        then
-            Error(UsageError.NotApplicable("options", "command"))
-        else
-            schemaSelector arguments |> Result.map CliInvocation.Schema
+        with
+        | Some argument -> Error(unexpectedArgument argument)
+        | None -> schemaSelector arguments |> Result.map CliInvocation.Schema
 
-    let private noArguments invocation tail =
-        if List.isEmpty tail then
-            Ok invocation
-        else
-            Error(UsageError.NotApplicable("arguments", "command"))
+    let private noArguments invocation =
+        function
+        | [] -> Ok invocation
+        | argument :: _ -> Error(unexpectedArgument argument)
 
     let private admitRecovery arguments =
         options arguments
@@ -169,10 +174,9 @@ module CliInvocations =
             match operands with
             | [ "list" ] -> admitted RecoveryAction.List
             | [ "check"; raw ] ->
-                match System.Guid.TryParseExact(raw, "D") with
-                | true, attempt when attempt <> System.Guid.Empty ->
-                    admitted (RecoveryAction.Attempt(RecoveryAttemptAction.Check, attempt))
-                | _ -> Error(UsageError.InvalidUuid "ATTEMPT_ID")
+                VerbOptions.uuid "ATTEMPT_ID" raw
+                |> Result.bind (fun attempt ->
+                    admitted (RecoveryAction.Attempt(RecoveryAttemptAction.Check, attempt)))
             | _ -> Error(UsageError.MissingOperand "list | check ATTEMPT_ID"))
 
     let private admitCommand command tail =

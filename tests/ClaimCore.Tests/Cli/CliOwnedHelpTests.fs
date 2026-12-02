@@ -172,7 +172,13 @@ let grammar =
                             | Error issues ->
                                 Expect.equal
                                     issues
-                                    [ UsageError.InvalidValue("--case-reference", alias) ]
+                                    [
+                                        UsageError.InvalidValueWithReason(
+                                            "--case-reference",
+                                            alias,
+                                            "diagnostic.REFERENCE_FORMAT"
+                                        )
+                                    ]
                                     "The sentinel makes a help alias an invalid literal reference"
                             | Ok _ -> failtest "Expected a malformed literal reference."
                         | other -> failtestf "Expected literal command: %A" other)

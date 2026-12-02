@@ -137,6 +137,17 @@ module internal CredentialFreshness =
         && after observed cutoff proof.IssuedAt
         && after observed cutoff proof.AuthenticatedAt
 
+    /// Issuers may lead or lag by the allowance and use whole-second authentication claims.
+    let retryAt (observed: DateTimeOffset) (cutoff: DateTimeOffset) =
+        let seconds =
+            cutoff.ToUnixTimeSeconds() + int64 (maximumLead.TotalSeconds * 2.) + 1L
+
+        if cutoff > observed || seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds() then
+            None
+        else
+            let retry = DateTimeOffset.FromUnixTimeSeconds seconds
+            if observed < retry then Some retry else None
+
 /// Principal metadata is checked against the protected ticket by the cookie adapter.
 type StoredSessionTicket =
     {

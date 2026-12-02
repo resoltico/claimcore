@@ -23,7 +23,7 @@ module internal VerbOptions =
     let uuid flag (value: string) =
         match System.Guid.TryParseExact(value, "D") with
         | true, id when id <> System.Guid.Empty -> Ok id
-        | _ -> Error(UsageError.InvalidUuid flag)
+        | _ -> Error(UsageError.InvalidUuid(flag, value))
 
     let private distance (left: string) (right: string) =
         let costs = Array2D.zeroCreate<int> (left.Length + 1) (right.Length + 1)

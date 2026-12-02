@@ -128,7 +128,7 @@ module internal OperationText =
                         ReplyTextFormat.line
                             rendering
                             "label.notRecorded"
-                            (String.concat ", " fields)
+                            (ReplyTextFormat.list rendering fields)
                     ]
 
         ViewText.renderSelected details rendering subject

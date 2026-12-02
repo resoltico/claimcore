@@ -90,26 +90,6 @@ let private accepted fixture caseId =
 
     Expect.equal (history.GetProperty("items").GetArrayLength()) 1 "Exactly one accepted operation"
 
-let private fallback (operation: string) (result: ProcessRunner.Result) =
-    Expect.equal result.ExitCode 4 "Undeliverable mutation confirmation remains uncertain"
-    let lines = Encoding.UTF8.GetString(result.StandardError).TrimEnd('\n').Split('\n')
-    Expect.equal lines.Length 3 "Fallback reply, guidance, and exact request frame"
-    Expect.stringContains lines[1] "claimcore call" "Exact resending guidance"
-    Expect.stringContains lines[1] "claimcore operation get" "Final lookup guidance"
-
-    let frame =
-        Frames.decode (Encoding.UTF8.GetBytes lines[0])
-        |> Result.defaultWith (fun _ -> failtest "Fallback uses the shared typed frame codec")
-
-    Expect.equal frame.Delivery DeliveryState.Uncertain "No false confirmation"
-    Expect.equal frame.OperationId (Some(Guid.Parse operation)) "Original caller identity retained"
-
-    let retry =
-        Frames.admit (Encoding.UTF8.GetBytes lines[2])
-        |> Result.defaultWith (fun _ -> failtest "Last stderr line is a retryable request")
-
-    Expect.equal (Frames.operationId retry) frame.OperationId "Exact retry identity retained"
-
 let private mutations fixture =
     let destinations =
         [ "broken"; "both" ] @ (if OperatingSystem.IsLinux() then [ "full" ] else [])
@@ -128,11 +108,15 @@ let private mutations fixture =
             let before = head fixture
             let result = run fixture fixture.Environment command destination input
 
+            Expect.equal result.ExitCode 3 "Failed output after a confirmed reply is definite"
+
             if destination = "both" then
-                Expect.equal result.ExitCode 4 "Both broken sinks still leave exit four"
                 Expect.isEmpty result.StandardError "No writable confirmation channel"
             else
-                fallback operation result
+                Expect.equal
+                    (Encoding.UTF8.GetString result.StandardError)
+                    $"Change recorded ({operation}).\n"
+                    "The replacement notice carries the recorded ID without retry instructions"
 
             Expect.equal
                 (head fixture)
@@ -914,23 +898,31 @@ let publishedRelatedDirections =
                                 note
                                 "Notes details contain the full note"
 
-                        for reference, other in [ a, c; c, a ] do
-                            let command = readCommand reference
-                            let position = detail.IndexOf(command, StringComparison.Ordinal)
-                            Expect.isGreaterThanOrEqual position 0 "Exact stable read command"
-                            let preceding = detail.Substring(0, position)
+                        let actionDetail =
+                            rendered
+                                [ "case"; "get"; b; "--format"; "text"; "--details"; "--actions" ]
 
-                            Expect.isGreaterThan
-                                (preceding.LastIndexOf(reference, StringComparison.Ordinal))
-                                (max -1 (preceding.LastIndexOf(other, StringComparison.Ordinal)))
-                                "The full reference precedes its own command in the same record"
+                        let actionLines = actionDetail.Split('\n')
+
+                        for reference in [ a; c ] do
+                            let command = readCommand reference
+                            let expected = command + " # " + reference
+
+                            Expect.isFalse
+                                (detail.Contains(command, StringComparison.Ordinal))
+                                "The default text does not print extra commands"
+
+                            Expect.equal
+                                (actionLines |> Array.filter ((=) expected) |> Array.length)
+                                1
+                                "The exact read command names its related case once"
 
                         Expect.isFalse
-                            (detail.Contains(hidden, StringComparison.Ordinal))
+                            (actionDetail.Contains(hidden, StringComparison.Ordinal))
                             "The unreadable reference is withheld"
 
                         Expect.isFalse
-                            (detail.Contains(readCommand hidden, StringComparison.Ordinal))
+                            (actionDetail.Contains(readCommand hidden, StringComparison.Ordinal))
                             "The unreadable command is withheld"
 
                     fixture.Complete()

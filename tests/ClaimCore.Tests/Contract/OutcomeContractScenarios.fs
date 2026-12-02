@@ -43,6 +43,7 @@ let internal contextCodec () =
             Outcome.Succeeded
                 {
                     TerminationScope = None
+                    SignInRetryAt = None
                     Requester =
                         RequesterState.Active
                             {

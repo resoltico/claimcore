@@ -117,6 +117,7 @@ module internal RequesterContextQueries =
             {
                 ContextReply.Requester = state
                 TerminationScope = scope
+                SignInRetryAt = None
             })
         |> Result.map Outcome.Succeeded
         |> Result.defaultWith Outcome.Failed
@@ -146,6 +147,17 @@ module internal RequesterContextQueries =
                         facts.CredentialUsable
                         facts.AuthorityVersion
                         facts.TerminationCutoff
+
+                let outcome =
+                    match outcome with
+                    | Outcome.Succeeded({
+                                            Requester = RequesterState.SignInRequired
+                                        } as reply) ->
+                        Outcome.Succeeded
+                            { reply with
+                                SignInRetryAt = facts.CredentialRetryAt
+                            }
+                    | _ -> outcome
 
                 match outcome, facts.Association with
                 | Outcome.Succeeded {

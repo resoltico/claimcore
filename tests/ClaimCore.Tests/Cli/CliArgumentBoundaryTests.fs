@@ -87,6 +87,116 @@ let tests =
     testList
         "CLI literal argument boundaries"
         [
+            testCase "opted-in action commands include the required authored arguments" (fun () ->
+                let rendering = RenderingContext.forLanguage "en"
+                let target = CaseSelector.Reference "CC-5NRH-CGNQ-4TR4-80B2-30"
+                let related = "CC-0000-0000-0000-0000-98"
+                let installation = "30000000-0000-4000-8000-000000000001"
+                let revision = Revision.first
+                let token = "stored-erasure-token-must-not-be-printed"
+
+                let action name binding editable =
+                    TaskAffordances.offered
+                        (TaskId.ofLiteral name)
+                        (Some binding)
+                        Map.empty
+                        editable
+                        Map.empty
+
+                for affordance, authored, expected in
+                    [
+                        action
+                            "party.add"
+                            (Binding.PartyNew target)
+                            [ TaskAffordances.input InputTarget.PartyName ],
+                        [ "<partyName>", "Synthetic claimant"; "<party-role>", "CLAIMANT" ],
+                        "party.add"
+                        action
+                            "link.add"
+                            (Binding.LinkNew target)
+                            [ TaskAffordances.input InputTarget.LinkTarget ],
+                        [ "<related-case-reference>", related ],
+                        "link.add"
+                        action
+                            "case.erase"
+                            (Binding.CaseErase(target, revision, ErasureReview.Token token))
+                            [],
+                        [
+                            "<review-token>", "separately-reviewed-token"
+                            "<erasure-review-token>", "separately-reviewed-token"
+                        ],
+                        "case.erase"
+                    ] do
+                    let line = ControlHints.commandLines rendering affordance |> List.exactlyOne
+
+                    Expect.isFalse
+                        (line.Contains token)
+                        "The offered erasure token is never copied"
+
+                    let filled =
+                        (line, authored)
+                        ||> List.fold (fun (line: string) (from, value) ->
+                            line.Replace(from, value))
+
+                    Expect.isFalse
+                        (filled.Contains "<")
+                        "The supplied values fill each placeholder"
+
+                    let request =
+                        filled |> words |> fun arguments -> preview (arguments @ [ "--dry-run" ])
+
+                    Expect.equal
+                        (TaskId.token request.Task)
+                        expected
+                        "The command admits its intended task offline"
+
+                let terminate =
+                    Affordance.command CommandRequest.TerminateOwnSessions
+                    |> ControlHints.commandLines rendering
+                    |> List.exactlyOne
+
+                let command =
+                    terminate
+                        .Replace("<UUIDv7>", operationId)
+                        .Replace("<installation-id>", installation)
+
+                let prepared = command |> words |> prepare
+
+                Expect.equal
+                    (Frames.installationId prepared.Invocation)
+                    (Some(Guid.Parse installation))
+                    "The termination is bound before dispatch"
+
+                Expect.equal
+                    (Frames.value Api.terminateOwnSessions prepared.Invocation
+                     |> Option.map (_.OperationId >> OperationId.value))
+                    (Some(Guid.Parse operationId))
+                    "The command carries its supplied operation ID")
+            testCase
+                "next page repeats the command selection and keeps the cursor opaque"
+                (fun () ->
+                    let initial =
+                        prepare [ "case"; "list"; "--limit=5"; "--text=synthetic search" ]
+
+                    let opaque = "second page / synthetic"
+                    let line = ControlHints.nextPage initial.Invocation opaque |> Option.get
+
+                    let page =
+                        (prepare (words line)).Invocation
+                        |> Frames.value Api.caseList
+                        |> Option.get
+
+                    Expect.equal page.Page.Limit 5 "The originating page size survives"
+
+                    Expect.equal
+                        page.Page.AfterCursor
+                        (Some opaque)
+                        "The cursor reaches only the continuation argument"
+
+                    Expect.equal
+                        page.Filter.Text
+                        (Some "synthetic search")
+                        "The original selection survives")
             testCase
                 "attachment withdrawal accepts either case selector and the copied hint"
                 (fun () ->
@@ -279,7 +389,13 @@ let tests =
                         | Error issues ->
                             Expect.equal
                                 issues
-                                [ UsageError.InvalidValue("--case-reference", reference) ]
+                                [
+                                    UsageError.InvalidValueWithReason(
+                                        "--case-reference",
+                                        reference,
+                                        "diagnostic.REFERENCE_FORMAT"
+                                    )
+                                ]
                                 "The literal is refused as a malformed reference"
                         | Ok _ -> failtest "Expected a malformed literal reference.")
             testCase

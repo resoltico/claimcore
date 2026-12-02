@@ -412,18 +412,20 @@ let assigneePresentation =
 
                 Expect.stringContains text "Anna Ozola" "The supplied current name is visible"
 
-                Expect.stringContains text "next-page" "Opaque continuation is retained"
+                Expect.isFalse
+                    (text.Contains "next-page")
+                    "A bare cursor is never shown without an originating query"
 
                 let date =
                     (Map.ofList
                         [
                             "en", "31 Aug 2026"
-                            "lv", "31 aug. 2026"
-                            "ar", "31 أغسطس 2026"
-                            "de", "31. Aug. 2026"
-                            "es", "31 de ago de 2026"
-                            "ja", "2026年8月31日"
-                            "ko", "2026년 8월 31일"
+                            "lv", "2026. gada 31. aug."
+                            "ar", "31\u200f/08\u200f/2026"
+                            "de", "31.08.2026"
+                            "es", "31 ago 2026"
+                            "ja", "2026/08/31"
+                            "ko", "2026. 8. 31."
                             "zh-Hans", "2026年8月31日"
                             "zh-Hant", "2026年8月31日"
                         ]
@@ -453,8 +455,8 @@ let assigneePresentation =
 
                     for incorrect in
                         [
-                            observation.Replace("2026년 8월 31일", "31 Aug 2026")
-                            observation.Replace("2026년 8월 31일", "2026년 8월 30일")
+                            observation.Replace("2026. 8. 31.", "31 Aug 2026")
+                            observation.Replace("2026. 8. 31.", "2026년 8월 30일")
                             observation.Replace("12:00", "12:01")
                             observation.Replace("+00:00", "+01:00")
                             observation.Replace(" 오후 ", " 오전 ").Replace(" PM ", " AM ")

@@ -5,7 +5,6 @@ open System.Globalization
 open ClaimCore.Domain
 open ClaimCore.Wire
 open ClaimCore.Presentation
-open ClaimCore.Presentation
 
 /// Text escaping and locale formatting are interface responsibilities; every value kind is explicit.
 module internal TextDescriptorValue =
@@ -24,7 +23,7 @@ module internal TextDescriptorValue =
     let private codes (rendering: RenderingContext) vocabulary =
         function
         | [] -> "—"
-        | tokens -> tokens |> List.map (code rendering vocabulary) |> String.concat ", "
+        | tokens -> tokens |> List.map (code rendering vocabulary) |> ReplyTextFormat.list rendering
 
     let private text (rendering: RenderingContext) value =
         ReplyTextFormat.displayed rendering (Some value)
@@ -40,16 +39,13 @@ module internal TextDescriptorValue =
                 value.Currency
                 value.Value
                 value.DisplayScale
-        | PresentedValue.Date value -> ReplyTextFormat.date rendering value |> text rendering
+        // Dates and instants can contain direction marks from the declared display pattern.
+        | PresentedValue.Date value -> ReplyTextFormat.date rendering value
         | PresentedValue.DateWithCode(value, (vocabulary, token)) ->
             String.concat
                 " · "
-                [
-                    ReplyTextFormat.date rendering value |> text rendering
-                    code rendering vocabulary token
-                ]
-        | PresentedValue.Instant value ->
-            ReplyTextFormat.instantIn rendering timeZone value |> text rendering
+                [ ReplyTextFormat.date rendering value; code rendering vocabulary token ]
+        | PresentedValue.Instant value -> ReplyTextFormat.instantIn rendering timeZone value
         | PresentedValue.Party value -> PartyName.format value |> text rendering
         | PresentedValue.Text value -> text rendering value
         | PresentedValue.Narrative value -> ReplyTextFormat.narrative rendering (Some value)

@@ -5093,9 +5093,19 @@
     "source": "c301b4889769",
     "machineMade": true
   },
+  "label.nextPage": {
+    "text": "Nākamā lapa",
+    "source": "c08ac736a5e2"
+  },
+  "requesterState.SIGN_IN_REQUIRED.retry": {
+    "text": "Mēģiniet pierakstīties vēlreiz pēc šī UTC laika.",
+    "source": "5846105199a7",
+    "machineMade": true
+  },
   "label.externalReferences": {
     "text": "Polises numurs un apdrošinātāja prasījuma atsauce",
     "source": "93de75de2ac5",
     "machineMade": true
-  }
+  },
+  "label.workArea": {"text": "Darba joma", "source": "6e04f9c51695", "machineMade": true}
 }

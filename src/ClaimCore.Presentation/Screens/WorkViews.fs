@@ -70,27 +70,36 @@ module WorkViewsScreen =
                 Limit = Paging.DefaultPageSize
             }
 
-    let view request (reply: WorkViews) =
-        let columns =
-            [
-                {
-                    Column.Key = "view"
-                    Recorded = false
-                    Joins = None
-                    LabelId = "label.views"
-                    Prominence = Prominence.Primary
-                    IsMoney = false
-                }
-                {
-                    Column.Key = "count"
-                    Recorded = false
-                    Joins = None
-                    LabelId = "label.total"
-                    Prominence = Prominence.Secondary
-                    IsMoney = false
-                }
-            ]
+    let private columns =
+        [
+            {
+                Column.Key = "area"
+                Recorded = false
+                Joins = None
+                LabelId = "label.workArea"
+                Prominence = Prominence.Primary
+                IsMoney = false
+            }
+            {
+                Column.Key = "view"
+                Recorded = false
+                Joins = None
+                LabelId = "label.views"
+                Prominence = Prominence.Primary
+                IsMoney = false
+            }
+            {
+                Column.Key = "count"
+                Recorded = false
+                Joins = None
+                LabelId = "label.total"
+                Prominence = Prominence.Secondary
+                IsMoney = false
+            }
+        ]
 
+
+    let private rows request (reply: WorkViews) =
         let caseRows =
             reply.CaseViews
             |> List.map (fun item ->
@@ -104,6 +113,7 @@ module WorkViewsScreen =
                     Actions = []
                     Values =
                         [
+                            PresentedValue.Message "label.cases"
                             PresentedValue.Message(labelId (CaseView.token item.View))
                             PresentedValue.Count item.Count
                         ]
@@ -123,11 +133,31 @@ module WorkViewsScreen =
                     Actions = []
                     Values =
                         [
+                            PresentedValue.Message "label.reminders"
                             PresentedValue.Message(labelId (ReminderView.token item.View))
                             PresentedValue.Count item.Count
                         ]
                     Detail = None
                 })
+
+        caseRows, reminderRows
+
+    let private table role title rows =
+        region
+            role
+            title
+            (RegionContent.Table
+                {
+                    Columns = columns
+                    Rows = rows
+                    Groups = []
+                    Sections = []
+                    Meter = None
+                })
+        |> withEmpty "empty.workViews"
+
+    let view request (reply: WorkViews) =
+        let caseRows, reminderRows = rows request reply
 
         let navigation =
             [
@@ -142,37 +172,18 @@ module WorkViewsScreen =
         Screen.create
             [
                 if not navigation.IsEmpty then
-                    yield entryRegion RegionRole.Totals None navigation
-                yield
-                    region
-                        RegionRole.Results
-                        None
-                        (RegionContent.Table
-                            {
-                                Columns = columns
-                                Rows = caseRows @ reminderRows
-                                Groups = []
-                                Sections = []
-                                Meter = None
-                            })
-                    |> withEmpty "empty.workViews"
+                    yield entryRegion RegionRole.Context None navigation
+                yield table RegionRole.Results None (caseRows @ reminderRows)
             ]
 
     let queueCounts (request: WorkViewsRequest) (value: WorkViews) (screen: Screen) =
         if value.CaseViews.IsEmpty && value.ReminderViews.IsEmpty then
             screen
         else
-            let counts =
-                (view request value).Regions
-                |> List.find (fun region -> region.Role = RegionRole.Results)
+            let cases, reminders = rows request value
 
             Screen.withRegions
-                (screen.Regions
-                 @ [
-                     { counts with
-                         Role = RegionRole.ViewCounts
-                     }
-                 ])
+                (screen.Regions @ [ table RegionRole.ViewCounts None (cases @ reminders) ])
                 screen
 
     let document request (value: WorkViews) =

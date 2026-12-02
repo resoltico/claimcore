@@ -50,11 +50,11 @@ module internal ControlHints =
                 version InputTarget.ExpectedRevision revision
                 target InputTarget.PaymentId, OperationId.format payment
             ]
-        | Binding.CaseErase(value, revision, ErasureReview.Token token) ->
+        | Binding.CaseErase(value, revision, ErasureReview.Token _) ->
             selection value
             @ [
                 version InputTarget.ExpectedRevision revision
-                target InputTarget.ErasureReviewToken, token
+                target InputTarget.ErasureReviewToken, "<review-token>"
             ]
         | Binding.CaseErase(_, _, ErasureReview.Accepted _) -> []
         | Binding.Work(value, revision) ->
@@ -99,27 +99,26 @@ module internal ControlHints =
         let inputs = CommandGrammar.inputs task
 
         let values =
-            if (TaskDeclarations.describe task).Kind = ClientTaskKind.Query then
-                inputs
-                |> List.fold
-                    (fun values input ->
-                        if
-                            not input.Required
-                            || Map.containsKey input.Name values
-                            || (input.Name = reference && Map.containsKey TaskInputId.CaseId values)
-                        then
+            inputs
+            |> List.fold
+                (fun values input ->
+                    if
+                        input.Required
+                        && not (Map.containsKey input.Name values)
+                        && not (
+                            input.Name = reference && Map.containsKey TaskInputId.CaseId values
+                        )
+                    then
+                        Map.add
+                            input.Name
+                            [
+                                "<"
+                                + CommandGrammar.kebab (CommandGrammar.inputName input.Name)
+                                + ">"
+                            ]
                             values
-                        else
-                            Map.add
-                                input.Name
-                                [
-                                    "<"
-                                    + CommandGrammar.kebab (CommandGrammar.inputName input.Name)
-                                    + ">"
-                                ]
-                                values)
-                    values
-            else
+                    else
+                        values)
                 values
 
         let acquire (input: CommandInput) =
@@ -168,11 +167,12 @@ module internal ControlHints =
             " "
             (CommandGrammar.commandText task :: named @ rows @ scope @ suffix @ operands)
 
-    let action (rendering: RenderingContext) (value: Affordance) =
+    let private actionText labelCommands (rendering: RenderingContext) (value: Affordance) =
         let task = TaskId.token value.Task
         let label = ReplyTextFormat.label rendering value.LabelId
 
         match value.Blocked with
+        | Some _ when not labelCommands -> []
         | Some advice ->
             let args =
                 advice.Message.Arguments
@@ -223,9 +223,15 @@ module internal ControlHints =
                             |> List.tryFind (fun item ->
                                 item.Input = input
                                 && (item.Mode = TaskInputMode.Required
-                                    || item.Mode = TaskInputMode.Update))
+                                    || item.Mode = TaskInputMode.Update
+                                    || item.Input = target InputTarget.PartyName
+                                    || item.Input = target InputTarget.LinkTarget))
                             |> Option.map (fun _ ->
-                                input, "<" + CommandGrammar.inputName input + ">"))
+                                if input = target InputTarget.LinkTarget then
+                                    target InputTarget.LinkTargetReference,
+                                    "<related-case-reference>"
+                                else
+                                    input, "<" + CommandGrammar.inputName input + ">"))
 
                     let rows =
                         CommandGrammar.collections task
@@ -258,22 +264,24 @@ module internal ControlHints =
 
                 | ActionControl.Command CommandRequest.RequestAccess -> [], [ "--dry-run" ]
                 | ActionControl.Command CommandRequest.TerminateOwnSessions ->
-                    [ target InputTarget.OperationId, "<UUIDv7>" ], [ "--dry-run" ]
+                    [ target InputTarget.OperationId, "<UUIDv7>" ],
+                    [ "--installation-id='<installation-id>'"; "--dry-run" ]
                 | ActionControl.Command(CommandRequest.TerminatePersonSessions actor) ->
                     [
                         TaskInputId.ActorId, ActorId.format actor
                         target InputTarget.OperationId, "<UUIDv7>"
                     ],
-                    [ "--dry-run" ]
+                    [ "--installation-id='<installation-id>'"; "--dry-run" ]
 
-            [ label + ": " + command task values suffix ]
+            let text = command task values suffix
+            [ if labelCommands then label + ": " + text else text ]
 
-    let link (value: Link) =
-        let task = QueryTaskId.key (Link.endpoint value)
-        let encoded = LinkCodecs.link.Write value
+    let action rendering value = actionText true rendering value
+    let commandLines rendering value = actionText false rendering value
 
-        match JsonValue.tryMember "input" encoded with
-        | Some(JsonValue.Object members) ->
+    let private query task input suffix =
+        match input with
+        | JsonValue.Object members ->
             let declaration = EndpointDeclarations.find task |> Option.get
 
             let values =
@@ -301,5 +309,16 @@ module internal ControlHints =
                             | _ -> [ input.Input, scalar value ])
                         |> Option.defaultValue [])
 
-            command task values []
-        | _ -> command task [] [ "'<operation-id>'" ]
+            command task values suffix
+        | _ -> command task [] suffix
+
+    let link (value: Link) =
+        let task = QueryTaskId.key (Link.endpoint value)
+        let encoded = LinkCodecs.link.Write value
+        query task (JsonValue.tryMember "input" encoded |> Option.defaultValue JsonValue.Null) []
+
+    let nextPage invocation cursor =
+        Frames.withCursor (Some cursor) invocation
+        |> Result.toOption
+        |> Option.map (fun continuation ->
+            query (Frames.endpoint continuation).Token (Frames.input continuation) [])

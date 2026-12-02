@@ -297,6 +297,7 @@ module CommandGrammar =
             else
                 "--dry-run", ""
                 "--details", ""
+                "--actions", ""
 
                 if terminatesSessions operation then
                     "--installation-id", "UUID"

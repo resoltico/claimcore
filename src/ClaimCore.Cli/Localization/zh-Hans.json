@@ -443,8 +443,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "请为 {flag} 使用带连字符的 UUID。",
-    "source": "324b6ca181ab"
+    "text": "请为 {flag} 使用带连字符的非零 UUID。",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "请为 {flag} 使用 true 或 false。",
@@ -520,5 +521,40 @@
   "cli.browserOpenManually": {
     "text": "请在浏览器中打开此地址登录：{url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "是|确认",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "否|不",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "运行 {command}。",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "文件不存在。",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "路径必须指向常规文件。",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "无法读取文件。",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "文件在读取期间被修改。",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

@@ -93,6 +93,7 @@ type ContextReply =
     {
         Requester: RequesterState
         TerminationScope: SessionTerminationScope option
+        SignInRetryAt: System.DateTimeOffset option
     }
 
 type AccessRequest =

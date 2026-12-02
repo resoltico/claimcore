@@ -311,8 +311,8 @@ let terminalCells =
                 (fun () ->
                     for language, expected in
                         [
-                            "ko", "2026년 11월 6일"
-                            "ja", "2026年11月6日"
+                            "ko", "2026. 11. 6."
+                            "ja", "2026/11/06"
                             "zh-Hans", "2026年11月6日"
                             "zh-Hant", "2026年11月6日"
                         ] do

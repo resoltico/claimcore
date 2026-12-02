@@ -257,6 +257,7 @@ let internal replies () : IEndpointOutput list =
                 (Outcome.Succeeded
                     {
                         TerminationScope = None
+                        SignInRetryAt = None
                         Requester =
                             RequesterState.Active
                                 {

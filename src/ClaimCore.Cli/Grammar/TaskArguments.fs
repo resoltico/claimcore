@@ -132,7 +132,10 @@ module internal TaskArguments =
                                 match Boolean.TryParse value with
                                 | true, value -> SubmissionValue.Boolean value
                                 | _ ->
-                                    problems.Add(UsageError.InvalidBoolean(flag input.Name))
+                                    problems.Add(
+                                        UsageError.InvalidBoolean(flag input.Name, value)
+                                    )
+
                                     SubmissionValue.Boolean false
                             | TaskAtom.Text -> SubmissionValue.Text value
 

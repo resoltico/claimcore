@@ -204,7 +204,11 @@ let usageRequiredness =
                 (RenderingContext.forLanguage "en")
                 (CliTopic.Help HelpTopic.Schema)
 
+        Expect.equal
+            usage
+            "Missing operand: SCHEMA.\nRun claimcore help schema.\n"
+            "Missing selector sends the reader to schema help"
+
         for name in CliSchemas.names do
-            Expect.stringContains usage name "Missing schema lists every named export"
             Expect.stringContains help name "Schema help lists every named export"
             Expect.isSome (ContractDiscovery.schema name) "Every advertised export resolves")

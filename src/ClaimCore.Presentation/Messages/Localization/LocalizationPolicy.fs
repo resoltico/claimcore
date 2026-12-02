@@ -121,90 +121,128 @@ module LocalizationPolicy =
                 value = "en-GB"
                 language = "en"
                 label = "English — United Kingdom"
+                mediumDatePattern = "d MMM yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "en-US"
                 language = "en"
                 label = "English — United States"
+                mediumDatePattern = "MMM d, yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "lv-LV"
                 language = "lv"
                 label = "Latviešu — Latvija"
+                mediumDatePattern = "yyyy. 'gada' d. MMM"
+                listSeparator = ", "
             |}
             {|
                 value = "ar-EG"
                 language = "ar"
                 label = "العربية — مصر"
+                mediumDatePattern = "dd\u200f'/'MM\u200f'/'yyyy"
+                listSeparator = "، "
             |}
             {|
                 value = "ar-AE"
                 language = "ar"
                 label = "العربية — الإمارات العربية المتحدة"
+                mediumDatePattern = "dd\u200f'/'MM\u200f'/'yyyy"
+                listSeparator = "، "
             |}
             {|
                 value = "de-DE"
                 language = "de"
                 label = "Deutsch — Deutschland"
+                mediumDatePattern = "dd.MM.yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "fr-FR"
                 language = "fr"
                 label = "Français — France"
+                mediumDatePattern = "d MMM yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "ko-KR"
                 language = "ko"
                 label = "한국어 — 대한민국"
+                mediumDatePattern = "yyyy. M. d."
+                listSeparator = ", "
             |}
             {|
                 value = "zh-CN"
                 language = "zh-Hans"
                 label = "中文 — 中国大陆"
+                mediumDatePattern = "yyyy'年'M'月'd'日'"
+                listSeparator = "、"
             |}
             {|
                 value = "zh-TW"
                 language = "zh-Hant"
                 label = "中文 — 台灣"
+                mediumDatePattern = "yyyy'年'M'月'd'日'"
+                listSeparator = "、"
             |}
             {|
                 value = "zh-HK"
                 language = "zh-Hant"
                 label = "中文 — 香港"
+                mediumDatePattern = "yyyy'年'M'月'd'日'"
+                listSeparator = "、"
             |}
             {|
                 value = "ja-JP"
                 language = "ja"
                 label = "日本語 — 日本"
+                mediumDatePattern = "yyyy'/'MM'/'dd"
+                listSeparator = "、"
             |}
             {|
                 value = "es-ES"
                 language = "es"
                 label = "Español — España"
+                mediumDatePattern = "d MMM yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "es-MX"
                 language = "es"
                 label = "Español — México"
+                mediumDatePattern = "d MMM yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "es-AR"
                 language = "es"
                 label = "Español — Argentina"
+                mediumDatePattern = "d MMM yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "de-AT"
                 language = "de"
                 label = "Deutsch — Österreich"
+                mediumDatePattern = "dd.MM.yyyy"
+                listSeparator = ", "
             |}
             {|
                 value = "de-CH"
                 language = "de"
                 label = "Deutsch — Schweiz"
+                mediumDatePattern = "dd.MM.yyyy"
+                listSeparator = ", "
             |}
         ]
 
     let displayLocales = displayOptions |> List.map _.value
+
+    let displayOption locale =
+        displayOptions |> List.find (fun option -> option.value = locale)
+
     let defaultLanguage = "en"
     let defaultDisplayLocale = "en-GB"
 

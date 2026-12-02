@@ -11,10 +11,12 @@ type RenderingContext =
         {
             LanguageValue: string
             DisplayLocaleValue: string
+            ActionsValue: bool
         }
 
     member this.Language = this.LanguageValue
     member this.DisplayLocale = this.DisplayLocaleValue
+    member this.IncludeActions = this.ActionsValue
 
 module RenderingContext =
     let create language displayLocale =
@@ -26,9 +28,15 @@ module RenderingContext =
                 {
                     LanguageValue = language
                     DisplayLocaleValue = displayLocale
+                    ActionsValue = false
                 }
         else
             None
+
+    let withActions includeActions context =
+        { context with
+            ActionsValue = includeActions
+        }
 
     let forLanguage language =
         let option = LocalizationPolicy.languageOption language

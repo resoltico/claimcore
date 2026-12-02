@@ -472,8 +472,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "Parametram {flag} izmantojiet UUID ar defisēm.",
-    "source": "324b6ca181ab"
+    "text": "Parametram {flag} izmantojiet nenulles UUID ar defisēm.",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "Parametram {flag} izmantojiet true vai false.",
@@ -523,5 +524,40 @@
   "cli.browserOpenManually": {
     "text": "Lai pierakstītos, atveriet šo adresi pārlūkprogrammā: {url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "j|jā",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "n|nē",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "Palaidiet {command}.",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "Fails nepastāv.",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "Ceļā jānorāda parasts fails.",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "Failu nevar nolasīt.",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "Fails lasīšanas laikā tika mainīts.",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

@@ -44,21 +44,24 @@ let kindGoldens =
                         (DecimalTotal.parse "0" |> CaseBuilders.accepted),
                     [ [ "0.00 USD" ]; [ "0,00 USD" ]; [ "0.00 USD" ] ]
                     PresentedValue.Date(DomainInputs.date "2026-11-04"),
-                    [ [ "4 Nov 2026" ]; [ "4 nov. 2026" ]; [ "4 نوفمبر 2026" ] ]
+                    [ [ "4 Nov 2026" ]; [ "2026. gada 4. nov." ]; [ "04\u200f/11\u200f/2026" ] ]
                     PresentedValue.DateWithCode(
                         DomainInputs.date "2026-11-04",
                         ("reminderDue", "OVERDUE")
                     ),
                     [
                         [ "4 Nov 2026 · Overdue" ]
-                        [ "4 nov. 2026 · Termiņš nokavēts" ]
-                        [ "4 نوفمبر 2026 · متأخر" ]
+                        [ "2026. gada 4. nov. · Termiņš nokavēts" ]
+                        [ "04\u200f/11\u200f/2026 · متأخر" ]
                     ]
                     PresentedValue.Instant(DateTimeOffset(2026, 11, 4, 12, 0, 0, TimeSpan.Zero)),
                     [
                         [ "4 Nov 2026 12:00 +00:00" ]
-                        [ "4 nov. 2026 12:00 +00:00" ]
-                        [ "4 نوفمبر 2026 12:00\u00a0م +00:00"; "4 نوفمبر 2026 12:00 م +00:00" ]
+                        [ "2026. gada 4. nov. 12:00 +00:00" ]
+                        [
+                            "04\u200f/11\u200f/2026 12:00\u00a0م +00:00"
+                            "04\u200f/11\u200f/2026 12:00 م +00:00"
+                        ]
                     ]
                     PresentedValue.Party(DomainInputs.name "Tess"), List.replicate 3 [ "Tess" ]
                     PresentedValue.Text "Text", List.replicate 3 [ "Text" ]
@@ -67,7 +70,7 @@ let kindGoldens =
                     [ [ "Recorded." ]; [ "Reģistrēts." ]; [ "تم التسجيل." ] ]
                     PresentedValue.Code("boolean", "TRUE"), [ [ "Yes" ]; [ "Jā" ]; [ "نعم" ] ]
                     PresentedValue.Codes("boolean", [ "FALSE"; "TRUE" ]),
-                    [ [ "No, Yes" ]; [ "Nē, Jā" ]; [ "لا, نعم" ] ]
+                    [ [ "No, Yes" ]; [ "Nē, Jā" ]; [ "لا، نعم" ] ]
                     PresentedValue.Actor account, List.replicate 3 [ "Tess" ]
                     PresentedValue.State(CaseHeadline.Erased, None),
                     [ [ "Erased" ]; [ "Dzēsta" ]; [ "تم المحو" ] ]

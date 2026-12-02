@@ -99,7 +99,7 @@ let private qualify directory =
 
     Expect.stringContains
         (Encoding.UTF8.GetString illegal.StandardError)
-        "Schema pieņem"
+        "Nezināma opcija"
         "The existing illegal-option usage error still follows explicit language"
 
 [<Tests>]

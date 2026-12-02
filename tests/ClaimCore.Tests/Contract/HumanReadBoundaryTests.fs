@@ -158,10 +158,20 @@ let tests =
                         ViewText.renderDocument false (RenderingContext.forLanguage "en") document
                         |> String.concat "\n"
 
-                    Expect.stringContains
-                        rendered
-                        "Update claim details"
-                        "Native text lists the section's supplied control"
+                    let withActions =
+                        RenderingContext.forLanguage "en" |> RenderingContext.withActions true
+
+                    let commands = ViewText.renderDocument false withActions document
+
+                    Expect.isFalse
+                        (rendered.Contains "claimcore case amend-registration")
+                        "The default shows only the recommendation"
+
+                    Expect.isTrue
+                        (commands
+                         |> List.exists (fun line ->
+                             line.StartsWith "claimcore case amend-registration "))
+                        "Opted-in native text lists the section's runnable control"
 
                     Expect.stringContains
                         rendered

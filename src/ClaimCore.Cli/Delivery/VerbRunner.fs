@@ -66,44 +66,22 @@ module internal VerbRunner =
         (processor: RemoteFrameProcessor)
         (prepared: PreparedVerb)
         frame
-        humanExit
         =
-        let notice output =
-            CliDiscovery.writeText
-                output
-                (MessageCatalogs.renderCli prepared.Language CliMessage.NotRecorded)
-
         if prepared.Format = VerbFormat.Json then
             let reply =
                 CliReply.prepareLocal frame PreparationStep.Confirmation ClientFailure.Cancelled
 
             processor.Deliver(render prepared frame, reply)
-            notice io.Errors
-            reply.ExitCode
-        else
-            notice (
-                if humanExit = ExitCode.Cancelled then
-                    io.Errors
-                else
-                    io.Output
-            )
 
-            ExitCode.value humanExit
+        CliDiscovery.writeText
+            io.Errors
+            (MessageCatalogs.renderCli prepared.Language CliMessage.NotRecorded)
 
-    let private confirmationUsage
-        (io: VerbConsole)
-        processor
-        (prepared: PreparedVerb)
-        arguments
-        frame
-        issue
-        =
+        ExitCode.value ExitCode.Cancelled
+
+    let private confirmationUsage (io: VerbConsole) (prepared: PreparedVerb) arguments issue =
         CliDiscovery.writeText io.Errors (UsageText.render prepared.Language arguments [ issue ])
-
-        if prepared.Format = VerbFormat.Json then
-            confirmationDeclined io processor prepared frame ExitCode.Usage
-        else
-            ExitCode.value ExitCode.Usage
+        ExitCode.value ExitCode.Usage
 
     let private readOutput (io: VerbConsole) (processor: RemoteFrameProcessor) prepared token =
         let pageIO =
@@ -544,14 +522,7 @@ module internal VerbRunner =
                     | _ -> false
 
                 if not confirmed then
-                    return
-                        confirmationDeclined
-                            io
-                            processor
-                            prepared
-                            prepared.Invocation
-                            ExitCode.Cancelled
-                        |> Error
+                    return confirmationDeclined io processor prepared prepared.Invocation |> Error
                 else
                     return
                         Frames.installationId dispatched
@@ -592,42 +563,21 @@ module internal VerbRunner =
                 CliConfirmation.validate io.Review.IsInteractive prepared |> Option.isSome
                 ->
                 let issue = CliConfirmation.validate io.Review.IsInteractive prepared |> Option.get
-                return confirmationUsage io processor prepared arguments prepared.Invocation issue
+                return confirmationUsage io prepared arguments issue
             | Ok(prepared, None) when
-                prepared.Format = VerbFormat.Json
-                && not io.Review.IsInteractive
+                not io.Review.IsInteractive
                 && prepared.Confirmation.IsNone
-                && CliConfirmation.needsReferencePreview prepared.Invocation
+                && (CliConfirmation.needsReferencePreview prepared.Invocation
+                    || CliConfirmation.needsAttachmentAcknowledgement prepared.Invocation)
                 ->
                 return
-                    confirmationUsage
-                        io
-                        processor
-                        prepared
-                        arguments
-                        prepared.Invocation
-                        (UsageError.MissingOption "--confirm")
+                    confirmationUsage io prepared arguments (UsageError.MissingOption "--confirm")
             | Ok(prepared, None) when
-                Frames.value Api.operationExecute prepared.Invocation
-                |> Option.exists (fun input ->
-                    CommandGrammar.attachmentTransfer (TaskId.token input.Task))
+                CliConfirmation.needsAttachmentAcknowledgement prepared.Invocation
                 ->
-                if
-                    prepared.Format = VerbFormat.Json
-                    && not io.Review.IsInteractive
-                    && prepared.Confirmation.IsNone
-                then
-                    return
-                        confirmationDeclined
-                            io
-                            processor
-                            prepared
-                            prepared.Invocation
-                            ExitCode.Usage
-                else
-                    match! attachmentReview io processor prepared token with
-                    | Ok frame -> return! execute processor prepared frame token
-                    | Error exit -> return exit
+                match! attachmentReview io processor prepared token with
+                | Ok frame -> return! execute processor prepared frame token
+                | Error exit -> return exit
             | Ok(prepared, None) when prepared.Format = VerbFormat.Csv ->
                 return! exportCsv io processor prepared token
             | Ok(prepared, None) when prepared.All -> return! readOutput io processor prepared token
@@ -644,8 +594,7 @@ module internal VerbRunner =
                         | _ -> None
 
                     match issue with
-                    | Some issue ->
-                        return confirmationUsage io processor prepared arguments frozen issue
+                    | Some issue -> return confirmationUsage io prepared arguments issue
                     | None ->
                         if
                             prepared.Confirmation.IsSome
@@ -654,8 +603,7 @@ module internal VerbRunner =
                         then
                             return! execute processor prepared frozen token
                         else
-                            return
-                                confirmationDeclined io processor prepared frozen ExitCode.Success
+                            return confirmationDeclined io processor prepared frozen
             | Ok(prepared, None) ->
                 let frame = prepared.Invocation
 
@@ -667,7 +615,7 @@ module internal VerbRunner =
                     | _ -> true
 
                 if not consent then
-                    return confirmationDeclined io processor prepared frame ExitCode.Success
+                    return confirmationDeclined io processor prepared frame
                 else
                     return! execute processor prepared frame token
         }

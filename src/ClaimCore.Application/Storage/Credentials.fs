@@ -130,3 +130,21 @@ module internal Credentials =
                 let! state = current tx.Connection principal tx.CancellationToken
                 return admitsCurrent tx principal state
         }
+
+    let contextAdmission (tx: ReadTx) principal =
+        task {
+            match tx.Credential with
+            | None -> return true, None
+            | Some(verifiedPrincipal, _) when verifiedPrincipal <> principal -> return false, None
+            | Some _ ->
+                let! state = current tx.Connection principal tx.CancellationToken
+                let admitted = admitsCurrent tx principal state
+
+                let retry =
+                    match admitted, state.Binding with
+                    | false, Some(_, true, boundary, Some confirmed) ->
+                        CredentialFreshness.retryAt tx.ObservedAt (floor state boundary confirmed)
+                    | _ -> None
+
+                return admitted, retry
+        }

@@ -443,8 +443,9 @@
     "source": "99bba925fcb4"
   },
   "cli.usage.invalidUuid": {
-    "text": "請為 {flag} 使用帶連字號的 UUID。",
-    "source": "324b6ca181ab"
+    "text": "請為 {flag} 使用帶連字號的非零 UUID。",
+    "source": "43c0091b674b",
+    "machineMade": true
   },
   "cli.usage.invalidBoolean": {
     "text": "請為 {flag} 使用 true 或 false。",
@@ -520,5 +521,40 @@
   "cli.browserOpenManually": {
     "text": "請在瀏覽器中開啟此位址登入：{url}",
     "source": "bf2997f0b8c2"
+  },
+  "cli.review.yesWords": {
+    "text": "是|確認",
+    "source": "1af4d99ea229",
+    "machineMade": true
+  },
+  "cli.review.noWords": {
+    "text": "否|不",
+    "source": "b1798c9cad20",
+    "machineMade": true
+  },
+  "cli.usage.runHelp": {
+    "text": "執行 {command}。",
+    "source": "66cccfc35cda",
+    "machineMade": true
+  },
+  "cli.usage.fileMissing": {
+    "text": "檔案不存在。",
+    "source": "6607142ec049",
+    "machineMade": true
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "路徑必須指向一般檔案。",
+    "source": "07a6b076b45e",
+    "machineMade": true
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "無法讀取檔案。",
+    "source": "f60f4735bf99",
+    "machineMade": true
+  },
+  "cli.usage.fileChanged": {
+    "text": "檔案在讀取期間被修改。",
+    "source": "4f9060d947df",
+    "machineMade": true
   }
 }

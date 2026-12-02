@@ -627,10 +627,6 @@
     "text": "Previous page",
     "terms": []
   },
-  "ui.nextPage": {
-    "text": "Next page",
-    "terms": []
-  },
   "ui.documentPage": {
     "text": "Page {page} of {count}",
     "terms": []
@@ -819,6 +815,11 @@
   "ui.inlineSeparator": {
     "text": "·",
     "terms": []
+  },
+  "ui.nextPage": {
+    "text": "Next page",
+    "terms": [],
+    "context": "Advancing a previewed PDF document"
   },
   "ui.titleWithContext": { "text": "{title} {separator} {context}", "terms": [] }
 }

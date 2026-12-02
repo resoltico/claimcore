@@ -18,6 +18,8 @@ type internal AttachmentSource =
 [<RequireQualifiedAccess>]
 type internal AttachmentCaptureFailure =
     | TooLarge of actualBytes: int64
+    | Missing
+    | NotRegular
     | Unreadable
     | Changed
 
@@ -61,7 +63,7 @@ module internal AttachmentFiles =
         FileStatus& result
     )
 
-    [<DllImport("libc", EntryPoint = "open")>]
+    [<DllImport("libc", EntryPoint = "open", SetLastError = true)>]
     extern int private openFile([<MarshalAs(UnmanagedType.LPUTF8Str)>] string path, int flags)
 
     [<DllImport("libc", EntryPoint = "link", SetLastError = true)>]
@@ -127,17 +129,18 @@ module internal AttachmentFiles =
             let descriptor = openFile (path, nonblocking)
 
             if descriptor < 0 then
-                Error AttachmentCaptureFailure.Unreadable
+                match Marshal.GetLastPInvokeError() with
+                | 2
+                | 20 -> Error AttachmentCaptureFailure.Missing
+                | _ -> Error AttachmentCaptureFailure.Unreadable
             else
                 use handle = new SafeFileHandle(nativeint descriptor, true)
                 let mutable before = Unchecked.defaultof<FileStatus>
 
-                if
-                    status (handle, &before) <> 0
-                    || before.Mode &&& 0xF000 <> 0x8000
-                    || before.Size < 0L
-                then
+                if status (handle, &before) <> 0 || before.Size < 0L then
                     Error AttachmentCaptureFailure.Unreadable
+                elif before.Mode &&& 0xF000 <> 0x8000 then
+                    Error AttachmentCaptureFailure.NotRegular
                 elif before.Size > int64 AttachmentLimits.FileBytes then
                     Error(AttachmentCaptureFailure.TooLarge before.Size)
                 else

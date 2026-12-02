@@ -552,7 +552,7 @@
     ]
   },
   "cli.usage.invalidUuid": {
-    "text": "Use a UUID in hyphenated form for {flag}.",
+    "text": "Use a nonzero UUID in hyphenated form for {flag}.",
     "terms": []
   },
   "cli.usage.invalidBoolean": {
@@ -601,6 +601,34 @@
   },
   "cli.browserOpenManually": {
     "text": "Open this address in your browser to sign in: {url}",
+    "terms": []
+  },
+  "cli.review.yesWords": {
+    "text": "y|yes",
+    "terms": []
+  },
+  "cli.review.noWords": {
+    "text": "n|no",
+    "terms": []
+  },
+  "cli.usage.runHelp": {
+    "text": "Run {command}.",
+    "terms": []
+  },
+  "cli.usage.fileMissing": {
+    "text": "The file does not exist.",
+    "terms": []
+  },
+  "cli.usage.fileNotRegular": {
+    "text": "The path must name a regular file.",
+    "terms": []
+  },
+  "cli.usage.fileUnreadable": {
+    "text": "The file could not be read.",
+    "terms": []
+  },
+  "cli.usage.fileChanged": {
+    "text": "The file changed while it was being read.",
     "terms": []
   }
 }

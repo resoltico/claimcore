@@ -160,7 +160,7 @@ module internal InteractiveReview =
                     |> fun text -> Encoding.UTF8.GetBytes(text + "\n")
                     |> console.Write
 
-                    return ExitCode.value ExitCode.Success
+                    return ExitCode.value ExitCode.Cancelled
             | _ -> return response.ExitCode
         }
 

@@ -66,7 +66,7 @@ const countData = <V,>(
     return null;
   }
   const totals = document.screen.regions.flatMap((region) =>
-    region.role === "TOTALS" && region.content.kind === "ENTRIES" ? region.content.entries : [],
+    region.role === "CONTEXT" && region.content.kind === "ENTRIES" ? region.content.entries : [],
   );
   return {
     basis: document.basis.observation,

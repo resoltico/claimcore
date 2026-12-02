@@ -42,6 +42,7 @@ type internal ContextFacts =
         Association: PrincipalAssociation
         RequestPending: bool
         CredentialUsable: bool
+        CredentialRetryAt: DateTimeOffset option
         AuthorityVersion: int64
         TerminationCutoff: DateTimeOffset option
         ObservedAt: DateTimeOffset
