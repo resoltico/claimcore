@@ -125,25 +125,39 @@ const casesLayoutBoundaries = async (page: Page) => {
       513, 514, 639, 640, 913, 914, 928, 929, 1023, 1024, 1105, 1106, 1120, 1121,
     ]) {
       await page.setViewportSize({ ...viewport, width });
+      await expect(async () => {
+        const observed = await table.evaluate((element) => {
+          const container = element.parentElement?.clientWidth ?? 0;
+          const layout = getComputedStyle(element).getPropertyValue("--table-layout").trim();
+          if (!element.isConnected || container === 0 || layout === "") {
+            return null;
+          }
+          return {
+            container,
+            layout,
+            rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+          };
+        });
+        expect(observed, `A rendered Cases table at ${width}px`).not.toBeNull();
+        if (observed === null) {
+          throw new Error("Cases is still rendering the resized table.");
+        }
+        const available = observed.container / observed.rem;
+        const thresholds = [
+          [64, "wide"],
+          [50, "medium"],
+        ] as const;
+        const layout = thresholds.find(([minimum]) => available >= minimum)?.[1] ?? "narrow";
+        expect(observed.layout, `Cases layout at ${width}px (${available}rem available)`).toBe(
+          layout,
+        );
+      }).toPass({ timeout: 3000 });
+
       const failures = await geometryFailures(page, false, dataset.caseReferences);
       expect(
         failures.filter((id) => id === "G4" || id === "G5" || id === "G9"),
         `Seeded Cases at ${width}px`,
       ).toEqual([]);
-      const observed = await table.evaluate((element) => ({
-        container: element.parentElement!.clientWidth,
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        layout: getComputedStyle(element).getPropertyValue("--table-layout").trim(),
-      }));
-      const available = observed.container / observed.rem;
-      const thresholds = [
-        [64, "wide"],
-        [50, "medium"],
-      ] as const;
-      const layout = thresholds.find(([minimum]) => available >= minimum)?.[1] ?? "narrow";
-      expect(observed.layout, `Cases layout at ${width}px (${available}rem available)`).toBe(
-        layout,
-      );
     }
   } finally {
     await page.setViewportSize(viewport);
