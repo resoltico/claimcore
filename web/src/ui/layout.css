@@ -388,7 +388,11 @@
       --measure-identifier: none;
     }
 
-    .worklist .data-table td:is([data-column="claimants"], [data-column="nextReminder"]) {
+    .worklist .data-table td[data-column="claimants"] {
+      --measure-text: 6rem;
+    }
+
+    .worklist .data-table td[data-column="nextReminder"] {
       --measure-text: 7rem;
     }
   }
@@ -444,12 +448,24 @@
       inline-size: 9%;
     }
 
+    .worklist
+      .data-table
+      table:not(:has(td[data-column="headline"] .chip-list > :nth-child(3)))
+      :is(td, th)[data-column="nextReminder"] {
+      inline-size: 12%;
+      --measure-text: 9rem;
+    }
+
     .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(2)) {
       inline-size: 16%;
     }
 
     .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
       inline-size: 29.5%;
+    }
+
+    .worklist .data-table td[data-column="headline"] .chip {
+      --chip-padding-inline: calc(var(--space-1) / 2);
     }
   }
 
