@@ -1116,3 +1116,44 @@ test("completing a list reminder focuses its receipt banner", async ({ page }) =
     page.locator(".page > .status-banner").getByRole("button", { name: "View receipt" }),
   ).toBeVisible();
 });
+
+test("a reminder date remains copyable and canonical beside the row link", async ({ page }) => {
+  await openAuthenticated(page);
+  await seedPresentation(page, "en", "en-GB");
+  const action = `Date selection ${randomUUID().slice(0, 8)}`;
+  const due = "2030-11-05";
+  const { caseReference } = await openCase(page, action);
+  await plan(page, action, due);
+  const result = await workRequest(page, "reminder.list", {
+    target: { kind: "REFERENCE", caseReference },
+    state: "PENDING",
+    limit: 10,
+  });
+  if (result.outcome.kind !== "SUCCEEDED") {
+    throw new Error("The authored reminder is missing from DATA.");
+  }
+  expect(result.outcome.data.items.map(({ reminder }) => reminder.dueDate)).toEqual([due]);
+
+  await page.goto("/reminders?view=PENDING");
+  const row = page.getByRole("row").filter({ hasText: action });
+  const date = row.locator(`time[datetime="${due}"]:visible`);
+  await expect(date).toHaveText("5 Nov 2030");
+  await date.scrollIntoViewIfNeeded();
+  expect(
+    await date.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit !== null && element.contains(hit);
+    }),
+  ).toBe(true);
+  const box = await date.boundingBox();
+  if (box === null) {
+    throw new Error("The date must be visible to copy.");
+  }
+  await page.mouse.move(box.x + 1, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toContain("Nov");
+  expect(new URL(page.url()).pathname).toBe("/reminders");
+});

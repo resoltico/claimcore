@@ -260,6 +260,8 @@ const registerCasesLayoutBoundaries = (language: "en" | "ar") => {
   test(`seeded Cases fit at the table and sidebar transitions in ${language} @engine`, async ({
     page,
   }) => {
+    // Each of the fourteen independent widths keeps its own three-second render budget.
+    test.setTimeout(60_000);
     const dimension: Dimension = { language, width: 640, mode: "light", accent: "green" };
     await page.context().addCookies(dataset.cookies);
     await configureDimension(page, dimension);
