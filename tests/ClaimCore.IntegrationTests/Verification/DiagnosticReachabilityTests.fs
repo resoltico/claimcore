@@ -146,6 +146,7 @@ let private missingCasePrivacy () =
                 "case.amendRegistration"
                 "case.correct"
                 "case.decide"
+                "case.reviseDecision"
                 "case.withdrawDecision"
                 "case.recordPayment"
                 "case.removePayment"

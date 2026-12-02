@@ -289,7 +289,9 @@ let tests =
 
                 Expect.equal
                     denied
-                    (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                    (Outcome.Rejected(
+                        Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.Disabled)
+                    ))
                     "Disabling the actor revokes timeline access"
 
                 let update: RegistrationUpdateInput =

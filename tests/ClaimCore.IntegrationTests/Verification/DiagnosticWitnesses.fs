@@ -193,6 +193,11 @@ let internal registrationRequests fixture () =
     [
         opening
             fixture
+            (DomainInputs.registrationWith
+                [ BusinessField.ClaimedAmount, "1.001"; BusinessField.ClaimedCurrency, "EUR" ]
+                registration)
+        opening
+            fixture
             (ClaimCore.TestSupport.DomainInputs.registrationWith
                 [ BusinessField.IncidentDate, ("not-a-date") ]
                 (registration))

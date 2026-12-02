@@ -357,7 +357,9 @@ let foreignScope =
 
                 Expect.equal
                     inactive.Outcome
-                    (ExecuteResult.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+                    (ExecuteResult.Rejected(
+                        Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.Disabled)
+                    ))
                     "Disabled callers cannot recover operation identities"
             finally
                 database.Fixture.Dispose()

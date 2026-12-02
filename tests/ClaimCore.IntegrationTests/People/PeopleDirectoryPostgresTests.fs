@@ -1,6 +1,8 @@
 module ClaimCore.IntegrationTests.PeopleDirectoryPostgresTests
 
 open Expecto
+open ClaimCore.Application.Administration
+open ClaimCore.Application.Contracts
 open ClaimCore.Application
 open ClaimCore.Application.Storage
 open ClaimCore.Application.Reads
@@ -133,6 +135,29 @@ let private contactProjection (database: PostgresFixture.Database) =
             "Contact literal lookup has bounded trigram index support"
     }
 
+let private corruptAssignment (database: PostgresFixture.Database) =
+    task {
+        do! PeopleDirectoryContract.corruptAssignment database.Fixture
+        do! finding VerificationFinding.PeopleProjection database
+        let! before = LedgerAdministration.head database.OwnerSource database.MasterKey token
+        do! enterMaintenance database
+
+        let! rebuilt =
+            ProjectionRebuild.rebuild
+                database.OwnerSource
+                database.MasterKey
+                before
+                (MaintenanceHandle.create
+                    1L
+                    (System.Guid.Parse "10000000-0000-4000-8000-000000000099")
+                 |> Option.get)
+                token
+
+        Expect.isOk rebuilt "Rebuild removes the invalid assignment using authoritative history"
+        let! after = verified database
+        Expect.equal after before.Position "Rebuild preserves the operation chain"
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -158,5 +183,5 @@ let tests =
                 (run (scenario PeopleDirectoryContract.summaries))
             testCaseAsync
                 "raw assignment state leaves service authorization vetoes intact and repairable"
-                (run (scenario PeopleDirectoryContract.corruptAssignment))
+                (run corruptAssignment)
         ]

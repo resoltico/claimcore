@@ -238,11 +238,19 @@ let private disclosureReads (database: PostgresFixture.Database) =
             expected
             "Direct reads and lists each record an observation with minimized evidence"
 
+        let expectNoTrail result =
+            Expect.equal
+                result
+                (Outcome.Rejected(
+                    Refusal.Access(AccessRefusal.NotAuthorized Capability.ReadDisclosureTrail)
+                ))
+                "Only installation auditors may read the disclosure trail"
+
         let! denied = Service.disclosureTrail owner selection token
-        expectUnavailable denied
+        expectNoTrail denied
         do! grantAuditor fixture owner 73 (GrantTarget.caseId caseId)
         let! scoped = Service.disclosureTrail owner selection token
-        expectUnavailable scoped
+        expectNoTrail scoped
         do! grantAuditor fixture owner 74 GrantTarget.Installation
 
         let from = actual |> List.last |> _.RecordedAt
@@ -866,8 +874,16 @@ let private peopleAtCut cut disable (database: PostgresFixture.Database) =
             let! raced =
                 atCut cut reader observe (fun () -> submit 89 principal "people.disable" Map.empty)
 
+            let expectDisabled result =
+                Expect.equal
+                    result
+                    (Outcome.Rejected(
+                        Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.Disabled)
+                    ))
+                    "A disabled requester receives only their own status"
+
             if cut = BeforeSnapshot then
-                expectUnavailable raced
+                expectDisabled raced
             else
                 Expect.equal
                     (success raced).Snapshot
@@ -875,7 +891,7 @@ let private peopleAtCut cut disable (database: PostgresFixture.Database) =
                     "Disablement after the cut does not rewrite the prior observation"
 
             let! current = observe reader
-            expectUnavailable current
+            expectDisabled current
         else
             let! access =
                 grant

@@ -592,7 +592,9 @@ let internal signInIdentityChange fixture =
 
         Expect.equal
             obsolete
-            (Outcome.Rejected(Refusal.Access AccessRefusal.ResourceUnavailable))
+            (Outcome.Rejected(
+                Refusal.Access(AccessRefusal.RequesterNotActive RequesterKind.FormerIdentity)
+            ))
             "The old principal cannot reach an assigned case"
 
         let! current = Service.get (core fixture replacement) { Target = target } token

@@ -37,6 +37,21 @@
       "target": null
     },
     {
+      "code": "REQUESTER_NOT_ACTIVE",
+      "action": "AskForAccess",
+      "target": null
+    },
+    {
+      "code": "INVALID_INPUT",
+      "action": "CorrectInput",
+      "issues": [
+        {
+          "field": "claimedAmount",
+          "code": "MONEY_FRACTION_DIGITS"
+        }
+      ]
+    },
+    {
       "code": "NOT_AUTHORIZED",
       "action": "AskForAccess",
       "target": null
