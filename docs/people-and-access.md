@@ -154,8 +154,9 @@ bytes; starting a different change requires a new identifier and a fresh review.
 ## Read the disclosure trail
 
 An Auditor with an installation-wide grant can open **Access and export log** or run
-`claimcore disclosure trail`. The trail identifies the actor and targets by ID and includes
-reads of the trail itself. See [disclosure trail operations](operating.md#disclosure-trail).
+`claimcore disclosure trail`. Rows show the current account name and a readable case reference
+when available. Row details keep the recorded identifiers. The trail includes reads of itself.
+See [disclosure trail operations](operating.md#disclosure-trail).
 
 ## End browser sessions
 

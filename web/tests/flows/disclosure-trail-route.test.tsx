@@ -9,6 +9,7 @@ import { humanReadHttpReply, humanReadReply } from "../support/human-read-reply.
 import { activeRequester, requesterLinks } from "../support/human-requester.fixtures";
 import { requestText } from "../support/transport-response.fixtures";
 import { workBasis } from "../support/inputs";
+import { act } from "@testing-library/react";
 import { fireEvent, render, screen } from "../support/presentation-test-support";
 
 const actorId = "10000000-0000-7000-8000-000000000001";
@@ -105,6 +106,12 @@ it("submits the applied trail filters on all pages and replaces results when fil
   await user.click(picker);
   await user.paste(actorId);
   await chooseOption(user, picker, actorId);
+  await act(async () => {
+    // Let the directory debounce expire after accepting the localized ID option.
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 350);
+    });
+  });
   await user.type(screen.getByRole("textbox", { name: "Case reference or ID" }), caseId);
   await chooseOption(user, screen.getByRole("combobox", { name: "Event kind" }), "CASE_READ");
   fireEvent.change(screen.getByLabelText("From business date"), { target: { value: fromDate } });
@@ -120,7 +127,7 @@ it("submits the applied trail filters on all pages and replaces results when fil
   expect(screen.getByText("selected-case")).toBeVisible();
 
   const actual = fetch.mock.calls.map(([path, options]) => {
-    expect(path).toBe("/api/disclosure.trail");
+    expect(path, requestText(options?.body)).toBe("/api/disclosure.trail");
     expect(options?.method).toBe("POST");
     return JSON.parse(requestText(options?.body)) as unknown;
   });

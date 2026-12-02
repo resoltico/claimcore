@@ -35,20 +35,23 @@ export const DirectoryPersonPicker = ({
   const p = usePresentation();
   const [draft, setDraft] = useState(selected);
   const [query, setQuery] = useState("");
-  const exact = draft.trim().toLowerCase();
+  const [selectedText, setSelectedText] = useState<string | null>(null);
+  const search = draft.trim();
+  const exact = search.toLowerCase();
   const isExact = isCanonicalUuid(exact);
+  const maySearch = search.length >= 2 && !isExact && (selected === "" || draft !== selectedText);
   useEffect(() => {
-    if (draft.trim().length < 2 || isExact) {
+    if (!maySearch) {
       return;
     }
     const delay = window.setTimeout(() => {
-      setQuery(draft.trim());
+      setQuery(search);
     }, 250);
     return () => {
       window.clearTimeout(delay);
     };
-  }, [draft, isExact]);
-  const searching = query === draft.trim() && query !== "" && !isExact;
+  }, [search, maySearch]);
+  const searching = maySearch && query === search;
   const list = useEndpoint(apiEndpoints.peopleList, { text: query, limit: 8 }, searching);
   const document = list.value?.outcome.kind === "SUCCEEDED" ? list.value.outcome.document : null;
   const choices: PickerItem[] = searching && document !== null ? directoryChoices(document, p) : [];
@@ -65,8 +68,11 @@ export const DirectoryPersonPicker = ({
       value={draft}
       items={choices}
       onChange={setDraft}
-      onSelect={change}
-      onSubmit={isExact || draft.trim() === "" ? clearOrUseId : undefined}
+      onSelect={(id) => {
+        setSelectedText(choices.find((choice) => choice.id === id)?.label ?? null);
+        change(id);
+      }}
+      onSubmit={isExact || search === "" ? clearOrUseId : undefined}
     />
   );
 };

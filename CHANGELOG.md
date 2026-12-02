@@ -12,6 +12,7 @@
 - Keep keyboard focus on the route heading when the same account's workspace is rechecked.
 - Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
 - Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
+- Keep the selected account in audit filters without searching its display label again.
 - Use `--actions` for runnable CLI hints. Default text reads show results, the core recommendation and any next-page command.
 - CLI scalar usage errors name the rejected input, value and rule, then direct users to its help topic. Review declines exit 130 in text and JSON.
 - If stdout closes after a confirmed write, the CLI exits 3 and reports the recorded operation ID on stderr.
