@@ -6,8 +6,21 @@ import { screen, waitFor, within } from "@testing-library/react";
 /** Enter through the offered People action; no operation editor exists before this consent. */
 export const openPersonEditor = async () => {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Add account" }));
-  await user.click(screen.getByRole("menuitem", { name: "Add from access request" }));
+  await waitFor(() => {
+    if (screen.queryByRole("dialog", { hidden: true }) !== null) {
+      throw new Error(
+        "The previous dialog must release the directory before opening account actions.",
+      );
+    }
+  });
+  const trigger = await screen.findByRole<HTMLButtonElement>("button", { name: "Add account" });
+  await waitFor(() => {
+    if (trigger.disabled) {
+      throw new Error("The directory must admit account actions before opening the menu.");
+    }
+  });
+  await user.click(trigger);
+  await user.click(await screen.findByRole("menuitem", { name: "Add from access request" }));
   return screen.findByRole("dialog", { name: "Add from access request" });
 };
 
