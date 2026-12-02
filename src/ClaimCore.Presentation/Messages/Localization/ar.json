@@ -5114,5 +5114,10 @@
     "text": "حتى تاريخ العمل",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "رقم الوثيقة ومرجع مطالبة شركة التأمين",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

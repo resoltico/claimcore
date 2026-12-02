@@ -5103,5 +5103,10 @@
     "text": "Bis einschließlich Geschäftstag",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "Policennummer und Schadensreferenz des Versicherers",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

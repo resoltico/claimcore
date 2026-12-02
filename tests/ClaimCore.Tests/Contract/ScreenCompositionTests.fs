@@ -112,14 +112,14 @@ let redesignDeclarations =
                             "caseReference", primary
                             "headline", primary
                             "claimants", primary
+                            "policyNumber", secondary
+                            "insurerClaimReference", secondary
                             "claimedAmount", secondary
                             "responsible", secondary
                             "nextReminder", secondary
                             "nextDue", secondary
                             "attention", primary
                             "insurers", detail
-                            "policyNumber", detail
-                            "insurerClaimReference", detail
                             "payableAmount", detail
                             "latestTransferDate", detail
                             "changedAt", detail
@@ -130,8 +130,12 @@ let redesignDeclarations =
                         (table.Columns
                          |> List.choose (fun column ->
                              column.Joins |> Option.map (fun target -> column.Key, target)))
-                        [ "nextDue", "nextReminder"; "attention", "headline" ]
-                        "Human Cases declares its two joins"
+                        [
+                            "insurerClaimReference", "policyNumber"
+                            "nextDue", "nextReminder"
+                            "attention", "headline"
+                        ]
+                        "Human Cases declares three ways to combine adjacent values"
 
                     Expect.equal
                         region.EmptyId

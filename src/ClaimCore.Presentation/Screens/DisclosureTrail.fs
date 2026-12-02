@@ -113,6 +113,12 @@ module DisclosureTrailScreen =
                     identifier ActorId.format item.Event.ActorId)
                 column "caseId" "input.caseId.label" Prominence.Detail false (fun item ->
                     optional (identifier CaseId.format) item.Event.CaseId)
+                yield!
+                    columns
+                    |> List.filter (fun column ->
+                        match column.Key with
+                        | "attachmentId" | "exportQuery" | "exportSelection" | "exportRowCount" -> true
+                        | _ -> false)
             ]
 
         let disclosed item =
@@ -138,12 +144,19 @@ module DisclosureTrailScreen =
             ]
 
         let describe item =
+            let fields =
+                entries detail item
+                |> List.filter (fun entry ->
+                    match entry.Value with
+                    | PresentedValue.Absent _ -> false
+                    | _ -> true)
+
             Some
                 {
                     Summary = None
                     Highlights = []
                     Sections =
-                        [ section "label.technicalDetails" (entries detail item @ disclosed item) ]
+                        [ section "label.technicalDetails" (fields @ disclosed item) ]
                 }
 
         let rows =

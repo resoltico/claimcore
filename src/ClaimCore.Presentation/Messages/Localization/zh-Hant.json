@@ -5111,5 +5111,10 @@
     "text": "截至工作日期",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "保單編號和保險公司理賠參考編號",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

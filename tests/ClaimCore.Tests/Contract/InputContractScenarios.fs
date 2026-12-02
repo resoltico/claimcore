@@ -268,7 +268,8 @@ let internal peopleFieldPresentation () =
         // This exhaustive owner table independently checks every semantic input namespace.
         let prefix =
             match identity with
-            | TaskInputId.Target _ -> "field."
+            | TaskInputId.Target _
+            | TaskInputId.DisclosureCaseReference -> "field."
             | TaskInputId.ReminderState
             | TaskInputId.ReminderDue
             | TaskInputId.ReminderKindFilter
@@ -287,6 +288,8 @@ let internal peopleFieldPresentation () =
             | TaskInputId.ResponsibleActorFilter
             | TaskInputId.RoleFilter
             | TaskInputId.DisclosureCaseId
+            | TaskInputId.DisclosureFromDate
+            | TaskInputId.DisclosureThroughDate
             | TaskInputId.DisclosureKind
             | TaskInputId.DisclosureFrom
             | TaskInputId.DisclosureUntil
@@ -302,7 +305,7 @@ let internal peopleFieldPresentation () =
 
         Expect.equal
             labelId
-            (prefix + name + ".label")
+            (if identity = TaskInputId.DisclosureCaseReference then "field.caseReference.label" else prefix + name + ".label")
             "The input owner determines its message namespace"
 
         Expect.isFalse

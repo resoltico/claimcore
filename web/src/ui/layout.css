@@ -349,9 +349,19 @@
 
 @layer layout {
   @media (min-width: 80rem) {
-    .worklist .data-table td[data-column="caseReference"] .data-table-value[data-kind="REFERENCE"] {
-      max-inline-size: none;
+    .worklist .data-table table {
+      --secondary-cell-display: table-cell;
+      --stack-display: none;
+    }
+
+    .worklist .data-table td[data-column="caseReference"] .identifier-value {
       white-space: nowrap;
+      overflow-wrap: normal;
+    }
+
+    .worklist .data-table td[data-column="policyNumber"] .identifier-value {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 

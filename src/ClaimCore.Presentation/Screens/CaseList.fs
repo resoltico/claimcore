@@ -177,10 +177,13 @@ module CaseListScreen =
             data.Columns
             |> List.map (fun column ->
                 { column with
+                    LabelId =
+                        if column.Key = "policyNumber" then "label.externalReferences" else column.LabelId
                     Joins =
                         match column.Key with
                         | "attention" -> Some "headline"
                         | "nextDue" -> Some "nextReminder"
+                        | "insurerClaimReference" -> Some "policyNumber"
                         | _ -> None
                 })
 

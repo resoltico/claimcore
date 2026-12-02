@@ -406,7 +406,8 @@ let private disclosureReads (database: PostgresFixture.Database) =
         Expect.isNone latest.CaseId "An empty observation has no case subject"
         Expect.isNone latest.AttachmentId "An empty observation has no attachment subject"
 
-        let date = CalendarDate.ofDate (owner.Calendar.DateAt latest.RecordedAt)
+        let caseRead = actual |> List.find (fun row -> row.Event.Kind = DisclosureKind.CaseRead)
+        let date = CalendarDate.ofDate (owner.Calendar.DateAt caseRead.RecordedAt)
         let reference = (success dossier).Snapshot.Reference
 
         let! filteredByDateAndReference =

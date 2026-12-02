@@ -5108,5 +5108,10 @@
     "text": "截至工作日期",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "保单编号和保险公司理赔参考编号",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

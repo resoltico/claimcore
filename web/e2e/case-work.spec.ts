@@ -42,11 +42,15 @@ test("records future planned work and scoped responsibility, then finds the case
   await page.locator("#case-work-assignee").click();
   const roster = page.locator(".lookup-input");
   const assignee = roster.getByRole("combobox");
-  await assignee.click();
-  await page
-    .getByRole("option")
-    .and(page.locator(`[data-option-value="${actorId}"]`))
-    .click();
+  await expect(assignee).toBeEnabled();
+  const ownerOption = page.getByRole("option").and(page.locator(`[data-option-value="${actorId}"]`));
+  await expect(async () => {
+    if ((await assignee.getAttribute("aria-expanded")) !== "true") {
+      await assignee.click();
+    }
+    await ownerOption.click({ timeout: 500 });
+    await expect(assignee).toHaveAttribute("value", actorId, { timeout: 500 });
+  }).toPass({ timeout: 5000 });
   await expect(assignee).toHaveAttribute("value", actorId);
   if (browserName === "chromium") {
     await page.setViewportSize({
@@ -185,7 +189,8 @@ test("an untouched case amendment shows its seeds and receives NO_CHANGES", asyn
   const pending = await pauseJsonReply(page, "operation.preview");
   await dialog.getByRole("button", { name: "Review changes", exact: true }).click();
   const observed = await pending.ready;
-  expect(JSON.parse(observed.bytes.toString("utf8"))).toMatchObject({ inputs: {} });
+  const input = JSON.parse(observed.bytes.toString("utf8")) as { inputs: unknown };
+  expect(input.inputs).toEqual({});
   expect(observed.reply.outcome).toMatchObject({
     kind: "REJECTED",
     rejection: { advice: { message: { messageId: "diagnostic.NO_CHANGES" } } },

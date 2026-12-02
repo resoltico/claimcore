@@ -5128,5 +5128,10 @@
     "text": "Hasta la fecha de trabajo inclusive",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "Número de póliza y referencia de la aseguradora",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

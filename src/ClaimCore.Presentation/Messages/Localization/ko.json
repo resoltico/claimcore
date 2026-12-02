@@ -5159,5 +5159,10 @@
     "text": "업무 종료일까지",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "보험증권 번호 및 보험사 청구 참조번호",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }

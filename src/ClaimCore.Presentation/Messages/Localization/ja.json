@@ -5117,5 +5117,10 @@
     "text": "終了業務日まで",
     "source": "c301b4889769",
     "machineMade": true
+  },
+  "label.externalReferences": {
+    "text": "保険証券番号と保険会社の請求参照番号",
+    "source": "93de75de2ac5",
+    "machineMade": true
   }
 }
