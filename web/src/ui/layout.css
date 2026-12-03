@@ -371,8 +371,14 @@
 
 @layer layout {
   @media (min-width: 80rem) {
-    .workspace-shell {
-      grid-template-columns: calc(var(--size-sidebar) - var(--space-3)) minmax(0, 1fr);
+    .workspace-shell:has(.worklist) {
+      grid-template-columns:
+        clamp(
+          calc(var(--size-sidebar) - var(--space-3)),
+          calc(100% - 64rem - 2 * var(--space-2)),
+          var(--size-sidebar)
+        )
+        minmax(0, 1fr);
     }
 
     .workspace-main:has(.worklist) {
