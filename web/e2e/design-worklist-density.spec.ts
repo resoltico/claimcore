@@ -39,7 +39,12 @@ test("case state stays compact at 1280 and exposes all attention at 375", async 
           const centres: number[] = [];
           let node = text.nextNode();
           while (node !== null) {
-            if (node.textContent?.trim() && node.parentElement?.closest(".sr-only") === null) {
+            const content = node.textContent;
+            if (
+              content !== null &&
+              content.trim() !== "" &&
+              node.parentElement?.closest(".sr-only") === null
+            ) {
               range.selectNodeContents(node);
               for (const box of range.getClientRects()) {
                 const centre = box.top + box.height / 2;
