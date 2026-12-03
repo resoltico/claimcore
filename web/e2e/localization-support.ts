@@ -359,9 +359,9 @@ export const businessFormatRefusalText = {
     ar: "استخدم تاريخًا تقويميًا صالحًا واحدًا بالصيغة YYYY-MM-DD.",
   },
   DECIMAL_FORMAT: {
-    en: "Use non-negative decimal text: up to 18 integer digits and 4 fractional digits; no sign, exponent or redundant leading zeros: 0.10 is valid; 00.10 is invalid.",
-    lv: "Izmantojiet nenegatīvu decimālskaitli: līdz 18 veseliem cipariem un 4 daļas cipariem; bez zīmes vai eksponenta.",
-    ar: "استخدم نصًا عشريًا غير سالب: حتى \u206818\u2069 رقمًا صحيحًا و\u20684\u2069 أرقام كسرية؛ دون إشارة أو أس.",
+    en: "Use non-negative decimal text: up to 18 integer digits and 3 fractional digits; no sign, exponent or redundant leading zeros: 0.10 is valid; 00.10 is invalid.",
+    lv: "Izmantojiet nenegatīvu decimālskaitli: līdz 18 veseliem cipariem un 3 daļas cipariem; bez zīmes vai eksponenta. Bez liekām sākuma nullēm: 0.10 ir derīgs; 00.10 nav derīgs.",
+    ar: "استخدم نصًا عشريًا غير سالب: حتى \u206818\u2069 رقمًا صحيحًا و\u20683\u2069 أرقام كسرية؛ دون إشارة أو أس. دون أصفار بادئة زائدة: 0.10 صحيح؛ 00.10 غير صحيح.",
   },
   CURRENCY_FORMAT: {
     en: "Use three uppercase ASCII letters (A–Z) for the currency identifier.",
@@ -410,7 +410,7 @@ export const expectBusinessFormatRefusal = async (
                 },
                 maximumFractionalDigits: {
                   kind: "COUNT",
-                  value: 4,
+                  value: 3,
                 },
               }
             : {},
