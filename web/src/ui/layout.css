@@ -4,6 +4,15 @@
     word-break: normal;
   }
 
+  .money-number {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .money-number > span {
+    white-space: nowrap;
+  }
+
   html:root {
     scrollbar-gutter: stable;
     --gutter: var(--space-6);
@@ -681,7 +690,7 @@
         table-layout: fixed;
 
         th[data-column-heading="caseReference"] {
-          inline-size: 13rem;
+          inline-size: 11rem;
         }
 
         th[data-column-heading="headline"] {
@@ -689,11 +698,11 @@
         }
 
         th[data-column-heading="policyNumber"] {
-          inline-size: 8.125rem;
+          inline-size: 7rem;
         }
 
-        th[data-column-heading="claimedAmount"] {
-          inline-size: 4.5rem;
+        th[data-money] {
+          inline-size: calc(var(--measure-money) + var(--space-3));
         }
 
         th[data-column-heading="responsible"] {

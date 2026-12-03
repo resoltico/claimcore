@@ -127,6 +127,14 @@ test("renders both related directions and requires a distinct Owner for Owner re
   await expect(region).toContainText(a);
   await expect(region).toContainText(c);
   await expect(region.getByRole("columnheader", { name: "Case reference" })).toBeVisible();
+  const incomingHeading = region.locator("tbody + tbody th[scope=rowgroup]");
+  await expect(incomingHeading).toBeVisible();
+  const incomingInset = await incomingHeading.evaluate((heading) => {
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    return range.getBoundingClientRect().top - heading.getBoundingClientRect().top;
+  });
+  expect(incomingInset, "Space above the incoming link group").toBeGreaterThanOrEqual(12);
   await expectAccessible(page);
 
   const people = await syntheticPrincipals();
@@ -399,8 +407,12 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   const reachGrouping = async () => {
     await expect(heading).toBeFocused();
     await expect(download).toBeEnabled();
-    await page.keyboard.press("Tab");
-    await expect(report.getByRole("link", { name: "Cases", exact: true })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(
+      report
+        .getByRole("navigation", { name: "Breadcrumb" })
+        .getByRole("link", { name: "Cases", exact: true }),
+    ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(download).toBeFocused();
     await page.keyboard.press("Tab");

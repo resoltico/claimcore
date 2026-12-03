@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Cases keeps ordinary amounts and currencies on one line at desktop width. Case report links back through a breadcrumb, and case groups and draft notices have more space.
+
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Amounts and exact totals admit at most three decimal places. Attachment digests must use lowercase hexadecimal.

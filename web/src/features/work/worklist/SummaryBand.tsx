@@ -1,7 +1,8 @@
 import { WorklistToolbar } from "./WorklistToolbar";
 import { clearWorklistFilter } from "./WorklistFilters";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
-import { Page } from "../../../ui/Page";
+import { Page, PageHeading } from "../../../ui/Page";
+import { CasesBreadcrumb } from "../../../components/CasesBreadcrumb";
 import { apiEndpoints } from "../../../api/service";
 import { isDisclosureRefused } from "../../../api/outcomes";
 import type { ApiResult, EndpointOutcome } from "../../../protocol/types";
@@ -30,7 +31,6 @@ import {
 } from "../../../routing/worklistQuery";
 import { CaseSelectionRecovery } from "./CaseSelectionRecovery";
 import { navigate, routeRevisionSnapshot, subscribeRoute } from "../../../routing/navigation";
-import { followLink } from "../../../routing/followLink";
 import { useSettingsDetour } from "../../../hooks/SettingsDetourContext";
 
 const isInvalidContinuation = (rejection: HumanRejection | null, cursor: string | undefined) =>
@@ -272,22 +272,24 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
       className="summary-band"
       as="section"
       labelledBy="case-report-title"
-      id="case-report-title"
-      title={p.text("ui.caseReport")}
-      headingRef={title}
-      primaryAction={
-        <div className="toolbar-actions">
-          <a
+      header={
+        <div>
+          <CasesBreadcrumb
             href={casesPath}
-            onClick={(event) => {
-              followLink(event, () => {
-                navigate(casesPath);
-              });
+            onFollow={() => {
+              navigate(casesPath);
             }}
-          >
-            {p.text("label.cases")}
-          </a>
-          <span ref={setExportSlot} />
+          />
+          <PageHeading
+            id="case-report-title"
+            title={p.text("ui.caseReport")}
+            headingRef={title}
+            primaryAction={
+              <div className="toolbar-actions">
+                <span ref={setExportSlot} />
+              </div>
+            }
+          />
         </div>
       }
       toolbar={

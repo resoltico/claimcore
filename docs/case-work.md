@@ -334,7 +334,10 @@ current page. The recovery identity can be checked after reload.
 
 ## Report on current case facts
 
-Open **Case report** from Cases to report on the current selection. The Cases queue itself loads the case list.
+Open **Case report** from Cases to report on the current selection. Use the **Cases** breadcrumb
+to return to that selection. The Cases queue itself loads the case list. In wide case tables,
+ordinary amounts and their currencies fit on one line. Very long amounts can wrap between
+digit groups when the full number does not fit.
 Use **Filters** to enter both ends of a registered, received or closed date range, then apply them together.
 Date ranges are
 inclusive. Inactivity uses the latest case-family activity on or before the selected date. A missing

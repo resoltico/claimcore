@@ -547,7 +547,12 @@ const seedCases = async (page: Page, marker: string, date: string) => {
   for (const state of states) {
     const opened = await caseAct(page, references[state], 0, {
       task: "case.open",
-      inputs: { ...prefixedInputs("field:", registration, true) },
+      inputs: {
+        ...prefixedInputs("field:", registration, true),
+        ...(state === "undecided"
+          ? { "field:claimedAmount": "9999999.999", "field:claimedCurrency": "KWD" }
+          : {}),
+      },
     });
     const reference = issued(opened);
     references[state] = reference;
