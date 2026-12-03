@@ -313,76 +313,68 @@ module LocalizationPolicy =
 
         result
 
+    /// Keep authored English metadata available to publication checks.
+    let readEnglish sources =
+        sources |> List.map (fields "en") |> unique "en"
+
+    let englishTexts authoredEnglish =
+        authoredEnglish
+        |> Map.map (fun key value ->
+            match value with
+            | JsonValue.Object members ->
+                match List.tryFind (fst >> (=) "text") members with
+                | Some(_, JsonValue.String text) -> text
+                | _ -> invalidOp ("English localization requires text: " + key)
+            | _ -> invalidOp ("English localization requires a message entry: " + key))
+
+    let readTranslations language translatedSources =
+        translatedSources
+        |> List.map (fun bytes ->
+            fields language bytes
+            |> List.map (fun (key, value) ->
+                match value with
+                | ClaimCore.Json.JsonValue.Object members ->
+                    match Map.ofList members with
+                    | properties when
+                        properties.ContainsKey "text"
+                        && properties.ContainsKey "source"
+                        && (members.Length = 2
+                            || (members.Length = 3
+                                && Map.tryFind "machineMade" properties =
+                                    Some(ClaimCore.Json.JsonValue.Boolean true)))
+                        ->
+                        match properties["text"], properties["source"] with
+                        | ClaimCore.Json.JsonValue.String text,
+                          ClaimCore.Json.JsonValue.String source when
+                            System.Text.RegularExpressions.Regex.IsMatch(
+                                source,
+                                @"^[0-9a-f]{12}\z",
+                                System.Text.RegularExpressions.RegexOptions.CultureInvariant
+                            )
+                            ->
+                            key, { Text = text; Source = source }
+                        | _ ->
+                            invalidOp (
+                                "Invalid translation text or source: " + language + " " + key
+                            )
+                    | _ ->
+                        invalidOp (
+                            "Translation requires text and source: " + language + " " + key
+                        )
+                | _ -> invalidOp ("Translation requires text and source: " + language + " " + key)))
+        |> unique language
+
     /// Parse authored resources without filesystem, assembly or HTTP access.
     let load language englishSources translatedSources =
         if not (List.contains language languages) then
             invalidArg (nameof language) "Unknown localization language."
 
-        let english =
-            englishSources
-            |> List.map (fun bytes ->
-                fields "en" bytes
-                |> List.map (fun (key, value) ->
-                    match value with
-                    | ClaimCore.Json.JsonValue.Object members ->
-                        match List.tryFind (fst >> (=) "text") members with
-                        | Some(_, ClaimCore.Json.JsonValue.String text) -> key, text
-                        | _ -> invalidOp ("English localization requires text: " + key)
-                    | _ -> invalidOp ("English localization requires a message entry: " + key)))
-            |> unique "en"
+        let english = readEnglish englishSources |> englishTexts
 
         if language = "en" then
             english, []
         else
-            let translations =
-                translatedSources
-                |> List.map (fun bytes ->
-                    fields language bytes
-                    |> List.map (fun (key, value) ->
-                        match value with
-                        | ClaimCore.Json.JsonValue.Object members ->
-                            match Map.ofList members with
-                            | properties when
-                                properties.ContainsKey "text"
-                                && properties.ContainsKey "source"
-                                && (members.Length = 2
-                                    || (members.Length = 3
-                                        && Map.tryFind "machineMade" properties =
-                                            Some(ClaimCore.Json.JsonValue.Boolean true)))
-                                ->
-                                match properties["text"], properties["source"] with
-                                | ClaimCore.Json.JsonValue.String text,
-                                  ClaimCore.Json.JsonValue.String source when
-                                    System.Text.RegularExpressions.Regex.IsMatch(
-                                        source,
-                                        @"^[0-9a-f]{12}\z",
-                                        System.Text.RegularExpressions
-                                            .RegexOptions.CultureInvariant
-                                    )
-                                    ->
-                                    key, { Text = text; Source = source }
-                                | _ ->
-                                    invalidOp (
-                                        "Invalid translation text or source: "
-                                        + language
-                                        + " "
-                                        + key
-                                    )
-                            | _ ->
-                                invalidOp (
-                                    "Translation requires text and source: "
-                                    + language
-                                    + " "
-                                    + key
-                                )
-                        | _ ->
-                            invalidOp (
-                                "Translation requires text and source: " + language + " " + key
-                            )))
-                |> unique language
-
-            resolve language english translations
-
+            resolve language english (readTranslations language translatedSources)
 
     let browserCatalog (entries: (string * string) list) =
         let values predicate =

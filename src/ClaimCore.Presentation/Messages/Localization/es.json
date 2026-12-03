@@ -830,8 +830,8 @@
     "machineMade": true
   },
   "headline.PAYABLE_COVERED.label": {
-    "text": "Importe a pagar cubierto",
-    "source": "78b970f674e0",
+    "text": "Pago cubierto",
+    "source": "fcc6b387f771",
     "machineMade": true
   },
   "host.ANTIFORGERY_REJECTED": {
@@ -1222,8 +1222,9 @@
     "source": "465b5967e292"
   },
   "role.CASE_HANDLER.label": {
-    "text": "Tramitador de expedientes",
-    "source": "0bf2c330a44f"
+    "text": "Gestor de expedientes",
+    "source": "0bf2c330a44f",
+    "machineMade": true
   },
   "role.CASE_READER.label": {
     "text": "Lector de expedientes",
@@ -1234,8 +1235,9 @@
     "source": "36159b333d10"
   },
   "role.DATA_STEWARD.label": {
-    "text": "Custodio de datos",
-    "source": "154bcf4ddf7d"
+    "text": "Responsable de datos",
+    "source": "154bcf4ddf7d",
+    "machineMade": true
   },
   "role.OWNER.label": {
     "text": "Propietario",
@@ -1534,8 +1536,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "Cobertura del pago confirmada",
-    "source": "ff1859357bb3",
+    "text": "Cobertura del pago",
+    "source": "6be717107bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1624,10 +1626,6 @@
   "label.recordedBy": {
     "text": "Registrado por",
     "source": "cebc8d0d5452"
-  },
-  "label.reminder": {
-    "text": "Recordatorio",
-    "source": "31757bbfa17e"
   },
   "label.before": {
     "text": "Antes",
@@ -1869,7 +1867,8 @@
   },
   "field.expectedWorkRevision.hint": {
     "text": "Consulta los últimos datos de tramitación antes de modificarlos.",
-    "source": "bca0fe53b07f"
+    "source": "c027907e839b",
+    "machineMade": true
   },
   "field.expectedReminderRevision.rule": {
     "text": "Usa la versión positiva de este recordatorio exacto que revisaste. Los demás recordatorios tienen versiones independientes.",
@@ -1968,8 +1967,9 @@
     "source": "e22d6ed24c26"
   },
   "input.includeInactive.rule": {
-    "text": "Incluir explícitamente la tramitación de expedientes cerrados o anulados. Los recordatorios pendientes conservan sus fechas y su estado.",
-    "source": "c8addb209dac"
+    "text": "Incluya expresamente los expedientes cerrados o anulados. Los recordatorios pendientes conservan sus fechas y su estado.",
+    "source": "c8addb209dac",
+    "machineMade": true
   },
   "group.registration.rule": {
     "text": "Conservar los datos de registro o actualizar los seleccionados. Los datos omitidos no cambian; el importe y la moneda se indican juntos.",
@@ -2191,10 +2191,6 @@
     "text": "Número de registro",
     "source": "262fca96392a"
   },
-  "label.peopleHistory": {
-    "text": "Historial de acceso",
-    "source": "29e9d0964e33"
-  },
   "label.requestedName": {
     "text": "Nombre orientativo",
     "source": "741265bd9824"
@@ -2295,10 +2291,6 @@
   "view.OPERATIONS.label": {
     "text": "Operaciones",
     "source": "358cc201f87d"
-  },
-  "label.requestDismissed": {
-    "text": "Solicitud de acceso descartada.",
-    "source": "5dcca45467bc"
   },
   "label.details": {
     "text": "Detalles",
@@ -2603,11 +2595,6 @@
   "label.operationNotAccepted": {
     "text": "Este cambio no se registró.",
     "source": "2b5a10b7c7ee"
-  },
-  "label.nextReminders": {
-    "text": "Próximos recordatorios",
-    "source": "6a7eb7faae62",
-    "machineMade": true
   },
   "label.results": {
     "text": "Resultados",
@@ -3248,33 +3235,17 @@
     "text": "Cambio de parte registrado",
     "source": "c7a2307e491a"
   },
-  "partyRole.CLAIMANT.short": {
-    "text": "Reclamante",
-    "source": "d64f853383af"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "Una parte que presenta la reclamación.",
     "source": "108eafc68665"
-  },
-  "partyRole.INSURER.short": {
-    "text": "Aseguradora",
-    "source": "949b10334d29"
   },
   "partyRole.INSURER.meaning": {
     "text": "Una parte que proporciona el seguro relacionado con la reclamación.",
     "source": "38237f8ce797"
   },
-  "partyRole.REPRESENTATIVE.short": {
-    "text": "Representante",
-    "source": "5753cbd622eb"
-  },
   "partyRole.REPRESENTATIVE.meaning": {
     "text": "Una parte que actúa en nombre de alguien implicado en el expediente.",
     "source": "32e2e342fd38"
-  },
-  "partyRole.OTHER.short": {
-    "text": "Otra",
-    "source": "f97e9da0e3b8"
   },
   "partyRole.OTHER.meaning": {
     "text": "Una parte que interviene en el expediente con otro rol.",
@@ -3300,15 +3271,7 @@
     "text": "Pagado",
     "source": "fb81b961af45"
   },
-  "paymentDirection.PAID.shortLabel": {
-    "text": "Pagado",
-    "source": "fb81b961af45"
-  },
   "paymentDirection.RETURNED.label": {
-    "text": "Devuelto",
-    "source": "3610231fdcab"
-  },
-  "paymentDirection.RETURNED.shortLabel": {
     "text": "Devuelto",
     "source": "3610231fdcab"
   },
@@ -3390,15 +3353,7 @@
     "text": "Resuelto",
     "source": "cc9bec8d2f50"
   },
-  "closureOutcome.SETTLED.shortLabel": {
-    "text": "Resuelto",
-    "source": "cc9bec8d2f50"
-  },
   "closureOutcome.DECLINED.label": {
-    "text": "Rechazado",
-    "source": "dce083a2c47f"
-  },
-  "closureOutcome.DECLINED.shortLabel": {
     "text": "Rechazado",
     "source": "dce083a2c47f"
   },
@@ -3406,23 +3361,11 @@
     "text": "Retirado",
     "source": "00c0b03fcfa2"
   },
-  "closureOutcome.WITHDRAWN.shortLabel": {
-    "text": "Retirado",
-    "source": "00c0b03fcfa2"
-  },
   "closureOutcome.DUPLICATE.label": {
     "text": "Duplicado",
     "source": "02cdaabfca80"
   },
-  "closureOutcome.DUPLICATE.shortLabel": {
-    "text": "Duplicado",
-    "source": "02cdaabfca80"
-  },
   "closureOutcome.OTHER.label": {
-    "text": "Otro",
-    "source": "f97e9da0e3b8"
-  },
-  "closureOutcome.OTHER.shortLabel": {
     "text": "Otro",
     "source": "f97e9da0e3b8"
   },
@@ -3507,8 +3450,9 @@
     "source": "dcf4ee138912"
   },
   "task.link.remove.label": {
-    "text": "Quitar vínculo con expediente",
-    "source": "f448df08a6a2"
+    "text": "Quitar expediente relacionado",
+    "source": "f448df08a6a2",
+    "machineMade": true
   },
   "task.link.remove.meaning": {
     "text": "Quite de este expediente el vínculo seleccionado.",
@@ -3524,8 +3468,9 @@
     "source": "750a818622cc"
   },
   "subject.LINK.label": {
-    "text": "Vínculo con expediente",
-    "source": "6b9cb1614d67"
+    "text": "Expediente relacionado",
+    "source": "6b9cb1614d67",
+    "machineMade": true
   },
   "change.LINK.recorded": {
     "text": "Se cambiaron los expedientes relacionados",
@@ -3626,19 +3571,11 @@
     "text": "Seguimiento",
     "source": "09b2d9cd1123"
   },
-  "reminderKind.FOLLOW_UP.shortLabel": {
-    "text": "Seguimiento",
-    "source": "09b2d9cd1123"
-  },
   "reminderKind.FOLLOW_UP.description": {
     "text": "Una acción a la que hay que dar seguimiento.",
     "source": "ddb9f60245d3"
   },
   "reminderKind.DEADLINE.label": {
-    "text": "Plazo",
-    "source": "6fcb38ddc858"
-  },
-  "reminderKind.DEADLINE.shortLabel": {
     "text": "Plazo",
     "source": "6fcb38ddc858"
   },
@@ -3650,19 +3587,11 @@
     "text": "Vencido",
     "source": "d660945bc299"
   },
-  "deadlineOutcome.OVERDUE.shortLabel": {
-    "text": "Vencido",
-    "source": "d660945bc299"
-  },
   "deadlineOutcome.OVERDUE.description": {
     "text": "El plazo ha vencido y la acción sigue pendiente.",
     "source": "509bdc8331e5"
   },
   "deadlineOutcome.MET.label": {
-    "text": "Cumplido",
-    "source": "36a60559bb01"
-  },
-  "deadlineOutcome.MET.shortLabel": {
     "text": "Cumplido",
     "source": "36a60559bb01"
   },
@@ -3674,10 +3603,6 @@
     "text": "Incumplido",
     "source": "3d86eb082e36"
   },
-  "deadlineOutcome.MISSED.shortLabel": {
-    "text": "Incumplido",
-    "source": "3d86eb082e36"
-  },
   "deadlineOutcome.MISSED.description": {
     "text": "La acción se completó después de la fecha límite.",
     "source": "1ba0556d862c"
@@ -3686,19 +3611,11 @@
     "text": "Cancelado",
     "source": "d353a99eb455"
   },
-  "deadlineOutcome.CANCELLED.shortLabel": {
-    "text": "Cancelado",
-    "source": "d353a99eb455"
-  },
   "deadlineOutcome.CANCELLED.description": {
     "text": "El plazo se canceló.",
     "source": "67cf25ba0e66"
   },
   "attention.DEADLINE_OVERDUE.label": {
-    "text": "Plazo vencido",
-    "source": "a3992441536e"
-  },
-  "attention.DEADLINE_OVERDUE.shortLabel": {
     "text": "Plazo vencido",
     "source": "a3992441536e"
   },
@@ -3744,10 +3661,6 @@
     "text": "Filtre la lista por tipo de recordatorio.",
     "source": "8eda92c2b237"
   },
-  "label.deadlineOutcome": {
-    "text": "Resultado del plazo",
-    "source": "4e26095b423c"
-  },
   "input.deadlineOutcome.label": {
     "text": "Resultado del plazo",
     "source": "4e26095b423c"
@@ -3761,45 +3674,24 @@
     "source": "ae3d6f1c8ffc",
     "machineMade": true
   },
-  "caseGrouping.REGISTERED_MONTH.short": {
-    "text": "Mes de registro",
-    "source": "dd554f0973f8"
-  },
   "caseGrouping.RECEIVED_MONTH.meaning": {
     "text": "Agrupa por el mes de la fecha de recepción.",
     "source": "3f185fe04ce7",
     "machineMade": true
-  },
-  "caseGrouping.RECEIVED_MONTH.short": {
-    "text": "Mes de recepción",
-    "source": "00ffd9e08922"
   },
   "caseGrouping.CLOSED_MONTH.meaning": {
     "text": "Los expedientes se agrupan por mes de cierre.",
     "source": "c5d5dceb580f",
     "machineMade": true
   },
-  "caseGrouping.CLOSED_MONTH.short": {
-    "text": "Mes de cierre",
-    "source": "93bb1e4268d2"
-  },
   "caseGrouping.OUTCOME.meaning": {
     "text": "Los expedientes se agrupan por el motivo de cierre registrado.",
     "source": "a21f9b310b0b",
     "machineMade": true
   },
-  "caseGrouping.OUTCOME.short": {
-    "text": "Resultado del cierre",
-    "source": "f6ddfa19a83e"
-  },
   "caseGrouping.RESPONSIBLE.meaning": {
     "text": "Los expedientes se agrupan por persona responsable.",
     "source": "12d953944af4",
-    "machineMade": true
-  },
-  "caseGrouping.RESPONSIBLE.short": {
-    "text": "Persona responsable",
-    "source": "9b1c45de70ba",
     "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.meaning": {
@@ -3807,56 +3699,20 @@
     "source": "b652cc66dd22",
     "machineMade": true
   },
-  "caseGrouping.DAYS_OPEN.short": {
-    "text": "Días abierto",
-    "source": "ae44008a27ba"
-  },
   "missingCaseGroup.NOT_RECORDED.meaning": {
     "text": "No se registró la fecha de recepción.",
     "source": "6766a5433f92",
     "machineMade": true
-  },
-  "missingCaseGroup.NOT_RECORDED.short": {
-    "text": "Sin registrar",
-    "source": "b37c7879f6c3"
   },
   "missingCaseGroup.NOT_CLOSED.meaning": {
     "text": "El expediente carece de un cierre vigente.",
     "source": "76849d9b138b",
     "machineMade": true
   },
-  "missingCaseGroup.NOT_CLOSED.short": {
-    "text": "Sin cerrar",
-    "source": "b7cbf1a8527f"
-  },
   "missingCaseGroup.UNASSIGNED.meaning": {
     "text": "El expediente carece de una persona responsable.",
     "source": "b55c00cd4ac0",
     "machineMade": true
-  },
-  "missingCaseGroup.UNASSIGNED.short": {
-    "text": "Sin asignar",
-    "source": "14d33bd014e6"
-  },
-  "daysOpenBand.0-30.short": {
-    "text": "0–30 días",
-    "source": "fd1c2f2bf857"
-  },
-  "daysOpenBand.31-90.short": {
-    "text": "31–90 días",
-    "source": "87125a3b4d35"
-  },
-  "daysOpenBand.91-180.short": {
-    "text": "91–180 días",
-    "source": "646a622b89ab"
-  },
-  "daysOpenBand.181-365.short": {
-    "text": "181–365 días",
-    "source": "3c50241e5503"
-  },
-  "daysOpenBand.366+.short": {
-    "text": "366 días o más",
-    "source": "1741020c66e0"
   },
   "daysOpenBand.0-30.meaning": {
     "text": "expedientes que estuvieron abiertos durante 0–30 días.",
@@ -4049,41 +3905,21 @@
     "text": "Plazos vencidos — {count}",
     "source": "d13694d7d878"
   },
-  "digestCount.OVERDUE_DEADLINES.short": {
-    "text": "Plazos vencidos",
-    "source": "ecedff6e347d"
-  },
   "digestCount.DEADLINES_DUE_TODAY.line": {
     "text": "Plazos que vencen hoy — {count}",
     "source": "be73c5df67c2"
-  },
-  "digestCount.DEADLINES_DUE_TODAY.short": {
-    "text": "Plazos que vencen hoy",
-    "source": "9992a6012371"
   },
   "digestCount.UPCOMING_DEADLINES.line": {
     "text": "Próximos plazos — {count}",
     "source": "64006b90e7f4"
   },
-  "digestCount.UPCOMING_DEADLINES.short": {
-    "text": "Próximos plazos",
-    "source": "883496a223d0"
-  },
   "digestCount.OVERDUE_FOLLOW_UPS.line": {
     "text": "Seguimientos atrasados — {count}",
     "source": "893563e7b52f"
   },
-  "digestCount.OVERDUE_FOLLOW_UPS.short": {
-    "text": "Seguimientos atrasados",
-    "source": "dafff08429a6"
-  },
   "digestCount.FOLLOW_UPS_DUE_TODAY.line": {
     "text": "Seguimientos para hoy — {count}",
     "source": "a54fcf895ccf"
-  },
-  "digestCount.FOLLOW_UPS_DUE_TODAY.short": {
-    "text": "Seguimientos para hoy",
-    "source": "e04e8b1f370c"
   },
   "digestCount.OVERDUE_DEADLINES.description": {
     "text": "Plazos pendientes cuya fecha límite ya pasó.",
@@ -4295,7 +4131,7 @@
   },
   "empty.work": {
     "text": "No hay detalles de tramitación registrados.",
-    "source": "36840a34f818",
+    "source": "882deeed66c1",
     "machineMade": true
   },
   "task.case.reviseDecision.label": {
@@ -4350,10 +4186,6 @@
   "notice.signedOutTitle": {
     "text": "Has cerrado sesión",
     "source": "3ee85005ad9d"
-  },
-  "label.signInAgain": {
-    "text": "Volver a iniciar sesión",
-    "source": "51fbe1dc8a73"
   },
   "notice.signInIncomplete": {
     "text": "El inicio de sesión no se completó.",
@@ -4630,10 +4462,6 @@
     "text": "{count} solicitudes de acceso",
     "source": "43a0751e47d9"
   },
-  "label.paymentDecision": {
-    "text": "Decisión de pago",
-    "source": "57372fefe301"
-  },
   "label.useAccountId": {
     "text": "Usar el ID de cuenta {id}",
     "source": "2114d74198b7"
@@ -4695,42 +4523,12 @@
     "source": "63f7165a1f87",
     "machineMade": true
   },
-  "digestOutcome.RELAY_ACCEPTED.description": {
-    "text": "Aceptado por el servidor de retransmisión",
-    "source": "63f7165a1f87",
-    "machineMade": true
-  },
-  "digestOutcome.RELAY_ACCEPTED.shortLabel": {
-    "text": "Aceptado por el servidor de retransmisión",
-    "source": "63f7165a1f87",
-    "machineMade": true
-  },
   "digestOutcome.FAILED_BEFORE_ACCEPTANCE.label": {
     "text": "Falló antes de la aceptación",
     "source": "5c880b1e5090",
     "machineMade": true
   },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.description": {
-    "text": "Falló antes de la aceptación",
-    "source": "5c880b1e5090",
-    "machineMade": true
-  },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.shortLabel": {
-    "text": "Falló antes de la aceptación",
-    "source": "5c880b1e5090",
-    "machineMade": true
-  },
   "digestOutcome.UNKNOWN.label": {
-    "text": "Se desconoce si el servidor lo aceptó",
-    "source": "77ee1f586df5",
-    "machineMade": true
-  },
-  "digestOutcome.UNKNOWN.description": {
-    "text": "Se desconoce si el servidor lo aceptó",
-    "source": "77ee1f586df5",
-    "machineMade": true
-  },
-  "digestOutcome.UNKNOWN.shortLabel": {
     "text": "Se desconoce si el servidor lo aceptó",
     "source": "77ee1f586df5",
     "machineMade": true
@@ -4805,21 +4603,6 @@
     "source": "f5bdfec416d5",
     "machineMade": true
   },
-  "label.noPaymentDue": {
-    "text": "No hay ningún pago pendiente",
-    "source": "0caa7591b0dc",
-    "machineMade": true
-  },
-  "label.paymentCoverage": {
-    "text": "Cobertura de pagos",
-    "source": "6be717107bb3",
-    "machineMade": true
-  },
-  "label.payableCovered": {
-    "text": "Importe a pagar cubierto",
-    "source": "78b970f674e0",
-    "machineMade": true
-  },
   "label.paymentOverpayment": {
     "text": "Pago en exceso",
     "source": "c401c8b19b9c",
@@ -4832,7 +4615,7 @@
   },
   "label.settledWithoutCoverage": {
     "text": "Liquidado sin cubrir el importe a pagar",
-    "source": "a9326845d984",
+    "source": "4afd4a6b2823",
     "machineMade": true
   },
   "label.keepCurrentSelection": {
@@ -5095,7 +4878,7 @@
     "source": "afe6f30a2564"
   },
   "notice.recoveryCleanupUnavailable": {
-    "text": "El resultado se conoce, pero no se pudo limpiar este intento local. Se conserva su identidad; puedes volver a comprobar el estado.",
+    "text": "El resultado se conoce, pero no se pudo vaciar la entrada de este intento local. Se conserva su identidad; puedes volver a comprobar el estado.",
     "source": "1dc1592f82ad",
     "machineMade": true
   },
@@ -5148,5 +4931,9 @@
     "source": "93de75de2ac5",
     "machineMade": true
   },
-  "label.workArea": {"text": "Área de trabajo", "source": "6e04f9c51695", "machineMade": true}
+  "label.workArea": {
+    "text": "Área de trabajo",
+    "source": "6e04f9c51695",
+    "machineMade": true
+  }
 }

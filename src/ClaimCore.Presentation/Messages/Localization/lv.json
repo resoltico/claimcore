@@ -326,7 +326,7 @@
     "source": "19e82138c35f"
   },
   "attention.NO_PENDING_REMINDER.label": {
-    "text": "Nav nākamie atgādinājumi",
+    "text": "Nav gaidošu atgādinājumu",
     "source": "6b50d5836921",
     "machineMade": true
   },
@@ -723,8 +723,9 @@
     "source": "b84a71703fe5"
   },
   "field.incidentDescription.label": {
-    "text": "Negadījuma apraksts",
-    "source": "521e33aecb98"
+    "text": "Notikuma apraksts",
+    "source": "521e33aecb98",
+    "machineMade": true
   },
   "field.receivedDate.label": {
     "text": "Saņemšanas datums",
@@ -828,8 +829,8 @@
     "machineMade": true
   },
   "headline.PAYABLE_COVERED.label": {
-    "text": "Maksājamā summa segta",
-    "source": "78b970f674e0",
+    "text": "Maksājums segts",
+    "source": "fcc6b387f771",
     "machineMade": true
   },
   "host.ANTIFORGERY_REJECTED": {
@@ -1225,8 +1226,9 @@
     "source": "331551b0de41"
   },
   "role.AUDITOR.label": {
-    "text": "Auditors",
-    "source": "465b5967e292"
+    "text": "Revidents",
+    "source": "465b5967e292",
+    "machineMade": true
   },
   "role.CASE_HANDLER.label": {
     "text": "Lietu apstrādātājs",
@@ -1333,7 +1335,7 @@
     "source": "c1ebc7817870"
   },
   "view.NO_PENDING_REMINDER.label": {
-    "text": "Nav nākamie atgādinājumi",
+    "text": "Nav gaidošu atgādinājumu",
     "source": "6b50d5836921",
     "machineMade": true
   },
@@ -1665,8 +1667,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "Maksājumu segums apstiprināts",
-    "source": "ff1859357bb3",
+    "text": "Maksājuma segums",
+    "source": "6be717107bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1755,10 +1757,6 @@
   "label.recordedBy": {
     "text": "Reģistrēja",
     "source": "cebc8d0d5452"
-  },
-  "label.reminder": {
-    "text": "Atgādinājums",
-    "source": "31757bbfa17e"
   },
   "label.before": {
     "text": "Pirms",
@@ -2003,8 +2001,9 @@
     "machineMade": true
   },
   "field.expectedWorkRevision.hint": {
-    "text": "Pirms izmaiņām pārskatiet jaunāko darba informāciju.",
-    "source": "bca0fe53b07f"
+    "text": "Pirms izmaiņām pārskatiet jaunāko lietas apstrādes informāciju.",
+    "source": "c027907e839b",
+    "machineMade": true
   },
   "field.expectedReminderRevision.rule": {
     "text": "Izmantojiet šī konkrētā atgādinājuma pārskatīto pozitīvo versiju. Citiem atgādinājumiem ir neatkarīgas versijas.",
@@ -2102,8 +2101,9 @@
     "source": "e22d6ed24c26"
   },
   "input.includeInactive.rule": {
-    "text": "Skaidri iekļaut slēgtu vai anulētu lietu apstrādi. Gaidošie atgādinājumi saglabā datumus un stāvokli.",
-    "source": "c8addb209dac"
+    "text": "Skaidri iekļaujiet slēgtās vai anulētās lietas. Gaidošie atgādinājumi saglabā datumus un stāvokli.",
+    "source": "c8addb209dac",
+    "machineMade": true
   },
   "group.registration.rule": {
     "text": "Saglabāt reģistrācijas datus vai atjaunināt izvēlētos datus. Nenorādītie dati paliek nemainīti; summa un valūta jānorāda kopā.",
@@ -2323,10 +2323,6 @@
     "text": "Ieraksta numurs",
     "source": "262fca96392a"
   },
-  "label.peopleHistory": {
-    "text": "Piekļuves vēsture",
-    "source": "29e9d0964e33"
-  },
   "label.requestedName": {
     "text": "Vārda norāde",
     "source": "741265bd9824"
@@ -2427,10 +2423,6 @@
   "view.OPERATIONS.label": {
     "text": "Darbības",
     "source": "358cc201f87d"
-  },
-  "label.requestDismissed": {
-    "text": "Piekļuves pieprasījums noraidīts.",
-    "source": "5dcca45467bc"
   },
   "label.details": {
     "text": "Detaļas",
@@ -2736,11 +2728,6 @@
     "text": "Šī izmaiņa netika reģistrēta.",
     "source": "2b5a10b7c7ee"
   },
-  "label.nextReminders": {
-    "text": "Nākamie atgādinājumi",
-    "source": "6a7eb7faae62",
-    "machineMade": true
-  },
   "label.results": {
     "text": "Rezultāti",
     "source": "219c4a6c86a7"
@@ -3013,8 +3000,9 @@
     "source": "5fda4f37c572"
   },
   "change.WORK.recorded": {
-    "text": "Lietas darbs reģistrēts",
-    "source": "d970b01f341f"
+    "text": "Lietas apstrāde reģistrēta",
+    "source": "d970b01f341f",
+    "machineMade": true
   },
   "change.REMINDER.recorded": {
     "text": "Atgādinājuma izmaiņa reģistrēta",
@@ -3147,7 +3135,7 @@
     "source": "480d7f933767"
   },
   "task.case.correctPayment.meaning": {
-    "text": "Mainiet atlasītos maksājuma ieraksta datus. Izlaidiet datus, kurus vēlaties saglabāt, tostarp sākotnējo saņēmēju pēc tā noņemšanas. Atsauci vai saņēmēju notīriet nepārprotami. Kvītī norādīti abi ieraksti.",
+    "text": "Mainiet atlasītos maksājuma ieraksta datus. Izlaidiet datus, kurus vēlaties saglabāt, tostarp sākotnējo saņēmēju pēc tā noņemšanas. Atsauci vai saņēmēju notīriet nepārprotami. Apliecinājumā norādīti abi ieraksti.",
     "source": "cc5e912ffeda",
     "machineMade": true
   },
@@ -3308,7 +3296,7 @@
     "source": "c97597a3cfb7"
   },
   "field.expectedPartyRevision.hint": {
-    "text": "Pirms izmaiņām pārbaudiet jaunākos puses datus.",
+    "text": "Pirms izmaiņām pārbaudiet jaunākos dalībnieka datus.",
     "source": "7750a2981772",
     "machineMade": true
   },
@@ -3364,33 +3352,17 @@
     "text": "Reģistrētas dalībnieka izmaiņas",
     "source": "c7a2307e491a"
   },
-  "partyRole.CLAIMANT.short": {
-    "text": "Prasītājs",
-    "source": "d64f853383af"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "Dalībnieks, kas iesniedz prasījumu.",
     "source": "108eafc68665"
-  },
-  "partyRole.INSURER.short": {
-    "text": "Apdrošinātājs",
-    "source": "949b10334d29"
   },
   "partyRole.INSURER.meaning": {
     "text": "Dalībnieks, kas nodrošina ar prasījumu saistītu apdrošināšanu.",
     "source": "38237f8ce797"
   },
-  "partyRole.REPRESENTATIVE.short": {
-    "text": "Pārstāvis",
-    "source": "5753cbd622eb"
-  },
   "partyRole.REPRESENTATIVE.meaning": {
     "text": "Dalībnieks, kas rīkojas citas lietā iesaistītās personas vārdā.",
     "source": "32e2e342fd38"
-  },
-  "partyRole.OTHER.short": {
-    "text": "Cits",
-    "source": "f97e9da0e3b8"
   },
   "partyRole.OTHER.meaning": {
     "text": "Dalībnieks, kas lietā iesaistīts citā lomā.",
@@ -3416,15 +3388,7 @@
     "text": "Samaksāts",
     "source": "fb81b961af45"
   },
-  "paymentDirection.PAID.shortLabel": {
-    "text": "Samaksāts",
-    "source": "fb81b961af45"
-  },
   "paymentDirection.RETURNED.label": {
-    "text": "Atmaksāts",
-    "source": "3610231fdcab"
-  },
-  "paymentDirection.RETURNED.shortLabel": {
     "text": "Atmaksāts",
     "source": "3610231fdcab"
   },
@@ -3500,14 +3464,11 @@
     "machineMade": true
   },
   "label.removedPayee": {
-    "text": "Noņemta puse",
-    "source": "551b332ea085"
+    "text": "Noņemts dalībnieks",
+    "source": "551b332ea085",
+    "machineMade": true
   },
   "closureOutcome.SETTLED.label": {
-    "text": "Noregulēts",
-    "source": "cc9bec8d2f50"
-  },
-  "closureOutcome.SETTLED.shortLabel": {
     "text": "Noregulēts",
     "source": "cc9bec8d2f50"
   },
@@ -3515,15 +3476,7 @@
     "text": "Noraidīts",
     "source": "dce083a2c47f"
   },
-  "closureOutcome.DECLINED.shortLabel": {
-    "text": "Noraidīts",
-    "source": "dce083a2c47f"
-  },
   "closureOutcome.WITHDRAWN.label": {
-    "text": "Atsaukts",
-    "source": "00c0b03fcfa2"
-  },
-  "closureOutcome.WITHDRAWN.shortLabel": {
     "text": "Atsaukts",
     "source": "00c0b03fcfa2"
   },
@@ -3531,15 +3484,7 @@
     "text": "Dublikāts",
     "source": "02cdaabfca80"
   },
-  "closureOutcome.DUPLICATE.shortLabel": {
-    "text": "Dublikāts",
-    "source": "02cdaabfca80"
-  },
   "closureOutcome.OTHER.label": {
-    "text": "Cits",
-    "source": "f97e9da0e3b8"
-  },
-  "closureOutcome.OTHER.shortLabel": {
     "text": "Cits",
     "source": "f97e9da0e3b8"
   },
@@ -3741,19 +3686,11 @@
     "text": "Turpmākā darbība",
     "source": "09b2d9cd1123"
   },
-  "reminderKind.FOLLOW_UP.shortLabel": {
-    "text": "Turpmākā darbība",
-    "source": "09b2d9cd1123"
-  },
   "reminderKind.FOLLOW_UP.description": {
     "text": "Darbība, kurai jāseko līdzi.",
     "source": "ddb9f60245d3"
   },
   "reminderKind.DEADLINE.label": {
-    "text": "Termiņš",
-    "source": "6fcb38ddc858"
-  },
-  "reminderKind.DEADLINE.shortLabel": {
     "text": "Termiņš",
     "source": "6fcb38ddc858"
   },
@@ -3765,19 +3702,11 @@
     "text": "Nokavēts",
     "source": "d660945bc299"
   },
-  "deadlineOutcome.OVERDUE.shortLabel": {
-    "text": "Nokavēts",
-    "source": "d660945bc299"
-  },
   "deadlineOutcome.OVERDUE.description": {
     "text": "Termiņš ir pagājis, bet darbība vēl nav pabeigta.",
     "source": "509bdc8331e5"
   },
   "deadlineOutcome.MET.label": {
-    "text": "Ievērots",
-    "source": "36a60559bb01"
-  },
-  "deadlineOutcome.MET.shortLabel": {
     "text": "Ievērots",
     "source": "36a60559bb01"
   },
@@ -3789,10 +3718,6 @@
     "text": "Neievērots",
     "source": "3d86eb082e36"
   },
-  "deadlineOutcome.MISSED.shortLabel": {
-    "text": "Neievērots",
-    "source": "3d86eb082e36"
-  },
   "deadlineOutcome.MISSED.description": {
     "text": "Darbība pabeigta pēc termiņa.",
     "source": "1ba0556d862c"
@@ -3801,19 +3726,11 @@
     "text": "Atcelts",
     "source": "d353a99eb455"
   },
-  "deadlineOutcome.CANCELLED.shortLabel": {
-    "text": "Atcelts",
-    "source": "d353a99eb455"
-  },
   "deadlineOutcome.CANCELLED.description": {
     "text": "Termiņš ir atcelts.",
     "source": "67cf25ba0e66"
   },
   "attention.DEADLINE_OVERDUE.label": {
-    "text": "Nokavēts termiņš",
-    "source": "a3992441536e"
-  },
-  "attention.DEADLINE_OVERDUE.shortLabel": {
     "text": "Nokavēts termiņš",
     "source": "a3992441536e"
   },
@@ -3858,10 +3775,6 @@
     "text": "Filtrējiet sarakstu pēc atgādinājuma veida.",
     "source": "8eda92c2b237"
   },
-  "label.deadlineOutcome": {
-    "text": "Termiņa iznākums",
-    "source": "4e26095b423c"
-  },
   "input.deadlineOutcome.label": {
     "text": "Termiņa iznākums",
     "source": "4e26095b423c"
@@ -3874,98 +3787,41 @@
     "text": "Lietas grupē pēc reģistrācijas mēneša.",
     "source": "ae3d6f1c8ffc"
   },
-  "caseGrouping.REGISTERED_MONTH.short": {
-    "text": "Reģistrācijas mēnesis",
-    "source": "dd554f0973f8"
-  },
   "caseGrouping.RECEIVED_MONTH.meaning": {
-    "text": "Lietas grupē pēc saņemšanas mēneša.",
+    "text": "Lietas grupē pēc saņemšanas datuma mēneša.",
     "source": "3f185fe04ce7",
     "machineMade": true
-  },
-  "caseGrouping.RECEIVED_MONTH.short": {
-    "text": "Saņemšanas mēnesis",
-    "source": "00ffd9e08922"
   },
   "caseGrouping.CLOSED_MONTH.meaning": {
     "text": "Lietas grupē pēc slēgšanas mēneša.",
     "source": "c5d5dceb580f"
   },
-  "caseGrouping.CLOSED_MONTH.short": {
-    "text": "Slēgšanas mēnesis",
-    "source": "93bb1e4268d2"
-  },
   "caseGrouping.OUTCOME.meaning": {
     "text": "Lietas grupē pēc reģistrētā slēgšanas iemesla.",
     "source": "a21f9b310b0b"
-  },
-  "caseGrouping.OUTCOME.short": {
-    "text": "Slēgšanas iznākums",
-    "source": "f6ddfa19a83e"
   },
   "caseGrouping.RESPONSIBLE.meaning": {
     "text": "Lietas grupē pēc atbildīgās personas.",
     "source": "12d953944af4",
     "machineMade": true
   },
-  "caseGrouping.RESPONSIBLE.short": {
-    "text": "Atbildīgā persona",
-    "source": "9b1c45de70ba",
-    "machineMade": true
-  },
   "caseGrouping.DAYS_OPEN.meaning": {
     "text": "Lietas grupē pēc dienu skaita no reģistrācijas līdz slēgšanai vai šodienai.",
     "source": "b652cc66dd22"
-  },
-  "caseGrouping.DAYS_OPEN.short": {
-    "text": "Dienas kopš atvēršanas",
-    "source": "ae44008a27ba"
   },
   "missingCaseGroup.NOT_RECORDED.meaning": {
     "text": "Saņemšanas datums nav reģistrēts.",
     "source": "6766a5433f92",
     "machineMade": true
   },
-  "missingCaseGroup.NOT_RECORDED.short": {
-    "text": "Nav reģistrēts",
-    "source": "b37c7879f6c3"
-  },
   "missingCaseGroup.NOT_CLOSED.meaning": {
     "text": "Lietai nav spēkā esoša slēguma.",
     "source": "76849d9b138b"
-  },
-  "missingCaseGroup.NOT_CLOSED.short": {
-    "text": "Nav slēgts",
-    "source": "b7cbf1a8527f"
   },
   "missingCaseGroup.UNASSIGNED.meaning": {
     "text": "Lietai nav atbildīgās personas.",
     "source": "b55c00cd4ac0",
     "machineMade": true
-  },
-  "missingCaseGroup.UNASSIGNED.short": {
-    "text": "Nav piešķirts",
-    "source": "14d33bd014e6"
-  },
-  "daysOpenBand.0-30.short": {
-    "text": "0–30 dienas",
-    "source": "fd1c2f2bf857"
-  },
-  "daysOpenBand.31-90.short": {
-    "text": "31–90 dienas",
-    "source": "87125a3b4d35"
-  },
-  "daysOpenBand.91-180.short": {
-    "text": "91–180 dienas",
-    "source": "646a622b89ab"
-  },
-  "daysOpenBand.181-365.short": {
-    "text": "181–365 dienas",
-    "source": "3c50241e5503"
-  },
-  "daysOpenBand.366+.short": {
-    "text": "366 vai vairāk dienu",
-    "source": "1741020c66e0"
   },
   "daysOpenBand.0-30.meaning": {
     "text": "Lietas, kas bija atvērtas 0–30 dienas.",
@@ -4147,41 +4003,21 @@
     "text": "Nokavētie termiņi — {count}",
     "source": "d13694d7d878"
   },
-  "digestCount.OVERDUE_DEADLINES.short": {
-    "text": "Nokavētie termiņi",
-    "source": "ecedff6e347d"
-  },
   "digestCount.DEADLINES_DUE_TODAY.line": {
     "text": "Šodienas termiņi — {count}",
     "source": "be73c5df67c2"
-  },
-  "digestCount.DEADLINES_DUE_TODAY.short": {
-    "text": "Šodienas termiņi",
-    "source": "9992a6012371"
   },
   "digestCount.UPCOMING_DEADLINES.line": {
     "text": "Gaidāmie termiņi — {count}",
     "source": "64006b90e7f4"
   },
-  "digestCount.UPCOMING_DEADLINES.short": {
-    "text": "Gaidāmie termiņi",
-    "source": "883496a223d0"
-  },
   "digestCount.OVERDUE_FOLLOW_UPS.line": {
     "text": "Nokavētās turpmākās darbības — {count}",
     "source": "893563e7b52f"
   },
-  "digestCount.OVERDUE_FOLLOW_UPS.short": {
-    "text": "Nokavētās turpmākās darbības",
-    "source": "dafff08429a6"
-  },
   "digestCount.FOLLOW_UPS_DUE_TODAY.line": {
     "text": "Šodienas turpmākās darbības — {count}",
     "source": "a54fcf895ccf"
-  },
-  "digestCount.FOLLOW_UPS_DUE_TODAY.short": {
-    "text": "Šodienas turpmākās darbības",
-    "source": "e04e8b1f370c"
   },
   "digestCount.OVERDUE_DEADLINES.description": {
     "text": "Vēl neizpildīti termiņi, kuru izpildes datums ir pagājis.",
@@ -4388,13 +4224,14 @@
     "machineMade": true
   },
   "empty.nextReminders": {
-    "text": "Šai lietai nav nākamo atgādinājumu.",
+    "text": "Šai lietai nav gaidošu atgādinājumu.",
     "source": "1e0fb393bbb4",
     "machineMade": true
   },
   "empty.work": {
-    "text": "Lietas izskatīšanas informācija nav reģistrēta.",
-    "source": "36840a34f818"
+    "text": "Lietas apstrādes informācija nav reģistrēta.",
+    "source": "882deeed66c1",
+    "machineMade": true
   },
   "task.case.reviseDecision.label": {
     "text": "Mainīt izmaksas lēmumu",
@@ -4449,10 +4286,6 @@
     "text": "Jūs izrakstījāties",
     "source": "3ee85005ad9d"
   },
-  "label.signInAgain": {
-    "text": "Pierakstīties vēlreiz",
-    "source": "51fbe1dc8a73"
-  },
   "notice.signInIncomplete": {
     "text": "Pierakstīšanās netika pabeigta.",
     "source": "e5b084eddaec"
@@ -4502,28 +4335,34 @@
     "source": "19e47162fe28"
   },
   "label.shown.reminders.zero": {
-    "text": "Parādīts {count} atgādņu",
-    "source": "27845c867e0f"
+    "text": "Parādīti {count} atgādinājumi",
+    "source": "27845c867e0f",
+    "machineMade": true
   },
   "label.shown.reminders.one": {
-    "text": "Parādīta {count} atgādne",
-    "source": "960227e16c70"
+    "text": "Parādīts {count} atgādinājums",
+    "source": "960227e16c70",
+    "machineMade": true
   },
   "label.shown.reminders.two": {
-    "text": "Parādītas {count} atgādnes",
-    "source": "27845c867e0f"
+    "text": "Parādīti {count} atgādinājumi",
+    "source": "27845c867e0f",
+    "machineMade": true
   },
   "label.shown.reminders.few": {
-    "text": "Parādītas {count} atgādnes",
-    "source": "27845c867e0f"
+    "text": "Parādīti {count} atgādinājumi",
+    "source": "27845c867e0f",
+    "machineMade": true
   },
   "label.shown.reminders.many": {
-    "text": "Parādītas {count} atgādnes",
-    "source": "27845c867e0f"
+    "text": "Parādīti {count} atgādinājumi",
+    "source": "27845c867e0f",
+    "machineMade": true
   },
   "label.shown.reminders.other": {
-    "text": "Parādītas {count} atgādnes",
-    "source": "27845c867e0f"
+    "text": "Parādīti {count} atgādinājumi",
+    "source": "27845c867e0f",
+    "machineMade": true
   },
   "label.shown.people.zero": {
     "text": "Parādīts {count} kontu",
@@ -4573,8 +4412,9 @@
     "source": "df743b5a0f30"
   },
   "empty.parties": {
-    "text": "Nav reģistrēta neviena puse.",
-    "source": "b75b5bbce7cc"
+    "text": "Nav reģistrēts neviens dalībnieks.",
+    "source": "b75b5bbce7cc",
+    "machineMade": true
   },
   "empty.caseGroups": {
     "text": "Neviena lietu grupa neatbilst šai atlasei.",
@@ -4729,11 +4569,6 @@
     "text": "{count} piekļuves pieprasījumi",
     "source": "43a0751e47d9"
   },
-  "label.paymentDecision": {
-    "text": "Izmaksas lēmums",
-    "source": "57372fefe301",
-    "machineMade": true
-  },
   "label.useAccountId": {
     "text": "Izmantot konta ID {id}",
     "source": "2114d74198b7"
@@ -4795,42 +4630,12 @@
     "source": "63f7165a1f87",
     "machineMade": true
   },
-  "digestOutcome.RELAY_ACCEPTED.description": {
-    "text": "Relejs pieņēma",
-    "source": "63f7165a1f87",
-    "machineMade": true
-  },
-  "digestOutcome.RELAY_ACCEPTED.shortLabel": {
-    "text": "Relejs pieņēma",
-    "source": "63f7165a1f87",
-    "machineMade": true
-  },
   "digestOutcome.FAILED_BEFORE_ACCEPTANCE.label": {
     "text": "Neizdevās pirms releja apstiprinājuma",
     "source": "5c880b1e5090",
     "machineMade": true
   },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.description": {
-    "text": "Neizdevās pirms releja apstiprinājuma",
-    "source": "5c880b1e5090",
-    "machineMade": true
-  },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.shortLabel": {
-    "text": "Neizdevās pirms releja apstiprinājuma",
-    "source": "5c880b1e5090",
-    "machineMade": true
-  },
   "digestOutcome.UNKNOWN.label": {
-    "text": "Nav zināms, vai relejs pieņēma",
-    "source": "77ee1f586df5",
-    "machineMade": true
-  },
-  "digestOutcome.UNKNOWN.description": {
-    "text": "Nav zināms, vai relejs pieņēma",
-    "source": "77ee1f586df5",
-    "machineMade": true
-  },
-  "digestOutcome.UNKNOWN.shortLabel": {
     "text": "Nav zināms, vai relejs pieņēma",
     "source": "77ee1f586df5",
     "machineMade": true
@@ -4905,21 +4710,6 @@
     "source": "f5bdfec416d5",
     "machineMade": true
   },
-  "label.noPaymentDue": {
-    "text": "Maksājums nav jāveic",
-    "source": "0caa7591b0dc",
-    "machineMade": true
-  },
-  "label.paymentCoverage": {
-    "text": "Maksājumu segums",
-    "source": "6be717107bb3",
-    "machineMade": true
-  },
-  "label.payableCovered": {
-    "text": "Maksājamā summa segta",
-    "source": "78b970f674e0",
-    "machineMade": true
-  },
   "label.paymentOverpayment": {
     "text": "Pārmaksa",
     "source": "c401c8b19b9c",
@@ -4932,7 +4722,7 @@
   },
   "label.settledWithoutCoverage": {
     "text": "Norēķins noslēgts bez segtas maksājamās summas",
-    "source": "a9326845d984",
+    "source": "4afd4a6b2823",
     "machineMade": true
   },
   "label.keepCurrentSelection": {
@@ -5112,5 +4902,9 @@
     "source": "93de75de2ac5",
     "machineMade": true
   },
-  "label.workArea": {"text": "Darba joma", "source": "6e04f9c51695", "machineMade": true}
+  "label.workArea": {
+    "text": "Darba joma",
+    "source": "6e04f9c51695",
+    "machineMade": true
+  }
 }

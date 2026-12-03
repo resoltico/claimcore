@@ -4,7 +4,7 @@ open System
 open System.Reflection
 open System.IO
 open System.Text.RegularExpressions
-open System.Text.Json
+open ClaimCore.Presentation
 
 /// Resource I/O is isolated from the generator's testable catalog admission.
 module AuthoredMessages =
@@ -38,20 +38,42 @@ module AuthoredMessages =
                  then
                      invalidOp ("Unknown localization language: " + language)
 
-             ClaimCore.Presentation.LocalizationPolicy.languages
-             |> List.map (fun language ->
-                 language,
-                 ClaimCore.Presentation.LocalizationPolicy.load
-                     language
-                     resources["en"]
-                     (Map.tryFind language resources |> Option.defaultValue []))
-             |> Map.ofList)
+             let english = LocalizationPolicy.readEnglish resources["en"]
+             let englishTexts = LocalizationPolicy.englishTexts english
+
+             let translated =
+                 LocalizationPolicy.languages
+                 |> List.filter ((<>) "en")
+                 |> List.map (fun language ->
+                     let sources = Map.tryFind language resources |> Option.defaultValue []
+                     language, LocalizationPolicy.readTranslations language sources)
+                 |> Map.ofList
+
+             let localized =
+                 translated
+                 |> Map.map (fun language -> LocalizationPolicy.resolve language englishTexts)
+                 |> Map.add "en" (englishTexts, [])
+
+             let authored =
+                 translated
+                 |> Map.map (fun _ ->
+                     Map.map (fun _ (entry: LocalizationPolicy.Translation) -> entry.Text))
+                 |> Map.add "en" englishTexts
+
+             english, authored, localized)
+
+    let english () = let data, _, _ = admitted.Value in data
+
+    let texts () =
+        let _, texts, _ = admitted.Value in texts
 
     let all () =
-        admitted.Value |> Map.map (fun _ (entries, _) -> Map.toList entries)
+        let _, _, localized = admitted.Value
+        localized |> Map.map (fun _ (entries, _) -> Map.toList entries)
 
     let issues () =
-        admitted.Value |> Map.toList |> List.collect (snd >> snd)
+        let _, _, localized = admitted.Value
+        localized |> Map.toList |> List.collect (snd >> snd)
 
     let browserSources () =
         let assembly = Assembly.GetExecutingAssembly()

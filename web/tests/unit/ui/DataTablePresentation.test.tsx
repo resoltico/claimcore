@@ -80,7 +80,7 @@ it("uses the supplied empty message for a table section with no recorded entries
         ...view,
         sections: [
           {
-            titleId: "label.paymentDecision",
+            titleId: "group.decision.label",
             emptyId: "empty.paymentDecision",
             entries: [
               {

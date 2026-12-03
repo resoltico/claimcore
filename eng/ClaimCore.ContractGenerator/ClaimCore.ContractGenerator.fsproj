@@ -15,6 +15,7 @@
     <Compile Include="ResponseDecoders.fs" />
     <Compile Include="TypeScript.fs" />
     <Compile Include="Terms.fs" />
+    <Compile Include="VocabularyValidation.fs" />
     <Compile Include="MessageRegisters.fs" />
     <Compile Include="CatalogValidation.fs" />
     <Compile Include="MessageGeneration.fs" />

@@ -119,7 +119,7 @@
     "source": "2937cffb37ab"
   },
   "ui.clearFilters": {
-    "text": "Filter zurücksetzen",
+    "text": "Filter leeren",
     "source": "7179ea0035fc",
     "machineMade": true
   },
@@ -605,7 +605,7 @@
     "source": "e3c4b2089bc4"
   },
   "ui.clearCaseRestriction": {
-    "text": "Fallfilter zurücksetzen",
+    "text": "Fallfilter leeren",
     "source": "76ab14deda9c",
     "machineMade": true
   },
@@ -846,7 +846,10 @@
     "source": "a137f17a19a0",
     "machineMade": true
   },
-  "ui.nextPage": { "text": "Nächste Seite", "source": "c08ac736a5e2" },
+  "ui.nextPage": {
+    "text": "Nächste Seite",
+    "source": "c08ac736a5e2"
+  },
   "ui.titleWithContext": {
     "text": "{title} {separator} {context}",
     "source": "e596277a5977",

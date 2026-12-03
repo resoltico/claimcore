@@ -46,8 +46,12 @@ module ReminderListScreen =
                 code ReminderKind.vocabulary (Reminder.kind item.Reminder))
             column "doneOn" "field.doneOn.label" Prominence.Secondary false (fun item ->
                 optional PresentedValue.Date (Reminder.doneOn item.Reminder))
-            column "deadlineOutcome" "label.deadlineOutcome" Prominence.Secondary false (fun item ->
-                optional (code DeadlineOutcome.vocabulary) item.DeadlineOutcome)
+            column
+                "deadlineOutcome"
+                "input.deadlineOutcome.label"
+                Prominence.Secondary
+                false
+                (fun item -> optional (code DeadlineOutcome.vocabulary) item.DeadlineOutcome)
             column "timing" "input.reminderDue.label" Prominence.Primary false (fun item ->
                 if not item.Active then
                     code NextReminderTiming.vocabulary NextReminderTiming.Inactive

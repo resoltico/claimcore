@@ -35,8 +35,9 @@
     "source": "e0237f2d710a"
   },
   "ui.caseSelectionRepairField": {
-    "text": "请更正或清除该字段，以使用其余筛选条件。",
-    "source": "88617dde254e"
+    "text": "请更正或清空该字段，以使用其余筛选条件。",
+    "source": "88617dde254e",
+    "machineMade": true
   },
   "ui.caseSelectionChooseValue": {
     "text": "请选择要保留的一个值。如有需要，请先编辑该值，再应用更正。",
@@ -47,8 +48,9 @@
     "source": "deb2eb9c3eb2"
   },
   "ui.caseSelectionClear": {
-    "text": "清除字段",
-    "source": "bbb79ede605b"
+    "text": "清空字段",
+    "source": "bbb79ede605b",
+    "machineMade": true
   },
   "ui.reportingDates": {
     "text": "报告日期",
@@ -119,8 +121,9 @@
     "source": "2937cffb37ab"
   },
   "ui.clearFilters": {
-    "text": "清除筛选条件",
-    "source": "7179ea0035fc"
+    "text": "清空筛选条件",
+    "source": "7179ea0035fc",
+    "machineMade": true
   },
   "ui.close": {
     "text": "关闭",
@@ -605,8 +608,9 @@
     "source": "e3c4b2089bc4"
   },
   "ui.clearCaseRestriction": {
-    "text": "清除案件限制",
-    "source": "76ab14deda9c"
+    "text": "清空案件限制",
+    "source": "76ab14deda9c",
+    "machineMade": true
   },
   "ui.attachments.cancelTransfer": {
     "text": "取消传输",
@@ -845,7 +849,10 @@
     "source": "a137f17a19a0",
     "machineMade": true
   },
-  "ui.nextPage": { "text": "下一页", "source": "c08ac736a5e2" },
+  "ui.nextPage": {
+    "text": "下一页",
+    "source": "c08ac736a5e2"
+  },
   "ui.titleWithContext": {
     "text": "{title} {separator} {context}",
     "source": "e596277a5977",

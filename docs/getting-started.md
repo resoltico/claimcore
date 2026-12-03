@@ -151,7 +151,7 @@ assigned to your account.
 
 ## Plan the next reminder
 
-A newly opened case needs a next reminder. In Next reminders, choose
+A newly opened case needs a next reminder. In Reminders, choose
 **Add reminder**, enter a single-line action and a planned date, review and confirm. Past and future
 planned dates are allowed. Creating a reminder preserves the case's financial facts.
 

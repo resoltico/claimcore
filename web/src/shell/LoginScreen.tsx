@@ -74,7 +74,7 @@ export const LoginScreen = ({ message }: { message: Notice | null }) => {
             rememberLoginReturn();
           }}
         >
-          {p.text(hasSignedOut ? "label.signInAgain" : "ui.signIn")}
+          {p.text(hasSignedOut ? "requesterState.SIGN_IN_REQUIRED.label" : "ui.signIn")}
         </a>
       </section>
       <footer className="login-footer">

@@ -847,7 +847,10 @@
     "source": "a137f17a19a0",
     "machineMade": true
   },
-  "ui.nextPage": { "text": "Nākamā lapa", "source": "c08ac736a5e2" },
+  "ui.nextPage": {
+    "text": "Nākamā lapa",
+    "source": "c08ac736a5e2"
+  },
   "ui.titleWithContext": {
     "text": "{title} {separator} {context}",
     "source": "e596277a5977",

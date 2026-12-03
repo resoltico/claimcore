@@ -26,7 +26,7 @@ const recommendationName = (p: ReturnType<typeof usePresentation>, labelId: stri
 const reminderCaption = (
   p: ReturnType<typeof usePresentation>,
   message: RegionRow["values"][number] | undefined,
-) => (message?.kind === "TEXT" ? message.value : p.text("label.nextReminders"));
+) => (message?.kind === "TEXT" ? message.value : p.text("label.reminders"));
 
 const ReminderCard = ({
   row,
@@ -179,7 +179,7 @@ export const CaseNextReminders = ({
     <div className="case-reminders" data-region="NEXT_REMINDERS">
       <Section
         id="case-reminders-title"
-        title={renderCatalogKey(p, region?.titleId ?? "label.nextReminders")}
+        title={renderCatalogKey(p, region?.titleId ?? "label.reminders")}
         actions={create}
       >
         <ReminderCards

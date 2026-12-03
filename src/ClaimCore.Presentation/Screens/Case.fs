@@ -413,12 +413,16 @@ module CaseScreen =
                                         |> Option.map (code ClosureOutcome.vocabulary)
                                         |> Option.orElseWith (fun () ->
                                             if step.NoPaymentDue then
-                                                Some(PresentedValue.Message "label.noPaymentDue")
+                                                Some(
+                                                    PresentedValue.Message
+                                                        "headline.NO_PAYMENT_DUE.label"
+                                                )
                                             elif
                                                 step.Stage = CaseStageKind.Paid && step.Completed
                                             then
                                                 Some(
-                                                    PresentedValue.Message "label.payableCovered"
+                                                    PresentedValue.Message
+                                                        "headline.PAYABLE_COVERED.label"
                                                 )
                                             else
                                                 None)
@@ -595,7 +599,7 @@ module CaseScreen =
                     yield
                         region
                             RegionRole.NextReminders
-                            (Some "label.nextReminders")
+                            (Some "label.reminders")
                             (RegionContent.Table next)
                         |> withEmpty "empty.nextReminders"
 

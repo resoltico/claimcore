@@ -11,7 +11,7 @@ module ReminderScreen =
 
         [
             {
-                TitleId = "label.reminder"
+                TitleId = "subject.REMINDER.label"
                 EmptyMessageId = None
                 Entries =
                     [
@@ -78,7 +78,7 @@ module ReminderScreen =
                             yield
                                 value
                                     "deadlineOutcome"
-                                    "label.deadlineOutcome"
+                                    "input.deadlineOutcome.label"
                                     Prominence.Secondary
                                     (code DeadlineOutcome.vocabulary outcome)
                         | None -> ()
@@ -132,7 +132,7 @@ module ReminderScreen =
         Screen.create
             [
                 entryRegion RegionRole.Identity None identity
-                entryRegion RegionRole.Facts (Some "label.reminder") body
+                entryRegion RegionRole.Facts (Some "subject.REMINDER.label") body
                 entryRegion
                     RegionRole.Details
                     (Some "label.technicalDetails")

@@ -5,6 +5,7 @@
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Open case forms keep their draft through refreshes and offer a comparison when someone else changes the case.
+- The case tracker names the payment coverage stage and shows Payment covered when reached. The reminder panel is titled Reminders.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
 - Web amounts use the chosen display locale and show the selected currency’s decimal limit.
@@ -19,7 +20,7 @@
 - If stdout closes after a confirmed write, the CLI exits 3 and reports the recorded operation ID on stderr.
 - Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
 - Scope the local CLI configuration and state directories to the CLI process so other tools use their usual paths.
-- Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
+- Enforce one term per concept and language across all nine Presentation, CLI and Web catalogs.
 - Reject prohibited vocabulary in translations when the English source uses the word in another sense.
 - Report specific owner issuer and sign-in ID errors from initialization and recovery, including a missing origin slash.
 - Refuse a revocation when its stored role assignment could never have been admitted, preserving the ledger for projection recovery.

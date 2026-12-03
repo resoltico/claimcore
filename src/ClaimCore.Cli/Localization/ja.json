@@ -33,8 +33,9 @@
     "source": "0ddedf905779"
   },
   "cli.failure.CANCELLED": {
-    "text": "リクエストがキャンセルされました。",
-    "source": "cef7146670a6"
+    "text": "リクエストが取消されました。",
+    "source": "cef7146670a6",
+    "machineMade": true
   },
   "cli.failure.CONFIGURATION_INVALID": {
     "text": "CLIの設定が不正です。",
@@ -124,16 +125,18 @@
     "source": "830d427babdb"
   },
   "cli.family.version": {
-    "text": "製品のバージョンを表示します",
-    "source": "1b36334e67e1"
+    "text": "製品バージョンを表示します",
+    "source": "1b36334e67e1",
+    "machineMade": true
   },
   "cli.family.work": {
     "text": "担当者と対応概要",
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call`は標準入力から1つのJSON要求を読み、`batch`は1行につき1つの要求を読みます。\n変更要求に操作IDがない場合、CLIが作成して出力します。\n正確な形式と制限はdocs/integrating.md#cli-useを参照してください。\n個々の要求の結果は stdout の各フレームで、処理全体の結果は batch の終了コードで確認してください。入力の終端では、保留 (4)、障害 (3)、拒否 (2)、成功 (0) の順に優先されます。書き込みを確認できない場合、取り消された場合、安全なフレーム境界を確定できない場合、または出力に失敗した場合は、バッチ処理を停止します。機械処理用の出力に失敗すると 3、確認できない書き込みがある場合は 4 で終了します。",
-    "source": "70af1d6e4e29"
+    "text": "`call`は標準入力から1つのJSON要求を読み、`batch`は1行につき1つの要求を読みます。\n変更要求に操作IDがない場合、CLIが作成して出力します。\n正確な形式と制限はdocs/integrating.md#cli-useを参照してください。\n個々の要求の結果は stdout の各フレームで、処理全体の結果は batch の終了コードで確認してください。入力の終端では、保留 (4)、障害 (3)、拒否 (2)、成功 (0) の順に優先されます。書き込みを確認できない場合、取消された場合、安全なフレーム境界を確定できない場合、または出力に失敗した場合は、バッチ処理を停止します。機械処理用の出力に失敗すると 3、確認できない書き込みがある場合は 4 で終了します。",
+    "source": "70af1d6e4e29",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "コマンドを表示するには{command}を実行してください。",
@@ -245,8 +248,9 @@
     "source": "a77f720ac98e"
   },
   "cli.text.recoveryEmpty": {
-    "text": "このアカウントとインストール環境に未確認の変更はありません。",
-    "source": "ab182357bd00"
+    "text": "このアカウントと設置環境環境に未確認の変更はありません。",
+    "source": "ab182357bd00",
+    "machineMade": true
   },
   "cli.text.state": {
     "text": "状態",
@@ -410,8 +414,9 @@
     "source": "54c2a0df2066"
   },
   "cli.help.exitCodes": {
-    "text": "{success} 成功。\n{rejected} リクエスト拒否。\n{failed} 失敗。再試行前に送信結果を確認してください。\n{unknown} 結果不明。元の操作を確認してください。\n{usage} 使用方法のエラー。\n{internalError} ローカルCLIエラー。\n{cancelled} キャンセル。",
-    "source": "26e472e5465d"
+    "text": "{success} 成功。\n{rejected} リクエスト拒否。\n{failed} 失敗。再試行前に送信結果を確認してください。\n{unknown} 結果不明。元の操作を確認してください。\n{usage} 使用方法のエラー。\n{internalError} ローカルCLIエラー。\n{cancelled} 取消。",
+    "source": "26e472e5465d",
+    "machineMade": true
   },
   "cli.family.payment": {
     "text": "案件の支払記録",
@@ -442,8 +447,9 @@
     "source": "8eb8f1a7c97c"
   },
   "cli.family.link": {
-    "text": "案件の関連付け",
-    "source": "99bba925fcb4"
+    "text": "関連案件のリンク",
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "{flag} にはゼロ以外のハイフン付き UUID を使用してください。",

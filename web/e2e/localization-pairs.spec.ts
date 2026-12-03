@@ -83,7 +83,7 @@ const visibleLanguage = async (page: Page, language: CatalogLanguage, authentica
   } else {
     await expect(
       page.getByRole("link", {
-        name: ui(language, "label.signInAgain"),
+        name: ui(language, "requesterState.SIGN_IN_REQUIRED.label"),
         exact: true,
       }),
     ).toBeVisible();

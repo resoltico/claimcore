@@ -142,7 +142,7 @@ module PaymentsScreen =
 
         let decision =
             section
-                "label.paymentDecision"
+                "group.decision.label"
                 ([
                     value
                         "paymentDecisionDate"
@@ -207,9 +207,9 @@ module PaymentsScreen =
                     | Some comparison when PayableComparison.noPaymentDue comparison ->
                         value
                             "coverage"
-                            "label.paymentCoverage"
+                            "caseStage.PAID.label"
                             Prominence.Primary
-                            (PresentedValue.Message "label.noPaymentDue")
+                            (PresentedValue.Message "headline.NO_PAYMENT_DUE.label")
                     | _ -> ()
                 ]
 

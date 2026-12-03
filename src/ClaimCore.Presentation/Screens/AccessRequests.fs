@@ -54,7 +54,7 @@ module AccessRequestsScreen =
                         "result"
                         "label.action"
                         Prominence.Primary
-                        (PresentedValue.Message "label.requestDismissed")
+                        (PresentedValue.Message "endpoint.people.requests.dismiss.done")
                 ]
         ]
 
@@ -81,7 +81,7 @@ module AccessRequestsScreen =
                     (RegionContent.Notice
                         [
                             {
-                                MessageId = "label.requestDismissed"
+                                MessageId = "endpoint.people.requests.dismiss.done"
                                 Reason = None
                                 Tone = NoticeTone.Info
                             }

@@ -167,7 +167,11 @@ business facts. Preview and execution retain the typed operation-ID echo check.
 
 English is the source in the Presentation, CLI and Web catalogs. Each English entry provides `text`
 and declares its `terms` from [the closed concept set](../src/ClaimCore.Presentation/Messages/concepts.json).
-Use `not` for a word used in another sense. Share an existing message when meaning and grammar agree.
+Each concept and language has one `term`. Its `forms` share the declared `stem`. An `irregular` form
+that lacks the stem records its `reason`, such as a broken plural. Approved forms have one owner and
+cannot also be rejected. Match the longest form first so a compound such as “related case” accounts
+for the whole phrase. Use a `not` entry with `term` and `sense` only when the word has another meaning.
+Share an existing message when meaning and grammar agree.
 When either differs, give the entry a `context` describing that difference. `--check` applies these rules
 in all three catalogs and verifies every translated message against the source concepts.
 Each non-English entry is `{ "text": "…", "source": "…" }`, where `source` is the first twelve lowercase
@@ -183,10 +187,8 @@ Release qualification checks every offered language with
 `dotnet run --project eng/ClaimCore.ContractGenerator -- --check-translations`; any missing or stale
 entry refuses publication. The release workflow checks out the verified tag and uses its pinned SDK
 before this check. Ordinary PRs permit development fallback for languages outside en, lv and ar.
-The contract check validates vocabulary in every authored catalog. English `not` declarations
-identify alternate senses in the source. Translations are checked for every concept’s rejected forms
-after masking the allowed forms of the message’s declared terms. Mark agent-authored translations
-with `machineMade` until a fluent reviewer approves them.
+The contract generator validates the vocabulary in every authored catalog. Mark agent-authored
+translations with `machineMade` until a fluent reviewer approves them.
 
 Use the [glossary](glossary.md). Keep GUI hints short and put exact syntax in rules. Shared scalar wording
 uses input-specific arguments derived by `ScalarGuidance`; equal rule text does not imply equal bounds.
