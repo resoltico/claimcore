@@ -784,8 +784,16 @@
 
     @container data-table (width < 64rem) {
       .worklist .data-table table {
+        th[data-column-heading="policyNumber"] {
+          inline-size: 8rem;
+        }
+
         th[data-column-heading="responsible"] {
           inline-size: 6.5rem;
+        }
+
+        td[data-column="nextReminder"] .data-table-value[data-kind="TEXT"]:dir(ltr) {
+          letter-spacing: -0.03em;
         }
 
         .chip-list[data-condensed]:dir(ltr) {
