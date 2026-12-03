@@ -134,6 +134,11 @@
     "text": "Notīrīt filtrus",
     "source": "7179ea0035fc"
   },
+  "ui.clearFilter": {
+    "text": "Notīrīt filtru {filter} {value}",
+    "source": "f6cb8d220089",
+    "machineMade": true
+  },
   "ui.close": {
     "text": "Aizvērt",
     "source": "7d9eb7acb13e"

@@ -158,6 +158,8 @@ module internal DiagnosticText =
                         (DiagnosticCode.key "NOT_AUTHORIZED")
                         (Map.ofList [ "required", names ])
                 ]
+            | Refusal.Access(AccessRefusal.RequesterNotActive state) ->
+                [ label rendering (RequesterGuidance.meaningId state) ]
             | Refusal.CaseDateRange upper ->
                 let key = TaskInputPresentation.messageKey (TaskInputId.CaseDate upper) "label"
 
@@ -200,13 +202,11 @@ module internal DiagnosticText =
         @ [
             line rendering (CliMessages.key CliMessage.CodeLabel) (DiagnosticCodecs.code refusal)
         ]
-        @ next
-            rendering
-            reference
-            (match refusal with
-             | Refusal.Access(AccessRefusal.NotAuthorized required) -> Some required
-             | _ -> None)
-            refusal.Action
+        @ (match refusal with
+           | Refusal.Access(AccessRefusal.RequesterNotActive _) -> []
+           | Refusal.Access(AccessRefusal.NotAuthorized required) ->
+               next rendering reference (Some required) refusal.Action
+           | _ -> next rendering reference None refusal.Action)
 
     let refusalLinesFor (rendering: RenderingContext) reference refusal =
         refusalLinesWithView false None rendering reference refusal

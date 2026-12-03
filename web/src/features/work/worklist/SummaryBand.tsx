@@ -1,4 +1,5 @@
 import { WorklistToolbar } from "./WorklistToolbar";
+import { clearWorklistFilter } from "./WorklistFilters";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
 import { Page } from "../../../ui/Page";
 import { apiEndpoints } from "../../../api/service";
@@ -9,7 +10,10 @@ import { limits, type CaseSummarySelection, type HumanRejection } from "@contrac
 import { useEndpoint } from "../../../hooks/useEndpoint";
 import { usePresentation } from "../../../presentation/context";
 import { useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { CsvExportButton } from "../../../components/CsvExportButton";
+import { Button } from "../../../ui/Button";
+import { Icon } from "../../../ui/icons";
 import { Select } from "../../../ui/Select";
 import { queryInput } from "../../../protocol/taskCatalog";
 import { renderCatalogKey } from "../../../presentation/messages";
@@ -22,6 +26,7 @@ import {
   worklistPath,
   worklistSelectionInput,
   reportDateFields,
+  type WorklistQuery,
 } from "../../../routing/worklistQuery";
 import { CaseSelectionRecovery } from "./CaseSelectionRecovery";
 import { navigate, routeRevisionSnapshot, subscribeRoute } from "../../../routing/navigation";
@@ -54,10 +59,13 @@ type ReportPosition = { cursor?: string; page: number; restart: number };
 type ReportProps = {
   selection: CaseSummarySelection;
   exportAvailable: boolean;
+  title: RefObject<HTMLHeadingElement | null>;
+  exportSlot: HTMLElement | null;
 };
 const ReportRead = ({
   selection,
   exportAvailable,
+  exportSlot,
   position: { cursor, page, restart },
   routeRevision,
   move,
@@ -142,24 +150,26 @@ const ReportRead = ({
 
   return (
     <>
+      {exportSlot === null
+        ? null
+        : createPortal(
+            <CsvExportButton
+              selection={{ query: apiEndpoints.caseSummary, selection }}
+              available={exportAvailable && exportAuthorized}
+              label="ui.exportReportCsv"
+            />,
+            exportSlot,
+          )}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement()}
       </p>
-      <CsvExportButton
-        selection={{ query: apiEndpoints.caseSummary, selection }}
-        available={exportAvailable && exportAuthorized}
-        label="ui.exportReportCsv"
-      />
       {content()}
       {navigation()}
     </>
   );
 };
 
-const Report = ({
-  title,
-  ...props
-}: ReportProps & { title: RefObject<HTMLHeadingElement | null> }) => {
+const Report = ({ title, ...props }: ReportProps) => {
   const [position, setPosition] = useState<ReportPosition>({ page: 1, restart: 0 });
   const routeRevision = useSyncExternalStore(subscribeRoute, routeRevisionSnapshot);
   const parked = useSettingsDetour()?.paused === true;
@@ -177,6 +187,7 @@ const Report = ({
     <ReportRead
       key={routeRevision}
       {...props}
+      title={title}
       position={position}
       routeRevision={routeRevision}
       move={move}
@@ -184,49 +195,50 @@ const Report = ({
   );
 };
 
-const ReportSelection = ({ selection }: { selection: CaseSummarySelection }) => {
+const ReportSelection = ({
+  selection,
+  change,
+}: {
+  selection: WorklistQuery;
+  change: (next: WorklistQuery) => void;
+}) => {
   const p = usePresentation();
-  const items = Object.entries({ view: "ALL", ...selection }).flatMap(([key, value]) => {
+  const items = Object.entries(selection).flatMap(([key, value]) => {
     const input = worklistSelectionInput(key);
     if (input === undefined) {
       return [];
     }
     const { vocabulary } = input;
-    const values = (Array.isArray(value) ? value : [value]).flatMap((atom) => {
+    return (Array.isArray(value) ? value : [value]).flatMap((atom) => {
       if (typeof atom !== "string" || atom === "") {
         return [];
       }
+      let display = reportDateFields.some((field) => field === key) ? p.date(atom) : atom;
       if (vocabulary !== null && isVocabulary(vocabulary) && isTerm(vocabulary, atom)) {
-        return [p.term(vocabulary, atom)];
+        display = p.term(vocabulary, atom);
       }
-      return [reportDateFields.some((field) => field === key) ? p.date(atom) : atom];
+      return [{ key, label: renderCatalogKey(p, input.labelId), atom, display }];
     });
-    return values.length === 0 ? [] : [{ key, label: renderCatalogKey(p, input.labelId), values }];
   });
-  return (
-    <section className="report-selection" aria-labelledby="report-selection-title">
-      <h2 id="report-selection-title">{p.text("ui.filters")}</h2>
-      <dl>
-        {items.map(({ key, label, values }) => (
-          <div key={key}>
-            <dt>{label}</dt>
-            <dd>
-              {values.length === 1 ? (
-                <bdi>{values[0]}</bdi>
-              ) : (
-                <ul>
-                  {values.map((value) => (
-                    <li key={value}>
-                      <bdi>{value}</bdi>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+  return items.length === 0 ? null : (
+    <ul className="report-selection" aria-label={p.text("ui.filters")}>
+      {items.map(({ key, label, atom, display }) => (
+        <li key={`${key}:${atom}`}>
+          <Button
+            variant="secondary"
+            aria-label={p.text("ui.clearFilter", { filter: label, value: display })}
+            onPress={(event) => {
+              change(clearWorklistFilter(selection, key, atom));
+              if (document.activeElement === event.target) {
+                document.getElementById("worklist-search")?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <span>{label}</span> <bdi>{display}</bdi> <Icon name="close" />
+          </Button>
+        </li>
+      ))}
+    </ul>
   );
 };
 
@@ -236,6 +248,7 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
   const requester = useRequesterContext();
   const { state } = useSessionContext();
   const title = useRef<HTMLHeadingElement>(null);
+  const [exportSlot, setExportSlot] = useState<HTMLSpanElement | null>(null);
   const [groupBy, setGroupBy] = useState<CaseSummarySelection["groupBy"]>();
   const [filters, setFilters] = useState(filter);
   const [search, setSearch] = useState(filter.text ?? "");
@@ -250,6 +263,10 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
   const worklist = worklistPath(filters);
   const casesPath = worklist === "/cases" ? worklistPath({ view: "ALL" }) : worklist;
 
+  const changeFilters = (next: WorklistQuery) => {
+    setFilters(next);
+    setSearch(next.text ?? "");
+  };
   return (
     <Page
       className="summary-band"
@@ -258,29 +275,29 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
       id="case-report-title"
       title={p.text("ui.caseReport")}
       headingRef={title}
-    >
-      <WorklistToolbar
-        query={filters}
-        search={search}
-        onSearch={setSearch}
-        onChange={(next) => {
-          setFilters(next);
-          setSearch(next.text ?? "");
-        }}
-        additionalFilters={
-          <>
-            <Select
-              label={p.text("input.caseView.label")}
-              value={filters.view ?? "ALL"}
-              options={queryInput(apiEndpoints.caseList, "input:caseView")
-                .choices.filter((value) => isTerm("caseView", value))
-                .map((value) => ({ value, label: p.term("caseView", value) }))}
-              onChange={(value) => {
-                if (isTerm("caseView", value)) {
-                  setFilters((prior) => ({ ...prior, view: value }));
-                }
-              }}
-            />
+      primaryAction={
+        <div className="toolbar-actions">
+          <a
+            href={casesPath}
+            onClick={(event) => {
+              followLink(event, () => {
+                navigate(casesPath);
+              });
+            }}
+          >
+            {p.text("label.cases")}
+          </a>
+          <span ref={setExportSlot} />
+        </div>
+      }
+      toolbar={
+        <WorklistToolbar
+          query={filters}
+          search={search}
+          onSearch={setSearch}
+          onChange={changeFilters}
+          allInDialog
+          additionalFilters={
             <Select
               label={renderCatalogKey(p, grouping.labelId)}
               options={options}
@@ -289,20 +306,11 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
                 setGroupBy(isTerm("caseGrouping", value) ? value : undefined);
               }}
             />
-          </>
-        }
-      />
-      <ReportSelection selection={selection} />
-      <a
-        href={casesPath}
-        onClick={(event) => {
-          followLink(event, () => {
-            navigate(casesPath);
-          });
-        }}
-      >
-        {p.text("label.cases")}
-      </a>
+          }
+          appliedFilters={<ReportSelection selection={filters} change={changeFilters} />}
+        />
+      }
+    >
       <Report
         key={JSON.stringify([
           requester?.subject.installationId,
@@ -310,9 +318,10 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
           state.epoch,
           selection,
         ])}
+        title={title}
         selection={selection}
         exportAvailable={exportAvailable}
-        title={title}
+        exportSlot={exportSlot}
       />
     </Page>
   );

@@ -28,8 +28,9 @@ primary cell. At viewports of 1280px and wider, worklists show secondary cells. 
 long claimant names and reminder descriptions and reserves room for larger status groups in wide
 tables. At 1440px and wider, the navigation column gives the workspace more room for status groups
 and external references. The case reference in a Cases row stays on one line. Medium dates remain selectable in
-linked rows and keep their ISO value in DATA. Chip lists wrap between chips in table rows. Card
-values flow in reading order.
+linked rows and keep their ISO value in DATA. Cases show the headline and first attention item,
+plus the count of further attention items. The list’s accessible name includes the full set.
+Other chip lists wrap between chips in table rows. Card values flow in reading order.
 A wrapped value and the value after it start their own lines. A card chip label wraps only when
 its full width exceeds the line. In cards, monetary values start
 at the inline edge, and rows with a menu reserve room for it at the inline end of the first line.

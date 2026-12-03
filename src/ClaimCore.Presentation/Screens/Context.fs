@@ -100,9 +100,7 @@ module ContextScreen =
                         "guidance"
                         "label.account"
                         Prominence.Primary
-                        (PresentedValue.Message(
-                            Vocabulary.messageKey RequesterKind.vocabulary state "meaning"
-                        ))
+                        (PresentedValue.Message(RequesterGuidance.meaningId state))
                  ]
                  @ details)
         ]
@@ -257,9 +255,7 @@ module ContextScreen =
                     "guidance"
                     "label.account"
                     Prominence.Secondary
-                    (PresentedValue.Message(
-                        Vocabulary.messageKey RequesterKind.vocabulary state "meaning"
-                    ))
+                    (PresentedValue.Message(RequesterGuidance.meaningId state))
             ]
             @ identity
 

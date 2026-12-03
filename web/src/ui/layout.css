@@ -371,13 +371,26 @@
       --chip-padding-inline: var(--space-1);
     }
 
+    .worklist .data-table td[data-column="headline"]:has(.chip-list[data-condensed]) {
+      inline-size: 25%;
+    }
+
+    .worklist .data-table .chip-list[data-condensed] {
+      --space-chip-list: var(--space-1);
+      --chip-list-wrap: nowrap;
+    }
+
+    .worklist .data-table .chip-list[data-condensed] .chip {
+      --chip-padding-inline: calc(var(--space-1) / 2);
+      --chip-white-space: nowrap;
+    }
+
     .worklist .data-table .actor-identity {
-      gap: var(--space-1);
+      --actor-identity-gap: var(--space-1);
     }
 
     .worklist .data-table .actor-identity .person-avatar {
-      inline-size: var(--space-5);
-      block-size: var(--space-5);
+      --person-avatar-size: var(--space-5);
     }
 
     .worklist .data-table td[data-column="caseReference"] .identifier-value {
@@ -388,12 +401,47 @@
       --measure-identifier: none;
     }
 
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 15%;
+    }
+
     .worklist .data-table td[data-column="claimants"] {
       --measure-text: 6rem;
     }
 
     .worklist .data-table td[data-column="nextReminder"] {
-      --measure-text: 7rem;
+      --measure-text: 8rem;
+    }
+  }
+
+  @media (80rem <= width < 90rem) {
+    .worklist .data-table {
+      --text-xs: 0.75rem;
+    }
+
+    .worklist .data-table td[data-column="headline"]:has(.chip-list[data-condensed]) {
+      inline-size: 23%;
+    }
+
+    .worklist .data-table .chip-list[data-condensed] {
+      --space-chip-list: calc(var(--space-1) / 2);
+    }
+
+    .worklist .data-table .chip-list[data-condensed] .chip {
+      --chip-padding-inline: calc(var(--space-1) / 4);
+    }
+
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 14%;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+      inline-size: 14%;
+      --measure-text: 8.5rem;
+    }
+
+    .worklist .data-table .actor-identity .person-avatar {
+      --person-avatar-size: var(--space-4);
     }
   }
 
@@ -427,12 +475,11 @@
     }
 
     .data-table .actor-identity {
-      gap: var(--space-1);
+      --actor-identity-gap: var(--space-1);
     }
 
     .data-table .actor-identity .person-avatar {
-      inline-size: var(--space-5);
-      block-size: var(--space-5);
+      --person-avatar-size: var(--space-5);
     }
   }
 

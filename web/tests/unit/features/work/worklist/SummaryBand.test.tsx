@@ -52,6 +52,36 @@ const summary: HumanDocument = {
   disclosure: "CURRENT",
 };
 afterEach(() => vi.unstubAllGlobals());
+it("removes a single applied report filter and keeps the remaining export selection", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn<typeof globalThis.fetch>()
+      .mockImplementation(() => Promise.resolve(response("case.summary", summary))),
+  );
+  const user = userEvent.setup();
+  render(<SummaryBand filter={{ view: "ALL", assignment: "ASSIGNED_TO_ME" }} />);
+
+  const view = await screen.findByRole("button", { name: "Clear Case view All" });
+  expect(screen.getAllByRole("button", { name: "Clear Case view All" })).toHaveLength(1);
+  expect(
+    screen.getByRole("combobox", { name: "Group by" }).closest(".worklist-toolbar"),
+  ).not.toBeNull();
+  const heading = screen.getByRole("heading", { name: "Case report" }).closest("header");
+  expect(heading?.querySelector("button")).toHaveTextContent("CSV");
+
+  await user.click(view);
+  await waitFor(() => {
+    expect(fetch).toHaveBeenLastCalledWith(
+      "/api/case.summary",
+      expect.objectContaining({
+        body: JSON.stringify({ assignment: "ASSIGNED_TO_ME", limit: 50 }),
+      }),
+    );
+  });
+  expect(screen.queryByRole("button", { name: "Clear Case view All" })).toBeNull();
+  expect(screen.getByRole("button", { name: /Clear .*Assigned to me/u })).toBeVisible();
+});
 it("renders independent maximum totals without rounding or single-amount bounds", async () => {
   vi.stubGlobal(
     "fetch",

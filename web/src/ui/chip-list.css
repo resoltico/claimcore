@@ -1,7 +1,7 @@
 @layer components {
   .chip-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: var(--chip-list-wrap, wrap);
     align-items: center;
     gap: var(--space-chip-list);
     margin: 0;

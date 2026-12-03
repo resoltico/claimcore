@@ -107,7 +107,10 @@ const JoinedCell = ({
         {baseChips === null || link !== undefined ? (
           linkedValue(link, value, timeZone)
         ) : (
-          <ChipList values={[...baseChips, ...joined.flatMap(({ chips }) => chips ?? [])]} />
+          <ChipList
+            values={[...baseChips, ...joined.flatMap(({ chips }) => chips ?? [])]}
+            condensed={joined.some(({ chips }) => chips !== null)}
+          />
         )}
       </div>
       {joined.map(({ source, item, chips }) =>

@@ -8,7 +8,14 @@ import { apiEndpoints, type CaseLinkedReceipt, type ServiceResponse } from "../a
 import { hasDocumentSubject, type RequesterDocument } from "../protocol/types";
 import { InlineNoteDraftProvider, InlineNoteRecovery } from "../features/case/InlineNoteDraft";
 import { LinkNavigationContext } from "../routing/LinkNavigationContext";
-import type { Link, TaskId, Region, Screen } from "@contracts/client";
+import type {
+  EndpointId,
+  Link,
+  RequestByEndpoint,
+  TaskId,
+  Region,
+  Screen,
+} from "@contracts/client";
 
 import type { OwnerScope } from "../protocol/ownerScope";
 import { isDisclosureRefused } from "../api/outcomes";
@@ -320,6 +327,46 @@ const useWorkspaceAccess = (route: Route) => {
   useInitialAllowedRoute(route, views, actorContext !== null);
   return { context, requester, actorContext, presentation, views, active, noViews };
 };
+const RouteReadNotice = <K extends EndpointId>({
+  endpoint,
+  input,
+}: {
+  endpoint: K;
+  input: RequestByEndpoint[K];
+}) => {
+  const p = usePresentation();
+  const { loading, message } = useEndpoint(endpoint, input);
+  if (loading) {
+    return <p role="status">{p.text("ui.loading")}</p>;
+  }
+  return message === null ? null : (
+    <div role="alert">
+      <NoticeView value={message} />
+    </div>
+  );
+};
+
+const RouteRefusal = ({ route }: { route: Route }) => {
+  switch (route.screen) {
+    case "disclosureTrail":
+      return <RouteReadNotice endpoint={apiEndpoints.disclosureTrail} input={{ limit: 1 }} />;
+    case "people":
+      return <RouteReadNotice endpoint={apiEndpoints.peopleList} input={{ limit: 1 }} />;
+    case "cases":
+      return <RouteReadNotice endpoint={apiEndpoints.caseList} input={{ view: "ALL", limit: 1 }} />;
+    case "caseReport":
+      return <RouteReadNotice endpoint={apiEndpoints.caseSummary} input={{ limit: 1 }} />;
+    case "reminders":
+      return <RouteReadNotice endpoint={apiEndpoints.reminderList} input={{ limit: 1 }} />;
+    default:
+      return (
+        <p role="alert">
+          <Message id="diagnostic.RESOURCE_UNAVAILABLE" />
+        </p>
+      );
+  }
+};
+
 const WorkspaceUnavailable = ({ route }: { route: Route }) => {
   const p = usePresentation();
   let title = p.text("label.cases");
@@ -338,9 +385,7 @@ const WorkspaceUnavailable = ({ route }: { route: Route }) => {
   useDocumentTitle(title);
   return (
     <Page id="workspace-unavailable-title" title={title}>
-      <p role="alert">
-        <Message id="diagnostic.RESOURCE_UNAVAILABLE" />
-      </p>
+      <RouteRefusal route={route} />
     </Page>
   );
 };

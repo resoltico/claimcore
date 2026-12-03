@@ -133,6 +133,10 @@
     "text": "Checking",
     "terms": []
   },
+  "ui.clearFilter": {
+    "text": "Clear {filter} {value}",
+    "terms": ["clear"]
+  },
   "ui.clearFilters": {
     "text": "Clear filters",
     "terms": ["clear"]

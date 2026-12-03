@@ -127,6 +127,11 @@
     "source": "7179ea0035fc",
     "machineMade": true
   },
+  "ui.clearFilter": {
+    "text": "Vaciar el filtro {filter} {value}",
+    "source": "f6cb8d220089",
+    "machineMade": true
+  },
   "ui.close": {
     "text": "Cerrar",
     "source": "7d9eb7acb13e"

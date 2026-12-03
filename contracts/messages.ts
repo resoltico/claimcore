@@ -1188,6 +1188,7 @@ export type MessageArgs = {
   "ui.checking": Readonly<Record<string, never>>;
   "ui.choiceNotOffered": Readonly<Record<string, never>>;
   "ui.clearCaseRestriction": Readonly<Record<string, never>>;
+  "ui.clearFilter": { readonly "filter": string; readonly "value": string };
   "ui.clearFilters": Readonly<Record<string, never>>;
   "ui.close": Readonly<Record<string, never>>;
   "ui.conflict.kept": Readonly<Record<string, never>>;
