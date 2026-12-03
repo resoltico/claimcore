@@ -35,7 +35,7 @@ module ReceiptScreen =
 
     let receiptReminderVersion (version: ReminderVersion) =
         section
-            "label.reminder"
+            "subject.REMINDER.label"
             ([
                 value
                     "id"

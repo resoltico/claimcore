@@ -31,7 +31,10 @@
       "signInIdentity"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.people.changeSignInIdentity.meaning": {
@@ -60,7 +63,10 @@
       "owner"
     ],
     "not": [
-      "register"
+      {
+        "term": "register",
+        "sense": "Verb for registering an account, rather than the noun for the records of the installation."
+      }
     ]
   },
   "diagnostic.IDENTITY_RESERVED": {
@@ -74,7 +80,10 @@
     "text": "Change at least one value.",
     "terms": [],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "notice.changesOwnSignInIdentity": {
@@ -93,7 +102,10 @@
       "case"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.case.close.label": {
@@ -124,9 +136,6 @@
     "text": "Record payment decision",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "task.case.decide.meaning": {
@@ -235,7 +244,10 @@
       "account"
     ],
     "not": [
-      "register"
+      {
+        "term": "register",
+        "sense": "Verb for registering an account, rather than the noun for the records of the installation."
+      }
     ]
   },
   "task.people.register.meaning": {
@@ -331,7 +343,10 @@
       "version"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.case.reopen.label": {
@@ -367,16 +382,16 @@
       "account"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.work.update.label": {
     "text": "Update case work",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "task.work.update.meaning": {
@@ -385,8 +400,10 @@
       "handlingSummary"
     ],
     "not": [
-      "change",
-      "summary"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.case.void.label": {
@@ -407,9 +424,6 @@
     "terms": [
       "paymentDecision",
       "withdraw"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "task.case.withdrawDecision.meaning": {
@@ -475,9 +489,6 @@
     "text": "Responsible person unavailable",
     "terms": [
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "attention.DUE_TODAY.label": {
@@ -511,9 +522,6 @@
     "text": "Record payment decisions",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "capability.MANAGE_ACCESS.label": {
@@ -526,9 +534,6 @@
     "text": "Manage case work",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "capability.READ_ACCESS.label": {
@@ -602,7 +607,10 @@
       "signInIdentity"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "diagnostic.ACTOR_ALREADY_REGISTERED": {
@@ -838,9 +846,6 @@
     "text": "Eligible responsible people",
     "terms": [
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "endpoint.case.parties.label": {
@@ -1011,9 +1016,6 @@
     "text": "Handling summary",
     "terms": [
       "handlingSummary"
-    ],
-    "not": [
-      "summary"
     ]
   },
   "field.incidentCountry.label": {
@@ -1066,9 +1068,6 @@
     "text": "Payment decision date",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "field.principal.issuer.label": {
@@ -1119,9 +1118,6 @@
     "text": "Responsible person",
     "terms": [
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "field.role.label": {
@@ -1142,9 +1138,6 @@
     "text": "Payment decision",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "group.payment.label": {
@@ -1164,7 +1157,7 @@
     ]
   },
   "headline.PAYABLE_COVERED.label": {
-    "text": "Payable covered",
+    "text": "Payment covered",
     "terms": [
       "paymentCoverage"
     ]
@@ -1282,9 +1275,6 @@
     "text": "Include inactive case work",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "input.lifecycle.label": {
@@ -1333,7 +1323,8 @@
   },
   "label.action": {
     "text": "Action",
-    "terms": []
+    "terms": [],
+    "context": "Generic action column heading, without the pending-reminder action sense."
   },
   "label.actionableCases": {
     "text": "Active open cases",
@@ -1470,9 +1461,6 @@
     "terms": [
       "case",
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "label.workChangedAt": {
@@ -1521,8 +1509,7 @@
   },
   "notice.accepted": {
     "text": "Change recorded ({operationId}).",
-    "terms": [],
-    "not": [
+    "terms": [
       "change"
     ]
   },
@@ -1664,27 +1651,18 @@
     "text": "Case handler",
     "terms": [
       "caseHandler"
-    ],
-    "not": [
-      "case"
     ]
   },
   "role.CASE_READER.label": {
     "text": "Case reader",
     "terms": [
       "caseReader"
-    ],
-    "not": [
-      "case"
     ]
   },
   "role.CASE_REGISTRAR.label": {
     "text": "Case registrar",
     "terms": [
       "caseRegistrar"
-    ],
-    "not": [
-      "case"
     ]
   },
   "role.DATA_STEWARD.label": {
@@ -1703,9 +1681,6 @@
     "text": "Payment recorder",
     "terms": [
       "paymentRecorder"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "scope.CASE.label": {
@@ -1752,9 +1727,6 @@
     "text": "Case work",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "timelineFilter.FACTS.label": {
@@ -1998,9 +1970,6 @@
     "terms": [
       "case",
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "disclosureKind.CASE_PARTIES.label": {
@@ -2104,9 +2073,6 @@
     "text": "Reminder digest",
     "terms": [
       "digest"
-    ],
-    "not": [
-      "reminder"
     ]
   },
   "disclosureKind.EXPORT.label": {
@@ -2253,12 +2219,9 @@
     "context": "A payment-decision milestone on the case outline."
   },
   "caseStage.PAID.label": {
-    "text": "Payment coverage confirmed",
+    "text": "Payment coverage",
     "terms": [
       "paymentCoverage"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "caseStage.CLOSED.label": {
@@ -2270,9 +2233,6 @@
     "text": "Responsible person filter",
     "terms": [
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "diagnostic.NOT_OFFERED": {
@@ -2363,12 +2323,6 @@
     "text": "Installation operator",
     "terms": [
       "installation"
-    ]
-  },
-  "label.reminder": {
-    "text": "Reminder",
-    "terms": [
-      "reminder"
     ]
   },
   "label.before": {
@@ -2648,7 +2602,10 @@
       "reminder"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "field.reminderAction.rule": {
@@ -2674,7 +2631,7 @@
     ]
   },
   "field.expectedWorkRevision.hint": {
-    "text": "Check the latest work details before changing them.",
+    "text": "Check the latest case work details before changing them.",
     "terms": [
       "work"
     ]
@@ -2760,9 +2717,6 @@
     "terms": [
       "case",
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "input.reminderView.rule": {
@@ -2840,10 +2794,13 @@
   "group.registration.hint": {
     "text": "Choose which details to change.",
     "terms": [],
+    "context": "Question about showing the registration fact group.",
     "not": [
-      "change"
-    ],
-    "context": "Question about showing the registration fact group."
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
+    ]
   },
   "group.decision.rule": {
     "text": "Keep the decision, update selected facts, or clear it. Amount and currency must be asserted together.",
@@ -2854,10 +2811,13 @@
   "group.decision.hint": {
     "text": "Choose which details to change.",
     "terms": [],
+    "context": "Question about showing the decision fact group.",
     "not": [
-      "change"
-    ],
-    "context": "Question about showing the decision fact group."
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
+    ]
   },
   "group.payment.rule": {
     "text": "Keep, replace, reaffirm or clear the recorded payment date. Reaffirmation retains the date; clearing it does not refund money.",
@@ -2869,10 +2829,13 @@
   "group.payment.hint": {
     "text": "Choose which details to change.",
     "terms": [],
+    "context": "Question about showing the payment fact group.",
     "not": [
-      "change"
-    ],
-    "context": "Question about showing the payment fact group."
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
+    ]
   },
   "diagnostic.CALENDAR_DATE_REQUIRED.gui": {
     "text": "Enter a real date.",
@@ -2924,9 +2887,6 @@
     "text": "Payment decision recorded.",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "task.case.reviseDecision.meaning": {
@@ -2935,17 +2895,16 @@
       "paymentDecision"
     ],
     "not": [
-      "change",
-      "payment"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.case.reviseDecision.done": {
     "text": "Payment decision changed.",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "task.case.withdrawDecision.done": {
@@ -2953,9 +2912,6 @@
     "terms": [
       "paymentDecision",
       "withdraw"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "task.case.recordPayment.done": {
@@ -3101,9 +3057,6 @@
     "text": "Case work updated.",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "task.reminder.create.done": {
@@ -3175,10 +3128,6 @@
     "text": "Record number",
     "terms": []
   },
-  "label.peopleHistory": {
-    "text": "Access history",
-    "terms": []
-  },
   "label.requestedName": {
     "text": "Name hint",
     "terms": []
@@ -3237,9 +3186,6 @@
     "text": "Product version",
     "terms": [
       "productVersion"
-    ],
-    "not": [
-      "version"
     ]
   },
   "label.businessDate": {
@@ -3280,7 +3226,8 @@
     "text": "Cases",
     "terms": [
       "case"
-    ]
+    ],
+    "context": "Name of the case-list view, independent of the workspace heading."
   },
   "view.PEOPLE.label": {
     "text": "Accounts and access",
@@ -3290,10 +3237,6 @@
   },
   "view.OPERATIONS.label": {
     "text": "Operations",
-    "terms": []
-  },
-  "label.requestDismissed": {
-    "text": "Access request dismissed.",
     "terms": []
   },
   "label.details": {
@@ -3379,7 +3322,8 @@
   },
   "label.stageCompleted": {
     "text": "Completed",
-    "terms": []
+    "terms": [],
+    "context": "Announcement of a reached progress stage, independent of reminder completion."
   },
   "label.stageDate": {
     "text": "Date",
@@ -3494,7 +3438,10 @@
       "case"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "timeline.event.responsibilityAssigned": {
@@ -3509,27 +3456,18 @@
     "text": "Case work updated",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "timeline.event.handlingSummaryAdded": {
     "text": "Handling summary added",
     "terms": [
       "handlingSummary"
-    ],
-    "not": [
-      "summary"
     ]
   },
   "timeline.event.handlingSummaryChanged": {
     "text": "Handling summary changed",
     "terms": [
       "handlingSummary"
-    ],
-    "not": [
-      "summary"
     ]
   },
   "timeline.event.handlingSummaryCleared": {
@@ -3537,9 +3475,6 @@
     "terms": [
       "clear",
       "handlingSummary"
-    ],
-    "not": [
-      "summary"
     ]
   },
   "timeline.event.reminderPlanned": {
@@ -3691,12 +3626,6 @@
       "change"
     ]
   },
-  "label.nextReminders": {
-    "text": "Next reminders",
-    "terms": [
-      "reminder"
-    ]
-  },
   "label.results": {
     "text": "Results",
     "terms": []
@@ -3781,7 +3710,8 @@
     "terms": [
       "payment",
       "remove"
-    ]
+    ],
+    "context": "Prompt read with an exact payment selector, rather than a task selection prompt."
   },
   "label.paymentDecisionAndPayments": {
     "text": "Payment decision and payments",
@@ -3804,7 +3734,8 @@
   },
   "label.paid": {
     "text": "Paid",
-    "terms": []
+    "terms": [],
+    "context": "Amount of money paid, as distinct from entry direction or case progress."
   },
   "label.remaining": {
     "text": "Remaining",
@@ -3818,27 +3749,6 @@
     "text": "Net paid {paid} of {payable}",
     "terms": []
   },
-  "label.noPaymentDue": {
-    "text": "No payment due",
-    "terms": [
-      "payment"
-    ]
-  },
-  "label.paymentCoverage": {
-    "text": "Payment coverage",
-    "terms": [
-      "paymentCoverage"
-    ],
-    "not": [
-      "payment"
-    ]
-  },
-  "label.payableCovered": {
-    "text": "Payable covered",
-    "terms": [
-      "paymentCoverage"
-    ]
-  },
   "label.paymentOverpayment": {
     "text": "Overpayment",
     "terms": []
@@ -3848,7 +3758,7 @@
     "terms": []
   },
   "label.settledWithoutCoverage": {
-    "text": "Settled outcome without a covered payable",
+    "text": "Settled outcome without payment coverage",
     "terms": [
       "paymentCoverage"
     ]
@@ -3904,7 +3814,10 @@
       "payment"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.note.remove.done": {
@@ -3990,7 +3903,8 @@
     "text": "Notes",
     "terms": [
       "note"
-    ]
+    ],
+    "context": "Count of notes, rather than the heading of a section."
   },
   "section.notes.label": {
     "text": "Notes",
@@ -4090,18 +4004,12 @@
     "text": "Choose a related case by reference or ID.",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "diagnostic.RELATED_CASE_REQUIRED.gui": {
     "text": "Choose a related case by reference or ID.",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ],
     "context": "Interactive prompt to choose the other case in a link."
   },
@@ -4142,9 +4050,6 @@
     "text": "Case work recorded",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "change.REMINDER.recorded": {
@@ -4302,9 +4207,6 @@
     "text": "Find and continue the case work that needs attention.",
     "terms": [
       "work"
-    ],
-    "not": [
-      "case"
     ]
   },
   "label.caseChangedWhileEditing": {
@@ -4348,7 +4250,10 @@
       "remove"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.case.correctPayment.done": {
@@ -4466,7 +4371,10 @@
       "party"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "task.party.update.done": {
@@ -4639,19 +4547,11 @@
       "party"
     ]
   },
-  "partyRole.CLAIMANT.short": {
-    "text": "Claimant",
-    "terms": []
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "A party making the claim.",
     "terms": [
       "party"
     ]
-  },
-  "partyRole.INSURER.short": {
-    "text": "Insurer",
-    "terms": []
   },
   "partyRole.INSURER.meaning": {
     "text": "A party providing insurance relevant to the claim.",
@@ -4659,20 +4559,12 @@
       "party"
     ]
   },
-  "partyRole.REPRESENTATIVE.short": {
-    "text": "Representative",
-    "terms": []
-  },
   "partyRole.REPRESENTATIVE.meaning": {
     "text": "A party acting on behalf of someone involved in the case.",
     "terms": [
       "case",
       "party"
     ]
-  },
-  "partyRole.OTHER.short": {
-    "text": "Other",
-    "terms": []
   },
   "partyRole.OTHER.meaning": {
     "text": "A party involved in the case in another role.",
@@ -4697,7 +4589,10 @@
       "party"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "field.expectedPartyRevision.rule": {
@@ -4712,15 +4607,7 @@
     "terms": [],
     "context": "Direction of one entry for an outgoing payment."
   },
-  "paymentDirection.PAID.shortLabel": {
-    "text": "Paid",
-    "terms": []
-  },
   "paymentDirection.RETURNED.label": {
-    "text": "Returned",
-    "terms": []
-  },
-  "paymentDirection.RETURNED.shortLabel": {
     "text": "Returned",
     "terms": []
   },
@@ -4790,7 +4677,8 @@
   },
   "diagnostic.PAYMENT_DIRECTION_FORMAT": {
     "text": "Choose Paid or Returned.",
-    "terms": []
+    "terms": [],
+    "context": "Refusal for an invalid payment direction, rather than guidance beneath the input."
   },
   "diagnostic.PAYMENT_TOTAL_RANGE": {
     "text": "This payment would put the currency total outside the exact range.",
@@ -4816,15 +4704,7 @@
     "text": "Settled",
     "terms": []
   },
-  "closureOutcome.SETTLED.shortLabel": {
-    "text": "Settled",
-    "terms": []
-  },
   "closureOutcome.DECLINED.label": {
-    "text": "Declined",
-    "terms": []
-  },
-  "closureOutcome.DECLINED.shortLabel": {
     "text": "Declined",
     "terms": []
   },
@@ -4834,17 +4714,7 @@
       "withdraw"
     ]
   },
-  "closureOutcome.WITHDRAWN.shortLabel": {
-    "text": "Withdrawn",
-    "terms": [
-      "withdraw"
-    ]
-  },
   "closureOutcome.DUPLICATE.label": {
-    "text": "Duplicate",
-    "terms": []
-  },
-  "closureOutcome.DUPLICATE.shortLabel": {
     "text": "Duplicate",
     "terms": []
   },
@@ -4852,10 +4722,6 @@
     "text": "Other",
     "terms": [],
     "context": "Catch-all category describing the reason for closing."
-  },
-  "closureOutcome.OTHER.shortLabel": {
-    "text": "Other",
-    "terms": []
   },
   "closureOutcome.SETTLED.meaning": {
     "text": "Handling ended with a settlement.",
@@ -4883,7 +4749,8 @@
   },
   "field.outcome.label": {
     "text": "Outcome",
-    "terms": []
+    "terms": [],
+    "context": "The declared closure outcome of a case."
   },
   "field.outcome.hint": {
     "text": "Choose why handling ended.",
@@ -4931,9 +4798,6 @@
     "text": "Add related case",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "task.link.add.meaning": {
@@ -4946,9 +4810,6 @@
     "text": "Related case linked.",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "task.link.add.consequence": {
@@ -4962,9 +4823,6 @@
     "terms": [
       "relatedCase",
       "remove"
-    ],
-    "not": [
-      "case"
     ]
   },
   "task.link.remove.meaning": {
@@ -4979,9 +4837,6 @@
     "terms": [
       "relatedCase",
       "remove"
-    ],
-    "not": [
-      "case"
     ]
   },
   "task.link.remove.consequence": {
@@ -4994,18 +4849,12 @@
     "text": "Related case link",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "change.LINK.recorded": {
     "text": "Related cases changed",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "field.linkId.label": {
@@ -5026,18 +4875,12 @@
     "text": "Related case",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "field.relatedCaseReference.label": {
     "text": "Related case reference",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "field.relatedCaseReference.rule": {
@@ -5050,18 +4893,12 @@
     "text": "Enter a reference or use the related case ID field.",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "field.relatedCaseId.label": {
     "text": "Related case ID",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "field.relatedCaseId.rule": {
@@ -5090,9 +4927,6 @@
     "text": "Related cases",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "section.relatedCases.outgoing": {
@@ -5111,9 +4945,6 @@
     "text": "Related case unavailable",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "label.readableIncomingLinks": {
@@ -5124,9 +4955,6 @@
     "text": "Select an existing related case link.",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "diagnostic.SELF_LINK": {
@@ -5158,21 +4986,11 @@
       "followUp"
     ]
   },
-  "reminderKind.FOLLOW_UP.shortLabel": {
-    "text": "Follow-up",
-    "terms": [
-      "followUp"
-    ]
-  },
   "reminderKind.FOLLOW_UP.description": {
     "text": "An action to follow up on.",
     "terms": []
   },
   "reminderKind.DEADLINE.label": {
-    "text": "Deadline",
-    "terms": []
-  },
-  "reminderKind.DEADLINE.shortLabel": {
     "text": "Deadline",
     "terms": []
   },
@@ -5185,10 +5003,6 @@
     "terms": [],
     "context": "Timing of an individual pending deadline."
   },
-  "deadlineOutcome.OVERDUE.shortLabel": {
-    "text": "Overdue",
-    "terms": []
-  },
   "deadlineOutcome.OVERDUE.description": {
     "text": "The due date has passed and the deadline is still pending.",
     "terms": []
@@ -5197,19 +5011,11 @@
     "text": "Met",
     "terms": []
   },
-  "deadlineOutcome.MET.shortLabel": {
-    "text": "Met",
-    "terms": []
-  },
   "deadlineOutcome.MET.description": {
     "text": "The action was completed by its due date.",
     "terms": []
   },
   "deadlineOutcome.MISSED.label": {
-    "text": "Missed",
-    "terms": []
-  },
-  "deadlineOutcome.MISSED.shortLabel": {
     "text": "Missed",
     "terms": []
   },
@@ -5224,12 +5030,6 @@
     ],
     "context": "Outcome classification for a cancelled deadline."
   },
-  "deadlineOutcome.CANCELLED.shortLabel": {
-    "text": "Cancelled",
-    "terms": [
-      "cancel"
-    ]
-  },
   "deadlineOutcome.CANCELLED.description": {
     "text": "The deadline was cancelled.",
     "terms": [
@@ -5237,10 +5037,6 @@
     ]
   },
   "attention.DEADLINE_OVERDUE.label": {
-    "text": "Overdue deadline",
-    "terms": []
-  },
-  "attention.DEADLINE_OVERDUE.shortLabel": {
     "text": "Overdue deadline",
     "terms": []
   },
@@ -5297,10 +5093,6 @@
       "reminder"
     ]
   },
-  "label.deadlineOutcome": {
-    "text": "Deadline outcome",
-    "terms": []
-  },
   "input.deadlineOutcome.label": {
     "text": "Deadline outcome",
     "terms": []
@@ -5315,19 +5107,11 @@
       "case"
     ]
   },
-  "caseGrouping.REGISTERED_MONTH.short": {
-    "text": "Registered month",
-    "terms": []
-  },
   "caseGrouping.RECEIVED_MONTH.meaning": {
     "text": "Group by the month of the received date.",
     "terms": [
       "receivedDate"
     ]
-  },
-  "caseGrouping.RECEIVED_MONTH.short": {
-    "text": "Received month",
-    "terms": []
   },
   "caseGrouping.CLOSED_MONTH.meaning": {
     "text": "Cases grouped by the month of closing.",
@@ -5335,37 +5119,17 @@
       "case"
     ]
   },
-  "caseGrouping.CLOSED_MONTH.short": {
-    "text": "Closed month",
-    "terms": []
-  },
   "caseGrouping.OUTCOME.meaning": {
     "text": "Cases grouped by the recorded reason for closing.",
     "terms": [
       "case"
     ]
   },
-  "caseGrouping.OUTCOME.short": {
-    "text": "Closure outcome",
-    "terms": []
-  },
   "caseGrouping.RESPONSIBLE.meaning": {
     "text": "Cases grouped by the responsible person.",
     "terms": [
       "case",
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
-    ]
-  },
-  "caseGrouping.RESPONSIBLE.short": {
-    "text": "Responsible person",
-    "terms": [
-      "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
   },
   "caseGrouping.DAYS_OPEN.meaning": {
@@ -5374,20 +5138,11 @@
       "case"
     ]
   },
-  "caseGrouping.DAYS_OPEN.short": {
-    "text": "Days open",
-    "terms": []
-  },
   "missingCaseGroup.NOT_RECORDED.meaning": {
     "text": "The received date was never recorded.",
     "terms": [
       "receivedDate"
     ]
-  },
-  "missingCaseGroup.NOT_RECORDED.short": {
-    "text": "Not recorded",
-    "terms": [],
-    "context": "Short table-cell heading for the group with no recorded value."
   },
   "missingCaseGroup.NOT_CLOSED.meaning": {
     "text": "The case has no current closure.",
@@ -5395,43 +5150,12 @@
       "case"
     ]
   },
-  "missingCaseGroup.NOT_CLOSED.short": {
-    "text": "Not closed",
-    "terms": []
-  },
   "missingCaseGroup.UNASSIGNED.meaning": {
     "text": "The case has no responsible person.",
     "terms": [
       "case",
       "responsiblePerson"
-    ],
-    "not": [
-      "person"
     ]
-  },
-  "missingCaseGroup.UNASSIGNED.short": {
-    "text": "Unassigned",
-    "terms": []
-  },
-  "daysOpenBand.0-30.short": {
-    "text": "0–30 days",
-    "terms": []
-  },
-  "daysOpenBand.31-90.short": {
-    "text": "31–90 days",
-    "terms": []
-  },
-  "daysOpenBand.91-180.short": {
-    "text": "91–180 days",
-    "terms": []
-  },
-  "daysOpenBand.181-365.short": {
-    "text": "181–365 days",
-    "terms": []
-  },
-  "daysOpenBand.366+.short": {
-    "text": "366 or more days",
-    "terms": []
   },
   "daysOpenBand.0-30.meaning": {
     "text": "Cases open for 0–30 days.",
@@ -5524,7 +5248,8 @@
   },
   "missingCaseGroup.NOT_RECORDED.label": {
     "text": "Not recorded",
-    "terms": []
+    "terms": [],
+    "context": "Report grouping bucket for a missing group value."
   },
   "missingCaseGroup.NOT_CLOSED.label": {
     "text": "Not closed",
@@ -5596,9 +5321,6 @@
     "text": "Daily reminder digest ({count})",
     "terms": [
       "digest"
-    ],
-    "not": [
-      "reminder"
     ]
   },
   "digest.link": {
@@ -5641,9 +5363,6 @@
     "text": "Enter the address for the daily reminder digest.",
     "terms": [
       "digest"
-    ],
-    "not": [
-      "reminder"
     ]
   },
   "field.profile.digestEmail.rule": {
@@ -5662,24 +5381,12 @@
     "text": "Overdue deadlines — {count}",
     "terms": []
   },
-  "digestCount.OVERDUE_DEADLINES.short": {
-    "text": "Overdue deadlines",
-    "terms": []
-  },
   "digestCount.DEADLINES_DUE_TODAY.line": {
     "text": "Deadlines due today — {count}",
     "terms": []
   },
-  "digestCount.DEADLINES_DUE_TODAY.short": {
-    "text": "Deadlines due today",
-    "terms": []
-  },
   "digestCount.UPCOMING_DEADLINES.line": {
     "text": "Upcoming deadlines — {count}",
-    "terms": []
-  },
-  "digestCount.UPCOMING_DEADLINES.short": {
-    "text": "Upcoming deadlines",
     "terms": []
   },
   "digestCount.OVERDUE_FOLLOW_UPS.line": {
@@ -5688,20 +5395,8 @@
       "followUp"
     ]
   },
-  "digestCount.OVERDUE_FOLLOW_UPS.short": {
-    "text": "Overdue follow-ups",
-    "terms": [
-      "followUp"
-    ]
-  },
   "digestCount.FOLLOW_UPS_DUE_TODAY.line": {
     "text": "Follow-ups due today — {count}",
-    "terms": [
-      "followUp"
-    ]
-  },
-  "digestCount.FOLLOW_UPS_DUE_TODAY.short": {
-    "text": "Follow-ups due today",
     "terms": [
       "followUp"
     ]
@@ -5969,14 +5664,16 @@
     "text": "Add party",
     "terms": [
       "party"
-    ]
+    ],
+    "context": "Add a draft row for a party during registration."
   },
   "collection.parties.remove": {
     "text": "Remove party",
     "terms": [
       "party",
       "remove"
-    ]
+    ],
+    "context": "Remove an unsubmitted party row from the draft."
   },
   "empty.nextReminders": {
     "text": "No pending reminders for this case.",
@@ -5986,7 +5683,7 @@
     ]
   },
   "empty.work": {
-    "text": "No work details recorded.",
+    "text": "No case work details recorded.",
     "terms": [
       "work"
     ]
@@ -5997,8 +5694,10 @@
       "paymentDecision"
     ],
     "not": [
-      "change",
-      "payment"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "collection.peopleGrants.item": {
@@ -6031,9 +5730,6 @@
     "text": "No related cases.",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "empty.activity": {
@@ -6062,10 +5758,6 @@
   },
   "notice.signedOutTitle": {
     "text": "You signed out",
-    "terms": []
-  },
-  "label.signInAgain": {
-    "text": "Sign in again",
     "terms": []
   },
   "notice.signInIncomplete": {
@@ -6278,16 +5970,16 @@
     "text": "Change decision",
     "terms": [],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "empty.paymentDecision": {
     "text": "No payment decision yet",
     "terms": [
       "paymentDecision"
-    ],
-    "not": [
-      "payment"
     ]
   },
   "label.count.payments.zero": {
@@ -6476,15 +6168,6 @@
     "terms": [],
     "context": "Used for the other plural category in the display language."
   },
-  "label.paymentDecision": {
-    "text": "Payment decision",
-    "terms": [
-      "paymentDecision"
-    ],
-    "not": [
-      "payment"
-    ]
-  },
   "label.useAccountId": {
     "text": "Use account ID {id}",
     "terms": [
@@ -6547,35 +6230,11 @@
     "text": "Accepted by the relay",
     "terms": []
   },
-  "digestOutcome.RELAY_ACCEPTED.description": {
-    "text": "Accepted by the relay",
-    "terms": []
-  },
-  "digestOutcome.RELAY_ACCEPTED.shortLabel": {
-    "text": "Accepted by the relay",
-    "terms": []
-  },
   "digestOutcome.FAILED_BEFORE_ACCEPTANCE.label": {
     "text": "Failed before relay acceptance",
     "terms": []
   },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.description": {
-    "text": "Failed before relay acceptance",
-    "terms": []
-  },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.shortLabel": {
-    "text": "Failed before relay acceptance",
-    "terms": []
-  },
   "digestOutcome.UNKNOWN.label": {
-    "text": "Relay acceptance unknown",
-    "terms": []
-  },
-  "digestOutcome.UNKNOWN.description": {
-    "text": "Relay acceptance unknown",
-    "terms": []
-  },
-  "digestOutcome.UNKNOWN.shortLabel": {
     "text": "Relay acceptance unknown",
     "terms": []
   },
@@ -6635,7 +6294,10 @@
       "register"
     ],
     "not": [
-      "change"
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
     ]
   },
   "label.review.exactInstruction": {
@@ -6684,7 +6346,8 @@
   },
   "label.review.accessAvailable": {
     "text": "Available",
-    "terms": []
+    "terms": [],
+    "context": "Access remains available after the proposed access change in the review."
   },
   "label.review.accessUnavailable": {
     "text": "Unavailable",
@@ -6747,5 +6410,8 @@
     "text": "Policy number and insurer claim reference",
     "terms": []
   },
-  "label.workArea": {"text": "Work area", "terms": []}
+  "label.workArea": {
+    "text": "Work area",
+    "terms": []
+  }
 }

@@ -697,7 +697,7 @@ let tests =
 
                         let decision =
                             table.Sections
-                            |> List.find (fun section -> section.TitleId = "label.paymentDecision")
+                            |> List.find (fun section -> section.TitleId = "group.decision.label")
 
                         Expect.equal
                             decision.EmptyMessageId

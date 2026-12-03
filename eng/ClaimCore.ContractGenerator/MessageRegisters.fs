@@ -10,19 +10,27 @@ open ClaimCore.Presentation
 module MessageRegisters =
     let verifyVocabulary () =
         let root = AuthoredMessages.root ()
-        let start = Diagnostics.ProcessStartInfo("python3")
-        start.UseShellExecute <- false
-        start.WorkingDirectory <- root
-        start.ArgumentList.Add(IO.Path.Combine(root, "eng", "check_vocabulary.py"))
-        start.ArgumentList.Add root
 
-        for concept in Concept.all do
-            start.ArgumentList.Add "--concept"
-            start.ArgumentList.Add(Concept.token concept)
+        let source =
+            IO.File.ReadAllBytes(
+                IO.Path.Combine(root, "src/ClaimCore.Presentation/Messages/concepts.json")
+            )
 
-        use check = Diagnostics.Process.Start start |> nonNull
-        check.WaitForExit()
-        check.ExitCode = 0
+        let glossary = IO.File.ReadAllLines(IO.Path.Combine(root, "docs/glossary.md"))
+
+        let errors =
+            VocabularyValidation.verify
+                (Concept.all |> List.map Concept.token |> Set.ofList)
+                LocalizationPolicy.languages
+                source
+                glossary
+                (AuthoredMessages.english ())
+                (AuthoredMessages.texts ())
+
+        for error in errors do
+            eprintfn "Vocabulary: %s" error
+
+        errors.IsEmpty
 
     let private sentences text =
         Regex.Split(text, @"[.!?؟]+")

@@ -37,8 +37,9 @@
     "machineMade": true
   },
   "ui.caseSelectionRepairField": {
-    "text": "صحّح الحقل أو امسحه لاستخدام عوامل التصفية المتبقية.",
-    "source": "88617dde254e"
+    "text": "صحّح الحقل أو أفرغه لاستخدام عوامل التصفية المتبقية.",
+    "source": "88617dde254e",
+    "machineMade": true
   },
   "ui.caseSelectionChooseValue": {
     "text": "اختر قيمة واحدة للاحتفاظ بها. عدّلها إذا لزم الأمر، ثم طبّق التصحيح.",
@@ -49,8 +50,9 @@
     "source": "deb2eb9c3eb2"
   },
   "ui.caseSelectionClear": {
-    "text": "مسح الحقل",
-    "source": "bbb79ede605b"
+    "text": "إفراغ الحقل",
+    "source": "bbb79ede605b",
+    "machineMade": true
   },
   "ui.reportingDates": {
     "text": "تواريخ التقرير",
@@ -133,8 +135,9 @@
     "source": "0dfe1d63c9d8"
   },
   "ui.clearFilters": {
-    "text": "مسح عوامل التصفية",
-    "source": "7179ea0035fc"
+    "text": "إفراغ عوامل التصفية",
+    "source": "7179ea0035fc",
+    "machineMade": true
   },
   "ui.close": {
     "text": "إغلاق",
@@ -212,7 +215,7 @@
     "source": "ad65deea3ecb"
   },
   "ui.editSummary": {
-    "text": "تعديل خلاصة معالجة الملف",
+    "text": "تعديل ملخص المعالجة",
     "source": "732bb0a64015",
     "machineMade": true
   },
@@ -611,7 +614,7 @@
     "source": "e3c4b2089bc4"
   },
   "ui.clearCaseRestriction": {
-    "text": "امسح قيد الملف",
+    "text": "إفراغ قيد الملف",
     "source": "76ab14deda9c",
     "machineMade": true
   },
@@ -852,7 +855,10 @@
     "source": "a137f17a19a0",
     "machineMade": true
   },
-  "ui.nextPage": { "text": "الصفحة التالية", "source": "c08ac736a5e2" },
+  "ui.nextPage": {
+    "text": "الصفحة التالية",
+    "source": "c08ac736a5e2"
+  },
   "ui.titleWithContext": {
     "text": "{title} {separator} {context}",
     "source": "e596277a5977",

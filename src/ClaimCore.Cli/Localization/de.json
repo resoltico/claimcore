@@ -106,7 +106,7 @@
     "source": "9c665f4a25ff"
   },
   "cli.family.reminder": {
-    "text": "Nächste Wiedervorlagen und Folgeaufgaben",
+    "text": "Nächste Wiedervorlagen und Folgemaßnahmen",
     "source": "15a57eaa58a6",
     "machineMade": true
   },
@@ -440,8 +440,9 @@
     "source": "8eb8f1a7c97c"
   },
   "cli.family.link": {
-    "text": "Fallverknüpfungen",
-    "source": "99bba925fcb4"
+    "text": "Verknüpfte Fälle",
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "Verwenden Sie für {flag} eine UUID ungleich null mit Bindestrichen.",

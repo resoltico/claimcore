@@ -441,7 +441,8 @@
   },
   "cli.family.link": {
     "text": "관련 청구 건 연결",
-    "source": "99bba925fcb4"
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "{flag}에는 0이 아닌 하이픈 포함 UUID를 사용하세요.",

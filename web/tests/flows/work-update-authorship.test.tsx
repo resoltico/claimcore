@@ -70,7 +70,7 @@ const readable = caseDocumentInput(
       },
       {
         role: "NEXT_REMINDERS",
-        titleId: "label.nextReminders",
+        titleId: "label.reminders",
         content: {
           kind: "TABLE",
           columns: [

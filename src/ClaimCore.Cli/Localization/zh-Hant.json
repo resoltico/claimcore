@@ -383,12 +383,14 @@
     "source": "5b8f17a04e98"
   },
   "cli.next.askAccess": {
-    "text": "請聯絡所有者檢查您的存取權限。",
-    "source": "a18257b39d89"
+    "text": "請聯絡擁有者檢查您的存取權限。",
+    "source": "a18257b39d89",
+    "machineMade": true
   },
   "cli.next.askRoles": {
-    "text": "請聯絡所有者授予 {roles} 角色。",
-    "source": "1519ea1bb543"
+    "text": "請聯絡擁有者授予 {roles} 角色。",
+    "source": "1519ea1bb543",
+    "machineMade": true
   },
   "cli.next.reviewLatest": {
     "text": "請先查閱最新記錄並審閱更改，再重試。",
@@ -439,8 +441,9 @@
     "source": "8eb8f1a7c97c"
   },
   "cli.family.link": {
-    "text": "關聯案件",
-    "source": "99bba925fcb4"
+    "text": "相關案件",
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "請為 {flag} 使用帶連字號的非零 UUID。",

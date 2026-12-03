@@ -114,7 +114,12 @@
   "ui.changeResponsible": {
     "text": "Change",
     "terms": [],
-    "not": ["change"]
+    "not": [
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
+    ]
   },
   "ui.checkOutcome": {
     "text": "Check status",
@@ -187,7 +192,12 @@
   "ui.discardAndChange": {
     "text": "Discard and change action",
     "terms": [],
-    "not": ["change"]
+    "not": [
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
+    ]
   },
   "ui.discardAndLeave": {
     "text": "Discard and leave",
@@ -207,8 +217,7 @@
   },
   "ui.editSummary": {
     "text": "Edit handling summary",
-    "terms": ["handlingSummary"],
-    "not": ["summary"]
+    "terms": ["handlingSummary"]
   },
   "ui.enterDetails": {
     "text": "Enter details",
@@ -332,7 +341,8 @@
   },
   "ui.operationLookup": {
     "text": "Operation lookup",
-    "terms": []
+    "terms": [],
+    "context": "Browser navigation control to look up an operation result."
   },
   "ui.operationUnresolved": {
     "text": "Not confirmed yet.",
@@ -465,7 +475,12 @@
   "ui.settingsIntroduction": {
     "text": "These preferences apply to this browser. They never change recorded values.",
     "terms": [],
-    "not": ["change"]
+    "not": [
+      {
+        "term": "change",
+        "sense": "Verb asking the user to alter a value or describing alteration, rather than the noun for a recorded change."
+      }
+    ]
   },
   "ui.shell.businessDateChanged": {
     "text": "The business date is now {date}. Refresh to update due dates.",
@@ -670,7 +685,12 @@
   "ui.legalThirdParty": {
     "text": "Third-party notices",
     "terms": [],
-    "not": ["party"]
+    "not": [
+      {
+        "term": "party",
+        "sense": "Part of the legal term third-party, meaning an external software supplier."
+      }
+    ]
   },
   "ui.legalCommercial": {
     "text": "Commercial terms",
@@ -714,7 +734,8 @@
   },
   "ui.export": {
     "text": "Export",
-    "terms": []
+    "terms": [],
+    "context": "Verb on a control that exports the current selection."
   },
   "ui.refreshFailed": {
     "text": "Couldn’t refresh",
@@ -821,5 +842,8 @@
     "terms": [],
     "context": "Advancing a previewed PDF document"
   },
-  "ui.titleWithContext": { "text": "{title} {separator} {context}", "terms": [] }
+  "ui.titleWithContext": {
+    "text": "{title} {separator} {context}",
+    "terms": []
+  }
 }

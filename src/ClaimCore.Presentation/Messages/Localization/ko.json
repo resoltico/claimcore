@@ -118,7 +118,7 @@
     "source": "29b338cac964"
   },
   "task.case.erase.meaning": {
-    "text": "운영 등록부에서 청구 건의 비공개 세부 정보와 관련 청구 건 링크 대상 및 메모를 영구 삭제합니다. 청구 건 ID, 참조번호 및 변경 기록은 남습니다. 다른 곳에 보관된 사본에는 영향을 주지 않습니다.",
+    "text": "운영 등록부에서 청구 건의 비공개 세부 정보와 관련 청구 건 링크 대상 및 메모를 영구 삭제합니다. 청구 건 ID, 참조번호 및 변경 기록은 남습니다. 다른 곳에 보관된 복사본에는 영향을 주지 않습니다.",
     "source": "dcda559d78d8",
     "machineMade": true
   },
@@ -127,7 +127,7 @@
     "source": "55056e69d504"
   },
   "task.people.eraseProfile.meaning": {
-    "text": "이 계정의 저장된 이름과 연락처를 영구 삭제합니다. 로그인 신원, 역할 및 기록된 업무는 유지됩니다. 이전 변경에는 ‘이전 계정’으로 표시됩니다.",
+    "text": "이 계정의 저장된 이름과 연락처를 영구 삭제합니다. 로그인 식별 정보, 역할 및 기록된 업무는 유지됩니다. 이전 변경에는 ‘이전 계정’으로 표시됩니다.",
     "source": "4da51952f1fb",
     "machineMade": true
   },
@@ -842,8 +842,8 @@
     "machineMade": true
   },
   "headline.PAYABLE_COVERED.label": {
-    "text": "지급 예정액 충족",
-    "source": "78b970f674e0",
+    "text": "지급액 충당 완료",
+    "source": "fcc6b387f771",
     "machineMade": true
   },
   "host.ANTIFORGERY_REJECTED": {
@@ -1191,8 +1191,9 @@
     "source": "dd819b1da73e"
   },
   "principalKind.HUMAN.label": {
-    "text": "사람",
-    "source": "6007db63e18e"
+    "text": "사용자",
+    "source": "6007db63e18e",
+    "machineMade": true
   },
   "principalKind.SERVICE.label": {
     "text": "서비스 계정",
@@ -1239,16 +1240,19 @@
     "source": "465b5967e292"
   },
   "role.CASE_HANDLER.label": {
-    "text": "청구 건 처리 담당자",
-    "source": "0bf2c330a44f"
+    "text": "청구 건 담당자",
+    "source": "0bf2c330a44f",
+    "machineMade": true
   },
   "role.CASE_READER.label": {
-    "text": "청구 건 조회자",
-    "source": "dcad0afd58ac"
+    "text": "청구 건 열람자",
+    "source": "dcad0afd58ac",
+    "machineMade": true
   },
   "role.CASE_REGISTRAR.label": {
-    "text": "청구 건 등록 담당자",
-    "source": "36159b333d10"
+    "text": "청구 건 등록자",
+    "source": "36159b333d10",
+    "machineMade": true
   },
   "role.DATA_STEWARD.label": {
     "text": "데이터 관리자",
@@ -1259,8 +1263,9 @@
     "source": "4b1b8aa3608a"
   },
   "role.PAYMENT_RECORDER.label": {
-    "text": "지급 기록 담당자",
-    "source": "700b2825d9eb"
+    "text": "지급 기록자",
+    "source": "700b2825d9eb",
+    "machineMade": true
   },
   "scope.CASE.label": {
     "text": "단일 청구 건",
@@ -1552,8 +1557,8 @@
     "source": "30ba702eee51"
   },
   "caseStage.PAID.label": {
-    "text": "지급 충당 확인",
-    "source": "ff1859357bb3",
+    "text": "지급액 충당",
+    "source": "6be717107bb3",
     "machineMade": true
   },
   "caseStage.CLOSED.label": {
@@ -1643,11 +1648,6 @@
   "label.recordedBy": {
     "text": "기록자",
     "source": "cebc8d0d5452"
-  },
-  "label.reminder": {
-    "text": "알림",
-    "source": "31757bbfa17e",
-    "machineMade": true
   },
   "label.before": {
     "text": "변경 전",
@@ -1890,8 +1890,9 @@
     "machineMade": true
   },
   "field.expectedWorkRevision.hint": {
-    "text": "변경하기 전에 최신 업무 내역을 확인하세요.",
-    "source": "bca0fe53b07f"
+    "text": "변경하기 전에 최신 청구 건 업무 내역을 확인하세요.",
+    "source": "c027907e839b",
+    "machineMade": true
   },
   "field.expectedReminderRevision.rule": {
     "text": "검토한 바로 그 알림의 양수 버전을 사용하세요. 다른 알림에는 별도의 버전이 있습니다.",
@@ -2108,7 +2109,7 @@
     "source": "c808ff2c3abd"
   },
   "task.case.erase.consequence": {
-    "text": "운영 등록부에서 비공개 세부 정보, 첨부 파일, 관련 청구 건 링크 대상과 메모를 영구 삭제합니다. 청구 건 ID, 참조번호 및 변경 기록은 남습니다. 다른 곳에 보관된 사본에는 영향을 주지 않습니다.",
+    "text": "운영 등록부에서 비공개 세부 정보, 첨부 파일, 관련 청구 건 링크 대상과 메모를 영구 삭제합니다. 청구 건 ID, 참조번호 및 변경 기록은 남습니다. 다른 곳에 보관된 복사본에는 영향을 주지 않습니다.",
     "source": "f321e6898ede",
     "machineMade": true
   },
@@ -2224,10 +2225,6 @@
     "text": "기록 번호",
     "source": "262fca96392a"
   },
-  "label.peopleHistory": {
-    "text": "접근 권한 이력",
-    "source": "29e9d0964e33"
-  },
   "label.requestedName": {
     "text": "이름 참고 정보",
     "source": "741265bd9824"
@@ -2328,10 +2325,6 @@
   "view.OPERATIONS.label": {
     "text": "작업 목록",
     "source": "358cc201f87d"
-  },
-  "label.requestDismissed": {
-    "text": "접근 요청이 닫혔습니다.",
-    "source": "5dcca45467bc"
   },
   "label.details": {
     "text": "상세 정보",
@@ -2641,11 +2634,6 @@
   "label.operationNotAccepted": {
     "text": "이 변경은 기록되지 않았습니다.",
     "source": "2b5a10b7c7ee"
-  },
-  "label.nextReminders": {
-    "text": "다음 알림",
-    "source": "6a7eb7faae62",
-    "machineMade": true
   },
   "label.results": {
     "text": "결과",
@@ -3058,7 +3046,7 @@
     "source": "480d7f933767"
   },
   "task.case.correctPayment.meaning": {
-    "text": "지급 기록에서 선택한 항목을 변경합니다. 생략한 항목은 유지되며, 제거된 원래 수취인도 유지할 수 있습니다. 참조나 수취인을 지우려면 명시적으로 선택하세요. 기록 확인서에는 두 기록이 모두 표시됩니다.",
+    "text": "지급 기록에서 선택한 항목을 변경합니다. 생략한 항목은 유지되며, 제거된 원래 수취인도 유지할 수 있습니다. 참조나 수취인을 비우려면 명시적으로 선택하세요. 기록 확인서에는 두 기록이 모두 표시됩니다.",
     "source": "cc5e912ffeda",
     "machineMade": true
   },
@@ -3278,33 +3266,17 @@
     "text": "당사자 변경 사항을 기록했습니다",
     "source": "c7a2307e491a"
   },
-  "partyRole.CLAIMANT.short": {
-    "text": "청구인",
-    "source": "d64f853383af"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "청구를 제기하는 당사자입니다.",
     "source": "108eafc68665"
-  },
-  "partyRole.INSURER.short": {
-    "text": "보험사",
-    "source": "949b10334d29"
   },
   "partyRole.INSURER.meaning": {
     "text": "청구와 관련된 보험을 제공하는 당사자입니다.",
     "source": "38237f8ce797"
   },
-  "partyRole.REPRESENTATIVE.short": {
-    "text": "대리인",
-    "source": "5753cbd622eb"
-  },
   "partyRole.REPRESENTATIVE.meaning": {
     "text": "청구 건의 관련자를 대신해 행동하는 당사자입니다.",
     "source": "32e2e342fd38"
-  },
-  "partyRole.OTHER.short": {
-    "text": "기타",
-    "source": "f97e9da0e3b8"
   },
   "partyRole.OTHER.meaning": {
     "text": "다른 역할로 청구 건에 관여하는 당사자입니다.",
@@ -3330,15 +3302,7 @@
     "text": "지급",
     "source": "fb81b961af45"
   },
-  "paymentDirection.PAID.shortLabel": {
-    "text": "지급",
-    "source": "fb81b961af45"
-  },
   "paymentDirection.RETURNED.label": {
-    "text": "반환",
-    "source": "3610231fdcab"
-  },
-  "paymentDirection.RETURNED.shortLabel": {
     "text": "반환",
     "source": "3610231fdcab"
   },
@@ -3418,15 +3382,7 @@
     "text": "합의 완료",
     "source": "cc9bec8d2f50"
   },
-  "closureOutcome.SETTLED.shortLabel": {
-    "text": "합의 완료",
-    "source": "cc9bec8d2f50"
-  },
   "closureOutcome.DECLINED.label": {
-    "text": "거절",
-    "source": "dce083a2c47f"
-  },
-  "closureOutcome.DECLINED.shortLabel": {
     "text": "거절",
     "source": "dce083a2c47f"
   },
@@ -3434,23 +3390,11 @@
     "text": "철회",
     "source": "00c0b03fcfa2"
   },
-  "closureOutcome.WITHDRAWN.shortLabel": {
-    "text": "철회",
-    "source": "00c0b03fcfa2"
-  },
   "closureOutcome.DUPLICATE.label": {
     "text": "중복",
     "source": "02cdaabfca80"
   },
-  "closureOutcome.DUPLICATE.shortLabel": {
-    "text": "중복",
-    "source": "02cdaabfca80"
-  },
   "closureOutcome.OTHER.label": {
-    "text": "기타",
-    "source": "f97e9da0e3b8"
-  },
-  "closureOutcome.OTHER.shortLabel": {
     "text": "기타",
     "source": "f97e9da0e3b8"
   },
@@ -3535,8 +3479,9 @@
     "source": "dcf4ee138912"
   },
   "task.link.remove.label": {
-    "text": "청구 건 연결 제거",
-    "source": "f448df08a6a2"
+    "text": "관련 청구 건 연결 제거",
+    "source": "f448df08a6a2",
+    "machineMade": true
   },
   "task.link.remove.meaning": {
     "text": "이 청구 건에서 선택한 연결을 제거합니다.",
@@ -3551,12 +3496,14 @@
     "source": "750a818622cc"
   },
   "subject.LINK.label": {
-    "text": "청구 건 연결",
-    "source": "6b9cb1614d67"
+    "text": "관련 청구 건 연결",
+    "source": "6b9cb1614d67",
+    "machineMade": true
   },
   "change.LINK.recorded": {
-    "text": "청구 건 연결이 변경되었습니다",
-    "source": "b6f71c022a4f"
+    "text": "관련 청구 건 연결이 변경되었습니다",
+    "source": "b6f71c022a4f",
+    "machineMade": true
   },
   "field.linkId.label": {
     "text": "연결 ID",
@@ -3628,8 +3575,9 @@
     "source": "0b19bbdf75d7"
   },
   "diagnostic.LINK_ID_REQUIRED": {
-    "text": "기존 청구 건 연결을 선택하세요.",
-    "source": "e9d1ed956838"
+    "text": "기존 관련 청구 건 연결을 선택하세요.",
+    "source": "e9d1ed956838",
+    "machineMade": true
   },
   "diagnostic.SELF_LINK": {
     "text": "청구 건을 자기 자신에 연결할 수 없습니다.",
@@ -3651,19 +3599,11 @@
     "text": "후속 조치",
     "source": "09b2d9cd1123"
   },
-  "reminderKind.FOLLOW_UP.shortLabel": {
-    "text": "후속 조치",
-    "source": "09b2d9cd1123"
-  },
   "reminderKind.FOLLOW_UP.description": {
     "text": "후속 확인이 필요한 작업입니다.",
     "source": "ddb9f60245d3"
   },
   "reminderKind.DEADLINE.label": {
-    "text": "기한",
-    "source": "6fcb38ddc858"
-  },
-  "reminderKind.DEADLINE.shortLabel": {
     "text": "기한",
     "source": "6fcb38ddc858"
   },
@@ -3675,19 +3615,11 @@
     "text": "기한 초과",
     "source": "d660945bc299"
   },
-  "deadlineOutcome.OVERDUE.shortLabel": {
-    "text": "기한 초과",
-    "source": "d660945bc299"
-  },
   "deadlineOutcome.OVERDUE.description": {
     "text": "기한이 지났으며 작업이 아직 완료되지 않았습니다.",
     "source": "509bdc8331e5"
   },
   "deadlineOutcome.MET.label": {
-    "text": "기한 준수",
-    "source": "36a60559bb01"
-  },
-  "deadlineOutcome.MET.shortLabel": {
     "text": "기한 준수",
     "source": "36a60559bb01"
   },
@@ -3699,10 +3631,6 @@
     "text": "기한 미준수",
     "source": "3d86eb082e36"
   },
-  "deadlineOutcome.MISSED.shortLabel": {
-    "text": "기한 미준수",
-    "source": "3d86eb082e36"
-  },
   "deadlineOutcome.MISSED.description": {
     "text": "기한이 지난 후 작업을 완료했습니다.",
     "source": "1ba0556d862c"
@@ -3711,19 +3639,11 @@
     "text": "취소됨",
     "source": "d353a99eb455"
   },
-  "deadlineOutcome.CANCELLED.shortLabel": {
-    "text": "취소됨",
-    "source": "d353a99eb455"
-  },
   "deadlineOutcome.CANCELLED.description": {
     "text": "기한이 취소되었습니다.",
     "source": "67cf25ba0e66"
   },
   "attention.DEADLINE_OVERDUE.label": {
-    "text": "초과된 기한",
-    "source": "a3992441536e"
-  },
-  "attention.DEADLINE_OVERDUE.shortLabel": {
     "text": "초과된 기한",
     "source": "a3992441536e"
   },
@@ -3769,10 +3689,6 @@
     "text": "알림 유형별로 목록을 필터링합니다.",
     "source": "8eda92c2b237"
   },
-  "label.deadlineOutcome": {
-    "text": "기한 결과",
-    "source": "4e26095b423c"
-  },
   "input.deadlineOutcome.label": {
     "text": "기한 결과",
     "source": "4e26095b423c"
@@ -3786,45 +3702,24 @@
     "source": "ae3d6f1c8ffc",
     "machineMade": true
   },
-  "caseGrouping.REGISTERED_MONTH.short": {
-    "text": "등록 월",
-    "source": "dd554f0973f8"
-  },
   "caseGrouping.RECEIVED_MONTH.meaning": {
     "text": "접수된 월별로 그룹화합니다.",
     "source": "3f185fe04ce7",
     "machineMade": true
-  },
-  "caseGrouping.RECEIVED_MONTH.short": {
-    "text": "접수 월",
-    "source": "00ffd9e08922"
   },
   "caseGrouping.CLOSED_MONTH.meaning": {
     "text": "청구 건을 종결된 월별로 그룹화합니다.",
     "source": "c5d5dceb580f",
     "machineMade": true
   },
-  "caseGrouping.CLOSED_MONTH.short": {
-    "text": "종결 월",
-    "source": "93bb1e4268d2"
-  },
   "caseGrouping.OUTCOME.meaning": {
     "text": "청구 건을 기록된 종결 사유별로 그룹화합니다.",
     "source": "a21f9b310b0b",
     "machineMade": true
   },
-  "caseGrouping.OUTCOME.short": {
-    "text": "종결 결과",
-    "source": "f6ddfa19a83e"
-  },
   "caseGrouping.RESPONSIBLE.meaning": {
     "text": "청구 건을 담당자별로 그룹화합니다.",
     "source": "12d953944af4",
-    "machineMade": true
-  },
-  "caseGrouping.RESPONSIBLE.short": {
-    "text": "담당자",
-    "source": "9b1c45de70ba",
     "machineMade": true
   },
   "caseGrouping.DAYS_OPEN.meaning": {
@@ -3832,56 +3727,20 @@
     "source": "b652cc66dd22",
     "machineMade": true
   },
-  "caseGrouping.DAYS_OPEN.short": {
-    "text": "처리 일수",
-    "source": "ae44008a27ba"
-  },
   "missingCaseGroup.NOT_RECORDED.meaning": {
     "text": "접수일이 기록되지 않았습니다.",
     "source": "6766a5433f92",
     "machineMade": true
-  },
-  "missingCaseGroup.NOT_RECORDED.short": {
-    "text": "기록 없음",
-    "source": "b37c7879f6c3"
   },
   "missingCaseGroup.NOT_CLOSED.meaning": {
     "text": "청구 건에 현재 유효한 종결 기록이 없습니다.",
     "source": "76849d9b138b",
     "machineMade": true
   },
-  "missingCaseGroup.NOT_CLOSED.short": {
-    "text": "종결되지 않음",
-    "source": "b7cbf1a8527f"
-  },
   "missingCaseGroup.UNASSIGNED.meaning": {
     "text": "이 청구 건에는 담당자가 없습니다.",
     "source": "b55c00cd4ac0",
     "machineMade": true
-  },
-  "missingCaseGroup.UNASSIGNED.short": {
-    "text": "미배정",
-    "source": "14d33bd014e6"
-  },
-  "daysOpenBand.0-30.short": {
-    "text": "0~30일",
-    "source": "fd1c2f2bf857"
-  },
-  "daysOpenBand.31-90.short": {
-    "text": "31~90일",
-    "source": "87125a3b4d35"
-  },
-  "daysOpenBand.91-180.short": {
-    "text": "91~180일",
-    "source": "646a622b89ab"
-  },
-  "daysOpenBand.181-365.short": {
-    "text": "181~365일",
-    "source": "3c50241e5503"
-  },
-  "daysOpenBand.366+.short": {
-    "text": "366일 이상",
-    "source": "1741020c66e0"
   },
   "daysOpenBand.0-30.meaning": {
     "text": "0~30일 동안 열린 청구 건입니다.",
@@ -4074,41 +3933,21 @@
     "text": "기한이 지난 마감 — {count}",
     "source": "d13694d7d878"
   },
-  "digestCount.OVERDUE_DEADLINES.short": {
-    "text": "기한이 지난 마감",
-    "source": "ecedff6e347d"
-  },
   "digestCount.DEADLINES_DUE_TODAY.line": {
     "text": "오늘 마감 — {count}",
     "source": "be73c5df67c2"
-  },
-  "digestCount.DEADLINES_DUE_TODAY.short": {
-    "text": "오늘 마감",
-    "source": "9992a6012371"
   },
   "digestCount.UPCOMING_DEADLINES.line": {
     "text": "다가오는 마감 — {count}",
     "source": "64006b90e7f4"
   },
-  "digestCount.UPCOMING_DEADLINES.short": {
-    "text": "다가오는 마감",
-    "source": "883496a223d0"
-  },
   "digestCount.OVERDUE_FOLLOW_UPS.line": {
     "text": "기한이 지난 후속 조치 — {count}",
     "source": "893563e7b52f"
   },
-  "digestCount.OVERDUE_FOLLOW_UPS.short": {
-    "text": "기한이 지난 후속 조치",
-    "source": "dafff08429a6"
-  },
   "digestCount.FOLLOW_UPS_DUE_TODAY.line": {
     "text": "오늘 예정된 후속 조치 — {count}",
     "source": "a54fcf895ccf"
-  },
-  "digestCount.FOLLOW_UPS_DUE_TODAY.short": {
-    "text": "오늘 예정된 후속 조치",
-    "source": "e04e8b1f370c"
   },
   "digestCount.OVERDUE_DEADLINES.description": {
     "text": "마감일이 지난 미완료 마감입니다.",
@@ -4318,8 +4157,8 @@
     "machineMade": true
   },
   "empty.work": {
-    "text": "업무 세부 정보가 기록되지 않았습니다.",
-    "source": "36840a34f818",
+    "text": "청구 건 업무 세부 정보가 기록되지 않았습니다.",
+    "source": "882deeed66c1",
     "machineMade": true
   },
   "task.case.reviseDecision.label": {
@@ -4374,10 +4213,6 @@
   "notice.signedOutTitle": {
     "text": "로그아웃했습니다",
     "source": "3ee85005ad9d"
-  },
-  "label.signInAgain": {
-    "text": "다시 로그인",
-    "source": "51fbe1dc8a73"
   },
   "notice.signInIncomplete": {
     "text": "로그인이 완료되지 않았습니다.",
@@ -4661,10 +4496,6 @@
     "text": "{count} 건의 접근 요청",
     "source": "43a0751e47d9"
   },
-  "label.paymentDecision": {
-    "text": "지급 결정",
-    "source": "57372fefe301"
-  },
   "label.useAccountId": {
     "text": "계정 ID {id} 사용",
     "source": "2114d74198b7"
@@ -4726,42 +4557,12 @@
     "source": "63f7165a1f87",
     "machineMade": true
   },
-  "digestOutcome.RELAY_ACCEPTED.description": {
-    "text": "릴레이에서 수락함",
-    "source": "63f7165a1f87",
-    "machineMade": true
-  },
-  "digestOutcome.RELAY_ACCEPTED.shortLabel": {
-    "text": "릴레이에서 수락함",
-    "source": "63f7165a1f87",
-    "machineMade": true
-  },
   "digestOutcome.FAILED_BEFORE_ACCEPTANCE.label": {
     "text": "릴레이 수락 전에 실패함",
     "source": "5c880b1e5090",
     "machineMade": true
   },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.description": {
-    "text": "릴레이 수락 전에 실패함",
-    "source": "5c880b1e5090",
-    "machineMade": true
-  },
-  "digestOutcome.FAILED_BEFORE_ACCEPTANCE.shortLabel": {
-    "text": "릴레이 수락 전에 실패함",
-    "source": "5c880b1e5090",
-    "machineMade": true
-  },
   "digestOutcome.UNKNOWN.label": {
-    "text": "릴레이 수락 여부를 알 수 없음",
-    "source": "77ee1f586df5",
-    "machineMade": true
-  },
-  "digestOutcome.UNKNOWN.description": {
-    "text": "릴레이 수락 여부를 알 수 없음",
-    "source": "77ee1f586df5",
-    "machineMade": true
-  },
-  "digestOutcome.UNKNOWN.shortLabel": {
     "text": "릴레이 수락 여부를 알 수 없음",
     "source": "77ee1f586df5",
     "machineMade": true
@@ -4836,21 +4637,6 @@
     "source": "f5bdfec416d5",
     "machineMade": true
   },
-  "label.noPaymentDue": {
-    "text": "지급할 금액 없음",
-    "source": "0caa7591b0dc",
-    "machineMade": true
-  },
-  "label.paymentCoverage": {
-    "text": "지급 충족 여부",
-    "source": "6be717107bb3",
-    "machineMade": true
-  },
-  "label.payableCovered": {
-    "text": "지급 예정액 충족",
-    "source": "78b970f674e0",
-    "machineMade": true
-  },
   "label.paymentOverpayment": {
     "text": "초과 지급",
     "source": "c401c8b19b9c",
@@ -4862,8 +4648,8 @@
     "machineMade": true
   },
   "label.settledWithoutCoverage": {
-    "text": "지급 예정액을 충족하지 못한 채 정산됨",
-    "source": "a9326845d984",
+    "text": "지급 예정액을 충당하지 못한 채 정산됨",
+    "source": "4afd4a6b2823",
     "machineMade": true
   },
   "label.keepCurrentSelection": {
@@ -4887,7 +4673,7 @@
     "machineMade": true
   },
   "disclosureKind.CASE_ASSIGNEES.label": {
-    "text": "청구 건 담당자",
+    "text": "청구 건의 담당자",
     "source": "484e079f6527",
     "machineMade": true
   },
@@ -5179,5 +4965,9 @@
     "source": "93de75de2ac5",
     "machineMade": true
   },
-  "label.workArea": {"text": "업무 영역", "source": "6e04f9c51695", "machineMade": true}
+  "label.workArea": {
+    "text": "업무 영역",
+    "source": "6e04f9c51695",
+    "machineMade": true
+  }
 }

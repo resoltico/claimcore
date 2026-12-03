@@ -103,7 +103,7 @@ and clears its private target and note, including links detached earlier.
 ## Open the case workspace
 
 The header identifies the case. The tracker shows recorded stages; Claim, Payment decision and payments,
-Notes and Activity occupy the main column. Work and Next reminders sit beside them. The primary action is
+Notes and Activity occupy the main column. Work and Reminders sit beside them. The primary action is
 the core's recommendation. **More actions** groups the other offered changes, including data stewardship.
 Activity and receipt details show the recorded comparisons and IDs,
 versions and copy controls.

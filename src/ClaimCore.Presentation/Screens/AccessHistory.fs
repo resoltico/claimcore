@@ -40,7 +40,7 @@ module AccessHistoryScreen =
 
         [
             section
-                "label.peopleHistory"
+                "endpoint.people.history.label"
                 (entries peopleHistoryColumns item
                  @ [
                      if not item.PrivateAvailable then

@@ -638,14 +638,14 @@ let private peoplePreviewText verb enabledBefore enabledAfter grantBefore grantA
                 "قارئ الملفات",
                 "جميع الملفات"
             | "ko" ->
-                [ "계정 등록"; "계정 활성화"; "계정 비활성화"; "역할 부여"; "역할 회수" ], "사람", "청구 건 조회자", "모든 청구 건"
+                [ "계정 등록"; "계정 활성화"; "계정 비활성화"; "역할 부여"; "역할 회수" ], "사용자", "청구 건 열람자", "모든 청구 건"
             | "ja" ->
                 [ "アカウントを登録"; "アカウントを有効化"; "アカウントを無効化"; "役割を付与"; "役割を取り消す" ],
                 "個人",
                 "案件閲覧者",
                 "すべての案件"
-            | "zh-Hans" -> [ "注册账户"; "启用账户"; "停用账户"; "授予角色"; "撤销角色" ], "人员", "案件查阅员", "所有案件"
-            | "zh-Hant" -> [ "註冊帳戶"; "啟用帳戶"; "停用帳戶"; "授予角色"; "撤銷角色" ], "人員", "案件查閱員", "所有案件"
+            | "zh-Hans" -> [ "注册账户"; "启用账户"; "停用账户"; "授予角色"; "撤销角色" ], "人员", "案件阅读者", "所有案件"
+            | "zh-Hant" -> [ "註冊帳戶"; "啟用帳戶"; "停用帳戶"; "授予角色"; "撤銷角色" ], "人員", "案件讀取者", "所有案件"
             | "es" ->
                 [
                     "Registrar una cuenta"
@@ -666,7 +666,7 @@ let private peoplePreviewText verb enabledBefore enabledAfter grantBefore grantA
                     "Rolle entziehen"
                 ],
                 "Person",
-                "Lesezugriff",
+                "Fallleser",
                 "Alle Fälle"
             | _ -> failtest "Every supported language needs independently authored labels"
 

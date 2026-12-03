@@ -107,7 +107,7 @@ test("preserves language and independent display preferences through real logout
   await signOut(page, control);
   await expect(
     page.getByRole("link", {
-      name: ui("ar", "label.signInAgain"),
+      name: ui("ar", "requesterState.SIGN_IN_REQUIRED.label"),
       exact: true,
     }),
   ).toBeVisible();

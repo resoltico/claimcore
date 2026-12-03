@@ -517,12 +517,12 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   expect(run("get", b.reference, "--format", "text")).toContain(caption);
   await transfer(b, "09", "0.01", "EUR", [["EUR", almost, ceiling]]);
   await check("1000000000000000009.99", 2, ceiling, 2, day("05"));
-  await expectHeadline(b, "PAYABLE_COVERED", "Payable covered");
+  await expectHeadline(b, "PAYABLE_COVERED", "Payment covered");
   const covered = page.locator(".case-detail");
   await expect(covered.locator("meter")).toHaveCount(1);
   await expect(covered.locator("meter")).toHaveAttribute("value", "1000");
   await expect(
-    covered.locator(".case-stage-list").getByText("Payable covered", { exact: true }),
+    covered.locator(".case-stage-list").getByText("Payment covered", { exact: true }),
   ).toBeVisible();
   await transfer(b, "10", ceiling, "EUR", [["EUR", ceiling, "1999999999999999999.98"]]);
   await check("2000000000000000009.98", 2, ceiling, 2, day("05"));

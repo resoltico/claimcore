@@ -110,13 +110,15 @@
   },
   "cli.family.disclosure": {
     "text": "View the access and export log",
-    "terms": []
+    "terms": [],
+    "context": "CLI help caption for the command family that queries access and exports."
   },
   "cli.family.people": {
     "text": "Accounts and access",
     "terms": [
       "account"
-    ]
+    ],
+    "context": "CLI help caption for the account and access command family."
   },
   "cli.family.call": {
     "text": "Send one structured request",
@@ -178,18 +180,12 @@
     "text": "Display the product version",
     "terms": [
       "productVersion"
-    ],
-    "not": [
-      "version"
     ]
   },
   "cli.family.work": {
     "text": "Responsibility and handling summary",
     "terms": [
       "handlingSummary"
-    ],
-    "not": [
-      "summary"
     ]
   },
   "cli.help.call": {
@@ -300,7 +296,8 @@
     "text": "Role assignments",
     "terms": [
       "roleAssignment"
-    ]
+    ],
+    "context": "Heading for the actions and records associated with one account’s role assignments."
   },
   "cli.text.next": {
     "text": "Next",
@@ -430,7 +427,10 @@
     "text": "The `version` command accepts only --json.",
     "terms": [],
     "not": [
-      "version"
+      {
+        "term": "version",
+        "sense": "The literal command name for the product build identifier, rather than a record version."
+      }
     ]
   },
   "cli.review.typeTarget": {
@@ -500,7 +500,8 @@
     "terms": [
       "case",
       "note"
-    ]
+    ],
+    "context": "Command family for reads and changes to a case’s notes."
   },
   "cli.help.exitCodes": {
     "text": "{success} Success.\n{rejected} Request refused.\n{failed} Failure; inspect delivery before retrying.\n{unknown} Outcome unknown; check the original operation.\n{usage} Usage error.\n{internalError} Local CLI error.\n{cancelled} Cancelled.",
@@ -540,15 +541,13 @@
     "terms": [
       "case",
       "party"
-    ]
+    ],
+    "context": "Command family for reads and changes to a case’s parties."
   },
   "cli.family.link": {
     "text": "Related case links",
     "terms": [
       "relatedCase"
-    ],
-    "not": [
-      "case"
     ]
   },
   "cli.usage.invalidUuid": {

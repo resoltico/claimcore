@@ -35,7 +35,7 @@ const document: HumanDocument = {
               },
               highlights: [
                 {
-                  titleId: "label.peopleHistory",
+                  titleId: "endpoint.people.history.label",
                   entries: [
                     {
                       key: "scopeReference",

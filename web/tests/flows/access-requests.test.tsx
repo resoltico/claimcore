@@ -256,7 +256,7 @@ it("requires dismiss confirmation and sends the actual principal kind, issuer an
               role: "NOTICE",
               content: {
                 kind: "NOTICE",
-                notices: [{ messageId: "label.requestDismissed", tone: "INFO" }],
+                notices: [{ messageId: "endpoint.people.requests.dismiss.done", tone: "INFO" }],
               },
             },
           ],
@@ -359,7 +359,7 @@ it("aborts dismissal and forgets request hints on a session change", async () =>
                 role: "NOTICE",
                 content: {
                   kind: "NOTICE",
-                  notices: [{ messageId: "label.requestDismissed", tone: "INFO" }],
+                  notices: [{ messageId: "endpoint.people.requests.dismiss.done", tone: "INFO" }],
                 },
               },
             ],
@@ -469,7 +469,7 @@ it("reviews and dismisses the selected page-local request without reusing an ear
             role: "NOTICE",
             content: {
               kind: "NOTICE",
-              notices: [{ messageId: "label.requestDismissed", tone: "INFO" }],
+              notices: [{ messageId: "endpoint.people.requests.dismiss.done", tone: "INFO" }],
             },
           },
         ],

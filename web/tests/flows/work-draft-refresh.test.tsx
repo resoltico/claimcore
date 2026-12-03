@@ -55,7 +55,7 @@ const readable = caseDocumentInput(
       },
       {
         role: "NEXT_REMINDERS",
-        titleId: "label.nextReminders",
+        titleId: "label.reminders",
         content: {
           kind: "TABLE",
           columns: [
@@ -143,7 +143,7 @@ it("keeps the same draft owner through workspace rerenders without sending a mut
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   const view = render(detail("same-owner"));
-  await screen.findByRole("heading", { name: "Next reminders" });
+  await screen.findByRole("heading", { name: "Reminders" });
   const workspace = view.container.querySelector(".case-workspace");
   expect(view.container.querySelectorAll(".case-workspace .case-area-next")).toHaveLength(1);
   await user.click(screen.getByRole("button", { name: "Edit handling summary" }));

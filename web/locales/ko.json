@@ -37,8 +37,9 @@
     "machineMade": true
   },
   "ui.caseSelectionRepairField": {
-    "text": "나머지 필터를 사용하려면 필드를 수정하거나 지우세요.",
-    "source": "88617dde254e"
+    "text": "나머지 필터를 사용하려면 필드를 수정하거나 비우세요.",
+    "source": "88617dde254e",
+    "machineMade": true
   },
   "ui.caseSelectionChooseValue": {
     "text": "유지할 값 하나를 선택하세요. 필요한 경우 값을 수정한 뒤 적용하세요.",
@@ -49,8 +50,9 @@
     "source": "deb2eb9c3eb2"
   },
   "ui.caseSelectionClear": {
-    "text": "필드 지우기",
-    "source": "bbb79ede605b"
+    "text": "필드 비우기",
+    "source": "bbb79ede605b",
+    "machineMade": true
   },
   "ui.reportingDates": {
     "text": "보고 날짜",
@@ -121,8 +123,9 @@
     "source": "2937cffb37ab"
   },
   "ui.clearFilters": {
-    "text": "필터 초기화",
-    "source": "7179ea0035fc"
+    "text": "필터 비우기",
+    "source": "7179ea0035fc",
+    "machineMade": true
   },
   "ui.close": {
     "text": "닫기",
@@ -849,7 +852,10 @@
     "source": "a137f17a19a0",
     "machineMade": true
   },
-  "ui.nextPage": { "text": "다음 페이지", "source": "c08ac736a5e2" },
+  "ui.nextPage": {
+    "text": "다음 페이지",
+    "source": "c08ac736a5e2"
+  },
   "ui.titleWithContext": {
     "text": "{title} {separator} {context}",
     "source": "e596277a5977",
