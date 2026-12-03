@@ -19,6 +19,7 @@ import { SettingsWorkspace } from "../features/settings/SettingsWorkspace";
 
 import {
   isActiveRequester,
+  useRequesterContext,
   type ActiveRequester,
   RequesterContext,
 } from "../hooks/useRequesterContext";
@@ -320,6 +321,29 @@ const useWorkspaceAccess = (route: Route) => {
   useInitialAllowedRoute(route, views, actorContext !== null);
   return { context, requester, actorContext, presentation, views, active, noViews };
 };
+const refusalEndpoint: Partial<Record<Route["screen"], Link["endpoint"]>> = {
+  disclosureTrail: apiEndpoints.disclosureTrail,
+  people: apiEndpoints.peopleList,
+  cases: apiEndpoints.caseList,
+  caseReport: apiEndpoints.caseSummary,
+  reminders: apiEndpoints.reminderList,
+};
+
+const RouteRefusal = ({ route }: { route: Route }) => {
+  const requester = useRequesterContext();
+  const endpoint = refusalEndpoint[route.screen];
+  const refusal = requester?.subject.viewRefusals?.find((view) => view.endpoint === endpoint);
+  return (
+    <div role="alert">
+      {refusal === undefined ? (
+        <Message id="diagnostic.RESOURCE_UNAVAILABLE" />
+      ) : (
+        <NoticeView value={{ kind: "human", advice: refusal.advice }} />
+      )}
+    </div>
+  );
+};
+
 const WorkspaceUnavailable = ({ route }: { route: Route }) => {
   const p = usePresentation();
   let title = p.text("label.cases");
@@ -338,9 +362,7 @@ const WorkspaceUnavailable = ({ route }: { route: Route }) => {
   useDocumentTitle(title);
   return (
     <Page id="workspace-unavailable-title" title={title}>
-      <p role="alert">
-        <Message id="diagnostic.RESOURCE_UNAVAILABLE" />
-      </p>
+      <RouteRefusal route={route} />
     </Page>
   );
 };

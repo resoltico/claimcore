@@ -139,6 +139,11 @@
     "source": "7179ea0035fc",
     "machineMade": true
   },
+  "ui.clearFilter": {
+    "text": "إفراغ عامل التصفية {filter} {value}",
+    "source": "f6cb8d220089",
+    "machineMade": true
+  },
   "ui.close": {
     "text": "إغلاق",
     "source": "7d9eb7acb13e"

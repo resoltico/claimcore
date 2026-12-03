@@ -169,9 +169,9 @@ export const DisclosureTrail = () => {
       <TrailFilters apply={setSelection} />
       {page.loading ? <p role="status">{p.text("ui.loading")}</p> : null}
       {page.message === null ? null : (
-        <p role="alert">
+        <div role="alert">
           <NoticeView value={page.message} />
-        </p>
+        </div>
       )}
       <ResultPages views={page.views} />
       <ListFooter

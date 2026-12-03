@@ -24,4 +24,13 @@
     min-inline-size: 0;
     overflow-wrap: break-word;
   }
+
+  .data-table .person-avatar {
+    inline-size: var(--person-avatar-size);
+    block-size: var(--person-avatar-size);
+  }
+
+  .data-table .actor-identity {
+    gap: var(--actor-identity-gap);
+  }
 }

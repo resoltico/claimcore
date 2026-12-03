@@ -94,9 +94,7 @@ module internal ReplyText =
         | FrameResult.PreparationFailure preparation ->
             match preparation.Cause with
             | PreparationCause.Requester state ->
-                [
-                    label rendering (Vocabulary.messageKey RequesterKind.vocabulary state "meaning")
-                ]
+                [ label rendering (RequesterGuidance.meaningId state) ]
             | PreparationCause.CoreRefusal(code, _) ->
                 [ line rendering (CliMessages.key CliMessage.CodeLabel) code ]
             | PreparationCause.CoreFault fault -> HumanText.fault rendering fault

@@ -100,9 +100,7 @@ module ContextScreen =
                         "guidance"
                         "label.account"
                         Prominence.Primary
-                        (PresentedValue.Message(
-                            Vocabulary.messageKey RequesterKind.vocabulary state "meaning"
-                        ))
+                        (PresentedValue.Message(RequesterGuidance.meaningId state))
                  ]
                  @ details)
         ]
@@ -257,9 +255,7 @@ module ContextScreen =
                     "guidance"
                     "label.account"
                     Prominence.Secondary
-                    (PresentedValue.Message(
-                        Vocabulary.messageKey RequesterKind.vocabulary state "meaning"
-                    ))
+                    (PresentedValue.Message(RequesterGuidance.meaningId state))
             ]
             @ identity
 
@@ -343,6 +339,31 @@ module ContextScreen =
         let identity, basis, actions, links =
             match value.Requester with
             | RequesterState.Active actor ->
+                let cases = List.contains View.Cases actor.View
+                let people = List.contains View.People actor.View
+                let trail = List.contains Capability.ReadDisclosureTrail actor.Capability
+
+                let viewRefusals =
+                    [
+                        if not cases then
+                            for endpoint in
+                                [
+                                    QueryTaskId.CaseList
+                                    QueryTaskId.CaseSummary
+                                    QueryTaskId.ReminderList
+                                ] do
+                                yield endpoint, Capability.ReadCase
+                        if not people then
+                            yield QueryTaskId.PeopleList, Capability.ReadAccess
+                        if not trail then
+                            yield QueryTaskId.DisclosureTrail, Capability.ReadDisclosureTrail
+                    ]
+                    |> List.map (fun (endpoint, capability) ->
+                        endpoint,
+                        TaskAffordances.availability (
+                            Refusal.Access(AccessRefusal.NotAuthorized capability)
+                        ))
+
                 let actions =
                     if actor.Maintenance.Active then
                         []
@@ -378,7 +399,7 @@ module ContextScreen =
                 let links =
                     links
                     @ [
-                        if List.contains View.Cases actor.View then
+                        if cases then
                             yield
                                 NamedLink.create
                                     "label.reminders"
@@ -395,7 +416,7 @@ module ContextScreen =
                                             AfterCursor = None
                                             Limit = Paging.DefaultPageSize
                                         })
-                        if List.contains Capability.ReadDisclosureTrail actor.Capability then
+                        if trail then
                             yield
                                 NamedLink.create
                                     "endpoint.disclosure.trail.label"
@@ -431,6 +452,7 @@ module ContextScreen =
                     AuthorityVersion = Some actor.AuthorityVersion
                     InstallationId = Some actor.InstallationId
                     ActorId = Some actor.ActorId
+                    ViewRefusals = if viewRefusals.IsEmpty then None else Some viewRefusals
                 },
                 ObservationBasis.Snapshot actor.Runtime.Basis,
                 actions,
@@ -442,6 +464,7 @@ module ContextScreen =
                     AuthorityVersion = None
                     InstallationId = Some actor.InstallationId
                     ActorId = Some actor.Self.ActorId
+                    ViewRefusals = None
                 },
                 ObservationBasis.Unavailable,
                 [],
@@ -453,6 +476,7 @@ module ContextScreen =
                     AuthorityVersion = None
                     InstallationId = None
                     ActorId = Some actor.ActorId
+                    ViewRefusals = None
                 },
                 ObservationBasis.Unavailable,
                 [],
@@ -468,6 +492,7 @@ module ContextScreen =
                         | _ -> unregisteredKind state
                     InstallationId = None
                     ActorId = None
+                    ViewRefusals = None
                 },
                 ObservationBasis.Unavailable,
                 (match state with

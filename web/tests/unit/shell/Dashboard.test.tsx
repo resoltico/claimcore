@@ -2,6 +2,7 @@ import {
   installationActions,
   requesterLinks,
   activeRequester,
+  viewRefusal,
 } from "../../support/human-requester.fixtures";
 import { navigate } from "../../../src/routing/navigation";
 import { stubWorklistSummary } from "../../support/worklist-summary.fixtures";
@@ -128,6 +129,10 @@ it("preserves explicit unavailable deep links and discloses no alternative resou
         kind: "SUCCEEDED",
         document: {
           ...activeRequester,
+          subject: {
+            ...activeRequester.subject,
+            viewRefusals: [viewRefusal("case.list", "CASE_READER")],
+          },
           actions: installationActions(["people.list"]),
           links: requesterLinks(["PEOPLE"], ["people.list"]),
         },
@@ -136,7 +141,7 @@ it("preserves explicit unavailable deep links and discloses no alternative resou
   });
   render(<Dashboard />);
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "This item does not exist, or you do not have access to it.",
+    "You need the Case reader role to use this feature. Ask an owner for access.",
   );
   expect(window.location.pathname + window.location.search).toBe("/cases?view=recent");
   expect(globalThis.fetch).not.toHaveBeenCalled();

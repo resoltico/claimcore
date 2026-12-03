@@ -127,6 +127,11 @@
     "source": "7179ea0035fc",
     "machineMade": true
   },
+  "ui.clearFilter": {
+    "text": "{filter} {value} 필터 비우기",
+    "source": "f6cb8d220089",
+    "machineMade": true
+  },
   "ui.close": {
     "text": "닫기",
     "source": "7d9eb7acb13e"

@@ -10,17 +10,21 @@ export const chipTone = ({ vocabulary, token }: ChipValue): string | undefined =
   return tones[vocabulary]?.[token];
 };
 
+export const chipText = (p: ReturnType<typeof usePresentation>, value: ChipValue) => {
+  const state = p.term(value.vocabulary, value.token);
+  return value.detail === undefined
+    ? state
+    : p.text("headline.withDetail", {
+        state,
+        detail: p.term(value.detail.vocabulary, value.detail.token),
+      });
+};
+
 export const Chip = ({ value }: { value: ChipValue }) => {
   const p = usePresentation();
-  const state = p.term(value.vocabulary, value.token);
   return (
     <span className="chip" data-tone={(chipTone(value) ?? "NEUTRAL").toLowerCase()}>
-      {value.detail === undefined
-        ? state
-        : p.text("headline.withDetail", {
-            state,
-            detail: p.term(value.detail.vocabulary, value.detail.token),
-          })}
+      {chipText(p, value)}
     </span>
   );
 };

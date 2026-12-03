@@ -73,6 +73,50 @@ it("lists primary and secondary cells, preserves the absent value label and omit
   expect(due?.querySelector('[aria-hidden="true"]')).toHaveTextContent("—");
 });
 
+it("keeps all joined case attention in the compact list's accessible name", () => {
+  render(
+    <DataTable
+      view={{
+        kind: "TABLE",
+        columns: [
+          {
+            key: "headline",
+            labelId: "label.caseState",
+            prominence: "PRIMARY",
+            joins: null,
+            isMoney: false,
+          },
+          {
+            key: "attention",
+            labelId: "label.attention",
+            prominence: "DETAIL",
+            joins: "headline",
+            isMoney: false,
+          },
+        ],
+        rows: [
+          {
+            key: "case",
+            values: [
+              { kind: "STATE", vocabulary: "headline", token: "UNDECIDED" },
+              {
+                kind: "CODES",
+                vocabulary: "attention",
+                tokens: ["NO_PENDING_REMINDER", "UNASSIGNED"],
+              },
+            ],
+          },
+        ],
+      }}
+    />,
+  );
+  const chips = screen.getByRole("list", { name: /Undecided.*No pending reminder.*Unassigned/u });
+  expect(within(chips).getByText("Undecided")).toBeVisible();
+  expect(within(chips).getByText("No pending reminder")).toBeVisible();
+  expect(within(chips).getByText("+1")).toBeVisible();
+  expect(within(chips).queryByText("Unassigned")).toBeNull();
+});
+
 it("uses the supplied empty message for a table section with no recorded entries", () => {
   render(
     <DataTable

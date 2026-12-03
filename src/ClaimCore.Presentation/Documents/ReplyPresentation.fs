@@ -21,6 +21,10 @@ type RequesterAction =
     | AskForAccess
     | NoneRequired
 
+module RequesterGuidance =
+    let meaningId state =
+        Vocabulary.messageKey RequesterKind.vocabulary state "meaning"
+
 module RequesterAction =
     let vocabulary =
         Vocabulary.ofUnion<RequesterAction> "requesterAction" TokenCasing.ScreamingSnake None

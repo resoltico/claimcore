@@ -51,6 +51,31 @@ let tests =
                 | DocumentSubject.Requester identity ->
                     Expect.equal identity.InstallationId (Some actor.InstallationId) "Installation"
                     Expect.equal identity.ActorId (Some actor.ActorId) "Account"
+
+                    let refused = identity.ViewRefusals |> Option.get |> Map.ofList
+
+                    Expect.equal
+                        (Map.keys refused |> Set.ofSeq)
+                        (set
+                            [
+                                QueryTaskId.CaseList
+                                QueryTaskId.CaseSummary
+                                QueryTaskId.ReminderList
+                                QueryTaskId.DisclosureTrail
+                            ])
+                        "Unavailable read views include refusal advice without actionable links"
+
+                    let audit = refused[QueryTaskId.DisclosureTrail]
+
+                    Expect.equal
+                        audit.Message.MessageId
+                        "diagnostic.NOT_AUTHORIZED"
+                        "The Core owns the refusal wording"
+
+                    Expect.equal
+                        audit.Message.Arguments["required"]
+                        (PresentedValue.Codes("role", [ "AUDITOR" ]))
+                        "The role comes from Core access policy"
                 | _ -> failtest "Requester subject required"
 
                 Expect.equal
@@ -166,6 +191,7 @@ let tests =
                             AuthorityVersion = Some 1L
                             InstallationId = None
                             ActorId = Some actor.ActorId
+                            ViewRefusals = None
                         }
 
                     Expect.throws

@@ -340,7 +340,8 @@ Date ranges are
 inclusive. Inactivity uses the latest case-family activity on or before the selected date. A missing
 date falls outside a date filter. These reports describe current facts at the observation time.
 
-The report lists its selection for reading or printing. It uses the Cases toolbar for changing the selection.
+The report uses the Cases toolbar for changing the selection. Clear any applied filter with its chip.
+**Group by** is in the toolbar, and **Export report CSV** is beside the heading.
 When there is no grouping, the table starts with currency.
 
 Choose a summary group for registered, received or closed month, outcome, responsible person or

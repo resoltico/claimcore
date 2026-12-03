@@ -30,8 +30,16 @@ module HumanReplies =
         }
 
     let private refusalAdvice refusal =
-        let code, values = DiagnosticCodecs.describe refusal
-        let message = message code values
+        let message =
+            match refusal with
+            | Refusal.Access(AccessRefusal.RequesterNotActive state) ->
+                {
+                    MessageId = RequesterGuidance.meaningId state
+                    Arguments = Map.empty
+                }
+            | _ ->
+                let code, values = DiagnosticCodecs.describe refusal
+                message code values
 
         let parameters =
             match refusal with

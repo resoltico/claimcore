@@ -88,13 +88,14 @@ module HumanDocumentCodecs =
                 (function
                 | DocumentSubject.Requester value -> Some value
                 | _ -> None)
-                (record (fun state installation actor authorityVersion scope ->
+                (record (fun state installation actor authorityVersion scope viewRefusals ->
                     {
                         RequesterSubject.State = state
                         AuthorityVersion = authorityVersion
                         TerminationScope = scope
                         InstallationId = installation
                         ActorId = actor
+                        ViewRefusals = viewRefusals
                     })
                  |> field
                      "state"
@@ -113,7 +114,16 @@ module HumanDocumentCodecs =
                  |> optionalField
                      "terminationScope"
                      _.TerminationScope
-                     ResponseCodecs.terminationScope)
+                     ResponseCodecs.terminationScope
+                 |> optionalField
+                     "viewRefusals"
+                     _.ViewRefusals
+                     (record (fun endpoint advice -> endpoint, advice)
+                      |> field "endpoint" fst (VocabularyCodec.create QueryTaskId.vocabulary)
+                      |> field "advice" snd PresentedMessageCodecs.advice
+                      |> build
+                      |> named "ViewRefusal"
+                      |> list (List.length QueryTaskId.all)))
             unitVariant "LIST" DocumentSubject.List
             variant
                 "REVIEW"

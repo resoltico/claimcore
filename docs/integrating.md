@@ -36,6 +36,10 @@ Actor endpoints can return `REQUESTER_NOT_ACTIVE` with the requester state. Area
 use `NOT_AUTHORIZED`. A missing item and an item outside the caller’s access return the same
 `RESOURCE_UNAVAILABLE` reply. An ended browser session returns HTTP 401 before antiforgery validation.
 
+A HUMAN requester document can carry `viewRefusals` on its subject. Each entry supplies the Core’s
+advice for an unavailable read view, keyed by its endpoint. The browser uses that advice without
+querying the unavailable view.
+
 ## HTTP admission
 
 Use matching server, Web and CLI builds and regenerate API consumers from the current OpenAPI

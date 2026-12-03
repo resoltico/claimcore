@@ -15,6 +15,8 @@ type Props = {
   onChange: (query: WorklistQuery) => void;
   exportAction?: ReactNode;
   additionalFilters?: ReactNode;
+  appliedFilters?: ReactNode;
+  allInDialog?: boolean;
 };
 const searchSelection = (query: WorklistQuery, text: string): WorklistQuery => {
   const { text: _text, ...filters } = query;
@@ -69,31 +71,35 @@ const WorklistSearch = ({
   );
 };
 export const WorklistToolbar = (props: Props) => (
-  <Toolbar
-    className="worklist-toolbar"
-    filter={
-      <WorklistSearch
+  <>
+    <Toolbar
+      className="worklist-toolbar"
+      filter={
+        <WorklistSearch
+          query={props.query}
+          onChange={props.onChange}
+          search={props.search}
+          onSearch={props.onSearch}
+        />
+      }
+      activeFilters={
+        Object.entries(props.query).filter(
+          ([key, value]) =>
+            key !== "view" &&
+            key !== "text" &&
+            value !== "" &&
+            (!Array.isArray(value) || value.length > 0),
+        ).length
+      }
+    >
+      <WorklistFilters
         query={props.query}
         onChange={props.onChange}
-        search={props.search}
-        onSearch={props.onSearch}
+        exportAction={props.exportAction}
+        additionalFilters={props.additionalFilters}
+        allInDialog={props.allInDialog === true}
       />
-    }
-    activeFilters={
-      Object.entries(props.query).filter(
-        ([key, value]) =>
-          key !== "view" &&
-          key !== "text" &&
-          value !== "" &&
-          (!Array.isArray(value) || value.length > 0),
-      ).length
-    }
-  >
-    <WorklistFilters
-      query={props.query}
-      onChange={props.onChange}
-      exportAction={props.exportAction}
-      additionalFilters={props.additionalFilters}
-    />
-  </Toolbar>
+    </Toolbar>
+    {props.appliedFilters}
+  </>
 );

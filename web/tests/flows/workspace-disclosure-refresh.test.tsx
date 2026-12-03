@@ -72,6 +72,7 @@ const contextFor = (
   issuer: string | null = null,
 ): ApiResult<ServiceResponse<"context">> =>
   outcome(humanReadReply("context", requesterFor(views, tasks, issuer)));
+
 const deferred = <T,>() => {
   let finish: (value: T) => void = () => undefined;
   const promise = new Promise<T>((resolve) => {

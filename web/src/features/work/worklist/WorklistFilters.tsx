@@ -52,6 +52,13 @@ const selectedValues = (query: WorklistQuery, name: string): ReadonlyArray<strin
       return [];
   }
 };
+export const clearWorklistFilter = (query: WorklistQuery, key: string, value: string) => {
+  const remaining = selectedValues(query, key).filter((entry) => entry !== value);
+  const otherFilters: WorklistQuery = Object.fromEntries(
+    Object.entries(query).filter(([field]) => field !== key),
+  );
+  return remaining.length === 0 ? otherFilters : selectSet(otherFilters, key, remaining);
+};
 const FilterSet = ({ query, onChange, input }: Props & { input: (typeof inputs)[number] }) => {
   const p = usePresentation();
   if (!["input:lifecycle", "input:status", "input:progress"].includes(input.id)) {
@@ -192,11 +199,15 @@ export const WorklistFilters = ({
   onChange,
   exportAction,
   additionalFilters,
-}: Props & { exportAction?: ReactNode; additionalFilters?: ReactNode }) => {
+  allInDialog = false,
+}: Props & { exportAction?: ReactNode; additionalFilters?: ReactNode; allInDialog?: boolean }) => {
   const p = usePresentation();
   const [draft, setDraft] = useState<WorklistQuery | null>(null);
   const [invalid, setInvalid] = useState<ReturnType<typeof invalidCaseDateEnd>>();
-  const active = advancedKeys.reduce((count, key) => {
+  const dialogKeys = allInDialog
+    ? ([...advancedKeys, "view", "assignment", "nextReminderTiming", "order"] as const)
+    : advancedKeys;
+  const active = dialogKeys.reduce((count, key) => {
     const value = query[key];
     if (Array.isArray(value)) {
       return count + value.length;
@@ -209,20 +220,25 @@ export const WorklistFilters = ({
   };
   const replaceAdvanced = (next: WorklistQuery): WorklistQuery => ({
     ...Object.fromEntries(
-      Object.entries(query).filter(([key]) => !advancedKeys.some((candidate) => candidate === key)),
+      Object.entries(query).filter(([key]) => !dialogKeys.some((candidate) => candidate === key)),
     ),
     ...Object.fromEntries(
-      Object.entries(next).filter(([key]) => advancedKeys.some((candidate) => candidate === key)),
+      Object.entries(next).filter(([key]) => dialogKeys.some((candidate) => candidate === key)),
     ),
   });
-  return (
-    <div className="worklist-filter-controls">
+  const quickControls = (selection: WorklistQuery, change: (next: WorklistQuery) => void) => (
+    <>
       {inputs
         .filter(({ key }) => key === "nextReminderTiming" || key === "assignment")
         .map((input) => (
-          <WorkChoice key={input.key} input={input} query={query} onChange={onChange} />
+          <WorkChoice key={input.key} input={input} query={selection} onChange={change} />
         ))}
-      <OrderControl query={query} onChange={onChange} />
+      <OrderControl query={selection} onChange={change} />
+    </>
+  );
+  return (
+    <div className="worklist-filter-controls">
+      {allInDialog ? null : quickControls(query, onChange)}
       {additionalFilters}
       <div className="toolbar-actions">
         <Button
@@ -263,6 +279,23 @@ export const WorklistFilters = ({
               setDraft(null);
             }}
           >
+            {allInDialog ? (
+              <div className="worklist-filters">
+                <Select
+                  label={p.text("input.caseView.label")}
+                  value={draft.view ?? "ALL"}
+                  options={queryInput(apiEndpoints.caseList, "input:caseView")
+                    .choices.filter((value) => isTerm("caseView", value))
+                    .map((value) => ({ value, label: p.term("caseView", value) }))}
+                  onChange={(value) => {
+                    if (isTerm("caseView", value)) {
+                      changeDraft({ ...draft, view: value });
+                    }
+                  }}
+                />
+                {quickControls(draft, changeDraft)}
+              </div>
+            ) : null}
             <div className="worklist-filters">
               {inputs
                 .filter(({ key }) => key !== "nextReminderTiming" && key !== "assignment")

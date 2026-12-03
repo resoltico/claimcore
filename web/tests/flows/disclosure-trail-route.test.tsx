@@ -6,7 +6,7 @@ import { chooseOption } from "../support/choice-entry";
 import { stubViewCounts } from "../support/dashboard-context.fixtures";
 import { mockEndpoint } from "../support/endpoint-mocks";
 import { humanReadHttpReply, humanReadReply } from "../support/human-read-reply.fixtures";
-import { activeRequester, requesterLinks } from "../support/human-requester.fixtures";
+import { activeRequester, requesterLinks, viewRefusal } from "../support/human-requester.fixtures";
 import { requestText } from "../support/transport-response.fixtures";
 import { workBasis } from "../support/inputs";
 import { act } from "@testing-library/react";
@@ -65,6 +65,10 @@ const showTrail = (allowed: boolean) => {
     status: 200,
     value: humanReadReply("context", {
       ...activeRequester,
+      subject: {
+        ...activeRequester.subject,
+        ...(allowed ? {} : { viewRefusals: [viewRefusal("disclosure.trail", "AUDITOR")] }),
+      },
       basis: { kind: "SNAPSHOT", observation: workBasis },
       links: allowed
         ? [
@@ -140,7 +144,7 @@ it("shows a refusal for an unoffered trail and sends no query", async () => {
   vi.stubGlobal("fetch", fetch);
   showTrail(false);
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "This item does not exist, or you do not have access to it.",
+    "You need the Auditor role to use this feature. Ask an owner for access.",
   );
   expect(screen.queryByRole("link", { name: "Access and export log" })).toBeNull();
   expect(fetch).not.toHaveBeenCalled();

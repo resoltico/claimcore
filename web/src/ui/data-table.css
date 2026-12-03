@@ -4,6 +4,8 @@
     --table-layout: medium;
     --secondary-cell-display: none;
     --stack-display: block;
+    --person-avatar-size: var(--space-6);
+    --actor-identity-gap: var(--space-2);
     min-inline-size: 0;
     container-name: data-table;
     container-type: inline-size;
@@ -167,6 +169,10 @@
     grid-template-columns: fit-content(45%) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--space-1);
+  }
+
+  .data-table-stack > [data-stacked-primary] {
+    display: none;
   }
 
   .data-table-stack dt::after {

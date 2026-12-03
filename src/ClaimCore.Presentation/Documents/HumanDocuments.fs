@@ -57,6 +57,7 @@ type RequesterSubject =
         TerminationScope: SessionTerminationScope option
         InstallationId: System.Guid option
         ActorId: ActorId option
+        ViewRefusals: (QueryTaskId * HumanAdvice) list option
     }
 
 [<RequireQualifiedAccess>]

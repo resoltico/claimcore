@@ -1,4 +1,4 @@
-import type { Affordance, NamedLink } from "@contracts/client";
+import type { Affordance, NamedLink, ViewRefusal, PresentedCode } from "@contracts/client";
 import { operationAffordance } from "./affordances.fixtures";
 import type { ActiveRequester } from "../../src/hooks/useRequesterContext";
 
@@ -117,3 +117,19 @@ export const requesterLinks = (
       ]
     : []),
 ];
+
+export const viewRefusal = (
+  endpoint: ViewRefusal["endpoint"],
+  role: Extract<PresentedCode, { vocabulary: "role" }>["token"],
+): ViewRefusal => ({
+  endpoint,
+  advice: {
+    message: {
+      messageId: "diagnostic.NOT_AUTHORIZED",
+      arguments: [
+        { key: "required", value: { kind: "CODES", vocabulary: "role", tokens: [role] } },
+      ],
+    },
+    action: "ASK_FOR_ACCESS",
+  },
+});

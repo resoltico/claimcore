@@ -26037,6 +26037,14 @@
           },
           "terminationScope": {
             "$ref": "#/components/schemas/SessionTerminationScope"
+          },
+          "viewRefusals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ViewRefusal"
+            },
+            "minItems": 0,
+            "maxItems": 19
           }
         },
         "required": [
@@ -41930,6 +41938,42 @@
         "format": "uuid",
         "minLength": 36,
         "maxLength": 36
+      },
+      "ViewRefusal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "enum": [
+              "case.get",
+              "case.assignees",
+              "case.parties",
+              "case.list",
+              "case.summary",
+              "case.timeline",
+              "case.notes",
+              "case.attachments",
+              "case.payments",
+              "reminder.list",
+              "reminder.get",
+              "work.views",
+              "operation.get",
+              "people.list",
+              "people.grants",
+              "people.history",
+              "people.requests",
+              "disclosure.trail",
+              "context"
+            ]
+          },
+          "advice": {
+            "$ref": "#/components/schemas/HumanAdvice"
+          }
+        },
+        "required": [
+          "endpoint",
+          "advice"
+        ]
       },
       "WorkDateBasis": {
         "type": "object",

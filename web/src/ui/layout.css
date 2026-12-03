@@ -371,13 +371,25 @@
       --chip-padding-inline: var(--space-1);
     }
 
+    .worklist .data-table td[data-column="headline"]:has(.chip-list[data-condensed]) {
+      inline-size: 25%;
+    }
+
+    .worklist .data-table .chip-list[data-condensed] {
+      --space-chip-list: var(--space-1);
+    }
+
+    .worklist .data-table .chip-list[data-condensed] .chip {
+      --chip-padding-inline: calc(var(--space-1) / 2);
+      --chip-white-space: nowrap;
+    }
+
     .worklist .data-table .actor-identity {
-      gap: var(--space-1);
+      --actor-identity-gap: var(--space-1);
     }
 
     .worklist .data-table .actor-identity .person-avatar {
-      inline-size: var(--space-5);
-      block-size: var(--space-5);
+      --person-avatar-size: var(--space-5);
     }
 
     .worklist .data-table td[data-column="caseReference"] .identifier-value {
@@ -388,12 +400,16 @@
       --measure-identifier: none;
     }
 
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+      inline-size: 15%;
+    }
+
     .worklist .data-table td[data-column="claimants"] {
       --measure-text: 6rem;
     }
 
     .worklist .data-table td[data-column="nextReminder"] {
-      --measure-text: 7rem;
+      --measure-text: 8rem;
     }
   }
 
@@ -427,12 +443,11 @@
     }
 
     .data-table .actor-identity {
-      gap: var(--space-1);
+      --actor-identity-gap: var(--space-1);
     }
 
     .data-table .actor-identity .person-avatar {
-      inline-size: var(--space-5);
-      block-size: var(--space-5);
+      --person-avatar-size: var(--space-5);
     }
   }
 
@@ -656,5 +671,82 @@
   :is(.workspace-main, .workspace-sidebar, [role="dialog"])
     :where(ul, ol):not(:is([data-kind="NARRATIVE"], .note-text) *) {
     list-style: none;
+  }
+}
+
+@layer views {
+  @media (min-width: 80rem) {
+    @container data-table (width < 64rem) {
+      .worklist .data-table table {
+        table-layout: fixed;
+
+        th[data-column-heading="caseReference"] {
+          inline-size: 13rem;
+        }
+
+        th[data-column-heading="headline"] {
+          inline-size: 16rem;
+        }
+
+        th[data-column-heading="policyNumber"] {
+          inline-size: 8.125rem;
+        }
+
+        th[data-column-heading="claimedAmount"] {
+          inline-size: 4.5rem;
+        }
+
+        th[data-column-heading="responsible"] {
+          inline-size: 7.75rem;
+        }
+
+        th:not([data-column-heading]) {
+          inline-size: calc(var(--compact-target) + var(--space-3));
+        }
+
+        th[data-column-heading="claimants"],
+        td[data-column="claimants"],
+        .data-table-stack > :not([data-stacked-column="claimants"]) {
+          display: none;
+        }
+
+        .data-table-stack {
+          --stack-display: block;
+          margin: 0;
+        }
+
+        .data-table-stack > [data-stacked-column="claimants"] {
+          display: grid;
+        }
+
+        td[data-column="policyNumber"] .identifier-value {
+          font-family: inherit;
+        }
+
+        td[data-column="nextReminder"] {
+          --measure-text: none;
+        }
+
+        td[data-column="responsible"] {
+          padding-inline-start: var(--space-2);
+        }
+
+        .actor-identity {
+          --actor-identity-gap: calc(var(--space-1) / 2);
+        }
+
+        .actor-identity .person-avatar {
+          --person-avatar-size: calc(var(--space-4) + var(--space-1));
+        }
+
+        .chip-list[data-condensed] {
+          --space-chip-list: calc(var(--space-1) / 2);
+        }
+
+        .chip-list[data-condensed] .chip {
+          --chip-padding-inline: calc(var(--space-1) / 4);
+        }
+      }
+    }
   }
 }

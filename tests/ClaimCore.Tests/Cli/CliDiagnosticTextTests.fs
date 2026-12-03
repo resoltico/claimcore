@@ -153,6 +153,92 @@ let tests =
         "CLI diagnostic target text"
         [
             testCase
+                "HUMAN access refusals preserve scope and give requester-specific guidance"
+                (fun () ->
+                    let advice refusal =
+                        match HumanReplies.rejection (Refusal.Access refusal) with
+                        | HumanRejection.Refused guidance -> guidance
+                        | _ -> failtest "An access refusal must stay a refusal."
+
+                    Expect.equal
+                        (advice AccessRefusal.ResourceUnavailable).Message.MessageId
+                        "diagnostic.RESOURCE_UNAVAILABLE"
+                        "An undisclosed item remains opaque"
+
+                    let role = advice (AccessRefusal.NotAuthorized Capability.ReadDisclosureTrail)
+
+                    Expect.equal
+                        role.Message.MessageId
+                        "diagnostic.NOT_AUTHORIZED"
+                        "The required role is public"
+
+                    Expect.equal
+                        role.Message.Arguments["required"]
+                        (PresentedValue.Codes("role", [ "AUDITOR" ]))
+                        "The core supplies Auditor"
+
+                    for state, expected in
+                        [
+                            RequesterKind.FormerIdentity, "requesterState.FORMER_IDENTITY.meaning"
+                            RequesterKind.SignInRequired, "requesterState.SIGN_IN_REQUIRED.meaning"
+                            RequesterKind.Disabled, "requesterState.DISABLED.meaning"
+                            RequesterKind.NotRegistered, "requesterState.NOT_REGISTERED.meaning"
+                            RequesterKind.AccessPending, "requesterState.ACCESS_PENDING.meaning"
+                            RequesterKind.NoRoles, "requesterState.NO_ROLES.meaning"
+                        ] do
+                        let result = advice (AccessRefusal.RequesterNotActive state)
+
+                        Expect.equal
+                            result.Message.MessageId
+                            expected
+                            "The full guidance names the next step"
+
+                        Expect.isEmpty result.Message.Arguments "The state token is not spoken")
+            testCase "CLI access refusals use the core's localized guidance" (fun () ->
+                for language in LocalizationPolicy.languages do
+                    let render =
+                        DiagnosticText.refusalLines (RenderingContext.forLanguage language)
+                        << Refusal.Access
+
+                    let local key =
+                        MessageCatalogs.render language key Map.empty
+
+                    Expect.contains
+                        (render AccessRefusal.ResourceUnavailable)
+                        (local "diagnostic.RESOURCE_UNAVAILABLE")
+                        "Item refusal stays opaque"
+
+                    let role = MessageCatalogs.render language "role.AUDITOR.label" Map.empty
+
+                    Expect.isTrue
+                        (render (AccessRefusal.NotAuthorized Capability.ReadDisclosureTrail)
+                         |> List.exists (fun text -> text.Contains role))
+                        "Audit route names its role"
+
+                    for state, expected in
+                        [
+                            RequesterKind.FormerIdentity, "requesterState.FORMER_IDENTITY.meaning"
+                            RequesterKind.SignInRequired, "requesterState.SIGN_IN_REQUIRED.meaning"
+                            RequesterKind.Disabled, "requesterState.DISABLED.meaning"
+                            RequesterKind.NotRegistered, "requesterState.NOT_REGISTERED.meaning"
+                            RequesterKind.AccessPending, "requesterState.ACCESS_PENDING.meaning"
+                            RequesterKind.NoRoles, "requesterState.NO_ROLES.meaning"
+                        ] do
+                        let refusal = AccessRefusal.RequesterNotActive state
+
+                        Expect.contains
+                            (render refusal)
+                            (local expected)
+                            "The data fallback gives the localized next step"
+
+                        let human =
+                            ReplyText.bytes
+                                (RenderingContext.forLanguage language)
+                                (frame (Refusal.Access refusal))
+                            |> Encoding.UTF8.GetString
+
+                        Expect.stringContains human (local expected) "HUMAN and data paths agree")
+            testCase
                 "required claimant and insurer are distinguished in every language"
                 requiredNames
             testCase "incident and notification dates are distinguished in every language" dates
