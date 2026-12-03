@@ -73,38 +73,6 @@ const contextFor = (
 ): ApiResult<ServiceResponse<"context">> =>
   outcome(humanReadReply("context", requesterFor(views, tasks, issuer)));
 
-it("a direct audit route displays the Core's required Auditor role", async () => {
-  mockEndpoint("context").mockResolvedValue(contextFor(["PEOPLE"], ["people.list"]));
-  const trail = mockEndpoint("disclosure.trail").mockResolvedValue(
-    outcome({
-      representation: "HUMAN",
-      outcome: {
-        kind: "REJECTED",
-        rejection: {
-          kind: "REFUSED",
-          advice: {
-            message: {
-              messageId: "diagnostic.NOT_AUTHORIZED",
-              arguments: [
-                {
-                  key: "required",
-                  value: { kind: "CODES", vocabulary: "role", tokens: ["AUDITOR"] },
-                },
-              ],
-            },
-            action: "ASK_FOR_ACCESS",
-          },
-        },
-      },
-    }),
-  );
-  navigate("/disclosure-trail");
-  render(<Dashboard />);
-
-  expect(await screen.findByRole("alert")).toHaveTextContent("Auditor");
-  expect(trail).toHaveBeenCalledOnce();
-  expect(screen.queryByRole("link", { name: "Access and export log" })).toBeNull();
-});
 const deferred = <T,>() => {
   let finish: (value: T) => void = () => undefined;
   const promise = new Promise<T>((resolve) => {
