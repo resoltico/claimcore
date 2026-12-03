@@ -7,6 +7,7 @@
   .data-table .money-number {
     display: inline-block;
     max-inline-size: 100%;
+    vertical-align: top;
   }
 
   .money-number > span {
@@ -362,8 +363,12 @@
 
 @layer layout {
   @media (min-width: 80rem) {
+    .workspace-shell {
+      grid-template-columns: calc(var(--size-sidebar) - var(--space-3)) minmax(0, 1fr);
+    }
+
     .workspace-main:has(.worklist) {
-      --gutter: var(--space-4);
+      --gutter: var(--space-2);
     }
 
     .worklist .data-table table {
@@ -377,7 +382,7 @@
     }
 
     .worklist .data-table th[data-money] {
-      inline-size: calc(var(--measure-money) + var(--space-3));
+      inline-size: var(--measure-money);
     }
 
     .worklist .data-table .chip {
@@ -441,6 +446,10 @@
   }
 
   @container data-table (width >= 64rem) {
+    .worklist .data-table [data-money] {
+      min-inline-size: calc(var(--measure-money) - var(--space-4));
+    }
+
     .data-table table {
       --table-layout: wide;
       --secondary-cell-display: table-cell;
@@ -698,7 +707,7 @@
         }
 
         th[data-column-heading="headline"] {
-          inline-size: 12.75rem;
+          inline-size: 15.125rem;
         }
 
         th[data-column-heading="policyNumber"] {
@@ -706,7 +715,7 @@
         }
 
         th[data-column-heading="responsible"] {
-          inline-size: 7.75rem;
+          inline-size: 6rem;
         }
 
         th:not([data-column-heading]) {
@@ -740,12 +749,8 @@
           padding-inline-start: var(--space-2);
         }
 
-        .actor-identity {
-          --actor-identity-gap: calc(var(--space-1) / 2);
-        }
-
-        .actor-identity .person-avatar {
-          --person-avatar-size: calc(var(--space-4) + var(--space-1));
+        td[data-column="responsible"] .person-avatar {
+          display: none;
         }
 
         .chip-list[data-condensed] {

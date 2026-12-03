@@ -308,6 +308,13 @@ const registerFieldLayout = (language: "en" | "ar" | "de") => {
           });
           const amount = row.locator('td[data-column="claimedAmount"] .money-value');
           await expect(amount).toBeVisible();
+          await expect(amount).toHaveText(
+            {
+              en: "9,999,999.999 KWD",
+              ar: "٩٬٩٩٩٬٩٩٩٫٩٩٩ KWD",
+              de: "9.999.999,999 KWD",
+            }[language],
+          );
           const lines = await amount.evaluate((element) => {
             const range = document.createRange();
             const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
