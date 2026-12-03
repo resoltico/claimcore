@@ -302,18 +302,18 @@ const checkFieldMoney = async (
   const geometry = await amount.evaluate((element) => {
     const range = document.createRange();
     const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const lineTops = new Set<number>();
+    const lineTops: number[] = [];
     while (text.nextNode() !== null) {
       range.selectNodeContents(text.currentNode);
       for (const rect of range.getClientRects()) {
-        if (rect.width > 0) {
-          lineTops.add(Math.round(rect.top));
+        if (rect.width > 0 && !lineTops.some((top) => Math.abs(top - rect.top) < 1)) {
+          lineTops.push(rect.top);
         }
       }
     }
     const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
     return {
-      lines: lineTops.size,
+      lines: lineTops.length,
       column: (element.closest("td")?.getBoundingClientRect().width ?? 0) / rootSize,
     };
   });
