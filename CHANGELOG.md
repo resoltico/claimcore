@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Vocabulary checks refuse short stems in alphabetic scripts and require the complete term when it has fewer than four letters.
+
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.
 
 - Cases keeps ordinary amounts and currencies on one line at desktop width. Case report links back through a breadcrumb, and case groups and draft notices have more space.

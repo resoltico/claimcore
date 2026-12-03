@@ -60,12 +60,30 @@ module VocabularyValidation =
             Rejected: string list
         }
 
-    let private lexeme owner data =
+    let private letterCount (text: string) =
+        text.EnumerateRunes() |> Seq.filter Rune.IsLetter |> Seq.length
+
+    let private lexeme language owner data =
         let required = set [ "term"; "stem"; "forms"; "rejected" ]
         let optional = set [ "irregular"; "machineMade" ]
         let entry = fieldsOf owner required (Set.union required optional) data
         let term = textAt owner entry["term"]
-        let stem = textAt owner entry["stem"] |> normalize
+        let stemText = textAt owner entry["stem"]
+        let stem = normalize stemText
+        let alphabetic = List.contains language [ "en"; "lv"; "ar"; "es"; "de" ]
+
+        if alphabetic then
+            let valid =
+                if letterCount term < 4 then
+                    stem = normalize term
+                else
+                    letterCount stemText >= 4
+
+            if not valid then
+                invalidOp (
+                    $"{owner} stem must have at least four letters or be the whole shorter term."
+                )
+
         let regular = term :: strings owner entry["forms"] |> List.map normalize
 
         if
@@ -139,7 +157,8 @@ module VocabularyValidation =
             Meaning = textAt id entry["definition"]
             Languages =
                 languages
-                |> List.map (fun language -> language, lexeme ($"{language}/{id}") entry[language])
+                |> List.map (fun language ->
+                    language, lexeme language ($"{language}/{id}") entry[language])
                 |> Map.ofList
         }
 

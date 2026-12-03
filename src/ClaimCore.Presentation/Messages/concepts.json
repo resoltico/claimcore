@@ -1178,12 +1178,16 @@
       },
       "lv": {
         "term": "loma",
-        "stem": "lom",
-        "forms": [
-          "lom"
-        ],
+        "stem": "loma",
+        "forms": [],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "lomu",
+            "reason": "Accusative singular of loma."
+          }
+        ]
       },
       "ar": {
         "term": "دور",
@@ -1268,26 +1272,60 @@
       },
       "lv": {
         "term": "dzēst",
-        "stem": "dzē",
+        "stem": "dzēs",
         "forms": [
-          "dzēs",
-          "dzēš"
+          "dzēs"
         ],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "dzēš",
+            "reason": "Present tense of dzēst."
+          },
+          {
+            "form": "dzēšana",
+            "reason": "Action noun derived from dzēst."
+          },
+          {
+            "form": "dzēšanai",
+            "reason": "Action noun derived from dzēst."
+          },
+          {
+            "form": "dzēšanas",
+            "reason": "Action noun derived from dzēst."
+          },
+          {
+            "form": "dzēšanu",
+            "reason": "Action noun derived from dzēst."
+          }
+        ]
       },
       "ar": {
         "term": "محو",
-        "stem": "مح",
+        "stem": "محو",
         "forms": [
           "يمحو",
-          "امح",
-          "مُحي"
+          "الممحوة"
         ],
         "rejected": [
           "حذف"
         ],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "امح",
+            "reason": "Imperative of محو."
+          },
+          {
+            "form": "محي",
+            "reason": "Passive past tense of محو."
+          },
+          {
+            "form": "محيت",
+            "reason": "Passive past tense of محو."
+          }
+        ]
       },
       "ko": {
         "term": "영구 삭제",
@@ -1371,17 +1409,22 @@
       },
       "lv": {
         "term": "noņemt",
-        "stem": "noņ",
+        "stem": "noņem",
         "forms": [
-          "noņem",
-          "noņēm"
+          "noņem"
         ],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "noņēma",
+            "reason": "Past tense of noņemt."
+          }
+        ]
       },
       "ar": {
         "term": "إزالة",
-        "stem": "زال",
+        "stem": "إزال",
         "forms": [
           "إزال"
         ],
@@ -1492,12 +1535,28 @@
       },
       "ar": {
         "term": "إبطال",
-        "stem": "بط",
-        "forms": [
-          "بطل"
-        ],
+        "stem": "إبطال",
+        "forms": [],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "أبطل",
+            "reason": "Perfect and imperative form of إبطال."
+          },
+          {
+            "form": "يبطل",
+            "reason": "Imperfect form of إبطال."
+          },
+          {
+            "form": "مبطل",
+            "reason": "Participle of إبطال."
+          },
+          {
+            "form": "مبطلة",
+            "reason": "Participle of إبطال."
+          }
+        ]
       },
       "ko": {
         "term": "무효",
@@ -1566,12 +1625,20 @@
       },
       "lv": {
         "term": "segums",
-        "stem": "seg",
-        "forms": [
-          "seg"
-        ],
+        "stem": "segu",
+        "forms": [],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "segts",
+            "reason": "Participial form related to segums."
+          },
+          {
+            "form": "segtas",
+            "reason": "Participial form related to segums."
+          }
+        ]
       },
       "ar": {
         "term": "تغطية الدفع",
@@ -1626,15 +1693,19 @@
       },
       "es": {
         "term": "cobertura del pago",
-        "stem": "cob",
+        "stem": "cobertura",
         "forms": [
           "cobertura"
         ],
         "rejected": [],
         "irregular": [
           {
-            "form": "cub",
-            "reason": "The inflected forms of cubrir are written with u."
+            "form": "cubierto",
+            "reason": "Past participle of cubrir."
+          },
+          {
+            "form": "cubrir",
+            "reason": "Verb corresponding to cobertura."
           }
         ],
         "machineMade": true
@@ -1743,11 +1814,15 @@
       ],
       "en": {
         "term": "person",
-        "stem": "pe",
-        "forms": [
-          "people"
-        ],
-        "rejected": []
+        "stem": "person",
+        "forms": [],
+        "rejected": [],
+        "irregular": [
+          {
+            "form": "people",
+            "reason": "Suppletive plural of person."
+          }
+        ]
       },
       "lv": {
         "term": "persona",
@@ -1989,7 +2064,7 @@
       },
       "ar": {
         "term": "موفّر تسجيل الدخول",
-        "stem": "وف",
+        "stem": "موفر",
         "forms": [],
         "rejected": [],
         "machineMade": true
@@ -2697,12 +2772,18 @@
       },
       "de": {
         "term": "Anhang",
-        "stem": "anh",
+        "stem": "anhang",
         "forms": [
-          "Anhänge"
+          "Anhangs"
         ],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "Anhänge",
+            "reason": "Plural of Anhang."
+          }
+        ]
       }
     },
     {
@@ -3338,25 +3419,44 @@
       },
       "lv": {
         "term": "atcelt",
-        "stem": "atc",
+        "stem": "atce",
         "forms": [
           "atcel",
-          "atcēl",
           "atceļ"
         ],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "atcēlāt",
+            "reason": "Second-person plural past tense of atcelt."
+          }
+        ]
       },
       "ar": {
         "term": "إلغاء",
-        "stem": "لغ",
-        "forms": [
-          "ألغ",
-          "ملغى",
-          "ملغاة"
-        ],
+        "stem": "إلغاء",
+        "forms": [],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "ألغي",
+            "reason": "Conjugated form of إلغاء."
+          },
+          {
+            "form": "ألغيت",
+            "reason": "Conjugated form of إلغاء."
+          },
+          {
+            "form": "ملغى",
+            "reason": "Passive participle of إلغاء."
+          },
+          {
+            "form": "ملغاة",
+            "reason": "Passive participle of إلغاء."
+          }
+        ]
       },
       "ko": {
         "term": "취소",
@@ -3449,15 +3549,24 @@
       },
       "ar": {
         "term": "إفراغ",
-        "stem": "فر",
-        "forms": [
-          "افرغ",
-          "أفرغ",
-          "يفرغ",
-          "أفرغه"
-        ],
+        "stem": "إفراغ",
+        "forms": [],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "افرغ",
+            "reason": "Imperative of إفراغ without a written hamza."
+          },
+          {
+            "form": "أفرغ",
+            "reason": "Conjugated form of إفراغ."
+          },
+          {
+            "form": "يفرغ",
+            "reason": "Imperfect form of إفراغ."
+          }
+        ]
       },
       "ko": {
         "term": "비우다",
@@ -3507,13 +3616,18 @@
       },
       "es": {
         "term": "vaciar",
-        "stem": "vac",
+        "stem": "vaci",
         "forms": [
-          "vací",
           "vaciado"
         ],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "vacía",
+            "reason": "Present or imperative form of vaciar."
+          }
+        ]
       },
       "de": {
         "term": "leeren",
@@ -3615,23 +3729,36 @@
       ],
       "en": {
         "term": "copy",
-        "stem": "cop",
+        "stem": "copy",
         "forms": [
-          "copied",
-          "copies",
           "copying"
         ],
-        "rejected": []
+        "rejected": [],
+        "irregular": [
+          {
+            "form": "copied",
+            "reason": "The final y changes to i before the inflectional ending."
+          },
+          {
+            "form": "copies",
+            "reason": "The final y changes to i before the inflectional ending."
+          }
+        ]
       },
       "lv": {
         "term": "kopēt",
-        "stem": "kop",
+        "stem": "kopē",
         "forms": [
-          "kopij",
           "kopēšan"
         ],
         "rejected": [],
-        "machineMade": true
+        "machineMade": true,
+        "irregular": [
+          {
+            "form": "kopijas",
+            "reason": "Inflected noun related to kopēt."
+          }
+        ]
       },
       "ar": {
         "term": "نسخ",

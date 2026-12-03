@@ -98,6 +98,13 @@ let tests =
 
                 verify [ caseDefinition other caseArabic; baseline[1] ] basic basicArabic
                 |> reports "does not contain its stem")
+            testCase "refuses a stem shorter than four letters or its whole shorter term" (fun () ->
+                let english = caseEnglish.Replace("\"stem\":\"case\"", "\"stem\":\"ca\"")
+                let arabic = caseArabic.Replace("\"stem\":\"ملف\"", "\"stem\":\"مل\"")
+
+                for en, ar in [ english, caseArabic; caseEnglish, arabic ] do
+                    verify [ caseDefinition en ar; baseline[1] ] basic basicArabic
+                    |> reports "stem must have at least four letters or be the whole shorter term")
             testCase
                 "refuses a form allowed and rejected even when the translation uses it"
                 (fun () ->
@@ -107,9 +114,7 @@ let tests =
                     |> reports "both allows and rejects")
             testCase "refuses a form owned by two concepts" (fun () ->
                 let shared =
-                    partyEnglish
-                        .Replace("\"parties\"", "\"parties\",\"case\"")
-                        .Replace("\"part\"", "\"a\"")
+                    """{"term":"party","stem":"part","forms":["parties"],"rejected":[],"irregular":[{"form":"case","reason":"Synthetic collision."}]}"""
 
                 verify [ baseline[0]; partyDefinition shared partyArabic ] basic basicArabic
                 |> reports "shares 'case'")
