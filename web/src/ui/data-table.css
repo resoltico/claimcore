@@ -171,6 +171,10 @@
     gap: var(--space-1);
   }
 
+  .data-table-stack > [data-stacked-primary] {
+    display: none;
+  }
+
   .data-table-stack dt::after {
     content: ":";
   }

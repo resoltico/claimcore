@@ -715,6 +715,10 @@
           margin: 0;
         }
 
+        .data-table-stack > [data-stacked-column="claimants"] {
+          display: grid;
+        }
+
         td[data-column="policyNumber"] .identifier-value {
           font-family: inherit;
         }

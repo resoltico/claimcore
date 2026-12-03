@@ -21,9 +21,12 @@ test("case state stays compact at 1280 and exposes all attention at 375", async 
     await expect(groups.first().getByText("+1", { exact: true })).toBeVisible();
     await expect(groups.first()).toHaveAccessibleName(/.+,.+and.+/u);
     await expect(
-      page.locator('.worklist .data-table-stack [data-stacked-column="claimants"]:visible'),
-    ).toContainText("Sample claimant");
+      page.getByText("Sample claimant", { exact: true }).filter({ visible: true }),
+    ).toHaveCount(1);
     if (width === 1280) {
+      await expect(
+        page.locator('.worklist .data-table-stack [data-stacked-column="claimants"]:visible'),
+      ).toContainText("Sample claimant");
       expect(
         await groups.evaluateAll((lists) =>
           lists.map((list) => {

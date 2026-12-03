@@ -23,4 +23,5 @@ export type RegionInteraction = {
   renderControls?: (row: RegionRow, showDetails: () => void) => ReactNode;
   renderSupplement?: (row: RegionRow) => ReactNode;
   showTableSections?: boolean;
+  stackedPrimaryColumn?: string;
 };
