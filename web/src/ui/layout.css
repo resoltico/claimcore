@@ -400,7 +400,7 @@
       --measure-identifier: none;
     }
 
-    .worklist .data-table td[data-column="policyNumber"] {
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
       inline-size: 15%;
     }
 
@@ -469,18 +469,18 @@
     }
 
     /* Keep room for both external references and the reminder, even beside a multi-chip status. */
-    .worklist .data-table td[data-column="policyNumber"] {
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
       inline-size: 20%;
     }
 
-    .worklist .data-table td[data-column="nextReminder"] {
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
       inline-size: 9%;
     }
 
     .worklist
       .data-table
       table:not(:has(td[data-column="headline"] .chip-list > :nth-child(3)))
-      td[data-column="nextReminder"] {
+      :is(td, th)[data-column="nextReminder"] {
       inline-size: 12%;
       --measure-text: 9rem;
     }
@@ -503,11 +503,11 @@
   }
 
   @container data-table (width >= 73rem) {
-    .worklist .data-table td[data-column="policyNumber"] {
+    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
       inline-size: 22%;
     }
 
-    .worklist .data-table td[data-column="nextReminder"] {
+    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
       inline-size: 10%;
     }
 
@@ -675,37 +675,38 @@
 }
 
 @layer views {
-  @media (width >= 80rem) {
+  @media (min-width: 80rem) {
     @container data-table (width < 64rem) {
       .worklist .data-table table {
         table-layout: fixed;
 
-        th[data-column="caseReference"] {
+        th[data-column-heading="caseReference"] {
           inline-size: 13rem;
         }
 
-        th[data-column="headline"] {
+        th[data-column-heading="headline"] {
           inline-size: 16rem;
         }
 
-        th[data-column="policyNumber"] {
+        th[data-column-heading="policyNumber"] {
           inline-size: 8.125rem;
         }
 
-        th[data-column="claimedAmount"] {
+        th[data-column-heading="claimedAmount"] {
           inline-size: 4.5rem;
         }
 
-        th[data-column="responsible"] {
+        th[data-column-heading="responsible"] {
           inline-size: 7.75rem;
         }
 
-        th:not([data-column]) {
+        th:not([data-column-heading]) {
           inline-size: calc(var(--compact-target) + var(--space-3));
         }
 
-        :is(th, td)[data-column="claimants"],
-        .data-table-stack > :not([data-column="claimants"]) {
+        th[data-column-heading="claimants"],
+        td[data-column="claimants"],
+        .data-table-stack > :not([data-stacked-column="claimants"]) {
           display: none;
         }
 
