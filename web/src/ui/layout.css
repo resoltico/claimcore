@@ -762,10 +762,6 @@
           --measure-text: none;
         }
 
-        td[data-column="responsible"] {
-          padding-inline-start: var(--space-2);
-        }
-
         td[data-column="responsible"] .person-avatar {
           display: none;
         }
@@ -776,6 +772,22 @@
 
         .chip-list[data-condensed] .chip {
           --chip-padding-inline: calc(var(--space-1) / 4);
+        }
+      }
+    }
+
+    @container data-table (width < 64rem) {
+      .worklist .data-table table {
+        th[data-column-heading="responsible"] {
+          inline-size: 6.5rem;
+        }
+
+        .chip-list[data-condensed]:dir(ltr) {
+          --space-chip-list: var(--border-width);
+
+          .chip {
+            letter-spacing: -0.03em;
+          }
         }
       }
     }
