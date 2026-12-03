@@ -4026,8 +4026,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "Introduce un número entero entre 0 y 26214400, ambos incluidos.",
-    "source": "392a49e3b678"
+    "text": "Introduce el número de bytes de 0 a 26214400 sin ceros iniciales.",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "Suma de verificación del archivo",
@@ -4054,8 +4055,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "El archivo no puede superar los 25 MiB.",
-    "source": "8b03ed678e72"
+    "text": "Usa un número de bytes sin ceros iniciales para un archivo de hasta 25 MiB.",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "Vuelve a seleccionar el archivo para calcular su suma de verificación.",

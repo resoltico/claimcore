@@ -4030,8 +4030,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "0 以上 26214400 以下の整数を入力してください。",
-    "source": "392a49e3b678"
+    "text": "バイト数を 0 から 26214400 までの範囲で、先頭にゼロを付けずに入力してください。",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "ファイルのチェックサム",
@@ -4058,8 +4059,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "ファイルサイズは 25 MiB 以下にしてください。",
-    "source": "8b03ed678e72"
+    "text": "25 MiB 以下のファイルについて、先頭にゼロを付けずにバイト数を指定してください。",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "ファイルを選び直してチェックサムを計算してください。",

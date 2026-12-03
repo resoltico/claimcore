@@ -18,21 +18,19 @@ let private limit =
     AttachmentLimits.FileBytes.ToString(CultureInfo.InvariantCulture)
 
 let length (value: string) =
-    if String.IsNullOrEmpty value || not (Seq.forall Char.IsAsciiDigit value) then
+    if
+        String.IsNullOrEmpty value
+        || (value.Length > 1 && value[0] = '0')
+        || not (Seq.forall Char.IsAsciiDigit value)
+    then
         Error AttachmentLengthProblem.Invalid
+    elif
+        value.Length > limit.Length
+        || (value.Length = limit.Length && String.CompareOrdinal(value, limit) > 0)
+    then
+        Error AttachmentLengthProblem.TooLarge
     else
-        let significant = value.TrimStart '0'
-
-        if significant.Length = 0 then
-            Ok 0L
-        elif
-            significant.Length > limit.Length
-            || (significant.Length = limit.Length
-                && String.CompareOrdinal(significant, limit) > 0)
-        then
-            Error AttachmentLengthProblem.TooLarge
-        else
-            Ok(Int64.Parse(significant, NumberStyles.None, CultureInfo.InvariantCulture))
+        Ok(Int64.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture))
 
 let declaredLength (inputs: InputMap) =
     match Map.tryFind (target InputTarget.AttachmentLength) inputs.Values with

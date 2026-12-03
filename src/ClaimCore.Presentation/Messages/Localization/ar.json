@@ -4152,8 +4152,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "أدخل عددًا صحيحًا من 0 إلى 26214400 شاملًا الطرفين.",
-    "source": "392a49e3b678"
+    "text": "أدخل عدد البايتات من 0 إلى 26214400 من دون أصفار بادئة.",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "المجموع الاختباري للملف",
@@ -4180,8 +4181,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "يجب ألا يتجاوز حجم الملف 25 ميبيبايت.",
-    "source": "8b03ed678e72"
+    "text": "استخدم عدد البايتات من دون أصفار بادئة لملف حجمه 25 ميبيبايت أو أقل.",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "اختر الملف مجددًا لحساب مجموعه الاختباري.",
