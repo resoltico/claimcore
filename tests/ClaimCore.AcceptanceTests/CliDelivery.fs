@@ -36,7 +36,7 @@ let private authored (fixture: PublishedFixture.Fixture) =
     input["operationId"] <- JsonValue.Create operationId
 
     let values = input["inputs"] |> nonNull
-    values["field:claimedAmount"] <- JsonValue.Create "1.0000"
+    values["field:claimedAmount"] <- JsonValue.Create "1.00"
     Encoding.UTF8.GetBytes(source.ToJsonString()), operationId
 
 let private field name (reply: JsonElement) =
@@ -169,7 +169,7 @@ let private differentContent fixture source =
 
     let values = ((changed["input"] |> nonNull)["inputs"] |> nonNull)
 
-    values["field:claimedAmount"] <- JsonValue.Create "2.0000"
+    values["field:claimedAmount"] <- JsonValue.Create "2.00"
     let different = Encoding.UTF8.GetBytes(changed.ToJsonString())
     arm fixture RedirectControl.lostResponse
     let _, pending = lostFrame fixture different

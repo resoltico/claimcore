@@ -170,7 +170,7 @@ let internal advisedCase fixture reference =
             (ClaimCore.TestSupport.DomainInputs.decisionFrom
                 [
                     BusinessField.PaymentDecisionDate, ("2026-08-15")
-                    BusinessField.PayableAmount, ("750.0000")
+                    BusinessField.PayableAmount, ("750.00")
                     BusinessField.PayableCurrency, ("EUR")
                 ])
 
@@ -244,7 +244,7 @@ let internal revokedAdvice fixture =
                 RegistrationUpdateInput.values (
                     DomainInputs.registrationUpdate (
                         DomainInputs.registrationWith
-                            [ BusinessField.ClaimedAmount, "1001.0000" ]
+                            [ BusinessField.ClaimedAmount, "1001.00" ]
                             registration
                     )
                 )

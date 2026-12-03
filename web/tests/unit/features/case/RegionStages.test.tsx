@@ -53,9 +53,9 @@ it("preserves the complete numeric date and exact amount display scale", () => {
               date: "0001-01-01",
               value: {
                 kind: "MONEY",
-                amount: "123456789012345678.0100",
-                currency: "EUR",
-                displayScale: 4,
+                amount: "123456789012345678.019",
+                currency: "KWD",
+                displayScale: 3,
               },
             },
             { stage: "DECIDED", reached: false, date: null, value: null },
@@ -69,7 +69,7 @@ it("preserves the complete numeric date and exact amount display scale", () => {
   const time = view.container.querySelector("time")!;
   expect(time).toHaveAttribute("datetime", "0001-01-01");
   expect(time.textContent).toBe("1 Jan 0001");
-  expect(view.container).toHaveTextContent("123,456,789,012,345,678.0100 EUR");
+  expect(view.container).toHaveTextContent("123,456,789,012,345,678.019 KWD");
 });
 
 it("renders supplied stage controls and follows its supplied query link", async () => {

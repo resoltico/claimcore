@@ -131,8 +131,8 @@ it("renders the supplied partial position and exact accessible caption", () => {
               value: {
                 kind: "MONEY",
                 amount: "999999999999999999.998",
-                currency: "EUR",
-                displayScale: 4,
+                currency: "KWD",
+                displayScale: 3,
               },
             },
             {
@@ -140,8 +140,8 @@ it("renders the supplied partial position and exact accessible caption", () => {
               value: {
                 kind: "MONEY",
                 amount: "999999999999999999.999",
-                currency: "EUR",
-                displayScale: 4,
+                currency: "KWD",
+                displayScale: 3,
               },
             },
           ],

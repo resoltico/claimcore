@@ -32,9 +32,9 @@ it.each(["en", "lv", "ar"])(
                     prominence: "PRIMARY",
                     value: {
                       kind: "MONEY",
-                      amount: "999999999999999999.0100",
-                      currency: "EUR",
-                      displayScale: 4,
+                      amount: "999999999999999999.019",
+                      currency: "KWD",
+                      displayScale: 3,
                     },
                   },
                   {
@@ -72,7 +72,7 @@ it.each(["en", "lv", "ar"])(
       }),
     );
     expect(copy).toHaveBeenCalledWith(
-      "exactMoney: 999999999999999999.0100 EUR\nauthored: A\u0308 العربية\u200D\nmissing: null",
+      "exactMoney: 999999999999999999.019 KWD\nauthored: A\u0308 العربية\u200D\nmissing: null",
     );
     expect(document.querySelector('bdi[dir="ltr"]')).not.toBeNull();
   },

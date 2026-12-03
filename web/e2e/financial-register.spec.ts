@@ -96,7 +96,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       revision: receipt.subject.revision,
     };
   };
-  const a = await open("A", "0.0000");
+  const a = await open("A", "0.00");
   const b = await open("B", ceiling);
   const c = await open("C");
   const binding = (item: typeof a) => ({

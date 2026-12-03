@@ -1167,7 +1167,7 @@ for (const language of ["en", "ar"] as const) {
                   kind: "MONEY" as const,
                   amount: "1234.56",
                   currency: "EUR",
-                  displayScale: 4,
+                  displayScale: 3,
                 },
               },
             ],
