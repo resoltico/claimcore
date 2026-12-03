@@ -4,7 +4,7 @@
     word-break: normal;
   }
 
-  .money-number {
+  .data-table .money-number {
     display: inline-block;
     max-inline-size: 100%;
   }
@@ -376,6 +376,10 @@
       font-size: var(--text-xs);
     }
 
+    .worklist .data-table th[data-money] {
+      inline-size: calc(var(--measure-money) + var(--space-3));
+    }
+
     .worklist .data-table .chip {
       --chip-padding-inline: var(--space-1);
     }
@@ -690,19 +694,15 @@
         table-layout: fixed;
 
         th[data-column-heading="caseReference"] {
-          inline-size: 11rem;
+          inline-size: 13rem;
         }
 
         th[data-column-heading="headline"] {
-          inline-size: 16rem;
+          inline-size: 12.75rem;
         }
 
         th[data-column-heading="policyNumber"] {
-          inline-size: 7rem;
-        }
-
-        th[data-money] {
-          inline-size: calc(var(--measure-money) + var(--space-3));
+          inline-size: 8.125rem;
         }
 
         th[data-column-heading="responsible"] {
