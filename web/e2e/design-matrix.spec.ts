@@ -281,6 +281,125 @@ const registerCasesLayoutBoundaries = (language: "en" | "ar") => {
     await casesLayoutBoundaries(page);
   });
 };
+const checkFieldMoney = async (
+  page: Page,
+  reference: string,
+  language: "en" | "ar" | "de",
+  width: number,
+) => {
+  const row = page.locator(".worklist .data-table tbody tr").filter({
+    has: page.getByText(reference, { exact: true }),
+  });
+  const amount = row.locator('td[data-column="claimedAmount"] .money-value');
+  await expect(amount).toBeVisible();
+  await expect(amount).toHaveText(
+    {
+      en: "9,999,999.999 KWD",
+      ar: "٩٬٩٩٩٬٩٩٩٫٩٩٩ KWD",
+      de: "9.999.999,999 KWD",
+    }[language],
+  );
+  const geometry = await amount.evaluate((element) => {
+    const range = document.createRange();
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const lineTops = new Set<number>();
+    while (text.nextNode() !== null) {
+      range.selectNodeContents(text.currentNode);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0) {
+          lineTops.add(Math.round(rect.top));
+        }
+      }
+    }
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return {
+      lines: lineTops.size,
+      column: (element.closest("td")?.getBoundingClientRect().width ?? 0) / rootSize,
+    };
+  });
+  expect.soft(geometry.lines, `9,999,999.999 and its currency at ${width}px`).toBe(1);
+  expect.soft(geometry.column, `Money column in rem at ${width}px`).toBeGreaterThanOrEqual(8.99);
+};
+
+const checkWideFieldMoney = async (page: Page, reference: string, language: "en" | "ar" | "de") => {
+  const layout = () =>
+    page
+      .locator(".worklist .data-table table")
+      .evaluate((element) => getComputedStyle(element).getPropertyValue("--table-layout").trim());
+  let firstWide = 1280;
+  while ((await layout()) === "medium" && firstWide < 1366) {
+    firstWide += 1;
+    await page.setViewportSize({ width: firstWide, height: 900 });
+  }
+  expect(await layout(), "The initial Cases table reaches wide layout").toBe("wide");
+  if (firstWide > 1280) {
+    await page.setViewportSize({ width: firstWide - 1, height: 900 });
+    expect(await layout(), "The preceding pixel uses medium layout").toBe("medium");
+    await checkFieldMoney(page, reference, language, firstWide - 1);
+  }
+  for (const width of new Set([firstWide, 1366, 1440])) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await layout(), `Cases uses the wide layout at ${width}px`).toBe("wide");
+    await checkFieldMoney(page, reference, language, width);
+  }
+};
+
+const registerFieldLayout = (language: "en" | "ar" | "de") => {
+  test(`field layout keeps Cases amounts whole in ${language} @engine`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    await page.context().addCookies(dataset.cookies);
+    const reference = dataset.caseReferences?.[0];
+    const cases = dataset.routes.find(({ id }) => id === "cases-all");
+    if (reference === undefined || cases === undefined) {
+      throw new Error("Missing the seeded case with the 9,999,999.999 KWD amount.");
+    }
+    const dimension: Dimension = { language, width: 1280, mode: "light", accent: "green" };
+    await configureDimension(page, dimension);
+    await visitRoute(page, cases, dimension);
+    await checkFieldMoney(page, reference, language, 1280);
+
+    if (info.project.name !== "chromium") {
+      return;
+    }
+
+    await checkWideFieldMoney(page, reference, language);
+
+    const evidence = await matrixEvidenceDirectory();
+    for (const width of [1280, 768, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const id of ["cases-all", "case-undecided", "cases-summary"]) {
+        const route = dataset.routes.find((candidate) => candidate.id === id);
+        if (route === undefined) {
+          throw new Error(`Missing field layout route: ${id}`);
+        }
+        await visitRoute(page, route, { ...dimension, width });
+        if (id === "case-undecided") {
+          const header = page.locator(".case-page-header");
+          const gap = await header.evaluate((element) => {
+            const breadcrumb = element.querySelector("nav")?.getBoundingClientRect();
+            const card = element.querySelector(".case-header-card")?.getBoundingClientRect();
+            return breadcrumb === undefined || card === undefined
+              ? 0
+              : card.top - breadcrumb.bottom;
+          });
+          expect.soft(gap, "Space below the case breadcrumb").toBeGreaterThanOrEqual(8);
+        }
+        if (id === "cases-summary") {
+          const breadcrumb = page.locator(".summary-band").getByRole("navigation");
+          expect.soft(await breadcrumb.getByRole("link").count()).toBe(1);
+        }
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect.soft(overflow, `${id} ${language} ${width}px`).toBeLessThanOrEqual(1);
+        const screenshot = `field-${id}-${language}-${width}`;
+        const path = `${evidence}/${screenshot}.png`;
+        await page.screenshot({ path, fullPage: true, animations: "disabled" });
+        await info.attach(screenshot, { path, contentType: "image/png" });
+      }
+    }
+  });
+};
 test.describe("adopted work surface design matrix", () => {
   test.beforeAll(async ({ browser, baseURL }, info) => {
     test.setTimeout(120_000);
@@ -294,74 +413,7 @@ test.describe("adopted work surface design matrix", () => {
   test.afterAll(async () => {
     await dataset?.close();
   });
-  for (const language of ["en", "ar", "de"] as const) {
-    test(`field layout keeps Cases amounts whole and fits the three routes in ${language} @chromium`, async ({
-      page,
-    }, info) => {
-      test.setTimeout(120_000);
-      await page.context().addCookies(dataset.cookies);
-      const reference = dataset.caseReferences?.[0];
-      if (reference === undefined) {
-        throw new Error("Missing the seeded case with the 9,999,999.999 KWD amount.");
-      }
-      const evidence = await matrixEvidenceDirectory();
-      const dimension: Dimension = { language, width: 1280, mode: "light", accent: "green" };
-      await configureDimension(page, dimension);
-      for (const width of [1280, 768, 375]) {
-        await page.setViewportSize({ width, height: 900 });
-        for (const id of ["cases-all", "case-undecided", "cases-summary"]) {
-          const route = dataset.routes.find((route) => route.id === id);
-          if (route === undefined) {
-            throw new Error(`Missing field layout route: ${id}`);
-          }
-          await visitRoute(page, route, { ...dimension, width });
-          if (id === "cases-all" && width === 1280) {
-            const row = page.locator(".worklist .data-table tbody tr").filter({
-              has: page.getByText(reference, { exact: true }),
-            });
-            const amount = row.locator('td[data-column="claimedAmount"] .money-value');
-            await expect(amount).toBeVisible();
-            const lines = await amount.evaluate((element) => {
-              const range = document.createRange();
-              const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-              const lines = new Set<number>();
-              while (text.nextNode() !== null) {
-                range.selectNodeContents(text.currentNode);
-                for (const { width, top } of range.getClientRects()) {
-                  if (width > 0) lines.add(Math.round(top));
-                }
-              }
-              return lines.size;
-            });
-            expect.soft(lines, "9,999,999.999 and its currency at 1280px").toBe(1);
-          }
-          if (id === "case-undecided") {
-            const header = page.locator(".case-page-header");
-            const gap = await header.evaluate((element) => {
-              const breadcrumb = element.querySelector("nav")?.getBoundingClientRect();
-              const card = element.querySelector(".case-header-card")?.getBoundingClientRect();
-              return breadcrumb === undefined || card === undefined
-                ? 0
-                : card.top - breadcrumb.bottom;
-            });
-            expect.soft(gap, "Space below the case breadcrumb").toBeGreaterThanOrEqual(8);
-          }
-          if (id === "cases-summary") {
-            const breadcrumb = page.locator(".summary-band").getByRole("navigation");
-            expect.soft(await breadcrumb.getByRole("link").count()).toBe(1);
-          }
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          expect.soft(overflow, `${id} ${language} ${width}px`).toBeLessThanOrEqual(1);
-          const screenshot = `field-${id}-${language}-${width}`;
-          const path = `${evidence}/${screenshot}.png`;
-          await page.screenshot({ path, fullPage: true, animations: "disabled" });
-          await info.attach(screenshot, { path, contentType: "image/png" });
-        }
-      }
-    });
-  }
+  (["en", "ar", "de"] as const).forEach(registerFieldLayout);
   plannedDimensions.forEach(registerDimension);
   test("keeps the Cases heading focused after the same account is readmitted @engine", async ({
     page,

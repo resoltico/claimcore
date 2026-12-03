@@ -242,8 +242,10 @@ it("adds amount break points between exact digit groups", () => {
   const amount = container.querySelector(".money-value");
   expect(amount?.textContent).toBe("123,456,789,012,345,678.123 EUR");
   expect(
-    [...amount!.querySelectorAll("wbr")].map((point) => point.previousSibling?.textContent),
-  ).toEqual([",", ",", ",", ",", ","]);
+    [...amount!.querySelectorAll(".money-number > wbr")].map(
+      (point) => point.previousElementSibling?.textContent,
+    ),
+  ).toEqual(["123,", "456,", "789,", "012,", "345,"]);
 });
 
 it("puts declared joins in the target cell and prefixes a joined date", () => {

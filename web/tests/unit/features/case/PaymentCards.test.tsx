@@ -3,7 +3,7 @@ import { operationAffordance } from "../../../support/affordances.fixtures";
 import { within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "../../../support/presentation-test-support";
+import { moneyText, render, screen } from "../../../support/presentation-test-support";
 import type { RegionContent } from "@contracts/client";
 import { PaymentRows } from "../../../../src/features/case/PaymentRows";
 const paymentId = "10000000-0000-7000-8000-000000000090";
@@ -68,7 +68,7 @@ it("renders supplied payment columns and keeps the technical identity in the det
   const row = within(table).getByRole("row", { name: /77[.]00 USD/u });
   expect(within(table).getByRole("columnheader", { name: "Payment date" })).toBeVisible();
   expect(within(table).getByRole("columnheader", { name: "Paid amount" })).toBeVisible();
-  expect(within(row).getByText("77.00 USD")).toBeVisible();
+  expect(within(row).getByText(moneyText("77.00 USD"))).toBeVisible();
   expect(screen.queryByText(paymentId)).toBeNull();
   await selectRowAction(user, row, "View details");
   expect(within(screen.getByRole("dialog")).getByText(paymentId)).toBeVisible();
