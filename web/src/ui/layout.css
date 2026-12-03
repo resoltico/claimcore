@@ -788,6 +788,10 @@
           inline-size: 8rem;
         }
 
+        td[data-column="caseReference"] .identifier-value {
+          letter-spacing: -0.025em;
+        }
+
         th[data-column-heading="responsible"] {
           inline-size: 6.5rem;
         }
