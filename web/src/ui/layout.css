@@ -774,6 +774,10 @@
 
     @container data-table (64rem <= width < 73rem) {
       .worklist .data-table table {
+        th[data-column-heading="caseReference"] {
+          inline-size: 13.5rem;
+        }
+
         th[data-column-heading="headline"] {
           inline-size: 12rem;
         }
