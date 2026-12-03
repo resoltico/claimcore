@@ -58,6 +58,7 @@ type RequesterSubject =
         InstallationId: System.Guid option
         ActorId: ActorId option
         ViewRefusals: (QueryTaskId * HumanAdvice) list option
+        CaseOpenRefusal: HumanAdvice option
     }
 
 [<RequireQualifiedAccess>]

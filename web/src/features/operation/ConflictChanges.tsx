@@ -291,6 +291,18 @@ const ConflictActions = ({
 };
 const conflictDocument = (snapshot: RevisionConflictSnapshot) =>
   snapshot.diagnostic?.document ?? null;
+const ConflictHistoryFallback = ({ snapshot }: { snapshot: RevisionConflictSnapshot }) => {
+  const p = usePresentation();
+  if (
+    conflictDocument(snapshot) === null &&
+    snapshot.latest?.current.history === "FULL" &&
+    !snapshot.erased
+  ) {
+    return null;
+  }
+  return <p>{p.text("label.changesWithheld")}</p>;
+};
+
 export const ConflictChanges = ({
   model,
   snapshot,
@@ -332,7 +344,7 @@ export const ConflictChanges = ({
       )}
       <ConflictComparison snapshot={snapshot} />
       {changes === null || historyDisclosure(changes) === null || !metadataAllowed ? (
-        <p>{p.text("label.changesWithheld")}</p>
+        <ConflictHistoryFallback snapshot={snapshot} />
       ) : (
         <ConflictPage
           key={snapshot.identity.id}

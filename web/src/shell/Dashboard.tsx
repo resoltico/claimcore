@@ -333,12 +333,13 @@ const RouteRefusal = ({ route }: { route: Route }) => {
   const requester = useRequesterContext();
   const endpoint = refusalEndpoint[route.screen];
   const refusal = requester?.subject.viewRefusals?.find((view) => view.endpoint === endpoint);
+  const advice = route.screen === "newCase" ? requester?.subject.caseOpenRefusal : refusal?.advice;
   return (
     <div role="alert">
-      {refusal === undefined ? (
+      {advice === undefined ? (
         <Message id="diagnostic.RESOURCE_UNAVAILABLE" />
       ) : (
-        <NoticeView value={{ kind: "human", advice: refusal.advice }} />
+        <NoticeView value={{ kind: "human", advice }} />
       )}
     </div>
   );
@@ -566,13 +567,35 @@ const requesterTasks = (requester: ActiveRequester | null): ReadonlyArray<TaskId
       ];
 const inactiveRequester = (requester: RequesterDocument | null) =>
   requester?.subject.state === "ACTIVE" ? null : requester;
-const draftScope = (owner: WorkspaceOwner | null) => owner?.authorityEpoch ?? 0;
+const useWorkspaceDraftScope = (
+  owner: WorkspaceOwner | null,
+  route: Route,
+  cache: ReturnType<typeof useEndpointCache>,
+) => {
+  const authorityEpoch = owner?.authorityEpoch ?? 0;
+  const caseEditor = route.screen === "caseAct";
+  const [scope, setScope] = useState(authorityEpoch);
+  if (!caseEditor && scope !== authorityEpoch) {
+    setScope(authorityEpoch);
+  }
+  const observed = useRef(authorityEpoch);
+  useLayoutEffect(() => {
+    const changed = observed.current !== authorityEpoch;
+    observed.current = authorityEpoch;
+    if (caseEditor && changed) {
+      cache?.maskDisplay();
+    }
+  }, [authorityEpoch, cache, caseEditor]);
+  // Keep the original reducer and its private basis while fresh access is checked.
+  return caseEditor ? scope : authorityEpoch;
+};
 export const Dashboard = ({ offlineSettings = null }: { offlineSettings?: HTMLElement | null }) => {
   const route = useRoute();
   const { context, requester, actorContext, presentation, views, active, noViews } =
     useWorkspaceAccess(route);
   const cache = useEndpointCache();
   const { owner, session } = useVerifiedWorkspaceOwner(actorContext);
+  const draftScope = useWorkspaceDraftScope(owner, route, cache);
   const retainedDraft = useContext(SessionDraftContext);
   useLayoutEffect(() => {
     if (retainedDraft === null || requester === null || session.kind !== "authenticated") {
@@ -642,7 +665,7 @@ export const Dashboard = ({ offlineSettings = null }: { offlineSettings?: HTMLEl
   };
   const inactive = inactiveRequester(requester);
   return (
-    <InlineNoteDraftProvider key={draftScope(owner)} owner={lockOwner}>
+    <InlineNoteDraftProvider key={draftScope} owner={lockOwner}>
       <RequesterContext value={requester}>
         <WorkspacePresence
           inactive={inactive}

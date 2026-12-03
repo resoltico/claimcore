@@ -9,7 +9,7 @@ import { PresentedValue } from "../components/PresentedValue";
 import "../features/case/entry-selection.css";
 import { operationTask } from "../protocol/taskCatalog";
 import type { ServiceResponse, CurrentCase, CaseLinkedReceipt } from "../api/service";
-import { useCaseCreationControl } from "../hooks/useRequesterContext";
+import { useCaseCreationControl, useRequesterContext } from "../hooks/useRequesterContext";
 import { hasDocumentSubject } from "../protocol/types";
 import { useEndpointPage } from "../hooks/useEndpointPage";
 import type {
@@ -535,14 +535,23 @@ const NewCaseEditor = ({
 }: EditorCallbacks & { disclosureAvailable: boolean; onClose: () => void }) => {
   const p = usePresentation();
   const action = useCaseCreationControl();
+  const refusal = useRequesterContext()?.subject.caseOpenRefusal;
   const [initial, setInitial] = useState<ActKind | null>(null);
   if (initial === null && action !== undefined && isCaseAct(action.task)) {
     setInitial(action.task);
   }
   useDocumentTitle(initial === null ? null : p.actLabel(initial));
-  return initial === null ? (
-    <MissingPage inWorkspace />
-  ) : (
+  if (initial === null) {
+    if (refusal === undefined) {
+      return null;
+    }
+    return (
+      <div role="alert">
+        <NoticeView value={{ kind: "human", advice: refusal }} />
+      </div>
+    );
+  }
+  return (
     <OperationEditor
       definition={productMetadata}
       current={null}

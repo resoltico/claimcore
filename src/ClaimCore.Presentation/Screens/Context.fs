@@ -3,6 +3,7 @@ namespace ClaimCore.Presentation
 open System
 open System.Globalization
 open ClaimCore.Domain
+open ClaimCore.Domain.Tasks
 open ClaimCore.Application.Contracts
 open ScreenEntries
 open PeopleScreen
@@ -343,6 +344,18 @@ module ContextScreen =
                 let people = List.contains View.People actor.View
                 let trail = List.contains Capability.ReadDisclosureTrail actor.Capability
 
+                let caseOpenRefusal =
+                    Registry.openCase.Declaration.Capabilities
+                    |> List.tryFind (fun capability ->
+                        not (List.contains capability actor.Capability))
+                    |> Option.map (AccessRefusal.NotAuthorized >> Refusal.Access)
+                    |> Option.orElseWith (fun () ->
+                        if actor.Maintenance.Active then
+                            Some Refusal.RegisterMaintenance
+                        else
+                            None)
+                    |> Option.map TaskAffordances.availability
+
                 let viewRefusals =
                     [
                         if not cases then
@@ -453,6 +466,7 @@ module ContextScreen =
                     InstallationId = Some actor.InstallationId
                     ActorId = Some actor.ActorId
                     ViewRefusals = if viewRefusals.IsEmpty then None else Some viewRefusals
+                    CaseOpenRefusal = caseOpenRefusal
                 },
                 ObservationBasis.Snapshot actor.Runtime.Basis,
                 actions,
@@ -465,6 +479,7 @@ module ContextScreen =
                     InstallationId = Some actor.InstallationId
                     ActorId = Some actor.Self.ActorId
                     ViewRefusals = None
+                    CaseOpenRefusal = None
                 },
                 ObservationBasis.Unavailable,
                 [],
@@ -477,6 +492,7 @@ module ContextScreen =
                     InstallationId = None
                     ActorId = Some actor.ActorId
                     ViewRefusals = None
+                    CaseOpenRefusal = None
                 },
                 ObservationBasis.Unavailable,
                 [],
@@ -493,6 +509,7 @@ module ContextScreen =
                     InstallationId = None
                     ActorId = None
                     ViewRefusals = None
+                    CaseOpenRefusal = None
                 },
                 ObservationBasis.Unavailable,
                 (match state with

@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { openCase, startAct } from "./case-workflow";
 import { expect, test } from "./fixtures";
-import { openAuthenticated } from "./session-helpers";
+import { authenticateSteward, openAuthenticated } from "./session-helpers";
 import { fillNamedField } from "./typed-entry";
+import { configureRole, prepareRoleFixture, setGrant } from "./narrow-role-fixture";
+import { referencePath } from "../src/routing/routes";
 
 test("an authored draft survives suspension with its earlier review masked @engine", async ({
   page,
@@ -69,5 +71,60 @@ test("an authored draft survives suspension with its earlier review masked @engi
     await expect(dialog.locator("button[data-confirm-operation]")).toBeVisible();
   } finally {
     release.resolve();
+  }
+});
+
+test("revoking and restoring case-scoped access masks and restores the same draft", async ({
+  page: owner,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(150_000);
+  if (baseURL === undefined) {
+    throw Error("Expected the published workspace origin.");
+  }
+  const fixture = await prepareRoleFixture(owner);
+  const otherCase = { ...fixture, reference: fixture.unrelated };
+  const cookies = await authenticateSteward(browser, baseURL);
+  const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+  let restore: (() => Promise<void>) | undefined;
+  let anchor = false;
+  let revoked = false;
+  try {
+    await setGrant(owner, otherCase, "CASE_READER", true, true);
+    anchor = true;
+    await configureRole(owner, fixture, "CASE_HANDLER", true, (cleanup) => {
+      restore = cleanup;
+    });
+    const page = await context.newPage();
+    await openAuthenticated(page, "Cases", cookies);
+    await page.goto(referencePath(fixture.reference));
+    await startAct(page, "case.amendRegistration", "en");
+    const editor = page
+      .getByRole("dialog")
+      .getByRole("textbox", { name: "Policy number", exact: true });
+    const draft = "Case-scoped private draft";
+    await editor.fill(draft);
+    await setGrant(owner, fixture, "CASE_HANDLER", true, false);
+    revoked = true;
+    await page.bringToFront();
+    await expect(page.locator(".operation-form")).toHaveCount(0, { timeout: 22_000 });
+    await expect(page.getByRole("button", { name: "Review changes", exact: true })).toHaveCount(0);
+    await setGrant(owner, fixture, "CASE_HANDLER", true, true);
+    revoked = false;
+    await page.bringToFront();
+    await expect(editor).toHaveValue(draft, { timeout: 22_000 });
+  } finally {
+    await context.close();
+    try {
+      if (revoked) {
+        await setGrant(owner, fixture, "CASE_HANDLER", true, true);
+      }
+      await restore?.();
+    } finally {
+      if (anchor) {
+        await setGrant(owner, otherCase, "CASE_READER", true, false);
+      }
+    }
   }
 });

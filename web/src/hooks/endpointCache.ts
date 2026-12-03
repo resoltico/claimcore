@@ -171,8 +171,12 @@ export class EndpointCache {
     performance.now() < this.displayDeadline;
 
   changeDisplay = (active: boolean): void => {
-    this.displayGeneration += 1;
     this.displayDeadline = active ? performance.now() + privateDisplayLifetimeMs : 0;
+    this.maskDisplay();
+  };
+
+  maskDisplay = (): void => {
+    this.displayGeneration += 1;
     this.invalidateSnapshots(undefined, true);
   };
 

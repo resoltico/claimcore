@@ -76,6 +76,18 @@ let tests =
                         audit.Message.Arguments["required"]
                         (PresentedValue.Codes("role", [ "AUDITOR" ]))
                         "The role comes from Core access policy"
+
+                    let creation = identity.CaseOpenRefusal |> Option.get
+
+                    Expect.equal
+                        creation.Message.MessageId
+                        "diagnostic.NOT_AUTHORIZED"
+                        "Case creation has its own refusal"
+
+                    Expect.equal
+                        creation.Message.Arguments["required"]
+                        (PresentedValue.Codes("role", [ "CASE_REGISTRAR"; "CASE_HANDLER" ]))
+                        "Creation requires an installation registration role"
                 | _ -> failtest "Requester subject required"
 
                 Expect.equal
@@ -192,6 +204,7 @@ let tests =
                             InstallationId = None
                             ActorId = Some actor.ActorId
                             ViewRefusals = None
+                            CaseOpenRefusal = None
                         }
 
                     Expect.throws
