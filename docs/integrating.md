@@ -33,12 +33,14 @@ includes incident date and country. Search folds accents in Latin, Greek and Cyr
 with invalid check digits adds a notice to the search results.
 
 Actor endpoints can return `REQUESTER_NOT_ACTIVE` with the requester state. Area access refusals
-use `NOT_AUTHORIZED`. A missing item and an item outside the caller’s access return the same
+use `NOT_AUTHORIZED`, as does `case.open` for an active requester who lacks installation registration
+permission. A missing item and an item outside the caller’s access return the same
 `RESOURCE_UNAVAILABLE` reply. An ended browser session returns HTTP 401 before antiforgery validation.
 
 A HUMAN requester document can carry `viewRefusals` on its subject. Each entry supplies the Core’s
 advice for an unavailable read view, keyed by its endpoint. The browser uses that advice without
 querying the unavailable view.
+A separate `caseOpenRefusal` supplies the opening decision’s advice for the creation route.
 
 ## HTTP admission
 

@@ -28,7 +28,7 @@ export const prepareRoleFixture = async (page: Page) => {
   return { reference, unrelated, principal };
 };
 
-const setGrant = async (
+export const setGrant = async (
   page: Page,
   fixture: RoleFixture,
   role: NarrowRole,

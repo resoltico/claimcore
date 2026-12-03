@@ -9,7 +9,7 @@ import { PresentedValue } from "../components/PresentedValue";
 import "../features/case/entry-selection.css";
 import { operationTask } from "../protocol/taskCatalog";
 import type { ServiceResponse, CurrentCase, CaseLinkedReceipt } from "../api/service";
-import { useCaseCreationControl } from "../hooks/useRequesterContext";
+import { useCaseCreationControl, useRequesterContext } from "../hooks/useRequesterContext";
 import { hasDocumentSubject } from "../protocol/types";
 import { useEndpointPage } from "../hooks/useEndpointPage";
 import type {
@@ -21,6 +21,7 @@ import type {
   RegionContent,
   RegionRow,
 } from "@contracts/client";
+import { diagnosticMessageKeys } from "@contracts/messages";
 
 import {
   allActions,
@@ -527,6 +528,22 @@ const RoutableCaseEditor = ({
   );
 };
 
+export const CaseCreationRefusal = () => {
+  const refusal = useRequesterContext()?.subject.caseOpenRefusal;
+  // The requester screen already announces the register-wide maintenance notice.
+  if (
+    refusal === undefined ||
+    refusal.message.messageId === diagnosticMessageKeys.REGISTER_MAINTENANCE
+  ) {
+    return null;
+  }
+  return (
+    <div role="alert">
+      <NoticeView value={{ kind: "human", advice: refusal }} />
+    </div>
+  );
+};
+
 const NewCaseEditor = ({
   setLocked,
   committed,
@@ -540,18 +557,22 @@ const NewCaseEditor = ({
     setInitial(action.task);
   }
   useDocumentTitle(initial === null ? null : p.actLabel(initial));
-  return initial === null ? (
-    <MissingPage inWorkspace />
-  ) : (
-    <OperationEditor
-      definition={productMetadata}
-      current={null}
-      initialAct={initial}
-      disclosureAvailable={disclosureAvailable && action?.task === initial}
-      onClose={onClose}
-      onCommitted={committed}
-      onMutationLockChange={setLocked}
-    />
+  if (initial === null) {
+    return <CaseCreationRefusal />;
+  }
+  return (
+    <>
+      {action === undefined ? <CaseCreationRefusal /> : null}
+      <OperationEditor
+        definition={productMetadata}
+        current={null}
+        initialAct={initial}
+        disclosureAvailable={disclosureAvailable && action?.task === initial}
+        onClose={onClose}
+        onCommitted={committed}
+        onMutationLockChange={setLocked}
+      />
+    </>
   );
 };
 

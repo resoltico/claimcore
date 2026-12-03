@@ -16,6 +16,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { Dashboard } from "../../../src/shell/Dashboard";
 import { endpointResponse } from "../../support/transport-response.fixtures";
+import { act } from "@testing-library/react";
+import type { ActiveRequester } from "../../../src/hooks/useRequesterContext";
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn());
@@ -145,4 +147,129 @@ it("preserves explicit unavailable deep links and discloses no alternative resou
   );
   expect(window.location.pathname + window.location.search).toBe("/cases?view=recent");
   expect(globalThis.fetch).not.toHaveBeenCalled();
+});
+
+it("keeps a Case Reader on the known creation route and displays Core advice", async () => {
+  navigate("/cases/new", true);
+  vi.mocked(globalThis.fetch).mockResolvedValue(
+    endpointResponse("case.list", wireReply("case.list")),
+  );
+  mockEndpoint("context").mockResolvedValue({
+    kind: "outcome",
+    status: 200,
+    value: {
+      representation: "HUMAN",
+      outcome: {
+        kind: "SUCCEEDED",
+        document: {
+          ...activeRequester,
+          subject: {
+            ...activeRequester.subject,
+            caseOpenRefusal: viewRefusal("case.list", "CASE_REGISTRAR").advice,
+          },
+          actions: [],
+          links: requesterLinks(["CASES"], ["case.list"]),
+        },
+      },
+    },
+  });
+  render(<Dashboard />);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "You need the Case registrar role to use this feature. Ask an owner for access.",
+  );
+  expect(window.location.pathname).toBe("/cases/new");
+  expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(globalThis.fetch).not.toHaveBeenCalledWith(
+    expect.stringMatching(/\/api\/operation\.(preview|execute)$/u),
+    expect.anything(),
+  );
+});
+
+const maintenance = { messageId: "diagnostic.REGISTER_MAINTENANCE", arguments: [] } as const;
+const maintenanceRequester: ActiveRequester = {
+  ...activeRequester,
+  screen: {
+    regions: [
+      {
+        role: "NOTICE",
+        content: { kind: "NOTICE", notices: [{ ...maintenance, tone: "WARNING" }] },
+      },
+    ],
+  },
+  subject: {
+    ...activeRequester.subject,
+    caseOpenRefusal: { message: maintenance, action: "READ_CURRENT" },
+  },
+  actions: [],
+};
+const observeRequester = (document: ActiveRequester) =>
+  mockEndpoint("context").mockResolvedValue({
+    kind: "outcome",
+    status: 200,
+    value: { representation: "HUMAN", outcome: { kind: "SUCCEEDED", document } },
+  });
+const refreshRequester = () => {
+  act(() => {
+    window.dispatchEvent(new Event("focus"));
+  });
+};
+
+it.each(["during maintenance", "before maintenance"] as const)(
+  "announces maintenance once for a creation route opened %s",
+  async (entry) => {
+    navigate("/cases/new", true);
+    vi.mocked(globalThis.fetch).mockResolvedValue(
+      endpointResponse("case.list", wireReply("case.list")),
+    );
+    const opening = entry === "before maintenance";
+    observeRequester(opening ? activeRequester : maintenanceRequester);
+    render(<Dashboard />);
+    if (opening) {
+      await screen.findByRole("dialog", { name: "Open a case" });
+      observeRequester(maintenanceRequester);
+      refreshRequester();
+    }
+
+    const warning = /Changes are paused for maintenance/u;
+    const notices = await screen.findAllByText(warning);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.closest('[role="status"]')).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Review changes" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+    expect(location.pathname).toBe("/cases/new");
+    expect(globalThis.fetch).not.toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/operation\.(preview|execute)$/u),
+      expect.anything(),
+    );
+
+    observeRequester(activeRequester);
+    refreshRequester();
+    expect(await screen.findByRole("dialog", { name: "Open a case" })).toBeVisible();
+    expect(screen.queryByText(warning)).not.toBeInTheDocument();
+  },
+);
+
+it("keeps distinct creation role advice visible during workspace maintenance", async () => {
+  navigate("/cases/new", true);
+  vi.mocked(globalThis.fetch).mockResolvedValue(
+    endpointResponse("case.list", wireReply("case.list")),
+  );
+  observeRequester({
+    ...maintenanceRequester,
+    subject: {
+      ...maintenanceRequester.subject,
+      caseOpenRefusal: viewRefusal("case.list", "CASE_REGISTRAR").advice,
+    },
+  });
+  render(<Dashboard />);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "You need the Case registrar role to use this feature. Ask an owner for access.",
+  );
+  expect(await screen.findAllByText(/Changes are paused for maintenance/u)).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Review changes" })).not.toBeInTheDocument();
+  expect(globalThis.fetch).not.toHaveBeenCalledWith(
+    expect.stringMatching(/\/api\/operation\.(preview|execute)$/u),
+    expect.anything(),
+  );
 });

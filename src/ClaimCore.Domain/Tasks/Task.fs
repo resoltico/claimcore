@@ -248,6 +248,8 @@ type AdmittedOpening =
 type OpeningTask =
     {
         Declaration: TaskDeclaration
+        /// Advice for a known opening route from installation capabilities and maintenance.
+        EntryRefusal: (Capability -> bool) -> bool -> Refusal option
         Check: InputMap -> TaskInputIssue list
         Authorize: PrincipalKey -> AccessView -> CaseId option -> InputMap -> Result<unit, Refusal>
         Availability: FamilyEnvironment -> DecisionFacts option -> Binding -> Availability

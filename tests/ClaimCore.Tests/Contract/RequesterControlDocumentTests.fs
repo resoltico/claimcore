@@ -5,6 +5,8 @@ open System.Text
 open System.Text.Json.Nodes
 open Expecto
 open ClaimCore.Domain
+open ClaimCore.Domain.Inputs
+open ClaimCore.Domain.Tasks
 open ClaimCore.Application.Contracts
 open ClaimCore.Presentation
 open ClaimCore.Wire
@@ -76,6 +78,18 @@ let tests =
                         audit.Message.Arguments["required"]
                         (PresentedValue.Codes("role", [ "AUDITOR" ]))
                         "The role comes from Core access policy"
+
+                    let creation = identity.CaseOpenRefusal |> Option.get
+
+                    Expect.equal
+                        creation.Message.MessageId
+                        "diagnostic.NOT_AUTHORIZED"
+                        "Case creation has its own refusal"
+
+                    Expect.equal
+                        creation.Message.Arguments["required"]
+                        (PresentedValue.Codes("role", [ "CASE_REGISTRAR"; "CASE_HANDLER" ]))
+                        "Creation requires an installation registration role"
                 | _ -> failtest "Requester subject required"
 
                 Expect.equal
@@ -120,6 +134,98 @@ let tests =
                     notice.Reason
                     (Some(PresentedValue.Text "2026-12-02T09:00:05Z"))
                     "The retry second is visible, including in the minute it started")
+            testCase
+                "case creation advice matches the owning decision across scope and maintenance"
+                (fun () ->
+                    let context = TaskBuilders.context 42
+                    let principal = context.Decision.Principal
+
+                    let selected =
+                        CaseId.create (Guid.Parse "20000000-0000-4000-8000-000000000001")
+                        |> Option.get
+
+                    let denied = Refusal.Access(AccessRefusal.NotAuthorized Capability.Register)
+
+                    for installation, scoped, paused, expected in
+                        [
+                            [ Role.CaseReader ], [], false, Some denied
+                            [], [ Role.CaseHandler ], false, Some denied
+                            [], [ Role.CaseHandler ], true, Some denied
+                            [ Role.CaseRegistrar ], [], true, Some Refusal.RegisterMaintenance
+                            [ Role.CaseRegistrar ], [], false, None
+                        ] do
+                        let access =
+                            { TaskBuilders.access with
+                                Installation = installation
+                                Cases = Map.ofList [ selected, scoped ]
+                                HasScopedCases = not scoped.IsEmpty
+                            }
+
+                        let maintenance =
+                            if paused then
+                                RegisterMaintenance.create
+                                    1L
+                                    (Some(Guid.Parse "30000000-0000-4000-8000-000000000001"))
+                            else
+                                RegisterMaintenance.initial
+
+                        let environment =
+                            { TaskBuilders.environment with
+                                Requester = access
+                                Maintenance = paused
+                            }
+
+                        let binding = Binding.CaseNew Revision.zero
+                        let opening = Registry.openCase
+                        let applicable = opening.Availability environment None binding
+
+                        Expect.equal
+                            applicable.Blocked
+                            expected
+                            "Core opening availability and precedence"
+
+                        let execution =
+                            match
+                                opening.Admit context environment None binding InputMap.empty
+                            with
+                            | Ok _ -> None
+                            | Error(Rejection.Refused refusal) -> Some refusal
+                            | Error other -> failtestf "Unexpected opening rejection %A" other
+
+                        Expect.equal
+                            execution
+                            expected
+                            "The owning decision reports the same refusal"
+
+                        let projected =
+                            document
+                                { actor with
+                                    Capability =
+                                        Capability.all
+                                        |> List.filter (fun capability ->
+                                            Access.can
+                                                principal
+                                                access
+                                                capability
+                                                Scope.Installation)
+                                    Maintenance = maintenance
+                                }
+
+                        match projected.Subject with
+                        | DocumentSubject.Requester requester ->
+                            Expect.equal
+                                requester.CaseOpenRefusal
+                                (expected |> Option.map TaskAffordances.availability)
+                                "Requester advice comes from the same opening decision"
+                        | _ -> failtest "Requester subject required"
+
+                        match Case.AmendRegistration.task with
+                        | Task.Family amend ->
+                            Expect.equal
+                                (amend.Authorize principal access None InputMap.empty)
+                                (Error(Refusal.Access AccessRefusal.ResourceUnavailable))
+                                "An unavailable existing case remains opaque"
+                        | _ -> failtest "Expected a case-family task")
             testCase "maintenance removes authoring seeds and retains its Core notice" (fun () ->
                 let manager =
                     { actor with
@@ -192,6 +298,7 @@ let tests =
                             InstallationId = None
                             ActorId = Some actor.ActorId
                             ViewRefusals = None
+                            CaseOpenRefusal = None
                         }
 
                     Expect.throws

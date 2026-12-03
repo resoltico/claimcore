@@ -3,7 +3,8 @@ import { openCase, startAct } from "./case-workflow";
 import { expect, test } from "./fixtures";
 import { currentCase } from "./localization-correction-workflow";
 import { applyPeople } from "./people-setup";
-import { login, openAuthenticated } from "./session-helpers";
+import { authenticateSteward, login, openAuthenticated } from "./session-helpers";
+import { workRequest } from "./work-workflow";
 import { operationId } from "../src/operation/operationId";
 
 // The secondary principal's provider navigation carries credentials and identity tokens.
@@ -14,7 +15,7 @@ test("keeps an open editor and its original values across a colleague's change a
   browser,
   baseURL,
 }) => {
-  test.setTimeout(110_000);
+  test.setTimeout(150_000);
   if (baseURL === undefined) {
     throw new Error("Expected the published workspace origin.");
   }
@@ -55,6 +56,41 @@ test("keeps an open editor and its original values across a colleague's change a
       "Synthetic claimant",
       "My proposed policy number",
     ]);
+    await expect(dialog.getByText("You do not have access to these changes.")).toHaveCount(0);
+
+    const stewardContext = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+    try {
+      const steward = await stewardContext.newPage();
+      await openAuthenticated(steward, "Cases", await authenticateSteward(browser, baseURL));
+      const target = { kind: "ID" as const, caseId };
+      const reviewed = await workRequest(steward, "case.get", { target });
+      if (
+        reviewed.outcome.kind !== "SUCCEEDED" ||
+        reviewed.outcome.data.erasureReviewToken === undefined
+      ) {
+        throw new Error("Expected an authorized erasure review.");
+      }
+      await applyPeople(steward, {
+        operationId: operationId(),
+        task: "case.erase",
+        binding: {
+          kind: "CASE",
+          target,
+          expectedRevision: reviewed.outcome.data.revision,
+          erasureReviewToken: reviewed.outcome.data.erasureReviewToken,
+        },
+        inputs: {},
+      });
+      await page.bringToFront();
+      await expect(page.locator("body")).not.toContainText("Colleague's policy number", {
+        timeout: 22_000,
+      });
+      await expect(page.locator("body")).not.toContainText("My proposed policy number");
+      await expect(policy).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Review against latest" })).toHaveCount(0);
+    } finally {
+      await stewardContext.close();
+    }
   } finally {
     await colleague.close();
   }

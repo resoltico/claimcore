@@ -26045,6 +26045,9 @@
             },
             "minItems": 0,
             "maxItems": 19
+          },
+          "caseOpenRefusal": {
+            "$ref": "#/components/schemas/HumanAdvice"
           }
         },
         "required": [
