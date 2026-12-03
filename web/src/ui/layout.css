@@ -547,10 +547,10 @@
     }
 
     .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
-      inline-size: 27%;
+      inline-size: 25%;
 
       .chip-list:has(> :nth-child(3)) {
-        min-inline-size: 19.5rem;
+        min-inline-size: 18.75rem;
       }
     }
   }
