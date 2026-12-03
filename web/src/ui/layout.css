@@ -414,13 +414,13 @@
     }
   }
 
-  @media (80rem <= width < 90rem) {
-    .worklist .data-table {
-      --text-xs: 0.75rem;
+  @media (80rem <= width < 85rem) {
+    .workspace-shell:has(.worklist) {
+      grid-template-columns: calc(var(--size-sidebar) - var(--space-7)) minmax(0, 1fr);
     }
 
-    .worklist .data-table td[data-column="headline"]:has(.chip-list[data-condensed]) {
-      inline-size: 23%;
+    .worklist .data-table table:has(.chip-list[data-condensed]) td[data-column="headline"] {
+      inline-size: auto;
     }
 
     .worklist .data-table .chip-list[data-condensed] {
@@ -436,8 +436,12 @@
     }
 
     .worklist .data-table :is(td, th)[data-column="nextReminder"] {
-      inline-size: 14%;
-      --measure-text: 8.5rem;
+      inline-size: 15%;
+      --measure-text: 10rem;
+    }
+
+    .worklist .data-table :is(td, th)[data-column="responsible"] {
+      inline-size: 12%;
     }
 
     .worklist .data-table .actor-identity .person-avatar {

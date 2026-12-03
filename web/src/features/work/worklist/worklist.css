@@ -41,6 +41,22 @@
   .summary-band > h1 {
     margin-block: 0 var(--space-2);
   }
+
+  .summary-band .page-heading .toolbar-actions {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
+  .summary-band .page-heading .toolbar-actions > * {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
+
+  .summary-band .page-heading .toolbar-actions button {
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+
   .summary-band > .record-view {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

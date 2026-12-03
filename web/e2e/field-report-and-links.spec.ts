@@ -395,8 +395,14 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   await expect(report.locator('[data-region="RESULTS"]')).toBeVisible();
   const grouping = report.getByRole("combobox", { name: "Group by" });
   const heading = report.getByRole("heading", { name: "Case report" });
+  const download = report.getByRole("button", { name: "Export report CSV" });
   const reachGrouping = async () => {
     await expect(heading).toBeFocused();
+    await expect(download).toBeEnabled();
+    await page.keyboard.press("Tab");
+    await expect(report.getByRole("link", { name: "Cases", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(download).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(report.getByRole("searchbox")).toBeFocused();
     for (let step = 0; step < 12; step += 1) {
@@ -429,7 +435,6 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
 
   const next = report.getByRole("button", { name: "Next report page" });
   const restart = report.getByRole("button", { name: "Restart report" });
-  const download = report.getByRole("button", { name: "Export report CSV" });
   const exportCsv = async () => {
     const completed = page.waitForResponse(
       (reply) => new URL(reply.url()).pathname === "/api/export",
