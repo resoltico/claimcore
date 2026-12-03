@@ -1054,6 +1054,7 @@ let private maximumKestrelFrame () =
                     "99999999999999999999999999999999", 0, 413
                     "+3", 3, 400
                     "3.0", 3, 400
+                    "03", 3, 400
                     "3", 2, 400
                 ] do
                 let! status, reply = send (stream declaration length) false
@@ -1145,6 +1146,29 @@ let private hostTransfer () =
                 .GetProperty("antiforgeryToken")
                 .GetString()
             |> nonNull
+
+        let operation = Guid.Parse "10000000-0000-7000-8000-000000000022"
+        let canonicalPreview = uploadOperation database.CaseId operation
+
+        let paddedPreview =
+            canonicalPreview.Replace(
+                "\"input:attachmentLength\":\"3\"",
+                "\"input:attachmentLength\":\"03\"",
+                StringComparison.Ordinal
+            )
+
+        for preview, expected in [ canonicalPreview, "REVIEWED"; paddedPreview, "REJECTED" ] do
+            let! status, raw =
+                host.Call("operation.preview", Encoding.UTF8.GetBytes preview, token)
+
+            Expect.equal status 200 "Preview keeps the application reply"
+            use response = JsonDocument.Parse raw
+            let outcome = response.RootElement.GetProperty("outcome")
+
+            Expect.equal
+                (outcome.GetProperty("kind").GetString())
+                expected
+                "Only the canonical byte count is reviewed"
 
         let transmit (installation: Guid) (stream: Stream) (cancellation: CancellationToken) =
             task {

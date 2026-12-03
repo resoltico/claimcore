@@ -2,7 +2,7 @@ import { rowActions, selectRowAction } from "../../../support/workspace-actions"
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen, waitFor } from "../../../support/presentation-test-support";
+import { moneyText, render, screen, waitFor } from "../../../support/presentation-test-support";
 import { requestText } from "../../../support/transport-response.fixtures";
 import { current as source } from "../../../support/operation-form.fixtures";
 import { workBasis } from "../../../support/inputs";
@@ -160,14 +160,14 @@ it("expands a bounded preview using Core cursors and binds older-row removal to 
   const onChanged = vi.fn();
   render(<CasePayments region={region} current={current} onAct={onAct} onChanged={onChanged} />);
   expect(fetch).not.toHaveBeenCalled();
-  expect(screen.getByText("3.00 EUR")).toBeVisible();
+  expect(screen.getByText(moneyText("3.00 EUR"))).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: "Show all payments",
     }),
   );
-  await screen.findByText("41.00 USD");
-  expect(screen.queryByText("3.00 EUR")).not.toBeInTheDocument();
+  await screen.findByText(moneyText("41.00 USD"));
+  expect(screen.queryByText(moneyText("3.00 EUR"))).not.toBeInTheDocument();
   const oldestLoadedRow = screen.getByRole("row", { name: /41[.]00 USD/u });
   expect(rowActions(oldestLoadedRow)).toBeVisible();
   expect(JSON.parse(requestText(fetch.mock.calls[0]?.[1]?.body))).toEqual({
@@ -230,7 +230,7 @@ it("masks earlier payment rows on an erased continuation and refreshes the case 
       name: "Show all payments",
     }),
   );
-  await screen.findByText("41.00 USD");
+  await screen.findByText(moneyText("41.00 USD"));
   await user.click(
     screen.getByRole("button", {
       name: "More payments",
@@ -239,7 +239,7 @@ it("masks earlier payment rows on an erased continuation and refreshes the case 
   await waitFor(() => {
     expect(onChanged).toHaveBeenCalled();
   });
-  expect(screen.queryByText("41.00 USD")).not.toBeInTheDocument();
+  expect(screen.queryByText(moneyText("41.00 USD"))).not.toBeInTheDocument();
   expect(
     screen.queryByRole("button", {
       name: /^Actions for /u,
@@ -273,7 +273,7 @@ it("refuses to expose payment rows from a newer case version until its current d
   await waitFor(() => {
     expect(onChanged).toHaveBeenCalled();
   });
-  expect(screen.queryByText("41.00 USD")).not.toBeInTheDocument();
+  expect(screen.queryByText(moneyText("41.00 USD"))).not.toBeInTheDocument();
   expect(
     screen.queryByRole("button", {
       name: /^Actions for /u,

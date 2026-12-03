@@ -14,6 +14,11 @@ import { screen, render as testingRender, type RenderOptions } from "@testing-li
 import type { ReactElement, ReactNode } from "react";
 import { PresentationProvider } from "../../src/presentation/PresentationProvider";
 export { fireEvent, screen, waitFor } from "@testing-library/react";
+
+/** Match the exact complete amount, including the text in its digit-group elements. */
+export const moneyText = (expected: string) => (_content: string, element: Element | null) =>
+  element?.matches(".money-value") === true && element.textContent === expected;
+
 const noLogout = () => Promise.resolve();
 export const TestSession = ({
   children,
