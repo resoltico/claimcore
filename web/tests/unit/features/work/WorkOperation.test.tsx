@@ -6,6 +6,7 @@ import { operationTask } from "../../../../src/protocol/taskCatalog";
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import { current } from "../../../support/presentation-state.fixtures";
 import type { FormValues } from "../../../../src/protocol/forms";
+import type { CurrentCase } from "../../../../src/protocol/types";
 import {
   initialAffordanceValues,
   type OperationAffordance,
@@ -21,10 +22,15 @@ const state = vi.hoisted(() => ({
   disclosureCurrent: true,
 }));
 vi.mock("../../../../src/operation/useOperation", () => ({
-  useOperation: (options: { affordance: OperationAffordance; prefill: FormValues }) => {
+  useOperation: (options: {
+    affordance: OperationAffordance;
+    prefill: FormValues;
+    current: CurrentCase;
+  }) => {
     state.options(options);
     return {
-      currentCase: null,
+      currentCase: state.disclosureCurrent ? options.current : null,
+      editorCase: state.disclosureCurrent ? options.current : null,
       values: { ...initialAffordanceValues(options.affordance), ...options.prefill },
       task: operationTask("reminder.update"),
       affordance: options.affordance,

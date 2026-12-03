@@ -39,21 +39,20 @@ import {
   testJournal,
 } from "../support/recovery.fixtures";
 
+const amendment = operationAffordance(
+  "case.amendRegistration",
+  {
+    kind: "CASE",
+    target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
+    expectedRevision: 1,
+  },
+  { ...prefixedInputs("field:", fields.registration ?? {}) },
+  [...registrationInputs],
+  {},
+);
 const current = caseDocumentInput({
   subject: { ...caseSubject, revision: 1 },
-  actions: [
-    operationAffordance(
-      "case.amendRegistration",
-      {
-        kind: "CASE",
-        target: { kind: "ID", caseId: "20000000-0000-4000-8000-000000000001" },
-        expectedRevision: 1,
-      },
-      { ...prefixedInputs("field:", fields.registration ?? {}) },
-      [...registrationInputs],
-      {},
-    ),
-  ],
+  actions: [amendment],
   history: "NONE",
 });
 const paused = caseDocumentInput({
@@ -66,72 +65,76 @@ afterEach(() => {
   clearRecoveryFixtures();
 });
 
-it("keeps an authored draft through Core offer withdrawal and explicit resumption without sending it", async () => {
-  const preview = vi.spyOn(service, "preview").mockResolvedValue({
-    kind: "deliveryFailure",
-    notice: { kind: "local", reason: "unreachable" },
-  });
-  const read = mockEndpoint("case.get")
-    .mockResolvedValueOnce({
-      kind: "outcome",
-      status: 200,
-      value: { representation: "HUMAN", outcome: { kind: "SUCCEEDED", document: paused } },
-    })
-    .mockResolvedValue({
-      kind: "outcome",
-      status: 200,
-      value: { representation: "HUMAN", outcome: { kind: "SUCCEEDED", document: current } },
+it.each([false, true])(
+  "keeps a draft through Core offer withdrawal without sending it (supplied offer=%s)",
+  async (supply) => {
+    const preview = vi.spyOn(service, "preview").mockResolvedValue({
+      kind: "deliveryFailure",
+      notice: { kind: "local", reason: "unreachable" },
     });
-  let invalidate: (() => void) | undefined;
-  render(
-    <>
-      <DisclosureRefreshDriver
-        capture={(next) => {
-          invalidate = next;
-        }}
-      />
-      <OperationEditor
-        definition={productMetadata}
-        current={current}
-        initialAct="case.amendRegistration"
-        onClose={vi.fn()}
-        onCommitted={vi.fn()}
-        onMutationLockChange={vi.fn()}
-      />
-    </>,
-  );
-  const user = userEvent.setup();
-  changeField("Policy number", "Retained local draft");
-  act(() => {
-    invalidate!();
-  });
-  await user.click(await screen.findByRole("button", { name: "Reload current case" }));
-  await waitFor(() => {
-    expect(read).toHaveBeenCalledOnce();
-  });
-  expect(screen.queryByRole("textbox", { name: "Policy number" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Review changes" })).toBeDisabled();
-  expect(preview).not.toHaveBeenCalled();
-  act(() => {
-    invalidate!();
-  });
-  await user.click(await screen.findByRole("button", { name: "Reload current case" }));
-  expect(await screen.findByRole("textbox", { name: "Policy number" })).toHaveValue(
-    "Retained local draft",
-  );
-  expect(preview).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Review changes" }));
-  await waitFor(() => {
-    expect(preview).toHaveBeenCalledOnce();
-  });
-  expect({
-    task: preview.mock.calls[0]![0].input.task,
-    inputs: preview.mock.calls[0]![0].input.inputs,
-  }).toEqual({
-    task: "case.amendRegistration",
-    inputs: { "field:policyNumber": "Retained local draft" },
-  });
-});
+    const read = mockEndpoint("case.get")
+      .mockResolvedValueOnce({
+        kind: "outcome",
+        status: 200,
+        value: { representation: "HUMAN", outcome: { kind: "SUCCEEDED", document: paused } },
+      })
+      .mockResolvedValue({
+        kind: "outcome",
+        status: 200,
+        value: { representation: "HUMAN", outcome: { kind: "SUCCEEDED", document: current } },
+      });
+    let invalidate: (() => void) | undefined;
+    render(
+      <>
+        <DisclosureRefreshDriver
+          capture={(next) => {
+            invalidate = next;
+          }}
+        />
+        <OperationEditor
+          definition={productMetadata}
+          current={current}
+          initialAct="case.amendRegistration"
+          {...(supply ? { affordance: amendment } : {})}
+          onClose={vi.fn()}
+          onCommitted={vi.fn()}
+          onMutationLockChange={vi.fn()}
+        />
+      </>,
+    );
+    const user = userEvent.setup();
+    changeField("Policy number", "Retained local draft");
+    act(() => {
+      invalidate!();
+    });
+    await user.click(await screen.findByRole("button", { name: "Reload current case" }));
+    await waitFor(() => {
+      expect(read).toHaveBeenCalledOnce();
+    });
+    expect(screen.queryByRole("textbox", { name: "Policy number" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Review changes" })).toBeDisabled();
+    expect(preview).not.toHaveBeenCalled();
+    act(() => {
+      invalidate!();
+    });
+    await user.click(await screen.findByRole("button", { name: "Reload current case" }));
+    expect(await screen.findByRole("textbox", { name: "Policy number" })).toHaveValue(
+      "Retained local draft",
+    );
+    expect(preview).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Review changes" }));
+    await waitFor(() => {
+      expect(preview).toHaveBeenCalledOnce();
+    });
+    expect({
+      task: preview.mock.calls[0]![0].input.task,
+      inputs: preview.mock.calls[0]![0].input.inputs,
+    }).toEqual({
+      task: "case.amendRegistration",
+      inputs: { "field:policyNumber": "Retained local draft" },
+    });
+  },
+);
 
 it("automatically checks unconfirmed identity when Core has withdrawn write tasks for maintenance", async () => {
   const record = recoveryRecord();

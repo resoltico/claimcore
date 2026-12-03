@@ -273,7 +273,7 @@ const EnterOperation = (props: Props) => {
           }}
         />
       )}
-      {model.caseChanged ? (
+      {model.caseChanged && props.offered.includes(model.entry.kind) ? (
         <section>
           <p role="status">{p.text("label.caseChangedWhileEditing")}</p>
           <button

@@ -1,5 +1,6 @@
 import { caseLinkTarget } from "../routing/coreLinks";
-import { isOperationAffordance } from "./affordances";
+import { allActions, isOperationAffordance, type OperationAffordance } from "./affordances";
+import type { CurrentCase } from "../protocol/types";
 import {
   type CaseSelector,
   type OperationSubmission,
@@ -141,6 +142,16 @@ export const sameChild = (left: OperationBinding, right: OperationBinding): bool
   }
   return true;
 };
+export const sameCaseAction = (selected: OperationAffordance, action: Affordance): boolean =>
+  action.task === selected.task &&
+  isOperationAffordance(action) &&
+  action.binding.kind === selected.binding.kind &&
+  sameChild(selected.binding, action.binding);
+
+/** An action acquired separately may be outside the parent case's bounded list. */
+export const hasCaseAction = (current: CurrentCase, selected: OperationAffordance) =>
+  allActions(current).some((action) => sameCaseAction(selected, action));
+
 /** Rebasing preserves the selected entity and operation task. */
 export const sameConflictTarget = (
   before: OperationSubmission,
