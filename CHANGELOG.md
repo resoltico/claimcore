@@ -20,6 +20,7 @@
 - Scope the local CLI configuration and state directories to the CLI process so other tools use their usual paths.
 - Record the [field qualification](docs/field-fixes-qualification.md) on a fresh register, including browser, CLI, and recovery evidence.
 - Use shared wording for cases, accounts, reminders and payment decisions. Check terminology across all nine languages in the Presentation, CLI and Web catalogs.
+- Reject prohibited vocabulary in translations when the English source uses the word in another sense.
 - Report specific owner issuer and sign-in ID errors from initialization and recovery, including a missing origin slash.
 - Refuse a revocation when its stored role assignment could never have been admitted, preserving the ledger for projection recovery.
 - Amounts respect currency minor units. Sign-in IDs and digest addresses have stricter input rules. Attachment names retain usable extensions when the original stem is empty.

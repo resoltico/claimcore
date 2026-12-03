@@ -183,7 +183,9 @@ Release qualification checks every offered language with
 `dotnet run --project eng/ClaimCore.ContractGenerator -- --check-translations`; any missing or stale
 entry refuses publication. The release workflow checks out the verified tag and uses its pinned SDK
 before this check. Ordinary PRs permit development fallback for languages outside en, lv and ar.
-The contract check validates vocabulary in every authored catalog. Mark agent-authored translations
+The contract check validates vocabulary in every authored catalog. English `not` declarations
+identify alternate senses in the source. Translations are checked for every concept’s rejected forms
+after masking the allowed forms of the message’s declared terms. Mark agent-authored translations
 with `machineMade` until a fluent reviewer approves them.
 
 Use the [glossary](glossary.md). Keep GUI hints short and put exact syntax in rules. Shared scalar wording
