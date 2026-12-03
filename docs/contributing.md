@@ -299,6 +299,11 @@ Failed browser jobs retain synthetic failed-spec traces, screenshots and bounded
 three days in their verification artifact. Authentication-state files and private fixture configuration
 are excluded. Individual request/assertion bounds remain separate from multi-step workflow budgets.
 
+For a field retest, follow the [local evaluation setup](getting-started.md) from a detached checkout
+of the merged commit. Use a fresh Compose configuration, CLI state and browser storage for synthetic
+data. Record the tested commit, probes and observed results in the pull request. Keep credentials and
+authentication state in the isolated setup.
+
 Store contracts use the single pinned PostgreSQL 19 image from [postgresql-baseline.json](../db/postgresql-baseline.json).
 With Testcontainers resource cleanup enabled, ordinary store fixtures copy a read-only initialized
 cluster into their own tmpfs, then provision their roles and register independently. Physical
