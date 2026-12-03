@@ -3,7 +3,7 @@ namespace ClaimCore.Domain
 open System.Globalization
 open System.Numerics
 
-/// Exact totals use four decimal places internally, beyond System.Decimal's range.
+/// Exact totals use the maximum precision of offered currencies, beyond System.Decimal's range.
 [<Struct>]
 type DecimalTotal = private DecimalTotal of BigInteger
 
@@ -11,8 +11,7 @@ module DecimalTotal =
     [<Literal>]
     let MaximumIntegerDigits = 40
 
-    [<Literal>]
-    let MaximumFractionalDigits = 4
+    let MaximumFractionalDigits = CurrencyMinorUnits.maximumOffered
 
     let Grammar =
         "(0|[1-9][0-9]{0,"

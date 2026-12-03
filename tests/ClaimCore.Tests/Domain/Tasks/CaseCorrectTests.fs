@@ -154,9 +154,7 @@ let tests =
                             (caseBinding state)
                             (inputs
                                 [
-                                    text
-                                        (InputTarget.Field BusinessField.PayableAmount)
-                                        "1200.0000"
+                                    text (InputTarget.Field BusinessField.PayableAmount) "1200.000"
                                     text (InputTarget.Field BusinessField.PayableCurrency) "EUR"
                                 ])
                         |> accepted
@@ -216,7 +214,7 @@ let tests =
                     (caseBinding state)
                     (inputs
                         [
-                            text (InputTarget.Field BusinessField.PayableAmount) "1000.0000"
+                            text (InputTarget.Field BusinessField.PayableAmount) "1000.000"
                             text (InputTarget.Field BusinessField.PayableCurrency) "EUR"
                         ])
                 |> expectRefusal (Refusal.NoChanges))

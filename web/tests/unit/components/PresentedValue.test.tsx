@@ -32,7 +32,7 @@ it("uses supplied scale zero instead of currency padding and never rounds exact 
     <PresentedValue
       value={{
         kind: "MONEY_TOTAL",
-        amount: "9999999999999999999999999999999999999999.1234",
+        amount: "9999999999999999999999999999999999999999.123",
         currency: "EUR",
         displayScale: 0,
       }}
@@ -40,7 +40,7 @@ it("uses supplied scale zero instead of currency padding and never rounds exact 
     />,
   );
   expect(view.container).toHaveTextContent(
-    "9,999,999,999,999,999,999,999,999,999,999,999,999,999.1234 EUR",
+    "9,999,999,999,999,999,999,999,999,999,999,999,999,999.123 EUR",
   );
 });
 

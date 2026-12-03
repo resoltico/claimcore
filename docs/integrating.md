@@ -596,7 +596,10 @@ or payable can change currencies. Absent endpoints have blank currency and amoun
 negative net is written as a canonical signed number. Spreadsheet formula protection still applies
 to free-text values such as references.
 
-### CSV downloads
+#Amounts and exact totals admit at most three fractional digits. A selected currency may allow fewer.
+Attachment SHA-256 digests use lowercase hexadecimal text.
+
+## CSV downloads
 
 `POST /api/export` is a separate media contract. Its closed `query` selects `case.list`,
 `case.summary`, `case.timeline`, `reminder.list` or `people.history`; `selection` uses that query's existing filters

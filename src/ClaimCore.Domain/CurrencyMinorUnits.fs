@@ -174,3 +174,7 @@ module CurrencyMinorUnits =
                 "ZMW", 2
                 "ZWG", 2
             ]
+
+    /// Restrict the reference table to currency codes the register admits.
+    let maximumOffered =
+        CodeVocabularies.currencies |> Seq.map (fun code -> all[code]) |> Seq.max

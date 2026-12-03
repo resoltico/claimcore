@@ -152,6 +152,8 @@ module internal FailureDiagnostics =
                 [
                     OperatorFault.AlreadyInitialized
                     OperatorFault.InitialOwnerInvalid
+                    OperatorFault.MaintenanceConflict
+                    OperatorFault.StaleRecoveryPreparation
                     OperatorFault.TimeZoneInvalid
                 ]
             ->

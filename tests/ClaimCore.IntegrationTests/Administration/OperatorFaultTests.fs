@@ -20,6 +20,38 @@ let tests =
     testList
         "owner fault boundaries"
         [
+            testCase "expected maintenance conflicts are not storage failures" (fun () ->
+                use activity = new Activity("ClaimCore.Owner.RefusalWitness")
+                activity.Start() |> ignore
+                let observed = ConcurrentQueue<FailureDiagnostic>()
+
+                use subscription =
+                    FailureDiagnostics.listener.Subscribe(
+                        { new IObserver<KeyValuePair<string, obj>> with
+                            member _.OnNext value =
+                                match Activity.Current with
+                                | null -> ()
+                                | current when current.TraceId = activity.TraceId ->
+                                    observed.Enqueue(unbox value.Value)
+                                | _ -> ()
+
+                            member _.OnError _ = ()
+                            member _.OnCompleted() = ()
+                        }
+                    )
+
+                use _head = FailureDiagnostics.scope FailurePhase.Head
+
+                FailureDiagnostics.report (
+                    OperatorFaultException OperatorFault.MaintenanceConflict
+                )
+
+                Expect.isTrue
+                    observed.IsEmpty
+                    "The losing maintenance operator receives the ordinary typed refusal"
+
+                FailureDiagnostics.report (IO.IOException "Synthetic provider failure")
+                Expect.equal observed.Count 1 "An actual storage failure remains visible")
             testCase
                 "owner failures have independent bounded meanings and unknown commit takes precedence"
                 (fun () ->

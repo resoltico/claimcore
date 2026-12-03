@@ -36,7 +36,7 @@ let tests =
                             CaseSelector.Reference "CC-KZC7-7B45-3H7C-VC65-27",
                             Revision.first
                         ))
-                        (Tasks.decisionInputs "2026-01-02" "10.0000" "EUR")
+                        (Tasks.decisionInputs "2026-01-02" "10.000" "EUR")
 
                 let same =
                     hash

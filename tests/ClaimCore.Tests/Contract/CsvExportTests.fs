@@ -250,7 +250,7 @@ let completeByteGoldens =
                                     Currency.parse "EUR" |> Result.defaultWith (string >> failtest)
                                 Claimed =
                                     Some(
-                                        DecimalTotal.parse "1.2345"
+                                        DecimalTotal.parse "1.234"
                                         |> Result.defaultWith (string >> failtest)
                                     )
                                 Payable = None
@@ -290,7 +290,7 @@ let completeByteGoldens =
                         "0"
                         ""
                         "EUR"
-                        "1.2345"
+                        "1.234"
                         ""
                         ""
                         "0"

@@ -471,14 +471,14 @@ let tests =
                 "forty-digit totals remain exact when language and display locale differ"
                 (fun () ->
                     let total =
-                        DecimalTotal.parse "1234567890123456789012345678901234567890.1234"
+                        DecimalTotal.parse "1234567890123456789012345678901234567890.123"
                         |> required
 
                     let currency = Currency.parse "EUR" |> required
 
                     Expect.equal
                         (ReplyTextFormat.moneyTotal (context "ar" "de-DE") currency total)
-                        "1.234.567.890.123.456.789.012.345.678.901.234.567.890,1234 EUR"
+                        "1.234.567.890.123.456.789.012.345.678.901.234.567.890,123 EUR"
                         "No floating point or precision loss")
             testCase
                 "authored requests and offline frames are invariant across valid display locales"
@@ -495,7 +495,7 @@ let tests =
                             "--payment-date"
                             "2026-02-03"
                             "--paid-amount"
-                            "1.2300"
+                            "1.230"
                             "--paid-currency"
                             "EUR"
                             "--operation-id"

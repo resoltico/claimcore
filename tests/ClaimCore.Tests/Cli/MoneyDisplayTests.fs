@@ -20,12 +20,12 @@ let tests =
                 for amount, currency, expected in
                     [
                         "100", "EUR", "100.00 EUR"
-                        "100.0000", "EUR", "100.00 EUR"
+                        "100.000", "EUR", "100.00 EUR"
                         "150000", "JPY", "150,000 JPY"
                         "1234.567", "KWD", "1,234.567 KWD"
                         "0.01", "USD", "0.01 USD"
-                        "100.0000", "JPY", "100 JPY"
-                        "1234.0000", "JPY", "1,234 JPY"
+                        "100.000", "JPY", "100 JPY"
+                        "1234.000", "JPY", "1,234 JPY"
                         "1", "BHD", "1.000 BHD"
                     ] do
                     Expect.equal
@@ -42,7 +42,7 @@ let tests =
                             [
                                 "0", "EUR"
                                 "0.01", "XCG"
-                                "10.0100", "EUR"
+                                "10.010", "EUR"
                                 "999999999999999999.999", "BHD"
                                 "999999999999999999", "JPY"
                                 "1", "XOF"
@@ -63,7 +63,7 @@ let tests =
                                 (Money.value value)
                                 "Human grouping and padding never pass through floating point or round the value")
             testCase "canonical Money and JSON representations are unchanged" (fun () ->
-                let value = DomainInputs.money "100.0000" "EUR"
+                let value = DomainInputs.money "100.000" "EUR"
 
                 Expect.equal
                     (Money.format value)

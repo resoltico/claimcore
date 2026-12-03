@@ -349,8 +349,8 @@ module AttachmentDigest =
     let parse (input: string | null) =
         match input with
         | null -> None
-        | input when input.Length = 64 && Seq.forall Char.IsAsciiHexDigit input ->
-            Some(AttachmentDigest(input.ToLowerInvariant()))
+        | input when input.Length = 64 && Seq.forall Char.IsAsciiHexDigitLower input ->
+            Some(AttachmentDigest input)
         | _ -> None
 
     let value (AttachmentDigest digest) = digest

@@ -143,12 +143,9 @@ let tests =
             testCase
                 "signed net retains fractional precision and totals reject a forty-first digit"
                 (fun () ->
-                    Expect.equal
-                        (DecimalTotal.format (total "-0.0001"))
-                        "-0.0001"
-                        "Fractional sign"
+                    Expect.equal (DecimalTotal.format (total "-0.001")) "-0.001" "Fractional sign"
 
-                    let maximum = total "9999999999999999999999999999999999999999.9999"
+                    let maximum = total "9999999999999999999999999999999999999999.999"
 
                     let buckets =
                         {

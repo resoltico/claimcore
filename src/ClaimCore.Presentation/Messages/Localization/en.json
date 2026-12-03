@@ -2381,7 +2381,7 @@
     "terms": []
   },
   "field.claimedAmount.rule": {
-    "text": "Use up to {maximumIntegerDigits} digits before the decimal point and up to {maximumFractionDigits} after it. Use ASCII digits and a dot; no spaces, signs, commas or redundant leading zeros.",
+    "text": "Use up to {maximumIntegerDigits} digits before the decimal point and as many decimal places as the currency allows. Use ASCII digits and a dot; no spaces, signs, commas or redundant leading zeros.",
     "terms": [],
     "context": "A money amount requested by the claimant."
   },
@@ -2415,7 +2415,7 @@
     "terms": []
   },
   "field.payableAmount.rule": {
-    "text": "Use up to {maximumIntegerDigits} digits before the decimal point and up to {maximumFractionDigits} after it. Use ASCII digits and a dot; no spaces, signs, commas or redundant leading zeros.",
+    "text": "Use up to {maximumIntegerDigits} digits before the decimal point and as many decimal places as the currency allows. Use ASCII digits and a dot; no spaces, signs, commas or redundant leading zeros.",
     "terms": [],
     "context": "A money amount determined by the payment decision."
   },
@@ -3675,7 +3675,7 @@
     "terms": []
   },
   "field.paidAmount.rule": {
-    "text": "Enter a positive amount. Use up to {maximumIntegerDigits} digits before the decimal point and up to {maximumFractionDigits} after it. Use ASCII digits and a dot; no spaces, signs, commas or redundant leading zeros.",
+    "text": "Enter a positive amount. Use up to {maximumIntegerDigits} digits before the decimal point and as many decimal places as the currency allows. Use ASCII digits and a dot; no spaces, signs, commas or redundant leading zeros.",
     "terms": []
   },
   "field.paidCurrency.label": {

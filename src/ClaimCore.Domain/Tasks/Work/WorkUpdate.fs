@@ -109,7 +109,7 @@ let availability environment state binding =
         }
     | Some _ -> offered
 
-let decide context environment (state: DecisionFacts option) binding inputs =
+let private decide context environment (state: DecisionFacts option) binding inputs =
     match state, binding with
     | Some state, Binding.Work(_, expected) ->
         FamilyRules.admit context environment state binding capability (FamilyRules.active false)
@@ -141,8 +141,6 @@ let decide context environment (state: DecisionFacts option) binding inputs =
                          | _ -> false)
                     then
                         Error(Refusal.Case CaseRefusal.AssigneeUnavailable)
-                    elif after = before then
-                        Error(Refusal.NoChanges)
                     else
                         let admission =
                             match command.Update.Summary, context.Decision.Lifetime with

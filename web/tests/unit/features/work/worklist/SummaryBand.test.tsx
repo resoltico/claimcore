@@ -28,8 +28,8 @@ const summary: HumanDocument = {
               value: {
                 kind: "MONEY_TOTAL",
                 currency: "EUR",
-                amount: "1999999999999999999.9998",
-                displayScale: 4,
+                amount: "1999999999999999999.998",
+                displayScale: 3,
               },
             },
             {
@@ -90,7 +90,7 @@ it("renders independent maximum totals without rounding or single-amount bounds"
   render(
     <SummaryBand filter={{ assignment: "ASSIGNED_TO_ME", order: "RECEIVED", text: "needle" }} />,
   );
-  await screen.findByText("1,999,999,999,999,999,999.9998 EUR");
+  await screen.findByText("1,999,999,999,999,999,999.998 EUR");
   expect(screen.getByText("1.200 KWD")).toBeVisible();
   expect(screen.getByText("2", { exact: true })).toBeVisible();
   expect(fetch).toHaveBeenCalledWith(
@@ -126,10 +126,10 @@ it("clears prior totals when a different filter is refused", async () => {
     );
   vi.stubGlobal("fetch", fetch);
   const view = render(<SummaryBand filter={{ text: "old" }} />);
-  await screen.findByText("1,999,999,999,999,999,999.9998 EUR");
+  await screen.findByText("1,999,999,999,999,999,999.998 EUR");
   view.rerender(<SummaryBand filter={{ text: "new" }} />);
   await screen.findByRole("alert");
-  expect(screen.queryByText("1,999,999,999,999,999,999.9998 EUR")).toBeNull();
+  expect(screen.queryByText("1,999,999,999,999,999,999.998 EUR")).toBeNull();
 });
 it("keeps its own loading state until its request completes", async () => {
   let finish: (value: Response) => void = () => undefined;
@@ -183,7 +183,7 @@ it("offers an explicit retry for read pressure without changing its query", asyn
   await screen.findByRole("alert");
   expect(fetch).toHaveBeenCalledTimes(1);
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-  await screen.findByText("1,999,999,999,999,999,999.9998 EUR");
+  await screen.findByText("1,999,999,999,999,999,999.998 EUR");
   expect(fetch).toHaveBeenCalledTimes(2);
   for (const [path, request] of fetch.mock.calls) {
     expect(path).toBe("/api/case.summary");

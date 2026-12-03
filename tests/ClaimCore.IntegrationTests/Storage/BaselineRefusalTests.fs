@@ -243,6 +243,7 @@ let tests =
                     "claimcore-format-12-payment-corrections"
                     "claimcore-format-13-work-digest-authorization"
                     "claimcore-format-13-typed-case-selection"
+                    "claimcore-format-14-field-admission"
                 ] do
                 testCaseAsync
                     ($"witness identity {identity} refuses runtime enrollment and restore without mutation")
@@ -282,6 +283,15 @@ let tests =
             testCaseAsync
                 "the earlier attachment-preview format 14 identity refuses without mutation"
                 (let earlier = "claimcore-format-14-attachment-preview-projection"
+
+                 refusedInstallation earlier 14s (fun () ->
+                     File
+                         .ReadAllText(Path.Combine(RepositoryRoot.find (), "db/baseline.sql"))
+                         .Replace(Baseline.identifier, earlier)
+                     |> Encoding.UTF8.GetBytes))
+            testCaseAsync
+                "the immediately preceding format 14 identity refuses without mutation"
+                (let earlier = "claimcore-format-14-field-admission"
 
                  refusedInstallation earlier 14s (fun () ->
                      File

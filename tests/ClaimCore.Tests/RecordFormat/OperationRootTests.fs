@@ -31,7 +31,7 @@ let tests =
                 (fun () ->
                     let record = publicRecord ()
                     let root = record.Root
-                    // Independent Python struct/uuid/hashlib calculation: 585 bytes, .NET UTC ticks below.
+                    // Independent Python struct/uuid/hashlib calculation: 587 bytes, .NET UTC ticks below.
                     Expect.equal
                         root.Header.RecordedAt.UtcTicks
                         639297792000000000L
@@ -39,7 +39,7 @@ let tests =
 
                     Expect.equal
                         (EntryHash.toBytes root.Hash |> Convert.ToHexStringLower)
-                        "ad6b68ef5b0f6e120c999f3fe86172ffe070b7d22d7bdcf8066f7d166eb89174"
+                        "1d93640d7fbebdfb645c7d3e4c7cc9bb5117bbe25d53620181fb3a15da2955c1"
                         "Literal SHA-256 vector"
 
                     Expect.equal
@@ -73,6 +73,23 @@ let tests =
                             []
                             earlierFormat13)
                         "The published format-13 root cannot restore"
+
+                    let precedingFormat14 =
+                        EntryHash.ofBytes (
+                            Convert.FromHexString
+                                "ad6b68ef5b0f6e120c999f3fe86172ffe070b7d22d7bdcf8066f7d166eb89174"
+                        )
+                        |> Option.get
+
+                    Expect.isError
+                        (restoreWith
+                            root.Header
+                            (TaskId.token root.Structure.Task)
+                            (OperationRoot.structureBytes root)
+                            (OperationRoot.effectBytes root)
+                            []
+                            precedingFormat14)
+                        "The preceding development format-14 root cannot restore"
 
                     let previousGrammar =
                         Convert.FromHexString

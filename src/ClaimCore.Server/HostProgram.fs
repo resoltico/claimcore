@@ -44,7 +44,7 @@ let private help () =
         "  claimcore-server serve           Start the configured HTTPS host"
         "  claimcore-server serve --help    Show this configuration-free help"
         "  claimcore-server serve --version  Show the compiled product version"
-        "  claimcore-server serve version --json  Show compiled release identity as JSON"
+        "  claimcore-server version --json  Show compiled release identity as JSON"
         "  claimcore-server probe live      Probe this configured listener without opening a runtime"
         "  claimcore-server probe ready     Probe fresh primary and witness observations"
         "  claimcore-server probe recovery  Probe independent recovery admission"
@@ -60,18 +60,6 @@ let private help () =
     ]
     |> String.concat Environment.NewLine
     |> text
-
-let private writeVersion () =
-    System.Text.Json.JsonSerializer.SerializeToUtf8Bytes
-        {|
-            product = BuildIdentity.current.Product
-            version = BuildIdentity.current.Version
-            assemblyVersion = BuildIdentity.current.AssemblyVersion
-            fileVersion = BuildIdentity.current.FileVersion
-        |}
-    |> output
-
-    0
 
 let private assetDirectory () =
     let published = Path.Combine(AppContext.BaseDirectory, "wwwroot")
@@ -475,7 +463,6 @@ let private dispatch arguments =
     | [ "--version" ] ->
         text BuildIdentity.current.Version
         0
-    | [ "version"; "--json" ] -> writeVersion ()
     | _ -> WebStartupDiagnostics.refuse WebStartupProblem.UnsupportedInvocation
 
 let main arguments =

@@ -7,6 +7,12 @@ open ClaimCore.Tests.TaskBuilders
 
 module Update = ClaimCore.Domain.Tasks.Work.Update
 
+let private decide context environment state binding values =
+    match Update.task with
+    | ClaimCore.Domain.Tasks.Task.Family task ->
+        task.Decide context environment state binding values
+    | _ -> failtest "Expected the work family task."
+
 [<Tests>]
 let tests =
     testList
@@ -25,7 +31,7 @@ let tests =
                         "Retained syntax does not apply current text policy without state"
 
                     let issues =
-                        Update.decide
+                        decide
                             (context 2)
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -53,7 +59,7 @@ let tests =
                         ]
 
                 let changes =
-                    Update.decide
+                    decide
                         (context 2)
                         environment
                         (Some(DecisionFacts.fromReplay state))
@@ -71,7 +77,7 @@ let tests =
                         ]
 
                 let changes =
-                    Update.decide
+                    decide
                         (context 3)
                         environment
                         (Some(DecisionFacts.fromReplay state))
@@ -89,7 +95,7 @@ let tests =
                 let binding = Binding.Work(target state, Revision.zero)
 
                 Expect.isOk
-                    (Update.decide
+                    (decide
                         (context 3)
                         environment
                         (Some(DecisionFacts.fromReplay state))
@@ -102,7 +108,7 @@ let tests =
                             ]))
                     "Summary stays editable"
 
-                Update.decide
+                decide
                     (context 3)
                     environment
                     (Some(DecisionFacts.fromReplay state))
@@ -137,7 +143,7 @@ let tests =
                                     (ActorId.format actorId)
                             ]
 
-                    Update.decide
+                    decide
                         (context 2)
                         { environment with
                             AssigneeEligible = fun _ -> false
@@ -148,7 +154,7 @@ let tests =
                     |> expectRefusal (Refusal.Case CaseRefusal.AssigneeUnavailable)
 
                     Expect.isNonEmpty
-                        (Update.decide
+                        (decide
                             (context 2)
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -158,7 +164,7 @@ let tests =
                         "No authored change"
 
                     let state =
-                        Update.decide
+                        decide
                             (context 2)
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -167,7 +173,7 @@ let tests =
                         |> accepted
                         |> apply state
 
-                    Update.decide
+                    decide
                         (context 3)
                         environment
                         (Some(DecisionFacts.fromReplay state))
@@ -175,7 +181,7 @@ let tests =
                         assignment
                     |> expectRefusal (Refusal.revisionConflict Revision.first)
 
-                    Update.decide
+                    decide
                         (context 3)
                         environment
                         (Some(DecisionFacts.fromReplay state))
@@ -191,7 +197,7 @@ let tests =
                     let values =
                         inputs [ text (InputTarget.Field BusinessField.HandlingSummary) "Summary" ]
 
-                    Update.decide
+                    decide
                         (context 2)
                         { environment with
                             Requester = AccessView.empty
@@ -201,7 +207,7 @@ let tests =
                         values
                     |> expectRefusal (Refusal.Access AccessRefusal.ResourceUnavailable)
 
-                    Update.decide
+                    decide
                         (context 2)
                         { environment with Maintenance = true }
                         (Some(DecisionFacts.fromReplay state))
@@ -212,7 +218,7 @@ let tests =
                     let foreign = PrincipalKey.human "https://issuer.example/" "other" |> accepted
                     let context = context 2
 
-                    Update.decide
+                    decide
                         { context with
                             Decision =
                                 { context.Decision with

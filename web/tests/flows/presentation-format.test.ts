@@ -14,14 +14,14 @@ import { defaults, displayLocales } from "../../src/presentation/preferences";
 import { definition } from "../support/service-ui.fixtures";
 
 it("preserves every permitted amount digit and trailing zero in independent display locales", () => {
-  const value = "999999999999999999.0100";
-  expect(exactAmount(value, "en-GB")).toBe("999,999,999,999,999,999.0100");
-  expect(exactAmount(value, "lv-LV")).toBe("999 999 999 999 999 999,0100");
-  expect(exactAmount(value, "ar-EG")).toBe("٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٫٠١٠٠");
+  const value = "999999999999999999.010";
+  expect(exactAmount(value, "en-GB")).toBe("999,999,999,999,999,999.010");
+  expect(exactAmount(value, "lv-LV")).toBe("999 999 999 999 999 999,010");
+  expect(exactAmount(value, "ar-EG")).toBe("٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٫٠١٠");
   for (const locale of displayLocales) {
     expect(exactAmount("0", locale)).toBe(new Intl.NumberFormat(locale).format(0));
-    expect(exactAmount("1.0000", locale)).not.toBe(exactAmount("1", locale));
-    expect(exactAmount("0.0001", locale)).not.toBe(exactAmount("0", locale));
+    expect(exactAmount("1.000", locale)).not.toBe(exactAmount("1", locale));
+    expect(exactAmount("0.001", locale)).not.toBe(exactAmount("0", locale));
   }
 });
 
@@ -71,7 +71,7 @@ it("formats Gregorian date-only values without shifting days or truncating early
 it("formats only read-only scalar displays and leaves technical text and currency invariant", () => {
   const { fields } = definition.catalog;
   const field = (name: string) => fields.find((item) => item.name === name)!;
-  expect(displayField("12.5000", field("claimedAmount"), "lv-LV")).toBe("12,5000");
+  expect(displayField("12.500", field("claimedAmount"), "lv-LV")).toBe("12,500");
   expect(displayField("2026-09-22", field("incidentDate"), "en-GB")).toBe("22 Sept 2026");
   expect(displayField("EUR", field("claimedCurrency"), "ar-EG")).toBe("EUR");
   const p = createPresenter({
@@ -84,7 +84,7 @@ it("formats only read-only scalar displays and leaves technical text and currenc
     p.fieldValue("0", field("claimedAmount")),
   );
   expect(p.fieldValue("OPENED", field("status"))).not.toBe("OPENED");
-  expect(p.fieldValue("12.5000", field("claimedAmount"))).toBe("12,5000");
+  expect(p.fieldValue("12.500", field("claimedAmount"))).toBe("12,500");
 });
 
 it("uses stable metadata identity rather than supplied English labels as catalog people", () => {
@@ -100,7 +100,7 @@ it("uses stable metadata identity rather than supplied English labels as catalog
   expect(p.term("task", "case.close")).toBe(p.actLabel("case.close"));
   expect(isTerm("task", "opaque-identifier")).toBe(false);
   expect(p.integer("42")).toBe("42");
-  expect(p.amount("42.0000")).toBe("42.0000");
+  expect(p.amount("42.000")).toBe("42.000");
   expect(p.date("2026-09-22")).toBe("22 Sept 2026");
   for (const field of definition.catalog.fields) {
     expect(p.hint(field)).not.toBe("");
@@ -109,38 +109,38 @@ it("uses stable metadata identity rather than supplied English labels as catalog
 
 it("pads known currency digits without removing authored precision and preserves unknown currencies", () => {
   expect(exactMoney("1200.5", "EUR", "en-GB")).toBe("1,200.50 EUR");
-  expect(exactMoney("1.2345", "JPY", "en-GB")).toBe("1.2345 JPY");
+  expect(exactMoney("1.234", "JPY", "en-GB")).toBe("1.234 JPY");
   expect(exactMoney("1.2", "KWD", "en-GB")).toBe("1.200 KWD");
   expect(exactMoney("1.20", "ZZZ", "en-GB")).toBe("1.20 ZZZ");
-  expect(exactMoney("9999999999999999999999999999999999999999.9999", "EUR", "en-GB")).toBe(
-    "9,999,999,999,999,999,999,999,999,999,999,999,999,999.9999 EUR",
+  expect(exactMoney("9999999999999999999999999999999999999999.999", "EUR", "en-GB")).toBe(
+    "9,999,999,999,999,999,999,999,999,999,999,999,999,999.999 EUR",
   );
 });
 
 it.each([
-  ["en-GB", "12,345.6700 EUR"],
-  ["en-US", "12,345.6700 EUR"],
-  ["lv-LV", "12\u00a0345,6700 EUR"],
-  ["ar-EG", "١٢٬٣٤٥٫٦٧٠٠ EUR"],
-  ["ar-AE", "12,345.6700 EUR"],
-  ["de-DE", "12.345,6700 EUR"],
-  ["fr-FR", "12\u202f345,6700 EUR"],
-  ["ko-KR", "12,345.6700 EUR"],
-  ["zh-CN", "12,345.6700 EUR"],
-  ["zh-TW", "12,345.6700 EUR"],
-  ["zh-HK", "12,345.6700 EUR"],
-  ["ja-JP", "12,345.6700 EUR"],
-  ["es-ES", "12.345,6700 EUR"],
-  ["es-MX", "12,345.6700 EUR"],
-  ["es-AR", "12.345,6700 EUR"],
-  ["de-AT", "12\u00a0345,6700 EUR"],
-  ["de-CH", "12'345.6700 EUR"],
-] as const)("preserves independently authored four-decimal output in %s", (locale, expected) => {
-  expect(exactMoney("12345.6700", "EUR", locale)).toBe(expected);
+  ["en-GB", "12,345.670 EUR"],
+  ["en-US", "12,345.670 EUR"],
+  ["lv-LV", "12\u00a0345,670 EUR"],
+  ["ar-EG", "١٢٬٣٤٥٫٦٧٠ EUR"],
+  ["ar-AE", "12,345.670 EUR"],
+  ["de-DE", "12.345,670 EUR"],
+  ["fr-FR", "12\u202f345,670 EUR"],
+  ["ko-KR", "12,345.670 EUR"],
+  ["zh-CN", "12,345.670 EUR"],
+  ["zh-TW", "12,345.670 EUR"],
+  ["zh-HK", "12,345.670 EUR"],
+  ["ja-JP", "12,345.670 EUR"],
+  ["es-ES", "12.345,670 EUR"],
+  ["es-MX", "12,345.670 EUR"],
+  ["es-AR", "12.345,670 EUR"],
+  ["de-AT", "12\u00a0345,670 EUR"],
+  ["de-CH", "12'345.670 EUR"],
+] as const)("preserves independently authored three-place output in %s", (locale, expected) => {
+  expect(exactMoney("12345.670", "EUR", locale)).toBe(expected);
 });
 
 it("preserves a forty-digit aggregate through reused numeric resources", () => {
-  expect(exactMoney("1234567890123456789012345678901234567890.1234", "EUR", "en-GB")).toBe(
-    "1,234,567,890,123,456,789,012,345,678,901,234,567,890.1234 EUR",
+  expect(exactMoney("1234567890123456789012345678901234567890.123", "EUR", "en-GB")).toBe(
+    "1,234,567,890,123,456,789,012,345,678,901,234,567,890.123 EUR",
   );
 });

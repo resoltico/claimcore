@@ -58,7 +58,7 @@ SELECT pg_temp.expect('durable snapshot exceeds byte envelope',
 SELECT pg_temp.expect('durable exact numeric precision refuses overflow',
     $s$UPDATE claimcore.cases SET claimed_amount=1000000000000000000$s$, '22003');
 SELECT pg_temp.expect('retained exact negative amount remains structurally representable',
-    $s$UPDATE claimcore.cases SET claimed_amount=-999999999999999999.9999$s$, '00000');
+    $s$UPDATE claimcore.cases SET claimed_amount=-999999999999999999.999$s$, '00000');
 SELECT pg_temp.expect('money sign is domain admission rather than structural SQL policy',
     $s$UPDATE claimcore.cases SET claimed_amount=-1$s$, '00000');
 SELECT pg_temp.expect('lowercase claimed currency refused',

@@ -354,7 +354,7 @@ def open_case(policy, amount=None):
 
 precision_probe = {"task": "case.open", "operationId": str(uuid.uuid7()),
                    "binding": {"kind": "CASE", "expectedRevision": 0},
-                   "inputs": {"field:claimedAmount": "999999999999999999.9999",
+                   "inputs": {"field:claimedAmount": "999999999999999999.999",
                               "field:claimedCurrency": "EUR"}}
 precision_refusal = outcome(http("operation.preview", precision_probe), "REJECTED")
 assert b"MONEY_FRACTION_DIGITS" in encode(precision_refusal)

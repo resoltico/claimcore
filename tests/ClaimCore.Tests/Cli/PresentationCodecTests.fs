@@ -76,14 +76,14 @@ let tests =
                     (read (wire "INACTIVE"))
                     "Timing codes belong to their declared vocabulary")
             testCase "provided scale survives admission reencoding and human rendering" (fun () ->
-                let provided = money "1" (JsonValue.Integer 4L)
+                let provided = money "1" (JsonValue.Integer 3L)
                 let value = read provided |> CaseBuilders.accepted
 
                 match value with
                 | PresentedValue.Money value ->
                     Expect.equal
                         value.DisplayScale
-                        4
+                        3
                         "The supplied scale is retained, not recomputed to EUR minimum two"
                 | _ -> failtest "Expected money"
 
@@ -94,7 +94,7 @@ let tests =
 
                 Expect.equal
                     (TextDescriptorValue.render (RenderingContext.forLanguage "en") value)
-                    "1.0000 EUR"
+                    "1.000 EUR"
                     "The human consumer uses supplied scale"
 
                 let lower = read (money "1.23" (JsonValue.Integer 0L)) |> CaseBuilders.accepted
@@ -110,7 +110,7 @@ let tests =
                         [
                             JsonValue.String "4"
                             JsonValue.Integer -1L
-                            JsonValue.Integer 5L
+                            JsonValue.Integer 4L
                             JsonValue.Null
                         ] do
                         Expect.isError

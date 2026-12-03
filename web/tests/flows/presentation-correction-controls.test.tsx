@@ -114,11 +114,11 @@ it.each(["en", "lv", "ar"])("submits machine correction modes in %s", async (lan
     'input[data-field-name="claimedAmount"]',
   )!;
   await user.clear(amount);
-  await user.type(amount, "1.0000");
+  await user.type(amount, "1.000");
   for (const next of ["ar", "lv", "en"]) {
     await setEditorLanguage(user, next);
     expect(selectedOption(decisionControls)).toBe("CLEAR");
-    expect(amount).toHaveValue("1.0000");
+    expect(amount).toHaveValue("1.000");
     expect(globalThis.fetch).not.toHaveBeenCalled();
   }
   await user.click(document.querySelector<HTMLButtonElement>('button[type="submit"]')!);
@@ -128,7 +128,7 @@ it.each(["en", "lv", "ar"])("submits machine correction modes in %s", async (lan
   expect({ task: draftAt(0).task, inputs: draftAt(0).inputs }).toMatchObject({
     task: "case.correct",
     inputs: {
-      "field:claimedAmount": "1.0000",
+      "field:claimedAmount": "1.000",
       "field:claimedCurrency": "EUR",
       "group:decision": "CLEAR",
     },

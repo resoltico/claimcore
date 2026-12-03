@@ -295,11 +295,7 @@ let private editDecision
                  | None -> Error FamilyRules.unavailable
                  | Some prior ->
                      editParse prior (context.Decision.Lifetime = DecisionLifetime.Recorded) values
-                     |> Result.bind (fun changed ->
-                         if prior = changed then
-                             Error(Refusal.NoChanges)
-                         else
-                             Ok(Some changed)))
+                     |> Result.map Some)
             |> Result.map (fun content ->
                 [
                     FamilyRules.change

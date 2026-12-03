@@ -41,7 +41,7 @@ it("preserves canonical values and frozen request identity over 500 seeded displ
       String(next())
         .padStart(10, "0")
         .slice(0, next() % 10);
-    const fraction = String(next() % 10000).padStart(4, "0");
+    const fraction = String(next() % 1000).padStart(3, "0");
     const year = String(1 + (next() % 9999)).padStart(4, "0");
     const month = String(1 + (next() % 12)).padStart(2, "0");
     const day = String(1 + (next() % 28)).padStart(2, "0");

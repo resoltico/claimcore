@@ -39,7 +39,7 @@ it("keeps typed rules associated before, during and after focus", async () => {
   const input = screen.getByRole("textbox", { name: "Claimed amount" });
   expect(input).toHaveValue("1,25");
   const guidance =
-    /How much the claimant is asking for\..*up to 18 digits before the decimal point and up to 4 after it/u;
+    /How much the claimant is asking for\..*up to 18 digits before the decimal point and as many decimal places as the currency allows/u;
   expect(input).toHaveAccessibleDescription(guidance);
   const segment = within(screen.getByRole("group", { name: "Incident date" })).getAllByRole(
     "spinbutton",

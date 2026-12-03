@@ -20694,9 +20694,9 @@
           },
           "value": {
             "type": "string",
-            "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+            "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?)(?![\\s\\S])",
             "minLength": 1,
-            "maxLength": 23
+            "maxLength": 22
           }
         },
         "required": [
@@ -21006,9 +21006,9 @@
                 "oneOf": [
                   {
                     "type": "string",
-                    "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+                    "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?)(?![\\s\\S])",
                     "minLength": 1,
-                    "maxLength": 23
+                    "maxLength": 22
                   },
                   {
                     "type": "null"
@@ -25247,9 +25247,9 @@
       },
       "DecimalTotal": {
         "type": "string",
-        "pattern": "^(?:-?(0|[1-9][0-9]{0,39})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+        "pattern": "^(?:-?(0|[1-9][0-9]{0,39})(\\.[0-9]{1,3})?)(?![\\s\\S])",
         "minLength": 1,
-        "maxLength": 46
+        "maxLength": 45
       },
       "DescribedPart": {
         "type": "object",
@@ -26804,9 +26804,9 @@
                   },
                   "payableAmount": {
                     "type": "string",
-                    "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+                    "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?)(?![\\s\\S])",
                     "minLength": 1,
-                    "maxLength": 23
+                    "maxLength": 22
                   },
                   "payableCurrency": {
                     "type": "string",
@@ -26850,15 +26850,15 @@
                 },
                 "paid": {
                   "type": "string",
-                  "pattern": "^(?:(0|[1-9][0-9]{0,39})(\\.[0-9]{1,4})?)$",
+                  "pattern": "^(?:(0|[1-9][0-9]{0,39})(\\.[0-9]{1,3})?)$",
                   "minLength": 1,
-                  "maxLength": 45
+                  "maxLength": 44
                 },
                 "returned": {
                   "type": "string",
-                  "pattern": "^(?:(0|[1-9][0-9]{0,39})(\\.[0-9]{1,4})?)$",
+                  "pattern": "^(?:(0|[1-9][0-9]{0,39})(\\.[0-9]{1,3})?)$",
                   "minLength": 1,
-                  "maxLength": 45
+                  "maxLength": 44
                 }
               },
               "required": [
@@ -28895,9 +28895,9 @@
         "properties": {
           "amount": {
             "type": "string",
-            "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+            "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?)(?![\\s\\S])",
             "minLength": 1,
-            "maxLength": 23
+            "maxLength": 22
           },
           "currency": {
             "type": "string",
@@ -29025,9 +29025,9 @@
       },
       "NonnegativeDecimalTotal": {
         "type": "string",
-        "pattern": "^(?:(0|[1-9][0-9]{0,39})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+        "pattern": "^(?:(0|[1-9][0-9]{0,39})(\\.[0-9]{1,3})?)(?![\\s\\S])",
         "minLength": 1,
-        "maxLength": 45
+        "maxLength": 44
       },
       "Note": {
         "type": "object",
@@ -32757,9 +32757,9 @@
             "properties": {
               "amount": {
                 "type": "string",
-                "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?)$",
+                "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?)$",
                 "minLength": 1,
-                "maxLength": 23
+                "maxLength": 22
               },
               "currency": {
                 "type": "string"
@@ -35791,9 +35791,9 @@
           },
           "amount": {
             "type": "string",
-            "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+            "pattern": "^(?:(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?)(?![\\s\\S])",
             "minLength": 1,
-            "maxLength": 23
+            "maxLength": 22
           },
           "currency": {
             "type": "string",
@@ -35804,7 +35804,7 @@
           "displayScale": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 4
+            "maximum": 3
           }
         },
         "required": [
@@ -35823,9 +35823,9 @@
           },
           "amount": {
             "type": "string",
-            "pattern": "^(?:-?(0|[1-9][0-9]{0,39})(\\.[0-9]{1,4})?)(?![\\s\\S])",
+            "pattern": "^(?:-?(0|[1-9][0-9]{0,39})(\\.[0-9]{1,3})?)(?![\\s\\S])",
             "minLength": 1,
-            "maxLength": 46
+            "maxLength": 45
           },
           "currency": {
             "type": "string",
@@ -35836,7 +35836,7 @@
           "displayScale": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 4
+            "maximum": 3
           }
         },
         "required": [

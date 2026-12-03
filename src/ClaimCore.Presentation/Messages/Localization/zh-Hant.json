@@ -1675,8 +1675,9 @@
     "source": "85ee20de7828"
   },
   "field.claimedAmount.rule": {
-    "text": "小數點前最多 {maximumIntegerDigits} 位，小數點後最多 {maximumFractionDigits} 位。請使用 ASCII 數字和英文句點；不得包含空格、正負號、逗號或多餘的前導零。",
-    "source": "24dd73e5d5c1"
+    "text": "小數點前最多 {maximumIntegerDigits} 位，小數點後不得超過該貨幣允許的位數。請使用 ASCII 數字和英文句點；不得包含空格、正負號、逗號或多餘的前導零。",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.claimedAmount.hint": {
     "text": "索賠人要求賠付的金額。",
@@ -1705,8 +1706,9 @@
     "source": "bb91da5a3bc7"
   },
   "field.payableAmount.rule": {
-    "text": "小數點前最多 {maximumIntegerDigits} 位，小數點後最多 {maximumFractionDigits} 位。請使用 ASCII 數字和英文句點；不得包含空格、正負號、逗號或多餘的前導零。",
-    "source": "24dd73e5d5c1"
+    "text": "小數點前最多 {maximumIntegerDigits} 位，小數點後不得超過該貨幣允許的位數。請使用 ASCII 數字和英文句點；不得包含空格、正負號、逗號或多餘的前導零。",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.payableAmount.hint": {
     "text": "您決定應付的金額。",
@@ -2641,8 +2643,9 @@
     "source": "e34e07142d65"
   },
   "field.paidAmount.rule": {
-    "text": "請輸入正數金額。小數點前最多 {maximumIntegerDigits} 位，小數點後最多 {maximumFractionDigits} 位。使用 ASCII 數字及點號，不得包含空格、正負號、逗號或多餘的前導零。",
-    "source": "58353f96c69b"
+    "text": "請輸入正數金額。小數點前最多 {maximumIntegerDigits} 位，小數點後不得超過該貨幣允許的位數。使用 ASCII 數字及點號，不得包含空格、正負號、逗號或多餘的前導零。",
+    "source": "b8c8a70d35ec",
+    "machineMade": true
   },
   "field.paidCurrency.label": {
     "text": "付款幣別",
