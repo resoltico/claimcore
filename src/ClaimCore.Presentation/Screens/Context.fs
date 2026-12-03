@@ -345,15 +345,9 @@ module ContextScreen =
                 let trail = List.contains Capability.ReadDisclosureTrail actor.Capability
 
                 let caseOpenRefusal =
-                    Registry.openCase.Declaration.Capabilities
-                    |> List.tryFind (fun capability ->
-                        not (List.contains capability actor.Capability))
-                    |> Option.map (AccessRefusal.NotAuthorized >> Refusal.Access)
-                    |> Option.orElseWith (fun () ->
-                        if actor.Maintenance.Active then
-                            Some Refusal.RegisterMaintenance
-                        else
-                            None)
+                    Registry.openCase.EntryRefusal
+                        (fun capability -> List.contains capability actor.Capability)
+                        actor.Maintenance.Active
                     |> Option.map TaskAffordances.availability
 
                 let viewRefusals =

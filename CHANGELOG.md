@@ -10,7 +10,8 @@
 - Open case forms keep drafts through refreshes, offer conflict review, and restore masked drafts after case-scoped access returns.
 - Conflict review omits the history denial when full access is verified and the refresh has no history document.
 - The case tracker names the payment coverage stage and shows Payment covered when reached. The reminder panel is titled Reminders.
-- Web and CLI refusals name the required role or explain the inactive requester’s next step. The web new-case route shows the creation refusal when access is missing.
+- Web and CLI refusals name the required role or explain the inactive requester’s next step.
+- `case.open` reports `NOT_AUTHORIZED` for missing installation registration permission. The web new-case route shows that advice and announces maintenance once.
 - Case reports show removable filters and put CSV export beside the heading. Case rows show the first attention item and count the rest.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.

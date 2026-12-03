@@ -21,6 +21,7 @@ import type {
   RegionContent,
   RegionRow,
 } from "@contracts/client";
+import { diagnosticMessageKeys } from "@contracts/messages";
 
 import {
   allActions,
@@ -527,6 +528,22 @@ const RoutableCaseEditor = ({
   );
 };
 
+export const CaseCreationRefusal = () => {
+  const refusal = useRequesterContext()?.subject.caseOpenRefusal;
+  // The requester screen already announces the register-wide maintenance notice.
+  if (
+    refusal === undefined ||
+    refusal.message.messageId === diagnosticMessageKeys.REGISTER_MAINTENANCE
+  ) {
+    return null;
+  }
+  return (
+    <div role="alert">
+      <NoticeView value={{ kind: "human", advice: refusal }} />
+    </div>
+  );
+};
+
 const NewCaseEditor = ({
   setLocked,
   committed,
@@ -535,32 +552,27 @@ const NewCaseEditor = ({
 }: EditorCallbacks & { disclosureAvailable: boolean; onClose: () => void }) => {
   const p = usePresentation();
   const action = useCaseCreationControl();
-  const refusal = useRequesterContext()?.subject.caseOpenRefusal;
   const [initial, setInitial] = useState<ActKind | null>(null);
   if (initial === null && action !== undefined && isCaseAct(action.task)) {
     setInitial(action.task);
   }
   useDocumentTitle(initial === null ? null : p.actLabel(initial));
   if (initial === null) {
-    if (refusal === undefined) {
-      return null;
-    }
-    return (
-      <div role="alert">
-        <NoticeView value={{ kind: "human", advice: refusal }} />
-      </div>
-    );
+    return <CaseCreationRefusal />;
   }
   return (
-    <OperationEditor
-      definition={productMetadata}
-      current={null}
-      initialAct={initial}
-      disclosureAvailable={disclosureAvailable && action?.task === initial}
-      onClose={onClose}
-      onCommitted={committed}
-      onMutationLockChange={setLocked}
-    />
+    <>
+      {action === undefined ? <CaseCreationRefusal /> : null}
+      <OperationEditor
+        definition={productMetadata}
+        current={null}
+        initialAct={initial}
+        disclosureAvailable={disclosureAvailable && action?.task === initial}
+        onClose={onClose}
+        onCommitted={committed}
+        onMutationLockChange={setLocked}
+      />
+    </>
   );
 };
 

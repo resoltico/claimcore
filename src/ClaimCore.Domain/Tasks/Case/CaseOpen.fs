@@ -22,6 +22,34 @@ let declaration =
 
 let private capability = List.exactlyOne declaration.Capabilities
 
+// Opening has no existing case to conceal. A verified requester can be told
+// which installation permission is required without disclosing an item.
+let private registrationPermission hasCapability =
+    if hasCapability capability then
+        Ok()
+    else
+        Error(Refusal.Access(AccessRefusal.NotAuthorized capability))
+
+let private authorize principal access =
+    if Access.validActor principal access then
+        registrationPermission (fun required ->
+            Access.can principal access required Scope.Installation)
+    else
+        Error FamilyRules.unavailable
+
+let private maintenanceAvailability active =
+    if active then Error Refusal.RegisterMaintenance else Ok()
+
+let private refusal =
+    function
+    | Ok() -> None
+    | Error blocked -> Some blocked
+
+let private entryRefusal hasInstallationCapability maintenance =
+    registrationPermission hasInstallationCapability
+    |> Result.bind (fun () -> maintenanceAvailability maintenance)
+    |> refusal
+
 let private facts admit inputs =
     CaseParsing.registration admit (CaseParsing.values inputs)
 
@@ -35,19 +63,16 @@ let check inputs =
 let editableInputs = TaskDeclaration.editableInputs declaration
 
 let availability (environment: FamilyEnvironment) (state: DecisionFacts option) binding =
-    let permission = FamilyRules.permission environment Scope.Installation capability
-
     let blocked =
-        match permission, binding with
-        | Error refusal, _ -> Some refusal
-        | _, Binding.CaseNew expected when expected = Revision.zero && state.IsNone ->
-            if environment.Maintenance then
-                Some Refusal.RegisterMaintenance
-            else
-                None
-        | _, Binding.CaseNew expected when expected <> Revision.zero ->
-            Some(Refusal.revisionConflict Revision.zero)
-        | _ -> Some FamilyRules.unavailable
+        authorize environment.RequesterPrincipal environment.Requester
+        |> Result.bind (fun () ->
+            match binding with
+            | Binding.CaseNew expected when expected = Revision.zero && state.IsNone ->
+                maintenanceAvailability environment.Maintenance
+            | Binding.CaseNew expected when expected <> Revision.zero ->
+                Error(Refusal.revisionConflict Revision.zero)
+            | _ -> Error FamilyRules.unavailable)
+        |> refusal
 
     let available = Declarations.availability declaration blocked
 
@@ -69,7 +94,7 @@ let private gates
         }
 
     (if decision.Principal = environment.RequesterPrincipal then
-         FamilyRules.permission environment Scope.Installation capability
+         authorize environment.RequesterPrincipal environment.Requester
      else
          Error FamilyRules.unavailable)
     |> Result.bind (fun () -> DecisionContext.lifetime decision context.Stamp.OperationId)
@@ -218,9 +243,8 @@ let replay context (environment: FamilyEnvironment) state binding inputs retaine
 let task =
     {
         OpeningTask.Declaration = declaration
-        Authorize =
-            fun principal access _ _ ->
-                FamilyRules.permissionFor principal access Scope.Installation capability
+        EntryRefusal = entryRefusal
+        Authorize = fun principal access _ _ -> authorize principal access
         Check = check
         Availability = availability
         EditableInputs = editableInputs

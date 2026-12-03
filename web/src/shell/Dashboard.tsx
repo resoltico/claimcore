@@ -35,7 +35,7 @@ import { useSessionContext } from "../session/SessionContext";
 import { useBusinessDate } from "../hooks/useBusinessDate";
 import { RecoveryBanner } from "../features/recovery/RecoveryBanner";
 import { isWorkspaceLinkId, Shell } from "./Shell";
-import { RoutedContent } from "./RoutedContent";
+import { CaseCreationRefusal, RoutedContent } from "./RoutedContent";
 import {
   useContext,
   useCallback,
@@ -333,7 +333,10 @@ const RouteRefusal = ({ route }: { route: Route }) => {
   const requester = useRequesterContext();
   const endpoint = refusalEndpoint[route.screen];
   const refusal = requester?.subject.viewRefusals?.find((view) => view.endpoint === endpoint);
-  const advice = route.screen === "newCase" ? requester?.subject.caseOpenRefusal : refusal?.advice;
+  if (route.screen === "newCase") {
+    return <CaseCreationRefusal />;
+  }
+  const advice = refusal?.advice;
   return (
     <div role="alert">
       {advice === undefined ? (

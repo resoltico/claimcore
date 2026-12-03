@@ -271,21 +271,19 @@ module internal Advice =
         }
 
     let installationOffers principal actor =
+        let hasCapability capability =
+            Access.can principal actor capability Scope.Installation
+
         Registry.clientDeclarations
         |> List.choose (fun declaration ->
-            if
-                declaration.Creates
-                && (declaration.Target = ActSubject.Case || declaration.Target = ActSubject.People)
-                && declaration.Capabilities
-                   |> List.forall (fun capability ->
-                       Access.can principal actor capability Scope.Installation)
-            then
-                match declaration.Target with
-                | ActSubject.Case -> Some(InstallationOffer.Open(Registry.openCase.EditableInputs))
-                | ActSubject.People -> Some(InstallationOffer.PeopleAct declaration.Id)
-                | _ -> None
-            else
-                None)
+            match declaration.Creates, declaration.Target with
+            | true, ActSubject.Case when
+                Registry.openCase.EntryRefusal hasCapability false |> Option.isNone
+                ->
+                Some(InstallationOffer.Open Registry.openCase.EditableInputs)
+            | true, ActSubject.People when List.forall hasCapability declaration.Capabilities ->
+                Some(InstallationOffer.PeopleAct declaration.Id)
+            | _ -> None)
 
     let actorOffers principal actor (maintenance: RegisterMaintenance) =
         if
