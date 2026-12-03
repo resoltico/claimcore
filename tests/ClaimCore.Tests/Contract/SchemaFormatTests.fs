@@ -94,7 +94,7 @@ let private businessAdmission () =
             (Codec.decode Limits.MaximumRequestBytes Api.caseGet.Input raw)
             "Business format reaches typed Application refusal"
 
-    for raw in [ "0"; "123456789012345678.1234" ] do
+    for raw in [ "0"; "123456789012345678.123" ] do
         Expect.isTrue (admits ResponseScalars.amount raw) "Permanent decimal grammar"
 
     for raw in [ "-1"; "01"; "1e2"; "1234567890123456789"; "1.12345" ] do

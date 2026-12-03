@@ -232,15 +232,15 @@ it("adds amount break points between exact digit groups", () => {
     <PresentedValue
       value={{
         kind: "MONEY",
-        amount: "123456789012345678.1234",
+        amount: "123456789012345678.123",
         currency: "EUR",
-        displayScale: 4,
+        displayScale: 3,
       }}
       timeZone="UTC"
     />,
   );
   const amount = container.querySelector(".money-value");
-  expect(amount?.textContent).toBe("123,456,789,012,345,678.1234 EUR");
+  expect(amount?.textContent).toBe("123,456,789,012,345,678.123 EUR");
   expect(
     [...amount!.querySelectorAll("wbr")].map((point) => point.previousSibling?.textContent),
   ).toEqual([",", ",", ",", ",", ","]);

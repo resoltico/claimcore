@@ -4,6 +4,9 @@
 
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
+- Amounts and exact totals admit at most three decimal places. Attachment digests must use lowercase hexadecimal.
+- Arabic amount entry accepts unambiguous ASCII decimal and grouping separators.
+- Server version JSON has one shape, bare probe reports usage, and an expected maintenance conflict emits no storage failure log.
 - Open case forms keep their draft through refreshes and offer a comparison when someone else changes the case.
 - The case tracker names the payment coverage stage and shows Payment covered when reached. The reminder panel is titled Reminders.
 - Web and CLI refusals name the required role or explain the inactive requester’s next step.

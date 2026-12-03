@@ -1694,8 +1694,9 @@
     "source": "85ee20de7828"
   },
   "field.claimedAmount.rule": {
-    "text": "소수점 앞은 최대 {maximumIntegerDigits}자리, 뒤는 최대 {maximumFractionDigits}자리입니다. ASCII 숫자와 마침표를 사용하세요. 공백, 부호, 쉼표 또는 불필요한 앞자리 0은 사용할 수 없습니다.",
-    "source": "24dd73e5d5c1"
+    "text": "소수점 앞은 최대 {maximumIntegerDigits}자리, 뒤는 통화에서 허용하는 자릿수까지입니다. ASCII 숫자와 마침표를 사용하세요. 공백, 부호, 쉼표 또는 불필요한 앞자리 0은 사용할 수 없습니다.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.claimedAmount.hint": {
     "text": "청구인이 요청하는 금액입니다.",
@@ -1724,8 +1725,9 @@
     "source": "bb91da5a3bc7"
   },
   "field.payableAmount.rule": {
-    "text": "소수점 앞은 최대 {maximumIntegerDigits}자리, 뒤는 최대 {maximumFractionDigits}자리입니다. ASCII 숫자와 마침표를 사용하세요. 공백, 부호, 쉼표 또는 불필요한 앞자리 0은 사용할 수 없습니다.",
-    "source": "24dd73e5d5c1"
+    "text": "소수점 앞은 최대 {maximumIntegerDigits}자리, 뒤는 통화에서 허용하는 자릿수까지입니다. ASCII 숫자와 마침표를 사용하세요. 공백, 부호, 쉼표 또는 불필요한 앞자리 0은 사용할 수 없습니다.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.payableAmount.hint": {
     "text": "지급하기로 결정한 금액입니다.",
@@ -2672,8 +2674,9 @@
     "source": "e34e07142d65"
   },
   "field.paidAmount.rule": {
-    "text": "양수를 입력하세요. 소수점 앞은 최대 {maximumIntegerDigits}자리, 뒤는 최대 {maximumFractionDigits}자리입니다. ASCII 숫자와 점을 사용하고 공백, 부호, 쉼표, 불필요한 앞자리 0은 넣지 마세요.",
-    "source": "58353f96c69b"
+    "text": "양수를 입력하세요. 소수점 앞은 최대 {maximumIntegerDigits}자리, 뒤는 통화에서 허용하는 자릿수까지입니다. ASCII 숫자와 점을 사용하고 공백, 부호, 쉼표, 불필요한 앞자리 0은 넣지 마세요.",
+    "source": "b8c8a70d35ec",
+    "machineMade": true
   },
   "field.paidCurrency.label": {
     "text": "지급 통화",

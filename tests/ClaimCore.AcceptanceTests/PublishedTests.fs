@@ -577,7 +577,7 @@ let private supplementary fixture =
                 BusinessField.IncidentCountry, "LT"
                 BusinessField.PolicyNumber, name
                 BusinessField.InsurerClaimReference, name
-                BusinessField.ClaimedAmount, "1.0000"
+                BusinessField.ClaimedAmount, "1.00"
             ]
             ClaimCore.TestSupport.DomainInputs.registration
 

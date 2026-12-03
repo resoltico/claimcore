@@ -14,7 +14,7 @@ it("keeps human widget hints separate from precise catalog rules and formats dec
   expect(hint("claimedCurrency")).toBe("The currency of the claimed amount.");
   expect(p.fieldRule("caseReference")).toContain("25 ASCII characters");
   expect(p.fieldRule("policyNumber")).toBe("Up to 80 characters.");
-  expect(p.fieldRule("claimedAmount")).toContain("4 after it");
+  expect(p.fieldRule("claimedAmount")).toContain("as many decimal places as the currency allows");
   expect(hint("caseReference")).not.toContain("ASCII");
 });
 

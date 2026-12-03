@@ -84,10 +84,7 @@ let private decide retained context (environment: PersonEnvironment) state bindi
                         [ { Grant = ownerGrant; Active = true } ]
 
                 if principal = person.Actor.Principal then
-                    if person.Actor.Enabled && grants.IsEmpty then
-                        Error(Refusal.NoChanges)
-                    else
-                        Ok [ PersonRules.change context person true person.Profile grants ]
+                    Ok [ PersonRules.change context person true person.Profile grants ]
                 else
                     PersonRules.signInIdentity person principal environment
                     |> Result.map (fun naturalKey ->

@@ -41,7 +41,7 @@ let tests =
                 let currency raw =
                     Currency.parse raw |> CaseBuilders.accepted
 
-                let large = "9999999999999999999999999999999999999999.1234"
+                let large = "9999999999999999999999999999999999999999.123"
 
                 let actual =
                     TextDescriptorValue.render
@@ -50,14 +50,14 @@ let tests =
 
                 Expect.equal
                     actual
-                    "9,999,999,999,999,999,999,999,999,999,999,999,999,999.1234 EUR"
+                    "9,999,999,999,999,999,999,999,999,999,999,999,999,999.123 EUR"
                     "No decimal narrowing or rounded digits"
 
                 for code, raw, expected in
                     [
                         "EUR", "0", "0.00 EUR"
                         "JPY", "150000", "150,000 JPY"
-                        "EUR", "1234.5678", "1,234.5678 EUR"
+                        "EUR", "1234.567", "1,234.567 EUR"
                         "USD", "0.01", "0.01 USD"
                     ] do
                     Expect.equal

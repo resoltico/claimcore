@@ -39,8 +39,6 @@ module ScalarGuidance =
                     [
                         "maximumIntegerDigits",
                         GuidanceArgument.Count Money.descriptor.Amount.MaximumIntegerDigits
-                        "maximumFractionDigits",
-                        GuidanceArgument.Count Money.descriptor.Amount.MaximumFractionalDigits
                     ]
             )
         | FieldValueKind.Currency ->

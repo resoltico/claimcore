@@ -80,7 +80,7 @@ let private registration =
         [
             BusinessField.PolicyNumber, "Synthetic claimant"
             BusinessField.InsurerClaimReference, "Synthetic insurer"
-            BusinessField.ClaimedAmount, "1.0000"
+            BusinessField.ClaimedAmount, "1.000"
         ]
         ClaimCore.TestSupport.DomainInputs.registration
     |> CliExamples.registrationArguments
@@ -116,7 +116,7 @@ let private replacement () =
 
     Expect.equal
         request.Inputs.Values[TaskInputId.Target(InputTarget.Field BusinessField.ClaimedAmount)]
-        (InputValue.Text "1.0000")
+        (InputValue.Text "1.000")
         "Authored amount spelling is preserved"
 
     Expect.equal

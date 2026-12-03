@@ -7,6 +7,12 @@ open ClaimCore.Tests.TaskBuilders
 
 module Update = ClaimCore.Domain.Tasks.Reminder.Update
 
+let private decide context environment state binding values =
+    match Update.task with
+    | ClaimCore.Domain.Tasks.Task.Family task ->
+        task.Decide context environment state binding values
+    | _ -> failtest "Expected the reminder family task."
+
 [<Tests>]
 let tests =
     testList
@@ -18,7 +24,7 @@ let tests =
                     let state, id = reminder ()
 
                     let changes =
-                        Update.decide
+                        decide
                             (context 3)
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -44,7 +50,7 @@ let tests =
                         (Some "Review photographs")
                         "Accepted action"
 
-                    Update.decide
+                    decide
                         (context 4)
                         environment
                         (Some(DecisionFacts.fromReplay after))
@@ -127,7 +133,7 @@ let tests =
             testCase "unchanged edits do not produce events" (fun () ->
                 let state, id = reminder ()
 
-                Update.decide
+                decide
                     (context 3)
                     environment
                     (Some(DecisionFacts.fromReplay state))
@@ -203,7 +209,7 @@ let tests =
                     let state = apply state [ retainedChange ]
 
                     let changes =
-                        Update.decide
+                        decide
                             (context 4)
                             environment
                             (Some(DecisionFacts.fromReplay state))
@@ -219,7 +225,7 @@ let tests =
                         "An unchanged accepted action keeps its meaning"
 
                     let changed =
-                        Update.decide
+                        decide
                             (context 4)
                             environment
                             (Some(DecisionFacts.fromReplay state))

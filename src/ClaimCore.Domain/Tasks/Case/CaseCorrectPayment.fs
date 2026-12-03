@@ -173,6 +173,7 @@ let decide context environment (state: DecisionFacts option) binding inputs =
             let! updates = syntax |> Parsing.reject
             let! replacement = replace today entry updates |> Parsing.reject
 
+            // Replacing an identical payment would still remove one part and record a new ID.
             do!
                 if replacement = entry then
                     Error(Rejection.Refused(Refusal.NoChanges))

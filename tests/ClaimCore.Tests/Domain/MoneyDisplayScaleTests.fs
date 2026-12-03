@@ -22,6 +22,21 @@ let tests =
                         (Map.ofList [ 0, 17; 2, 139; 3, 7; 4, 2 ])
                         "The independent source distribution protects the vendored set"
 
+                    Expect.equal
+                        CurrencyMinorUnits.maximumOffered
+                        3
+                        "Offered currencies cap amount precision"
+
+                    for code in [ "CLF"; "UYW" ] do
+                        Expect.equal
+                            CurrencyMinorUnits.all[code]
+                            4
+                            "Retain the complete reference table"
+
+                        Expect.isError
+                            (Currency.parse code)
+                            "These four-place codes are outside the offered set"
+
                     for code in [ "ZZZ"; "XAU"; "XXX" ] do
                         Expect.isNone
                             (Map.tryFind code CurrencyMinorUnits.all)
@@ -29,9 +44,9 @@ let tests =
             testCase "money rejects fractional digits beyond each currency's minor units" (fun () ->
                 for amount, currency, expected in
                     [
-                        "100.0000", "EUR", 2
+                        "100.000", "EUR", 2
                         "1234.56", "EUR", 2
-                        "150000.0000", "JPY", 0
+                        "150000.000", "JPY", 0
                         "1", "JPY", 0
                         "0.01", "USD", 2
                         "1", "BHD", 3
@@ -49,7 +64,7 @@ let tests =
                         { Amount = amount; Currency = currency }
 
                 for amount, currency, maximum in
-                    [ "1.234", "EUR", 2; "1.5", "JPY", 0; "0.0001", "EUR", 2 ] do
+                    [ "1.234", "EUR", 2; "1.5", "JPY", 0; "0.001", "EUR", 2 ] do
                     Expect.equal
                         (parse amount currency)
                         (Error
@@ -68,7 +83,7 @@ let tests =
 
                 for code in [ "EUR"; "JPY"; "BHD" ] do
                     Expect.equal
-                        (Money.displayScale (DomainInputs.money "100.0000" code))
+                        (Money.displayScale (DomainInputs.money "100.000" code))
                         (Money.displayScale (DomainInputs.money "100" code))
                         "Trailing-zero input is an independent negative witness against stored decimal scale")
         ]

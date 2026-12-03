@@ -1805,8 +1805,9 @@
     "source": "85ee20de7828"
   },
   "field.claimedAmount.rule": {
-    "text": "Izmantojiet līdz {maximumIntegerDigits} cipariem pirms decimālpunkta un līdz {maximumFractionDigits} pēc tā. Lietojiet ASCII ciparus un punktu; bez atstarpēm, zīmēm, komatiem un liekām nullēm sākumā.",
-    "source": "24dd73e5d5c1"
+    "text": "Izmantojiet līdz {maximumIntegerDigits} cipariem pirms decimālpunkta un tik decimālzīmju, cik atļauj valūta. Lietojiet ASCII ciparus un punktu; bez atstarpēm, zīmēm, komatiem un liekām nullēm sākumā.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.claimedAmount.hint": {
     "text": "Summa, ko pieprasa prasītājs.",
@@ -1835,8 +1836,9 @@
     "source": "bb91da5a3bc7"
   },
   "field.payableAmount.rule": {
-    "text": "Izmantojiet līdz {maximumIntegerDigits} cipariem pirms decimālpunkta un līdz {maximumFractionDigits} pēc tā. Lietojiet ASCII ciparus un punktu; bez atstarpēm, zīmēm, komatiem un liekām nullēm sākumā.",
-    "source": "24dd73e5d5c1"
+    "text": "Izmantojiet līdz {maximumIntegerDigits} cipariem pirms decimālpunkta un tik decimālzīmju, cik atļauj valūta. Lietojiet ASCII ciparus un punktu; bez atstarpēm, zīmēm, komatiem un liekām nullēm sākumā.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.payableAmount.hint": {
     "text": "Summa, kuru nolēmāt izmaksāt.",
@@ -2765,8 +2767,9 @@
     "source": "e34e07142d65"
   },
   "field.paidAmount.rule": {
-    "text": "Ievadiet pozitīvu summu. Ne vairāk kā {maximumIntegerDigits} cipari pirms punkta un {maximumFractionDigits} pēc tā; izmantojiet ASCII ciparus un punktu.",
-    "source": "58353f96c69b"
+    "text": "Ievadiet pozitīvu summu. Ne vairāk kā {maximumIntegerDigits} cipari pirms punkta un tik decimālzīmju, cik atļauj valūta; izmantojiet ASCII ciparus un punktu.",
+    "source": "b8c8a70d35ec",
+    "machineMade": true
   },
   "field.paidCurrency.label": {
     "text": "Maksājuma valūta",

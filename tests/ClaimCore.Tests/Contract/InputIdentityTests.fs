@@ -67,7 +67,7 @@ let private malformedIdentity () =
             if amount = "" then
                 Violation.TextRequired
             else
-                Violation.DecimalFormat(18, 4)
+                Violation.DecimalFormat(18, 3)
 
         Expect.equal
             (ClaimCore.Application.Contracts.OperationSubmission.syntax admitted

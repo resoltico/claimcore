@@ -33,6 +33,21 @@ let tests =
     testList
         "attachment core policy"
         [
+            testCase "attachment digests accept only canonical lowercase hexadecimal" (fun () ->
+                let expected = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+                Expect.equal
+                    (AttachmentDigest.parse expected |> Option.map AttachmentDigest.value)
+                    (Some expected)
+                    "Canonical digest round-trips"
+
+                Expect.isNone
+                    (AttachmentDigest.parse (expected.ToUpperInvariant()))
+                    "Uppercase is refused"
+
+                Expect.isNone
+                    (AttachmentDigest.parse ("E" + expected.Substring 1))
+                    "Mixed-case is refused")
             testCase "portable names retain stable Unicode spelling" (fun () ->
                 for candidate, expected in
                     [

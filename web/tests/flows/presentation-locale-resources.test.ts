@@ -7,8 +7,8 @@ it("reuses supported fixed number/date profiles without losing exact values", as
   const numbers = vi.spyOn(Intl, "NumberFormat");
   const dates = vi.spyOn(Intl, "DateTimeFormat");
   try {
-    expect(exactMoney("12345.6700", "EUR", "de-CH")).toBe("12'345.6700 EUR");
-    expect(normalizeAmountEntry("12'345.6700", "de-CH")).toBe("12345.6700");
+    expect(exactMoney("12345.670", "EUR", "de-CH")).toBe("12'345.670 EUR");
+    expect(normalizeAmountEntry("12'345.670", "de-CH")).toBe("12345.670");
     expect(calendarDate("0001-01-01", "en-GB")).toBe("1 Jan 0001");
     expect(calendarDate("2026-11-06", "en-GB")).toBe("6 Nov 2026");
     expect(numbers.mock.calls.length).toBeGreaterThan(0);
@@ -16,8 +16,8 @@ it("reuses supported fixed number/date profiles without losing exact values", as
     numbers.mockClear();
     dates.mockClear();
     for (let index = 0; index < 10; index++) {
-      expect(exactMoney("999999999999999999.0100", "EUR", "de-CH")).toBe(
-        "999'999'999'999'999'999.0100 EUR",
+      expect(exactMoney("999999999999999999.010", "EUR", "de-CH")).toBe(
+        "999'999'999'999'999'999.010 EUR",
       );
       expect(normalizeAmountEntry("12'34.50", "de-CH")).toBeNull();
       expect(calendarDate("0001-01-01", "en-GB")).toBe("1 Jan 0001");

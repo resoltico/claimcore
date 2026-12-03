@@ -23,7 +23,7 @@
 CREATE EXTENSION pg_trgm WITH SCHEMA public VERSION '1.6';
 
 CREATE SCHEMA claimcore;
-COMMENT ON SCHEMA claimcore IS 'claimcore-format-14-field-admission';
+COMMENT ON SCHEMA claimcore IS 'claimcore-format-14-canonical-scalars';
 REVOKE ALL ON SCHEMA claimcore FROM PUBLIC;
 
 -- PostgreSQL already guarantees well-formed UTF-8 and excludes U+0000. I-JSON also excludes
@@ -779,9 +779,9 @@ CREATE TABLE claimcore.cases (
     registered_on date NOT NULL CHECK (registered_on BETWEEN DATE '0001-01-01' AND DATE '9999-12-31'),
     closed_on date CHECK (closed_on BETWEEN DATE '0001-01-01' AND DATE '9999-12-31'),
     last_activity_on date NOT NULL CHECK (last_activity_on BETWEEN DATE '0001-01-01' AND DATE '9999-12-31'),
-    claimed_amount numeric(22,4),
+    claimed_amount numeric(21,3),
     claimed_currency text CHECK (claimed_currency ~ '^[A-Z]{3}$'),
-    payable_amount numeric(22,4),
+    payable_amount numeric(21,3),
     payment_review boolean,
     outcome text CHECK (outcome ~ '^[A-Z][A-Z_]{0,39}$'),
     work_search_text text,
@@ -819,7 +819,7 @@ CREATE TABLE claimcore.case_payments (
     effect_index integer NOT NULL CHECK (effect_index BETWEEN 0 AND 49),
     FOREIGN KEY(accepting_sequence,effect_index) REFERENCES claimcore.ledger_effects(operation_sequence,effect_index),
     payment_date date CHECK (payment_date BETWEEN DATE '0001-01-01' AND DATE '9999-12-31'),
-    paid_amount numeric(22,4),
+    paid_amount numeric(21,3),
     currency text CHECK (currency ~ '^[A-Z]{3}$'),
     direction text CHECK (direction ~ '^[A-Z][A-Z_]{0,39}$'),
     reference text,
@@ -834,8 +834,8 @@ CREATE INDEX case_payments_current_order ON claimcore.case_payments(case_id,acce
 CREATE TABLE claimcore.case_payment_totals (
     case_id uuid NOT NULL REFERENCES claimcore.cases(case_id),
     currency text NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
-    paid numeric(44,4) NOT NULL,
-    returned numeric(44,4) NOT NULL,
+    paid numeric(43,3) NOT NULL,
+    returned numeric(43,3) NOT NULL,
     PRIMARY KEY (case_id,currency)
 );
 

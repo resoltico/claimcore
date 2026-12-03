@@ -88,33 +88,33 @@ let tests =
                             "en",
                             [
                                 "1,234.50 EUR"
-                                "1,234.5000 EUR"
+                                "1,234.500 EUR"
                                 "1,234 JPY"
                                 "1 JPY"
                                 "1.000 BHD"
-                                "0.0000 EUR"
+                                "0.000 EUR"
                                 "1,234.56 EUR"
                                 "1,234 JPY"
                             ]
                             "lv",
                             [
                                 "1\u00a0234,50 EUR"
-                                "1\u00a0234,5000 EUR"
+                                "1\u00a0234,500 EUR"
                                 "1\u00a0234 JPY"
                                 "1 JPY"
                                 "1,000 BHD"
-                                "0,0000 EUR"
+                                "0,000 EUR"
                                 "1\u00a0234,56 EUR"
                                 "1\u00a0234 JPY"
                             ]
                             "ar",
                             [
                                 "1,234.50 EUR"
-                                "1,234.5000 EUR"
+                                "1,234.500 EUR"
                                 "1,234 JPY"
                                 "1 JPY"
                                 "1.000 BHD"
-                                "0.0000 EUR"
+                                "0.000 EUR"
                                 "1,234.56 EUR"
                                 "1,234 JPY"
                             ]
@@ -127,7 +127,7 @@ let tests =
                                 ReplyTextFormat.moneyWithScale
                                     (RenderingContext.forLanguage language)
                                     (DomainInputs.money "1234.5" "EUR")
-                                    4
+                                    3
                                 ReplyTextFormat.money
                                     (RenderingContext.forLanguage language)
                                     (DomainInputs.money "1234" "JPY")
@@ -140,7 +140,7 @@ let tests =
                                 ReplyTextFormat.moneyWithScale
                                     (RenderingContext.forLanguage language)
                                     (DomainInputs.money "0" "EUR")
-                                    4
+                                    3
                                 ReplyTextFormat.moneyWithScale
                                     (RenderingContext.forLanguage language)
                                     (DomainInputs.money "1234.56" "EUR")
@@ -157,23 +157,23 @@ let tests =
             testCase
                 "forty-digit aggregate money stays exact in every CLI display culture"
                 (fun () ->
-                    let canonical = "1234567890123456789012345678901234567890.1234"
+                    let canonical = "1234567890123456789012345678901234567890.123"
                     let total = DecimalTotal.parse canonical |> CaseBuilders.accepted
                     let currency = Currency.parse "EUR" |> CaseBuilders.accepted
 
                     for language, expected in
                         [
-                            "en", "1,234,567,890,123,456,789,012,345,678,901,234,567,890.1234 EUR"
+                            "en", "1,234,567,890,123,456,789,012,345,678,901,234,567,890.123 EUR"
                             "lv",
-                            "1\u00a0234\u00a0567\u00a0890\u00a0123\u00a0456\u00a0789\u00a0012\u00a0345\u00a0678\u00a0901\u00a0234\u00a0567\u00a0890,1234 EUR"
-                            "ar", "1,234,567,890,123,456,789,012,345,678,901,234,567,890.1234 EUR"
+                            "1\u00a0234\u00a0567\u00a0890\u00a0123\u00a0456\u00a0789\u00a0012\u00a0345\u00a0678\u00a0901\u00a0234\u00a0567\u00a0890,123 EUR"
+                            "ar", "1,234,567,890,123,456,789,012,345,678,901,234,567,890.123 EUR"
                         ] do
                         Expect.equal
                             (ReplyTextFormat.moneyTotalWithScale
                                 (RenderingContext.forLanguage language)
                                 currency
                                 total
-                                4)
+                                3)
                             expected
                             "No conversion to Amount or floating point"
 

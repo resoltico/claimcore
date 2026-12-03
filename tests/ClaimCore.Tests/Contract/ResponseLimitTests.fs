@@ -38,7 +38,7 @@ let private fields length : CaseFields =
                     [
                         BusinessField.PolicyNumber, (String(char 1, length))
                         BusinessField.InsurerClaimReference, (String(char 1, length))
-                        BusinessField.ClaimedAmount, ("999999999999999999.9999")
+                        BusinessField.ClaimedAmount, ("999999999999999999.999")
                     ]
                     (DomainInputs.registration)
             )

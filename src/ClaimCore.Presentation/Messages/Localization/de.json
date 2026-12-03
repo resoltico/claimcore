@@ -1684,8 +1684,9 @@
     "source": "85ee20de7828"
   },
   "field.claimedAmount.rule": {
-    "text": "Verwenden Sie höchstens {maximumIntegerDigits} Ziffern vor und {maximumFractionDigits} nach dem Dezimalpunkt. Verwenden Sie ASCII-Ziffern und einen Punkt; keine Leerzeichen, Vorzeichen, Kommas oder überflüssigen führenden Nullen.",
-    "source": "24dd73e5d5c1"
+    "text": "Verwenden Sie höchstens {maximumIntegerDigits} Ziffern vor dem Dezimalpunkt und so viele Nachkommastellen, wie die Währung zulässt. Verwenden Sie ASCII-Ziffern und einen Punkt; keine Leerzeichen, Vorzeichen, Kommas oder überflüssigen führenden Nullen.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.claimedAmount.hint": {
     "text": "Welchen Betrag der Anspruchsteller fordert.",
@@ -1714,8 +1715,9 @@
     "source": "bb91da5a3bc7"
   },
   "field.payableAmount.rule": {
-    "text": "Verwenden Sie höchstens {maximumIntegerDigits} Ziffern vor und {maximumFractionDigits} nach dem Dezimalpunkt. Verwenden Sie ASCII-Ziffern und einen Punkt; keine Leerzeichen, Vorzeichen, Kommas oder überflüssigen führenden Nullen.",
-    "source": "24dd73e5d5c1"
+    "text": "Verwenden Sie höchstens {maximumIntegerDigits} Ziffern vor dem Dezimalpunkt und so viele Nachkommastellen, wie die Währung zulässt. Verwenden Sie ASCII-Ziffern und einen Punkt; keine Leerzeichen, Vorzeichen, Kommas oder überflüssigen führenden Nullen.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.payableAmount.hint": {
     "text": "Welchen zu zahlenden Betrag Sie beschlossen haben.",
@@ -2646,8 +2648,9 @@
     "source": "e34e07142d65"
   },
   "field.paidAmount.rule": {
-    "text": "Geben Sie einen positiven Betrag ein. Höchstens {maximumIntegerDigits} Ziffern vor und {maximumFractionDigits} nach dem Dezimalpunkt. Verwenden Sie ASCII-Ziffern und einen Punkt; keine Leerzeichen, Vorzeichen, Kommas oder überflüssigen führenden Nullen.",
-    "source": "58353f96c69b"
+    "text": "Geben Sie einen positiven Betrag ein. Höchstens {maximumIntegerDigits} Ziffern vor dem Dezimalpunkt und so viele Nachkommastellen, wie die Währung zulässt. Verwenden Sie ASCII-Ziffern und einen Punkt; keine Leerzeichen, Vorzeichen, Kommas oder überflüssigen führenden Nullen.",
+    "source": "b8c8a70d35ec",
+    "machineMade": true
   },
   "field.paidCurrency.label": {
     "text": "Zahlungswährung",

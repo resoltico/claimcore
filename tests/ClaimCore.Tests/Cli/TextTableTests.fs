@@ -97,7 +97,7 @@ let tests =
 
                 Expect.equal
                     rows
-                    [ "                        1.00 EUR" ]
+                    [ "                       1.00 EUR" ]
                     "A bounded full-width money cell pads on the left"
 
                 Expect.equal
@@ -134,7 +134,7 @@ let tests =
 
                 Expect.equal
                     wide
-                    [ "  999,999,999,999,999,999.99 EUR" ]
+                    [ " 999,999,999,999,999,999.99 EUR" ]
                     "The reserved maximum width retains the complete amount")
             testCase
                 "redirected Arabic payment identities stay complete at 32 and 100 columns"

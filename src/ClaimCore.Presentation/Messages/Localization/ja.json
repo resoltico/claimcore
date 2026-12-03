@@ -1682,8 +1682,9 @@
     "source": "85ee20de7828"
   },
   "field.claimedAmount.rule": {
-    "text": "小数点の前は最大{maximumIntegerDigits}桁、後は最大{maximumFractionDigits}桁です。ASCII数字とピリオドを使用してください。空白、符号、コンマ、不要な先頭の0は使用できません。",
-    "source": "24dd73e5d5c1"
+    "text": "小数点の前は最大{maximumIntegerDigits}桁、後は通貨で許容される桁数までです。ASCII数字とピリオドを使用してください。空白、符号、コンマ、不要な先頭の0は使用できません。",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.claimedAmount.hint": {
     "text": "請求者が求める金額。",
@@ -1712,8 +1713,9 @@
     "source": "bb91da5a3bc7"
   },
   "field.payableAmount.rule": {
-    "text": "小数点の前は最大{maximumIntegerDigits}桁、後は最大{maximumFractionDigits}桁です。ASCII数字とピリオドを使用してください。空白、符号、コンマ、不要な先頭の0は使用できません。",
-    "source": "24dd73e5d5c1"
+    "text": "小数点の前は最大{maximumIntegerDigits}桁、後は通貨で許容される桁数までです。ASCII数字とピリオドを使用してください。空白、符号、コンマ、不要な先頭の0は使用できません。",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.payableAmount.hint": {
     "text": "支払うことを決定した金額。",
@@ -2648,8 +2650,9 @@
     "source": "e34e07142d65"
   },
   "field.paidAmount.rule": {
-    "text": "正の金額を入力してください。小数点の前は最大{maximumIntegerDigits}桁、後は最大{maximumFractionDigits}桁です。ASCII数字とピリオドを使用し、空白、符号、カンマ、不要な先頭ゼロは入力しないでください。",
-    "source": "58353f96c69b"
+    "text": "正の金額を入力してください。小数点の前は最大{maximumIntegerDigits}桁、後は通貨で許容される桁数までです。ASCII数字とピリオドを使用し、空白、符号、カンマ、不要な先頭ゼロは入力しないでください。",
+    "source": "b8c8a70d35ec",
+    "machineMade": true
   },
   "field.paidCurrency.label": {
     "text": "支払い通貨",

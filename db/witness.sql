@@ -2,7 +2,7 @@
 -- This database and its backups are independent of the ClaimCore register.
 BEGIN;
 CREATE SCHEMA claimcore_witness;
-COMMENT ON SCHEMA claimcore_witness IS 'claimcore-format-14-field-admission';
+COMMENT ON SCHEMA claimcore_witness IS 'claimcore-format-14-canonical-scalars';
 REVOKE ALL ON SCHEMA claimcore_witness FROM PUBLIC;
 
 CREATE TABLE claimcore_witness.installations (

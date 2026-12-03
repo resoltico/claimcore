@@ -130,9 +130,9 @@ let private numericAndStatusRuleTests =
                             "Amount syntax is permanent"
 
                         Expect.isNone rule.Text.MaximumCharacters "No admission-only amount syntax"
-                        Expect.equal rule.Grammar "(0|[1-9][0-9]{0,17})(\\.[0-9]{1,4})?" "Grammar"
+                        Expect.equal rule.Grammar "(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?" "Grammar"
                         Expect.equal rule.MaximumIntegerDigits 18 "Whole-digit bound"
-                        Expect.equal rule.MaximumFractionalDigits 4 "Fractional-digit bound"
+                        Expect.equal rule.MaximumFractionalDigits 3 "Fractional-digit bound"
                     | _ -> failtest (BusinessField.key name + " must be an amount scalar.")
 
                 for name in [ BusinessField.ClaimedCurrency; BusinessField.PayableCurrency ] do

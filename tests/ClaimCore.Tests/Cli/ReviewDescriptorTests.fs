@@ -199,7 +199,7 @@ let reviews =
                                     Registration =
                                         CaseFixtures.registration (
                                             DomainInputs.registrationWith
-                                                [ BusinessField.ClaimedAmount, "12.3400" ]
+                                                [ BusinessField.ClaimedAmount, "12.340" ]
                                                 input
                                         )
                                 }

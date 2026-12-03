@@ -134,7 +134,7 @@ const authorCase = (kind: ActKind) => {
     case "case.decide":
       for (const [name, value] of Object.entries({
         paymentDecisionDate: "2026-09-03",
-        payableAmount: "5.0000",
+        payableAmount: "5.000",
         payableCurrency: "EUR",
       })) {
         input(name, value);
@@ -198,7 +198,7 @@ const presentationChanges = (request: CaseInput): ReviewPresentation["changes"] 
           kind: "MONEY",
           amount: "5",
           currency: "EUR",
-          displayScale: 4,
+          displayScale: 3,
         },
       },
     ];
@@ -316,7 +316,7 @@ const assertAuthoredCase = (request: CaseInput) => {
       expect(request.inputs["field:policyNumber"]).toBe("Synthetic replacement");
       break;
     case "case.decide":
-      expect(request.inputs["field:payableAmount"]).toBe("5.0000");
+      expect(request.inputs["field:payableAmount"]).toBe("5.000");
       break;
     case "case.recordPayment":
       expect(request.inputs["field:paymentDate"]).toBe("2026-09-04");
@@ -416,9 +416,9 @@ it.each(examples)(
     await user.click(getButton("Review changes"));
     const dialog = await screen.findByRole("dialog");
     if (act.kind === "case.decide") {
-      expect(dialog).toHaveTextContent("5.0000");
+      expect(dialog).toHaveTextContent("5.000");
       expect([...dialog.querySelectorAll("bdi")].map((node) => node.textContent)).toContain(
-        "5.0000 EUR",
+        "5.000 EUR",
       );
     }
     if (act.kind === "case.correct") {

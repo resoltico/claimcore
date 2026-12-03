@@ -86,9 +86,9 @@ it("renders supplied aggregate precision and opaque totals content from a HUMAN 
                 prominence: "PRIMARY",
                 value: {
                   kind: "MONEY_TOTAL",
-                  amount: "1999999999999999999.9998",
+                  amount: "1999999999999999999.998",
                   currency: "EUR",
-                  displayScale: 4,
+                  displayScale: 3,
                 },
               },
               {
@@ -113,7 +113,7 @@ it("renders supplied aggregate precision and opaque totals content from a HUMAN 
   vi.stubGlobal("fetch", vi.fn<typeof globalThis.fetch>().mockResolvedValue(response(document)));
   render(<SummaryBand filter={{ text: "authored filter" }} />);
   await screen.findByText("Core opaque totals caption Ψ");
-  expect(screen.getByText("1,999,999,999,999,999,999.9998 EUR")).toBeVisible();
+  expect(screen.getByText("1,999,999,999,999,999,999.998 EUR")).toBeVisible();
   expect(fetch).toHaveBeenCalledWith(
     "/api/case.summary",
     expect.objectContaining({ body: JSON.stringify({ text: "authored filter", limit: 50 }) }),

@@ -27,7 +27,7 @@ let private authored (fixture: PublishedFixture.Fixture) =
     input["operationId"] <- JsonValue.Create operation
 
     let values = input["inputs"] |> nonNull
-    values["field:claimedAmount"] <- JsonValue.Create "1.0000"
+    values["field:claimedAmount"] <- JsonValue.Create "1.00"
 
     {
         Bytes = Encoding.UTF8.GetBytes(source.ToJsonString())

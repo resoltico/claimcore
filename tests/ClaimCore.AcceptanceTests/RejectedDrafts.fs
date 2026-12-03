@@ -29,7 +29,7 @@ let private input (fixture: PublishedFixture.Fixture) (field: string) value =
 // Independent wire expectations: do not derive the oracle from the diagnostic codec.
 let private issueParameters =
     function
-    | _, "DECIMAL_FORMAT" -> [ "maximumIntegerDigits", 18; "maximumFractionalDigits", 4 ]
+    | _, "DECIMAL_FORMAT" -> [ "maximumIntegerDigits", 18; "maximumFractionalDigits", 3 ]
     | "policyNumber", "TOO_LONG" -> [ "maximumCharacters", 80 ]
     | _ -> []
 
@@ -92,6 +92,7 @@ let private businessRefusals fixture =
             "incidentDate", "2026-02-30", "CALENDAR_DATE_REQUIRED"
             "claimedAmount", "١٢٫٥٠", "DECIMAL_FORMAT"
             "claimedAmount", "00.10", "DECIMAL_FORMAT"
+            "claimedAmount", "1.0001", "DECIMAL_FORMAT"
             "claimedCurrency", "ĀBC", "CURRENCY_FORMAT"
             "policyNumber", "", "TEXT_REQUIRED"
         ] do

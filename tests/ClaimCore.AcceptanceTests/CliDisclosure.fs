@@ -39,7 +39,7 @@ let private amend (input: JsonNode) (reference: string) =
 
     pending["inputs"] <-
         JsonSerializer.SerializeToNode(
-            dict [ "field:claimedAmount", "2.0000"; "field:claimedCurrency", "EUR" ]
+            dict [ "field:claimedAmount", "2.00"; "field:claimedCurrency", "EUR" ]
         )
 
     pending

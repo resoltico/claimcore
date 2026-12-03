@@ -10,8 +10,7 @@ module Amount =
     [<Literal>]
     let MaximumIntegerDigits = 18
 
-    [<Literal>]
-    let MaximumFractionalDigits = 4
+    let MaximumFractionalDigits = CurrencyMinorUnits.maximumOffered
 
     let Grammar =
         "(0|[1-9][0-9]{0,"
@@ -31,7 +30,10 @@ module Amount =
     let value (Amount value) = value
 
     let format (Amount value) =
-        value.ToString("0.####", CultureInfo.InvariantCulture)
+        value.ToString(
+            "0." + String.replicate MaximumFractionalDigits "#",
+            CultureInfo.InvariantCulture
+        )
 
     let parse raw =
         ScalarText.parse None 0 raw

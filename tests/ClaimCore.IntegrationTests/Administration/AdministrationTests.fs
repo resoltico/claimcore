@@ -99,6 +99,34 @@ let private discovery binary connection keyFile =
 
             Expect.equal (json.GetRawText()) (version.GetRawText()) "Both version forms emit JSON"
 
+            let! hosted =
+                invoke
+                    binary
+                    (connection + ".absent")
+                    (keyFile + ".absent")
+                    [ "serve"; "version"; "--json" ]
+                    0
+
+            Expect.equal
+                (hosted.GetRawText())
+                (version.GetRawText())
+                "Serve emits the same version frame"
+
+            let! probe =
+                invoke binary (connection + ".absent") (keyFile + ".absent") [ "probe" ] 64
+
+            Expect.equal (kind probe) "USAGE_ERROR" "A probe without a target is a usage error"
+
+            Expect.equal
+                (probe.GetProperty("issue").GetProperty("kind").GetString())
+                "MISSING_OPERAND"
+                "The required target is missing"
+
+            Expect.equal
+                (probe.GetProperty("issue").GetProperty("operand").GetString())
+                "target"
+                "The missing operand is named"
+
             let! refusal = invoke binary connection keyFile [ "unsupported.synthetic" ] 64
             unknownCommand "unsupported.synthetic" refusal
     }

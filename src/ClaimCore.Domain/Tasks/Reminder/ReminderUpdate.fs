@@ -34,7 +34,7 @@ let private current = ReminderRules.current true [ ReminderState.Pending ]
 let availability environment state binding =
     ReminderRules.availability declaration current environment state binding
 
-let decide context environment (state: DecisionFacts option) binding inputs =
+let private decide context environment (state: DecisionFacts option) binding inputs =
     match state with
     | None -> Error(Rejection.Refused FamilyRules.unavailable)
     | Some state ->
@@ -48,28 +48,25 @@ let decide context environment (state: DecisionFacts option) binding inputs =
 
             parse currentKind inputs
             |> Result.bind (fun command ->
-                if before.Value.Plan = Some command.Plan then
-                    Error(Refusal.NoChanges)
-                else
-                    let admitted =
-                        if
-                            before.Value.Plan
-                            |> Option.exists (fun plan -> plan.Action = command.Plan.Action)
-                        then
-                            Ok command.Plan
-                        else
-                            ReminderRules.admitPlan context command.Plan
+                let admitted =
+                    if
+                        before.Value.Plan
+                        |> Option.exists (fun plan -> plan.Action = command.Plan.Action)
+                    then
+                        Ok command.Plan
+                    else
+                        ReminderRules.admitPlan context command.Plan
 
-                    admitted
-                    |> Result.map (fun plan ->
-                        [
-                            ReminderRules.change
-                                context
-                                state
-                                id
-                                (Revision.successor before.Revision)
-                                (ReminderValue.Available(plan, ReminderHandling.Pending))
-                        ])))
+                admitted
+                |> Result.map (fun plan ->
+                    [
+                        ReminderRules.change
+                            context
+                            state
+                            id
+                            (Revision.successor before.Revision)
+                            (ReminderValue.Available(plan, ReminderHandling.Pending))
+                    ])))
         |> Parsing.reject
         |> Result.map (TaskContext.changes context)
 

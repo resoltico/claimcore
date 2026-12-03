@@ -130,18 +130,18 @@ it("renders the supplied partial position and exact accessible caption", () => {
               key: "paid",
               value: {
                 kind: "MONEY",
-                amount: "999999999999999999.9998",
-                currency: "EUR",
-                displayScale: 4,
+                amount: "999999999999999999.998",
+                currency: "KWD",
+                displayScale: 3,
               },
             },
             {
               key: "payable",
               value: {
                 kind: "MONEY",
-                amount: "999999999999999999.9999",
-                currency: "EUR",
-                displayScale: 4,
+                amount: "999999999999999999.999",
+                currency: "KWD",
+                displayScale: 3,
               },
             },
           ],
@@ -152,6 +152,6 @@ it("renders the supplied partial position and exact accessible caption", () => {
   const meter = screen.getByRole("meter", { name: /^Net paid /u });
   expect(meter).toHaveAttribute("value", "999");
   expect(meter).toHaveAttribute("max", "1000");
-  expect(document.body).toHaveTextContent("999,999,999,999,999,999.9998");
-  expect(document.body).toHaveTextContent("999,999,999,999,999,999.9999");
+  expect(document.body).toHaveTextContent("999,999,999,999,999,999.998");
+  expect(document.body).toHaveTextContent("999,999,999,999,999,999.999");
 });

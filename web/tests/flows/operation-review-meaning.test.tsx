@@ -42,7 +42,7 @@ const correction: OperationSubmission = {
   },
   inputs: {
     "field:policyNumber": "KEEP",
-    "field:claimedAmount": "12.3400",
+    "field:claimedAmount": "12.340",
     "field:claimedCurrency": "EUR",
   },
 };
@@ -93,7 +93,7 @@ const review: HumanReview = {
             kind: "REFERENCE",
             value: "CC-55KW-SSJ4-8HMS-G1BH-73",
           }),
-          entry("authoredAmount", "field.claimedAmount.label", { kind: "TEXT", value: "12.3400" }),
+          entry("authoredAmount", "field.claimedAmount.label", { kind: "TEXT", value: "12.340" }),
         ]),
       ],
     },
@@ -112,7 +112,7 @@ it("preserves Core-supplied target and technical values without changing the pre
   const request = dialog.querySelector<HTMLElement>(".screen-details")!;
   fireEvent.click(request.querySelector("summary")!);
   expect(within(request).getByText("CC-55KW-SSJ4-8HMS-G1BH-73", { exact: true })).toBeVisible();
-  expect(within(request).getByText("12.3400", { exact: true })).toBeVisible();
+  expect(within(request).getByText("12.340", { exact: true })).toBeVisible();
   expect(operation.prepared).toBe(prepared);
   expect(prepared.bytes).toBe(bytes);
   expect(prepared.input).toEqual(correction);

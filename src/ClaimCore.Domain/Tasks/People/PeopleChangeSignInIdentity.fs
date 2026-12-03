@@ -53,6 +53,7 @@ let private decide context environment state binding inputs =
 
         PersonInputs.identity kind inputs
         |> Result.bind (fun principal ->
+            // An unchanged identity requires no handover and cannot reach its permission check.
             if principal = state.Actor.Principal then
                 Error(Refusal.NoChanges)
             else

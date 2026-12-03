@@ -59,7 +59,7 @@ let private formattedAmount (whole: uint64) (scale: int) (fraction: uint32) =
 let private variedValidAmount =
     gen {
         let! whole = Gen.uint64 (Range.constant 0UL 999_999_999_999_999_999UL)
-        let! scale = Gen.int32 (Range.constant 0 4)
+        let! scale = Gen.int32 (Range.constant 0 3)
         let! fraction = Gen.uint32 (Range.constant 0u (powerOfTen scale - 1u))
         return formattedAmount whole scale fraction
     }
@@ -67,7 +67,7 @@ let private variedValidAmount =
 let private validAmount =
     Gen.frequency
         [
-            1, Gen.constant "999999999999999999.9999"
+            1, Gen.constant "999999999999999999.999"
             1, Gen.constant "0"
             8, variedValidAmount
         ]
@@ -80,6 +80,7 @@ let private invalidAmount =
         "01"
         "1."
         ".1"
+        "1.0001"
         "1.00000"
         "1000000000000000000"
         "1e2"

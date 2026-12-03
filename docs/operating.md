@@ -144,7 +144,8 @@ workload and host capacity.
 
 ## Install a fresh register
 
-Earlier development format-14 stores require a fresh installation. The public format number
+Earlier development format-14 stores require a fresh installation. The current identity binds
+three-place scalar limits and canonical lowercase attachment digests. The public format number
 remains 14 and the installation identity distinguishes the new baseline.
 
 Use matching service, browser and CLI builds. Initialize an empty database with the current

@@ -16,13 +16,13 @@ const differences: ReadonlyArray<PresentedSection> = [
         key: "old",
         labelId: "label.before",
         prominence: "PRIMARY",
-        value: { kind: "MONEY", amount: "9876.5432", currency: "EUR", displayScale: 4 },
+        value: { kind: "MONEY", amount: "9876.543", currency: "EUR", displayScale: 3 },
       },
       {
         key: "new",
         labelId: "label.after",
         prominence: "PRIMARY",
-        value: { kind: "MONEY", amount: "123.4567", currency: "EUR", displayScale: 4 },
+        value: { kind: "MONEY", amount: "123.456", currency: "EUR", displayScale: 3 },
       },
     ],
   },
@@ -135,8 +135,8 @@ it("renders exact endpoint-supplied details and typed event arguments without a 
   await user.click(screen.getByRole("menuitem", { name: "View details" }));
   const detail = screen.getByRole("dialog", { name: "View details" });
   expect(detail).toHaveTextContent("Server event person was made responsible");
-  expect(detail).toHaveTextContent("9,876.5432 EUR");
-  expect(detail).toHaveTextContent("123.4567 EUR");
+  expect(detail).toHaveTextContent("9,876.543 EUR");
+  expect(detail).toHaveTextContent("123.456 EUR");
   expect(detail).toHaveTextContent("3 Feb 2026");
   expect(detail).toHaveTextContent("5 Apr 2026");
   expect(detail.querySelector('[data-entry="old-narrative"] bdi')?.textContent).toBe(

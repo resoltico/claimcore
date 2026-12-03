@@ -872,12 +872,12 @@
                 "currency": "EUR",
                 "claimed": {
                   "currency": "EUR",
-                  "amount": "1999999999999999999.9998",
+                  "amount": "1999999999999999999.998",
                   "cases": 2
                 },
                 "payable": {
                   "currency": "EUR",
-                  "amount": "999999999999999999.9999",
+                  "amount": "999999999999999999.999",
                   "cases": 1
                 }
               }
@@ -3304,7 +3304,7 @@
                 "currency": "EUR",
                 "claimed": {
                   "currency": "EUR",
-                  "amount": "999999999999999999.9999",
+                  "amount": "999999999999999999.999",
                   "cases": 1
                 }
               },
@@ -3317,12 +3317,12 @@
                 "currency": "EUR",
                 "claimed": {
                   "currency": "EUR",
-                  "amount": "999999999999999999.9999",
+                  "amount": "999999999999999999.999",
                   "cases": 1
                 },
                 "payable": {
                   "currency": "EUR",
-                  "amount": "999999999999999999.9999",
+                  "amount": "999999999999999999.999",
                   "cases": 1
                 }
               }

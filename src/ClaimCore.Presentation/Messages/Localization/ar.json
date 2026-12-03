@@ -1803,8 +1803,9 @@
     "source": "85ee20de7828"
   },
   "field.claimedAmount.rule": {
-    "text": "استخدم حتى {maximumIntegerDigits} رقمًا قبل النقطة العشرية وحتى {maximumFractionDigits} بعدها. استخدم أرقام ASCII والنقطة، دون مسافات أو إشارات أو فواصل أو أصفار زائدة في البداية.",
-    "source": "24dd73e5d5c1"
+    "text": "استخدم حتى {maximumIntegerDigits} رقمًا قبل النقطة العشرية وعدد المنازل العشرية الذي تسمح به العملة. استخدم أرقام ASCII والنقطة، دون مسافات أو إشارات أو فواصل أو أصفار زائدة في البداية.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.claimedAmount.hint": {
     "text": "المبلغ الذي يطلبه المطالب.",
@@ -1833,8 +1834,9 @@
     "source": "bb91da5a3bc7"
   },
   "field.payableAmount.rule": {
-    "text": "استخدم حتى {maximumIntegerDigits} رقمًا قبل النقطة العشرية وحتى {maximumFractionDigits} بعدها. استخدم أرقام ASCII والنقطة، دون مسافات أو إشارات أو فواصل أو أصفار زائدة في البداية.",
-    "source": "24dd73e5d5c1"
+    "text": "استخدم حتى {maximumIntegerDigits} رقمًا قبل النقطة العشرية وعدد المنازل العشرية الذي تسمح به العملة. استخدم أرقام ASCII والنقطة، دون مسافات أو إشارات أو فواصل أو أصفار زائدة في البداية.",
+    "source": "1d737c355bc8",
+    "machineMade": true
   },
   "field.payableAmount.hint": {
     "text": "المبلغ الذي تقرر دفعه.",
@@ -2767,8 +2769,9 @@
     "source": "e34e07142d65"
   },
   "field.paidAmount.rule": {
-    "text": "أدخل مبلغًا موجبًا بما لا يزيد عن {maximumIntegerDigits} رقمًا قبل النقطة و{maximumFractionDigits} بعدها. استخدم أرقام ASCII ونقطة.",
-    "source": "58353f96c69b"
+    "text": "أدخل مبلغًا موجبًا بما لا يزيد عن {maximumIntegerDigits} رقمًا قبل النقطة وعدد المنازل العشرية الذي تسمح به العملة. استخدم أرقام ASCII ونقطة.",
+    "source": "b8c8a70d35ec",
+    "machineMade": true
   },
   "field.paidCurrency.label": {
     "text": "عملة الدفع",

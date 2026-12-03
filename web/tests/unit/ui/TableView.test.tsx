@@ -48,9 +48,9 @@ it("renders supplied columns and cells without field knowledge", async () => {
               { kind: "TEXT", value: "العربية<script>literal</script>" },
               {
                 kind: "MONEY",
-                amount: "123456789012345678.0001",
+                amount: "123456789012345678.001",
                 currency: "EUR",
-                displayScale: 4,
+                displayScale: 3,
               },
               { kind: "ABSENT", reasonId: "label.notRecorded" },
               { kind: "IDENTIFIER", value: "never-in-list" },
@@ -83,7 +83,7 @@ it("renders supplied columns and cells without field knowledge", async () => {
   );
   expect(screen.getAllByText("Not recorded").length).toBeGreaterThan(0);
   expect(rendered.container.querySelector('bdi[dir="auto"]')).toHaveTextContent("العربية");
-  expect(rendered.container.querySelector('bdi[dir="ltr"]')).toHaveTextContent("0001 EUR");
+  expect(rendered.container.querySelector('bdi[dir="ltr"]')).toHaveTextContent("001 EUR");
   expect(rendered.container.querySelector("script")).toBeNull();
   expect(screen.getByRole("table", { name: "Results" })).toBeVisible();
 });

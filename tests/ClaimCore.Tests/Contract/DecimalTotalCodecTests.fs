@@ -19,6 +19,6 @@ let tests =
                 Expect.isOk
                     (CaseTotalsCodecs.total.Read
                         "$"
-                        (JsonValue.String "123456789012345678901234567890.1234"))
+                        (JsonValue.String "123456789012345678901234567890.123"))
                     "The wire scalar reaches beyond System.Decimal")
         ]

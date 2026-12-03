@@ -23,9 +23,9 @@ it("renders supplied RTL narrative, absent values and isolated exact money", () 
                   prominence: "SECONDARY",
                   value: {
                     kind: "MONEY",
-                    amount: "123456789012345678.0001",
+                    amount: "123456789012345678.001",
                     currency: "EUR",
-                    displayScale: 4,
+                    displayScale: 3,
                   },
                 },
                 {
@@ -47,7 +47,7 @@ it("renders supplied RTL narrative, absent values and isolated exact money", () 
   );
   expect(screen.getByText("Not recorded")).toBeVisible();
   expect(view.container.querySelector('bdi[dir="auto"]')).toHaveTextContent("العربية");
-  expect(view.container.querySelector('bdi[dir="ltr"]')).toHaveTextContent("0001 EUR");
+  expect(view.container.querySelector('bdi[dir="ltr"]')).toHaveTextContent("001 EUR");
   expect(view.container.querySelector("script")).toBeNull();
   expect(screen.getByText("Contains U+202E")).toBeVisible();
 });
