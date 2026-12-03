@@ -357,12 +357,11 @@ const registerFieldLayout = (language: "en" | "ar" | "de") => {
     await configureDimension(page, dimension);
     await visitRoute(page, cases, dimension);
     await checkFieldMoney(page, reference, language, 1280);
+    await checkWideFieldMoney(page, reference, language);
 
     if (info.project.name !== "chromium") {
       return;
     }
-
-    await checkWideFieldMoney(page, reference, language);
 
     const evidence = await matrixEvidenceDirectory();
     for (const width of [1280, 768, 375]) {
