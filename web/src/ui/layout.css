@@ -219,7 +219,7 @@
     font-size: var(--text-sm);
   }
 
-  .workspace-main:has(.case-detail) {
+  .workspace-main:has(.case-detail, .summary-band.page) {
     padding-block-start: var(--space-3);
   }
 
