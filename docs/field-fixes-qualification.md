@@ -146,10 +146,23 @@ Playwright click after the button re-enabled opened consent. The fixture now par
 operation's passive lookup until manual replay. It retains both consent checks, exact resend bytes,
 the `ALREADY_ACCEPTED` receipt, and a case revision of 2. Local published Chromium on Darwin ARM64
 passed all seven selected tests across the replay, report and links, and payment correction specs
-on the first attempt. Hosted verification of the follow-up remains pending.
+on the first attempt.
 
-The vocabulary audit covered 90 English alternate-sense entries across all three catalogs, with
-93 concept declarations. All 27 original catalogs passed once translated rejected forms were
+[PR #243](https://github.com/resoltico/claimcore/pull/243) passed its hosted Gate at
+`d8539a2f1898b267996097decbc5c9d513a289ca`. Chromium shard 4/5 passed all 86 tests on the first
+attempt, including the lost accepted reply journey.
+[PR Gate](https://github.com/resoltico/claimcore/actions/runs/47005513756/job/143924551074) ·
+[PR Chromium 4/5](https://github.com/resoltico/claimcore/actions/runs/47005513756/job/143911284407)
+
+The automatic full push Gate passed at delivered product revision
+`700cb595bd1c93ae03b2dc53d32453a8b874a158`. Its tree matches the reviewed PR head. Chromium
+shard 4/5 again passed all 86 tests on the first attempt.
+[Main-push Gate](https://github.com/resoltico/claimcore/actions/runs/47010001143/job/143938827384) ·
+[Main Chromium 4/5](https://github.com/resoltico/claimcore/actions/runs/47010001143/job/143927108956)
+
+The vocabulary audit covered 93 English `not` markers across 90 entries in the three catalog
+families. The [vocabulary source](../src/ClaimCore.Presentation/Messages/concepts.json) defines
+44 concepts. All 27 original catalogs passed once translated rejected forms were
 checked for every concept after masking the message's allowed forms. No existing translation
 needed an exemption or wording change. Appending Spanish `caso` to `task.work.update.label` passed
 the old guard and failed the corrected guard with the exact catalog, key, and concept.
