@@ -58,6 +58,19 @@ class VocabularyControls(unittest.TestCase):
                         any(f"{family}/{language}/fixture.label: rejected" in error for error in verify(source, catalogs))
                     )
 
+    def test_english_alternate_sense_does_not_exempt_rejected_translation(self):
+        source, catalogs = fixture()
+        family = catalogs[CATALOGS[0]]
+        family["en"]["fixture.label"] = {"text": "In case it is needed", "terms": [], "not": ["case"]}
+        family["es"]["fixture.label"] = {"text": "Si hace falta"}
+        self.assertEqual(verify(source, catalogs), [])
+
+        family["es"]["fixture.label"]["text"] += " caso"
+        self.assertEqual(
+            verify(source, catalogs),
+            [f"{CATALOGS[0]}/es/fixture.label: rejected form for case"],
+        )
+
     def test_a_form_has_one_owner_unless_shared(self):
         source, catalogs = fixture()
         other = copy.deepcopy(source["concepts"][0])

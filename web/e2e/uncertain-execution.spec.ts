@@ -150,12 +150,22 @@ test("retries one lost accepted reply with the exact reviewed operation and byte
   expect(original).not.toBeNull();
   const requests: (string | null)[] = [];
   let accepted: unknown;
-  // The recovery scheduler has its own journeys. Keep this one on the manual retry path.
-  await page.route("**/api/operation.get", (route) => {
+  // The recovery scheduler has its own journeys. Hold this operation's passive
+  // lookup until manual replay so its reply cannot interrupt either consent check.
+  const lookupParked = Promise.withResolvers<void>();
+  const releaseLookup = Promise.withResolvers<void>();
+  page.once("close", () => {
+    releaseLookup.resolve();
+  });
+  await page.route("**/api/operation.get", async (route) => {
     const request = route.request().postDataJSON() as { operationId?: string };
-    return request.operationId === identity.operationId
-      ? route.abort("connectionfailed")
-      : route.continue();
+    if (request.operationId !== identity.operationId) {
+      await route.continue();
+      return;
+    }
+    lookupParked.resolve();
+    await releaseLookup.promise;
+    await route.abort("connectionfailed").catch(() => undefined);
   });
   await dropFirstReply(page, requests, (value) => {
     accepted = value;
@@ -182,6 +192,7 @@ test("retries one lost accepted reply with the exact reviewed operation and byte
   await expect(page).toHaveURL(originalUrl);
   await expect(page.locator(".settings-panel")).toHaveCount(0);
   expect(requests).toEqual([original]);
+  await lookupParked.promise;
   await refuseRetryBeforeDispatch(page, requests);
   const replayed = page.waitForResponse((response) =>
     response.url().endsWith("/api/operation.execute"),
@@ -206,6 +217,7 @@ test("retries one lost accepted reply with the exact reviewed operation and byte
     throw new Error("Expected accepted replay.");
   }
   await page.unroute("**/api/operation.get");
+  releaseLookup.resolve();
   const { basis: firstBasis, ...acceptedIdentity } = first.document;
   const { basis: replayBasis, ...replayedIdentity } = second.document;
   if (

@@ -145,7 +145,7 @@ def verify(source, catalogs):
                         errors.append(f"{location}: missing form of {name}")
                 masked = mask_forms(text, (form for name in terms for form in vocabulary[name][0]))
                 for name, (_, rejected) in vocabulary.items():
-                    if name not in other and any(pattern.search(masked) for pattern in rejected):
+                    if any(pattern.search(masked) for pattern in rejected):
                         errors.append(f"{location}: rejected form for {name}")
     for matches in repeated.values():
         contexts = [context for _, context in matches if context is not None]

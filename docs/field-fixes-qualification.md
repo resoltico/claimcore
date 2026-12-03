@@ -23,7 +23,7 @@ The account and case controls started from the fresh register. The administratio
 owner recoveries after the CLI checks because those recoveries replace the synthetic owner.
 The close-out uses the same product code and generated contract contents as the tested revision.
 
-| Stage | Exit | Assertions | Observations |
+| Stage | Effective exit | Assertions | Observations |
 | --- | --- | --- | --- |
 | smoke | 0 | 0/0 | 10 |
 | b-people | 0 | 71/71 | 46 |
@@ -48,11 +48,18 @@ The close-out uses the same product code and generated contract contents as the 
 | l-resilience | 0 | 2/2 | 19 |
 | n-admin | 0 | 2/2 | 2 |
 
-Stages without assertions produced runtime observations or the seeding artifact. The read fixture
-first stopped at a retired view selector. The keyboard fixture first used a shortcut from another
-platform and later lost its Find dialog during the longer flow. The successful repeat opened
-Find from a fresh read of the recorded case. The earlier attempts and
-the successful results remain in the isolated evidence.
+Stages without assertions produced runtime observations or the seeding artifact. The original
+`retest-manifest.tsv` records the first process exits. For the two repeats, the effective results above
+use the terminal summaries and JSONL from the corrected runs. A fresh synthetic register at merged
+revision `e800e44d5360bc5b7b908a9a06f4448b89f15245` independently confirmed the actual process exits.
+
+| Stage | First exit and evidence | Corrected historical evidence | Fresh repeat exit |
+| --- | --- | --- | --- |
+| `f-reads` | 1 after 26 checks. The retired view selector stopped the fixture. | `f-reads-final.log` and final JSONL show 58/58. | 0 with 58/58 |
+| `k2-flow` | 1 before the first assertion. The fixture used the other platform's shortcut. Later attempts lost Find in the longer flow. | `k2-flow-fresh-route.log` and final JSONL show 4/4 after opening Find on the freshly read case. | 0 with 4/4 |
+
+The companion `reconciled-wp6-manifest.tsv` retains both sets of exits. Its fresh exit evidence comes
+from `audit-final-exits.tsv`, whose runner captured each process status directly.
 
 All 22 administration commands returned their expected exit codes. The unknown command retained
 `frob` as its token. Generation zero returned the typed invalid value. Both maintenance checks
@@ -122,6 +129,30 @@ The structural guard passed for the Presentation, CLI, and Web catalogs. On the 
 the pack’s lexical report produced 157 matches. Each corresponds to an explicitly declared
 alternate sense. It produced no rejected forms under the adopted glossary. Updated translations
 remain marked machine-made pending fluent review.
+
+## Merged-main follow-up
+
+The required [main-push Gate](https://github.com/resoltico/claimcore/actions/runs/46966198939/job/143795561143)
+failed at `e800e44d5360bc5b7b908a9a06f4448b89f15245`. Chromium shard 4/5 passed 85 of 86 tests.
+The lost accepted reply journey timed out waiting for the discard confirmation on return from Settings.
+The [original job and trace](https://github.com/resoltico/claimcore/actions/runs/46966198939/job/143770943726)
+recorded Close enabled and stable at 377838.5 ms, a recovery lookup abort at 377843 ms, and the click
+at 377859.4 ms. The snapshot after the click showed both header buttons disabled.
+
+The unmodified journey passed in a focused Darwin ARM64 repeat. A second focused repeat held a
+lookup until the returned editor had an enabled Close button. Releasing it as a transport failure
+disabled the button. The button's DOM click method in that interval left consent closed. A
+Playwright click after the button re-enabled opened consent. The fixture now parks only that
+operation's passive lookup until manual replay. It retains both consent checks, exact resend bytes,
+the `ALREADY_ACCEPTED` receipt, and a case revision of 2. Local published Chromium on Darwin ARM64
+passed all seven selected tests across the replay, report and links, and payment correction specs
+on the first attempt. Hosted verification of the follow-up remains pending.
+
+The vocabulary audit covered 90 English alternate-sense entries across all three catalogs, with
+93 concept declarations. All 27 original catalogs passed once translated rejected forms were
+checked for every concept after masking the message's allowed forms. No existing translation
+needed an exemption or wording change. Appending Spanish `caso` to `task.work.update.label` passed
+the old guard and failed the corrected guard with the exact catalog, key, and concept.
 
 ## Findings
 
