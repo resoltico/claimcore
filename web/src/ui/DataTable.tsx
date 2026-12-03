@@ -157,7 +157,7 @@ const SecondaryCells = ({
         .map((column) => {
           const value = row.values[column.index];
           return value === undefined || value.kind === "ABSENT" ? null : (
-            <div key={column.key}>
+            <div key={column.key} data-column={column.key}>
               <dt>{renderCatalogKey(p, column.labelId)}</dt>
               <dd>
                 <JoinedCell column={column} row={row} value={value} timeZone={timeZone} />
@@ -458,6 +458,7 @@ const DataGrid = ({
               <th
                 key={column.key}
                 scope="col"
+                data-column={column.key}
                 data-prominence={column.prominence}
                 data-money={column.isMoney || undefined}
               >

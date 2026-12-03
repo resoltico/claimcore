@@ -401,7 +401,7 @@
       --measure-identifier: none;
     }
 
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+    .worklist .data-table td[data-column="policyNumber"] {
       inline-size: 15%;
     }
 
@@ -411,41 +411,6 @@
 
     .worklist .data-table td[data-column="nextReminder"] {
       --measure-text: 8rem;
-    }
-  }
-
-  @media (80rem <= width < 85rem) {
-    .workspace-shell:has(.worklist) {
-      grid-template-columns: calc(var(--size-sidebar) - var(--space-7)) minmax(0, 1fr);
-    }
-
-    .worklist .data-table table:has(.chip-list[data-condensed]) td[data-column="headline"] {
-      inline-size: auto;
-    }
-
-    .worklist .data-table .chip-list[data-condensed] {
-      --space-chip-list: calc(var(--space-1) / 2);
-    }
-
-    .worklist .data-table .chip-list[data-condensed] .chip {
-      --chip-padding-inline: calc(var(--space-1) / 4);
-    }
-
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
-      inline-size: 14%;
-    }
-
-    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
-      inline-size: 15%;
-      --measure-text: 10rem;
-    }
-
-    .worklist .data-table :is(td, th)[data-column="responsible"] {
-      inline-size: 12%;
-    }
-
-    .worklist .data-table .actor-identity .person-avatar {
-      --person-avatar-size: var(--space-4);
     }
   }
 
@@ -505,18 +470,18 @@
     }
 
     /* Keep room for both external references and the reminder, even beside a multi-chip status. */
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+    .worklist .data-table td[data-column="policyNumber"] {
       inline-size: 20%;
     }
 
-    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+    .worklist .data-table td[data-column="nextReminder"] {
       inline-size: 9%;
     }
 
     .worklist
       .data-table
       table:not(:has(td[data-column="headline"] .chip-list > :nth-child(3)))
-      :is(td, th)[data-column="nextReminder"] {
+      td[data-column="nextReminder"] {
       inline-size: 12%;
       --measure-text: 9rem;
     }
@@ -539,11 +504,11 @@
   }
 
   @container data-table (width >= 73rem) {
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
+    .worklist .data-table td[data-column="policyNumber"] {
       inline-size: 22%;
     }
 
-    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
+    .worklist .data-table td[data-column="nextReminder"] {
       inline-size: 10%;
     }
 

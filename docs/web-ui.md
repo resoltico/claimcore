@@ -24,7 +24,9 @@ same width and opening a work dialog keeps the page behind it still. The
 [layout styles](../web/src/ui/layout.css) set default table column measures of 10rem for identifiers,
 14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
 between contents and align on the first text line. Medium rows stack secondary values under the
-primary cell. At viewports of 1280px and wider, worklists show secondary cells. The layout bounds
+primary cell. At viewports of 1280px and wider, worklists show secondary cells. In a medium-width
+Cases table at those viewports, claimant names appear under the case reference to make room for the
+other columns. The layout bounds
 long claimant names and reminder descriptions and reserves room for larger status groups in wide
 tables. At 1440px and wider, the navigation column gives the workspace more room for status groups
 and external references. The case reference in a Cases row stays on one line. Medium dates remain selectable in

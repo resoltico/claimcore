@@ -971,7 +971,16 @@ export const prepareWorklistDensity = async (browser: Browser, baseURL: string) 
     for (const number of [1, 2, 3, 4, 5, 6]) {
       const opened = await caseAct(page, `${marker}-${number}`, 0, {
         task: "case.open",
-        inputs: prefixedInputs("field:", registration, true),
+        inputs: {
+          ...prefixedInputs("field:", registration, true),
+          ...(number === 1
+            ? {
+                "input:parties": [
+                  { "input:partyRole": "CLAIMANT", "input:partyName": "Sample claimant" },
+                ],
+              }
+            : {}),
+        },
       });
       references.push(issued(opened));
     }
