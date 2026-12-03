@@ -44,7 +44,9 @@ const Workspace = ({
   captureInvalidation: (invalidate: (() => void) | undefined) => void;
 }) => {
   const cache = useEndpointCache();
-  useEffect(() => captureInvalidation(cache?.invalidate), [cache, captureInvalidation]);
+  useEffect(() => {
+    captureInvalidation(cache?.invalidate);
+  }, [cache, captureInvalidation]);
   return editor({
     current: opened,
     initialAct: "case.amendRegistration",

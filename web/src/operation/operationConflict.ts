@@ -52,6 +52,7 @@ export const conflictFromCaseChange = (
     source,
     target: { kind: "ID", caseId },
     minimumRevision: binding.expectedRevision,
+    erased: false,
     diagnostic: null,
     latest: null,
   };
@@ -86,6 +87,7 @@ export const conflictFromRefusal = (
     target,
     source,
     minimumRevision: action.rejection.actualRevision,
+    erased: false,
     diagnostic: action.rejection,
     latest: null,
   };

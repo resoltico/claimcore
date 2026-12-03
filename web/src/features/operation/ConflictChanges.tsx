@@ -41,7 +41,7 @@ type Scope = {
   target: CaseSelector;
   credential: string;
   onRefused: () => void;
-  onDisclosureChanged: () => void;
+  onDisclosureChanged: (disclosure: HistoryDisclosure) => void;
 };
 const ConflictPage = ({
   initial,
@@ -130,7 +130,7 @@ const ConflictPage = ({
         }));
         setCursor(page.nextCursor);
         if (changed) {
-          scope.onDisclosureChanged();
+          scope.onDisclosureChanged(disclosure);
         }
       } else {
         refusedPage(result);
@@ -200,11 +200,10 @@ const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }
     ({ id, source: inputSource, fixedSeed }) =>
       inputSource === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id),
   );
-  if (fields.length === 0 || latest === null) {
+  if (fields.length === 0 || latest === null || snapshot.erased) {
     return null;
   }
-  const live = latest.current.disclosure !== "ERASED";
-  const reviewed = live && latest.current.history === "FULL" ? source.reviewedSeeds : undefined;
+  const reviewed = latest.current.history === "FULL" ? source.reviewedSeeds : undefined;
   const draft: Readonly<Record<string, unknown>> = inputs;
   return (
     <table className="conflict-comparison">
@@ -245,21 +244,23 @@ const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }
 };
 
 const detailFor = (snapshot: RevisionConflictSnapshot) => {
+  if (snapshot.erased) {
+    return "ERASED";
+  }
   if (snapshot.latest === null) {
     return "CURRENT";
-  }
-  if (snapshot.latest.current.disclosure === "ERASED") {
-    return "ERASED";
   }
   return snapshot.latest.current.history === "FULL" ? "CURRENT" : "SUMMARY";
 };
 const ConflictActions = ({
   model,
   latest,
+  erased,
   onClose,
 }: {
   model: Pick<OperationModel, "busy" | "revalidating" | "revalidateDisclosure" | "reviewLatest">;
   latest: RevisionConflictSnapshot["latest"];
+  erased: boolean;
   onClose: () => void;
 }) => {
   const p = usePresentation();
@@ -270,7 +271,7 @@ const ConflictActions = ({
       </button>
     );
   }
-  if (latest.revision === null) {
+  if (erased || latest.revision === null) {
     return (
       <button type="button" onClick={onClose}>
         {p.text("ui.returnToCase")}
@@ -297,7 +298,12 @@ export const ConflictChanges = ({
 }: {
   model: Pick<
     OperationModel,
-    "busy" | "revalidating" | "invalidateDisclosure" | "revalidateDisclosure" | "reviewLatest"
+    | "busy"
+    | "revalidating"
+    | "invalidateDisclosure"
+    | "revalidateDisclosure"
+    | "revalidateErasedConflict"
+    | "reviewLatest"
   >;
   snapshot: RevisionConflictSnapshot;
   onClose: () => void;
@@ -336,7 +342,13 @@ export const ConflictChanges = ({
             target: snapshot.target,
             credential: snapshot.identity.credential,
             onRefused: onDisclosureChanged,
-            onDisclosureChanged: model.revalidateDisclosure,
+            onDisclosureChanged: (disclosure) => {
+              if (disclosure === "ERASED") {
+                model.revalidateErasedConflict();
+              } else {
+                model.revalidateDisclosure();
+              }
+            },
           }}
           timeZone={
             snapshot.latest?.current.basis.kind === "SNAPSHOT"
@@ -346,7 +358,12 @@ export const ConflictChanges = ({
         />
       )}
       {model.revalidating ? <p role="status">{p.text("ui.conflict.loading")}</p> : null}
-      <ConflictActions model={model} latest={snapshot.latest} onClose={onClose} />
+      <ConflictActions
+        model={model}
+        latest={snapshot.latest}
+        erased={snapshot.erased}
+        onClose={onClose}
+      />
     </section>
   );
 };

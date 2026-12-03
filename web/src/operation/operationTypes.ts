@@ -48,6 +48,7 @@ export type RevisionConflictSnapshot = {
   readonly source: ConflictSource;
   readonly target: Extract<CaseSelector, { kind: "ID" }>;
   readonly minimumRevision: number;
+  readonly erased: boolean;
   readonly diagnostic: HumanRejection_CONFLICT | null;
   readonly latest: ConflictObservation | null;
 };
@@ -182,7 +183,7 @@ export type OperationAction =
       editing: OperationPhase;
       disclosureRevision: number;
     }
-  | { type: "READ_CONFLICT"; identity: EffectIdentity; conflictId: string }
+  | { type: "READ_CONFLICT"; identity: EffectIdentity; conflictId: string; erased?: true }
   | {
       type: "CONFLICT_OBSERVED";
       identity: EffectIdentity;

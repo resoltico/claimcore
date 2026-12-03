@@ -48,9 +48,6 @@ const reminderAction = async (
     signal,
   );
   if (result.kind !== "outcome" || result.value.outcome.kind !== "SUCCEEDED") {
-    if (isDisclosureRefused(result)) {
-      return undefined;
-    }
     return { kind: "failed", notice: resultNotice(result), refused: isDisclosureRefused(result) };
   }
   return matchingAction(effect, result.value.outcome.document);
@@ -71,9 +68,7 @@ const paymentAction = async (
         signal,
       );
     if (result.kind !== "outcome" || result.value.outcome.kind !== "SUCCEEDED") {
-      return isDisclosureRefused(result)
-        ? undefined
-        : { kind: "failed", notice: resultNotice(result), refused: false };
+      return { kind: "failed", notice: resultNotice(result), refused: isDisclosureRefused(result) };
     }
     const document: HumanDocument = result.value.outcome.document;
     if (!hasDocumentSubject(document, "CASE") || document.subject.caseId !== effect.target.caseId) {

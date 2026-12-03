@@ -285,7 +285,7 @@ const EnterOperation = (props: Props) => {
           </button>
         </section>
       ) : null}
-      <OperationForm {...props} onAct={requestChange} />
+      {model.conflict?.erased === true ? null : <OperationForm {...props} onAct={requestChange} />}
     </>
   );
 };

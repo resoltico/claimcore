@@ -11,6 +11,7 @@ import {
   ownsDisclosure,
   admitCase,
   caseChanged,
+  conflictReviewBasis,
   invalidateResource,
   beginCaseRead,
   beginConflictRead,
@@ -18,7 +19,6 @@ import {
   observeConflict,
 } from "./operationDisclosure";
 import { sameOwnerScope } from "../protocol/ownerScope";
-import { isCurrentCase } from "../protocol/types";
 import { editDraft, editDraftFields, captureDraftDate, clearDraftDates } from "./operationDraft";
 import {
   conflictFromCaseChange,
@@ -208,11 +208,15 @@ const readConflict = (
     !current(state, action.identity) ||
     operationBusy(state) ||
     uncertain(state.delivery.phase) ||
-    state.disclosed.read !== null
+    (state.disclosed.read !== null && action.erased !== true)
   ) {
     return state;
   }
-  return acquireConflict(state, snapshot, action.identity);
+  return acquireConflict(
+    state,
+    action.erased === true ? { ...snapshot, erased: true } : snapshot,
+    action.identity,
+  );
 };
 const reviewChangedCase = (
   state: OperationState,
@@ -275,12 +279,11 @@ const reviewLatest = (
   >,
 ): OperationState => {
   const snapshot = state.disclosed.conflict;
+  const basis = snapshot === null ? null : conflictReviewBasis(snapshot);
   if (
     snapshot === null ||
+    basis === null ||
     snapshot.identity.id !== action.conflictId ||
-    snapshot.latest === null ||
-    snapshot.latest.revision === null ||
-    !isCurrentCase(snapshot.latest.current) ||
     !canEdit(state) ||
     !current(state, action.identity) ||
     state.draft.generation !== action.generation ||
@@ -306,7 +309,7 @@ const reviewLatest = (
         ...state.draft,
         values: action.values,
         binding: action.source.prepared.input.binding,
-        caseBasis: snapshot.latest.current,
+        caseBasis: basis.current,
         generation: state.draft.generation + 1,
       },
       disclosed: {

@@ -102,6 +102,17 @@ export const observeCase = (
   }
   return { ...admitCase(resource, action.value), read: null };
 };
+const conflictCase = (snapshot: RevisionConflictSnapshot) => {
+  const current = snapshot.latest?.current;
+  return !snapshot.erased && current !== undefined && isCurrentCase(current) ? current : null;
+};
+
+export const conflictReviewBasis = (snapshot: RevisionConflictSnapshot) => {
+  const current = conflictCase(snapshot);
+  const revision = snapshot.latest?.revision;
+  return current !== null && typeof revision === "number" ? { current, revision } : null;
+};
+
 export const observeConflict = (
   resource: DisclosedResource,
   action: Extract<OperationAction, { type: "CONFLICT_OBSERVED" | "CONFLICT_READ_FAILED" }>,
@@ -133,10 +144,15 @@ export const observeConflict = (
       revision: resource.revision + 1,
     };
   }
+  const observed = {
+    ...snapshot,
+    latest: action.value,
+    erased: snapshot.erased || action.value.current.disclosure === "ERASED",
+  };
   return {
     ...resource,
-    conflict: { ...snapshot, latest: action.value },
-    caseObservation: isCurrentCase(action.value.current) ? action.value.current : null,
+    conflict: observed,
+    caseObservation: conflictCase(observed),
     read: null,
     confirmedContext: resource.context,
     refused: false,
