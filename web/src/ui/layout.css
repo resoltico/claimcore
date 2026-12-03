@@ -377,7 +377,6 @@
 
     .worklist .data-table .chip-list[data-condensed] {
       --space-chip-list: var(--space-1);
-      --chip-list-wrap: nowrap;
     }
 
     .worklist .data-table .chip-list[data-condensed] .chip {
@@ -737,7 +736,6 @@
 
         .chip-list[data-condensed] {
           --space-chip-list: calc(var(--space-1) / 2);
-          --chip-list-wrap: wrap;
         }
 
         .chip-list[data-condensed] .chip {
