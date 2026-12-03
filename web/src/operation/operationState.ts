@@ -9,6 +9,9 @@ import {
 } from "./operationDelivery";
 import {
   ownsDisclosure,
+  admitCase,
+  caseChanged,
+  conflictReviewBasis,
   invalidateResource,
   beginCaseRead,
   beginConflictRead,
@@ -17,7 +20,11 @@ import {
 } from "./operationDisclosure";
 import { sameOwnerScope } from "../protocol/ownerScope";
 import { editDraft, editDraftFields, captureDraftDate, clearDraftDates } from "./operationDraft";
-import { conflictFromRefusal, sameConflictTarget } from "./operationConflict";
+import {
+  conflictFromCaseChange,
+  conflictFromRefusal,
+  sameConflictTarget,
+} from "./operationConflict";
 import { operationEntry } from "../protocol/operationCatalog";
 import { taskForAct } from "../protocol/taskCatalog";
 import { inputErrors } from "./inputErrors";
@@ -27,6 +34,7 @@ import {
   type OperationPhase,
   type OperationEffect,
   type OperationState,
+  type RevisionConflictSnapshot,
   type OperationAction,
 } from "./operationTypes";
 export type { EffectIdentity, OperationState, OperationAction } from "./operationTypes";
@@ -168,6 +176,22 @@ const execute = (state: OperationState, identity: EffectIdentity): OperationStat
     },
   );
 };
+const acquireConflict = (
+  state: OperationState,
+  snapshot: RevisionConflictSnapshot,
+  identity: EffectIdentity,
+) =>
+  append(
+    { ...state, disclosed: beginConflictRead(state.disclosed, identity, snapshot) },
+    {
+      kind: "READ_CONFLICT",
+      identity,
+      conflictId: snapshot.identity.id,
+      source: snapshot.source,
+      target: snapshot.target,
+      minimumRevision: snapshot.minimumRevision,
+    },
+  );
 const readConflict = (
   state: OperationState,
   action: Extract<
@@ -184,24 +208,36 @@ const readConflict = (
     !current(state, action.identity) ||
     operationBusy(state) ||
     uncertain(state.delivery.phase) ||
+    (state.disclosed.read !== null && action.erased !== true)
+  ) {
+    return state;
+  }
+  return acquireConflict(
+    state,
+    action.erased === true ? { ...snapshot, erased: true } : snapshot,
+    action.identity,
+  );
+};
+const reviewChangedCase = (
+  state: OperationState,
+  action: Extract<OperationAction, { type: "REVIEW_CHANGED_CASE" }>,
+): OperationState => {
+  const observed = state.disclosed.caseObservation;
+  if (
+    observed === null ||
+    !caseChanged(state.draft.caseBasis, observed) ||
+    !canEdit(state) ||
+    !current(state, action.identity) ||
+    state.draft.generation !== action.generation ||
+    state.disclosed.confirmedContext !== state.disclosed.context ||
+    state.disclosed.refused ||
+    state.disclosed.conflict !== null ||
     state.disclosed.read !== null
   ) {
     return state;
   }
-  return append(
-    {
-      ...state,
-      disclosed: beginConflictRead(state.disclosed, action.identity, snapshot),
-    },
-    {
-      kind: "READ_CONFLICT",
-      identity: action.identity,
-      conflictId: snapshot.identity.id,
-      source: snapshot.source,
-      target: snapshot.target,
-      minimumRevision: snapshot.minimumRevision,
-    },
-  );
+  const snapshot = conflictFromCaseChange(action.source, action.identity, observed.subject.caseId);
+  return snapshot === null ? state : acquireConflict(state, snapshot, action.identity);
 };
 const conflictObservation = (
   state: OperationState,
@@ -213,6 +249,26 @@ const conflictObservation = (
   const disclosed = observeConflict(state.disclosed, action);
   return disclosed === state.disclosed ? state : { ...state, disclosed };
 };
+const caseRefreshed = (
+  state: OperationState,
+  action: Extract<OperationAction, { type: "CASE_REFRESHED" }>,
+): OperationState => {
+  if (
+    !current(state, action.identity) ||
+    state.draft.caseBasis?.subject.caseId !== action.value.subject.caseId ||
+    state.disclosed.caseObservation === action.value ||
+    state.disclosed.read !== null
+  ) {
+    return state;
+  }
+  const { conflict } = state.disclosed;
+  if (conflict !== null) {
+    return conflict.latest === null && !operationBusy(state) && !uncertain(state.delivery.phase)
+      ? acquireConflict(state, conflict, action.identity)
+      : state;
+  }
+  return { ...state, disclosed: admitCase(state.disclosed, action.value) };
+};
 const reviewLatest = (
   state: OperationState,
   action: Extract<
@@ -223,11 +279,11 @@ const reviewLatest = (
   >,
 ): OperationState => {
   const snapshot = state.disclosed.conflict;
+  const basis = snapshot === null ? null : conflictReviewBasis(snapshot);
   if (
     snapshot === null ||
+    basis === null ||
     snapshot.identity.id !== action.conflictId ||
-    snapshot.latest === null ||
-    snapshot.latest.revision === null ||
     !canEdit(state) ||
     !current(state, action.identity) ||
     state.draft.generation !== action.generation ||
@@ -253,6 +309,7 @@ const reviewLatest = (
         ...state.draft,
         values: action.values,
         binding: action.source.prepared.input.binding,
+        caseBasis: basis.current,
         generation: state.draft.generation + 1,
       },
       disclosed: {
@@ -671,6 +728,8 @@ type NavigationAction = Exclude<
       | "CONFLICT_READ_FAILED"
       | "REVIEW_LATEST"
       | "PREVIEW"
+      | "REVIEW_CHANGED_CASE"
+      | "CASE_REFRESHED"
       | "EXECUTE"
       | "REFUSE"
       | "RECORD"
@@ -790,13 +849,24 @@ const disclosureTransition = (state: OperationState, action: DisclosureAction): 
 type ConflictAction = Extract<
   OperationAction,
   {
-    type: "READ_CONFLICT" | "CONFLICT_OBSERVED" | "CONFLICT_READ_FAILED" | "REVIEW_LATEST";
+    type:
+      | "READ_CONFLICT"
+      | "CONFLICT_OBSERVED"
+      | "CONFLICT_READ_FAILED"
+      | "REVIEW_LATEST"
+      | "CASE_REFRESHED"
+      | "REVIEW_CHANGED_CASE";
   }
 >;
 const isConflictAction = (action: OperationAction): action is ConflictAction =>
-  ["READ_CONFLICT", "CONFLICT_OBSERVED", "CONFLICT_READ_FAILED", "REVIEW_LATEST"].includes(
-    action.type,
-  );
+  [
+    "READ_CONFLICT",
+    "CONFLICT_OBSERVED",
+    "CONFLICT_READ_FAILED",
+    "REVIEW_LATEST",
+    "CASE_REFRESHED",
+    "REVIEW_CHANGED_CASE",
+  ].includes(action.type);
 const conflictTransition = (state: OperationState, action: ConflictAction): OperationState => {
   switch (action.type) {
     case "READ_CONFLICT":
@@ -806,6 +876,10 @@ const conflictTransition = (state: OperationState, action: ConflictAction): Oper
       return conflictObservation(state, action);
     case "REVIEW_LATEST":
       return reviewLatest(state, action);
+    case "CASE_REFRESHED":
+      return caseRefreshed(state, action);
+    case "REVIEW_CHANGED_CASE":
+      return reviewChangedCase(state, action);
   }
 };
 type FormEntryAction = Extract<

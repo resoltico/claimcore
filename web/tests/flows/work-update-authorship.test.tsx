@@ -165,6 +165,7 @@ it("editable reminder seeds remain available for explicit review through the rea
     <TestSession credential="same-owner">
       <WorkOperation
         current={current}
+        observedCase={current}
         subject="REMINDER"
         kind="reminder.update"
         affordance={operationAffordance(
@@ -325,6 +326,7 @@ it("closed-case summary succeeds without reauthoring its unavailable assignee", 
     <TestSession>
       <WorkOperation
         current={closed}
+        observedCase={closed}
         subject="WORK"
         kind="work.update"
         affordance={action}

@@ -36,6 +36,7 @@ export const createDraft = (
   authored: FormValues,
   owner: OwnerScope | null,
   affordance: OperationAffordance | null,
+  caseBasis: OperationDraft["caseBasis"] = null,
 ): OperationDraft => {
   const values = operationEntry(entry).inputs.some(
     (input) => input.id === submissionSelection.scopeInput,
@@ -45,6 +46,7 @@ export const createDraft = (
   return {
     owner,
     affordance,
+    caseBasis,
     entry,
     target,
     binding,

@@ -4,6 +4,7 @@
 
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
+- Open case forms keep their draft through refreshes and offer a comparison when someone else changes the case.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
 - Web amounts use the chosen display locale and show the selected currency’s decimal limit.

@@ -53,8 +53,9 @@ const SelectedReminder = ({
   );
   const current = query.value?.outcome.kind === "SUCCEEDED" ? query.value.outcome.document : null;
   const [parent, setParent] = useState<CurrentCase | null>(null);
-  if (parent === null && current !== null && isCurrentCase(current)) {
-    setParent(current);
+  const admitted = isCurrentCase(current) ? current : null;
+  if (parent === null && admitted !== null) {
+    setParent(admitted);
   }
   const task = operationTask(kind);
   const title = renderCatalogKey(p, task.labelId);
@@ -84,6 +85,7 @@ const SelectedReminder = ({
   return (
     <WorkOperation
       current={parent}
+      observedCase={admitted}
       subject="REMINDER"
       implicit={selection.implicit}
       kind={task.id}

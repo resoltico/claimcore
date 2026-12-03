@@ -28,7 +28,16 @@ import {
   type RecoveryRecord,
   type RecoveryJournal,
 } from "../protocol/recoveryJournal";
-import { useContext, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import { caseChanged, conflictReviewBasis } from "./operationDisclosure";
 
 import { prepareRequest } from "../protocol/preparedRequest";
 import type { FormValues, FormValue } from "../protocol/forms";
@@ -55,6 +64,7 @@ type Options = {
   targetIdentity?: string | undefined;
   kind: string;
   current: CurrentCase | null;
+  observedCase?: CurrentCase | null | undefined;
   credential: string;
   contextEpoch?: number;
   recoveryScope?: RecoveryScope;
@@ -144,6 +154,7 @@ const fresh = (
       values,
       context.owner,
       affordance ?? null,
+      options.current,
     ),
     disclosed: {
       review: null,
@@ -467,10 +478,10 @@ const reviewLatestDraft = (
   options: Options,
 ): Promise<void> => {
   const { conflict } = state.disclosed;
+  const basis = conflict === null ? null : conflictReviewBasis(conflict);
   if (
     conflict === null ||
-    conflict.latest === null ||
-    conflict.latest.revision === null ||
+    basis === null ||
     state.disclosed.read !== null ||
     state.disclosed.refused
   ) {
@@ -485,8 +496,8 @@ const reviewLatestDraft = (
       rebasedOperationBinding(
         conflict.source.prepared.input,
         conflict.target,
-        conflict.latest.revision,
-        documentActions(conflict.latest.current),
+        basis.revision,
+        documentActions(basis.current),
       ),
     );
     dispatch({
@@ -506,11 +517,12 @@ const previewDraft = (
   state: OperationState,
   dispatch: Dispatch,
   options: Options,
+  type: "PREVIEW" | "REVIEW_CHANGED_CASE" = "PREVIEW",
 ): Promise<void> => {
   try {
     const source = prepareValues(state, options, state.draft.values);
     dispatch({
-      type: "PREVIEW",
+      type,
       source,
       identity: identity(options, state.disclosed.context.generation),
       generation: state.draft.generation,
@@ -533,6 +545,34 @@ const editing = (
     view.priorUncertain ||
     view.phase === "ACCEPTED" ||
     state.draft.target !== targetKey(options);
+  const revalidate = (erased?: true) => {
+    const canRead =
+      state.draft.owner !== null &&
+      sameOwnerScope(
+        state.draft.owner,
+        ownerScope(options.recoveryScope, options.contextEpoch ?? 0),
+      ) &&
+      !view.busy &&
+      !view.priorUncertain;
+    if (!canRead || (state.disclosed.read !== null && erased !== true)) {
+      return;
+    }
+    if (state.disclosed.conflict !== null) {
+      dispatch({
+        type: "READ_CONFLICT",
+        identity: identity(options, state.disclosed.context.generation),
+        conflictId: state.disclosed.conflict.identity.id,
+        ...(erased === true ? { erased } : {}),
+      });
+    } else if (options.subject !== "PEOPLE" && options.current !== null) {
+      dispatch({
+        type: "READ_CURRENT",
+        identity: identity(options, state.disclosed.context.generation),
+        caseId: options.current.subject.caseId,
+        reference: "",
+      });
+    }
+  };
   return {
     editFields: (values: FormValues, omitted: ReadonlyArray<string> = []) => {
       if (!blocked) {
@@ -569,33 +609,10 @@ const editing = (
     },
     reviewLatest: () => (blocked ? Promise.resolve() : reviewLatestDraft(state, dispatch, options)),
     revalidateDisclosure: () => {
-      const canRead =
-        state.draft.owner !== null &&
-        sameOwnerScope(
-          state.draft.owner,
-          ownerScope(options.recoveryScope, options.contextEpoch ?? 0),
-        ) &&
-        !view.busy &&
-        !view.priorUncertain;
-      if (!canRead || state.disclosed.read !== null) {
-        return;
-      }
-      if (state.disclosed.conflict !== null) {
-        dispatch({
-          type: "READ_CONFLICT",
-          identity: identity(options, state.disclosed.context.generation),
-          conflictId: state.disclosed.conflict.identity.id,
-        });
-        return;
-      }
-      if (options.subject !== "PEOPLE" && options.current !== null) {
-        dispatch({
-          type: "READ_CURRENT",
-          identity: identity(options, state.disclosed.context.generation),
-          caseId: options.current.subject.caseId,
-          reference: "",
-        });
-      }
+      revalidate();
+    },
+    revalidateErasedConflict: () => {
+      revalidate(true);
     },
     discard: (
       acknowledgedUncertainty = false,
@@ -627,6 +644,8 @@ const editing = (
       }
     },
     preview: () => (blocked ? Promise.resolve() : previewDraft(state, dispatch, options)),
+    reviewChangedCase: () =>
+      blocked ? Promise.resolve() : previewDraft(state, dispatch, options, "REVIEW_CHANGED_CASE"),
   };
 };
 const actions = (
@@ -679,6 +698,7 @@ const hasCurrentDisclosure = (state: OperationState, options: Options, epoch: nu
   state.disclosed.context.credential === options.credential &&
   state.disclosed.context.epoch === epoch &&
   state.draft.target === targetKey(options) &&
+  options.observedCase !== null &&
   !state.disclosed.refused;
 /** The first verified requester owns this coordinator; refresh never adopts a different owner. */
 const requesterOffersCreation = (requester: ReturnType<typeof useRequesterContext>) =>
@@ -844,6 +864,42 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
   }, [delivery.phase, dispatch, draft, key, owner, store]);
 };
 
+const useObservedCase = (
+  state: OperationState,
+  dispatch: Dispatch,
+  options: Options,
+  ownerVerified: boolean,
+) => {
+  const cache = useEndpointCache();
+  const observeCase = useEffectEvent((value: CurrentCase) => {
+    if (cache?.admitsDisplay(cache.display()) === false) {
+      return;
+    }
+    dispatch({
+      type: "CASE_REFRESHED",
+      value,
+      identity: identity(options, state.disclosed.context.generation),
+    });
+  });
+  const { observedCase } = options;
+  useLayoutEffect(() => {
+    if (ownerVerified && observedCase !== null && observedCase !== undefined) {
+      observeCase(observedCase);
+    }
+  }, [observedCase, ownerVerified]);
+};
+
+const caseDisclosure = (state: OperationState, disclosureCurrent: boolean) => ({
+  currentCase: disclosureCurrent ? state.disclosed.caseObservation : null,
+  editorCase:
+    disclosureCurrent && state.disclosed.conflict?.erased !== true ? state.draft.caseBasis : null,
+  caseChanged:
+    disclosureCurrent &&
+    state.disclosed.conflict === null &&
+    "expectedRevision" in state.draft.binding &&
+    caseChanged(state.draft.caseBasis, state.disclosed.caseObservation),
+});
+
 /** One pure state owner; refs contain only effect scheduling and mounted-lifetime controls. */
 export const useOperation = (supplied: Options) => {
   const requester = useRequesterContext();
@@ -897,6 +953,7 @@ export const useOperation = (supplied: Options) => {
       });
     }
   }, [ownerChanged]);
+  useObservedCase(state, dispatch, options, ownerVerified);
   useCreationDraftRestore(state, dispatch, options, ownerVerified, requester);
   const transfer = useEffects(state, dispatch, options, scopeVerified);
   useLock(state, options.onLockChange, ownerChanged);
@@ -987,7 +1044,7 @@ export const useOperation = (supplied: Options) => {
       }
     },
     disclosureCurrent,
-    currentCase: disclosureCurrent ? state.disclosed.caseObservation : null,
+    ...caseDisclosure(state, disclosureCurrent),
     revalidating: state.disclosed.read !== null,
     canRevalidateCase: options.subject !== "PEOPLE" && options.current !== null,
     review: disclosureCurrent ? view.review : null,

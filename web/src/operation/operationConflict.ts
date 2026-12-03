@@ -1,5 +1,6 @@
 import { caseLinkTarget } from "../routing/coreLinks";
-import { isOperationAffordance } from "./affordances";
+import { allActions, isOperationAffordance, type OperationAffordance } from "./affordances";
+import type { CurrentCase } from "../protocol/types";
 import {
   type CaseSelector,
   type OperationSubmission,
@@ -32,6 +33,31 @@ const stableConflictTarget = (
   }
   return target;
 };
+export const conflictFromCaseChange = (
+  source: LocalSource,
+  identity: RevisionConflictSnapshot["identity"],
+  caseId: string,
+): RevisionConflictSnapshot | null => {
+  if (!caseBound(source)) {
+    return null;
+  }
+  const { binding } = source.prepared.input;
+  if (
+    !("expectedRevision" in binding) ||
+    (binding.target.kind === "ID" && binding.target.caseId !== caseId)
+  ) {
+    return null;
+  }
+  return {
+    identity,
+    source,
+    target: { kind: "ID", caseId },
+    minimumRevision: binding.expectedRevision,
+    erased: false,
+    diagnostic: null,
+    latest: null,
+  };
+};
 export const conflictFromRefusal = (
   action: Extract<OperationAction, { type: "REFUSE" }>,
   source: LocalSource | null,
@@ -62,6 +88,7 @@ export const conflictFromRefusal = (
     target,
     source,
     minimumRevision: action.rejection.actualRevision,
+    erased: false,
     diagnostic: action.rejection,
     latest: null,
   };
@@ -115,6 +142,16 @@ export const sameChild = (left: OperationBinding, right: OperationBinding): bool
   }
   return true;
 };
+export const sameCaseAction = (selected: OperationAffordance, action: Affordance): boolean =>
+  action.task === selected.task &&
+  isOperationAffordance(action) &&
+  action.binding.kind === selected.binding.kind &&
+  sameChild(selected.binding, action.binding);
+
+/** An action acquired separately may be outside the parent case's bounded list. */
+export const hasCaseAction = (current: CurrentCase, selected: OperationAffordance) =>
+  allActions(current).some((action) => sameCaseAction(selected, action));
+
 /** Rebasing preserves the selected entity and operation task. */
 export const sameConflictTarget = (
   before: OperationSubmission,

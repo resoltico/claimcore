@@ -312,7 +312,12 @@ same review through Settings and display changes; returning to edit restores the
 Review the proposed changes and confirm once. An interactive CLI command can read an omitted version
 and freeze it for review; automation supplies its expected version. Technical versions appear under
 Technical details or CLI `--details`. A conflict keeps your draft and requires an explicit fresh review.
-The CLI never silently rebases. In the browser, accepted case receipts show the recorded facts at
+The CLI never silently rebases.
+When someone changes a case while its browser form is open, the page refreshes and the form keeps
+its original values and your draft. Choose **Review against latest** to compare the current, original
+and drafted values. If access lapses, the form is hidden until a fresh read confirms access.
+
+In the browser, accepted case receipts show the recorded facts at
 full available width, with Close above them; closing the receipt returns to the case workspace.
 
 If delivery is uncertain, keep the original change identity. **Unconfirmed changes** checks it

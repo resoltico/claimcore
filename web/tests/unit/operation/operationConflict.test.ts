@@ -128,6 +128,7 @@ it("fences refreshed conflict observations by correlation identity and session",
       subject: { ...current.subject, revision: 8 },
     },
     revision: 8,
+    latestSeeds: {},
   };
   expect(
     operationReducer(state, {
@@ -170,6 +171,7 @@ it("refuses implicit preview and re-preparation for a different case target", ()
         subject: { ...current.subject, revision: 8 },
       },
       revision: 8,
+      latestSeeds: {},
     },
   });
   const prepared = prepareRequest("operation.execute", {

@@ -4307,6 +4307,12 @@
       "case"
     ]
   },
+  "label.caseChangedWhileEditing": {
+    "text": "This case changed after you opened the form.",
+    "terms": [
+      "case"
+    ]
+  },
   "label.recordChanged": {
     "text": "This record has changed",
     "terms": []

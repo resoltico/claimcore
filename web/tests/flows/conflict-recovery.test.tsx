@@ -914,7 +914,12 @@ it.each([
     );
     await screen.findByText(`${level}_CONTINUATION_1`);
     expect(document.body).not.toHaveTextContent("Core change 53");
-    expect(field).toHaveValue("My retained draft");
+    if (level === "ERASED") {
+      expect(field).not.toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent("My retained draft");
+    } else {
+      expect(field).toHaveValue("My retained draft");
+    }
     expect(reads).toBe(2);
     expect(document.querySelector(".case-detail")).toBeNull();
     const after =
@@ -980,7 +985,12 @@ it.each([
       },
     ]);
     expect(document.body).not.toHaveTextContent("Core change 53");
-    expect(field).toHaveValue("My retained draft");
+    if (level === "ERASED") {
+      expect(field).not.toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent("My retained draft");
+    } else {
+      expect(field).toHaveValue("My retained draft");
+    }
     expect(
       fetch.mock.calls.some(
         ([path]) => typeof path === "string" && path.endsWith("operation.execute"),

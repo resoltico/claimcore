@@ -59,7 +59,8 @@ export type CurrentCase = CaseDocument & {
   readonly disclosure: "CURRENT";
   readonly basis: Extract<HumanDocument["basis"], { kind: "SNAPSHOT" }>;
 };
-export const isCurrentCase = (value: HumanDocument): value is CurrentCase =>
+export const isCurrentCase = (value: HumanDocument | null): value is CurrentCase =>
+  value !== null &&
   value.subject.kind === "CASE" &&
   value.disclosure === "CURRENT" &&
   value.basis.kind === "SNAPSHOT";

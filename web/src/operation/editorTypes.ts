@@ -8,6 +8,7 @@ export type OperationEditorProps = {
   affordance?: OperationAffordance;
   definition: ProductMetadata;
   current: CurrentCase | null;
+  observedCase?: CurrentCase | null | undefined;
   initialAct: ActKind;
   prefill?: FormValues;
   entryFacts?: ReadonlyArray<PresentedEntry> | undefined;

@@ -1,6 +1,11 @@
 import { isNarrativeCreationId } from "../../operation/metadata";
 import { useInlineNoteDraft, type NoteIntent } from "../case/InlineNoteDraft";
-import { initialAffordanceSeeds, type OperationAffordance } from "../../operation/affordances";
+import {
+  allActions,
+  initialAffordanceSeeds,
+  type OperationAffordance,
+} from "../../operation/affordances";
+import { hasCaseAction, sameCaseAction } from "../../operation/operationConflict";
 import type { MutationLockChange } from "../../hooks/useWorkspaceMutationLock";
 import { useCallback, useEffect, useRef, useLayoutEffect, useEffectEvent } from "react";
 import type { TaskId, OperationBinding } from "@contracts/client";
@@ -19,6 +24,7 @@ type Props = {
   upload?: File | undefined;
   affordance?: OperationAffordance;
   current: CurrentCase;
+  observedCase: CurrentCase | null;
   disclosureAvailable: boolean;
   subject: "WORK" | "REMINDER" | "NOTE" | "LINK" | "ATTACHMENT";
   kind: string;
@@ -38,13 +44,27 @@ const showWorkEditor = (implicit: boolean, model: ReturnType<typeof useOperation
   model.notice !== null ||
   Object.keys(model.fieldErrors).length > 0;
 
+const workOffered = (model: ReturnType<typeof useOperation>) => {
+  const { affordance, editorCase, currentCase } = model;
+  return (
+    affordance?.blocked === null &&
+    (editorCase === null ||
+      !hasCaseAction(editorCase, affordance) ||
+      (currentCase !== null &&
+        allActions(currentCase).some(
+          (action) => action.blocked === null && sameCaseAction(affordance, action),
+        )))
+  );
+};
+
 /** Reuses the same frozen review, journal-before-send, retry and scoped disclosure coordinator. */
 export const WorkOperation = ({
+  disclosureAvailable,
   current,
+  observedCase,
   noteIntent,
   implicit = false,
   upload,
-  disclosureAvailable,
   subject,
   kind,
   targetIdentity,
@@ -89,6 +109,7 @@ export const WorkOperation = ({
     upload,
     kind,
     current,
+    observedCase,
     credential,
     affordance,
     prefill,
@@ -107,8 +128,8 @@ export const WorkOperation = ({
     }
   }, [bindNote, noteIntent, model.prepared]);
   const implicitReview = implicit && model.task.review === "IMPLICIT";
-  const observed = model.currentCase;
-  const allowed = model.affordance?.blocked === null;
+  const basis = model.editorCase;
+  const allowed = workOffered(model);
   const authored = model.task.inputs.filter((input) => input.source === "AUTHORED");
   const acquiredSeeds =
     model.affordance === undefined ? {} : initialAffordanceSeeds(model.affordance);
@@ -178,7 +199,7 @@ export const WorkOperation = ({
       <OperationPanel
         model={model}
         open={showWorkEditor(implicitReview, model)}
-        current={observed}
+        current={basis}
         offered={allowed ? [kind] : []}
         onClose={navigation.close}
         {...(completionAnchor === undefined ? {} : { completionAnchor: anchor })}

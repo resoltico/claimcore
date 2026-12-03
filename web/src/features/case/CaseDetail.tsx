@@ -42,6 +42,7 @@ type CaseDetailProps = {
           available: boolean,
           onObserved: (value: CurrentCase) => void,
           currentForEntry: boolean,
+          observedCase: CurrentCase | null,
         ) => ReactNode;
       }
     | undefined;
@@ -175,8 +176,7 @@ const CurrentPresentation = ({
   );
 };
 
-const asCurrentCase = (state: HumanDocument | null) =>
-  state !== null && isCurrentCase(state) ? state : null;
+const asCurrentCase = (state: HumanDocument | null) => (isCurrentCase(state) ? state : null);
 const caseReference = (identity: Screen["regions"][number] | undefined): string | undefined => {
   const entry =
     identity?.content.kind === "ENTRIES"
@@ -452,6 +452,7 @@ const OperationLayer = ({
   mounted,
   availability,
   currentForEntry,
+  observedCase,
   revalidate,
   onUnavailable,
   onObserved,
@@ -460,6 +461,7 @@ const OperationLayer = ({
   mounted: CurrentCase | null;
   availability: boolean;
   currentForEntry: boolean;
+  observedCase: CurrentCase | null;
   revalidate: () => void;
   onUnavailable: (key: string) => void;
   onObserved: (observation: { key: string; document: CurrentCase }) => void;
@@ -478,6 +480,7 @@ const OperationLayer = ({
       onObserved({ key: operation.key, document });
     },
     currentForEntry,
+    observedCase,
   );
 };
 
@@ -595,6 +598,7 @@ const CaseDisclosure = ({
         onObserved={(observation) => {
           observe({ ...observation, workspaceBasis: current.value });
         }}
+        observedCase={asCurrentCase(current.value)}
         currentForEntry={lookup !== null && !current.loading && !current.denied}
         availability={operationIsAvailable(disclosureAvailable, current, lookup)}
       />

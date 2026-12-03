@@ -2996,6 +2996,11 @@
     "text": "対応が必要な案件の業務を探して再開します。",
     "source": "758595a14f42"
   },
+  "label.caseChangedWhileEditing": {
+    "text": "フォームを開いた後、この案件が更新されました。",
+    "source": "02e9e52d6f2f",
+    "machineMade": true
+  },
   "label.recordChanged": {
     "text": "この記録は変更されました",
     "source": "77ee8a08f97c"

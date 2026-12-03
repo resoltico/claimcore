@@ -210,6 +210,7 @@ export const useCaseWorkPanels = ({
       <WorkOperation
         key={`${editor.subject}:${editor.kind}:${editor.identity}`}
         current={current}
+        observedCase={disclosureAvailable ? current : null}
         noteIntent={editor.noteIntent}
         implicit={editor.implicit}
         upload={editor.upload}

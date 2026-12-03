@@ -186,7 +186,13 @@ const UnavailableDisclosure = ({
   mayPreview?: boolean;
 }) => {
   const p = usePresentation();
+  let feedback = <NoticeView value={{ kind: "local", reason: "resourceUnavailable" }} />;
   let reload = null;
+  if (available && model.notice !== null) {
+    feedback = <NoticeView value={model.notice} />;
+  } else if (available && model.canRevalidateCase && !model.contextChanged) {
+    feedback = <p>{p.text("ui.loadingCurrentCase")}</p>;
+  }
   if (available && !model.contextChanged) {
     if (model.canRevalidateCase) {
       reload = (
@@ -210,16 +216,7 @@ const UnavailableDisclosure = ({
   }
   return (
     <section role="alert">
-      <NoticeView
-        value={
-          available
-            ? (model.notice ?? { kind: "local", reason: "incomplete" })
-            : {
-                kind: "local",
-                reason: "resourceUnavailable",
-              }
-        }
-      />
+      {feedback}
       {reload}
     </section>
   );
@@ -255,6 +252,7 @@ const usePreviewReturnFocus = (model: OperationModel) => {
   return preview;
 };
 const EnterOperation = (props: Props) => {
+  const p = usePresentation();
   const { model } = props;
   const requestChange = (kind: string) => {
     if (model.protectsIntent) {
@@ -275,7 +273,19 @@ const EnterOperation = (props: Props) => {
           }}
         />
       )}
-      <OperationForm {...props} onAct={requestChange} />
+      {model.caseChanged && props.offered.includes(model.entry.kind) ? (
+        <section>
+          <p role="status">{p.text("label.caseChangedWhileEditing")}</p>
+          <button
+            type="button"
+            disabled={model.busy || model.revalidating}
+            onClick={() => void model.reviewChangedCase()}
+          >
+            {p.text("ui.conflict.reviewLatest")}
+          </button>
+        </section>
+      ) : null}
+      {model.conflict?.erased === true ? null : <OperationForm {...props} onAct={requestChange} />}
     </>
   );
 };

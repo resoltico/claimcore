@@ -1,4 +1,5 @@
-import { documentActions } from "../../operation/affordances";
+import { allActions } from "../../operation/affordances";
+import { hasCaseAction, sameCaseAction } from "../../operation/operationConflict";
 import { isCaseAct } from "../../operation/metadata";
 import { operationTask } from "../../protocol/taskCatalog";
 import { linkedCaseReceipt } from "../../protocol/types";
@@ -21,6 +22,7 @@ const useCaseOperation = (props: OperationEditorProps) => {
     ...(props.affordance === undefined ? {} : { affordance: props.affordance }),
     kind: props.initialAct,
     current: props.current,
+    observedCase: props.observedCase,
     prefill: props.prefill ?? {},
     ...(props.binding === undefined ? {} : { binding: props.binding }),
     credential,
@@ -76,15 +78,21 @@ const caseOffers = (
   requester: ReturnType<typeof useRequesterContext>,
 ) => {
   const { subject } = operationTask(props.initialAct);
-  return [
-    ...(props.affordance === undefined ? [] : [props.affordance]),
-    ...(current === null ? (requester?.actions ?? []) : documentActions(current)),
-  ]
+  const { affordance } = props;
+  const exactOffer =
+    affordance !== undefined && props.current !== null && !hasCaseAction(props.current, affordance)
+      ? [affordance]
+      : [];
+  const actions = current === null ? (requester?.actions ?? []) : allActions(current);
+  return [...exactOffer, ...actions]
     .filter(
       (action) =>
         isCaseAct(action.task) &&
         operationTask(action.task).subject === subject &&
-        action.blocked === null,
+        action.blocked === null &&
+        (affordance === undefined ||
+          action.task !== affordance.task ||
+          sameCaseAction(affordance, action)),
     )
     .map((action) => action.task);
 };
@@ -93,7 +101,9 @@ export const OperationEditor = (props: OperationEditorProps) => {
   const requester = useRequesterContext();
   const receipt = model.receipt === null ? null : linkedCaseReceipt(model.receipt);
   const publish = useEffectEvent((value: NonNullable<typeof model.currentCase>) => {
-    props.onCaseObserved?.(value);
+    if (value !== props.observedCase) {
+      props.onCaseObserved?.(value);
+    }
   });
   const { current: initialCase } = props;
   const observed = model.currentCase;
@@ -112,8 +122,8 @@ export const OperationEditor = (props: OperationEditorProps) => {
       />
     );
   }
-  const current = model.currentCase;
-  const offered = caseOffers(props, current, requester);
+  const current = model.editorCase;
+  const offered = caseOffers(props, observed, requester);
   return (
     <>
       <OperationDiscard model={model} onClose={navigation.close} />

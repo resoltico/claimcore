@@ -3032,6 +3032,11 @@
     "text": "주의가 필요한 청구 건 업무를 찾아 이어서 처리하세요.",
     "source": "758595a14f42"
   },
+  "label.caseChangedWhileEditing": {
+    "text": "양식을 연 후 이 청구 건이 수정되었습니다.",
+    "source": "02e9e52d6f2f",
+    "machineMade": true
+  },
   "label.recordChanged": {
     "text": "이 기록이 변경되었습니다",
     "source": "77ee8a08f97c"

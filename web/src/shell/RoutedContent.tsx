@@ -467,6 +467,7 @@ const RoutableCaseEditor = ({
   onObserved,
   disclosureAvailable,
   currentForEntry,
+  observedCase,
   committed,
   setLocked,
 }: EditorCallbacks & {
@@ -479,6 +480,7 @@ const RoutableCaseEditor = ({
   onObserved: (value: CurrentCase) => void;
   disclosureAvailable: boolean;
   currentForEntry: boolean;
+  observedCase: CurrentCase | null;
 }) => {
   const [opened, setOpened] = useState<SelectedEditor | null>(null);
   const entry = editorEntry(route, currentForEntry);
@@ -510,6 +512,7 @@ const RoutableCaseEditor = ({
     <OperationEditor
       definition={productMetadata}
       current={selection.current}
+      observedCase={observedCase}
       initialAct={route.act}
       affordance={selection.action}
       binding={selection.action.binding}
@@ -637,7 +640,15 @@ const CaseRoute = ({
           onClose: () => {
             caseNavigation.closeAct(route.target);
           },
-          render: (current, revalidate, onUnavailable, available, onObserved, currentForEntry) => (
+          render: (
+            current,
+            revalidate,
+            onUnavailable,
+            available,
+            onObserved,
+            currentForEntry,
+            observedCase,
+          ) => (
             <RoutableCaseEditor
               key={operationKey}
               route={{ ...route, act }}
@@ -651,6 +662,7 @@ const CaseRoute = ({
               }}
               disclosureAvailable={available}
               currentForEntry={currentForEntry}
+              observedCase={observedCase}
               setLocked={setLocked}
               committed={committed}
             />

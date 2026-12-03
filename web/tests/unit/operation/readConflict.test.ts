@@ -89,7 +89,7 @@ it("uses the current work revision separately from the case fact revision", asyn
   expect(reminder).not.toHaveBeenCalled();
   expect(reads.size).toBe(0);
 });
-it("reads the selected reminder revision rather than either case or work revision", async () => {
+it("reads the selected reminder revision and comparison values from the exact disclosure", async () => {
   const parent = mockEndpoint("case.get").mockResolvedValue(succeeded(caseValue()));
   const reminderId = "30000000-0000-4000-8000-000000000003";
   const get = mockEndpoint("reminder.get").mockResolvedValue(
@@ -107,7 +107,7 @@ it("reads the selected reminder revision rather than either case or work revisio
             reminderId,
             expectedRevision: 9,
           },
-          {},
+          { "input:reminderAction": "Colleague action" },
           undefined,
           {},
         ),
@@ -136,6 +136,7 @@ it("reads the selected reminder revision rather than either case or work revisio
     throw new Error("Expected refreshed reminder.");
   }
   expect(result.value.revision).toBe(9);
+  expect(result.value.latestSeeds).toEqual({ "input:reminderAction": "Colleague action" });
   expect(parent.mock.calls[0]?.[1]).toEqual({
     target: { kind: "ID", caseId: current.subject.caseId },
   });
