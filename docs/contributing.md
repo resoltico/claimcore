@@ -36,10 +36,13 @@ hash-consistent malformed inputs, stale authored sources and a Chromium reload a
 compiled Web packages served over local HTTP. Unfiltered browser acceptance runs that witness on
 the first Chromium shard before the browser journeys.
 
-When reusing a checkout after an isolated verification run, inspect registered worktrees with
-`git worktree list --porcelain`. Preview expired registrations with `git worktree prune --dry-run
---verbose` and prune them when the preview lists only the registrations you intend to remove. A
-worktree that still exists may contain another run’s results or uncommitted changes.
+After isolated verification, inspect registrations with `git worktree list --porcelain`.
+For an earlier run’s checkout that still exists, confirm its owner has approved cleanup, inspect
+`git -C PATH status --porcelain --untracked-files=all`, and check that no process is using the
+checkout. Leave dirty or active checkouts registered. Preserve ignored output that is still needed
+before removing a clean checkout with `git worktree remove PATH`.
+For expired registrations whose checkouts are gone, run `git worktree prune --dry-run --verbose`
+and prune only when the preview lists the intended registrations.
 
 ## Project boundaries
 
