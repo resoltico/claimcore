@@ -41,6 +41,7 @@ export type ConflictSource = LocalSource & {
 export type ConflictObservation = {
   readonly current: CaseDocument;
   readonly revision: number | null;
+  readonly latestSeeds: FormValues;
 };
 export type RevisionConflictSnapshot = {
   readonly identity: EffectIdentity;
@@ -126,6 +127,7 @@ type OperationContext = Readonly<{
 }>;
 export type OperationDraft = {
   affordance: OperationAffordance | null;
+  caseBasis: CurrentCase | null;
   owner: OwnerScope | null;
   entry: OperationSelection;
   target: string;
@@ -203,6 +205,7 @@ export type OperationAction =
       source: LocalSource;
     }
   | { type: "READ_CURRENT"; identity: EffectIdentity; caseId: string; reference: string }
+  | { type: "CASE_REFRESHED"; identity: EffectIdentity; value: CurrentCase }
   | { type: "DISCLOSED"; identity: EffectIdentity; value: CurrentCase }
   | { type: "DISCLOSURE_READ_FAILED"; identity: EffectIdentity; notice: Notice; refused: boolean }
   | { type: "HANDOFF"; identity: EffectIdentity }
@@ -227,6 +230,12 @@ export type OperationAction =
     }
   | {
       type: "PREVIEW";
+      source: LocalSource;
+      identity: EffectIdentity;
+      generation: number;
+    }
+  | {
+      type: "REVIEW_CHANGED_CASE";
       source: LocalSource;
       identity: EffectIdentity;
       generation: number;

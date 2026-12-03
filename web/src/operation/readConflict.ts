@@ -1,6 +1,6 @@
 import type { HumanDocument } from "@contracts/client";
 import { apiEndpoints, requestEndpoint, resultNotice } from "../api/service";
-import { allActions, isOperationAffordance } from "./affordances";
+import { allActions, operationActions, type OperationAffordance } from "./affordances";
 import { sameChild } from "./operationConflict";
 import { hasDocumentSubject } from "../protocol/types";
 
@@ -22,11 +22,25 @@ const incomplete: Failed = {
   refused: false,
 };
 
-const reminderRevision = async (
+const matchingAction = (effect: Effect, document: HumanDocument) => {
+  const { task, binding } = effect.source.prepared.input;
+  return operationActions(allActions(document)).find(
+    (action) =>
+      action.task === task &&
+      action.blocked === null &&
+      action.binding.kind === binding.kind &&
+      "target" in action.binding &&
+      action.binding.target.kind === "ID" &&
+      action.binding.target.caseId === effect.target.caseId &&
+      sameChild(binding, action.binding),
+  );
+};
+
+const reminderAction = async (
   effect: Effect,
   reminderId: string,
   signal: AbortSignal,
-): Promise<number | null | Failed> => {
+): Promise<OperationAffordance | undefined | Failed> => {
   const result = await requestEndpoint(
     apiEndpoints.reminderGet,
     effect.identity.credential,
@@ -35,30 +49,17 @@ const reminderRevision = async (
   );
   if (result.kind !== "outcome" || result.value.outcome.kind !== "SUCCEEDED") {
     if (isDisclosureRefused(result)) {
-      return null;
+      return undefined;
     }
     return { kind: "failed", notice: resultNotice(result), refused: isDisclosureRefused(result) };
   }
-  return (
-    allActions(result.value.outcome.document).flatMap(({ task, binding, blocked }) =>
-      task === effect.source.prepared.input.task &&
-      blocked === null &&
-      binding.kind === "REMINDER" &&
-      "reminderId" in binding &&
-      binding.reminderId === reminderId &&
-      binding.target.kind === "ID" &&
-      binding.target.caseId === effect.target.caseId
-        ? [binding.expectedRevision]
-        : [],
-    )[0] ?? null
-  );
+  return matchingAction(effect, result.value.outcome.document);
 };
 
-const paymentRevision = async (
+const paymentAction = async (
   effect: Effect,
-  paymentId: string,
   signal: AbortSignal,
-): Promise<number | null | Failed> => {
+): Promise<OperationAffordance | undefined | Failed> => {
   let cursor: string | null = null;
   do {
     const result: ApiResult<ServiceResponse<typeof apiEndpoints.casePayments>> =
@@ -71,27 +72,33 @@ const paymentRevision = async (
       );
     if (result.kind !== "outcome" || result.value.outcome.kind !== "SUCCEEDED") {
       return isDisclosureRefused(result)
-        ? null
+        ? undefined
         : { kind: "failed", notice: resultNotice(result), refused: false };
     }
     const document: HumanDocument = result.value.outcome.document;
     if (!hasDocumentSubject(document, "CASE") || document.subject.caseId !== effect.target.caseId) {
       return incomplete;
     }
-    const match = allActions(document).find(
-      ({ task, blocked, binding }) =>
-        task === effect.source.prepared.input.task &&
-        blocked === null &&
-        binding.kind === "CASE" &&
-        "paymentId" in binding &&
-        binding.paymentId === paymentId,
-    );
+    const match = matchingAction(effect, document);
     if (match !== undefined && "expectedRevision" in match.binding) {
-      return match.binding.expectedRevision;
+      return match;
     }
     cursor = document.nextCursor;
   } while (cursor !== null && !signal.aborted);
-  return null;
+  return undefined;
+};
+
+const latestAction = (
+  effect: Effect,
+  current: ConflictObservation["current"],
+  signal: AbortSignal,
+) => {
+  const { binding } = effect.source.prepared.input;
+  if ("reminderId" in binding) {
+    return reminderAction(effect, binding.reminderId, signal);
+  }
+  const offered = matchingAction(effect, current);
+  return offered === undefined && "paymentId" in binding ? paymentAction(effect, signal) : offered;
 };
 
 const observe = async (
@@ -100,37 +107,22 @@ const observe = async (
   signal: AbortSignal,
 ): Promise<Result> => {
   if (current.disclosure === "ERASED") {
-    return { kind: "observed", value: { current, revision: null } };
+    return { kind: "observed", value: { current, revision: null, latestSeeds: {} } };
   }
   if (current.disclosure !== "CURRENT") {
     return incomplete;
   }
-  const { task, binding } = effect.source.prepared.input;
-  const matching = allActions(current).find(
-    (action) =>
-      action.task === task &&
-      action.blocked === null &&
-      isOperationAffordance(action) &&
-      action.binding.kind === binding.kind &&
-      sameChild(binding, action.binding),
-  );
-  let revision: number | null | Failed = null;
-  if ("reminderId" in binding) {
-    revision = await reminderRevision(effect, binding.reminderId, signal);
-  } else if (matching !== undefined && "expectedRevision" in matching.binding) {
-    revision = matching.binding.expectedRevision;
-  } else if ("paymentId" in binding) {
-    revision = await paymentRevision(effect, binding.paymentId, signal);
+  const action = await latestAction(effect, current, signal);
+  if (action !== undefined && "kind" in action) {
+    return action;
   }
-  if (revision === null) {
-    return { kind: "observed", value: { current, revision: null } };
-  }
-  if (typeof revision !== "number") {
-    return revision;
-  }
-  return revision < effect.minimumRevision
+  const revision =
+    action !== undefined && "expectedRevision" in action.binding
+      ? action.binding.expectedRevision
+      : null;
+  return revision !== null && revision < effect.minimumRevision
     ? incomplete
-    : { kind: "observed", value: { current, revision } };
+    : { kind: "observed", value: { current, revision, latestSeeds: action?.seeds ?? {} } };
 };
 export const readConflict = async (
   effect: Effect,

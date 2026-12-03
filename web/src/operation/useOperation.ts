@@ -28,7 +28,16 @@ import {
   type RecoveryRecord,
   type RecoveryJournal,
 } from "../protocol/recoveryJournal";
-import { useContext, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import { caseChanged } from "./operationDisclosure";
 
 import { prepareRequest } from "../protocol/preparedRequest";
 import type { FormValues, FormValue } from "../protocol/forms";
@@ -55,6 +64,7 @@ type Options = {
   targetIdentity?: string | undefined;
   kind: string;
   current: CurrentCase | null;
+  observedCase?: CurrentCase | null | undefined;
   credential: string;
   contextEpoch?: number;
   recoveryScope?: RecoveryScope;
@@ -144,6 +154,7 @@ const fresh = (
       values,
       context.owner,
       affordance ?? null,
+      options.current,
     ),
     disclosed: {
       review: null,
@@ -506,11 +517,12 @@ const previewDraft = (
   state: OperationState,
   dispatch: Dispatch,
   options: Options,
+  type: "PREVIEW" | "REVIEW_CHANGED_CASE" = "PREVIEW",
 ): Promise<void> => {
   try {
     const source = prepareValues(state, options, state.draft.values);
     dispatch({
-      type: "PREVIEW",
+      type,
       source,
       identity: identity(options, state.disclosed.context.generation),
       generation: state.draft.generation,
@@ -627,6 +639,8 @@ const editing = (
       }
     },
     preview: () => (blocked ? Promise.resolve() : previewDraft(state, dispatch, options)),
+    reviewChangedCase: () =>
+      blocked ? Promise.resolve() : previewDraft(state, dispatch, options, "REVIEW_CHANGED_CASE"),
   };
 };
 const actions = (
@@ -679,6 +693,7 @@ const hasCurrentDisclosure = (state: OperationState, options: Options, epoch: nu
   state.disclosed.context.credential === options.credential &&
   state.disclosed.context.epoch === epoch &&
   state.draft.target === targetKey(options) &&
+  options.observedCase !== null &&
   !state.disclosed.refused;
 /** The first verified requester owns this coordinator; refresh never adopts a different owner. */
 const requesterOffersCreation = (requester: ReturnType<typeof useRequesterContext>) =>
@@ -844,6 +859,41 @@ const useSessionDraft = (state: OperationState, dispatch: Dispatch, ownerVerifie
   }, [delivery.phase, dispatch, draft, key, owner, store]);
 };
 
+const useObservedCase = (
+  state: OperationState,
+  dispatch: Dispatch,
+  options: Options,
+  ownerVerified: boolean,
+) => {
+  const cache = useEndpointCache();
+  const observeCase = useEffectEvent((value: CurrentCase) => {
+    if (cache?.admitsDisplay(cache.display()) === false) {
+      return;
+    }
+    dispatch({
+      type: "CASE_REFRESHED",
+      value,
+      identity: identity(options, state.disclosed.context.generation),
+    });
+  });
+  const { observedCase } = options;
+  useLayoutEffect(() => {
+    if (ownerVerified && observedCase !== null && observedCase !== undefined) {
+      observeCase(observedCase);
+    }
+  }, [observedCase, ownerVerified]);
+};
+
+const caseDisclosure = (state: OperationState, disclosureCurrent: boolean) => ({
+  currentCase: disclosureCurrent ? state.disclosed.caseObservation : null,
+  editorCase: disclosureCurrent ? state.draft.caseBasis : null,
+  caseChanged:
+    disclosureCurrent &&
+    state.disclosed.conflict === null &&
+    "expectedRevision" in state.draft.binding &&
+    caseChanged(state.draft.caseBasis, state.disclosed.caseObservation),
+});
+
 /** One pure state owner; refs contain only effect scheduling and mounted-lifetime controls. */
 export const useOperation = (supplied: Options) => {
   const requester = useRequesterContext();
@@ -897,6 +947,7 @@ export const useOperation = (supplied: Options) => {
       });
     }
   }, [ownerChanged]);
+  useObservedCase(state, dispatch, options, ownerVerified);
   useCreationDraftRestore(state, dispatch, options, ownerVerified, requester);
   const transfer = useEffects(state, dispatch, options, scopeVerified);
   useLock(state, options.onLockChange, ownerChanged);
@@ -987,7 +1038,7 @@ export const useOperation = (supplied: Options) => {
       }
     },
     disclosureCurrent,
-    currentCase: disclosureCurrent ? state.disclosed.caseObservation : null,
+    ...caseDisclosure(state, disclosureCurrent),
     revalidating: state.disclosed.read !== null,
     canRevalidateCase: options.subject !== "PEOPLE" && options.current !== null,
     review: disclosureCurrent ? view.review : null,

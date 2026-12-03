@@ -19,6 +19,7 @@ type Props = {
   upload?: File | undefined;
   affordance?: OperationAffordance;
   current: CurrentCase;
+  observedCase: CurrentCase | null;
   disclosureAvailable: boolean;
   subject: "WORK" | "REMINDER" | "NOTE" | "LINK" | "ATTACHMENT";
   kind: string;
@@ -40,11 +41,12 @@ const showWorkEditor = (implicit: boolean, model: ReturnType<typeof useOperation
 
 /** Reuses the same frozen review, journal-before-send, retry and scoped disclosure coordinator. */
 export const WorkOperation = ({
+  disclosureAvailable,
   current,
+  observedCase,
   noteIntent,
   implicit = false,
   upload,
-  disclosureAvailable,
   subject,
   kind,
   targetIdentity,
@@ -89,6 +91,7 @@ export const WorkOperation = ({
     upload,
     kind,
     current,
+    observedCase,
     credential,
     affordance,
     prefill,
@@ -107,7 +110,7 @@ export const WorkOperation = ({
     }
   }, [bindNote, noteIntent, model.prepared]);
   const implicitReview = implicit && model.task.review === "IMPLICIT";
-  const observed = model.currentCase;
+  const basis = model.editorCase;
   const allowed = model.affordance?.blocked === null;
   const authored = model.task.inputs.filter((input) => input.source === "AUTHORED");
   const acquiredSeeds =
@@ -178,7 +181,7 @@ export const WorkOperation = ({
       <OperationPanel
         model={model}
         open={showWorkEditor(implicitReview, model)}
-        current={observed}
+        current={basis}
         offered={allowed ? [kind] : []}
         onClose={navigation.close}
         {...(completionAnchor === undefined ? {} : { completionAnchor: anchor })}

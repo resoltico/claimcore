@@ -1,5 +1,3 @@
-import { allActions, isOperationAffordance } from "../../operation/affordances";
-import { sameChild } from "../../operation/operationConflict";
 import { operationTask, taskInput, taskScalar } from "../../protocol/taskCatalog";
 import { isTerm, isVocabulary } from "../../presentation/terms";
 import { renderCatalogKey } from "../../presentation/messages";
@@ -197,7 +195,7 @@ const comparisonValue = (
 const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }) => {
   const p = usePresentation();
   const { source, latest } = snapshot;
-  const { task, inputs, binding } = source.prepared.input;
+  const { task, inputs } = source.prepared.input;
   const fields = operationTask(task).inputs.filter(
     ({ id, source: inputSource, fixedSeed }) =>
       inputSource === "AUTHORED" && !fixedSeed && Object.hasOwn(inputs, id),
@@ -206,14 +204,6 @@ const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }
     return null;
   }
   const live = latest.current.disclosure !== "ERASED";
-  const current = live
-    ? allActions(latest.current).find(
-        (action) =>
-          isOperationAffordance(action) &&
-          action.task === task &&
-          sameChild(binding, action.binding),
-      )
-    : undefined;
   const reviewed = live && latest.current.history === "FULL" ? source.reviewedSeeds : undefined;
   const draft: Readonly<Record<string, unknown>> = inputs;
   return (
@@ -239,7 +229,7 @@ const ConflictComparison = ({ snapshot }: { snapshot: RevisionConflictSnapshot }
           <tr key={id}>
             <th scope="row">{renderCatalogKey(p, taskInput(id).labelId)}</th>
             <td>
-              <bdi>{comparisonValue(p, id, current?.seeds[id])}</bdi>
+              <bdi>{comparisonValue(p, id, latest.latestSeeds[id])}</bdi>
             </td>
             <td>
               <bdi>{comparisonValue(p, id, reviewed?.[id])}</bdi>

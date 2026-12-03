@@ -68,6 +68,7 @@ const show = (
   const element = (
     <WorkOperation
       current={current}
+      observedCase={current}
       subject="REMINDER"
       kind="reminder.update"
       affordance={operationAffordance("reminder.update", binding, seeds, editable)}

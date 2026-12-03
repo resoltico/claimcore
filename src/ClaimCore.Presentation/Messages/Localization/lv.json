@@ -3121,6 +3121,11 @@
     "text": "Atrodiet un turpiniet lietu apstrādi, kam nepieciešama uzmanība.",
     "source": "758595a14f42"
   },
+  "label.caseChangedWhileEditing": {
+    "text": "Šī lieta ir mainīta kopš veidlapas atvēršanas.",
+    "source": "02e9e52d6f2f",
+    "machineMade": true
+  },
   "label.recordChanged": {
     "text": "Šis ieraksts ir mainīts",
     "source": "77ee8a08f97c"

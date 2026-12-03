@@ -32,6 +32,30 @@ const stableConflictTarget = (
   }
   return target;
 };
+export const conflictFromCaseChange = (
+  source: LocalSource,
+  identity: RevisionConflictSnapshot["identity"],
+  caseId: string,
+): RevisionConflictSnapshot | null => {
+  if (!caseBound(source)) {
+    return null;
+  }
+  const { binding } = source.prepared.input;
+  if (
+    !("expectedRevision" in binding) ||
+    (binding.target.kind === "ID" && binding.target.caseId !== caseId)
+  ) {
+    return null;
+  }
+  return {
+    identity,
+    source,
+    target: { kind: "ID", caseId },
+    minimumRevision: binding.expectedRevision,
+    diagnostic: null,
+    latest: null,
+  };
+};
 export const conflictFromRefusal = (
   action: Extract<OperationAction, { type: "REFUSE" }>,
   source: LocalSource | null,

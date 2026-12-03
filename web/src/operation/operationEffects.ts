@@ -250,6 +250,18 @@ const readCaseDisclosure = async (
           value,
         };
       }
+      if (
+        value.subject.kind === "CASE" &&
+        value.subject.caseId === effect.caseId &&
+        value.disclosure === "ERASED"
+      ) {
+        return {
+          type: "DISCLOSURE_READ_FAILED",
+          identity: effect.identity,
+          notice: { kind: "local", reason: "resourceUnavailable" },
+          refused: true,
+        };
+      }
       return {
         type: "DISCLOSURE_READ_FAILED",
         identity: effect.identity,

@@ -4,6 +4,7 @@ import { isCurrentCase } from "../protocol/types";
 import type {
   DisclosedResource,
   EffectIdentity,
+  OperationDraft,
   OperationAction,
   RevisionConflictSnapshot,
 } from "./operationTypes";
@@ -39,6 +40,26 @@ export const beginCaseRead = (
   read: { resource: apiEndpoints.caseGet, identity, query: { target: { kind: "ID", caseId } } },
   notice: null,
 });
+export const admitCase = (
+  resource: DisclosedResource,
+  value: NonNullable<DisclosedResource["caseObservation"]>,
+): DisclosedResource => ({
+  ...resource,
+  caseObservation: value,
+  confirmedContext: resource.context,
+  refused: false,
+  notice: null,
+});
+export const caseChanged = (
+  basis: OperationDraft["caseBasis"],
+  observed: DisclosedResource["caseObservation"],
+): boolean =>
+  basis !== null &&
+  observed !== null &&
+  observed.subject.caseId === basis.subject.caseId &&
+  (observed.subject.revision > basis.subject.revision ||
+    observed.subject.workRevision > basis.subject.workRevision);
+
 export const beginConflictRead = (
   resource: DisclosedResource,
   identity: EffectIdentity,
@@ -79,14 +100,7 @@ export const observeCase = (
       revision: resource.revision + 1,
     };
   }
-  return {
-    ...resource,
-    caseObservation: action.value,
-    read: null,
-    confirmedContext: resource.context,
-    refused: false,
-    notice: null,
-  };
+  return { ...admitCase(resource, action.value), read: null };
 };
 export const observeConflict = (
   resource: DisclosedResource,

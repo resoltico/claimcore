@@ -2991,6 +2991,11 @@
     "text": "查找並繼續處理需要關注的案件工作。",
     "source": "758595a14f42"
   },
+  "label.caseChangedWhileEditing": {
+    "text": "開啟表單後，此案件已更新。",
+    "source": "02e9e52d6f2f",
+    "machineMade": true
+  },
   "label.recordChanged": {
     "text": "此記錄已更新",
     "source": "77ee8a08f97c",

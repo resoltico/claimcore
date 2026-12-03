@@ -21,6 +21,7 @@ const useCaseOperation = (props: OperationEditorProps) => {
     ...(props.affordance === undefined ? {} : { affordance: props.affordance }),
     kind: props.initialAct,
     current: props.current,
+    observedCase: props.observedCase,
     prefill: props.prefill ?? {},
     ...(props.binding === undefined ? {} : { binding: props.binding }),
     credential,
@@ -93,7 +94,9 @@ export const OperationEditor = (props: OperationEditorProps) => {
   const requester = useRequesterContext();
   const receipt = model.receipt === null ? null : linkedCaseReceipt(model.receipt);
   const publish = useEffectEvent((value: NonNullable<typeof model.currentCase>) => {
-    props.onCaseObserved?.(value);
+    if (value !== props.observedCase) {
+      props.onCaseObserved?.(value);
+    }
   });
   const { current: initialCase } = props;
   const observed = model.currentCase;
@@ -112,7 +115,7 @@ export const OperationEditor = (props: OperationEditorProps) => {
       />
     );
   }
-  const current = model.currentCase;
+  const current = model.editorCase;
   const offered = caseOffers(props, current, requester);
   return (
     <>

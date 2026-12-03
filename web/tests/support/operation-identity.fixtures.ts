@@ -52,6 +52,7 @@ export const initial = (): OperationState => {
       generation: 0,
       pendingDiscard: null,
       affordance: null,
+      caseBasis: null,
     },
     disclosed: {
       review: null,

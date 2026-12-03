@@ -38,8 +38,9 @@ export const CaseReassignment = ({
   );
   const observed = query.value?.outcome.kind === "SUCCEEDED" ? query.value.outcome.document : null;
   const [parent, setParent] = useState<CurrentCase | null>(null);
-  if (parent === null && observed !== null && isCurrentCase(observed)) {
-    setParent(observed);
+  const admitted = isCurrentCase(observed) ? observed : null;
+  if (parent === null && admitted !== null) {
+    setParent(admitted);
   }
   if (parent === null) {
     return (
@@ -67,6 +68,7 @@ export const CaseReassignment = ({
   return (
     <WorkOperation
       current={parent}
+      observedCase={admitted}
       subject="WORK"
       kind={row.task}
       targetIdentity={selection.readId}

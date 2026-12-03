@@ -3002,6 +3002,11 @@
     "source": "758595a14f42",
     "machineMade": true
   },
+  "label.caseChangedWhileEditing": {
+    "text": "Este expediente se modificó después de que abrió el formulario.",
+    "source": "02e9e52d6f2f",
+    "machineMade": true
+  },
   "label.recordChanged": {
     "text": "Este registro ha cambiado",
     "source": "77ee8a08f97c"
