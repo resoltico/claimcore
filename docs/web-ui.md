@@ -16,6 +16,8 @@ Canonical typing rules stay visible with controls that accept the canonical form
 remain associated with the relevant controls. Money pairs show whether both inputs can be omitted.
 The Filters and export buttons wrap together. On phones, the search stays in the toolbar and
 Filters opens a bottom sheet.
+From 640px through 1023px, the sidebar uses icons and keeps the account name in the account
+button’s accessible name. From 1024px, the sidebar also displays the full account name.
 
 Core supplies chip tones, table prominence, column joins, recommendations, consequences and empty
 wording. DataTables use wide rows from a 64rem container, medium rows from 50rem and cards at
@@ -68,6 +70,9 @@ gutters, focus outlines, wheel and keyboard access, and transitions through sele
 Review enters at the heading and the active scroll surface returns to the start. **Return to editing**
 restores the draft and moves focus to its review action. A discard confirmation starts at **Keep
 editing**. Exact confirmation associates the displayed value and mismatch feedback with its input.
+After sign-in returns to the workspace root, the browser restores the requested workspace route.
+If the browser has already opened an explicit workspace address, that address takes precedence.
+
 Web keeps route headings in place when workspace feedback appears. If a recheck replaces the heading for the same account, keyboard focus follows it until the user moves focus.
 
 Payment selection shows the transfer date, amount, direction, reference and ID before the choice.

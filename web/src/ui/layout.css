@@ -252,6 +252,7 @@
         .shell-count,
         .shell-admin > p,
         .shell-business-date,
+        .shell-account-identity > bdi,
         kbd
       ) {
       position: absolute;

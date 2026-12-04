@@ -26,7 +26,8 @@ export const restoreLoginReturn = (): void => {
     resetSignIn();
     const path = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (path !== null && sameOriginPath(path)) {
+    // OIDC returns to the root. An explicit navigation may have replaced that landing page.
+    if (window.location.pathname === "/" && path !== null && sameOriginPath(path)) {
       navigate(path, true);
     }
   } catch {
