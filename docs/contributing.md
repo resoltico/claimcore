@@ -318,6 +318,12 @@ Tests discover vocabulary from product declarations; reviewed contract diffs, ha
 provide independent expectations. Builders supply inputs, never expected business outcomes. There is no
 fixture update mode. Keep `--zero-tests-policy=strict` and fail-on-focused controls.
 
+Decoder properties use a bounded, deterministic mix of arbitrary bytes, directed malformed
+samples and edits of admitted inputs. The CLI corpus has separate invocation and reply seeds
+and includes the production classified invocation path. Transport admission shares each strict
+HTTP parse across the endpoints with that direction’s byte limit. Structural mutations check
+each endpoint’s closed members and tags with permissive negative controls.
+
 Each native stage writes a fresh `artifacts/verification/<stage>/results.trx` and requires every
 selected case to pass. CI uploads evidence on failure. Strict nonempty discovery and substantive
 security negative controls remain required.
