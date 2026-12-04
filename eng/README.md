@@ -36,6 +36,20 @@ matrix for `CLAIMCORE_ACCEPTANCE_BROWSER_SHARD`. The current six-way Chromium al
 attachment transport and the design matrix in separate suite budgets. Firefox and WebKit select
 `@engine` cases without splitting.
 Each job owns its fixtures.
+
+The [CI toolchain action](../.github/actions/toolchain/action.yml) caches project NuGet packages
+by runner OS and lockfiles. The formatting job restores its pinned tool separately. Jobs that
+install web packages share the npm download cache keyed by runner OS and the web lockfile. The
+SDK-free frontend job binds that same directory into its Node container. These caches hold
+dependencies and builds still install from the locks and compile independently.
+
+ClaimCore sets the repository Actions variable `GH_DEPENDENCY_SUBMISSION_SKIP_CACHE=true` for
+GitHub's managed NuGet dependency submission. This keeps the dependency graph upload and avoids
+a second NuGet archive for each topic branch. [GitHub automatic dependency submission](https://docs.github.com/en/code-security/reference/supply-chain-security/automatic-dependency-submission#troubleshoot-automatic-dependency-submission)
+
+`browsers` adds the isolated NSS profile utility after Playwright installs Ubuntu dependencies
+when the CI toolchain requests it. That sequence uses one package index refresh.
+
 `acceptance` runs both complete scopes locally. Offline CLI checks run in-process in unit with one
 published smoke per category. The [verification policy](../docs/contributing.md#verification)
 describes the docs-only Gate and full event coverage.

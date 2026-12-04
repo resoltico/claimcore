@@ -25,6 +25,6 @@ jobs:
       - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           dotnet: "false"
-          node: "true"
+          npm-cache: "true"
       - name: Build, start, stop and restart the evaluation stack
         run: bash eng/compose-restart-smoke.sh
