@@ -95,11 +95,20 @@ for stage in "${stages[@]}"; do
 done
 
 # MTP rejects empty discovery. Check the fresh report for partial completion.
-tests() { # <project> [configuration] [timeout] [settings]
-  local report_directory="${PWD}/artifacts/verification/${stage}"
+tests() ( # <project> [configuration] [timeout] [settings] [filter]
+  umask 077
+  local report_root="${PWD}/artifacts/verification"
+  mkdir -p "${report_root}"
+  local report_directory
+  report_directory="$(mktemp -d "${report_root}/${stage}.XXXXXXXX")"
   local report="${report_directory}/results.trx"
-  mkdir -p "${report_directory}"
-  if [[ -e "${report}" || -L "${report}" ]]; then rm -- "${report}"; fi
+  trap 'if [[ $? -eq 0 ]]; then
+    rm -rf -- "${report_directory}"
+  else
+    printf "Native test evidence retained privately in %s\n" "${report_directory}" >&2
+  fi' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   local test_command=(dotnet test --project "$1" --configuration "${2:-Release}" --no-build --no-restore
     --zero-tests-policy=strict --timeout="${3:-30m}"
     --report-trx --report-trx-filename="${report}")
@@ -108,7 +117,7 @@ tests() { # <project> [configuration] [timeout] [settings]
   CLAIMCORE_TEST_REPORT_DIRECTORY="${report_directory}" "${test_command[@]}" \
     -- --settings="${PWD}/${4:-eng/expecto.runsettings}"
   python3 eng/native_test_report.py "${report}"
-}
+)
 
 native_restored=false
 restore_native() {
@@ -125,13 +134,10 @@ restore_node() {
   node_restored=true
 }
 
-built=false
 build_native() {
-  ${built} && return
-  local target="${1:-ClaimCore.slnx}"
+  local target="$1"
   restore_native "${target}"
   dotnet build "${target}" --configuration Release --no-restore
-  if [[ "${target}" == ClaimCore.slnx ]]; then built=true; fi
 }
 
 frontend_built=false
@@ -233,6 +239,10 @@ install_browsers() {
   platform="$(uname -s)"
   if [[ "${platform}" == Linux ]]; then
     npm --prefix web exec -- playwright install --with-deps "$@"
+    # Playwright's Linux dependency install already refreshed the package indexes.
+    if [[ "${CLAIMCORE_CI_INSTALL_NSS_TOOLS:-0}" == 1 ]] && ! command -v certutil >/dev/null 2>&1; then
+      sudo apt-get install --yes --no-install-recommends libnss3-tools
+    fi
   else
     npm --prefix web exec -- playwright install "$@"
   fi
@@ -251,6 +261,15 @@ browsers() {
   install_browsers "${engines[@]}"
 }
 
+acceptance_prepared=false
+prepare_acceptance() {
+  ${acceptance_prepared} && return
+  build_native "${acceptance_projects[0]}"
+  build_native src/ClaimCore.Server/ClaimCore.Server.fsproj
+  build_frontend
+  acceptance_prepared=true
+}
+
 acceptance-native() {
   local filter='FullyQualifiedName!~published browser acceptance'
   case "${CLAIMCORE_ACCEPTANCE_SHARD:-}" in
@@ -259,9 +278,7 @@ acceptance-native() {
     remaining) filter+='&FullyQualifiedName!~published walkthrough, exact replay, roles, stewardship, Unicode and checkpoint' ;;
     *) echo "invalid native acceptance shard" >&2; return 64 ;;
   esac
-  build_native "${acceptance_projects[0]}"
-  build_native src/ClaimCore.Server/ClaimCore.Server.fsproj
-  build_frontend
+  prepare_acceptance
   local stage=acceptance-native project
   for project in "${acceptance_projects[@]}"; do
     tests "${project}" Release 40m eng/expecto.acceptance.runsettings "${filter}"
@@ -286,17 +303,13 @@ automation-contract() (
   export CLAIMCORE_AUTOMATION_CONSUMER_PYTHON="${scratch}/venv/bin/python"
   "${CLAIMCORE_AUTOMATION_CONSUMER_PYTHON}" -m pip install --disable-pip-version-check --no-deps \
     -r tests/ClaimCore.AcceptanceTests/AutomationContract/requirements.txt
-  build_native "${acceptance_projects[0]}"
-  build_native src/ClaimCore.Server/ClaimCore.Server.fsproj
-  build_frontend
+  prepare_acceptance
   local stage=automation-contract
   tests "${acceptance_projects[0]}" Release 15m eng/expecto.acceptance.runsettings 'FullyQualifiedName~published independent automation contract'
 )
 
 acceptance-browser() {
-  build_native "${acceptance_projects[0]}"
-  build_native src/ClaimCore.Server/ClaimCore.Server.fsproj
-  build_frontend
+  prepare_acceptance
   # Run once on the Chromium qualification shard with the SDK, Node, and browser available.
   if [[ "${CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE:-chromium}" == chromium &&
         "${CLAIMCORE_ACCEPTANCE_BROWSER_SHARD:-1/1}" == 1/* &&

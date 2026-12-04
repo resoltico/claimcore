@@ -242,8 +242,9 @@ npm --prefix web run test:unit -- tests/unit/presentation/presenter.test.ts
 ```
 
 Use `bash eng/verify.sh --fast` at coherent checkpoints. For final qualification, use CI on the delivered
-commit: PRs run Linux x64 and five Chromium shards; main pushes, merge groups and manual dispatch run Linux x64,
-Linux musl, macOS ARM64 and all three engines. Use the automatic full main-push result for a release candidate; do not dispatch a duplicate matrix.
+commit. PRs run Linux x64 and the Chromium shards defined by [CI policy](../eng/ci_policy.py).
+Main pushes, merge groups and manual dispatch run Linux x64, Linux musl, macOS ARM64 and all three
+engines. Use the automatic full main-push result for a release candidate.
 The required Gate includes [Compose restart](../.github/workflows/compose.yml) on full runs and on
 PRs that affect the image build or stack. It also runs weekly and on demand. For a focused local check,
 run `bash eng/compose-restart-smoke.sh`. The [CI policy](../eng/ci_policy.py) owns change selection
@@ -318,9 +319,10 @@ Tests discover vocabulary from product declarations; reviewed contract diffs, ha
 provide independent expectations. Builders supply inputs, never expected business outcomes. There is no
 fixture update mode. Keep `--zero-tests-policy=strict` and fail-on-focused controls.
 
-Each native stage writes a fresh `artifacts/verification/<stage>/results.trx` and requires every
-selected case to pass. CI uploads evidence on failure. Strict nonempty discovery and substantive
-security negative controls remain required.
+Each native stage writes its report and fixture evidence in a fresh private directory under
+`artifacts/verification/`. The runner removes successful reports after checking that every selected
+case passed. On failure it prints the retained path, and CI uploads the evidence. Use separate
+checkouts for concurrent verification so each invocation owns its build outputs.
 
 Private failure directories can contain credentials. Inspect their logs locally and share redacted
 findings only. Retain useful failure evidence; remove only owned temporary resources. Teardown and
