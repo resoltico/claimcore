@@ -8,9 +8,12 @@ web_port="${CLAIMCORE_SMOKE_WEB_PORT:-17443}"
 identity_port="${CLAIMCORE_SMOKE_IDENTITY_PORT:-17444}"
 # Compose gives inherited variables precedence over --env-file. Only the two smoke
 # port settings above are inputs from another ClaimCore installation's environment.
-while IFS= read -r variable; do
-  unset "${variable}"
-done < <(compgen -e CLAIMCORE_)
+claimcore_environment="$(compgen -e CLAIMCORE_ || true)"
+if [[ -n "${claimcore_environment}" ]]; then
+  while IFS= read -r variable; do
+    unset "${variable}"
+  done <<< "${claimcore_environment}"
+fi
 unset COMPOSE_ENV_FILES COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES
 postgres_image="$(sed -nE 's/^[[:space:]]+image: (postgres:[^[:space:]]+)$/\1/p' "${root}/deployment/compose.yaml" | sort -u)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/claimcore-smoke.XXXXXXXX")"
@@ -54,8 +57,11 @@ cleanup() {
 }
 
 finish() {
-  local status=$?
-  if ! cleanup; then
+  local status=$? cleanup_status
+  set +e
+  cleanup
+  cleanup_status=$?
+  if (( cleanup_status != 0 )); then
     printf 'Compose smoke cleanup failed. Inspect its temporary directory at %s.\n' "${work}" >&2
     if (( status == 0 )); then status=1; fi
   fi

@@ -19,7 +19,7 @@ done
 for tool in openssl docker node; do
   command -v "${tool}" >/dev/null || { printf 'Required tool is unavailable: %s\n' "${tool}" >&2; exit 2; }
 done
-if [[ "$(openssl x509 -help 2>&1)" != *-copy_extensions* ]]; then
+if ! openssl_x509_help="$(openssl x509 -help 2>&1)" || [[ "${openssl_x509_help}" != *-copy_extensions* ]]; then
   printf 'Certificate setup requires openssl x509 with -copy_extensions. Select a compatible OpenSSL on PATH.\n' >&2
   exit 2
 fi
