@@ -4,6 +4,16 @@
     word-break: normal;
   }
 
+  .data-table .money-number {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+
+  .money-number > span {
+    white-space: nowrap;
+  }
+
   html:root {
     scrollbar-gutter: stable;
     --gutter: var(--space-6);
@@ -209,8 +219,16 @@
     font-size: var(--text-sm);
   }
 
+  .workspace-main:has(.summary-band.page) {
+    padding-block-start: var(--space-3);
+  }
+
   .workspace-main:has(.case-detail) {
     padding-block-start: var(--space-3);
+
+    @media (width >= 40rem) {
+      padding-block-start: var(--space-2);
+    }
   }
 
   .workspace-main {
@@ -353,8 +371,18 @@
 
 @layer layout {
   @media (min-width: 80rem) {
+    .workspace-shell:has(.worklist) {
+      grid-template-columns:
+        clamp(
+          calc(var(--size-sidebar) - var(--space-3)),
+          calc(100% - 64rem - 2 * var(--space-2)),
+          var(--size-sidebar)
+        )
+        minmax(0, 1fr);
+    }
+
     .workspace-main:has(.worklist) {
-      --gutter: var(--space-4);
+      --gutter: var(--space-2);
     }
 
     .worklist .data-table table {
@@ -416,6 +444,13 @@
   @media (min-width: 90rem) {
     .workspace-shell {
       grid-template-columns: calc(var(--size-sidebar) - var(--space-7)) minmax(0, 1fr);
+    }
+
+    .workspace-shell:has(.worklist) {
+      grid-template-columns: calc(var(--size-sidebar) - var(--space-7) - var(--space-3)) minmax(
+          0,
+          1fr
+        );
     }
 
     .workspace-main:has(.worklist) {
@@ -512,10 +547,10 @@
     }
 
     .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
-      inline-size: 27%;
+      inline-size: 25%;
 
       .chip-list:has(> :nth-child(3)) {
-        min-inline-size: 19.5rem;
+        min-inline-size: 18.75rem;
       }
     }
   }
@@ -676,7 +711,17 @@
 
 @layer views {
   @media (min-width: 80rem) {
-    @container data-table (width < 64rem) {
+    .worklist .data-table th[data-money] {
+      inline-size: var(--measure-money);
+    }
+
+    @container data-table (width >= 64rem) {
+      .worklist .data-table [data-money] {
+        min-inline-size: var(--measure-money);
+      }
+    }
+
+    @container data-table (width < 73rem) {
       .worklist .data-table table {
         table-layout: fixed;
 
@@ -685,19 +730,15 @@
         }
 
         th[data-column-heading="headline"] {
-          inline-size: 16rem;
+          inline-size: 15.125rem;
         }
 
         th[data-column-heading="policyNumber"] {
           inline-size: 8.125rem;
         }
 
-        th[data-column-heading="claimedAmount"] {
-          inline-size: 4.5rem;
-        }
-
         th[data-column-heading="responsible"] {
-          inline-size: 7.75rem;
+          inline-size: 6rem;
         }
 
         th:not([data-column-heading]) {
@@ -727,16 +768,8 @@
           --measure-text: none;
         }
 
-        td[data-column="responsible"] {
-          padding-inline-start: var(--space-2);
-        }
-
-        .actor-identity {
-          --actor-identity-gap: calc(var(--space-1) / 2);
-        }
-
-        .actor-identity .person-avatar {
-          --person-avatar-size: calc(var(--space-4) + var(--space-1));
+        td[data-column="responsible"] .person-avatar {
+          display: none;
         }
 
         .chip-list[data-condensed] {
@@ -745,6 +778,58 @@
 
         .chip-list[data-condensed] .chip {
           --chip-padding-inline: calc(var(--space-1) / 4);
+        }
+      }
+    }
+
+    @container data-table (width < 64rem) {
+      .worklist .data-table table {
+        th[data-column-heading="policyNumber"] {
+          inline-size: 8rem;
+        }
+
+        td[data-column="caseReference"] .identifier-value {
+          letter-spacing: -0.025em;
+        }
+
+        th[data-column-heading="responsible"] {
+          inline-size: 6.5rem;
+        }
+
+        td[data-column="nextReminder"] .data-table-value[data-kind="TEXT"]:dir(ltr) {
+          letter-spacing: -0.03em;
+        }
+
+        .chip-list[data-condensed]:dir(ltr) {
+          --space-chip-list: var(--border-width);
+
+          .chip {
+            letter-spacing: -0.03em;
+          }
+        }
+      }
+    }
+
+    @container data-table (64rem <= width < 73rem) {
+      .worklist .data-table table {
+        th[data-column-heading="caseReference"] {
+          inline-size: 13.5rem;
+        }
+
+        th[data-column-heading="headline"] {
+          inline-size: 12rem;
+        }
+
+        th[data-column-heading="policyNumber"] {
+          inline-size: 14rem;
+        }
+
+        th[data-column-heading="nextReminder"] {
+          inline-size: auto;
+        }
+
+        td[data-column="headline"] .chip-list {
+          min-inline-size: 0;
         }
       }
     }

@@ -50,6 +50,11 @@
     background: var(--bg-sunken);
   }
 
+  .worklist .data-table td[data-column="responsible"] .actor-identity > bdi {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
   .data-table [data-money] {
     text-align: end;
     font-variant-numeric: tabular-nums;

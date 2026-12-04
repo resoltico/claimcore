@@ -1,9 +1,8 @@
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
-import { IdentifierValue } from "../../components/IdentifierValue";
+import { CasesBreadcrumb } from "../../components/CasesBreadcrumb";
 import { Page, PageTitle } from "../../ui/Page";
 import { SubjectHeader } from "../../ui/SubjectHeader";
 import { useContentRoute } from "../../hooks/SettingsDetourContext";
-import { followLink } from "../../routing/followLink";
 import { isNarrativeCreationId, type ActKind } from "../../operation/metadata";
 import type { Affordance, CaseSelector, HumanDocument, Screen } from "@contracts/client";
 import type { MutationLockChange } from "../../hooks/useWorkspaceMutationLock";
@@ -236,24 +235,13 @@ const CaseHeader = ({
   );
   return (
     <div className="case-page-header">
-      <nav className="case-breadcrumb" aria-label={p.text("ui.breadcrumb")}>
-        <a
-          href={back}
-          onClick={(event) => {
-            followLink(event, () => {
-              onBack(back);
-            });
-          }}
-        >
-          {p.text("label.cases")}
-        </a>
-        {breadcrumb === undefined ? null : (
-          <>
-            <span aria-hidden="true"> › </span>
-            <IdentifierValue value={breadcrumb} />
-          </>
-        )}
-      </nav>
+      <CasesBreadcrumb
+        href={back}
+        reference={breadcrumb}
+        onFollow={() => {
+          onBack(back);
+        }}
+      />
       <CloseReminderSelection onBack={onBack} />
       <section className="case-header-card">
         <SubjectHeader

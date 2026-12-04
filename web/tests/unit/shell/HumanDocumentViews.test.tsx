@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "../../support/presentation-test-support";
+import { moneyText, render, screen } from "../../support/presentation-test-support";
 import { PeopleListing } from "../../../src/features/people/PeopleListing";
 import { SummaryBand } from "../../../src/features/work/worklist/SummaryBand";
 
@@ -113,7 +113,7 @@ it("renders supplied aggregate precision and opaque totals content from a HUMAN 
   vi.stubGlobal("fetch", vi.fn<typeof globalThis.fetch>().mockResolvedValue(response(document)));
   render(<SummaryBand filter={{ text: "authored filter" }} />);
   await screen.findByText("Core opaque totals caption Ψ");
-  expect(screen.getByText("1,999,999,999,999,999,999.998 EUR")).toBeVisible();
+  expect(screen.getByText(moneyText("1,999,999,999,999,999,999.998 EUR"))).toBeVisible();
   expect(fetch).toHaveBeenCalledWith(
     "/api/case.summary",
     expect.objectContaining({ body: JSON.stringify({ text: "authored filter", limit: 50 }) }),

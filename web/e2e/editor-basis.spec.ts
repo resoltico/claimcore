@@ -49,7 +49,15 @@ test("keeps an open editor and its original values across a colleague's change a
       await expect(dialog.getByText("This case changed after you opened the form.")).toBeVisible();
     }
 
-    await dialog.getByRole("button", { name: "Review against latest", exact: true }).click();
+    const reviewLatest = dialog.getByRole("button", { name: "Review against latest", exact: true });
+    const noticeGap = await reviewLatest.evaluate((button) => {
+      const after = button.closest("section")?.nextElementSibling;
+      return after === null || after === undefined
+        ? 0
+        : after.getBoundingClientRect().top - button.getBoundingClientRect().bottom;
+    });
+    expect(noticeGap, "Space below the draft notice action").toBeGreaterThanOrEqual(8);
+    await reviewLatest.click();
     const row = dialog.getByRole("row").filter({ hasText: "Policy number" });
     await expect(row.getByRole("cell")).toHaveText([
       "Colleague's policy number",

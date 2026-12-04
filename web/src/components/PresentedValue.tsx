@@ -3,8 +3,8 @@ import { Chip, chipTone } from "../ui/Chip";
 import type { PresentedValue as Value } from "@contracts/client";
 import { usePresentation } from "../presentation/context";
 import { renderCatalogKey } from "../presentation/messages";
-import { Fragment, type ReactNode } from "react";
-import { moneyParts } from "../presentation/format";
+import { Fragment } from "react";
+import { moneyGroups } from "../presentation/format";
 import { ActorIdentity } from "./ActorIdentity";
 import { CharacterWarning } from "./CharacterWarning";
 import { CountryValue } from "./CountryValue";
@@ -67,25 +67,22 @@ const ScalarValue = ({ value, timeZone }: { value: Scalar; timeZone: string }) =
 
 const MoneyAmount = ({ value }: { value: Extract<Value, { kind: "MONEY" | "MONEY_TOTAL" }> }) => {
   const p = usePresentation();
+  const groups = moneyGroups(value.amount, value.displayScale, p.displayLocale);
   let offset = 0;
-  const content: ReactNode[] = [];
-  const parts = moneyParts(value.amount, value.currency, value.displayScale, p.displayLocale);
-  for (const part of parts) {
-    offset += part.value.length;
+  const content = [];
+  for (const group of groups) {
+    const start = offset;
+    offset += group.length;
     content.push(
-      part.type === "group" ? (
-        <Fragment key={offset}>
-          {part.value}
-          <wbr />
-        </Fragment>
-      ) : (
-        part.value
-      ),
+      <Fragment key={start}>
+        {start === 0 ? null : <wbr />}
+        <span>{group}</span>
+      </Fragment>,
     );
   }
   return (
     <bdi dir="ltr" className="money-value">
-      {content}
+      <span className="money-number">{content}</span> {value.currency}
     </bdi>
   );
 };

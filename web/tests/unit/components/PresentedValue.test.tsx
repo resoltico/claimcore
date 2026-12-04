@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { render, screen } from "../../support/presentation-test-support";
+import { moneyText, render, screen } from "../../support/presentation-test-support";
 import { PresentedValue } from "../../../src/components/PresentedValue";
 import { preferenceKey } from "../../../src/presentation/preferences";
 
@@ -18,7 +18,7 @@ it.each([
       timeZone="Etc/UTC"
     />,
   );
-  expect(screen.getByText(expected, { exact: true })).toBeVisible();
+  expect(screen.getByText(moneyText(expected))).toBeVisible();
 });
 it("uses supplied scale zero instead of currency padding and never rounds exact fractional text", () => {
   const view = render(

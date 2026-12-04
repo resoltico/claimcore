@@ -57,16 +57,23 @@ export const exactMoney = (value: string, currency: string, locale: DisplayLocal
   `${canonicalTotal.test(value) ? decimalText(value, locale, fractionDigits(currency, value.split(".")[1]?.length ?? 0)) : value} ${currency}`;
 
 /** The review's supplied display scale controls padding; exact fractional text is never truncated. */
-export const moneyParts = (
+export const moneyGroups = (
   value: string,
-  currency: string,
   displayScale: number,
   locale: DisplayLocale,
-): ReadonlyArray<Intl.NumberFormatPart> => [
-  ...decimalParts(value, locale, displayScale),
-  { type: "literal", value: " " },
-  { type: "currency", value: currency },
-];
+): ReadonlyArray<string> => {
+  const groups = [];
+  let group = "";
+  for (const part of decimalParts(value, locale, displayScale)) {
+    group += part.value;
+    if (part.type === "group") {
+      groups.push(group);
+      group = "";
+    }
+  }
+  groups.push(group);
+  return groups;
+};
 
 export const recordedTime = (value: string, zone: string, locale: DisplayLocale): string =>
   new Intl.DateTimeFormat(locale, {

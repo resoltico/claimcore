@@ -2,7 +2,7 @@ import { selectRowAction } from "../../../support/workspace-actions";
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import { expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "../../../support/presentation-test-support";
+import { moneyText, render, screen } from "../../../support/presentation-test-support";
 import { workBasis } from "../../../support/inputs";
 import { current as bindingDocument } from "../../../support/operation-form.fixtures";
 import type { CurrentCase } from "../../../../src/protocol/types";
@@ -86,8 +86,8 @@ const withoutRowActions = (): Region => {
 it("renders supplied payment facts and binds reordered row removal by entry identity", async () => {
   const onAct = vi.fn();
   render(<CasePayments region={supplied} current={current} onAct={onAct} onChanged={vi.fn()} />);
-  expect(screen.getByText("77.00 USD")).toBeVisible();
-  expect(screen.queryByText("30.00 EUR")).toBeNull();
+  expect(screen.getByText(moneyText("77.00 USD"))).toBeVisible();
+  expect(screen.queryByText(moneyText("30.00 EUR"))).toBeNull();
   expect(screen.queryByRole("button", { name: "Change decision" })).toBeNull();
   await selectRowAction(
     userEvent.setup(),

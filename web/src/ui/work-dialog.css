@@ -35,6 +35,14 @@
     padding-block: var(--space-3);
   }
 
+  .case-change-notice {
+    margin-block-end: var(--page-gap);
+  }
+
+  .case-change-notice > p {
+    margin-block: 0 var(--page-gap);
+  }
+
   .work-dialog .ui-dialog-actions {
     flex-wrap: wrap;
     margin-block-start: var(--space-3);
