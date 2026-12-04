@@ -32,7 +32,9 @@ Gate checks that every job in scope succeeded.
 
 CI splits native acceptance into `walkthrough` and `remaining` via `CLAIMCORE_ACCEPTANCE_SHARD`.
 An unset selector runs all native cases. The [CI policy](ci_policy.py) builds the Chromium shard
-matrix for `CLAIMCORE_ACCEPTANCE_BROWSER_SHARD`. Firefox and WebKit select `@engine` cases without splitting.
+matrix for `CLAIMCORE_ACCEPTANCE_BROWSER_SHARD`. The current six-way Chromium allocation puts
+attachment transport and the design matrix in separate suite budgets. Firefox and WebKit select
+`@engine` cases without splitting.
 Each job owns its fixtures.
 `acceptance` runs both complete scopes locally. Offline CLI checks run in-process in unit with one
 published smoke per category. The [verification policy](../docs/contributing.md#verification)

@@ -86,8 +86,9 @@ def plan():
         raw_paths = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", "-z", change])
         paths = [os.fsdecode(path) for path in raw_paths.split(b"\0") if path]
     platforms = [{"os": "ubuntu-24.04", "rid": "linux-x64"}]
-    # Keep attachment transport and the design matrix in separate suite budgets.
-    chromium_shards = 5
+    # Playwright shards by file. Six shards put attachment transport and the design matrix
+    # in separate suite budgets for the current inventory.
+    chromium_shards = 6
     engines = [
         {"engine": "chromium", "shard": f"{index}/{chromium_shards}"}
         for index in range(1, chromium_shards + 1)

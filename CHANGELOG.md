@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- An editor link opened while the sign-in landing page is loading keeps its destination.
+
+- The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
+
 - Vocabulary checks refuse short stems in alphabetic scripts and require the complete term when it has fewer than four letters.
 
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.

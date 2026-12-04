@@ -53,15 +53,25 @@ it("keeps worklist state in the URL and blocks mutation navigation and unload", 
 it("restores a same-origin deep link once after login and refuses an external return", () => {
   navigate("/cases/reference/CASE-0042/acts/case.decide");
   rememberLoginReturn();
-  navigate("/cases");
+  navigate("/");
   restoreLoginReturn();
   expect(window.location.pathname).toBe("/cases/reference/CASE-0042/acts/case.decide");
-  navigate("/cases");
+  navigate("/");
   restoreLoginReturn();
-  expect(window.location.pathname).toBe("/cases");
+  expect(window.location.pathname).toBe("/");
   sessionStorage.setItem("claimcore.loginReturn", "//outside.example/cases");
   restoreLoginReturn();
-  expect(window.location.pathname).toBe("/cases");
+  expect(window.location.pathname).toBe("/");
+  expect(sessionStorage.getItem("claimcore.loginReturn")).toBeNull();
+});
+
+it("keeps an explicit editor opened before the login return was restored", () => {
+  navigate("/cases");
+  rememberLoginReturn();
+  const editor = "/cases/reference/CASE-0042/acts/case.decide";
+  navigate(editor);
+  restoreLoginReturn();
+  expect(window.location.pathname).toBe(editor);
   expect(sessionStorage.getItem("claimcore.loginReturn")).toBeNull();
 });
 
