@@ -6,12 +6,15 @@ and identity configuration. Read [Operations](operating.md) before using real da
 
 ## Prepare your tools
 
-Use macOS or Linux with Git, Bash, OpenSSL, Docker with Compose, and the Node version in
+Use macOS or Linux with Git, Bash, Docker with Compose, and the Node version in
 [`.node-version`](../.node-version). Downloads need network access. With the NSS utility
 `certutil`, configuration creates the isolated trusted Firefox profile automatically. Otherwise it
 prints the commands to run after installing NSS tools. The Playwright browser fallback needs the
 npm version in [`web/package.json`](../web/package.json). Building the optional CLI needs the
 .NET SDK in [`global.json`](../global.json).
+
+For certificate setup, put an OpenSSL with `x509 -copy_extensions` on PATH. On macOS, select a
+compatible OpenSSL earlier on PATH if the system LibreSSL lacks this option.
 
 Choose a new absolute checkout path:
 
