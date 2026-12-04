@@ -54,6 +54,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+        with:
+          nuget-cache: "false"
+          node: "false"
       - run: bash eng/verify.sh lint workflows
       - name: zizmor
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
@@ -122,10 +125,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
-          node: "true"
+          npm-cache: "true"
       - run: bash eng/verify.sh postgres
+        env:
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
 
       - name: Retain verification evidence
         if: failure()
@@ -170,26 +176,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
         with:
           node: "false"
+          npm-cache: "true"
       - name: Prepare resolved browser catalogs
         run: bash eng/prepare-browser-catalogs.sh
-      - name: Cache npm downloads for the SDK-free frontend
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/claimcore-npm-cache
-          key: npm-downloads-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
       - name: Run frontend in the deployment Node image
         env:
           NODE_IMAGE: ${{ needs.configuration.outputs.node_image }}
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
         run: |
-          mkdir -p "${RUNNER_TEMP}/claimcore-npm-cache"
           docker run --rm --user "$(id -u):$(id -g)" \
             --env CI=true --env NO_COLOR=1 --env HOME=/tmp/claimcore-home \
             --env NPM_CONFIG_CACHE=/tmp/claimcore-npm-cache \
             --env CLAIMCORE_BROWSER_CATALOGS_PREPARED=1 \
-            --volume "${RUNNER_TEMP}/claimcore-npm-cache:/tmp/claimcore-npm-cache" \
+            --volume "${NPM_CONFIG_CACHE}:/tmp/claimcore-npm-cache" \
             --volume "$PWD:/workspace" --workdir /workspace "${NODE_IMAGE}" \
             bash -euo pipefail -c '
               mkdir -p "${HOME}"
@@ -218,12 +221,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           browser-acceptance: "true"
+          npm-cache: "true"
       - name: Published service and clients
         env:
-          NPM_CONFIG_CACHE: ${{ runner.temp }}/claimcore-npm-cache
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
           CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE: chromium
           CLAIMCORE_ACCEPTANCE_SHARD: ${{ matrix.shard }}
         run: bash eng/verify.sh browsers acceptance-native
@@ -250,12 +255,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           browser-acceptance: "true"
+          npm-cache: "true"
       - name: Published service and clients
         env:
-          NPM_CONFIG_CACHE: ${{ runner.temp }}/claimcore-npm-cache
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
           CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE: ${{ matrix.engine }}
           CLAIMCORE_ACCEPTANCE_BROWSER_SHARD: ${{ matrix.shard }}
         run: bash eng/verify.sh browsers acceptance-browser
@@ -291,11 +298,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           dotnet: "false"
-          node: "true"
+          npm-cache: "true"
       - run: bash eng/compose-restart-smoke.sh
+        env:
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
 
   release_artifacts:
     name: Build release artifacts without publishing
