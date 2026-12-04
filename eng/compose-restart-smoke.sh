@@ -6,36 +6,64 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 web_port="${CLAIMCORE_SMOKE_WEB_PORT:-17443}"
 identity_port="${CLAIMCORE_SMOKE_IDENTITY_PORT:-17444}"
-work="$(mktemp -d)"
+# Compose gives inherited variables precedence over --env-file. Only the two smoke
+# port settings above are inputs from another ClaimCore installation's environment.
+while IFS= read -r variable; do
+  unset "${variable}"
+done < <(compgen -e CLAIMCORE_)
+unset COMPOSE_ENV_FILES COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES
+postgres_image="$(sed -nE 's/^[[:space:]]+image: (postgres:[^[:space:]]+)$/\1/p' "${root}/deployment/compose.yaml" | sort -u)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/claimcore-smoke.XXXXXXXX")"
 config="${work}/config"
 build_source="${work}/source"
 
-compose=(docker compose --env-file "${config}/compose.env" -f "${build_source}/deployment/compose.yaml")
+compose=()
 production=()
-qualification_network=""
+owned_images=()
+qualification_network_id=""
 
 cleanup() {
+  local failed=0 reference matches
   if (( ${#production[@]} )); then
-    "${production[@]}" down --volumes --timeout 20 > /dev/null 2>&1 || true
+    "${production[@]}" --profile administration down --volumes --timeout 20 >/dev/null || failed=1
   fi
-  if [[ -f "${config}/compose.env" ]]; then
-    "${compose[@]}" down --volumes --timeout 20 > /dev/null 2>&1 || true
+  if (( ${#compose[@]} )); then
+    "${compose[@]}" down --volumes --timeout 20 >/dev/null || failed=1
   fi
-  if [[ -n "${qualification_network}" ]]; then
-    docker network rm "${qualification_network}" > /dev/null 2>&1 || true
+  if [[ -n "${qualification_network_id}" ]]; then
+    docker network rm "${qualification_network_id}" >/dev/null || failed=1
   fi
-  # On Linux, configuration hands the PostgreSQL and Keycloak folders to their container users;
-  # remove them with the same pinned image that configuration used.
-  local image
-  image="$(sed -nE 's/^[[:space:]]+image: (postgres:[^[:space:]]+)$/\1/p' "${root}/deployment/compose.yaml" | sort -u)"
-  if [[ -n "${image}" && -d "${config}" ]]; then
+  for reference in ${owned_images[@]+"${owned_images[@]}"}; do
+    if ! matches="$(docker image ls --quiet --filter "reference=${reference}")"; then
+      failed=1
+    elif [[ -n "${matches}" ]]; then
+      docker image rm "${reference}" >/dev/null || failed=1
+    fi
+  done
+  if (( failed )); then
+    return 1
+  fi
+
+  # Configuration hands PostgreSQL and Keycloak folders to their container users.
+  # Use the pinned image only if the host user cannot remove the owned configuration.
+  if [[ -d "${config}" ]] && ! rm -rf -- "${config}" 2>/dev/null; then
     docker run --rm --network none --user 0 --entrypoint /bin/rm \
-      --mount "type=bind,source=${work},target=/work" "${image}" -rf /work/config > /dev/null 2>&1 || true
+      --mount "type=bind,source=${work},target=/work" "${postgres_image}" -rf /work/config || return 1
   fi
-  chmod -R u+w "${work}" 2> /dev/null || true
-  rm -rf "${work}"
+  rm -rf -- "${work}"
 }
-trap cleanup EXIT
+
+finish() {
+  local status=$?
+  if ! cleanup; then
+    printf 'Compose smoke cleanup failed. Inspect its temporary directory at %s.\n' "${work}" >&2
+    if (( status == 0 )); then status=1; fi
+  fi
+  exit "${status}"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 diagnose() {
   "${compose[@]}" ps --all || true
@@ -379,7 +407,20 @@ chmod 0600 "${build_source}/web/locales/ar.json"
 bash "${build_source}/eng/source-archive.sh" "${build_source}/SOURCE.tar.gz"
 bash "${build_source}/deployment/configure-local.sh" "${config}" "Smoke owner" Etc/UTC "${web_port}" "${identity_port}"
 
-postgres_image="$(sed -nE 's/^[[:space:]]+image: (postgres:[^[:space:]]+)$/\1/p' "${root}/deployment/compose.yaml" | sort -u)"
+evaluation_project="$(sed -n 's/^CLAIMCORE_COMPOSE_PROJECT=//p' "${config}/compose.env")"
+[[ "${evaluation_project}" =~ ^claimcore-[a-f0-9]{16}$ ]]
+# Only remove tags that this invocation starts with unassigned.
+for reference in "${evaluation_project}-runtime:latest" "${evaluation_project}-identity:latest"; do
+  matches="$(docker image ls --quiet --filter "reference=${reference}")"
+  if [[ -n "${matches}" ]]; then
+    printf 'Compose smoke project image already exists: %s.\n' "${reference}" >&2
+    exit 1
+  fi
+done
+owned_images=("${evaluation_project}-runtime:latest" "${evaluation_project}-identity:latest")
+compose=(docker compose --project-name "${evaluation_project}"
+  --env-file "${config}/compose.env" -f "${build_source}/deployment/compose.yaml")
+
 # Preflight the production database provisioning before building the candidate runtime image.
 export CLAIMCORE_SERVER_SHA256=0000000000000000000000000000000000000000000000000000000000000000
 export CLAIMCORE_BIND_ADDRESS=127.0.0.1
@@ -436,15 +477,13 @@ echo "Compose restart smoke passed: the installation survived down and up."
 
 # Start the production template with this checkout's exact final image and the disposable
 # identity and witness on the evaluation network. No registry image is fetched or published.
-evaluation_project="$(sed -n 's/^CLAIMCORE_COMPOSE_PROJECT=//p' "${config}/compose.env")"
-[[ "${evaluation_project}" =~ ^claimcore-[a-f0-9]{16}$ ]]
 "${compose[@]}" stop web
 qualification_network="${evaluation_project}-qualification-dependencies"
-docker network create "${qualification_network}" > /dev/null
+qualification_network_id="$(docker network create "${qualification_network}")"
 qualification_witness="$("${compose[@]}" ps --quiet witness)"
 qualification_identity="$("${compose[@]}" ps --quiet identity)"
-docker network connect --alias witness "${qualification_network}" "${qualification_witness}"
-docker network connect --alias identity.localhost "${qualification_network}" "${qualification_identity}"
+docker network connect --alias witness "${qualification_network_id}" "${qualification_witness}"
+docker network connect --alias identity.localhost "${qualification_network_id}" "${qualification_identity}"
 web_image="${evaluation_project}-runtime"
 production_override="${work}/production.override.yaml"
 cat >"${production_override}" <<YAML

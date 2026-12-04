@@ -219,6 +219,10 @@ remove only its own labelled volumes after confirming they are no longer needed.
 can remove unrelated work. On Linux, configuration hands its `postgres` and `identity` folders to the
 container users, so removing the configuration directory needs root (or a root container) for those folders.
 
+The [Compose restart smoke check](../eng/compose-restart-smoke.sh) uses a separate temporary
+installation. It removes its Docker resources and temporary files on exit. If Docker teardown
+fails, the check reports the error and keeps the temporary configuration for recovery.
+
 For startup or login problems, inspect this project's status and private diagnostics. Check ports,
 certificate trust/expiry, private-file permissions and the pinned tools. See [Support](../SUPPORT.md) for
 redacted reporting and [Operations](operating.md) for backups and erasure limits.
