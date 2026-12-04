@@ -208,6 +208,23 @@ module RequestGate =
         oneHeader antiforgeryHeader context
         |> Option.exists (fun value -> not (value.Contains ','))
 
+    let private verifyBrowserPost headerOnly configuration antiforgery context =
+        task {
+            match! verifiedPrincipal configuration context with
+            | Error failure -> return Error failure
+            | Ok _ when headerOnly && not (hasSingletonAntiforgery context) ->
+                return Error GateFailure.AntiforgeryRejected
+            | Ok principal ->
+                let! validated = validateAntiforgery antiforgery context
+                return validated |> Result.map (fun () -> principal)
+        }
+
+    let internal authenticateOversized configuration antiforgery context =
+        if credentialMode context = CredentialMode.BrowserCookie then
+            verifyBrowserPost true configuration antiforgery context
+        else
+            verifiedPrincipal configuration context
+
     let private browserPost
         acceptsMedia
         headerOnly
@@ -217,18 +234,9 @@ module RequestGate =
         antiforgery
         context
         =
-        task {
-            match postShapeWith acceptsMedia origin maximumBytes context with
-            | Error reason -> return Error reason
-            | Ok() ->
-                match! verifiedPrincipal configuration context with
-                | Error failure -> return Error failure
-                | Ok _ when headerOnly && not (hasSingletonAntiforgery context) ->
-                    return Error GateFailure.AntiforgeryRejected
-                | Ok principal ->
-                    let! validated = validateAntiforgery antiforgery context
-                    return validated |> Result.map (fun () -> principal)
-        }
+        match postShapeWith acceptsMedia origin maximumBytes context with
+        | Error reason -> Task.FromResult(Error reason)
+        | Ok() -> verifyBrowserPost headerOnly configuration antiforgery context
 
     let private actorPostWith
         acceptsMedia

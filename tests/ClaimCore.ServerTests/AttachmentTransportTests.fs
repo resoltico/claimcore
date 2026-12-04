@@ -88,6 +88,9 @@ type private DeferredBody(release: Task, bytes: byte array) =
     override _.SetLength(_) = raise (NotSupportedException())
     override _.Write(_, _, _) = raise (NotSupportedException())
 
+    override this.ReadAsync(buffer: byte array, offset, count, token) =
+        this.ReadAsync(Memory<byte>(buffer, offset, count), token).AsTask()
+
     override _.ReadAsync(buffer: Memory<byte>, token) =
         ValueTask<int>(
             task {
@@ -693,7 +696,70 @@ let private authenticatedTransferLimit () =
         do! waitForSlot secondKey true
     }
 
-let private shutdownTransfer () =
+let private oversizedDrain () =
+    task {
+        use host = new TestServerFixture.Host(true)
+        let! browser = browserTransfer host "synthetic-oversized"
+        let server = host.Services.GetRequiredService<IServer>() :?> TestServer
+        let size = 1_048_577
+
+        let shape (request: HttpRequest) =
+            request.Path <- PathString "/api/case.list"
+            request.ContentType <- "application/json"
+            request.ContentLength <- Nullable(int64 size)
+
+        let send body configure token =
+            directUpload
+                server
+                browser
+                body
+                (fun request ->
+                    shape request
+                    configure request)
+                token
+
+        for valid in [ false; true ] do
+            use body = new CountedBody(Array.zeroCreate size)
+
+            let! response =
+                send
+                    body
+                    (fun request ->
+                        if not valid then
+                            request.Headers[RequestGate.antiforgeryHeader] <- "invalid")
+                    CancellationToken.None
+
+            use reply = response.Response.Body
+            do! reply.CopyToAsync Stream.Null
+            Expect.equal response.Response.StatusCode 413 "Oversize is refused in either case"
+
+            Expect.equal
+                body.Position
+                (if valid then 1_048_576L else 0L)
+                "Read budget requires a verified caller"
+
+        let withheld =
+            TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+
+        use body = new DeferredBody(withheld.Task, Array.empty)
+        use cleanup = new CancellationTokenSource(TimeSpan.FromSeconds 5.)
+        let pending = send body ignore cleanup.Token
+        do! body.ReadStarted.WaitAsync cleanup.Token
+        Expect.isFalse pending.IsCompleted "The server is waiting for body bytes"
+        let! response = pending.WaitAsync cleanup.Token
+        use reply = response.Response.Body
+        do! reply.CopyToAsync(Stream.Null, cleanup.Token)
+
+        Expect.equal
+            response.Response.StatusCode
+            413
+            "A stalled drain reaches the refusal within the deadline"
+
+        Expect.isFalse withheld.Task.IsCompleted "The refusal does not require the rest of the body"
+        Expect.isEmpty host.HandlerStub.Calls "Refused bodies never reach the handler"
+    }
+
+let private shutdownBody upload () =
     task {
         use host = new TestServerFixture.Host(true)
         let subject = "synthetic-shutdown"
@@ -711,17 +777,24 @@ let private shutdownTransfer () =
 
         use body = new DeferredBody(withheld.Task, Array.empty)
         use cleanup = new CancellationTokenSource()
-        let request = directUpload server browser body ignore cleanup.Token
+
+        let shape (request: HttpRequest) =
+            if not upload then
+                request.Path <- PathString "/api/operation.execute"
+                request.ContentType <- "application/json"
+
+        let request = directUpload server browser body shape cleanup.Token
         let wait = TimeSpan.FromSeconds 5.
 
         try
             do! body.ReadStarted.WaitAsync wait
 
-            match admission.TryAcquire principal with
-            | Some lease ->
-                lease.Dispose()
-                failtest "The test must reach a body read while holding its transfer slot."
-            | None -> ()
+            if upload then
+                match admission.TryAcquire principal with
+                | Some lease ->
+                    lease.Dispose()
+                    failtest "The test must reach a body read while holding its transfer slot."
+                | None -> ()
 
             Expect.isFalse request.IsCompleted "The streaming request is still waiting on its body"
 
@@ -731,19 +804,22 @@ let private shutdownTransfer () =
 
             lifetime.StopApplication()
 
-            let! terminated =
-                task {
-                    try
-                        let! response = request.WaitAsync wait
-                        use returned = response.Response.Body
-                        do! returned.CopyToAsync(Stream.Null).WaitAsync wait
-                        return false
-                    with
-                    | :? OperationCanceledException
-                    | :? IOException -> return true
-                }
+            let! response = request.WaitAsync wait
+            use returned = response.Response.Body
+            use payload = new MemoryStream()
+            do! returned.CopyToAsync(payload).WaitAsync wait
 
-            Expect.isTrue terminated "Host shutdown terminates the admitted transfer"
+            Expect.equal response.Response.StatusCode 503 "Interrupted intake status"
+            use reply = JsonDocument.Parse(payload.ToArray())
+            let failure = reply.RootElement.GetProperty("hostFailure")
+
+            Expect.equal
+                (failure.GetProperty("code").GetString())
+                "RUNTIME_STOPPING"
+                "Host shutdown code"
+
+            Expect.equal (failure.GetProperty("phase").GetString()) "NOT_STARTED" "No dispatch"
+            Expect.isEmpty host.HandlerStub.Calls "Neither body reader dispatched its request"
             Expect.isFalse cleanup.IsCancellationRequested "The client did not cancel the request"
             Expect.isFalse withheld.Task.IsCompleted "The client never sent the rest of the body"
 
@@ -841,6 +917,18 @@ let private maximumKestrelFrame () =
             }
 
         application.MapPost(
+            "/api/case.list",
+            Func<HttpContext, Task>(fun context ->
+                task {
+                    match! ApiRoutes.admit configuration context with
+                    | Error reason ->
+                        do! (RouteSupport.gateFailure context reason).ExecuteAsync context
+                    | Ok _ -> failtest "An oversized JSON request must never enter the handler."
+                })
+        )
+        |> ignore
+
+        application.MapPost(
             "/api/attachment.upload",
             Func<HttpContext, Task>(
                 AttachmentRoutes.handle
@@ -908,6 +996,25 @@ let private maximumKestrelFrame () =
                     return int response.StatusCode, reply
                 }
 
+            use request = new HttpRequestMessage(HttpMethod.Post, "/api/case.list")
+            request.Headers.Add("Authorization", "Bearer synthetic-kestrel")
+            use oversized = new ByteArrayContent(Array.zeroCreate 1_048_576)
+            oversized.Headers.ContentType <- MediaTypeHeaderValue.Parse "application/json"
+            request.Content <- oversized
+            use! refused = client.SendAsync(request, deadline.Token)
+            let! reply = refused.Content.ReadAsByteArrayAsync deadline.Token
+
+            Expect.equal
+                refused.StatusCode
+                HttpStatusCode.RequestEntityTooLarge
+                "Complete 1 MiB reply"
+
+            Expect.equal refused.Headers.ConnectionClose (Nullable true) "Refusal closes HTTP/1"
+            use json = JsonDocument.Parse reply
+            let failure = json.RootElement.GetProperty("hostFailure")
+            Expect.equal (failure.GetProperty("code").GetString()) "BODY_TOO_LARGE" "Typed refusal"
+            Expect.equal (failure.GetProperty("phase").GetString()) "NOT_STARTED" "No dispatch"
+
             let stream declared length =
                 new StreamContent(new DeferredBody(Task.CompletedTask, frame declared length))
 
@@ -947,6 +1054,7 @@ let private maximumKestrelFrame () =
                     "99999999999999999999999999999999", 0, 413
                     "+3", 3, 400
                     "3.0", 3, 400
+                    "03", 3, 400
                     "3", 2, 400
                 ] do
                 let! status, reply = send (stream declaration length) false
@@ -1038,6 +1146,29 @@ let private hostTransfer () =
                 .GetProperty("antiforgeryToken")
                 .GetString()
             |> nonNull
+
+        let operation = Guid.Parse "10000000-0000-7000-8000-000000000022"
+        let canonicalPreview = uploadOperation database.CaseId operation
+
+        let paddedPreview =
+            canonicalPreview.Replace(
+                "\"input:attachmentLength\":\"3\"",
+                "\"input:attachmentLength\":\"03\"",
+                StringComparison.Ordinal
+            )
+
+        for preview, expected in [ canonicalPreview, "REVIEWED"; paddedPreview, "REJECTED" ] do
+            let! status, raw =
+                host.Call("operation.preview", Encoding.UTF8.GetBytes preview, token)
+
+            Expect.equal status 200 "Preview keeps the application reply"
+            use response = JsonDocument.Parse raw
+            let outcome = response.RootElement.GetProperty("outcome")
+
+            Expect.equal
+                (outcome.GetProperty("kind").GetString())
+                expected
+                "Only the canonical byte count is reviewed"
 
         let transmit (installation: Guid) (stream: Stream) (cancellation: CancellationToken) =
             task {
@@ -1400,6 +1531,12 @@ let tests =
                 "ephemeral HTTPS Kestrel admits exact-max chunked payload and rejects over limits"
                 maximumKestrelFrame
             testCaseTask
-                "application shutdown terminates a stalled upload and releases its transfer lease"
-                shutdownTransfer
+                "declared body drain is bounded and requires caller verification"
+                oversizedDrain
+            testCaseTask
+                "application shutdown replies 503 before dispatch during multipart body read"
+                (shutdownBody true)
+            testCaseTask
+                "application shutdown replies 503 before dispatch during JSON body read"
+                (shutdownBody false)
         ]

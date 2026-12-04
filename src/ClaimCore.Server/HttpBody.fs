@@ -79,22 +79,65 @@ module HttpBody =
             return! readWithin limit stream budget.Token
         }
 
+    let stoppingToken (context: HttpContext) =
+        let services = context.RequestServices
+
+        if isNull (box services) then
+            CancellationToken.None
+        else
+            services.GetService<IHostApplicationLifetime>()
+            |> Option.ofObj
+            |> Option.map _.ApplicationStopping
+            |> Option.defaultValue CancellationToken.None
+
+    /// Read only enough of an authenticated, already refused request to let its client see the reply.
+    let drainOversizedRequest (context: HttpContext) =
+        task {
+            if
+                HttpProtocol.IsHttp10 context.Request.Protocol
+                || HttpProtocol.IsHttp11 context.Request.Protocol
+            then
+                context.Response.Headers.Connection <- "close"
+
+            let declared = context.Request.ContentLength
+
+            match context.Features.Get<IHttpMaxRequestBodySizeFeature>() |> Option.ofObj with
+            | Some feature when not feature.IsReadOnly -> feature.MaxRequestBodySize <- declared
+            | _ -> ()
+
+            use deadline =
+                CancellationTokenSource.CreateLinkedTokenSource(
+                    context.RequestAborted,
+                    stoppingToken context
+                )
+
+            deadline.CancelAfter(TimeSpan.FromSeconds 2.)
+            let buffer = Array.zeroCreate<byte> 4096
+            let mutable remaining = min declared.Value 1_048_576L |> int
+
+            try
+                while remaining > 0 do
+                    let! size =
+                        context.Request.Body.ReadAsync(
+                            buffer.AsMemory(0, min remaining buffer.Length),
+                            deadline.Token
+                        )
+
+                    remaining <- if size = 0 then 0 else remaining - size
+            with
+            | :? OperationCanceledException when deadline.IsCancellationRequested -> ()
+            | :? IOException -> ()
+        }
+
     let readRequest limit (context: HttpContext) =
         task {
             setTransportLimit limit context
-            let services = context.RequestServices
-
-            let stopping =
-                if isNull (box services) then
-                    CancellationToken.None
-                else
-                    services.GetService<IHostApplicationLifetime>()
-                    |> Option.ofObj
-                    |> Option.map _.ApplicationStopping
-                    |> Option.defaultValue CancellationToken.None
 
             use linked =
-                CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, stopping)
+                CancellationTokenSource.CreateLinkedTokenSource(
+                    context.RequestAborted,
+                    stoppingToken context
+                )
 
             return! readBounded limit context.Request.Body linked.Token
         }

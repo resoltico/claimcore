@@ -40,16 +40,6 @@ module internal AttachmentRoutes =
             RecordedBy = ApiRoutes.executionActor outcome
         }
 
-    let private framingFailure (token: CancellationToken) =
-        function
-        | BodyProblem.BodyCancelled when StorageFailureLog.clientDisconnected () ->
-            raise (OperationCanceledException token)
-        | problem ->
-            match problem with
-            | BodyProblem.BodyTooLarge -> HostFailureReason.BodyTooLarge
-            | BodyProblem.BodyUnreadable
-            | BodyProblem.BodyCancelled -> HostFailureReason.InputInvalid
-
     [<NoComparison; NoEquality>]
     type private Intake =
         | Upload of OperationSubmission * ReadOnlyMemory<byte>
@@ -71,13 +61,16 @@ module internal AttachmentRoutes =
                         context.Request.Body
                         token
 
-                return result |> Result.map Upload |> Result.mapError (framingFailure token)
+                return
+                    result
+                    |> Result.map Upload
+                    |> Result.mapError (RouteSupport.bodyFailureReason context)
             | AttachmentTransfer.Download
             | AttachmentTransfer.Preview ->
                 HttpBody.setTransportLimit manifestLimit context
 
                 match! HttpBody.readWithin manifestLimit context.Request.Body token with
-                | Error problem -> return Error(framingFailure token problem)
+                | Error problem -> return Error(RouteSupport.bodyFailureReason context problem)
                 | Ok bytes ->
                     return
                         Codec.decode manifestLimit AttachmentTransport.request bytes
@@ -228,11 +221,16 @@ module internal AttachmentRoutes =
 
                         try
                             let! received = intake transfer manifestLimit context deadline.Token
-                            deadline.Token.ThrowIfCancellationRequested()
 
                             match received with
-                            | Error reason -> do! send (RouteSupport.hostFailure context reason)
+                            | Error reason ->
+                                if reason <> HostFailureReason.RuntimeStopping then
+                                    deadline.Token.ThrowIfCancellationRequested()
+
+                                do! send (RouteSupport.hostFailure context reason)
                             | Ok input ->
+                                deadline.Token.ThrowIfCancellationRequested()
+
                                 let admission =
                                     context.RequestServices.GetRequiredService<PrincipalAdmission>()
 

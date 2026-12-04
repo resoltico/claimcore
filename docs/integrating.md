@@ -57,7 +57,12 @@ The OpenAPI extension `x-claimcore-json-profile` is part of the API identity. It
 65,536-byte request cap (including upload manifests), the 4,194,304-byte JSON reply cap, and the
 JSON byte profile used by generated TypeScript consumers. The limits include whitespace. An
 otherwise valid body at the cap is admitted. An oversized request returns typed HTTP 413,
-including when no length was declared. An oversized reply cannot settle the request.
+including when no length was declared. For an authenticated request with an oversized
+`Content-Length`, the host discards up to 1 MiB or 2 seconds of body data, whichever comes first,
+before replying. HTTP/1 replies close the connection. A client still sending beyond that budget
+may lose the reply. Host shutdown during a body read returns `503 RUNTIME_STOPPING` with
+`NOT_STARTED` while the reply connection remains available. An oversized reply cannot settle the
+request.
 
 Send an uncompressed request. Any `Content-Encoding` other than `identity` returns HTTP 415.
 Send one UTF-8 JSON document with no leading BOM. Objects and arrays count toward the 32-container
@@ -433,9 +438,10 @@ generated OpenAPI contract for the complete request and response grammar.
 A known oversize local file produces CLI usage exit 64 before review or upload. The
 [usage schema](../src/ClaimCore.CommandLine/UsageError.fs) represents this with
 `ATTACHMENT_FILE_TOO_LARGE`, an integer `maximumBytes` and a decimal-string `actualBytes`.
-Server upload admission independently enforces the byte and framing limits. A valid decimal length
-over 25 MiB, including one outside the host integer range, returns 413. Malformed declarations
-return 400. A complete equal-length body with a wrong digest returns a typed operation refusal.
+Server upload admission independently enforces the byte and framing limits. Declare the byte count
+in canonical decimal text using ASCII digits with no leading zero except for `0`. Preview refuses
+noncanonical counts. Upload returns 400 for malformed declarations and 413 for a canonical count
+over 25 MiB, including counts outside the host integer range. A complete equal-length body with a wrong digest returns a typed operation refusal.
 
 ## Post a command
 

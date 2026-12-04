@@ -4017,8 +4017,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "Eine ganze Zahl zwischen 0 und 26214400 einschließlich eingeben.",
-    "source": "392a49e3b678"
+    "text": "Geben Sie die Byteanzahl von 0 bis 26214400 ohne führende Nullen ein.",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "Dateiprüfsumme",
@@ -4045,8 +4046,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "Die Datei darf höchstens 25 MiB groß sein.",
-    "source": "8b03ed678e72"
+    "text": "Geben Sie für eine Datei bis 25 MiB die Byteanzahl ohne führende Nullen an.",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "Die Datei erneut auswählen, um ihre Prüfsumme zu berechnen.",

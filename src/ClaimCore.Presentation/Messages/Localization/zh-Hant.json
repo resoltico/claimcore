@@ -4022,8 +4022,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "輸入 0 至 26214400 之間的整數，包括兩端。",
-    "source": "392a49e3b678"
+    "text": "請輸入 0 到 26214400 之間的位元組數，請勿加上前置零。",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "檔案總和檢查碼",
@@ -4050,8 +4051,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "檔案大小不得超過 25 MiB。",
-    "source": "8b03ed678e72"
+    "text": "對於不超過 25 MiB 的檔案，請填寫不含前置零的位元組數。",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "請重新選取檔案以計算總和檢查碼。",

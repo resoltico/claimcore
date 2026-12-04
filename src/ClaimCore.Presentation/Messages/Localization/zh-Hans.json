@@ -4008,8 +4008,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "输入 0 到 26214400 之间的整数，包括两端。",
-    "source": "392a49e3b678"
+    "text": "请输入 0 到 26214400 之间的字节数，不要添加前导零。",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "文件校验和",
@@ -4036,8 +4037,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "文件大小不得超过 25 MiB。",
-    "source": "8b03ed678e72"
+    "text": "对于不超过 25 MiB 的文件，请填写不带前导零的字节数。",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "请重新选择文件以计算校验和。",

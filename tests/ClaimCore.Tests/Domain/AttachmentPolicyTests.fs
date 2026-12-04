@@ -33,6 +33,26 @@ let tests =
     testList
         "attachment core policy"
         [
+            testCase "attachment byte count requires canonical unsigned decimal" (fun () ->
+                let parse = Inputs.AttachmentInputs.length
+                let invalid = Inputs.AttachmentInputs.AttachmentLengthProblem.Invalid
+                let tooLarge = Inputs.AttachmentInputs.AttachmentLengthProblem.TooLarge
+
+                for raw, expected in
+                    [
+                        "0", Ok 0L
+                        "3", Ok 3L
+                        "26214400", Ok 26214400L
+                        "00", Error invalid
+                        "03", Error invalid
+                        "+3", Error invalid
+                        " 3", Error invalid
+                        "3.0", Error invalid
+                        "٣", Error invalid
+                        "26214401", Error tooLarge
+                        "99999999999999999999999", Error tooLarge
+                    ] do
+                    Expect.equal (parse raw) expected raw)
             testCase "attachment digests accept only canonical lowercase hexadecimal" (fun () ->
                 let expected = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 

@@ -4123,8 +4123,9 @@
     "source": "867cebdd6372"
   },
   "field.attachmentLength.rule": {
-    "text": "Ievadiet veselu skaitli no 0 līdz 26214400 ieskaitot.",
-    "source": "392a49e3b678"
+    "text": "Ievadiet baitu skaitu no 0 līdz 26214400 bez sākuma nullēm.",
+    "source": "6cb51d1452b1",
+    "machineMade": true
   },
   "field.attachmentDigest.label": {
     "text": "Faila kontrolsumma",
@@ -4151,8 +4152,9 @@
     "source": "20ba6ec4e964"
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "Faila lielums nedrīkst pārsniegt 25 MiB.",
-    "source": "8b03ed678e72"
+    "text": "Failam, kura lielums nepārsniedz 25 MiB, norādiet baitu skaitu bez sākuma nullēm.",
+    "source": "ee139d7317b1",
+    "machineMade": true
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {
     "text": "Vēlreiz izvēlieties failu, lai aprēķinātu tā kontrolsummu.",

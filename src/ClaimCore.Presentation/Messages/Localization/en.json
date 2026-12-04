@@ -5543,7 +5543,7 @@
     "terms": []
   },
   "field.attachmentLength.rule": {
-    "text": "Enter a whole number from 0 to 26214400 inclusive.",
+    "text": "Enter the byte count from 0 to 26214400 using digits without leading zeros.",
     "terms": []
   },
   "field.attachmentDigest.label": {
@@ -5575,7 +5575,7 @@
     ]
   },
   "diagnostic.ATTACHMENT_LENGTH_INVALID": {
-    "text": "The file must be 25 MiB or smaller.",
+    "text": "Use a byte count without leading zeros for a file of 25 MiB or less.",
     "terms": []
   },
   "diagnostic.ATTACHMENT_DIGEST_INVALID": {

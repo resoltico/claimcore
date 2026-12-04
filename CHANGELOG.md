@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.
+
 - Cases keeps ordinary amounts and currencies on one line at desktop width. Case report links back through a breadcrumb, and case groups and draft notices have more space.
 
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.

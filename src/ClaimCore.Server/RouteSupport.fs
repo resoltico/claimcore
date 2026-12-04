@@ -76,12 +76,18 @@ module internal RouteSupport =
         | GateFailure.AntiforgeryRejected ->
             hostFailure context HostFailureReason.AntiforgeryRejected
 
-    let inputFailure (context: HttpContext) =
+    let bodyFailureReason (context: HttpContext) =
         function
+        | BodyProblem.BodyCancelled when (HttpBody.stoppingToken context).IsCancellationRequested ->
+            HostFailureReason.RuntimeStopping
         | BodyProblem.BodyCancelled when StorageFailureLog.clientDisconnected () ->
             raise (OperationCanceledException(context.RequestAborted))
-        | BodyProblem.BodyTooLarge -> hostFailure context HostFailureReason.BodyTooLarge
-        | _ -> hostFailure context HostFailureReason.InputInvalid
+        | BodyProblem.BodyTooLarge -> HostFailureReason.BodyTooLarge
+        | BodyProblem.BodyCancelled
+        | BodyProblem.BodyUnreadable -> HostFailureReason.InputInvalid
+
+    let inputFailure context problem =
+        hostFailure context (bodyFailureReason context problem)
 
     let reply (reply: ClassifiedReply) context =
         RequestLog.reply reply.Class context
