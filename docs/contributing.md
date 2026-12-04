@@ -190,8 +190,10 @@ Release qualification checks every offered language with
 `dotnet run --project eng/ClaimCore.ContractGenerator -- --check-translations`; any missing or stale
 entry refuses publication. The release workflow checks out the verified tag and uses its pinned SDK
 before this check. Ordinary PRs permit development fallback for languages outside en, lv and ar.
-The contract generator validates the vocabulary in every authored catalog. Mark agent-authored
-translations with `machineMade` until a fluent reviewer approves them.
+The contract generator validates the vocabulary in every authored catalog. In alphabetic writing
+systems, a stem needs at least four letters or the complete term when the term is shorter.
+List inflections separately when they cannot share that stem, and explain irregular forms.
+Mark agent-authored translations with `machineMade` until a fluent reviewer approves them.
 
 Use the [glossary](glossary.md). Keep GUI hints short and put exact syntax in rules. Shared scalar wording
 uses input-specific arguments derived by `ScalarGuidance`; equal rule text does not imply equal bounds.
