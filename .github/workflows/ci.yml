@@ -125,10 +125,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           npm-cache: "true"
       - run: bash eng/verify.sh postgres
+        env:
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
 
       - name: Retain verification evidence
         if: failure()
@@ -173,7 +176,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- checkout supplies the pinned SDK action.
         with:
           node: "false"
           npm-cache: "true"
@@ -182,6 +186,7 @@ jobs:
       - name: Run frontend in the deployment Node image
         env:
           NODE_IMAGE: ${{ needs.configuration.outputs.node_image }}
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             --env CI=true --env NO_COLOR=1 --env HOME=/tmp/claimcore-home \
@@ -216,12 +221,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           browser-acceptance: "true"
           npm-cache: "true"
       - name: Published service and clients
         env:
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
           CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE: chromium
           CLAIMCORE_ACCEPTANCE_SHARD: ${{ matrix.shard }}
         run: bash eng/verify.sh browsers acceptance-native
@@ -248,12 +255,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           browser-acceptance: "true"
           npm-cache: "true"
       - name: Published service and clients
         env:
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
           CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE: ${{ matrix.engine }}
           CLAIMCORE_ACCEPTANCE_BROWSER_SHARD: ${{ matrix.shard }}
         run: bash eng/verify.sh browsers acceptance-browser
@@ -289,11 +298,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
+      - id: toolchain
+        uses: ./.github/actions/toolchain # zizmor: ignore[self-repository] -- actionlint 1.7.12 rejects $/ syntax; checkout supplies this action.
         with:
           dotnet: "false"
           npm-cache: "true"
       - run: bash eng/compose-restart-smoke.sh
+        env:
+          NPM_CONFIG_CACHE: ${{ steps.toolchain.outputs.npm-cache-path }}
 
   release_artifacts:
     name: Build release artifacts without publishing
