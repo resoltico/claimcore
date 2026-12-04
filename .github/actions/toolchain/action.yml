@@ -7,12 +7,20 @@ inputs:
     description: Set up the .NET SDK selected by global.json.
     required: false
     default: "true"
+  nuget-cache:
+    description: Restore and save the project NuGet package cache when using the .NET SDK.
+    required: false
+    default: "true"
   node:
     description: Set up the Node release selected by .node-version and install the declared npm.
     required: false
     default: "true"
+  npm-cache:
+    description: Restore and use the npm download cache for jobs that install web packages.
+    required: false
+    default: "false"
   browser-acceptance:
-    description: Prepare Ubuntu browser acceptance runners and install the isolated NSS profile utility.
+    description: Configure Ubuntu mirrors and request NSS tooling after the Playwright dependency install.
     required: false
     default: "false"
 
@@ -34,7 +42,7 @@ runs:
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: global.json
-        cache: true
+        cache: ${{ inputs.nuget-cache }}
         cache-dependency-path: |
           src/**/packages.lock.json
           tests/**/packages.lock.json
@@ -52,12 +60,18 @@ runs:
       with:
         node-version-file: .node-version
         package-manager-cache: false
-    - if: inputs.node == 'true'
+    - if: inputs.npm-cache == 'true'
       name: Cache npm downloads
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/claimcore-npm-cache
         key: npm-downloads-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+    - if: inputs.npm-cache == 'true'
+      name: Use the npm download cache
+      shell: bash
+      run: |
+        mkdir -p "${RUNNER_TEMP}/claimcore-npm-cache"
+        printf 'NPM_CONFIG_CACHE=%s/claimcore-npm-cache\n' "${RUNNER_TEMP}" >> "${GITHUB_ENV}"
     # Node and npm have separate pins; install npm explicitly before checking both executables.
     - if: inputs.node == 'true'
       name: Install and verify the declared Node and npm toolchain # zizmor: ignore[adhoc-packages] -- Exact toolchain pin; npm bundles its dependency tree and scripts are disabled.
@@ -68,11 +82,10 @@ runs:
         npm install --global --ignore-scripts "npm@$(node -p "require('./web/package.json').engines.npm")"
         test "$(npm --version)" = "$(node -p "require('./web/package.json').engines.npm")"
     - if: inputs.browser-acceptance == 'true'
-      name: Prepare Ubuntu browser dependencies
+      name: Prepare Ubuntu browser package sources
       shell: bash
       run: |
         # Prefer the Ubuntu Azure mirror over the runner's cloud-specific HTTP mirror.
         # Keep the runner's fallback mirrors, signed sources and security pocket.
         sudo sed -i -E 's#^http://(azure\.archive|us-east-2\.ec2\.archive)\.ubuntu\.com/ubuntu/#https://azure.archive.ubuntu.com/ubuntu/#' /etc/apt/apt-mirrors.txt
-        sudo apt-get update
-        sudo apt-get install --yes --no-install-recommends libnss3-tools
+        printf 'CLAIMCORE_CI_INSTALL_NSS_TOOLS=1\n' >> "${GITHUB_ENV}"

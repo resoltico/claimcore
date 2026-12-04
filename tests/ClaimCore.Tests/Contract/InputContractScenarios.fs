@@ -333,29 +333,47 @@ let internal peopleFieldPresentation () =
             "Grant authoring keeps its distinct guidance"
 
 let internal decoderProperty =
-    let seed = Codec.encode Api.operationExecute.Input (caseRequest registration)
+    let wireSeed = Codec.encode Api.operationExecute.Input (caseRequest registration)
+    let invocationSeed = bytes """{"endpoint":"context","input":{}}"""
 
-    let generator = Gen.choice [ DecoderCorpora.jsonLike; DecoderCorpora.mutated seed ]
+    let replySeed =
+        bytes
+            """{"endpoint":"context","operationId":null,"delivery":"NOT_SENT","result":{"hostFailure":{"code":"RUNTIME_STOPPING","phase":"NOT_STARTED"}}}"""
+
+    Expect.isOk (Frames.admit invocationSeed) "The invocation seed admits"
+
+    Expect.isOk
+        (Frames.admitWithReason invocationSeed)
+        "The CLI admits the seed through its classified path"
+
+    Expect.isOk (Frames.decode replySeed) "The reply seed admits"
+
+    let inputs seed =
+        Gen.choice [ DecoderCorpora.jsonLike; DecoderCorpora.mutated seed ]
+
+    let total decoder raw =
+        try
+            decoder raw |> ignore
+            true
+        with _ ->
+            false
+
+    let admitEvery maximum admit raw =
+        match StrictJson.read maximum raw with
+        | Error _ -> ()
+        | Ok value ->
+            for endpoint in Api.all do
+                admit endpoint value |> ignore
 
     property {
-        let! value = generator
-
-        let total decoder =
-            try
-                decoder value |> ignore
-                true
-            with _ ->
-                false
+        let! invocation = inputs invocationSeed
+        let! reply = inputs replySeed
+        let! wire = inputs wireSeed
 
         return
-            total ClaimCore.Cli.Frames.admit
-            && total ClaimCore.Cli.Frames.decode
-            && (Api.all
-                |> List.forall (fun endpoint ->
-                    total (fun bytes ->
-                        StrictJson.read Limits.MaximumRequestBytes bytes
-                        |> Result.bind (Api.admitInput endpoint))
-                    && total (fun bytes ->
-                        StrictJson.read Limits.MaximumResponseBytes bytes
-                        |> Result.bind (Api.admitOutput endpoint))))
+            total Frames.admit invocation
+            && total Frames.admitWithReason invocation
+            && total Frames.decode reply
+            && total (admitEvery Limits.MaximumRequestBytes Api.admitInput) wire
+            && total (admitEvery Limits.MaximumResponseBytes Api.admitOutput) wire
     }

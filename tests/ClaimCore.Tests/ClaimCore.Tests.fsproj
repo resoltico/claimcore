@@ -11,6 +11,7 @@
     <Compile Include="Support/PostgresBaselineTests.fs" />
     <Compile Include="Support/PropertyHarness.fs" />
     <Compile Include="Support/DecoderCorpora.fs" />
+    <Compile Include="Support/DecoderCorporaTests.fs" />
     <Compile Include="Support/PropertyHarnessTests.fs" />
     <Compile Include="Domain/Tasks/TaskBuilders.fs" />
     <Compile Include="Domain/CaseBuilders.fs" />
