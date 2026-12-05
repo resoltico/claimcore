@@ -379,8 +379,9 @@ export const isResponseStructure = (
   }
 };
 const caseSelectionName = "CaseListSelection";
-export const caseSelectionMember = (key: string): ResponseSchema | undefined => {
-  const schema = responseDefinitions[caseSelectionName];
+const reportSelectionName = "CaseSummarySelection";
+export const caseSelectionMember = (key: string, report = false): ResponseSchema | undefined => {
+  const schema = responseDefinitions[report ? reportSelectionName : caseSelectionName];
   if (schema?.[0] !== "object" || !Object.hasOwn(schema[1], key)) {
     return undefined;
   }
@@ -388,6 +389,8 @@ export const caseSelectionMember = (key: string): ResponseSchema | undefined => 
 };
 export const isCaseListSelection = (value: unknown): value is CaseListSelection =>
   isResponseStructure(["ref", caseSelectionName], value);
+export const isCaseSummarySelection = (value: unknown): value is CaseSummarySelection =>
+  isResponseStructure(["ref", reportSelectionName], value);
 export const isCsvExportFailure = (value:unknown):value is ExportFailureReply => isResponseStructure(exportFailureRoot,value);
 export const isAttachmentTransferFailure = (value:unknown):value is AttachmentTransferFailureReply => isResponseStructure(attachmentTransferFailureRoot,value);
 export const isEndpointResponse = <E extends EndpointId>(

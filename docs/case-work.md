@@ -344,9 +344,10 @@ inclusive. Inactivity uses the latest case-family activity on or before the sele
 date falls outside a date filter. These reports describe current facts at the observation time.
 
 The report uses the Cases toolbar for changing the selection. Clear any applied filter with its chip.
-**Group by** is in the toolbar, and **Export report CSV** is beside the heading. The grouped report shows the case count once
-per group on each page. The ungrouped report shows the selection count above the currencies.
-When there is no grouping, the table starts with currency.
+**Group by** is in the toolbar, and **Export report CSV** is beside the heading. The report URL
+keeps the active filters and grouping when shared, reloaded or reopened from browser history.
+Each group heading gives its case count once per page, above rows that start with currency.
+The ungrouped report shows the selection count above the currencies.
 
 Choose a summary group for registered, received or closed month, outcome, responsible person or
 days open. Each report page shows the whole selection's case counts and a page of its groups and

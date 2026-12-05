@@ -4916,5 +4916,40 @@
     "text": "Darba joma",
     "source": "6e04f9c51695",
     "machineMade": true
+  },
+  "label.rowGroupWithCount": {
+    "text": "{group} · {count}",
+    "source": "94e81146b9fd",
+    "machineMade": true
+  },
+  "label.count.cases.zero": {
+    "text": "{count} lietu",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.one": {
+    "text": "{count} lieta",
+    "source": "69ae24d311e4",
+    "machineMade": true
+  },
+  "label.count.cases.two": {
+    "text": "{count} lietas",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.few": {
+    "text": "{count} lietas",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.many": {
+    "text": "{count} lietas",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.other": {
+    "text": "{count} lietas",
+    "source": "b07d75f71eef",
+    "machineMade": true
   }
 }

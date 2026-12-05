@@ -32,7 +32,6 @@ module CaseTotalsScreen =
     type private PresentedCurrency =
         {
             Key: string
-            GroupHeading: (CaseGroupKey * int64) option
             Totals: CaseCurrencyTotals option
         }
 
@@ -42,50 +41,43 @@ module CaseTotalsScreen =
             PresentedValue.Code("currency", Currency.format totals.Currency))
         |> Option.defaultValue (PresentedValue.Absent "label.notRecorded")
 
-    let private results empty grouped (groups: CaseSummaryGroup list) =
-        let identification =
-            if grouped then
-                [
-                    column "group" "input.groupBy.label" Prominence.Primary false (fun row ->
-                        row.GroupHeading
-                        |> Option.map (fst >> groupValue)
-                        |> Option.defaultValue (PresentedValue.Text ""))
-                    column "count" casesInGroupLabel Prominence.Primary false (fun row ->
-                        row.GroupHeading
-                        |> Option.map (snd >> PresentedValue.Count)
-                        |> Option.defaultValue (PresentedValue.Text ""))
-                ]
-            else
-                []
+    let private results empty (groups: CaseSummaryGroup list) =
+        let currencies group =
+            let groupKey =
+                group.Group |> Option.map CaseGroupKey.token |> Option.defaultValue ""
 
-        let rows =
+            CaseSummaryGroup.currencyRows group
+            |> List.map (fun currency ->
+                let currencyKey =
+                    currency
+                    |> Option.map (_.Currency >> Currency.format)
+                    |> Option.defaultValue ""
+
+                {
+                    Key = groupKey + ":" + currencyKey
+                    Totals = currency
+                })
+
+        let rows, rowGroups =
             groups
-            |> List.collect (fun group ->
-                let groupKey =
-                    group.Group |> Option.map CaseGroupKey.token |> Option.defaultValue ""
+            |> List.map (fun group ->
+                let rows = currencies group
 
-                let totals = CaseSummaryGroup.currencyRows group
+                let heading =
+                    group.Group
+                    |> Option.map (fun key ->
+                        {
+                            Title = groupValue key
+                            Count = group.Count
+                            CountKind = Some "cases"
+                            RowKeys = List.map _.Key rows
+                        })
 
-                totals
-                |> List.mapi (fun index currency ->
-                    {
-                        Key =
-                            groupKey
-                            + ":"
-                            + (currency
-                               |> Option.map (_.Currency >> Currency.format)
-                               |> Option.defaultValue "")
-                        GroupHeading =
-                            if index = 0 then
-                                group.Group |> Option.map (fun key -> key, group.Count)
-                            else
-                                None
-                        Totals = currency
-                    }))
+                rows, heading)
+            |> List.unzip
 
         let columns =
-            identification
-            @ [
+            [
                 column "currency" "label.reportingCurrency" Prominence.Primary false currency
                 column "claimed" "field.claimedAmount.label" Prominence.Secondary true (fun row ->
                     amount row.Totals _.Claimed)
@@ -116,7 +108,10 @@ module CaseTotalsScreen =
         region
             RegionRole.Results
             (Some "label.summaryGroups")
-            (RegionContent.Table(table _.Key (fun _ -> None) columns rows))
+            (RegionContent.Table
+                { table _.Key (fun _ -> None) columns (List.concat rows) with
+                    Groups = List.choose id rowGroups
+                })
         |> withEmpty empty
 
     let view (reply: CaseWorklistSummary) =
@@ -150,7 +145,7 @@ module CaseTotalsScreen =
                         "empty.caseGroups"
 
                 let groups = if reply.Counts.Total = 0L then [] else reply.Groups
-                results empty reply.GroupBy.IsSome groups
+                results empty groups
             ]
 
     let document (value: CaseWorklistSummary) =

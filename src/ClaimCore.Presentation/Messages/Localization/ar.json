@@ -4936,5 +4936,40 @@
     "text": "مجال العمل",
     "source": "6e04f9c51695",
     "machineMade": true
+  },
+  "label.rowGroupWithCount": {
+    "text": "{group} ، {count}",
+    "source": "94e81146b9fd",
+    "machineMade": true
+  },
+  "label.count.cases.zero": {
+    "text": "{count} ملف",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.one": {
+    "text": "ملف واحد ({count})",
+    "source": "69ae24d311e4",
+    "machineMade": true
+  },
+  "label.count.cases.two": {
+    "text": "ملفان ({count})",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.few": {
+    "text": "{count} ملفات",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.many": {
+    "text": "{count} ملف",
+    "source": "b07d75f71eef",
+    "machineMade": true
+  },
+  "label.count.cases.other": {
+    "text": "{count} ملف",
+    "source": "b07d75f71eef",
+    "machineMade": true
   }
 }

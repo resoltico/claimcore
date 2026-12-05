@@ -74,8 +74,16 @@ it("renders only supplied groups in their order with stable row identities", () 
                 { key: "b", values: [{ kind: "TEXT", value: "Second stored" }] },
               ],
               groups: [
-                { titleId: "reminderDue.TODAY.label", count: 1, rowKeys: ["b"] },
-                { titleId: "reminderDue.OVERDUE.label", count: 1, rowKeys: ["a"] },
+                {
+                  title: { kind: "MESSAGE", messageId: "reminderDue.TODAY.label" },
+                  count: 1,
+                  rowKeys: ["b"],
+                },
+                {
+                  title: { kind: "MESSAGE", messageId: "reminderDue.OVERDUE.label" },
+                  count: 1,
+                  rowKeys: ["a"],
+                },
               ],
             },
           },
@@ -157,8 +165,16 @@ it("routes grouped row actions by supplied identity rather than visible position
                 },
               ],
               groups: [
-                { titleId: "reminderDue.TODAY.label", count: 1, rowKeys: ["second-id"] },
-                { titleId: "reminderDue.OVERDUE.label", count: 1, rowKeys: ["first-id"] },
+                {
+                  title: { kind: "MESSAGE", messageId: "reminderDue.TODAY.label" },
+                  count: 1,
+                  rowKeys: ["second-id"],
+                },
+                {
+                  title: { kind: "MESSAGE", messageId: "reminderDue.OVERDUE.label" },
+                  count: 1,
+                  rowKeys: ["first-id"],
+                },
               ],
             },
           },

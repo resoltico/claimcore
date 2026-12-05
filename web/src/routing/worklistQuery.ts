@@ -5,10 +5,12 @@ import {
   caseSelectionMember,
   caseSelectionTextConstraints,
   isCaseListSelection,
+  isCaseSummarySelection,
   isResponseStructure,
   isRepresentable,
   type CaseListRequest,
   type CaseListSelection,
+  type CaseSummarySelection,
   type ResponseSchema,
 } from "@contracts/client";
 
@@ -38,8 +40,8 @@ export type SelectionIssue = {
   upper?: (typeof reportDateFields)[number];
   duplicateScalar?: true;
 };
-export type WorklistAdmission =
-  | { kind: "valid"; selection: WorklistQuery }
+export type WorklistAdmission<T = WorklistQuery> =
+  | { kind: "valid"; selection: T }
   | { kind: "invalid"; fragments: ReadonlyArray<SelectionFragment>; issues: SelectionIssue[] };
 
 const source = (query: string) => query.replace(/^\?/u, "");
@@ -116,25 +118,26 @@ const memberValue = (shape: ResponseSchema, group: ReadonlyArray<SelectionFragme
 };
 
 const wireMember = (key: string) => (key === "q" ? "text" : key);
-const urlMemberShape = (key: string) =>
-  key === "text" ? undefined : caseSelectionMember(wireMember(key));
+const urlMemberShape = (key: string, report: boolean) =>
+  key === "text" ? undefined : caseSelectionMember(wireMember(key), report);
 
 const admitsMember = (key: string, shape: ResponseSchema, value: string | string[]) =>
   isResponseStructure(shape, value) &&
   (key !== "q" || (typeof value === "string" && worklistSearchIssue(value) === undefined));
 
-export const admitsWorklistScalar = (key: string, value: string): boolean => {
-  const shape = urlMemberShape(key);
+export const admitsWorklistScalar = (key: string, value: string, report = false): boolean => {
+  const shape = urlMemberShape(key, report);
   return shape !== undefined && shape[0] !== "array" && admitsMember(key, shape, value);
 };
 
 const admitMembers = (
   groups: ReadonlyMap<string, SelectionFragment[]>,
   issues: SelectionIssue[],
-) => {
+  report: boolean,
+): CaseSummarySelection => {
   const fields: [string, string | string[]][] = [];
   for (const [key, group] of groups) {
-    const shape = urlMemberShape(key);
+    const shape = urlMemberShape(key, report);
     if (shape === undefined) {
       issues.push({ fragments: group });
       continue;
@@ -152,7 +155,10 @@ const admitMembers = (
   }
 
   const selection: unknown = Object.fromEntries(fields);
-  if (!isCaseListSelection(selection)) {
+  const isSelection: (value: unknown) => value is CaseSummarySelection = report
+    ? isCaseSummarySelection
+    : isCaseListSelection;
+  if (!isSelection(selection)) {
     throw new Error("Cases URL members must form the declared selection.");
   }
   return selection;
@@ -173,24 +179,31 @@ const checkRanges = (
   }
 };
 
-const normalize = (selection: WorklistQuery): WorklistQuery => ({
+const normalize = (selection: CaseSummarySelection): CaseSummarySelection => ({
   ...selection,
   ...(selection.lifecycle === undefined ? {} : { lifecycle: [...new Set(selection.lifecycle)] }),
   ...(selection.status === undefined ? {} : { status: [...new Set(selection.status)] }),
   ...(selection.progress === undefined ? {} : { progress: [...new Set(selection.progress)] }),
 });
 
-export const parseWorklistQuery = (query: string): WorklistAdmission => {
+const parseSelection = (
+  query: string,
+  report: boolean,
+): WorklistAdmission<CaseSummarySelection> => {
   const raw = source(query);
   const fragments = raw === "" ? [] : raw.split("&").map(parseFragment);
   const issues: SelectionIssue[] = [];
   const groups = groupFragments(fragments, issues);
-  const selection = admitMembers(groups, issues);
+  const selection = admitMembers(groups, issues, report);
   checkRanges(selection, groups, issues);
   return issues.length === 0
     ? { kind: "valid", selection: normalize(selection) }
     : { kind: "invalid", fragments, issues };
 };
+
+export const parseWorklistQuery = (query: string): WorklistAdmission =>
+  parseSelection(query, false);
+export const parseReportQuery = (query: string) => parseSelection(query, true);
 
 export const repairWorklistQuery = (
   fragments: ReadonlyArray<SelectionFragment>,
@@ -241,6 +254,15 @@ export const worklistPath = (query: WorklistQuery, path = "/cases"): string => {
   const suffix = params.toString();
   return suffix === "" ? path : `${path}?${suffix}`;
 };
+export const reportPath = ({ groupBy, ...filters }: CaseSummarySelection): string => {
+  const path = worklistPath(filters, "/cases/report");
+  if (groupBy === undefined) {
+    return path;
+  }
+  const group = new URLSearchParams({ groupBy });
+  return `${path}${path.includes("?") ? "&" : "?"}${group}`;
+};
+
 export const listRequest = (query: WorklistQuery, cursor: string | null): CaseListRequest => ({
   ...query,
   limit: 50,

@@ -6419,5 +6419,51 @@
   "label.workArea": {
     "text": "Work area",
     "terms": []
+  },
+  "label.rowGroupWithCount": {
+    "text": "{group} · {count}",
+    "terms": []
+  },
+  "label.count.cases.zero": {
+    "text": "{count} cases",
+    "terms": [
+      "case"
+    ],
+    "context": "Case count in a report group heading for the zero plural category."
+  },
+  "label.count.cases.one": {
+    "text": "{count} case",
+    "terms": [
+      "case"
+    ],
+    "context": "Case count in a report group heading for the one plural category."
+  },
+  "label.count.cases.two": {
+    "text": "{count} cases",
+    "terms": [
+      "case"
+    ],
+    "context": "Case count in a report group heading for the two plural category."
+  },
+  "label.count.cases.few": {
+    "text": "{count} cases",
+    "terms": [
+      "case"
+    ],
+    "context": "Case count in a report group heading for the few plural category."
+  },
+  "label.count.cases.many": {
+    "text": "{count} cases",
+    "terms": [
+      "case"
+    ],
+    "context": "Case count in a report group heading for the many plural category."
+  },
+  "label.count.cases.other": {
+    "text": "{count} cases",
+    "terms": [
+      "case"
+    ],
+    "context": "Case count in a report group heading for the other plural category."
   }
 }

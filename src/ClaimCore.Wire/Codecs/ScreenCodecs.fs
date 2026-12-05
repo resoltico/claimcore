@@ -205,16 +205,22 @@ module ScreenCodecs =
         |> build
         |> named "RegionRow"
 
+    let private sectionCountKind =
+        let subjects = ListCounts.sectionMessages |> Map.keys |> Seq.toList
+        Vocabulary.define "sectionCount" subjects id |> VocabularyCodec.create
+
     let private rowGroup =
-        (record (fun title count keys ->
+        (record (fun title count countKind keys ->
             {
-                RegionRowGroup.TitleId = title
+                RegionRowGroup.Title = title
                 Count = count
+                CountKind = countKind
                 RowKeys = keys
             })
         : Fields<RegionRowGroup, _>)
-        |> field "titleId" _.TitleId messageId
+        |> field "title" _.Title value
         |> field "count" _.Count (integer 0L SafeInteger.Maximum)
+        |> optionalField "countKind" _.CountKind sectionCountKind
         |> field "rowKeys" _.RowKeys (list 50 key)
         |> build
         |> named "RegionRowGroup"
@@ -374,18 +380,13 @@ module ScreenCodecs =
         |> fun codec -> restrict codec.Schema PresentationStructure.content codec
 
     let private regionCount =
-        let subjects = ListCounts.sectionMessages |> Map.keys |> Seq.toList
-
         (record (fun subject value ->
             {
                 RegionCount.CountKind = subject
                 Quantity = value
             })
         : Fields<RegionCount, _>)
-        |> field
-            "kind"
-            _.CountKind
-            (Vocabulary.define "sectionCount" subjects id |> VocabularyCodec.create)
+        |> field "kind" _.CountKind sectionCountKind
         |> field "value" _.Quantity (integer 0L SafeInteger.Maximum)
         |> build
         |> named "RegionCount"

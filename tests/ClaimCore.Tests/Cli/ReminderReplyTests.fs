@@ -134,8 +134,8 @@ let tests =
                         let row = List.exactlyOne table.Rows
 
                         Expect.equal
-                            group.TitleId
-                            "reminderDue.OVERDUE.label"
+                            group.Title
+                            (PresentedValue.Message "reminderDue.OVERDUE.label")
                             "The group declares timing"
 
                         Expect.equal

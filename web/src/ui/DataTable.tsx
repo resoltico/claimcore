@@ -1,8 +1,14 @@
 import { Fragment, useContext, useId, useState, type ReactNode } from "react";
-import { taskDefinitions, type RegionContent, type RegionRow } from "@contracts/client";
+import {
+  sectionCountMessages,
+  taskDefinitions,
+  type RegionContent,
+  type RegionRow,
+  type RegionRowGroup,
+} from "@contracts/client";
 import { PresentedValue } from "../components/PresentedValue";
 import { usePresentation } from "../presentation/context";
-import { renderCatalogKey } from "../presentation/messages";
+import { renderCatalogKey, renderIsolatedValues } from "../presentation/messages";
 import { actorName } from "../presentation/actorName";
 import { followLink } from "../routing/followLink";
 import { personLinkActorId } from "../routing/coreLinks";
@@ -126,6 +132,28 @@ const JoinedCell = ({
         </div>
       )}
     </>
+  );
+};
+
+const RowGroupHeading = ({ group, timeZone }: { group: RegionRowGroup; timeZone: string }) => {
+  const p = usePresentation();
+  const formattedCount = p.integer(group.count);
+  const count =
+    group.countKind === undefined
+      ? formattedCount
+      : p.text(
+          sectionCountMessages[group.countKind][
+            new Intl.PluralRules(p.language).select(group.count)
+          ],
+          { count: formattedCount },
+        );
+  return renderIsolatedValues(
+    p,
+    "label.rowGroupWithCount",
+    { group: "", count },
+    {
+      group: <PresentedValue key="group" value={group.title} timeZone={timeZone} />,
+    },
   );
 };
 
@@ -433,13 +461,10 @@ const DataGrid = ({
       />
     ) : (
       view.groups?.map((group) => (
-        <tbody key={group.titleId}>
+        <tbody key={group.rowKeys[0]}>
           <tr className="table-group">
             <th scope="rowgroup" colSpan={columnsCount}>
-              {p.text("ui.viewWithCount", {
-                view: renderCatalogKey(p, group.titleId),
-                count: p.integer(group.count),
-              })}
+              <RowGroupHeading group={group} timeZone={timeZone} />
             </th>
           </tr>
           {group.rowKeys.flatMap((key) => {

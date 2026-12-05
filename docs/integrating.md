@@ -247,6 +247,10 @@ some of its currencies. A continuation binds the requester, installation, select
 date. A change to authorized membership, facets, contributions, group keys or responsible-account
 captions refuses the continuation. Restart from the first page.
 
+HUMAN report tables place each group's title and case count in `groups` and list its currencies
+as member rows. HUMAN row groups carry a presented `title`, including message titles for reminders
+and related cases.
+
 CSV keeps one row per group and currency and a blank-currency row for groups without money.
 The `Cases in group` column gives the group's case count on each of its CSV rows. The measure
 columns that end in `Cases` count cases contributing that measure in the row's currency.

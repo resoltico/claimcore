@@ -23,7 +23,8 @@ import { NoticeView } from "../../../presentation/Message";
 import { useRequesterContext } from "../../../hooks/useRequesterContext";
 import { useSessionContext } from "../../../session/SessionContext";
 import {
-  parseWorklistQuery,
+  parseReportQuery,
+  reportPath,
   worklistPath,
   worklistSelectionInput,
   reportDateFields,
@@ -242,17 +243,24 @@ const ReportSelection = ({
   );
 };
 
-type SummaryBandProps = { filter: CaseSummarySelection; exportAvailable?: boolean };
-const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) => {
+type SummaryBandProps = {
+  filter: CaseSummarySelection;
+  change: (filter: CaseSummarySelection) => void;
+  exportAvailable?: boolean;
+};
+export const SummaryBand = ({ filter, change, exportAvailable = true }: SummaryBandProps) => {
   const p = usePresentation();
   const requester = useRequesterContext();
   const { state } = useSessionContext();
   const title = useRef<HTMLHeadingElement>(null);
   const [exportSlot, setExportSlot] = useState<HTMLSpanElement | null>(null);
-  const [groupBy, setGroupBy] = useState<CaseSummarySelection["groupBy"]>();
-  const [filters, setFilters] = useState(filter);
+  const { groupBy, ...filters } = filter;
+  const [searchFrom, setSearchFrom] = useState(filter.text);
   const [search, setSearch] = useState(filter.text ?? "");
-  const selection = { ...filters, ...(groupBy === undefined ? {} : { groupBy }) };
+  if (searchFrom !== filter.text) {
+    setSearchFrom(filter.text);
+    setSearch(filter.text ?? "");
+  }
   const grouping = queryInput(apiEndpoints.caseSummary, "input:groupBy");
   const options = [
     { value: "", label: p.text("ui.anyFilter") },
@@ -264,8 +272,8 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
   const casesPath = worklist === "/cases" ? worklistPath({ view: "ALL" }) : worklist;
 
   const changeFilters = (next: WorklistQuery) => {
-    setFilters(next);
     setSearch(next.text ?? "");
+    change(groupBy === undefined ? next : { ...next, groupBy });
   };
   return (
     <Page
@@ -305,7 +313,7 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
               options={options}
               value={groupBy ?? ""}
               onChange={(value) => {
-                setGroupBy(isTerm("caseGrouping", value) ? value : undefined);
+                change(isTerm("caseGrouping", value) ? { ...filters, groupBy: value } : filters);
               }}
             />
           }
@@ -318,10 +326,10 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
           requester?.subject.installationId,
           requester?.subject.actorId,
           state.epoch,
-          selection,
+          filter,
         ])}
         title={title}
-        selection={selection}
+        selection={filter}
         exportAvailable={exportAvailable}
         exportSlot={exportSlot}
       />
@@ -329,15 +337,11 @@ const ReportWorkspace = ({ filter, exportAvailable = true }: SummaryBandProps) =
   );
 };
 
-export const SummaryBand = (props: SummaryBandProps) => (
-  <ReportWorkspace key={JSON.stringify(props.filter)} {...props} />
-);
-
 export const CaseReport = ({ query, available }: { query: string; available: boolean }) => {
   const p = usePresentation();
   useDocumentTitle(p.text("ui.caseReport"));
   const { state } = useSessionContext();
-  const selection = useMemo(() => parseWorklistQuery(query), [query]);
+  const selection = useMemo(() => parseReportQuery(query), [query]);
   if (state.kind !== "authenticated") {
     return null;
   }
@@ -345,8 +349,11 @@ export const CaseReport = ({ query, available }: { query: string; available: boo
     <CaseSelectionRecovery key={query} admission={selection} report />
   ) : (
     <SummaryBand
-      key={`${state.epoch}:${state.token}:${query}`}
+      key={`${state.epoch}:${state.token}`}
       filter={selection.selection}
+      change={(next) => {
+        navigate(reportPath(next));
+      }}
       exportAvailable={available}
     />
   );
