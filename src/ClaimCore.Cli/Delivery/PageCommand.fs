@@ -54,6 +54,16 @@ module internal PageCommand =
             let mutable running = true
             let mutable includeHeader = true
             let mutable code = ExitCode.value ExitCode.Success
+            let tableHeaders = Dictionary<int, string>()
+
+            let showTableHeader position header =
+                let unchanged =
+                    match tableHeaders.TryGetValue position with
+                    | true, previous -> previous = header
+                    | false, _ -> false
+
+                tableHeaders[position] <- header
+                not unchanged
 
             while running && not token.IsCancellationRequested do
                 let! response = io.Exchange frame token
@@ -68,11 +78,12 @@ module internal PageCommand =
                         | Some {
                                    Outcome = HumanReadOutcome.Succeeded document
                                } ->
-                            ViewText.renderDocumentWithHeader
+                            ViewText.renderDocumentPage
                                 options
                                 includeHeader
                                 prepared.Details
                                 prepared.Rendering
+                                showTableHeader
                                 document
                             |> text
                             |> io.Output

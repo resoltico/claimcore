@@ -18,6 +18,7 @@ module internal ViewText =
         includeDetails
         options
         rendering
+        showTableHeader
         (screen: Screen)
         =
         let text = TextDescriptorValue.renderIn timeZone rendering
@@ -32,7 +33,7 @@ module internal ViewText =
                 @ sections detail.Highlights
                 @ (if includeDetails then sections detail.Sections else [])
 
-        let table (table: RegionTable) =
+        let table position (table: RegionTable) =
             let definitions =
                 table.Columns
                 |> List.mapi (fun index column ->
@@ -67,7 +68,10 @@ module internal ViewText =
             @ (table.Meter
                |> Option.map (fun meter -> message rendering meter.Description)
                |> Option.toList)
-            @ (if includeHeader && header <> "" then [ header ] else [])
+            @ (if showTableHeader position header && header <> "" then
+                   [ header ]
+               else
+                   [])
             @ (if table.Groups.IsEmpty then
                    rows table.Rows
                else
@@ -82,7 +86,7 @@ module internal ViewText =
                        @ rows selected))
             @ (if table.Meter.IsNone then sections table.Sections else [])
 
-        let render region =
+        let render position region =
             let heading =
                 if includeHeader then
                     region.TitleId
@@ -114,7 +118,7 @@ module internal ViewText =
                     && data.Meter.IsNone
                     ->
                     []
-                | RegionContent.Table data -> table data
+                | RegionContent.Table data -> table position data
                 | RegionContent.Stages data ->
                     data.Steps
                     |> List.map (fun step ->
@@ -189,16 +193,21 @@ module internal ViewText =
                 heading @ body
 
         screen.Regions
-        |> List.filter (fun region ->
-            includeDetails
-            || (region.Role <> RegionRole.Details && region.Role <> RegionRole.ViewCounts))
-        |> List.collect render
+        |> List.indexed
+        |> List.collect (fun (position, region) ->
+            if
+                includeDetails
+                || (region.Role <> RegionRole.Details && region.Role <> RegionRole.ViewCounts)
+            then
+                render position region
+            else
+                [])
 
     let renderWithDetails includeDetails options (rendering: RenderingContext) screen =
-        renderWithHeader "UTC" true true includeDetails options rendering screen
+        renderWithHeader "UTC" true true includeDetails options rendering (fun _ _ -> true) screen
 
     let renderRowsWithDetails includeDetails options (rendering: RenderingContext) screen =
-        renderWithHeader "UTC" true false includeDetails options rendering screen
+        renderWithHeader "UTC" true false includeDetails options rendering (fun _ _ -> false) screen
 
     let renderWith options (rendering: RenderingContext) screen =
         renderWithDetails false options rendering screen
@@ -218,6 +227,7 @@ module internal ViewText =
             includeDetails
             (TextTable.environment ())
             rendering
+            (fun _ _ -> true)
             screen
 
     let render (rendering: RenderingContext) screen = renderSelected false rendering screen
@@ -228,6 +238,7 @@ module internal ViewText =
         includeHeader
         includeDetails
         rendering
+        showTableHeader
         (document: HumanDocument)
         =
         let zone =
@@ -241,7 +252,15 @@ module internal ViewText =
             |> fun regions -> Screen.withRegions regions document.Screen
 
         let body =
-            renderWithHeader zone showEmpty includeHeader includeDetails options rendering screen
+            renderWithHeader
+                zone
+                showEmpty
+                includeHeader
+                includeDetails
+                options
+                rendering
+                showTableHeader
+                screen
 
         let recommendation =
             screen.Regions
@@ -327,11 +346,31 @@ module internal ViewText =
 
         body @ actions @ observation
 
-    let renderDocumentWithHeader options includeHeader includeDetails rendering document =
-        renderDocumentCore true options includeHeader includeDetails rendering document
+    let renderDocumentPage options includeHeader includeDetails rendering showTableHeader document =
+        renderDocumentCore
+            true
+            options
+            includeHeader
+            includeDetails
+            rendering
+            showTableHeader
+            document
 
     let renderActionableRefusal includeDetails rendering document =
-        renderDocumentCore false (TextTable.environment ()) true includeDetails rendering document
+        renderDocumentCore
+            false
+            (TextTable.environment ())
+            true
+            includeDetails
+            rendering
+            (fun _ _ -> true)
+            document
 
     let renderDocument includeDetails (rendering: RenderingContext) document =
-        renderDocumentWithHeader (TextTable.environment ()) true includeDetails rendering document
+        renderDocumentPage
+            (TextTable.environment ())
+            true
+            includeDetails
+            rendering
+            (fun _ _ -> true)
+            document

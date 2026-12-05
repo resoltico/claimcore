@@ -92,7 +92,7 @@ let private prepared arguments =
     Grammar.prepare (fun () -> "unused") ([ "case"; "list" ] @ arguments)
     |> CaseBuilders.accepted
 
-let private run arguments (replies: Outcome<CaseSummaryPage> list) =
+let private runAtWidth width arguments (replies: Outcome<CaseSummaryPage> list) =
     use output = new MemoryStream()
     use errors = new MemoryStream()
     let pending = prepared arguments
@@ -134,10 +134,12 @@ let private run arguments (replies: Outcome<CaseSummaryPage> list) =
         }
 
     let code =
-        PageCommand.runWith { Width = 4096; BoldHeader = false } io pending CancellationToken.None
+        PageCommand.runWith { Width = width; BoldHeader = false } io pending CancellationToken.None
         |> fun task -> task.GetAwaiter().GetResult()
 
     code, output.ToArray(), errors.ToArray(), List.ofSeq calls
+
+let private run arguments replies = runAtWidth 4096 arguments replies
 
 let private parseCsv (bytes: byte array) =
     use input = new StringReader(Encoding.UTF8.GetString bytes)
@@ -544,19 +546,31 @@ let tests =
                         State = CaseState.Active(parties "=1+1" "@insurer")
                     }
 
-                for options in [ []; [ "--format"; "json" ] ] do
-                    let code, bytes, _, _ =
-                        run options [ Outcome.Succeeded(page [ exported ] None) ]
-
-                    let rendered = Encoding.UTF8.GetString bytes
-                    Expect.equal code 0 "Exact-value output succeeds"
-
-                    for authored in [ "=1+1"; "@insurer" ] do
-                        Expect.stringContains rendered authored "Authored spelling remains"
+                let check authored rendered =
+                    for value in authored do
+                        Expect.stringContains rendered value "Authored spelling remains"
 
                         Expect.isFalse
-                            (rendered.Contains("'" + authored))
-                            "No CSV apostrophe is added")
+                            (rendered.Contains("'" + value))
+                            "No CSV apostrophe is added"
+
+                let reply = [ Outcome.Succeeded(page [ exported ] None) ]
+                let code, bytes, _, _ = run [ "--format"; "json" ] reply
+                Expect.equal code 0 "Exact-value DATA output succeeds"
+                check [ "=1+1"; "@insurer" ] (Encoding.UTF8.GetString bytes)
+
+                let tableCode, table, _, _ = run [ "--all" ] reply
+                let tableText = Encoding.UTF8.GetString table
+                Expect.equal tableCode 0 "Exact-value table output succeeds"
+                check [ "=1+1" ] tableText
+
+                Expect.isFalse
+                    (tableText.Contains "@insurer")
+                    "A detail-only insurer stays out of the table"
+
+                let recordCode, records, _, _ = runAtWidth 60 [ "--all" ] reply
+                Expect.equal recordCode 0 "Exact-value records succeed"
+                check [ "=1+1"; "@insurer" ] (Encoding.UTF8.GetString records))
             testCase
                 "CSV is independently parseable with wire headers quoting and erased disclosure"
                 (fun () ->
@@ -843,7 +857,11 @@ let tests =
                 Expect.equal
                     (lines
                      |> Array.filter (fun line ->
-                         line.Contains("Case facts changed", StringComparison.Ordinal))
+                         line.StartsWith("Case reference  ", StringComparison.Ordinal)
+                         && line.Contains(
+                             "Policy number and insurer claim reference",
+                             StringComparison.Ordinal
+                         ))
                      |> Array.length)
                     1
                     "One header across all pages"
@@ -864,6 +882,50 @@ let tests =
                      |> Array.length)
                     2
                     "Each page has one observation footer from its basis")
+            testCase
+                "text traversal restores the heading when a later page fits in a table"
+                (fun () ->
+                    let widePolicy = Identifier.parse (String('P', 80)) |> CaseBuilders.accepted
+                    let first = row "CC-4SYK-Q0D9-VKCK-FWXM-34"
+                    let second = row "CC-GHT7-VKC3-3HRK-283T-94"
+
+                    let records =
+                        { first with
+                            State =
+                                CaseState.Active
+                                    { facts with
+                                        PolicyNumber = Some widePolicy
+                                    }
+                        }
+
+                    let code, bytes, _, _ =
+                        runAtWidth
+                            180
+                            [ "--all" ]
+                            [
+                                Outcome.Succeeded(page [ records ] (Some "next"))
+                                Outcome.Succeeded(page [ second ] None)
+                            ]
+
+                    Expect.equal code 0 "Text traversal succeeds across layouts"
+                    let text = Encoding.UTF8.GetString bytes
+
+                    Expect.stringContains
+                        text
+                        (String('P', 80))
+                        "The first page shows the whole identifier as a record"
+
+                    let headings =
+                        text.Split '\n'
+                        |> Array.filter (fun line ->
+                            line.StartsWith("Case reference  ", StringComparison.Ordinal))
+
+                    Expect.equal headings.Length 1 "The later table has a heading of its own"
+
+                    Expect.stringContains
+                        headings[0]
+                        "Policy number and insurer claim reference"
+                        "The complete heading applies to the later row")
             testCase "only declared paged readers accept CSV and all options" (fun () ->
                 for args in
                     [
