@@ -1,0 +1,12 @@
+@layer components {
+  .money-value {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .money-value > span {
+    white-space: nowrap;
+  }
+}

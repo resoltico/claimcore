@@ -40,7 +40,7 @@ at the inline edge, and rows with a menu reserve room for it at the inline end o
 A recommendation sits below the values and the stack.
 
 Text and Cases table references use the workspace font. Other identifiers use the mono font at
-the surrounding size. Identifiers wrap first at separators when they wrap. Amounts break between digit groups or before the currency. A word can split when it
+the surrounding size. Identifiers wrap first at separators when they wrap. Amounts stay on one line when there is room. At smaller sizes they wrap between digit groups and keep the currency with the final group. A word can split when it
 exceeds the width available to it. The browser matrix exercises maximum accepted values in the
 [limits fixture](../web/e2e/design-matrix-fixtures.ts) at each layout boundary. Row controls stay
 inside the list at every supported width. Text stays complete on screen. The phone app bar's

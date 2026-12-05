@@ -1,3 +1,5 @@
+import { PresentedValue } from "../../components/PresentedValue";
+import { renderIsolatedValues } from "../../presentation/messages";
 import { guardedDeparture } from "../../routing/navigation";
 import { ChoiceControl } from "../../ui/TextField";
 import { Select } from "../../ui/Select";
@@ -134,10 +136,20 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
           }}
         />
         <p className="settings-preview">
-          {p.text("ui.formatPreview", {
-            date: p.date("2026-11-04"),
-            amount: p.money("1234.50", "EUR"),
-          })}
+          {renderIsolatedValues(
+            p,
+            "ui.formatPreview",
+            { date: p.date("2026-11-04"), amount: p.money("1234.50", "EUR") },
+            {
+              amount: (
+                <PresentedValue
+                  key="amount"
+                  value={{ kind: "MONEY", amount: "1234.50", currency: "EUR", displayScale: 2 }}
+                  timeZone="UTC"
+                />
+              ),
+            },
+          )}
         </p>
       </Section>
       <Section id={`${id}-appearance`} title={p.text("ui.appearance")}>

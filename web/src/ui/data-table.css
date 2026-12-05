@@ -203,11 +203,6 @@
     --value-measure: var(--measure-person);
   }
 
-  .data-table-value:is([data-kind="MONEY"], [data-kind="MONEY_TOTAL"]) {
-    --value-measure: var(--measure-money);
-    overflow-wrap: normal;
-  }
-
   .data-table-value:is([data-kind="STATE"], [data-kind="CODE"], [data-kind="CODES"]) {
     --value-measure: var(--measure-chips);
   }
