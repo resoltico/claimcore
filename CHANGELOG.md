@@ -4,8 +4,8 @@
 
 - Update `case.summary` DATA clients to read `groups` and nested currency totals. Report CSV calls its group count `Cases in group`. Regenerate API clients.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
-- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Declared and read-time overages get a bounded drain before HTTP 413.
-- Early admission refusals for declared oversized requests tell HTTP/1 clients to close the connection without spending the authenticated drain budget.
+- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Admitted overages get a bounded drain before HTTP 413.
+- Early HTTP/1 refusals signal connection closure when the declared length exceeds the active transport cap, including uploads refused before intake.
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Amounts and exact totals admit at most three decimal places. Attachment digests must use lowercase hexadecimal.
 - Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together for typed host failures and exact paths and headers. Omit the representation header on binary reads and CSV.

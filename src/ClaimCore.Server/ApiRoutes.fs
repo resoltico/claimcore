@@ -267,13 +267,7 @@ module internal ApiRoutes =
                     do! HttpBody.drainOversizedRequest context
                     return Error GateFailure.BodyTooLarge
                 | Ok(principal, false) -> return Ok principal
-                | Error failure ->
-                    // A declared overage can make Kestrel retire the connection after the
-                    // response. Tell the client before it returns the socket to its pool.
-                    if HttpBody.declaredOverLimit maximumBytes context then
-                        HttpBody.closeHttp1 context
-
-                    return Error failure
+                | Error failure -> return Error failure
         }
 
     let internal admit (configuration: WebConfiguration) context =
