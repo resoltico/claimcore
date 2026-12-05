@@ -858,7 +858,11 @@ let private maximumKestrelFrame () =
             options.Listen(
                 IPAddress.Loopback,
                 0,
-                fun listen -> listen.UseHttps certificate |> ignore
+                fun listen ->
+                    listen.Protocols <-
+                        Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2
+
+                    listen.UseHttps certificate |> ignore
             ))
         |> ignore
 
@@ -905,6 +909,13 @@ let private maximumKestrelFrame () =
         builder.Services.AddSingleton<IAuthenticationService>(authentication) |> ignore
         let stub = HandlerStub.Stub()
         use application = builder.Build()
+
+        application.Use(
+            Func<HttpContext, RequestDelegate, Task>(fun context next ->
+                context.Response.Headers["Test-Connection"] <- context.Connection.Id
+                next.Invoke context)
+        )
+        |> ignore
 
         let invoke
             (principal: PrincipalKey)
@@ -962,19 +973,21 @@ let private maximumKestrelFrame () =
             let digest = "394c345f0b0c63ee652627a62eed069244d35c4d5134e4f07d4eabb51afda47e"
             let partHeader = file ""
 
-            let prefix declared =
+            let prefix declared digest =
                 manifest (uploadManifest declared digest)
                 + partHeader.Substring(0, partHeader.Length - 2)
                 |> Encoding.ASCII.GetBytes
 
             let suffix = Encoding.ASCII.GetBytes("\r\n" + final)
 
-            let frame declared length =
-                let start = prefix declared
+            let frameWithDigest declared length digest =
+                let start = prefix declared digest
                 let bytes = Array.zeroCreate<byte>(start.Length + length + suffix.Length)
                 start.CopyTo(bytes, 0)
                 suffix.CopyTo(bytes, start.Length + length)
                 bytes
+
+            let frame declared length = frameWithDigest declared length digest
 
             use deadline = new CancellationTokenSource(TimeSpan.FromSeconds 25.)
 
@@ -1020,6 +1033,111 @@ let private maximumKestrelFrame () =
             Expect.equal (failure.GetProperty("code").GetString()) "BODY_TOO_LARGE" "Typed refusal"
             Expect.equal (failure.GetProperty("phase").GetString()) "NOT_STARTED" "No dispatch"
 
+            let earlyRefusal
+                version
+                ((path: string), size, headers: (string * string) list)
+                (status, code, close)
+                =
+                task {
+                    use request = new HttpRequestMessage(HttpMethod.Post, path)
+                    request.Version <- version
+                    request.VersionPolicy <- HttpVersionPolicy.RequestVersionExact
+                    request.Headers.ExpectContinue <- Nullable true
+                    use body = new ByteArrayContent(Array.zeroCreate size)
+
+                    body.Headers.ContentType <-
+                        MediaTypeHeaderValue.Parse(
+                            if path = "/api/case.list" then
+                                "application/json"
+                            else
+                                $"multipart/form-data; boundary={boundary}"
+                        )
+
+                    request.Content <- body
+
+                    for name, value in headers do
+                        request.Headers.Add(name, value)
+
+                    use! response = client.SendAsync(request, deadline.Token)
+                    let! reply = response.Content.ReadAsByteArrayAsync deadline.Token
+                    use json = JsonDocument.Parse reply
+                    let failure = json.RootElement.GetProperty("hostFailure")
+
+                    Expect.equal response.Version version "Expected HTTP version"
+                    Expect.equal (int response.StatusCode) status "Original refusal status"
+
+                    Expect.equal
+                        (failure.GetProperty("code").GetString())
+                        code
+                        "Original refusal code"
+
+                    Expect.equal
+                        (failure.GetProperty("phase").GetString())
+                        "NOT_STARTED"
+                        "No dispatch"
+
+                    Expect.equal
+                        response.Headers.ConnectionClose
+                        close
+                        "Connection close follows the active transport cap and HTTP version"
+
+                    return response.Headers.GetValues("Test-Connection") |> Seq.exactlyOne
+                }
+
+            let upload = "/api/attachment.upload"
+
+            let uploadHeaders =
+                [
+                    "ClaimCore-Contract", ContractIdentity.value
+                    "ClaimCore-Installation", HandlerStub.operationId.ToString("D")
+                ]
+
+            let wrongInstallation =
+                [
+                    "Authorization", "Bearer synthetic-kestrel"
+                    "ClaimCore-Contract", ContractIdentity.value
+                    "ClaimCore-Installation", "20000000-0000-4000-8000-000000000001"
+                ]
+
+            let http11 = HttpVersion.Version11
+            let http2 = HttpVersion.Version20
+            let close = Nullable true
+            let noClose = Nullable<bool>()
+
+            let! _ =
+                earlyRefusal http11 ("/api/case.list", 70_000, []) (401, "SESSION_REJECTED", close)
+
+            let! _ =
+                earlyRefusal
+                    http11
+                    (upload, 65_536, uploadHeaders)
+                    (401, "SESSION_REJECTED", noClose)
+
+            let! _ =
+                earlyRefusal http11 (upload, 70_000, uploadHeaders) (401, "SESSION_REJECTED", close)
+
+            let! _ = earlyRefusal http11 (upload, 70_000, []) (409, "CONTRACT_MISMATCH", close)
+
+            let! _ =
+                earlyRefusal
+                    http11
+                    (upload, 70_000, wrongInstallation)
+                    (409, "INSTALLATION_MISMATCH", close)
+
+            let! refusedHttp2 =
+                earlyRefusal
+                    http2
+                    (upload, 70_000, uploadHeaders)
+                    (401, "SESSION_REJECTED", noClose)
+
+            let! nextHttp2 =
+                earlyRefusal http2 (upload, 16, uploadHeaders) (401, "SESSION_REJECTED", noClose)
+
+            Expect.equal
+                nextHttp2
+                refusedHttp2
+                "The refused HTTP/2 stream leaves its connection usable"
+
             use chunked = new HttpRequestMessage(HttpMethod.Post, "/api/case.list")
             chunked.Headers.Add("Authorization", "Bearer synthetic-kestrel")
             chunked.Headers.TransferEncodingChunked <- Nullable true
@@ -1058,6 +1176,28 @@ let private maximumKestrelFrame () =
 
             let stream declared length =
                 new StreamContent(new DeferredBody(Task.CompletedTask, frame declared length))
+
+            let declaredUpload =
+                frameWithDigest
+                    "70000"
+                    70_000
+                    "f51b279903037b37ea1828a1021499995718d38016cad6c0da30962a41be052f"
+
+            let! declaredStatus, declaredReply = send (new ByteArrayContent(declaredUpload)) true
+
+            Expect.equal
+                declaredStatus
+                503
+                "Authorized declared upload passes the initial transport cap"
+
+            match
+                Codec.decode Limits.MaximumResponseBytes Api.operationExecute.Output declaredReply
+            with
+            | Ok(RepresentationReply.Data {
+                                              Outcome = ExecuteResult.Failed CoreFault.StoreUnavailable
+                                          }) -> ()
+            | _ ->
+                failtest "A declared upload above the initial transport cap reaches the application"
 
             let! accepted, acceptedBody = send (stream "26214400" expectedFileLength) false
 

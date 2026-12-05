@@ -28,6 +28,7 @@ module internal RouteSupport =
 
     let private failure context reason =
         HttpHeaders.noStore context
+        HttpBody.closeIfDeclaredOverTransportLimit context
 
         if reason = HostFailureReason.RateLimited then
             context.Response.Headers.RetryAfter <- "1"

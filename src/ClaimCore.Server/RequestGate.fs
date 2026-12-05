@@ -154,11 +154,7 @@ module RequestGate =
             Error GateFailure.FetchMetadataRejected
         elif not (identityEncoding context) || not (acceptsMedia context) then
             Error GateFailure.UnsupportedMediaType
-        elif
-            context.Request.ContentLength
-            |> Option.ofNullable
-            |> Option.exists (fun length -> length > int64 maximumBytes)
-        then
+        elif HttpBody.declaredOverLimit (int64 maximumBytes) context then
             Error GateFailure.BodyTooLarge
         else
             Ok()
@@ -182,11 +178,7 @@ module RequestGate =
             Error GateFailure.OriginRejected
         elif not (identityEncoding context) || not (acceptsMedia context) then
             Error GateFailure.UnsupportedMediaType
-        elif
-            context.Request.ContentLength
-            |> Option.ofNullable
-            |> Option.exists (fun length -> length > int64 maximumBytes)
-        then
+        elif HttpBody.declaredOverLimit (int64 maximumBytes) context then
             Error GateFailure.BodyTooLarge
         else
             Ok()

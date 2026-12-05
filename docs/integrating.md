@@ -56,13 +56,17 @@ Browser sign-out reports an unconfirmed outcome separately and can be retried lo
 The OpenAPI extension `x-claimcore-json-profile` is part of the API identity. It defines the
 65,536-byte request cap (including upload manifests), the 4,194,304-byte JSON reply cap, and the
 JSON byte profile used by generated TypeScript consumers. The limits include whitespace. An
-otherwise valid body at the cap is admitted. An oversized request returns typed HTTP 413,
-including when the host detects the overage during a read. For an authenticated, admitted request
-the host discards up to 1 MiB or 2 seconds of body data, whichever comes first, before replying.
-The same bound applies to declared and read-time overages. HTTP/1 replies close the connection. A client still sending beyond that budget
-may lose the reply. Host shutdown during a body read returns `503 RUNTIME_STOPPING` with
-`NOT_STARTED` while the reply connection remains available. An oversized reply cannot settle the
-request.
+otherwise valid body at the cap is admitted. For an authenticated request that passes the other
+admission checks, the host handles both declared and read-time overages with typed HTTP 413
+`BODY_TOO_LARGE` and `NOT_STARTED`. It discards up to 1 MiB or 2 seconds of body data, whichever
+comes first, before replying. HTTP/1 replies close the connection. A client still sending beyond
+the drain budget may lose the reply.
+
+An earlier refusal keeps its own status, code and execution phase and skips the authenticated
+drain. If the declared length exceeds the transport cap active at the refusal, an HTTP/1 reply
+sends `Connection: close`. This includes an upload refused before the larger multipart cap takes
+effect. Host shutdown during a body read returns `503 RUNTIME_STOPPING` with `NOT_STARTED` while the
+reply connection remains available. An oversized reply cannot settle the request.
 
 Send an uncompressed request. Any `Content-Encoding` other than `identity` returns HTTP 415.
 Send one UTF-8 JSON document with no leading BOM. Objects and arrays count toward the 32-container

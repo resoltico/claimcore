@@ -21,6 +21,28 @@ type BodyProblem =
 
 /// HTTP allocation and transport failure handling; pure payload decoding belongs to Wire.
 module HttpBody =
+    let internal declaredOverLimit (maximum: int64) (context: HttpContext) =
+        context.Request.ContentLength
+        |> Option.ofNullable
+        |> Option.exists (fun length -> length > maximum)
+
+    let private closeHttp1 (context: HttpContext) =
+        if
+            HttpProtocol.IsHttp10 context.Request.Protocol
+            || HttpProtocol.IsHttp11 context.Request.Protocol
+        then
+            context.Response.Headers.Connection <- "close"
+
+    let internal closeIfDeclaredOverTransportLimit (context: HttpContext) =
+        let activeLimit =
+            context.Features.Get<IHttpMaxRequestBodySizeFeature>()
+            |> Option.ofObj
+            |> Option.bind (fun feature -> Option.ofNullable feature.MaxRequestBodySize)
+
+        // Kestrel may retire the connection after an early reply, before the client sees EOF.
+        if activeLimit |> Option.exists (fun maximum -> declaredOverLimit maximum context) then
+            closeHttp1 context
+
     let internal setTransportLimit maximum (context: HttpContext) =
         match context.Features.Get<IHttpMaxRequestBodySizeFeature>() |> Option.ofObj with
         | Some feature when not feature.IsReadOnly ->
@@ -93,11 +115,7 @@ module HttpBody =
     /// Read only enough of an authenticated, already refused request to let its client see the reply.
     let drainOversizedRequest (context: HttpContext) =
         task {
-            if
-                HttpProtocol.IsHttp10 context.Request.Protocol
-                || HttpProtocol.IsHttp11 context.Request.Protocol
-            then
-                context.Response.Headers.Connection <- "close"
+            closeHttp1 context
 
             let declared = context.Request.ContentLength
 
