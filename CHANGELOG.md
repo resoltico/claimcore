@@ -21,7 +21,8 @@
 - An editor link opened while the sign-in landing page is loading keeps its destination.
 - The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
 - Vocabulary checks refuse short stems in alphabetic scripts and require the complete term when it has fewer than four letters.
-- Cases keeps ordinary amounts and currencies on one line at desktop width. Case report links back through a breadcrumb, and case groups and draft notices have more space.
+- Desktop pages share a sidebar width and gutter. Cases adapts its columns to the table width, keeps ordinary amounts together, and uses the same padding on every edge of the case header.
+- Case report links back through a breadcrumb, and case groups and draft notices have more space.
 - Arabic amount entry accepts unambiguous ASCII decimal and grouping separators.
 - Server version JSON has one shape, bare probe reports usage, and an expected maintenance conflict emits no storage failure log.
 - Open case forms keep drafts through refreshes, offer conflict review, and restore masked drafts after case-scoped access returns.

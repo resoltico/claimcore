@@ -215,7 +215,6 @@ const WorklistResults = ({
       {page.items.length === 0 && exact === null ? null : (
         <ResultPages
           showTableSections={false}
-          stackedPrimaryColumn="claimants"
           views={page.views}
           roles={["RESULTS"]}
           actionPresentation={(action) => {

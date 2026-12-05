@@ -59,6 +59,11 @@ it.each([
   ['@layer components { [data-code="CLOSED"] { display: grid } }', "domain identity selector"],
   ['@layer components { [data-headline="CLOSED"] { display: grid } }', "domain identity selector"],
   ['@layer components { [data-act="case.open"] { display: grid } }', "domain identity selector"],
+  [
+    "@layer components { .worklist th[data-column-heading='policyNumber'] { display: block } }",
+    "column key selector",
+  ],
+  ["@layer components { .worklist td { letter-spacing: -0.02em } }", "negative letter spacing"],
 ])("rejects an independent design-policy violation: %s", (input, reason) => {
   expect(inspect(input)).toContain(reason);
 });

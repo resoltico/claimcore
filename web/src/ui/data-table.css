@@ -50,7 +50,7 @@
     background: var(--bg-sunken);
   }
 
-  .worklist .data-table td[data-column="responsible"] .actor-identity > bdi {
+  .worklist .data-table-value[data-kind="ACTOR"] .actor-identity > bdi {
     overflow-wrap: normal;
     word-break: normal;
   }
@@ -92,6 +92,98 @@
 
   .data-table-value:is([data-kind="REFERENCE"], [data-kind="IDENTIFIER"]) {
     --value-measure: var(--measure-identifier);
+  }
+
+  @container data-table (width >= 50rem) {
+    .worklist .data-table td {
+      --worklist-text-measure: min(var(--measure-text), 11cqi);
+      font-size: var(--text-xs);
+    }
+
+    .worklist .data-table-value:is([data-kind="REFERENCE"], [data-kind="IDENTIFIER"]) {
+      --value-measure: none;
+    }
+
+    .worklist .data-table-value[data-kind="REFERENCE"] {
+      white-space: nowrap;
+    }
+
+    .worklist
+      .data-table-value:is([data-kind="REFERENCE"], [data-kind="IDENTIFIER"])
+      .identifier-value {
+      font-family: inherit;
+    }
+
+    .worklist .data-table-value[data-kind="TEXT"] {
+      --value-measure: var(--worklist-text-measure);
+    }
+
+    .worklist .data-table .chip {
+      --chip-padding-inline: var(--space-1);
+    }
+
+    .worklist .data-table-cell:has(> .data-table-value[data-kind="STATE"]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--space-2);
+    }
+
+    .worklist .data-table-cell > .data-table-value[data-kind="STATE"] {
+      flex-basis: 100%;
+    }
+  }
+
+  @container data-table (50rem <= width < 74rem) {
+    .worklist .data-table-stack {
+      margin-block-start: 0;
+    }
+  }
+
+  @container data-table (width >= 59rem) {
+    .worklist .data-table [data-money] {
+      inline-size: var(--measure-money);
+      min-inline-size: var(--measure-money);
+    }
+
+    .worklist .data-table table {
+      --person-avatar-size: var(--space-5);
+      --actor-identity-gap: var(--space-1);
+    }
+
+    .worklist .data-table .chip-list[data-condensed] {
+      --worklist-chip-measure: min(var(--measure-chips), 29cqi);
+      inline-size: max-content;
+      max-inline-size: var(--worklist-chip-measure);
+    }
+  }
+
+  @container data-table (59rem <= width < 64rem) {
+    .worklist .data-table td {
+      --worklist-text-measure: min(var(--measure-text), 17cqi);
+      line-height: var(--size-chip);
+    }
+
+    .worklist .data-table td:has(.data-table-value[data-kind="ACTOR"]) {
+      --worklist-actor-width: min(var(--measure-person), 14cqi);
+      inline-size: var(--worklist-actor-width);
+    }
+
+    .worklist
+      .data-table
+      td:has(
+        .data-table-value[data-kind="IDENTIFIER"] + .data-table-value[data-kind="IDENTIFIER"]
+      ) {
+      --paired-identifier-width: min(var(--measure-identifier), 13cqi);
+      inline-size: var(--paired-identifier-width);
+    }
+  }
+
+  @container data-table (64rem <= width < 74rem) {
+    .worklist .data-table table {
+      --secondary-cell-display: none;
+      --stack-display: block;
+    }
   }
 
   .data-table-value .short-identifier {
@@ -174,10 +266,6 @@
     grid-template-columns: fit-content(45%) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--space-1);
-  }
-
-  .data-table-stack > [data-stacked-primary] {
-    display: none;
   }
 
   .data-table-stack dt::after {

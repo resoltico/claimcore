@@ -144,26 +144,20 @@ const SecondaryCells = ({
   row,
   columns,
   timeZone,
-  stackedPrimaryColumn,
 }: {
   row: RegionRow;
   columns: ReadonlyArray<Column>;
   timeZone: string;
-  stackedPrimaryColumn?: string | undefined;
 }) => {
   const p = usePresentation();
   return (
     <dl className="data-table-stack">
       {columns
-        .filter(({ key, prominence }) => prominence === "SECONDARY" || key === stackedPrimaryColumn)
+        .filter(({ prominence }) => prominence === "SECONDARY")
         .map((column) => {
           const value = row.values[column.index];
           return value === undefined || value.kind === "ABSENT" ? null : (
-            <div
-              key={column.key}
-              data-stacked-column={column.key}
-              data-stacked-primary={column.prominence === "PRIMARY" || undefined}
-            >
+            <div key={column.key} data-stacked-column={column.key}>
               <dt>{renderCatalogKey(p, column.labelId)}</dt>
               <dd>
                 <JoinedCell column={column} row={row} value={value} timeZone={timeZone} />
@@ -336,12 +330,7 @@ const DataRow = ({
               />
             </div>
             {position === firstPrimary ? (
-              <SecondaryCells
-                row={row}
-                columns={columns}
-                timeZone={timeZone}
-                stackedPrimaryColumn={interaction.stackedPrimaryColumn}
-              />
+              <SecondaryCells row={row} columns={columns} timeZone={timeZone} />
             ) : null}
           </td>
         );

@@ -22,7 +22,8 @@
     --toolbar-filter-min: 16rem;
     --toolbar-filter-max: 28rem;
     --dialog-overlay-top: var(--space-4);
-    --case-header-gutter: var(--space-5);
+    --case-header-gutter: var(--space-3);
+    --case-page-top: var(--space-3);
     --control-target: var(--size-control);
     --compact-target: var(--size-control-compact);
     --dialog-width: var(--width-operation-dialog);
@@ -219,21 +220,16 @@
     font-size: var(--text-sm);
   }
 
-  .workspace-main:has(.summary-band.page) {
-    padding-block-start: var(--space-3);
-  }
-
-  .workspace-main:has(.case-detail) {
-    padding-block-start: var(--space-3);
-
-    @media (width >= 40rem) {
-      padding-block-start: var(--space-2);
-    }
-  }
-
   .workspace-main {
     min-inline-size: 0;
     padding: var(--space-main-top) var(--gutter) var(--space-6);
+  }
+
+  @media (width >= 40rem) {
+    .case-detail {
+      --case-page-top: var(--space-1);
+      --case-card-outset: calc(var(--case-header-gutter) + var(--border-width));
+    }
   }
 
   @media (40rem <= width < 64rem) {
@@ -371,98 +367,6 @@
 }
 
 @layer layout {
-  @media (min-width: 80rem) {
-    .workspace-shell:has(.worklist) {
-      grid-template-columns:
-        clamp(
-          calc(var(--size-sidebar) - var(--space-3)),
-          calc(100% - 64rem - 2 * var(--space-2)),
-          var(--size-sidebar)
-        )
-        minmax(0, 1fr);
-    }
-
-    .workspace-main:has(.worklist) {
-      --gutter: var(--space-2);
-    }
-
-    .worklist .data-table table {
-      --secondary-cell-display: table-cell;
-      --stack-display: none;
-      --measure-text: 12rem;
-    }
-
-    .worklist .data-table td {
-      font-size: var(--text-xs);
-    }
-
-    .worklist .data-table .chip {
-      --chip-padding-inline: var(--space-1);
-    }
-
-    .worklist .data-table td[data-column="headline"]:has(.chip-list[data-condensed]) {
-      inline-size: 25%;
-    }
-
-    .worklist .data-table .chip-list[data-condensed] {
-      --space-chip-list: var(--space-1);
-    }
-
-    .worklist .data-table .chip-list[data-condensed] .chip {
-      --chip-padding-inline: calc(var(--space-1) / 2);
-      --chip-white-space: nowrap;
-    }
-
-    .worklist .data-table .actor-identity {
-      --actor-identity-gap: var(--space-1);
-    }
-
-    .worklist .data-table .actor-identity .person-avatar {
-      --person-avatar-size: var(--space-5);
-    }
-
-    .worklist .data-table td[data-column="caseReference"] .identifier-value {
-      white-space: nowrap;
-    }
-
-    .worklist .data-table td:is([data-column="policyNumber"], [data-column="caseReference"]) {
-      --measure-identifier: none;
-    }
-
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
-      inline-size: 15%;
-    }
-
-    .worklist .data-table td[data-column="claimants"] {
-      --measure-text: 6rem;
-    }
-
-    .worklist .data-table td[data-column="nextReminder"] {
-      --measure-text: 8rem;
-    }
-  }
-
-  @media (min-width: 90rem) {
-    .workspace-shell {
-      grid-template-columns: calc(var(--size-sidebar) - var(--space-7)) minmax(0, 1fr);
-    }
-
-    .workspace-shell:has(.worklist) {
-      grid-template-columns: calc(var(--size-sidebar) - var(--space-7) - var(--space-3)) minmax(
-          0,
-          1fr
-        );
-    }
-
-    .workspace-main:has(.worklist) {
-      --gutter: var(--space-2);
-    }
-
-    .workspace-sidebar .shell-business-date {
-      white-space: normal;
-    }
-  }
-
   @container data-table (width >= 64rem) {
     .data-table table {
       --table-layout: wide;
@@ -484,75 +388,6 @@
 
     .data-table .actor-identity .person-avatar {
       --person-avatar-size: var(--space-5);
-    }
-  }
-
-  @container data-table (width >= 64rem) {
-    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
-      inline-size: 28%;
-      --measure-chips: 22rem;
-    }
-  }
-
-  @container data-table (width >= 69rem) {
-    /* Prefer one line for chip groups while retaining their measure and the table's minimum widths. */
-    .data-table
-      td:has(
-        .data-table-value:is([data-kind="STATE"], [data-kind="CODES"]) .chip-list > :nth-child(2)
-      ) {
-      inline-size: 31%;
-      --measure-chips: 22rem;
-    }
-
-    /* Keep room for both external references and the reminder, even beside a multi-chip status. */
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
-      inline-size: 20%;
-    }
-
-    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
-      inline-size: 9%;
-    }
-
-    .worklist
-      .data-table
-      table:not(:has(td[data-column="headline"] .chip-list > :nth-child(3)))
-      :is(td, th)[data-column="nextReminder"] {
-      inline-size: 12%;
-      --measure-text: 9rem;
-    }
-
-    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(2)) {
-      inline-size: 16%;
-    }
-
-    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
-      inline-size: 29.5%;
-    }
-
-    .worklist .data-table td[data-column="headline"] .chip {
-      --chip-padding-inline: calc(var(--space-1) / 2);
-    }
-
-    .worklist .data-table td[data-column="headline"] .chip-list:has(> :nth-child(3)) {
-      min-inline-size: min(20rem, 27.5cqi);
-    }
-  }
-
-  @container data-table (width >= 73rem) {
-    .worklist .data-table :is(td, th)[data-column="policyNumber"] {
-      inline-size: 22%;
-    }
-
-    .worklist .data-table :is(td, th)[data-column="nextReminder"] {
-      inline-size: 10%;
-    }
-
-    .worklist .data-table td[data-column="headline"]:has(.chip-list > :nth-child(3)) {
-      inline-size: 25%;
-
-      .chip-list:has(> :nth-child(3)) {
-        min-inline-size: 18.75rem;
-      }
     }
   }
 
@@ -617,6 +452,12 @@
       flex: 0 1 auto;
       max-inline-size: 100%;
       text-align: start;
+    }
+
+    .data-table
+      td[data-prominence="PRIMARY"]
+      > .data-table-cell:has(> .data-table-value + .data-table-value) {
+      flex-basis: 100%;
     }
 
     .data-table .data-table-value {
@@ -707,132 +548,5 @@
   :is(.workspace-main, .workspace-sidebar, [role="dialog"])
     :where(ul, ol):not(:is([data-kind="NARRATIVE"], .note-text) *) {
     list-style: none;
-  }
-}
-
-@layer views {
-  @media (min-width: 80rem) {
-    .worklist .data-table th[data-money] {
-      inline-size: var(--measure-money);
-    }
-
-    @container data-table (width >= 64rem) {
-      .worklist .data-table [data-money] {
-        min-inline-size: var(--measure-money);
-      }
-    }
-
-    @container data-table (width < 73rem) {
-      .worklist .data-table table {
-        table-layout: fixed;
-
-        th[data-column-heading="caseReference"] {
-          inline-size: 13rem;
-        }
-
-        th[data-column-heading="headline"] {
-          inline-size: 15.125rem;
-        }
-
-        th[data-column-heading="policyNumber"] {
-          inline-size: 8.125rem;
-        }
-
-        th[data-column-heading="responsible"] {
-          inline-size: 6rem;
-        }
-
-        th:not([data-column-heading]) {
-          inline-size: calc(var(--compact-target) + var(--space-3));
-        }
-
-        th[data-column-heading="claimants"],
-        td[data-column="claimants"],
-        .data-table-stack > :not([data-stacked-column="claimants"]) {
-          display: none;
-        }
-
-        .data-table-stack {
-          --stack-display: block;
-          margin: 0;
-        }
-
-        .data-table-stack > [data-stacked-column="claimants"] {
-          display: grid;
-        }
-
-        td[data-column="policyNumber"] .identifier-value {
-          font-family: inherit;
-        }
-
-        td[data-column="nextReminder"] {
-          --measure-text: none;
-        }
-
-        td[data-column="responsible"] .person-avatar {
-          display: none;
-        }
-
-        .chip-list[data-condensed] {
-          --space-chip-list: calc(var(--space-1) / 2);
-        }
-
-        .chip-list[data-condensed] .chip {
-          --chip-padding-inline: calc(var(--space-1) / 4);
-        }
-      }
-    }
-
-    @container data-table (width < 64rem) {
-      .worklist .data-table table {
-        th[data-column-heading="policyNumber"] {
-          inline-size: 8rem;
-        }
-
-        td[data-column="caseReference"] .identifier-value {
-          letter-spacing: -0.025em;
-        }
-
-        th[data-column-heading="responsible"] {
-          inline-size: 6.5rem;
-        }
-
-        td[data-column="nextReminder"] .data-table-value[data-kind="TEXT"]:dir(ltr) {
-          letter-spacing: -0.03em;
-        }
-
-        .chip-list[data-condensed]:dir(ltr) {
-          --space-chip-list: var(--border-width);
-
-          .chip {
-            letter-spacing: -0.03em;
-          }
-        }
-      }
-    }
-
-    @container data-table (64rem <= width < 73rem) {
-      .worklist .data-table table {
-        th[data-column-heading="caseReference"] {
-          inline-size: 13.5rem;
-        }
-
-        th[data-column-heading="headline"] {
-          inline-size: 12rem;
-        }
-
-        th[data-column-heading="policyNumber"] {
-          inline-size: 14rem;
-        }
-
-        th[data-column-heading="nextReminder"] {
-          inline-size: auto;
-        }
-
-        td[data-column="headline"] .chip-list {
-          min-inline-size: 0;
-        }
-      }
-    }
   }
 }

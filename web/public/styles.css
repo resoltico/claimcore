@@ -500,7 +500,6 @@
     font-size: var(--text-2xl);
     line-height: var(--line-heading);
     font-weight: 720;
-    letter-spacing: -0.025em;
     font-size: var(--text-heading);
   }
   h2 {
