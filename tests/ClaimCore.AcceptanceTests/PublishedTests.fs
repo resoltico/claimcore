@@ -779,6 +779,9 @@ let receiptContentGuards = ReceiptObservations.contentGuards
 let nativeOutput = CliNativeOutput.publishedOutput
 
 [<Tests>]
+let nativeTableLayout = CliNativeOutput.publishedTableLayout
+
+[<Tests>]
 let publishedServerCsv =
     testCaseAsync
         "published CLI uses complete and paged server CSV"

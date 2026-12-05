@@ -406,6 +406,151 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
         (row.Contains("literal\\\\u{001B}", StringComparison.Ordinal))
         "Literal escape-like strings remain distinguishable"
 
+let private tableLayout (fixture: PublishedFixture.Fixture) =
+    let policy = "TextPolicy-" + (id ()).Substring(24)
+    let insurer = "TextInsurer-4685"
+    let reminder = "Call claimant"
+    let environment = interactiveEnvironment fixture "synthetic-owner" "valid"
+
+    let execute input =
+        CliCalls.run fixture environment (frame "operation.execute" input) 0
+        |> require "ACCEPTED"
+
+    let opened =
+        execute
+            {|
+                operationId = id ()
+                task = "case.open"
+                binding =
+                    {|
+                        kind = "CASE"
+                        expectedRevision = 0
+                    |}
+                inputs =
+                    dict
+                        [
+                            "field:policyNumber", policy
+                            "field:insurerClaimReference", insurer
+                            "field:claimedAmount", "1234.56"
+                            "field:claimedCurrency", "EUR"
+                        ]
+            |}
+
+    let reference =
+        opened.GetProperty("subject").GetProperty("caseReference").GetString()
+
+    execute
+        {|
+            operationId = id ()
+            task = "reminder.create"
+            binding =
+                {|
+                    kind = "REMINDER"
+                    target =
+                        {|
+                            kind = "REFERENCE"
+                            caseReference = reference
+                        |}
+                |}
+            inputs =
+                dict [ "input:reminderAction", reminder; "input:reminderDueDate", "2026-03-19" ]
+        |}
+    |> ignore
+
+    environment["NO_COLOR"] <- "1"
+
+    let output command =
+        invoke
+            fixture
+            environment
+            [
+                "case"
+                command
+                "--text"
+                policy
+                "--format"
+                "text"
+                "--language"
+                "en"
+                "--display-locale"
+                "en-GB"
+            ]
+            Array.empty
+            0
+        |> _.StandardOutput
+        |> Encoding.UTF8.GetString
+
+    let absent (text: string) (value: string) =
+        not (text.Contains(value, StringComparison.Ordinal))
+
+    let issues =
+        [
+            for width in [ "60"; "100"; "220"; "redirected" ] do
+                if width = "redirected" then
+                    environment.Remove "COLUMNS" |> ignore
+                else
+                    environment["COLUMNS"] <- width
+
+                let report = output "summary"
+                let cases = output "list"
+
+                for label in
+                    [
+                        "Currency"
+                        "Claimed amount"
+                        "Cases with a claimed amount"
+                        "Payable amount"
+                        "Cases with a payable amount"
+                        "Net paid"
+                        "Cases with payments"
+                    ] do
+                    if absent report label then
+                        $"Summary at {width} omits {label}."
+
+                for value in
+                    [
+                        "Policy number and insurer claim reference"
+                        policy
+                        insurer
+                        reminder
+                        "19 Mar 2026"
+                    ] do
+                    if absent cases value then
+                        $"Cases at {width} omits {value}."
+
+                let lines = cases.Split('\n') |> Array.map _.Trim()
+
+                if
+                    Array.contains "Insurer claim reference" lines
+                    || Array.contains "Due date" lines
+                    || Array.contains "Action" lines
+                then
+                    $"Cases at {width} labels joined values separately."
+
+                if report.Contains(char 27) || cases.Contains(char 27) then
+                    $"Redirected output at {width} contains ANSI styling."
+        ]
+
+    Expect.equal
+        issues
+        []
+        "Every published text layout keeps secondary measures, complete labels and joined values"
+
+let publishedTableLayout =
+    testCaseAsync
+        "published CLI summary and Cases retain all text columns"
+        (async {
+            do!
+                task {
+                    use fixture = new PublishedFixture.Fixture()
+                    do! fixture.Start()
+                    setup fixture
+                    tableLayout fixture
+                    fixture.Complete()
+                }
+                |> Async.AwaitTask
+        })
+
 let qualify fixture =
     let source, _ = authored fixture
     CliNarrativeOutput.qualify fixture source (fun () -> head fixture)

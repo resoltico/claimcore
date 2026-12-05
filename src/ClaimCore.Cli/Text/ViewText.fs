@@ -44,11 +44,18 @@ module internal ViewText =
                         Read = fun row -> List.item index row
                     })
 
+            let joins =
+                table.Columns
+                |> List.choose (fun column ->
+                    column.Joins |> Option.map (fun anchor -> column.Key, anchor))
+                |> Map.ofList
+
             let header, render =
                 TextTable.pageIn
                     timeZone
                     rendering
                     options
+                    joins
                     definitions
                     (table.Rows |> List.map _.Values)
 

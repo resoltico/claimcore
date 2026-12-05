@@ -26,7 +26,7 @@ let tests =
     testList
         "typed text table layout"
         [
-            testCase "lower prominence disappears before primary columns" (fun () ->
+            testCase "table hides details and records retain every field" (fun () ->
                 let columns =
                     [
                         column "primary" "label.action" Prominence.Primary 0
@@ -58,9 +58,9 @@ let tests =
                         (options 12 false)
                         columns
                         values)
-                    [ "PRIMARY" ]
-                    "Secondary goes next and Primary remains")
-            testCase "earlier columns of the same prominence survive a narrow terminal" (fun () ->
+                    [ "Action"; "PRIMARY"; "Before"; "DETAIL"; "After"; "SECOND" ]
+                    "Records preserve Primary, Detail and Secondary values")
+            testCase "all equally prominent columns survive a narrow terminal" (fun () ->
                 let columns =
                     [
                         column "primary" "label.action" Prominence.Primary 0
@@ -83,8 +83,8 @@ let tests =
 
                 Expect.equal
                     rows
-                    [ "PRIMARY   FIRST" ]
-                    "Column order breaks ties between equal prominence")
+                    [ "Action"; "PRIMARY"; "Before"; "FIRST"; "After"; "LAST" ]
+                    "Records preserve both secondary values in declaration order")
             testCase "money is aligned by typed value rather than string shape" (fun () ->
                 let columns = [ column "money" "field.claimedAmount.label" Prominence.Primary 0 ]
 
@@ -122,7 +122,7 @@ let tests =
 
                 Expect.equal
                     output
-                    [ "Clai…"; "999,999,999,999,999,999.99 EUR" ]
+                    [ "Claimed amount"; "999,999,999,999,999,999.99 EUR" ]
                     "Narrow cards preserve every monetary digit for terminal wrapping"
 
                 let wide =
@@ -175,6 +175,56 @@ let tests =
                         Expect.isFalse
                             (text.Contains(char 27))
                             "Redirected text has no ANSI escape")
+            testCase "joined values share their anchor in tables and records" (fun () ->
+                let columns =
+                    [
+                        column "anchor" "label.before" Prominence.Primary 0
+                        column "joined" "label.action" Prominence.Secondary 1
+                        column "next" "label.after" Prominence.Secondary 2
+                    ]
+
+                let joins = Map.ofList [ "joined", "anchor" ]
+
+                let values =
+                    [
+                        [
+                            PresentedValue.Text "FIRST"
+                            PresentedValue.Text "JOINED"
+                            PresentedValue.Text "LAST"
+                        ]
+                    ]
+
+                let header, table =
+                    TextTable.pageIn
+                        "UTC"
+                        (RenderingContext.forLanguage "en")
+                        (options 40 false)
+                        joins
+                        columns
+                        values
+
+                Expect.equal header "Before    After" "Only visible anchor labels become headers"
+
+                Expect.equal
+                    (table values)
+                    [ "FIRST     LAST"; "JOINED" ]
+                    "The joined value occupies the anchor's next line"
+
+                let header, records =
+                    TextTable.pageIn
+                        "UTC"
+                        (RenderingContext.forLanguage "en")
+                        (options 8 false)
+                        joins
+                        columns
+                        values
+
+                Expect.equal header "" "A narrow layout has no truncated table header"
+
+                Expect.equal
+                    (records values)
+                    [ "Before"; "FIRST"; "JOINED"; "After"; "LAST" ]
+                    "The record supplies one label for both joined values")
             testCase "truncation never splits an escape or a grapheme" (fun () ->
                 let escaped = TerminalText.data "A\u001bB\u202eC"
 
@@ -225,12 +275,12 @@ let tests =
 
                 Expect.equal
                     output
-                    [ "Befo…"; "ONE"; "After"; "TWO" ]
+                    [ "Before"; "ONE"; "After"; "TWO" ]
                     "Primary values survive the card fallback"
 
-                Expect.isTrue
-                    (output |> List.forall (fun line -> TextTable.width line <= 5))
-                    "Every line respects the narrow width")
+                Expect.isFalse
+                    (output |> List.exists (fun line -> line.Contains '…'))
+                    "The record layout preserves complete labels and values")
         ]
 
 
@@ -304,8 +354,8 @@ let terminalCells =
                                 (options 100 false)
                                 columns
                                 rows)
-                            [ "山田太…   END"; "Ann       END" ]
-                            "Literal rows place END at terminal cell eleven for both names")
+                            [ "山田太郎🚗  END"; "Ann         END" ]
+                            "Literal rows place END at terminal cell thirteen for both names")
             testCase
                 "East Asian dates stay Gregorian and exact money retains all decimals"
                 (fun () ->

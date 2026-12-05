@@ -23,6 +23,7 @@
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
 - Report links keep the grouping and active filters through reload and browser history.
+- CLI tables keep all primary and secondary fields and full headings. Narrow terminals show complete records. Joined values share a heading.
 - Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.
 - Language option hints appear below the name in the current interface language.
 - An editor link opened while the sign-in landing page is loading keeps its destination.
