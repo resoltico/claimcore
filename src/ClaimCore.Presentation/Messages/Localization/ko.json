@@ -3844,11 +3844,6 @@
     "text": "통화",
     "source": "3ac1a9ec4fa7"
   },
-  "label.casesInGroup": {
-    "text": "그룹 내 청구 건",
-    "source": "ce0cf1d773b5",
-    "machineMade": true
-  },
   "label.claimedCases": {
     "text": "청구 금액이 있는 청구 건",
     "source": "55cbe9265b02",

@@ -3825,11 +3825,6 @@
     "text": "通貨",
     "source": "3ac1a9ec4fa7"
   },
-  "label.casesInGroup": {
-    "text": "グループ内の案件数",
-    "source": "ce0cf1d773b5",
-    "machineMade": true
-  },
   "label.claimedCases": {
     "text": "請求額がある案件",
     "source": "55cbe9265b02"

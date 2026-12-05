@@ -5,11 +5,11 @@ open ClaimCore.Domain
 open ClaimCore.Application.Contracts
 
 module CaseSummaryCsv =
-    let header casesInGroup =
+    let header =
         Csv.row
             [
                 "group"
-                casesInGroup
+                "casesInGroup"
                 "currency"
                 "claimed"
                 "claimedCases"

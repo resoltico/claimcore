@@ -252,7 +252,7 @@ as member rows. HUMAN row groups carry a presented `title`, including message ti
 and related cases.
 
 CSV keeps one row per group and currency and a blank-currency row for groups without money.
-The `Cases in group` column gives the group's case count on each of its CSV rows. The measure
+The `casesInGroup` column gives the group's case count, repeated on each of its currency rows. The measure
 columns that end in `Cases` count cases contributing that measure in the row's currency.
 
 Use `claimcore case summary --format=csv` for the bounded complete report. Add `--all` to

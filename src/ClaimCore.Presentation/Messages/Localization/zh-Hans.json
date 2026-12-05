@@ -3801,11 +3801,6 @@
     "text": "币种",
     "source": "3ac1a9ec4fa7"
   },
-  "label.casesInGroup": {
-    "text": "组内案件数",
-    "source": "ce0cf1d773b5",
-    "machineMade": true
-  },
   "label.claimedCases": {
     "text": "有索赔金额的案件",
     "source": "55cbe9265b02"

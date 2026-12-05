@@ -532,11 +532,7 @@ let private traversal (database: PostgresFixture.Database) =
             "Audit count covers actual encoded rows across continuations"
 
         let expected =
-            [
-                CaseSummaryCsv.header "Cases in group"
-                CaseSummaryCsv.rows first
-                CaseSummaryCsv.rows tail
-            ]
+            [ CaseSummaryCsv.header; CaseSummaryCsv.rows first; CaseSummaryCsv.rows tail ]
             |> Array.concat
 
         Expect.equal
@@ -551,7 +547,7 @@ let private traversal (database: PostgresFixture.Database) =
 
         Expect.equal
             lines[0]
-            "group,Cases in group,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases"
+            "group,casesInGroup,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases"
             "The CSV heading identifies what the count counts"
 
         Expect.equal lines[51] "2022-03,1,EUR,1,1,,,," "Authored final record"

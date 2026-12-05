@@ -77,8 +77,7 @@ module internal RouteSupport =
         | GateFailure.FetchMetadataRejected -> hostFailure context HostFailureReason.OriginRejected
         | GateFailure.UnsupportedMediaType ->
             hostFailure context HostFailureReason.MediaTypeRejected
-        | GateFailure.BodyTooLarge ->
-            hostFailure context (bodyFailureReason context BodyProblem.BodyTooLarge)
+        | GateFailure.BodyTooLarge -> hostFailure context HostFailureReason.BodyTooLarge
         | GateFailure.SessionRejected -> hostFailure context HostFailureReason.SessionRejected
         | GateFailure.IdentityProviderUnavailable ->
             hostFailure context HostFailureReason.IdentityProviderUnavailable

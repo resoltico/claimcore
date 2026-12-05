@@ -2,8 +2,9 @@
 
 ## [Unreleased]
 
+- Update summary CSV readers to accept `casesInGroup` in place of `Cases in group`. The case count repeats on each currency row.
 - Regenerate HUMAN clients for presented row-group titles. Grouped reports place case counts in group headings above their currency rows.
-- Update `case.summary` DATA clients to read `groups` and nested currency totals. Report CSV calls its group count `Cases in group`. Regenerate API clients.
+- Update `case.summary` DATA clients to read `groups` and nested currency totals. Regenerate API clients.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Admitted overages get a bounded drain before HTTP 413.
 - Early HTTP/1 refusals signal connection closure when the declared length exceeds the active transport cap, including uploads refused before intake.
