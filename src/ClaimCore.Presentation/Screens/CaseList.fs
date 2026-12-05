@@ -32,7 +32,7 @@ module CaseListScreen =
                 ] do
                 let prominence =
                     if role = PartyRole.Claimant then
-                        Prominence.Primary
+                        Prominence.Secondary
                     else
                         Prominence.Detail
 
@@ -52,10 +52,16 @@ module CaseListScreen =
                     (fun (facts: CaseSummaryFacts) -> facts.PolicyNumber)
                     BusinessField.InsurerClaimReference, _.InsurerClaimReference
                 ] do
+                let prominence =
+                    if field = BusinessField.PolicyNumber then
+                        Prominence.Primary
+                    else
+                        Prominence.Secondary
+
                 column
                     (BusinessField.key field)
                     (FieldPresentation.labelId field)
-                    Prominence.Secondary
+                    prominence
                     false
                     (fun row ->
                         CaseState.fields row.State
@@ -64,7 +70,7 @@ module CaseListScreen =
             for field, prominence, measure in
                 [
                     BusinessField.ClaimedAmount,
-                    Prominence.Secondary,
+                    Prominence.Primary,
                     fun (value: CaseCurrencyContribution) -> value.Claimed
                     BusinessField.PayableAmount, Prominence.Detail, fun value -> value.Payable
                 ] do
@@ -91,7 +97,7 @@ module CaseListScreen =
             {
                 Key = "responsible"
                 LabelId = FieldPresentation.labelId BusinessField.ResponsibleActor
-                Prominence = Prominence.Secondary
+                Prominence = Prominence.Primary
                 IsMoney = false
                 Read =
                     fun (row: CaseSummary) ->
@@ -184,8 +190,9 @@ module CaseListScreen =
                             column.LabelId
                     Joins =
                         match column.Key with
-                        | "attention" -> Some "headline"
-                        | "nextDue" -> Some "nextReminder"
+                        | "attention"
+                        | "nextReminder"
+                        | "nextDue" -> Some "headline"
                         | "insurerClaimReference" -> Some "policyNumber"
                         | _ -> None
                 })

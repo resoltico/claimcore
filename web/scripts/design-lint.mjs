@@ -87,8 +87,16 @@ const inspectCss = (sheet, path, layers, selectors, add) => {
         add(`word wrapping anywhere is restricted to .identifier-value: ${rule.selector}`);
       }
     });
+    if (/\[\s*data-(?:column(?:-heading)?|stacked-column)\s*[*^$~|]?=/iu.test(rule.selector)) {
+      add(`column key selector: ${rule.selector}`);
+    }
     if (/\[data-(?:code|headline|act)\s*=/u.test(rule.selector)) {
       add(`domain identity selector: ${rule.selector}`);
+    }
+  });
+  sheet.walkDecls(/^letter-spacing$/iu, (decl) => {
+    if (/^\s*-(?:\d|\.\d)/u.test(decl.value)) {
+      add(`negative letter spacing: ${decl.value}`);
     }
   });
   if (path !== "ui/layout.css" && !path.startsWith("theme/")) {

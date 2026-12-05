@@ -10,7 +10,8 @@ export const CaseTitleStrip = ({ children }: { children: ReactNode }) => {
       return;
     }
     const observe = () => {
-      const edge = card.getBoundingClientRect().top + card.clientTop;
+      const padding = parseFloat(getComputedStyle(card).paddingBlockStart);
+      const edge = card.getBoundingClientRect().top + card.clientTop + padding;
       setStuck(element.getBoundingClientRect().top > edge + 1);
     };
     observe();

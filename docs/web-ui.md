@@ -25,14 +25,12 @@ smaller widths. The root reserves space for classic scrollbars, so short and lon
 same width and opening a work dialog keeps the page behind it still. The
 [layout styles](../web/src/ui/layout.css) set default table column measures of 10rem for identifiers,
 14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
-between contents and align on the first text line. Medium rows stack secondary values under the
-primary cell. At viewports of 1280px and wider, Cases keeps 9rem for the amount column. When the
-table is under 73rem wide at those viewports, claimant names appear under the case reference to
-make room for the other columns. The layout bounds long claimant names and reminder descriptions and reserves room
-for larger status groups in wide tables. From 1280px, the worklist gutters and navigation column
-make room for the case reference and money without skipping the table’s container breakpoint.
-From 1440px, the Cases navigation column leaves more room for status groups and external
-references. The case reference in a Cases row stays on one line. Medium dates remain selectable in
+between contents and align on the first text line. Medium rows stack columns that Core marks
+secondary under the first primary cell. Cases keeps those values stacked until its table is
+74rem wide. The state cell groups the next reminder with the status. The Cases table reserves space
+for money and keeps the case reference on one line in medium and wide layouts. All desktop routes share a 15rem sidebar
+and the same content gutter. The case detail header aligns its contents with the page headings
+and uses the same padding on each edge. Medium dates remain selectable in
 linked rows and keep their ISO value in DATA. Cases show the headline and first attention item,
 plus the count of further attention items. The list’s accessible name includes the full set.
 Other chip lists wrap between chips in table rows. Card values flow in reading order.
@@ -41,8 +39,8 @@ its full width exceeds the line. In cards, monetary values start
 at the inline edge, and rows with a menu reserve room for it at the inline end of the first line.
 A recommendation sits below the values and the stack.
 
-Text uses the workspace font. Identifiers use the mono font at the surrounding size and wrap first
-at separators. Amounts break between digit groups or before the currency. A word can split when it
+Text and Cases table references use the workspace font. Other identifiers use the mono font at
+the surrounding size. Identifiers wrap first at separators when they wrap. Amounts break between digit groups or before the currency. A word can split when it
 exceeds the width available to it. The browser matrix exercises maximum accepted values in the
 [limits fixture](../web/e2e/design-matrix-fixtures.ts) at each layout boundary. Row controls stay
 inside the list at every supported width. Text stays complete on screen. The phone app bar's

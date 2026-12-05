@@ -111,11 +111,11 @@ let redesignDeclarations =
                         [
                             "caseReference", primary
                             "headline", primary
-                            "claimants", primary
-                            "policyNumber", secondary
+                            "claimants", secondary
+                            "policyNumber", primary
                             "insurerClaimReference", secondary
-                            "claimedAmount", secondary
-                            "responsible", secondary
+                            "claimedAmount", primary
+                            "responsible", primary
                             "nextReminder", secondary
                             "nextDue", secondary
                             "attention", primary
@@ -132,10 +132,11 @@ let redesignDeclarations =
                              column.Joins |> Option.map (fun target -> column.Key, target)))
                         [
                             "insurerClaimReference", "policyNumber"
-                            "nextDue", "nextReminder"
+                            "nextReminder", "headline"
+                            "nextDue", "headline"
                             "attention", "headline"
                         ]
-                        "Human Cases declares three ways to combine adjacent values"
+                        "Human Cases declares which labels and values share a cell"
 
                     Expect.equal
                         region.EmptyId

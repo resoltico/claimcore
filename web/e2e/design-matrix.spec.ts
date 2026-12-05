@@ -364,7 +364,7 @@ const registerFieldLayout = (language: "en" | "ar" | "de") => {
     }
 
     const evidence = await matrixEvidenceDirectory();
-    for (const width of [1280, 768, 375]) {
+    for (const width of [1440, 1280, 768, 375]) {
       await page.setViewportSize({ width, height: 900 });
       for (const id of ["cases-all", "case-undecided", "cases-summary"]) {
         const route = dataset.routes.find((candidate) => candidate.id === id);
@@ -382,6 +382,13 @@ const registerFieldLayout = (language: "en" | "ar" | "de") => {
               : card.top - breadcrumb.bottom;
           });
           expect.soft(gap, "Space below the case breadcrumb").toBeGreaterThanOrEqual(8);
+          const padding = await header.locator(".case-header-card").evaluate((card) => {
+            const style = getComputedStyle(card);
+            return [style.paddingBlockStart, style.paddingBlockEnd, style.paddingInlineStart];
+          });
+          expect
+            .soft(padding.slice(0, 2), "Balanced case header card padding")
+            .toEqual([padding[2], padding[2]]);
         }
         if (id === "cases-summary") {
           const breadcrumb = page.locator(".summary-band").getByRole("navigation");
