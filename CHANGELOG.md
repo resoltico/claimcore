@@ -15,6 +15,7 @@
 - Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
+- Web lint uses the patched minimatch release for GHSA-3924-r96c-gp9w.
 - CI reuses npm downloads for package installs and refreshes Ubuntu package indexes once per browser job.
 - Verification shares acceptance build preparation and keeps private native test evidence on failure.
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
