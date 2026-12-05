@@ -740,6 +740,8 @@ let tests =
                         NetPaid = None
                     }
 
+                let usd = measure "USD" "30"
+
                 let report =
                     { original with
                         GroupBy = Some CaseGrouping.ReceivedMonth
@@ -749,7 +751,14 @@ let tests =
                                 {
                                     Group = Some group
                                     Count = 1L
-                                    Currencies = [ measure "EUR" "100"; measure "USD" "30" ]
+                                    Currencies =
+                                        [
+                                            measure "EUR" "100"
+                                            { usd with
+                                                Claimed = None
+                                                Payable = usd.Claimed
+                                            }
+                                        ]
                                 }
                             ]
                     }
@@ -827,7 +836,7 @@ let tests =
                     """
                     [{"group":{"kind":"MONTH","value":"2026-11"},"count":1,"currencies":[
                        {"currency":"EUR","claimed":{"amount":"100","cases":1},"payable":null,"netPaid":null},
-                       {"currency":"USD","claimed":{"amount":"30","cases":1},"payable":null,"netPaid":null}
+                       {"currency":"USD","claimed":null,"payable":{"amount":"30","cases":1},"netPaid":null}
                     ]}]
                     """
                     |> System.Text.Encoding.UTF8.GetBytes
