@@ -832,6 +832,20 @@ let tests =
                      |> HumanDocumentCodecs.document.Read "$")
                     "A grouped HUMAN report admits more currency rows than cases"
 
+                for language in [ "en"; "ar"; "de"; "es"; "ja"; "ko"; "lv"; "zh-Hans"; "zh-Hant" ] do
+                    let rendering = RenderingContext.create language "en-GB" |> Option.get
+
+                    let headings =
+                        CaseTotalsScreen.view report
+                        |> ViewText.renderWith { Width = 100; BoldHeader = false } rendering
+                        |> List.filter (fun line ->
+                            line.StartsWith("2026-11", System.StringComparison.Ordinal))
+
+                    Expect.equal
+                        headings
+                        [ "2026-11: 1" ]
+                        $"The CLI displays one group count in {language}"
+
                 let authored =
                     """
                     [{"group":{"kind":"MONTH","value":"2026-11"},"count":1,"currencies":[
