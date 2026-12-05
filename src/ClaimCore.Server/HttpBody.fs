@@ -21,6 +21,18 @@ type BodyProblem =
 
 /// HTTP allocation and transport failure handling; pure payload decoding belongs to Wire.
 module HttpBody =
+    let internal declaredOverLimit maximum (context: HttpContext) =
+        context.Request.ContentLength
+        |> Option.ofNullable
+        |> Option.exists (fun length -> length > int64 maximum)
+
+    let internal closeHttp1 (context: HttpContext) =
+        if
+            HttpProtocol.IsHttp10 context.Request.Protocol
+            || HttpProtocol.IsHttp11 context.Request.Protocol
+        then
+            context.Response.Headers.Connection <- "close"
+
     let internal setTransportLimit maximum (context: HttpContext) =
         match context.Features.Get<IHttpMaxRequestBodySizeFeature>() |> Option.ofObj with
         | Some feature when not feature.IsReadOnly ->
@@ -93,11 +105,7 @@ module HttpBody =
     /// Read only enough of an authenticated, already refused request to let its client see the reply.
     let drainOversizedRequest (context: HttpContext) =
         task {
-            if
-                HttpProtocol.IsHttp10 context.Request.Protocol
-                || HttpProtocol.IsHttp11 context.Request.Protocol
-            then
-                context.Response.Headers.Connection <- "close"
+            closeHttp1 context
 
             let declared = context.Request.ContentLength
 

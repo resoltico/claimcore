@@ -1020,6 +1020,33 @@ let private maximumKestrelFrame () =
             Expect.equal (failure.GetProperty("code").GetString()) "BODY_TOO_LARGE" "Typed refusal"
             Expect.equal (failure.GetProperty("phase").GetString()) "NOT_STARTED" "No dispatch"
 
+            use anonymous = new HttpRequestMessage(HttpMethod.Post, "/api/case.list")
+            use anonymousBody = new ByteArrayContent(Array.zeroCreate 70_000)
+            anonymousBody.Headers.ContentType <- MediaTypeHeaderValue.Parse "application/json"
+            anonymous.Content <- anonymousBody
+
+            use! anonymousRefusal = client.SendAsync(anonymous, deadline.Token)
+            let! anonymousReply = anonymousRefusal.Content.ReadAsByteArrayAsync deadline.Token
+            use anonymousJson = JsonDocument.Parse anonymousReply
+            let anonymousFailure = anonymousJson.RootElement.GetProperty("hostFailure")
+
+            Expect.equal anonymousRefusal.StatusCode HttpStatusCode.Unauthorized "No credential"
+
+            Expect.equal
+                (anonymousFailure.GetProperty("code").GetString())
+                "SESSION_REJECTED"
+                "The admission refusal keeps its reason"
+
+            Expect.equal
+                (anonymousFailure.GetProperty("phase").GetString())
+                "NOT_STARTED"
+                "No dispatch before admission"
+
+            Expect.equal
+                anonymousRefusal.Headers.ConnectionClose
+                (Nullable true)
+                "An early refusal of a declared overage retires the HTTP/1 connection"
+
             use chunked = new HttpRequestMessage(HttpMethod.Post, "/api/case.list")
             chunked.Headers.Add("Authorization", "Bearer synthetic-kestrel")
             chunked.Headers.TransferEncodingChunked <- Nullable true
