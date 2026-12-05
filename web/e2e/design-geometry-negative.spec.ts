@@ -117,6 +117,23 @@ for (const [id, defect] of witnesses) {
     expect(await geometryFailures(page)).toEqual([id]);
   });
 }
+test("G1 rejects a displaced breadcrumb or a displaced heading below it", async ({ page }) => {
+  await authorFixture(page);
+  await page.locator("main h1").evaluate((heading) => {
+    const crumb = document.createElement("nav");
+    crumb.className = "cases-breadcrumb";
+    crumb.textContent = "Cases";
+    heading.before(crumb);
+  });
+  expect(await geometryFailures(page)).not.toContain("G1");
+  await page.addStyleTag({ content: ".cases-breadcrumb { transform: translateY(60px) }" });
+  expect(await geometryFailures(page)).toContain("G1");
+  await page.addStyleTag({
+    content: ".cases-breadcrumb { transform: none } main h1 { transform: translateY(60px) }",
+  });
+  expect(await geometryFailures(page)).toContain("G1");
+});
+
 test("G5 measures only the standard fixture rows when a case scope is supplied", async ({
   page,
 }) => {

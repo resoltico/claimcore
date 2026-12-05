@@ -8,7 +8,6 @@
     --toolbar-filter-max: 28rem;
     --dialog-overlay-top: var(--space-4);
     --case-header-gutter: var(--space-3);
-    --case-page-top: var(--space-3);
     --control-target: var(--size-control);
     --compact-target: var(--size-control-compact);
     --dialog-width: var(--width-operation-dialog);
@@ -210,11 +209,8 @@
     padding: var(--space-main-top) var(--gutter) var(--space-6);
   }
 
-  @media (width >= 40rem) {
-    .case-detail {
-      --case-page-top: var(--space-1);
-      --case-card-outset: calc(var(--case-header-gutter) + var(--border-width));
-    }
+  .workspace-main:has(.cases-breadcrumb) {
+    padding-block-start: var(--space-3);
   }
 
   @media (40rem <= width < 64rem) {
@@ -439,9 +435,7 @@
       text-align: start;
     }
 
-    .data-table
-      td[data-prominence="PRIMARY"]
-      > .data-table-cell:has(> .data-table-value + .data-table-value) {
+    .data-table td[data-prominence="PRIMARY"] > .data-table-cell:has(> .data-table-joined) {
       flex-basis: 100%;
     }
 

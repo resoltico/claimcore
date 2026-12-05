@@ -74,7 +74,7 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
         <fieldset className="settings-options">
           <legend>{p.text("ui.language")}</legend>
           {options.map((option) => (
-            <label key={option.value} className="settings-option" lang={option.value}>
+            <label key={option.value} className="settings-option">
               <ChoiceControl
                 type="radio"
                 name={`${id}-language`}
@@ -84,8 +84,10 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
                   p.setPreferences({ kind: "LANGUAGE", language: resolveLanguage(option.value) });
                 }}
               />
-              <span dir={option.direction}>
-                {option.label}
+              <span className="settings-language-option">
+                <span lang={option.value} dir={option.direction}>
+                  {option.label}
+                </span>
                 {p.detectedLanguage && p.language === option.value ? (
                   <span className="field-hint" aria-hidden="true">
                     {p.text("ui.detectedLanguage")}

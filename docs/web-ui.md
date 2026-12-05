@@ -27,10 +27,11 @@ same width and opening a work dialog keeps the page behind it still. The
 14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
 between contents and align on the first text line. Medium rows stack columns that Core marks
 secondary under the first primary cell. Cases keeps those values stacked until its table is
-74rem wide. The state cell groups the next reminder with the status. The Cases table reserves space
-for money and keeps the case reference on one line in medium and wide layouts. All desktop routes share a 15rem sidebar
-and the same content gutter. The case detail header aligns its contents with the page headings
-and uses the same padding on each edge. Medium dates remain selectable in
+74rem wide. Joined values such as the next reminder action and date start together below the anchor
+and wrap within their group. The Cases table reserves space for money and keeps the case reference
+on one line in medium and wide layouts. All desktop routes share a 15rem sidebar and the same
+content gutter. Breadcrumbs share the same top inset and content edge across routes. The case
+header card follows the page's card edges and uses equal padding on each edge. Medium dates remain selectable in
 linked rows and keep their ISO value in DATA. Cases show the headline and first attention item,
 plus the count of further attention items. The list’s accessible name includes the full set.
 Other chip lists wrap between chips in table rows. Card values flow in reading order.
@@ -53,6 +54,7 @@ its label and any details. The paid stage retains its informative money meter.
 
 A row recommendation uses a short core label on a secondary button. Each page and dialog allows
 one solid primary action. Selected choices use the subtle accent and keep the radio indicator.
+Language option hints appear below the language name in the current interface language.
 
 The cascade runs through reset, tokens, base, layout, components and views. The theme generator reads
 [tokens.json](../web/src/theme/tokens.json). Keep authored styles in the declared layer and use logical

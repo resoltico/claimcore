@@ -5,7 +5,6 @@
   .case-header-card {
     display: grid;
     gap: var(--space-4);
-    margin-inline-start: calc(-1 * var(--case-card-outset, 0));
     padding: var(--case-header-gutter);
     border: var(--border-width) solid var(--border-subtle);
     border-radius: var(--radius-md);
@@ -216,7 +215,6 @@
 @layer views {
   .case-detail {
     --case-section-gap: var(--space-3);
-    margin-block-start: calc(var(--case-page-top) - var(--space-main-top));
     min-inline-size: 0;
     container-type: inline-size;
     padding-block-end: var(--space-5);
