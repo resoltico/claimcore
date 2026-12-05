@@ -3,7 +3,7 @@ import { activeRequester, requesterLinks } from "../tests/support/human-requeste
 import { humanReadReply } from "../tests/support/human-read-reply.fixtures";
 import { geometryFailures } from "./design-geometry";
 import { expect, test } from "./fixtures";
-import { observe, seed } from "./presentation-probe";
+import { observe, presentationBasis, seed } from "./presentation-probe";
 
 test("short desktop keeps the full administration navigation and footer keyboard reachable @engine", async ({
   page,
@@ -17,11 +17,7 @@ test("short desktop keeps the full administration navigation and footer keyboard
         ...activeRequester,
         basis: {
           kind: "SNAPSHOT",
-          observation: {
-            observedAt: "2026-11-04T12:00:00.000000Z",
-            businessDate: "2026-11-04",
-            timeZone: "Etc/UTC",
-          },
+          observation: presentationBasis,
         },
         links: [
           ...requesterLinks(["CASES", "PEOPLE"], ["people.history"]),
@@ -42,7 +38,7 @@ test("short desktop keeps the full administration navigation and footer keyboard
                     key: "businessDate",
                     labelId: "label.businessDate",
                     prominence: "PRIMARY",
-                    value: { kind: "DATE", value: "2026-11-04" },
+                    value: { kind: "DATE", value: presentationBasis.businessDate },
                   },
                   {
                     key: "timeZone",
@@ -112,10 +108,13 @@ for (const [language, direction, name] of [
   }) => {
     const clean = await observe(page, true);
     await seed(page, { language });
-    await page.route("**/api/context", (route) =>
-      route.fulfill({
+    let contextReads = 0;
+    await page.route("**/api/context", (route) => {
+      contextReads++;
+      return route.fulfill({
         json: humanReadReply("context", {
           ...activeRequester,
+          basis: { kind: "SNAPSHOT", observation: presentationBasis },
           screen: {
             regions: [
               {
@@ -138,8 +137,8 @@ for (const [language, direction, name] of [
             ],
           },
         }),
-      }),
-    );
+      });
+    });
     await page.setViewportSize({ width: 640, height: 900 });
     await page.goto("/settings");
     await expect(page.locator("html")).toHaveAttribute("dir", direction);
@@ -152,33 +151,42 @@ for (const [language, direction, name] of [
     for (const width of [640, 768, 1023, 1024]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(account).toHaveAccessibleName(new RegExp(name, "u"));
-      await expect
-        .poll(() =>
-          sidebar.evaluate((rail, compact) => {
-            const captionElement = rail.querySelector(".shell-account-identity > bdi");
-            if (captionElement === null) {
-              return false;
-            }
-            const rect = captionElement.getBoundingClientRect();
-            const bounds = rail.getBoundingClientRect();
-            const clipped = getComputedStyle(captionElement).clipPath !== "none";
-            const fits = rail.scrollWidth <= rail.clientWidth + 1;
-            return compact
-              ? fits && clipped && rect.width <= 1
-              : fits &&
-                  !clipped &&
-                  rect.width > 1 &&
-                  rect.left >= bounds.left &&
-                  rect.right <= bounds.right;
-          }, width < 1024),
-        )
-        .toBe(true);
+      const compact = width < 1024;
+      const geometry = () =>
+        sidebar.evaluate((rail) => {
+          const captionElement = rail.querySelector(".shell-account-identity > bdi");
+          if (captionElement === null) {
+            return { caption: null };
+          }
+          const box = captionElement.getBoundingClientRect();
+          const bounds = rail.getBoundingClientRect();
+          return {
+            caption: { left: box.left, right: box.right, width: box.width },
+            clipPath: getComputedStyle(captionElement).clipPath,
+            rail: { clientWidth: rail.clientWidth, scrollWidth: rail.scrollWidth },
+            compactMedia: matchMedia("(40rem <= width < 64rem)").matches,
+            desktopMedia: matchMedia("(width >= 64rem)").matches,
+            fits: rail.scrollWidth <= rail.clientWidth + 1,
+            narrow: box.width <= 1,
+            contained: box.left >= bounds.left && box.right <= bounds.right,
+          };
+        });
+      await expect.poll(geometry, { message: `Account caption at ${width}px` }).toMatchObject({
+        compactMedia: compact,
+        desktopMedia: !compact,
+        fits: true,
+        narrow: compact,
+        clipPath: compact ? expect.stringMatching(/^(?!none$).+/u) : "none",
+        ...(compact ? {} : { contained: true }),
+      });
       await account.focus();
       await page.keyboard.press("Enter");
       await expect(page.getByRole("menu")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(account).toBeFocused();
     }
+    // A conflicting business date would repeatedly invalidate the requester and remove the caption.
+    expect(contextReads, "Layout changes do not reload the requester").toBe(1);
     await clean();
   });
 }
