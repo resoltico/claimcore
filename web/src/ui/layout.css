@@ -439,6 +439,12 @@
       text-align: start;
     }
 
+    .data-table
+      td[data-prominence="PRIMARY"]
+      > .data-table-cell:has(> .data-table-value + .data-table-value) {
+      flex-basis: 100%;
+    }
+
     .data-table .data-table-value {
       text-align: match-parent;
     }

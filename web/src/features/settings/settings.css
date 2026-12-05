@@ -7,6 +7,10 @@
     min-inline-size: 0;
     max-inline-size: var(--width-settings);
   }
+  .settings-panel .section-card-body {
+    --settings-card-inset: min(var(--space-4), 4cqi);
+    padding-inline: var(--settings-card-inset);
+  }
   :is(.settings-panel, .settings-workspace) .section-card-heading > div {
     min-inline-size: 0;
     max-inline-size: 100%;

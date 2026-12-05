@@ -2,6 +2,7 @@
   .money-value {
     display: inline-block;
     max-inline-size: 100%;
+    vertical-align: top;
     overflow-wrap: normal;
     word-break: normal;
   }
