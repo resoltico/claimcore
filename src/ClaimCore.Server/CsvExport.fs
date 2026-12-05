@@ -204,7 +204,7 @@ module internal CsvExport =
             }
         | ExportSelection.CaseSummary selection ->
             {
-                Header = CaseSummaryCsv.header (render CaseTotalsScreen.casesInGroupLabel Map.empty)
+                Header = CaseSummaryCsv.header
                 Read =
                     fun cursor token ->
                         task {

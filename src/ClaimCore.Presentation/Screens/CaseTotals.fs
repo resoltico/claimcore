@@ -14,8 +14,6 @@ module CaseTotalsScreen =
         | CaseGroupKey.DaysOpen band -> code DaysOpenBand.vocabulary band
         | CaseGroupKey.Missing group -> code MissingCaseGroup.vocabulary group
 
-    let casesInGroupLabel = "label.casesInGroup"
-
     let private amount (currency: CaseCurrencyTotals option) select =
         currency
         |> Option.bind (fun totals ->

@@ -3810,11 +3810,6 @@
     "text": "Währung",
     "source": "3ac1a9ec4fa7"
   },
-  "label.casesInGroup": {
-    "text": "Fälle in der Gruppe",
-    "source": "ce0cf1d773b5",
-    "machineMade": true
-  },
   "label.claimedCases": {
     "text": "Fälle mit Forderungsbetrag",
     "source": "55cbe9265b02"
