@@ -184,7 +184,12 @@ let internal run output errors openInput argv =
                     ExitCode.value ExitCode.Failed
         | Ok(CliInvocation.Configure updates) -> configure output updates
         | Ok(CliInvocation.Verb arguments) -> verb output errors arguments
-        | Ok invocation -> discovery output errors invocation
+        | Ok invocation ->
+            discovery
+                output
+                errors
+                (fun () -> CliInvocations.usageLanguage (Array.toList argv))
+                invocation
         | Error issue ->
             unsupported
                 errors

@@ -135,8 +135,9 @@
     "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
-    "text": "运行 {command} 查看命令。",
-    "source": "473e6ff5dd42"
+    "text": "运行 {command} 查看命令。\n可在命令词前后指定 --language 和 --display-locale。在 -- 之后，它们作为普通参数处理。",
+    "source": "1e72a3c0be4c",
+    "machineMade": true
   },
   "cli.help.dryRunUsage": {
     "text": "使用 --dry-run 时：{usage}",

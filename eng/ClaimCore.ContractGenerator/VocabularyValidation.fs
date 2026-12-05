@@ -5,6 +5,7 @@ open System.Globalization
 open System.Text
 open System.Text.RegularExpressions
 open ClaimCore.Json
+open Meziantou.Framework
 
 /// Check the glossary and the human-language uses of its declared concepts.
 module VocabularyValidation =
@@ -63,16 +64,28 @@ module VocabularyValidation =
     let private letterCount (text: string) =
         text.EnumerateRunes() |> Seq.filter Rune.IsLetter |> Seq.length
 
-    let private lexeme language owner data =
+    let private usesEastAsianScripts (term: string) =
+        let letters = term.EnumerateRunes() |> Seq.filter Rune.IsLetter |> Seq.toList
+
+        not letters.IsEmpty
+        && (letters
+            |> List.forall (fun rune ->
+                match UnicodeScripts.GetScript rune with
+                | UnicodeScript.Han
+                | UnicodeScript.Hiragana
+                | UnicodeScript.Katakana
+                | UnicodeScript.Hangul -> true
+                | _ -> false))
+
+    let private lexeme owner data =
         let required = set [ "term"; "stem"; "forms"; "rejected" ]
         let optional = set [ "irregular"; "machineMade" ]
         let entry = fieldsOf owner required (Set.union required optional) data
         let term = textAt owner entry["term"]
         let stemText = textAt owner entry["stem"]
         let stem = normalize stemText
-        let alphabetic = List.contains language [ "en"; "lv"; "ar"; "es"; "de" ]
 
-        if alphabetic then
+        if not (usesEastAsianScripts term) then
             let valid =
                 if letterCount term < 4 then
                     stem = normalize term
@@ -157,8 +170,7 @@ module VocabularyValidation =
             Meaning = textAt id entry["definition"]
             Languages =
                 languages
-                |> List.map (fun language ->
-                    language, lexeme language ($"{language}/{id}") entry[language])
+                |> List.map (fun language -> language, lexeme ($"{language}/{id}") entry[language])
                 |> Map.ofList
         }
 

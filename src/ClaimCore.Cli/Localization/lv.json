@@ -163,8 +163,9 @@
     "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
-    "text": "Komandām izmantojiet {command}.",
-    "source": "473e6ff5dd42"
+    "text": "Komandām izmantojiet {command}.\nLietojiet --language un --display-locale pirms vai pēc komandas vārdiem. Pēc -- tie ir parasti argumenti.",
+    "source": "1e72a3c0be4c",
+    "machineMade": true
   },
   "cli.help.dryRunUsage": {
     "text": "Ar --dry-run: {usage}",

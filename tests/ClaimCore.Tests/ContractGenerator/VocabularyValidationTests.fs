@@ -105,6 +105,36 @@ let tests =
                 for en, ar in [ english, caseArabic; caseEnglish, arabic ] do
                     verify [ caseDefinition en ar; baseline[1] ] basic basicArabic
                     |> reports "stem must have at least four letters or be the whole shorter term")
+            testCase "applies the stem rule by script in a synthetic language" (fun () ->
+                let verifyTerm language term stem =
+                    let other =
+                        $$"""{"term":"{{term}}","stem":"{{stem}}","forms":[],"rejected":[]}"""
+
+                    let data =
+                        $$"""{"concepts":[{"id":"case","definition":"One claim.","technicalNames":["case"],"en":{{caseEnglish}},"{{language}}":{{other}}}]}"""
+
+                    let catalogs =
+                        Map
+                            [
+                                "en", Map [ "fixture.label", "Case" ]
+                                language, Map [ "fixture.label", term ]
+                            ]
+
+                    VocabularyValidation.verify
+                        (set [ "case" ])
+                        [ "en"; language ]
+                        (Encoding.UTF8.GetBytes data)
+                        (List.take 3 table)
+                        (english basic)
+                        catalogs
+
+                verifyTerm "el" "περίπτωση" "πε"
+                |> reports "stem must have at least four letters"
+
+                verifyTerm "ja" "漢abc" "漢" |> reports "stem must have at least four letters"
+
+                verifyTerm "zz" "𠀀かなカナ한글" "𠀀"
+                |> fun errors -> Expect.isEmpty errors "Only letters in the four exempt scripts")
             testCase
                 "refuses a form allowed and rejected even when the translation uses it"
                 (fun () ->

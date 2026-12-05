@@ -182,7 +182,11 @@ type internal ShellSession
                 return unsupported (UsageError.NotApplicable("command", "shell"))
             | Ok invocation ->
                 return
-                    CliDiscovery.discovery console.Output console.Errors invocation
+                    CliDiscovery.discovery
+                        console.Output
+                        console.Errors
+                        (fun () -> CliInvocations.usageLanguage words)
+                        invocation
                     |> VerbCompletion.Completed
             | Error issue -> return unsupported issue
         }

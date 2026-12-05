@@ -136,8 +136,9 @@
     "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
-    "text": "명령을 보려면 {command}를 실행하세요.",
-    "source": "473e6ff5dd42"
+    "text": "명령을 보려면 {command}를 실행하세요.\n--language 및 --display-locale은 명령어 앞뒤에 지정할 수 있습니다. -- 뒤에서는 일반 인수로 처리됩니다.",
+    "source": "1e72a3c0be4c",
+    "machineMade": true
   },
   "cli.help.dryRunUsage": {
     "text": "--dry-run 사용 시: {usage}",

@@ -88,19 +88,40 @@ let private qualify directory =
             expected.StandardOutput
             "Language selection never changes exact schema JSON bytes"
 
-    let illegal =
+    let explicit =
         CliOffline.invoke
-            [ "schema"; "unknown-l7-native"; "--language"; "lv" ]
+            [
+                "--language"
+                "lv"
+                "schema"
+                "unknown-l7-native"
+                "--display-locale"
+                "de-DE"
+            ]
             (environment profileAr [])
             None
 
-    Expect.equal illegal.ExitCode 64 "Schema still accepts no language flag"
-    Expect.equal illegal.StandardOutput.Length 0 "Illegal flags leave machine stdout empty"
+    Expect.equal explicit.ExitCode 64 "An unknown schema still reports usage"
+    Expect.equal explicit.StandardOutput.Length 0 "An unknown schema leaves machine stdout empty"
 
     Expect.stringContains
-        (Encoding.UTF8.GetString illegal.StandardError)
-        "Nezināma opcija"
-        "The existing illegal-option usage error still follows explicit language"
+        (Encoding.UTF8.GetString explicit.StandardError)
+        "Nezināma komanda"
+        "The lookup failure uses the explicit rendering language"
+
+    let schema =
+        CliOffline.invoke
+            [ "schema"; "invocation"; "--language"; "lv"; "--display-locale"; "de-DE" ]
+            (environment profileAr [])
+            None
+
+    Expect.equal schema.ExitCode 0 "Machine schema admits rendering options"
+    Expect.equal schema.StandardError.Length 0 "Successful schema has no human diagnostics"
+
+    Expect.equal
+        schema.StandardOutput
+        expected.StandardOutput
+        "Rendering options preserve schema bytes"
 
 [<Tests>]
 let tests =

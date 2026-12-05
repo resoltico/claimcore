@@ -136,8 +136,9 @@
     "source": "70af1d6e4e29"
   },
   "cli.help.commands": {
-    "text": "Ejecuta {command} para consultar los comandos.",
-    "source": "473e6ff5dd42"
+    "text": "Ejecuta {command} para consultar los comandos.\nColoque --language y --display-locale antes o después de las palabras del comando. Tras -- se tratan como argumentos ordinarios.",
+    "source": "1e72a3c0be4c",
+    "machineMade": true
   },
   "cli.help.dryRunUsage": {
     "text": "Con --dry-run: {usage}",

@@ -49,7 +49,7 @@ let writeDiscovery output errors language command missing response =
         ExitCode.value ExitCode.Success
     | None -> unsupported errors (language ()) [ command ] missing
 
-let discovery output errors =
+let discovery output errors fallbackLanguage =
     function
     | CliInvocation.Help(topic, language, json) ->
         let text = ContractDiscovery.helpTopic language topic
@@ -107,7 +107,7 @@ let discovery output errors =
         |> writeDiscovery
             output
             errors
-            CliLanguage.effective
+            fallbackLanguage
             "schema"
             (UsageError.UnknownCommand(selector, []))
     | _ -> unsupported errors "en" [] (UsageError.NotApplicable("arguments", "command"))

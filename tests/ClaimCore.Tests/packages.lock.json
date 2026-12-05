@@ -323,6 +323,7 @@
           "ClaimCore.Presentation": "[0.25.0, )",
           "ClaimCore.Wire": "[0.25.0, )",
           "FSharp.Core": "[11.0.101, )",
+          "Meziantou.Framework.Unicode": "[2.0.14, )",
           "claimcore": "[0.25.0, )",
           "claimcore-server": "[0.25.0, )"
         }
@@ -422,6 +423,12 @@
         "dependencies": {
           "MimeKit.Core": "5.0.0"
         }
+      },
+      "Meziantou.Framework.Unicode": {
+        "type": "CentralTransitive",
+        "requested": "[2.0.14, )",
+        "resolved": "2.0.14",
+        "contentHash": "3dUtF1xJK1eJpo3kZhmD6yF9Hr5PFRXBSaZgXWNCvssh+a1pVAWfIr4S4SGdSaNO7aIOUV2/j4fDnJZCNH4kMQ=="
       },
       "Microsoft.AspNetCore.Authentication.JwtBearer": {
         "type": "CentralTransitive",

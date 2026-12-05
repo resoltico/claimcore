@@ -923,7 +923,12 @@ let private maximumKestrelFrame () =
                     match! ApiRoutes.admit configuration context with
                     | Error reason ->
                         do! (RouteSupport.gateFailure context reason).ExecuteAsync context
-                    | Ok _ -> failtest "An oversized JSON request must never enter the handler."
+                    | Ok _ ->
+                        match! HttpBody.readRequest Limits.MaximumRequestBytes context with
+                        | Error problem ->
+                            do! (RouteSupport.inputFailure context problem).ExecuteAsync context
+                        | Ok _ ->
+                            failtest "An oversized JSON request must never enter the handler."
                 })
         )
         |> ignore
@@ -1014,6 +1019,42 @@ let private maximumKestrelFrame () =
             let failure = json.RootElement.GetProperty("hostFailure")
             Expect.equal (failure.GetProperty("code").GetString()) "BODY_TOO_LARGE" "Typed refusal"
             Expect.equal (failure.GetProperty("phase").GetString()) "NOT_STARTED" "No dispatch"
+
+            use chunked = new HttpRequestMessage(HttpMethod.Post, "/api/case.list")
+            chunked.Headers.Add("Authorization", "Bearer synthetic-kestrel")
+            chunked.Headers.TransferEncodingChunked <- Nullable true
+
+            use payload =
+                new StreamContent(new DeferredBody(Task.CompletedTask, Array.zeroCreate 70_000))
+
+            payload.Headers.ContentType <- MediaTypeHeaderValue.Parse "application/json"
+            chunked.Content <- payload
+
+            use! chunkedRefusal = client.SendAsync(chunked, deadline.Token)
+            let! chunkedReply = chunkedRefusal.Content.ReadAsByteArrayAsync deadline.Token
+
+            Expect.equal
+                chunkedRefusal.StatusCode
+                HttpStatusCode.RequestEntityTooLarge
+                "Chunked overage returns 413"
+
+            Expect.equal
+                chunkedRefusal.Headers.ConnectionClose
+                (Nullable true)
+                "Read-time refusal closes HTTP/1"
+
+            use chunkedJson = JsonDocument.Parse chunkedReply
+            let chunkedFailure = chunkedJson.RootElement.GetProperty("hostFailure")
+
+            Expect.equal
+                (chunkedFailure.GetProperty("code").GetString())
+                "BODY_TOO_LARGE"
+                "Typed refusal"
+
+            Expect.equal
+                (chunkedFailure.GetProperty("phase").GetString())
+                "NOT_STARTED"
+                "No dispatch"
 
             let stream declared length =
                 new StreamContent(new DeferredBody(Task.CompletedTask, frame declared length))
