@@ -2,24 +2,26 @@
 
 ## [Unreleased]
 
+- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
+- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.
+- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
+- Amounts and exact totals admit at most three decimal places. Attachment digests must use lowercase hexadecimal.
+- Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together for typed host failures and exact paths and headers. Omit the representation header on binary reads and CSV.
+- Update [CLI automation](docs/integrating.md#cli-use) for aggregate batch exits, nonzero incomplete output and correlated `NOT_SENT` preparation failures. Read individual frames for request outcomes.
+- For named JSON verbs, read confirmation guidance on stderr. Cancelled consent produces one correlated `NOT_SENT` frame and exits 130.
+- Remove `CLAIMCORE_WEB_MAX_JSON_BYTES` from deployments. The fixed JSON request cap is 65,536 bytes, and OpenAPI publishes the byte profile.
+- Use typed CSV and attachment refusal codes for automation. Attachment transfers still require verified delivery metadata. Wrong-method replies include `Allow`.
+- Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
+- Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
+- Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
 - CI reuses npm downloads for package installs and refreshes Ubuntu package indexes once per browser job.
 - Verification shares acceptance build preparation and keeps private native test evidence on failure.
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
-
 - An editor link opened while the sign-in landing page is loading keeps its destination.
-
 - The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
-
 - Vocabulary checks refuse short stems in alphabetic scripts and require the complete term when it has fewer than four letters.
-
-- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.
-
 - Cases keeps ordinary amounts and currencies on one line at desktop width. Case report links back through a breadcrumb, and case groups and draft notices have more space.
-
-- Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
-- Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
-- Amounts and exact totals admit at most three decimal places. Attachment digests must use lowercase hexadecimal.
 - Arabic amount entry accepts unambiguous ASCII decimal and grouping separators.
 - Server version JSON has one shape, bare probe reports usage, and an expected maintenance conflict emits no storage failure log.
 - Open case forms keep drafts through refreshes, offer conflict review, and restore masked drafts after case-scoped access returns.
@@ -28,7 +30,6 @@
 - Web and CLI refusals name the required role or explain the inactive requester’s next step.
 - `case.open` reports `NOT_AUTHORIZED` for missing installation registration permission. The web new-case route shows that advice and announces maintenance once.
 - Case reports show removable filters and put CSV export beside the heading. Case rows show the first attention item and count the rest.
-- Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Web edits show current values, send only changed update fields and compare authored values against the reviewed and latest versions.
 - Web amounts use the chosen display locale and show the selected currency’s decimal limit.
 - Show offline and ended-session status. Keep local Settings available offline and restore the in-memory draft only for the same verified account and installation.
@@ -40,7 +41,6 @@
 - Use `--actions` for runnable CLI hints. Default text reads show results, the core recommendation and any next-page command.
 - CLI scalar usage errors name the rejected input, value and rule, then direct users to its help topic. Review declines exit 130 in text and JSON.
 - If stdout closes after a confirmed write, the CLI exits 3 and reports the recorded operation ID on stderr.
-- Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
 - Scope the local CLI configuration and state directories to the CLI process so other tools use their usual paths.
 - Enforce one term per concept and language across all nine Presentation, CLI and Web catalogs.
 - Reject prohibited vocabulary in translations when the English source uses the word in another sense.
@@ -49,13 +49,7 @@
 - Amounts respect currency minor units. Sign-in IDs and digest addresses have stricter input rules. Attachment names retain usable extensions when the original stem is empty.
 - Actor refusals report inactive account state and area permissions. Ended browser sessions return HTTP 401.
 - Cases and CSV include policy numbers and insurer claim references. CSV includes incident date and country. Search folds accents and reports invalid reference check digits.
-- Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together for typed host failures and exact paths and headers. Omit the representation header on binary reads and CSV.
-- Update [CLI automation](docs/integrating.md#cli-use) for aggregate batch exits, nonzero incomplete output and correlated `NOT_SENT` preparation failures. Read individual frames for request outcomes.
-- For named JSON verbs, read confirmation guidance on stderr. Cancelled consent produces one correlated `NOT_SENT` frame and exits 130.
-- Remove `CLAIMCORE_WEB_MAX_JSON_BYTES` from deployments. The fixed JSON request cap is 65,536 bytes, and OpenAPI publishes the byte profile.
 - Generic JSON admits escaped U+0000 in names and values. OpenAPI declares the installation binding required on successful CSV responses.
-- Use typed CSV and attachment refusal codes for automation. Attachment transfers still require verified delivery metadata. Wrong-method replies include `Allow`.
-- Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
 - Identify payment entries by reference and payment ID before choosing. Review the former entry, replacement and exact per-currency changes.
 - Review effective capabilities before changing roles. Requests that change no values are refused without recording a version.
 - Review returns focus to a visible heading. Discard confirmation starts at Keep editing, and exact confirmation explains mismatches before submission.
