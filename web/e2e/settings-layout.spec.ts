@@ -23,12 +23,14 @@ for (const [language, direction, name] of [
           return media;
         };
       }, colorScheme === "dark");
+      await page.setViewportSize({ width: direction === "rtl" ? 375 : 1280, height: 900 });
       await page.goto("/settings");
       await expect(page.locator("html")).toHaveAttribute("dir", direction);
       const label = page
         .locator(".settings-option")
         .filter({ has: page.locator('input[value="system"]') });
-      await expect(label.getByRole("radio", { name, exact: true })).toBeChecked();
+      const radio = label.getByRole("radio", { name, exact: true });
+      await expect(radio).toBeChecked();
       const hint = label.locator(".field-hint");
       const wording = {
         en: { light: "Currently Light", dark: "Currently Dark" },
@@ -37,6 +39,9 @@ for (const [language, direction, name] of [
       await expect
         .poll(async () => (await hint.textContent())?.replace(/[\u2068\u2069]/gu, ""))
         .toBe(wording);
+      await expect(radio).toHaveAccessibleDescription(
+        new RegExp(`^${wording.replace(" ", " \u2068?")}\u2069?$`, "u"),
+      );
       const gap = await hint.evaluate((element) => {
         const labelText = element.parentElement!.firstChild!;
         const range = document.createRange();

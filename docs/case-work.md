@@ -346,7 +346,8 @@ date falls outside a date filter. These reports describe current facts at the ob
 The report uses the Cases toolbar for changing the selection. Clear any applied filter with its chip.
 **Group by** is in the toolbar, and **Export report CSV** is beside the heading. The report URL
 keeps the active filters and grouping when shared, reloaded or reopened from browser history. When
-you change grouping, focus stays on **Group by**. Clearing an applied filter moves focus to search.
+you change grouping, focus stays on **Group by**. Submitting or clearing a search keeps focus
+in the search field. Clearing an applied filter moves focus to search.
 Each group heading gives its case count once per page, above rows that start with currency.
 The ungrouped report shows the selection count above the currencies.
 

@@ -305,6 +305,9 @@ export const SummaryBand = ({ filter, change, exportAvailable = true }: SummaryB
           search={search}
           onSearch={setSearch}
           onChange={changeFilters}
+          onSearchSelection={(next) => {
+            changeFilters(next, worklistSearchId);
+          }}
           allInDialog
           additionalFilters={
             <Select

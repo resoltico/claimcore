@@ -15,6 +15,7 @@ type Props = {
   search: string;
   onSearch: (value: string) => void;
   onChange: (query: WorklistQuery) => void;
+  onSearchSelection?: (query: WorklistQuery) => void;
   exportAction?: ReactNode;
   additionalFilters?: ReactNode;
   appliedFilters?: ReactNode;
@@ -79,7 +80,7 @@ export const WorklistToolbar = (props: Props) => (
       filter={
         <WorklistSearch
           query={props.query}
-          onChange={props.onChange}
+          onChange={props.onSearchSelection ?? props.onChange}
           search={props.search}
           onSearch={props.onSearch}
         />

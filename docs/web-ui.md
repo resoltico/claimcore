@@ -55,7 +55,8 @@ its label and any details. The paid stage retains its informative money meter.
 A row recommendation uses a short core label on a secondary button. Each page and dialog allows
 one solid primary action. Selected choices use the subtle accent and keep the radio indicator.
 Language option hints appear below the language name in the current interface language. The theme
-option that follows the device shows the active theme below its name.
+option that follows the device shows the active theme below its name and exposes it as the
+radio’s accessible description.
 
 The cascade runs through reset, tokens, base, layout, components and views. The theme generator reads
 [tokens.json](../web/src/theme/tokens.json). Keep authored styles in the declared layer and use logical
