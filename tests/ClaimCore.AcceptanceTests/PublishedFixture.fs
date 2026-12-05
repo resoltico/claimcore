@@ -195,6 +195,97 @@ let private startPrerequisites
         do! Task.WhenAll([| databaseReady :> Task; witnessReady :> Task; identityReady :> Task |])
     }
 
+let private initializerFault output =
+    let vocabulary = ClaimCore.Application.Contracts.OperatorFault.vocabulary
+
+    match ClaimCore.Json.StrictJson.read 65_536 output with
+    | Ok json ->
+        match
+            ClaimCore.Json.JsonValue.tryMember "kind" json,
+            ClaimCore.Json.JsonValue.tryMember "fault" json
+        with
+        | Some(ClaimCore.Json.JsonValue.String "OPERATOR_FAULT"),
+          Some(ClaimCore.Json.JsonValue.String fault) ->
+            Vocabulary.tryParse vocabulary fault
+            |> Option.map (Vocabulary.token vocabulary)
+            |> Option.defaultValue "UNRECOGNIZED_REPLY"
+        | _ -> "UNRECOGNIZED_REPLY"
+    | Error _ -> "UNRECOGNIZED_REPLY"
+
+let private retainInitializerFailure report (result: ProcessRunner.Result) =
+    let destination = Path.Combine(report, "service-captures")
+
+    Directory.CreateDirectory(
+        destination,
+        UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+    )
+    |> ignore
+
+    let diagnostic =
+        JsonSerializer.SerializeToUtf8Bytes
+            {|
+                command = "initialize"
+                exitCode = result.ExitCode
+                operatorFault = initializerFault result.StandardOutput
+                stdoutBytes = result.StandardOutput.Length
+                stderrBytes = result.StandardError.Length
+            |}
+
+    FixtureFiles.write destination ($"initializer-{Guid.NewGuid():N}.json") diagnostic
+    |> ignore
+
+let initializerDiagnostic =
+    testCase "initializer diagnostics retain only admitted fault tokens" (fun () ->
+        let bytes (value: string) =
+            System.Text.Encoding.UTF8.GetBytes value
+
+        let result: ProcessRunner.Result =
+            {
+                ExitCode = 2
+                StandardOutput =
+                    bytes
+                        "{\"kind\":\"OPERATOR_FAULT\",\"fault\":\"UNAVAILABLE\",\"private\":\"synthetic secret\"}"
+                StandardError = bytes "synthetic private path"
+            }
+
+        let report = Directory.CreateTempSubdirectory "claimcore-initializer-report-"
+
+        try
+            retainInitializerFailure report.FullName result
+
+            let capture =
+                Directory.GetFiles(
+                    Path.Combine(report.FullName, "service-captures"),
+                    "initializer-*.json"
+                )
+                |> Array.exactlyOne
+                |> File.ReadAllText
+
+            use diagnostic = JsonDocument.Parse capture
+
+            Expect.equal
+                (diagnostic.RootElement.GetProperty("operatorFault").GetString())
+                "UNAVAILABLE"
+                "The artifact retains the admitted fault token"
+
+            Expect.equal
+                (diagnostic.RootElement.GetProperty("exitCode").GetInt32())
+                2
+                "The artifact identifies the actual exit"
+
+            Expect.isFalse
+                (capture.Contains("synthetic", StringComparison.Ordinal))
+                "Private stdout and stderr are excluded"
+
+            let untrusted = bytes "{\"kind\":\"OPERATOR_FAULT\",\"fault\":\"private\"}"
+
+            Expect.equal
+                (initializerFault untrusted)
+                "UNRECOGNIZED_REPLY"
+                "An unexpected payload is not copied"
+        finally
+            report.Delete true)
+
 let private initialize
     directory
     (postgres: PostgreSqlContainer)
@@ -232,6 +323,10 @@ let private initialize
             let result = ProcessRunner.dotnet 60_000 admin arguments environment None
 
             if result.ExitCode <> 0 then
+                Environment.GetEnvironmentVariable "CLAIMCORE_TEST_REPORT_DIRECTORY"
+                |> Option.ofObj
+                |> Option.iter (fun report -> retainInitializerFailure report result)
+
                 FixtureFiles.write
                     directory
                     ("administration-" + arguments.Head + ".stdout")

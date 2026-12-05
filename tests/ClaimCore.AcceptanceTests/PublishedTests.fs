@@ -10,6 +10,9 @@ open ClaimCore.Domain
 open CliCalls
 open ReceiptObservations
 
+[<Tests>]
+let initializerDiagnostic = PublishedFixture.initializerDiagnostic
+
 let private verbArguments verb (bytes: byte array) =
     use source = JsonDocument.Parse(ReadOnlyMemory<byte> bytes)
     let input = source.RootElement.GetProperty "input"

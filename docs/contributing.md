@@ -328,7 +328,9 @@ each endpoint’s closed members and tags with permissive negative controls.
 
 Each native stage writes its report and fixture evidence in a fresh private directory under
 `artifacts/verification/`. The runner removes successful reports after checking that every selected
-case passed. On failure it prints the retained path, and CI uploads the evidence. Use separate
+case passed. On failure it prints the retained path, and CI uploads the evidence. A failed published
+initializer records the exit code, a recognized operator fault and stdout and stderr byte counts in
+`service-captures`. The raw administration streams stay in the private fixture directory. Use separate
 checkouts for concurrent verification so each invocation owns its build outputs.
 
 Private failure directories can contain credentials. Inspect their logs locally and share redacted
