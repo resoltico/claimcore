@@ -152,7 +152,7 @@
     }
 
     .worklist .data-table .chip-list[data-condensed] {
-      --worklist-chip-measure: min(var(--measure-chips), 27cqi);
+      --worklist-chip-measure: min(var(--measure-chips), 29cqi);
       inline-size: max-content;
       max-inline-size: var(--worklist-chip-measure);
     }
