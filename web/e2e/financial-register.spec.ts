@@ -253,7 +253,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       run("summary", "--group-by", "received-month", "--text", marker, "--format", "csv"),
     );
     expect(csvReport.find((item) => item["currency"] === "EUR")).toMatchObject({
-      count: "3",
+      "Cases in group": "3",
       claimed: ceiling,
       claimedCases: "2",
       payable,
