@@ -10,6 +10,7 @@ import { CharacterWarning } from "./CharacterWarning";
 import { CountryValue } from "./CountryValue";
 import { IdentifierValue } from "./IdentifierValue";
 import { breakAfter } from "./ValueBreaks";
+import "./money-value.css";
 
 type Scalar = Extract<
   Value,
@@ -70,19 +71,18 @@ const MoneyAmount = ({ value }: { value: Extract<Value, { kind: "MONEY" | "MONEY
   const groups = moneyGroups(value.amount, value.displayScale, p.displayLocale);
   let offset = 0;
   const content = [];
-  for (const group of groups) {
-    const start = offset;
-    offset += group.length;
+  for (const [index, group] of groups.entries()) {
     content.push(
-      <Fragment key={start}>
-        {start === 0 ? null : <wbr />}
-        <span>{group}</span>
+      <Fragment key={offset}>
+        {index === 0 ? null : <wbr />}
+        <span>{index === groups.length - 1 ? `${group} ${value.currency}` : group}</span>
       </Fragment>,
     );
+    offset += group.length;
   }
   return (
     <bdi dir="ltr" className="money-value">
-      <span className="money-number">{content}</span> {value.currency}
+      {content}
     </bdi>
   );
 };

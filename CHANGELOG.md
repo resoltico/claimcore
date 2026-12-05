@@ -22,6 +22,7 @@
 - The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
 - Vocabulary checks refuse short stems in alphabetic scripts and require the complete term when it has fewer than four letters.
 - Desktop pages share a sidebar width and gutter. Cases adapts its columns to the table width, keeps ordinary amounts together, and uses the same padding on every edge of the case header.
+- Web amounts stay on one line when space permits, including large report totals. Narrow displays wrap between digit groups and keep the currency with the final group.
 - Case report links back through a breadcrumb, and case groups and draft notices have more space.
 - Arabic amount entry accepts unambiguous ASCII decimal and grouping separators.
 - Server version JSON has one shape, bare probe reports usage, and an expected maintenance conflict emits no storage failure log.

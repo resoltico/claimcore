@@ -1,19 +1,4 @@
 @layer layout {
-  .money-value {
-    overflow-wrap: normal;
-    word-break: normal;
-  }
-
-  .data-table .money-number {
-    display: inline-block;
-    max-inline-size: 100%;
-    vertical-align: top;
-  }
-
-  .money-number > span {
-    white-space: nowrap;
-  }
-
   html:root {
     scrollbar-gutter: stable;
     --gutter: var(--space-6);
