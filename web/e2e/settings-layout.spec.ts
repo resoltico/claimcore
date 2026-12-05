@@ -11,7 +11,18 @@ for (const [language, direction, name] of [
     }) => {
       const clean = await observe(page, true);
       await seed(page, { language, mode: "system" });
-      await page.emulateMedia({ colorScheme });
+      // Published Firefox does not always apply Playwright's color preference override.
+      // Supply the device preference to the app and leave viewport media queries native.
+      await page.addInitScript((dark) => {
+        const nativeMatchMedia = window.matchMedia.bind(window);
+        window.matchMedia = (query) => {
+          const media = nativeMatchMedia(query);
+          if (query === "(prefers-color-scheme: dark)") {
+            Object.defineProperty(media, "matches", { value: dark });
+          }
+          return media;
+        };
+      }, colorScheme === "dark");
       await page.goto("/settings");
       await expect(page.locator("html")).toHaveAttribute("dir", direction);
       const label = page
