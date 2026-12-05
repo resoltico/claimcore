@@ -75,15 +75,21 @@ export const geometryReport = (page: Page, options: GeometryOptions = {}) =>
 
     const headingDisplaced = () => {
       const main = document.querySelector(".workspace-main");
-      const heading = main?.querySelector("h1");
-      return (
-        main !== null &&
-        main.closest('[inert], [aria-hidden="true"]') === null &&
-        heading !== undefined &&
-        heading !== null &&
-        visible(heading) &&
-        heading.getBoundingClientRect().top - main.getBoundingClientRect().top > 48
+      if (main === null || main.closest('[inert], [aria-hidden="true"]') !== null) {
+        return false;
+      }
+      const heading = main.querySelector("h1");
+      const breadcrumb = main.querySelector(".cases-breadcrumb");
+      const edges = [main, breadcrumb, heading].filter(
+        (element): element is Element => element !== null && visible(element),
       );
+      return edges.some((element, index) => {
+        const previous = edges[index - 1];
+        return (
+          previous !== undefined &&
+          element.getBoundingClientRect().top - previous.getBoundingClientRect().top > 48
+        );
+      });
     };
 
     const footerClipped = () => {

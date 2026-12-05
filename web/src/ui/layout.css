@@ -209,6 +209,10 @@
     padding: var(--space-main-top) var(--gutter) var(--space-6);
   }
 
+  .workspace-main:has(.cases-breadcrumb) {
+    padding-block-start: var(--space-3);
+  }
+
   @media (40rem <= width < 64rem) {
     .workspace-shell {
       grid-template-columns: var(--shell-rail-width) minmax(0, 1fr);

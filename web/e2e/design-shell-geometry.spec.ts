@@ -20,7 +20,7 @@ const registerShellGeometry = (language: "en" | "ar" | "de") => {
     const dimension: Dimension = { language, width: 1024, mode: "light", accent: "green" };
     await page.context().addCookies(dataset.cookies);
     await configureDimension(page, dimension);
-    const widths = [1024, 1280, 1440, 1600, 1920];
+    const widths = [1024, 1280, 1366, 1440, 1600, 1920];
     const starts = widths.map((): number[] => []);
     const tops = widths.map((): number[] => []);
     for (const id of [
@@ -54,7 +54,9 @@ const registerShellGeometry = (language: "en" | "ar" | "de") => {
         });
         expect.soft(geometry.sidebarRem, `${id} sidebar at ${width}px`).toBeCloseTo(15, 2);
         starts[index]!.push(geometry.titleStart);
-        if (hasBreadcrumb) tops[index]!.push(geometry.top);
+        if (hasBreadcrumb) {
+          tops[index]!.push(geometry.top);
+        }
         if (id === "case-undecided") {
           const card = page.locator(".case-header-card");
           const cardEdges = await card.evaluate((element) => {
@@ -89,11 +91,11 @@ const registerShellGeometry = (language: "en" | "ar" | "de") => {
           await expect(reminder).toBeVisible();
           const placement = await reminder.evaluate((action) => {
             const cell = action.closest('[data-column="headline"]')!;
-            const anchor = cell.querySelector('[data-kind="STATE"]')!.getBoundingClientRect();
+            const status = cell.querySelector('[data-kind="STATE"]')!.getBoundingClientRect();
             const date = cell.querySelector('[data-kind="DATE"]')!.getBoundingClientRect();
             const value = action.closest('[data-kind="TEXT"]')!.getBoundingClientRect();
             return {
-              below: value.top - anchor.bottom,
+              below: value.top - status.bottom,
               lineDifference: Math.abs(value.top - date.top),
             };
           });

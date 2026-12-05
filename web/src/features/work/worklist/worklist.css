@@ -39,9 +39,6 @@
     margin-block-end: var(--space-4);
     font-size: var(--text-sm);
   }
-  .summary-band.page {
-    margin-block-start: calc(var(--space-3) - var(--space-main-top));
-  }
 
   .summary-band > h1 {
     margin-block: 0 var(--space-2);
