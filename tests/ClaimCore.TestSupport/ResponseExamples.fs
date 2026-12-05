@@ -367,15 +367,12 @@ let internal replies () : IEndpointOutput list =
                         Basis = basis
                         AuthorizedScopeEmpty = false
                         GroupBy = None
-                        Rows =
+                        Groups =
                             [
                                 {
                                     Group = None
                                     Count = 0L
-                                    Currency = None
-                                    Claimed = None
-                                    Payable = None
-                                    NetPaid = None
+                                    Currencies = []
                                 }
                             ]
                         NextCursor = None

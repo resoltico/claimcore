@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Update `case.summary` DATA clients to read `groups` and nested currency totals. Report CSV calls its group count `Cases in group`. Regenerate API clients.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.

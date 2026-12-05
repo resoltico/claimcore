@@ -471,7 +471,7 @@ let summaryCsv (fixture: PublishedFixture.Fixture) =
             |> nonNull)
 
     let header =
-        "group,count,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases"
+        "group,Cases in group,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases"
 
     let runSummary filter flags =
         let result =

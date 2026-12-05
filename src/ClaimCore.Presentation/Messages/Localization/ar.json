@@ -3943,6 +3943,11 @@
     "text": "العملة",
     "source": "3ac1a9ec4fa7"
   },
+  "label.casesInGroup": {
+    "text": "الملفات في المجموعة",
+    "source": "ce0cf1d773b5",
+    "machineMade": true
+  },
   "label.claimedCases": {
     "text": "الملفات التي سُجّل لها مبلغ مطالبة",
     "source": "55cbe9265b02",

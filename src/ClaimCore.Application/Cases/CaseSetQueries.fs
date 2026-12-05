@@ -396,7 +396,7 @@ module internal CaseSetQueries =
                         services
                         DisclosureKind.CaseSummary
                         (fun _ -> None)
-                        (fun (page: CaseWorklistSummary) -> DisclosureReads.rows page.Rows)
+                        (CaseWorklistSummary.rows >> DisclosureReads.rows)
                         {
                             Work =
                                 fun tx ->
@@ -474,7 +474,7 @@ module internal CaseSetQueries =
 
                                             match! scope with
                                             | Error refusal -> return Outcome.Rejected refusal
-                                            | Ok((counts, rows, _), next) ->
+                                            | Ok((counts, groups, _), next) ->
                                                 let! scopeEmpty =
                                                     authorizedScopeEmpty
                                                         tx
@@ -488,7 +488,7 @@ module internal CaseSetQueries =
                                                             Counts = counts
                                                             AuthorizedScopeEmpty = scopeEmpty
                                                             GroupBy = grouping
-                                                            Rows = rows
+                                                            Groups = groups
                                                             NextCursor = next
                                                         }
                                     }

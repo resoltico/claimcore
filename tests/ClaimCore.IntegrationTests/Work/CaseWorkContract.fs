@@ -750,10 +750,12 @@ let internal dueFiltersAndOrder fixture =
         Expect.equal summary.Counts.Total 4L "Reminder fanout cannot duplicate cases"
 
         Expect.equal
-            (summary.Rows
-             |> List.choose _.Claimed
-             |> List.map (fun total ->
-                 Currency.format total.Currency, DecimalTotal.format total.Amount))
+            (summary.Groups
+             |> List.collect _.Currencies
+             |> List.choose (fun row ->
+                 row.Claimed
+                 |> Option.map (fun total ->
+                     Currency.format row.Currency, DecimalTotal.format total.Amount)))
             [ ("EUR", "3500") ]
             "EUR500 case with two reminders contributes once"
 

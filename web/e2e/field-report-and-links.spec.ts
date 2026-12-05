@@ -563,7 +563,7 @@ test("traverses the live 51-month report and complete CSV with independent page 
   const lines = bytes.toString("utf8").trimEnd().split("\r\n");
   expect(lines).toHaveLength(52);
   expect(lines[0]).toBe(
-    "group,count,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases",
+    "group,Cases in group,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases",
   );
   expect(lines[1]).toBe("2018-01,1,EUR,1,1,,,,");
   expect(lines[51]).toBe("2022-03,1,EUR,1,1,,,,");

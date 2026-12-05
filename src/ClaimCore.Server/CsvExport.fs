@@ -204,7 +204,7 @@ module internal CsvExport =
             }
         | ExportSelection.CaseSummary selection ->
             {
-                Header = CaseSummaryCsv.header
+                Header = CaseSummaryCsv.header (render CaseTotalsScreen.casesInGroupLabel Map.empty)
                 Read =
                     fun cursor token ->
                         task {
@@ -219,7 +219,7 @@ module internal CsvExport =
                             return
                                 page
                                     CaseSummaryCsv.chunks
-                                    (fun result -> result.Rows.Length)
+                                    CaseSummaryCsv.rowCount
                                     noSubjects
                                     noCase
                                     _.NextCursor

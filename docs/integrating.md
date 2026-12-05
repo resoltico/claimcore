@@ -232,12 +232,20 @@ or document does not authorize a later write.
 ### Case reports
 
 The [OpenAPI contract](../contracts/openapi.json) defines the `case.summary` selection and page
-fields. Each DATA page returns the observation, whole-selection counts, report rows and a
-continuation. Grouped pages contain one row per group and currency, with a blank-currency row for
-groups without money. Clear grouping to page through the overall currency breakdown. A
-continuation binds the requester, installation, selection and business date. A change to the
-authorized membership, facets, contributions, group keys or responsible-account captions refuses
-the continuation. Restart from the first page.
+fields. DATA returns the observation, whole-selection counts, `groups` and a continuation.
+Each group carries its case count once and contains currency totals for claimed, payable and net
+paid. Absent measures are null. A group without money carries an empty currency list. The overall
+currency breakdown has one group with a null key.
+
+The page limit still counts currency rows, with one slot for a group without money. A group can
+continue on the next page. Its count covers the whole group, including when a page contains only
+some of its currencies. A continuation binds the requester, installation, selection and business
+date. A change to authorized membership, facets, contributions, group keys or responsible-account
+captions refuses the continuation. Restart from the first page.
+
+CSV keeps one row per group and currency and a blank-currency row for groups without money.
+The `Cases in group` column gives the group's case count on each of its CSV rows. The measure
+columns that end in `Cases` count cases contributing that measure in the row's currency.
 
 Use `claimcore case summary --format=csv` for the bounded complete report. Add `--all` to
 stream audited server pages with one header.

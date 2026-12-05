@@ -225,9 +225,15 @@ let private summary actor filter =
 let private counts value (entries: ValueCount<_> list) =
     entries |> List.find (fun entry -> entry.Value = value) |> _.Count
 
-let private totals (values: CurrencyTotal list) =
-    values
-    |> List.map (fun value -> Currency.format value.Currency, DecimalTotal.format value.Amount)
+let private totals
+    (select: CaseCurrencyTotals -> CurrencyTotal option)
+    (report: CaseWorklistSummary)
+    =
+    report.Groups
+    |> List.collect _.Currencies
+    |> List.choose (fun row ->
+        select row
+        |> Option.map (fun value -> Currency.format row.Currency, DecimalTotal.format value.Amount))
 
 let internal exactTotals fixture =
     task {
@@ -245,12 +251,12 @@ let internal exactTotals fixture =
             "Both retained decisions count"
 
         Expect.equal
-            (totals (all.Rows |> List.choose _.Claimed))
+            (totals _.Claimed all)
             [ "EUR", "1999999999999999999.98"; "USD", "0.01" ]
             "Exact per-currency sums retain voided amounts and exclude erased amounts"
 
         Expect.equal
-            (totals (all.Rows |> List.choose _.Payable))
+            (totals _.Payable all)
             [ "EUR", "1999999999999999999.98" ]
             "No decimal overflow or currency conversion"
 
@@ -264,7 +270,7 @@ let internal exactTotals fixture =
         Expect.equal active.Counts.Total 2L "Counts apply the current filter"
 
         Expect.equal
-            (totals (active.Rows |> List.choose _.Claimed))
+            (totals _.Claimed active)
             [ "EUR", maximum; "USD", "0.01" ]
             "Facets are not self-excluding"
 
@@ -281,7 +287,7 @@ let internal exactTotals fixture =
             "Assigned to me filters the two explicitly assigned cases"
 
         Expect.equal
-            (totals (assigned.Rows |> List.choose _.Payable))
+            (totals _.Payable assigned)
             [ "EUR", maximum ]
             "Factual responsibility filters payable totals"
 
@@ -499,7 +505,7 @@ let internal assignmentExcludesForbiddenRoles fixture =
             "A forbidden role excludes that case despite another valid grant"
 
         Expect.equal
-            (totals (filtered.Rows |> List.choose _.Claimed))
+            (totals _.Claimed filtered)
             [ "USD", "0.01" ]
             "Only the valid opened case contributes"
 

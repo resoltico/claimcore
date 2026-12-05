@@ -6,12 +6,7 @@ open System.Numerics
 
 type ValueCount<'value> = { Value: 'value; Count: int64 }
 
-type CurrencyTotal =
-    {
-        Currency: Currency
-        Amount: DecimalTotal
-        Cases: int64
-    }
+type CurrencyTotal = { Amount: DecimalTotal; Cases: int64 }
 
 type CaseCountGroup =
     {
@@ -50,15 +45,27 @@ module CaseGroupKey =
         | CaseGroupKey.DaysOpen band -> Vocabulary.token DaysOpenBand.vocabulary band
         | CaseGroupKey.Missing group -> Vocabulary.token MissingCaseGroup.vocabulary group
 
-type CaseMoneyRow =
+type CaseCurrencyTotals =
     {
-        Group: CaseGroupKey option
-        Count: int64
-        Currency: Currency option
+        Currency: Currency
         Claimed: CurrencyTotal option
         Payable: CurrencyTotal option
         NetPaid: CurrencyTotal option
     }
+
+type CaseSummaryGroup =
+    {
+        Group: CaseGroupKey option
+        Count: int64
+        Currencies: CaseCurrencyTotals list
+    }
+
+module CaseSummaryGroup =
+    let currencyRows group =
+        if group.Currencies.IsEmpty then
+            [ None ]
+        else
+            List.map Some group.Currencies
 
 type CaseWorklistSummary =
     {
@@ -66,9 +73,15 @@ type CaseWorklistSummary =
         Counts: CaseWorklistCounts
         AuthorizedScopeEmpty: bool
         GroupBy: CaseGrouping option
-        Rows: CaseMoneyRow list
+        Groups: CaseSummaryGroup list
         NextCursor: string option
     }
+
+module CaseWorklistSummary =
+    let rows summary =
+        summary.Groups
+        |> List.collect (fun group ->
+            CaseSummaryGroup.currencyRows group |> List.map (fun totals -> group, totals))
 
 module CaseWorklistCounts =
     let private counts values select (groups: CaseCountGroup list) =

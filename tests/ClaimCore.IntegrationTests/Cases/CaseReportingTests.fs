@@ -72,10 +72,17 @@ let private openCase fixture owner number received claimed =
     openCaseInCurrency fixture owner number received "EUR" claimed
 
 let private groups (report: CaseWorklistSummary) =
-    report.Rows
+    report.Groups
     |> List.choose (fun row ->
         row.Group |> Option.map (fun group -> CaseGroupKey.token group, row.Count))
     |> Map.ofList
+
+let private currencyRows (report: CaseWorklistSummary) =
+    report.Groups |> List.collect _.Currencies
+
+let private currencyMeasure select report =
+    currencyRows report
+    |> List.choose (fun row -> select row |> Option.map (fun measure -> row.Currency, measure))
 
 let private monthReporting (database: PostgresFixture.Database) =
     task {
@@ -121,17 +128,17 @@ let private monthReporting (database: PostgresFixture.Database) =
             (Map.ofList [ "2026-10", 2L; "2026-11", 6L; "NOT_RECORDED", 2L ])
             "October, November, and unrecorded receipts are distinct groups"
 
-        let money = summary.Rows |> List.choose _.Claimed |> List.exactlyOne
+        let currency, money = currencyMeasure _.Claimed summary |> List.exactlyOne
 
         Expect.equal
-            (Currency.format money.Currency, DecimalTotal.format money.Amount, money.Cases)
+            (Currency.format currency, DecimalTotal.format money.Amount, money.Cases)
             ("EUR", "100", 2L)
             "Explicit zero contributes to the count and absent money does not"
 
-        let net = summary.Rows |> List.choose _.NetPaid |> List.exactlyOne
+        let currency, net = currencyMeasure _.NetPaid summary |> List.exactlyOne
 
         Expect.equal
-            (Currency.format net.Currency, DecimalTotal.format net.Amount, net.Cases)
+            (Currency.format currency, DecimalTotal.format net.Amount, net.Cases)
             ("EUR", "-20", 1L)
             "Net paid remains signed and counts its contributing case"
 
@@ -270,7 +277,7 @@ let private monthReporting (database: PostgresFixture.Database) =
             "Groups cannot reveal other cases"
 
         Expect.equal
-            (restricted.Rows |> List.choose _.Claimed |> List.map _.Cases)
+            (currencyRows restricted |> List.choose _.Claimed |> List.map _.Cases)
             [ 1L ]
             "Totals cannot include excluded cases"
 
@@ -338,7 +345,7 @@ let private monthReporting (database: PostgresFixture.Database) =
             (Map.ofList [ "2026-10", 1L; "2026-11", 1L; "NOT_RECORDED", 1L ])
             "A fresh report groups only currently readable cases"
 
-        let claim = refreshed.Rows |> List.choose _.Claimed |> List.exactlyOne
+        let claim = currencyRows refreshed |> List.choose _.Claimed |> List.exactlyOne
 
         Expect.equal
             (DecimalTotal.format claim.Amount, claim.Cases)
@@ -346,7 +353,7 @@ let private monthReporting (database: PostgresFixture.Database) =
             "New zero claim replaces the revoked 100 amount"
 
         Expect.isEmpty
-            (refreshed.Rows |> List.choose _.NetPaid)
+            (currencyRows refreshed |> List.choose _.NetPaid)
             "The revoked case's return is excluded"
 
         Expect.isTrue
@@ -428,18 +435,18 @@ let private traversal (database: PostgresFixture.Database) =
         let! tailResult = read selection first.NextCursor
         let tail = success tailResult
 
-        let month (row: CaseMoneyRow) =
+        let month (row: CaseSummaryGroup) =
             row.Group |> Option.map CaseGroupKey.token
 
-        Expect.equal first.Rows.Length 50 "First report page uses the declared row bound"
-        Expect.equal (first.Rows |> List.map month |> List.head) (Some "2018-01") "First month"
+        Expect.equal first.Groups.Length 50 "First report page uses the declared row bound"
+        Expect.equal (first.Groups |> List.map month |> List.head) (Some "2018-01") "First month"
 
         Expect.equal
-            (first.Rows |> List.map month |> List.last)
+            (first.Groups |> List.map month |> List.last)
             (Some "2022-02")
             "Last month before the boundary"
 
-        Expect.equal (tail.Rows |> List.map month) [ Some "2022-03" ] "Only the remaining month"
+        Expect.equal (tail.Groups |> List.map month) [ Some "2022-03" ] "Only the remaining month"
 
         Expect.equal
             (first.Counts.Total, tail.Counts.Total)
@@ -501,7 +508,7 @@ let private traversal (database: PostgresFixture.Database) =
         let! groupedEmpty = read empty None
         let groupedEmpty = success groupedEmpty
         Expect.equal groupedEmpty.Counts.Total 0L "The empty selection has zero cases"
-        Expect.isEmpty groupedEmpty.Rows "An empty grouped report has no data rows"
+        Expect.isEmpty groupedEmpty.Groups "An empty grouped report has no data rows"
         let! overallEmpty = read { empty with GroupBy = None } None
         let overallEmpty = success overallEmpty
 
@@ -525,7 +532,11 @@ let private traversal (database: PostgresFixture.Database) =
             "Audit count covers actual encoded rows across continuations"
 
         let expected =
-            [ CaseSummaryCsv.header; CaseSummaryCsv.rows first; CaseSummaryCsv.rows tail ]
+            [
+                CaseSummaryCsv.header "Cases in group"
+                CaseSummaryCsv.rows first
+                CaseSummaryCsv.rows tail
+            ]
             |> Array.concat
 
         Expect.equal
@@ -537,6 +548,12 @@ let private traversal (database: PostgresFixture.Database) =
             Encoding.UTF8.GetString(csv).Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
 
         Expect.equal lines.Length 52 "Exactly 51 records and one header"
+
+        Expect.equal
+            lines[0]
+            "group,Cases in group,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases"
+            "The CSV heading identifies what the count counts"
+
         Expect.equal lines[51] "2022-03,1,EUR,1,1,,,," "Authored final record"
     }
 
@@ -581,16 +598,15 @@ let private currencyBoundary (database: PostgresFixture.Database) =
 
             let next = success next
 
-            let subject (row: CaseMoneyRow) =
-                row.Currency |> Option.map Currency.format |> Option.defaultValue ""
+            let subject (row: CaseCurrencyTotals) = Currency.format row.Currency
 
             Expect.equal
-                (first.Rows |> List.map subject)
+                (currencyRows first |> List.map subject)
                 (List.take 50 currencies)
                 "The first 50 ordinal currencies"
 
             Expect.equal
-                (next.Rows |> List.map subject)
+                (currencyRows next |> List.map subject)
                 (List.skip 50 currencies)
                 "The remaining currencies"
 
@@ -603,7 +619,7 @@ let private currencyBoundary (database: PostgresFixture.Database) =
 
             if grouping.IsSome then
                 Expect.equal
-                    (first.Rows.Head.Count, next.Rows.Head.Count)
+                    (first.Groups.Head.Count, next.Groups.Head.Count)
                     (51L, 51L)
                     "The same group straddles the row boundary"
 
@@ -641,7 +657,7 @@ let private currencyBoundary (database: PostgresFixture.Database) =
         Expect.isSome first.NextCursor "The responsible account spans multiple currency rows"
 
         let account row =
-            match (row: CaseMoneyRow).Group with
+            match (row: CaseSummaryGroup).Group with
             | Some(CaseGroupKey.Responsible account) -> account
             | _ -> failtest "Concrete responsible groups precede missing"
 
@@ -677,7 +693,7 @@ let private currencyBoundary (database: PostgresFixture.Database) =
             "A changed responsible-account caption requires a fresh traversal"
 
         Expect.equal
-            (account first.Rows.Head).ActorId
+            (account first.Groups.Head).ActorId
             who
             "The first row uses immutable actor identity"
 
@@ -699,17 +715,17 @@ let private currencyBoundary (database: PostgresFixture.Database) =
         let next = success next
 
         Expect.equal
-            (account next.Rows.Head).ActorId
+            (account next.Groups.Head).ActorId
             who
             "A fresh traversal preserves the renamed account's group identity"
 
         Expect.equal
-            (next.Rows.Head.Currency |> Option.map Currency.format)
+            (currencyRows next |> List.tryHead |> Option.map (_.Currency >> Currency.format))
             (Some currencies[1])
             "The next row is still the second currency"
 
         Expect.equal
-            (account next.Rows.Head).DisplayName
+            (account next.Groups.Head).DisplayName
             (DisplayName.Named(
                 PartyName.parse "Renamed report owner"
                 |> Result.defaultWith (string >> failtest)
@@ -769,7 +785,7 @@ let private cacheEvidence () =
             let! first = read filter None
             Expect.isSome first.NextCursor "Two groups require two pages"
             let! hit = read filter first.NextCursor
-            Expect.equal hit.Rows.Length 1 "Continuation returns the second group"
+            Expect.equal hit.Groups.Length 1 "Continuation returns the second group"
             let! aggregates = calls "%with selected as materialized%"
             let! witnesses = calls "%select jsonb_build_array(c.case_id,%"
             Expect.equal aggregates 1L "An authorized hit avoids repeated aggregation"
@@ -798,7 +814,7 @@ let private cacheEvidence () =
                 (before + 1L)
                 "Eviction takes the SQL path on the same validated continuation"
 
-            Expect.equal miss.Rows hit.Rows "A cache miss preserves the same authorized data"
+            Expect.equal miss.Groups hit.Groups "A cache miss preserves the same authorized data"
             let firstMonth = DateOnly(2010, 1, 1)
 
             for index in 0..126 do
@@ -1164,21 +1180,34 @@ let private contributionReconciliation (database: PostgresFixture.Database) =
             Expect.equal report.Basis.BusinessDate basis.BusinessDate "Same business observation"
 
             let actual =
-                report.Rows
-                |> List.map (fun row ->
-                    let group =
-                        row.Group |> Option.map CaseGroupKey.token |> Option.defaultValue ""
+                report.Groups
+                |> List.collect (fun group ->
+                    let name =
+                        group.Group |> Option.map CaseGroupKey.token |> Option.defaultValue ""
 
-                    let currency =
-                        row.Currency |> Option.map Currency.format |> Option.defaultValue ""
+                    let currencies =
+                        if group.Currencies.IsEmpty then
+                            [ None ]
+                        else
+                            List.map Some group.Currencies
 
                     let read (measure: CurrencyTotal option) =
                         measure
                         |> Option.map (fun total ->
                             amount (DecimalTotal.format total.Amount), int total.Cases)
 
-                    (group, currency),
-                    (int row.Count, read row.Claimed, read row.Payable, read row.NetPaid))
+                    currencies
+                    |> List.map (fun row ->
+                        let currency =
+                            row
+                            |> Option.map (_.Currency >> Currency.format)
+                            |> Option.defaultValue ""
+
+                        (name, currency),
+                        (int group.Count,
+                         read (row |> Option.bind _.Claimed),
+                         read (row |> Option.bind _.Payable),
+                         read (row |> Option.bind _.NetPaid))))
                 |> Map.ofList
 
             Expect.equal actual (expected grouping) ("CSV reconciles for " + string grouping)
