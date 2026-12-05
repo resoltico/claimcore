@@ -21,6 +21,8 @@
 - Verification shares acceptance build preparation and keeps private native test evidence on failure.
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
+- Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.
+- Language option hints appear below the name in the current interface language.
 - An editor link opened while the sign-in landing page is loading keeps its destination.
 - The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
 - Vocabulary checks enforce short-stem rules from Unicode script in every language. Terms written entirely in Han, Hiragana, Katakana or Hangul are exempt.

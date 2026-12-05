@@ -101,6 +101,8 @@ const JoinedCell = ({
       : [{ source, item, chips: asChips(item) }];
   });
   const baseChips = asChips(value);
+  const condense = baseChips !== null && link === undefined;
+  const separate = joined.filter(({ chips }) => !condense || chips === null);
   return (
     <>
       <div className="data-table-value" data-kind={value.kind}>
@@ -113,13 +115,15 @@ const JoinedCell = ({
           />
         )}
       </div>
-      {joined.map(({ source, item, chips }) =>
-        baseChips !== null && link === undefined && chips !== null ? null : (
-          <div className="data-table-value" data-kind={item.kind} key={source.key}>
-            <span className="sr-only">{renderCatalogKey(p, source.labelId)}: </span>
-            <Cell value={item} timeZone={timeZone} />
-          </div>
-        ),
+      {separate.length > 0 && (
+        <div className="data-table-joined">
+          {separate.map(({ source, item }) => (
+            <div className="data-table-value" data-kind={item.kind} key={source.key}>
+              <span className="sr-only">{renderCatalogKey(p, source.labelId)}: </span>
+              <Cell value={item} timeZone={timeZone} />
+            </div>
+          ))}
+        </div>
       )}
     </>
   );

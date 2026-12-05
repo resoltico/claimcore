@@ -90,6 +90,13 @@
     overflow-wrap: break-word;
   }
 
+  .data-table-joined {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+  }
+
   .data-table-value:is([data-kind="REFERENCE"], [data-kind="IDENTIFIER"]) {
     --value-measure: var(--measure-identifier);
   }
@@ -114,23 +121,12 @@
       font-family: inherit;
     }
 
-    .worklist .data-table-value[data-kind="TEXT"] {
+    .worklist .data-table-value[data-kind="TEXT"]:not(.data-table-joined > *) {
       --value-measure: var(--worklist-text-measure);
     }
 
     .worklist .data-table .chip {
       --chip-padding-inline: var(--space-1);
-    }
-
-    .worklist .data-table-cell:has(> .data-table-value[data-kind="STATE"]) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      column-gap: var(--space-2);
-    }
-
-    .worklist .data-table-cell > .data-table-value[data-kind="STATE"] {
-      flex-basis: 100%;
     }
   }
 
@@ -188,7 +184,9 @@
     .worklist
       .data-table
       td:has(
-        .data-table-value[data-kind="IDENTIFIER"] + .data-table-value[data-kind="IDENTIFIER"]
+        .data-table-value[data-kind="IDENTIFIER"]
+          + .data-table-joined
+          > .data-table-value[data-kind="IDENTIFIER"]
       ) {
       --paired-identifier-width: min(var(--measure-identifier), 13cqi);
       inline-size: var(--paired-identifier-width);

@@ -636,7 +636,7 @@ const setOwnerCaseWork = async (
   restore: () => Promise<void>,
 ) => {
   await workAct(page, reference, 0, { "field:responsibleActor": actorId });
-  await planReminder(page, reference, date);
+  await planReminder(page, reference, date, "Dup");
   const assigned = await request(page, "case.get", {
     target: {
       kind: "REFERENCE",
