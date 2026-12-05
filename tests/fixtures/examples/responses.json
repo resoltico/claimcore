@@ -866,20 +866,24 @@
               "timeZone": "Etc/UTC"
             },
             "authorizedScopeEmpty": false,
-            "rows": [
+            "groups": [
               {
+                "group": null,
                 "count": 2,
-                "currency": "EUR",
-                "claimed": {
-                  "currency": "EUR",
-                  "amount": "1999999999999999999.998",
-                  "cases": 2
-                },
-                "payable": {
-                  "currency": "EUR",
-                  "amount": "999999999999999999.999",
-                  "cases": 1
-                }
+                "currencies": [
+                  {
+                    "currency": "EUR",
+                    "claimed": {
+                      "amount": "1999999999999999999.998",
+                      "cases": 2
+                    },
+                    "payable": {
+                      "amount": "999999999999999999.999",
+                      "cases": 1
+                    },
+                    "netPaid": null
+                  }
+                ]
               }
             ],
             "nextCursor": null
@@ -3294,37 +3298,45 @@
             },
             "groupBy": "RECEIVED_MONTH",
             "authorizedScopeEmpty": false,
-            "rows": [
+            "groups": [
               {
-                "count": 1,
                 "group": {
                   "kind": "MONTH",
                   "value": "2026-01"
                 },
-                "currency": "EUR",
-                "claimed": {
-                  "currency": "EUR",
-                  "amount": "999999999999999999.999",
-                  "cases": 1
-                }
+                "count": 1,
+                "currencies": [
+                  {
+                    "currency": "EUR",
+                    "claimed": {
+                      "amount": "999999999999999999.999",
+                      "cases": 1
+                    },
+                    "payable": null,
+                    "netPaid": null
+                  }
+                ]
               },
               {
-                "count": 1,
                 "group": {
                   "kind": "MISSING",
                   "value": "NOT_RECORDED"
                 },
-                "currency": "EUR",
-                "claimed": {
-                  "currency": "EUR",
-                  "amount": "999999999999999999.999",
-                  "cases": 1
-                },
-                "payable": {
-                  "currency": "EUR",
-                  "amount": "999999999999999999.999",
-                  "cases": 1
-                }
+                "count": 1,
+                "currencies": [
+                  {
+                    "currency": "EUR",
+                    "claimed": {
+                      "amount": "999999999999999999.999",
+                      "cases": 1
+                    },
+                    "payable": {
+                      "amount": "999999999999999999.999",
+                      "cases": 1
+                    },
+                    "netPaid": null
+                  }
+                ]
               }
             ],
             "nextCursor": null
