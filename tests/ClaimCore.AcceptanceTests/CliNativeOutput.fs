@@ -292,37 +292,59 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
         "The real service and JSON CLI preserve the exact principal identity"
 
     let listEnvironment = Dictionary<string, string>(owner)
-    listEnvironment["COLUMNS"] <- "100"
 
-    let primary =
-        CliCalls.invoke
+    let list width =
+        listEnvironment["COLUMNS"] <- width
+
+        invoke
             fixture
             listEnvironment
-            [ "people"; "list"; "--limit"; "50"; "--format"; "text" ]
+            [
+                "people"
+                "list"
+                "--limit"
+                "50"
+                "--format"
+                "text"
+                "--language"
+                "en"
+                "--display-locale"
+                "en-GB"
+            ]
             Array.empty
             0
+        |> _.StandardOutput
+        |> Encoding.UTF8.GetString
 
-    let primaryText = Encoding.UTF8.GetString primary.StandardOutput
-
-    let primaryRows = primaryText.Split('\n')
+    let table = list "4096"
+    let rows = table.Split '\n'
 
     let nameFirst =
-        primaryRows
+        rows
         |> Array.exists (fun line -> line.StartsWith("Safety  ", StringComparison.Ordinal))
 
     let identityFirst =
-        primaryRows
+        rows
         |> Array.exists (fun line ->
             line.StartsWith("synthetic-", StringComparison.Ordinal)
             || line.StartsWith(actorId, StringComparison.Ordinal))
 
     if not nameFirst || identityFirst then
-        FixtureFiles.write fixture.Directory "account-primary-name.stdout" primary.StandardOutput
+        FixtureFiles.write
+            fixture.Directory
+            "account-primary-name.stdout"
+            (Encoding.UTF8.GetBytes table)
         |> ignore
 
-    Expect.isTrue nameFirst "Primary rows identify the account by its exact authored name"
+    Expect.isTrue nameFirst "A wide table identifies the account by the exact authored name"
+    Expect.isFalse identityFirst "Technical principal and account IDs stay out of the table"
 
-    Expect.isFalse identityFirst "Neither the technical principal nor ID is the leading name"
+    let recordText = list "40"
+    let records = recordText.Split '\n'
+
+    Expect.isTrue
+        (records |> Array.pairwise |> Array.exists ((=) ("Name", "Safety")))
+        "A narrow record gives the exact authored name under its label"
 
     // Generic rendering consumes the supplied HUMAN screen, not principal facts from DATA.
     fixture.TransformNextReply(
@@ -388,7 +410,7 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
 
     for control in [ '\u001B'; '\r'; '\t'; '\b'; '\u0085'; '\u202E' ] do
         Expect.isFalse
-            (primaryText.Contains control || text.Contains control)
+            (table.Contains control || recordText.Contains control || text.Contains control)
             "Neither human table nor technical card emits untrusted terminal instructions"
 
     Expect.isTrue
