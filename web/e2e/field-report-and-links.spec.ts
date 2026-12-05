@@ -599,3 +599,34 @@ test("traverses the live 51-month report and complete CSV with independent page 
   expect(lines[51]).toBe("2022-03,1,EUR,1,1,,,,");
   await finishBrowserReport(page, prefix);
 });
+
+test("keeps focus on report controls during selection and history changes @engine", async ({
+  page,
+}) => {
+  await owner(page);
+  await page.goto("/cases/report?q=FocusCheck");
+  const grouping = page.getByRole("combobox", { name: "Group by" });
+  await grouping.press("ArrowDown");
+  const options = page.getByRole("option");
+  const outcome = page.getByRole("option", { name: "Closure outcome" });
+  const names = await options.allTextContents();
+  const position = names.indexOf("Closure outcome");
+  expect(position).toBeGreaterThan(0);
+  for (let index = 0; index < position; index += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(outcome).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/[?&]groupBy=OUTCOME(?:&|$)/u);
+  await expect(grouping).toHaveText("Closure outcome");
+  await expect(grouping).toBeFocused();
+  await page.goBack();
+  await expect(grouping).toHaveText("Any");
+  await expect(grouping).toBeFocused();
+  await page.goForward();
+  await expect(grouping).toHaveText("Closure outcome");
+  await expect(grouping).toBeFocused();
+  await page.getByRole("button", { name: /Clear .*FocusCheck/u }).press("Enter");
+  await expect(page).toHaveURL(/\/cases\/report\?groupBy=OUTCOME$/u);
+  await expect(page.getByRole("searchbox")).toBeFocused();
+});

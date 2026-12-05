@@ -84,7 +84,7 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
                   p.setPreferences({ kind: "LANGUAGE", language: resolveLanguage(option.value) });
                 }}
               />
-              <span className="settings-language-option">
+              <span className="settings-option-caption">
                 <span lang={option.value} dir={option.direction}>
                   {option.label}
                 </span>
@@ -168,7 +168,7 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
                   p.setPreferences({ kind: "MODE", mode });
                 }}
               />
-              <span>
+              <span className="settings-option-caption">
                 {p.text(modeLabels[mode])}
                 {mode === "system" ? (
                   <span className="field-hint" aria-hidden="true">

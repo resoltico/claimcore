@@ -1,0 +1,39 @@
+import { expect, test } from "./fixtures";
+import { observe, seed } from "./presentation-probe";
+
+for (const [language, direction, name] of [
+  ["en", "ltr", "Match device"],
+  ["ar", "rtl", "مطابقة الجهاز"],
+] as const) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`system theme hint has its own line in ${language} with ${colorScheme} preference @engine`, async ({
+      page,
+    }) => {
+      const clean = await observe(page, true);
+      await seed(page, { language, mode: "system" });
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/settings");
+      await expect(page.locator("html")).toHaveAttribute("dir", direction);
+      const label = page
+        .locator(".settings-option")
+        .filter({ has: page.locator('input[value="system"]') });
+      await expect(label.getByRole("radio", { name, exact: true })).toBeChecked();
+      const hint = label.locator(".field-hint");
+      const wording = {
+        en: { light: "Currently Light", dark: "Currently Dark" },
+        ar: { light: "حاليًا فاتح", dark: "حاليًا داكن" },
+      }[language][colorScheme];
+      await expect
+        .poll(async () => (await hint.textContent())?.replace(/[\u2068\u2069]/gu, ""))
+        .toBe(wording);
+      const gap = await hint.evaluate((element) => {
+        const labelText = element.parentElement!.firstChild!;
+        const range = document.createRange();
+        range.selectNodeContents(labelText);
+        return element.getBoundingClientRect().top - range.getBoundingClientRect().bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(-1);
+      await clean();
+    });
+  }
+}

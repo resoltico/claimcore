@@ -8,6 +8,8 @@ import {
   type WorklistQuery,
 } from "../../../routing/worklistQuery";
 import { WorklistFilters } from "./WorklistFilters";
+export const worklistSearchId = "worklist-search";
+
 type Props = {
   query: WorklistQuery;
   search: string;
@@ -38,7 +40,7 @@ const WorklistSearch = ({
   return (
     <div className="worklist-search">
       <SearchField
-        id="worklist-search"
+        id={worklistSearchId}
         inputRef={input}
         label={p.text("ui.worklistSearch")}
         clearLabel={p.text("ui.clearFilters")}
