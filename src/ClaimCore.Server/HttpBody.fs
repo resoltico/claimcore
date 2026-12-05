@@ -113,7 +113,14 @@ module HttpBody =
 
             deadline.CancelAfter(TimeSpan.FromSeconds 2.)
             let buffer = Array.zeroCreate<byte> 4096
-            let mutable remaining = min declared.Value 1_048_576L |> int
+            let maximum = 1_048_576L
+
+            let mutable remaining =
+                declared
+                |> Option.ofNullable
+                |> Option.defaultValue maximum
+                |> min maximum
+                |> int
 
             try
                 while remaining > 0 do
@@ -129,6 +136,15 @@ module HttpBody =
             | :? IOException -> ()
         }
 
+    let completeRead context result =
+        task {
+            match result with
+            | Error BodyProblem.BodyTooLarge -> do! drainOversizedRequest context
+            | _ -> ()
+
+            return result
+        }
+
     let readRequest limit (context: HttpContext) =
         task {
             setTransportLimit limit context
@@ -139,5 +155,6 @@ module HttpBody =
                     stoppingToken context
                 )
 
-            return! readBounded limit context.Request.Body linked.Token
+            let! result = readBounded limit context.Request.Body linked.Token
+            return! completeRead context result
         }

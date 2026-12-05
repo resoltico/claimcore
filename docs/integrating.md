@@ -57,9 +57,9 @@ The OpenAPI extension `x-claimcore-json-profile` is part of the API identity. It
 65,536-byte request cap (including upload manifests), the 4,194,304-byte JSON reply cap, and the
 JSON byte profile used by generated TypeScript consumers. The limits include whitespace. An
 otherwise valid body at the cap is admitted. An oversized request returns typed HTTP 413,
-including when no length was declared. For an authenticated request with an oversized
-`Content-Length`, the host discards up to 1 MiB or 2 seconds of body data, whichever comes first,
-before replying. HTTP/1 replies close the connection. A client still sending beyond that budget
+including when the host detects the overage during a read. For an authenticated, admitted request
+the host discards up to 1 MiB or 2 seconds of body data, whichever comes first, before replying.
+The same bound applies to declared and read-time overages. HTTP/1 replies close the connection. A client still sending beyond that budget
 may lose the reply. Host shutdown during a body read returns `503 RUNTIME_STOPPING` with
 `NOT_STARTED` while the reply connection remains available. An oversized reply cannot settle the
 request.
@@ -757,9 +757,10 @@ option. Contextual read-form hints include required acquisition placeholders suc
 
 ### CLI language and display locale
 
-Human CLI output selects wording independently from dates, times, numbers and money. Use
-`--display-locale` on a human verb or recovery command, `CLAIMCORE_DISPLAY_LOCALE`, or
-`claimcore configure --display-locale de-DE`. The finite shared display-locale catalog is printed
+Human CLI output selects wording independently from dates, times, numbers and money.
+Every command accepts `--language` and `--display-locale` before or after its command words.
+After `--` they are ordinary arguments. Use `--display-locale`, `CLAIMCORE_DISPLAY_LOCALE`,
+or `claimcore configure --display-locale de-DE`. The finite shared display-locale catalog is printed
 in command help. Selection uses flag, environment, profile `displayLocale`, then the selected
 language's regional default. An explicit unsupported selected locale refuses visibly, including
 offline preparation. `claimcore configure --show` reports the effective display locale and its source.

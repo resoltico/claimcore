@@ -58,24 +58,6 @@ module internal RouteSupport =
         context.Response.Headers.Allow <- String.concat ", " (first :: remaining)
         failure context HostFailureReason.MethodRejected
 
-    let gateFailure context =
-        function
-        | GateFailure.UntrustedConnection ->
-            hostFailure context HostFailureReason.ConnectionRejected
-        | GateFailure.OriginRejected
-        | GateFailure.FetchMetadataRejected -> hostFailure context HostFailureReason.OriginRejected
-        | GateFailure.UnsupportedMediaType ->
-            hostFailure context HostFailureReason.MediaTypeRejected
-        | GateFailure.BodyTooLarge -> hostFailure context HostFailureReason.BodyTooLarge
-        | GateFailure.SessionRejected -> hostFailure context HostFailureReason.SessionRejected
-        | GateFailure.IdentityProviderUnavailable ->
-            hostFailure context HostFailureReason.IdentityProviderUnavailable
-        | GateFailure.IdentityProviderUntrusted ->
-            hostFailure context HostFailureReason.IdentityProviderUntrusted
-        | GateFailure.AdmissionRejected -> hostFailure context HostFailureReason.RateLimited
-        | GateFailure.AntiforgeryRejected ->
-            hostFailure context HostFailureReason.AntiforgeryRejected
-
     let bodyFailureReason (context: HttpContext) =
         function
         | BodyProblem.BodyCancelled when (HttpBody.stoppingToken context).IsCancellationRequested ->
@@ -85,6 +67,25 @@ module internal RouteSupport =
         | BodyProblem.BodyTooLarge -> HostFailureReason.BodyTooLarge
         | BodyProblem.BodyCancelled
         | BodyProblem.BodyUnreadable -> HostFailureReason.InputInvalid
+
+    let gateFailure context =
+        function
+        | GateFailure.UntrustedConnection ->
+            hostFailure context HostFailureReason.ConnectionRejected
+        | GateFailure.OriginRejected
+        | GateFailure.FetchMetadataRejected -> hostFailure context HostFailureReason.OriginRejected
+        | GateFailure.UnsupportedMediaType ->
+            hostFailure context HostFailureReason.MediaTypeRejected
+        | GateFailure.BodyTooLarge ->
+            hostFailure context (bodyFailureReason context BodyProblem.BodyTooLarge)
+        | GateFailure.SessionRejected -> hostFailure context HostFailureReason.SessionRejected
+        | GateFailure.IdentityProviderUnavailable ->
+            hostFailure context HostFailureReason.IdentityProviderUnavailable
+        | GateFailure.IdentityProviderUntrusted ->
+            hostFailure context HostFailureReason.IdentityProviderUntrusted
+        | GateFailure.AdmissionRejected -> hostFailure context HostFailureReason.RateLimited
+        | GateFailure.AntiforgeryRejected ->
+            hostFailure context HostFailureReason.AntiforgeryRejected
 
     let inputFailure context problem =
         hostFailure context (bodyFailureReason context problem)

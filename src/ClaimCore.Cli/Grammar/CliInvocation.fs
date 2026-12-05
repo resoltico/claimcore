@@ -45,23 +45,61 @@ type CliInvocation =
     | Verb of string list
 
 module CliInvocations =
-    let private hostChoices =
-        Map.ofList
-            [
-                "--format", [ "json"; "text" ]
-                "--language", LocalizationPolicy.languages
-                "--display-locale", LocalizationPolicy.displayLocales
-            ]
+    let private hostChoices = Map [ "--format", [ "json"; "text" ] ]
+
+    let private renderingChoices = Map.ofList CommandGrammar.renderingOptions
+
+    let private renderingArguments arguments =
+        let rec split command rendering =
+            function
+            | [] -> List.rev command, List.rev rendering
+            | "--" :: _ as rest -> List.rev command @ rest, List.rev rendering
+            | argument :: rest ->
+                match VerbOptions.classify [] (argument :: List.truncate 1 rest) with
+                | VerbOptions.Argument.Option(name, value) :: _ when
+                    Map.containsKey name renderingChoices
+                    ->
+                    let remaining =
+                        match value with
+                        | VerbOptions.OptionValue.Supplied _ -> List.tail rest
+                        | _ -> rest
+
+                    split command ((name, value) :: rendering) remaining
+                | _ -> split (argument :: command) rendering rest
+
+        split [] [] arguments
+
+    let private suppliedValue =
+        function
+        | VerbOptions.OptionValue.Assigned value
+        | VerbOptions.OptionValue.Supplied value -> Some value
+        | VerbOptions.OptionValue.Missing
+        | VerbOptions.OptionValue.Switch -> None
+
+    let private renderOptions arguments =
+        let command, rendering = renderingArguments arguments
+
+        let admit values (name, token) =
+            values
+            |> Result.bind (fun values ->
+                let choices = renderingChoices[name]
+
+                if Map.containsKey name values then
+                    Error(UsageError.DuplicateOption name)
+                else
+                    match suppliedValue token with
+                    | Some value when List.contains value choices -> Ok(Map.add name value values)
+                    | Some value -> Error(UsageError.InvalidChoice(name, value, choices))
+                    | None -> Error(UsageError.MissingValue name))
+
+        rendering
+        |> List.fold admit (Ok Map.empty)
+        |> Result.map (fun values -> command, values)
 
     let private options arguments =
         let rec collect operands admitted =
             function
-            | [] ->
-                Ok(
-                    List.rev operands,
-                    Map.tryFind "--format" admitted,
-                    Map.tryFind "--language" admitted
-                )
+            | [] -> Ok(List.rev operands, Map.tryFind "--format" admitted)
             | VerbOptions.Argument.Operand value :: _ when
                 value.StartsWith("-", System.StringComparison.Ordinal)
                 ->
@@ -109,9 +147,8 @@ module CliInvocations =
 
     let private admitHelp tail =
         options tail
-        |> Result.bind (fun (operands, format, language) ->
-            let language = Option.defaultValue "en" language
-
+        |> Result.bind (fun (operands, format) ->
+            let language = "en"
             let json = format = Some "json"
 
             match operands with
@@ -159,15 +196,14 @@ module CliInvocations =
 
     let private admitRecovery arguments =
         options arguments
-        |> Result.bind (fun (operands, format, language) ->
+        |> Result.bind (fun (operands, format) ->
             let admitted action =
                 Ok(
                     CliInvocation.Recovery
                         {
                             Action = action
                             Text = format <> Some "json"
-                            Rendering =
-                                RenderingContext.forLanguage (Option.defaultValue "en" language)
+                            Rendering = RenderingContext.forLanguage "en"
                         }
                 )
 
@@ -235,7 +271,7 @@ module CliInvocations =
         (family || (CommandGrammar.tryBinaryRead arguments).IsSome)
         && (helpRequested || commandPath.Length = 1 && not complete)
 
-    let admit (arguments: string list) =
+    let private admitCommandLine (arguments: string list) =
         match arguments with
         | [] ->
             Ok(
@@ -269,9 +305,51 @@ module CliInvocations =
                     |> List.filter (fun argument ->
                         not (List.contains argument CliCommands.aliases))
                 )
-                |> Result.bind (fun (words, format, language) ->
-                    commandHelp words (Option.defaultValue "en" language) (format = Some "json"))
+                |> Result.bind (fun (words, format) ->
+                    commandHelp words "en" (format = Some "json"))
             | None -> Ok(CliInvocation.Verb arguments)
+
+    let private applyRendering context =
+        function
+        | CliInvocation.Help(topic, _, json) -> CliInvocation.Help(topic, context, json)
+        | CliInvocation.CommandHelp(words, _, json) ->
+            CliInvocation.CommandHelp(words, context, json)
+        | CliInvocation.Recovery invocation ->
+            CliInvocation.Recovery { invocation with Rendering = context }
+        | invocation -> invocation
+
+    let private admitRendering arguments =
+        renderOptions arguments
+        |> Result.bind (fun (command, rendering) ->
+            let flags =
+                rendering |> Map.toList |> List.collect (fun (name, value) -> [ name; value ])
+
+            let command =
+                match command with
+                | "configure" :: [ flag ] when
+                    flag = "--show" || List.contains flag CliCommands.aliases
+                    ->
+                    command
+                | "configure" :: _ -> VerbOptions.insertOptions flags command
+                | _ -> command
+
+            let language = Map.tryFind "--language" rendering |> Option.defaultValue "en"
+
+            let displayLocale =
+                Map.tryFind "--display-locale" rendering
+                |> Option.defaultWith (fun () ->
+                    (LocalizationPolicy.languageOption language).displayLocale)
+
+            let context = RenderingContext.create language displayLocale |> Option.get
+
+            admitCommandLine command
+            |> Result.map (function
+                | CliInvocation.Verb words ->
+                    rendering, CliInvocation.Verb(VerbOptions.insertOptions flags words)
+                | invocation -> rendering, applyRendering context invocation))
+
+    let admit arguments =
+        admitRendering arguments |> Result.map snd
 
     /// Defaults belong only to human verbs; explicit arguments and structured modes retain their bytes.
     let internal principalIssuer profile invocation =
@@ -298,19 +376,6 @@ module CliInvocations =
             | _ -> invocation
         | _ -> invocation
 
-    let private flagValues flag (arguments: string list) =
-        let arguments = VerbOptions.beforeTerminator arguments
-
-        arguments
-        |> List.mapi (fun index argument ->
-            if argument = flag then
-                List.tryItem (index + 1) arguments
-            elif argument.StartsWith(flag + "=", System.StringComparison.Ordinal) then
-                Some(argument.Substring(flag.Length + 1))
-            else
-                None)
-        |> List.choose id
-
     let private rendersPreferences =
         function
         | CliInvocation.Help _
@@ -328,121 +393,61 @@ module CliInvocations =
 
     /// Resolve public preferences once at each executable or shell command boundary.
     let admitConfiguredWith environment arguments =
-        let locales = flagValues "--display-locale" arguments
-        let suppliedLocale = List.tryHead locales
+        admitRendering arguments
+        |> Result.bind (fun (rendering, invocation) ->
+            if not (rendersPreferences invocation) then
+                Ok invocation
+            else
+                CliProfile.location environment
+                |> Result.bind CliProfile.read
+                |> Result.mapError (fun _ -> UsageError.InvalidValue("profile", "configuration"))
+                |> Result.bind (fun profile ->
+                    let language =
+                        Map.tryFind "--language" rendering
+                        |> Option.defaultWith (fun () ->
+                            CliLanguage.choose environment profile |> fst)
 
-        let optionArguments = VerbOptions.beforeTerminator arguments
+                    let suppliedLocale = Map.tryFind "--display-locale" rendering
 
-        let missingLocale =
-            optionArguments
-            |> List.mapi (fun index argument ->
-                argument = "--display-locale"
-                && (List.tryItem (index + 1) optionArguments
-                    |> Option.forall (fun value ->
-                        value.StartsWith("--", System.StringComparison.Ordinal))))
-            |> List.exists id
+                    CliLanguage.displayLocale environment profile language suppliedLocale
+                    |> Result.mapError (fun value ->
+                        UsageError.InvalidChoice(
+                            "--display-locale",
+                            value,
+                            LocalizationPolicy.displayLocales
+                        ))
+                    |> Result.map (fun (context, _) ->
+                        let configured =
+                            match invocation with
+                            | CliInvocation.Verb words ->
+                                let defaults =
+                                    [
+                                        if not (Map.containsKey "--language" rendering) then
+                                            yield! [ "--language"; context.Language ]
+                                        if suppliedLocale.IsNone then
+                                            yield! [ "--display-locale"; context.DisplayLocale ]
+                                    ]
 
-        if missingLocale then
-            Error(UsageError.MissingValue "--display-locale")
-        elif locales.Length > 1 then
-            Error(UsageError.DuplicateOption "--display-locale")
-        else
-            admit arguments
-            |> Result.bind (fun invocation ->
-                if not (rendersPreferences invocation) then
-                    Ok invocation
-                else
-                    let profile =
-                        CliProfile.location environment
-                        |> Result.bind CliProfile.read
-                        |> Result.mapError (fun _ ->
-                            UsageError.InvalidValue("profile", "configuration"))
+                                CliInvocation.Verb(VerbOptions.insertOptions defaults words)
+                            | other -> applyRendering context other
 
-                    profile
-                    |> Result.bind (fun profile ->
-                        let languages = flagValues "--language" arguments
-
-                        let selected =
-                            languages
-                            |> List.tryHead
-                            |> Option.defaultWith (fun () ->
-                                CliLanguage.choose environment profile |> fst)
-
-                        let language =
-                            if List.contains selected LocalizationPolicy.languages then
-                                selected
-                            else
-                                "en"
-
-                        CliLanguage.displayLocale environment profile language suppliedLocale
-                        |> Result.mapError (fun value ->
-                            UsageError.InvalidChoice(
-                                "--display-locale",
-                                value,
-                                LocalizationPolicy.displayLocales
-                            ))
-                        |> Result.map (fun (context, _) ->
-                            let invocation =
-                                match invocation with
-                                | CliInvocation.Help(topic, _, json) ->
-                                    CliInvocation.Help(topic, context, json)
-                                | CliInvocation.CommandHelp(words, _, json) ->
-                                    CliInvocation.CommandHelp(words, context, json)
-                                | CliInvocation.Recovery selected ->
-                                    CliInvocation.Recovery { selected with Rendering = context }
-                                | CliInvocation.Verb words when
-                                    (CommandGrammar.tryBinaryRead words).IsSome
-                                    || (CommandGrammar.tryOperation words |> Option.isSome)
-                                    ->
-                                    let words =
-                                        if languages.IsEmpty then
-                                            VerbOptions.insertOptions
-                                                [ "--language"; context.Language ]
-                                                words
-                                        else
-                                            words
-
-                                    let words =
-                                        if locales.IsEmpty then
-                                            VerbOptions.insertOptions
-                                                [ "--display-locale"; context.DisplayLocale ]
-                                                words
-                                        else
-                                            words
-
-                                    CliInvocation.Verb words
-                                | _ -> invocation
-
-                            principalIssuer profile invocation)))
+                        principalIssuer profile configured)))
 
     let admitConfigured arguments =
         admitConfiguredWith CliLanguage.environment arguments
 
     let usageLanguage arguments =
-        let arguments = VerbOptions.beforeTerminator arguments
+        let _, rendering = renderingArguments arguments
 
-        let separate =
-            arguments
-            |> List.pairwise
-            |> List.choose (fun (flag, value) ->
-                if flag = "--language" && List.contains value LocalizationPolicy.languages then
-                    Some value
+        match
+            rendering
+            |> List.choose (fun (name, value) ->
+                if name = "--language" then
+                    suppliedValue value
+                    |> Option.filter (fun language ->
+                        List.contains language LocalizationPolicy.languages)
                 else
                     None)
-
-        let assigned =
-            arguments
-            |> List.choose (fun (argument: string) ->
-                if argument.StartsWith("--language=", System.StringComparison.Ordinal) then
-                    let value = argument.Substring(11)
-
-                    if List.contains value LocalizationPolicy.languages then
-                        Some value
-                    else
-                        None
-                else
-                    None)
-
-        match separate @ assigned with
+        with
         | [ language ] -> language
         | _ -> CliLanguage.effective ()

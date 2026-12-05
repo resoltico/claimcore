@@ -139,8 +139,9 @@
     "machineMade": true
   },
   "cli.help.commands": {
-    "text": "コマンドを表示するには{command}を実行してください。",
-    "source": "473e6ff5dd42"
+    "text": "コマンドを表示するには{command}を実行してください。\n--language と --display-locale はコマンド名の前後に指定できます。-- の後では通常の引数として扱います。",
+    "source": "1e72a3c0be4c",
+    "machineMade": true
   },
   "cli.help.dryRunUsage": {
     "text": "--dry-run 指定時: {usage}",

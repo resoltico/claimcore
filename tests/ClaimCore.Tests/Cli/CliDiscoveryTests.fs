@@ -24,7 +24,7 @@ let private inspect arguments =
     | Ok invocation ->
         use output = new MemoryStream()
         use errors = new MemoryStream()
-        let code = CliDiscovery.discovery output errors invocation
+        let code = CliDiscovery.discovery output errors (fun () -> "en") invocation
 
         code,
         Encoding.UTF8.GetString(output.ToArray())
@@ -273,7 +273,11 @@ let unknownSchema =
                 use errors = new MemoryStream()
 
                 Expect.equal
-                    (CliDiscovery.discovery output errors (CliInvocation.Schema selection))
+                    (CliDiscovery.discovery
+                        output
+                        errors
+                        (fun () -> "en")
+                        (CliInvocation.Schema selection))
                     0
                     "Known schema remains offline success"
 
@@ -335,6 +339,7 @@ let failedDiscoveryLanguage =
             (CliDiscovery.discovery
                 describeOutput
                 describeErrors
+                (fun () -> "en")
                 (CliInvocation.CommandHelp(
                     [ "unsupported.synthetic" ],
                     (RenderingContext.forLanguage "lv"),

@@ -1,6 +1,7 @@
 module ClaimCore.Tests.CliInvocationTests
 
 open ClaimCore.Cli
+open ClaimCore.CommandLine
 
 open System
 open System.Text
@@ -34,8 +35,13 @@ let private aliases () =
                 (Ok(CliInvocation.Help(topic, (RenderingContext.forLanguage "en"), false)))
                 "Offline exact aliases"
 
-            Expect.isError
+            Expect.equal
                 (CliInvocations.admit [ command; alias; "--language"; "lv" ])
+                (Ok(CliInvocation.Help(topic, RenderingContext.forLanguage "lv", false)))
+                "Global rendering options apply to help aliases"
+
+            Expect.isError
+                (CliInvocations.admit [ command; alias; "unexpected" ])
                 "Extra operands never dispatch"
 
     for language in LocalizationPolicy.languages do
@@ -78,7 +84,6 @@ let private options () =
         [
             [ "call"; "--format"; "text" ]
             [ "help"; "--language"; "unknown" ]
-            [ "schema"; "invocation"; "--language"; "en" ]
             [ "help"; "call"; "--language"; "en"; "--language"; "en" ]
             [ "help"; "secret-canary" ]
             [ "help"; "secret-canary" ]
@@ -136,6 +141,69 @@ let tests =
         [
             testCase "exact help aliases and all localized topics" aliases
             testCase "strict human versus machine option combinations" options
+            testCase "rendering options are global before the terminator" (fun () ->
+                let rendering = RenderingContext.create "lv" "de-DE" |> Option.get
+
+                let overview =
+                    Ok(CliInvocation.Help(CliTopic.Help HelpTopic.Overview, rendering, false))
+
+                Expect.equal
+                    (CliInvocations.admit [ "--language"; "lv"; "--display-locale=de-DE"; "help" ])
+                    overview
+                    "Leading rendering options reach the help renderer"
+
+                Expect.equal
+                    (CliInvocations.admit [ "help"; "--language=lv"; "--display-locale"; "de-DE" ])
+                    overview
+                    "Trailing rendering options reach the same renderer"
+
+                Expect.equal
+                    (CliInvocations.admit [ "version"; "--language"; "ja" ])
+                    (Ok(CliInvocation.Version false))
+                    "Version accepts a valid global option"
+
+                Expect.equal
+                    (CliInvocations.admit [ "--display-locale"; "de-DE"; "schema"; "invocation" ])
+                    (Ok(CliInvocation.Schema(CliSchema.Named "invocation")))
+                    "Offline discovery also accepts leading globals"
+
+                for words, invocation in
+                    [
+                        [ "call" ], CliInvocation.Call
+                        [ "batch" ], CliInvocation.Batch
+                        [ "shell" ], CliInvocation.Shell
+                        [ "configure"; "--show" ], CliInvocation.Configure None
+                        [ "recovery"; "list" ],
+                        CliInvocation.Recovery
+                            {
+                                Action = RecoveryAction.List
+                                Text = true
+                                Rendering = rendering
+                            }
+                    ] do
+                    let flags = [ "--language"; "lv"; "--display-locale"; "de-DE" ]
+
+                    Expect.equal
+                        (CliInvocations.admit (flags @ words))
+                        (Ok invocation)
+                        "Leading globals"
+
+                    Expect.equal
+                        (CliInvocations.admit (words @ flags))
+                        (Ok invocation)
+                        "Trailing globals"
+
+                let after = [ "case"; "get"; "--"; "--language" ]
+
+                Expect.equal
+                    (CliInvocations.admit after)
+                    (Ok(CliInvocation.Verb after))
+                    "The terminator preserves operands"
+
+                Expect.equal
+                    (CliInvocations.admit [ "--language=lv"; "version"; "--language=ja" ])
+                    (Error(UsageError.DuplicateOption "--language"))
+                    "A duplicate across the command stands refused")
             testCase
                 "family and verb descriptions have no trailing full stop"
                 descriptionPunctuation

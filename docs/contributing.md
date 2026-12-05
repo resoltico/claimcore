@@ -190,8 +190,9 @@ Release qualification checks every offered language with
 `dotnet run --project eng/ClaimCore.ContractGenerator -- --check-translations`; any missing or stale
 entry refuses publication. The release workflow checks out the verified tag and uses its pinned SDK
 before this check. Ordinary PRs permit development fallback for languages outside en, lv and ar.
-The contract generator validates the vocabulary in every authored catalog. In alphabetic writing
-systems, a stem needs at least four letters or the complete term when the term is shorter.
+The contract generator validates the vocabulary in every authored catalog. A stem needs at least
+four letters or the complete term when the term is shorter. The rule uses the Unicode script of
+each letter in the term. Terms written entirely in Han, Hiragana, Katakana or Hangul are exempt.
 List inflections separately when they cannot share that stem, and explain irregular forms.
 Mark agent-authored translations with `machineMade` until a fluent reviewer approves them.
 

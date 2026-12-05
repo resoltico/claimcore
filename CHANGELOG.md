@@ -4,7 +4,7 @@
 
 - Update `case.summary` DATA clients to read `groups` and nested currency totals. Report CSV calls its group count `Cases in group`. Regenerate API clients.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
-- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Over-limit declared bodies get a bounded drain before HTTP 413.
+- Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Declared and read-time overages get a bounded drain before HTTP 413.
 - Use next reminder in JSON, CSV and CLI, including `NEXT_REMINDER`, `NO_PENDING_REMINDER` and `--next-reminder-timing`. Restart saved queries using the previous selectors.
 - Amounts and exact totals admit at most three decimal places. Attachment digests must use lowercase hexadecimal.
 - Update server, Web, CLI and [API clients](docs/integrating.md#http-admission) together for typed host failures and exact paths and headers. Omit the representation header on binary reads and CSV.
@@ -15,13 +15,14 @@
 - Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
+- Web lint uses the patched minimatch release for GHSA-3924-r96c-gp9w.
 - CI reuses npm downloads for package installs and refreshes Ubuntu package indexes once per browser job.
 - Verification shares acceptance build preparation and keeps private native test evidence on failure.
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
 - An editor link opened while the sign-in landing page is loading keeps its destination.
 - The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
-- Vocabulary checks refuse short stems in alphabetic scripts and require the complete term when it has fewer than four letters.
+- Vocabulary checks enforce short-stem rules from Unicode script in every language. Terms written entirely in Han, Hiragana, Katakana or Hangul are exempt.
 - Desktop pages share a sidebar width and gutter. Cases adapts its columns to the table width, keeps ordinary amounts together, and uses the same padding on every edge of the case header.
 - Web amounts stay on one line when space permits, including large report totals. Narrow displays wrap between digit groups and keep the currency with the final group.
 - Case report links back through a breadcrumb, and case groups and draft notices have more space.
@@ -42,6 +43,7 @@
 - Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
 - Keep the selected account in audit filters without searching its display label again.
 - Use `--actions` for runnable CLI hints. Default text reads show results, the core recommendation and any next-page command.
+- Use `--language` and `--display-locale` before or after any CLI command. After `--` they are ordinary arguments.
 - CLI scalar usage errors name the rejected input, value and rule, then direct users to its help topic. Review declines exit 130 in text and JSON.
 - If stdout closes after a confirmed write, the CLI exits 3 and reports the recorded operation ID on stderr.
 - Scope the local CLI configuration and state directories to the CLI process so other tools use their usual paths.

@@ -284,14 +284,21 @@ module CommandGrammar =
         else
             [ "text"; "json" ]
 
+    let renderingOptions =
+        [
+            "--language", LocalizationPolicy.languages
+            "--display-locale", LocalizationPolicy.displayLocales
+        ]
+
     let globalOptions operation =
         let binary = List.contains operation binaryOperations
 
         [
             if not binary then
                 "--format", String.concat "|" (formats operation)
-            "--language", String.concat "|" LocalizationPolicy.languages
-            "--display-locale", String.concat "|" LocalizationPolicy.displayLocales
+            yield!
+                renderingOptions
+                |> List.map (fun (name, choices) -> name, String.concat "|" choices)
             if binary then
                 "--output", "PATH"
             else
