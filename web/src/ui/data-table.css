@@ -138,6 +138,22 @@
     .worklist .data-table-stack {
       margin-block-start: 0;
     }
+
+    .worklist .data-table-stack > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--space-1);
+    }
+
+    .worklist .data-table-stack :is(dt, dd) {
+      max-inline-size: 100%;
+    }
+
+    .worklist .data-table-stack dd {
+      flex: 1 1 min-content;
+      min-inline-size: 0;
+    }
   }
 
   @container data-table (width >= 59rem) {
