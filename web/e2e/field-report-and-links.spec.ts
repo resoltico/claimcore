@@ -541,9 +541,15 @@ test("traverses the live 51-month report and complete CSV with independent page 
   }
   const initial = first.outcome.data;
   expect(initial.counts.total).toBe(51);
-  expect(initial.rows).toHaveLength(50);
-  expect(initial.rows[0]?.group).toEqual({ kind: "MONTH", value: "2018-01" });
-  expect(initial.rows[49]?.group).toEqual({ kind: "MONTH", value: "2022-02" });
+  expect(initial.groups).toHaveLength(50);
+  expect(initial.groups[0]).toEqual({
+    group: { kind: "MONTH", value: "2018-01" },
+    count: 1,
+    currencies: [
+      { currency: "EUR", claimed: { amount: "1", cases: 1 }, payable: null, netPaid: null },
+    ],
+  });
+  expect(initial.groups[49]?.group).toEqual({ kind: "MONTH", value: "2022-02" });
   if (initial.nextCursor === null) {
     throw new Error("The first page must continue");
   }
