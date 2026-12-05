@@ -581,7 +581,11 @@ must establish their current account and installation again.
 
 ## Export
 
-Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands advertised
+Text tables include every primary and secondary column and use the full column label. If the
+columns and labels cannot fit the terminal width, the CLI prints complete labelled records.
+Joined values appear below their anchor value under the same label. Record lines can wrap in the
+terminal. In an `--all` traversal, a table heading is printed again when its layout changes,
+including when a table resumes after records. Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands advertised
 by help. Web and CLI get CSV from the same server export capability. The server owns its
 columns, canonical scalar formatting and RFC 4180 serialization.
 

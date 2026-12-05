@@ -90,220 +90,148 @@ module internal TextTable =
         + 1
         + Money.CurrencyCharacters
 
-    let private layout
-        fixedWidths
-        (rendering: RenderingContext)
-        options
-        (definitions: EntryDefinition<'row> list)
-        =
-        let columns =
-            definitions
-            |> List.map (fun definition ->
-                definition, ReplyTextFormat.label rendering definition.LabelId)
-
-        let minimumWidth (definition: EntryDefinition<'row>) =
-            if definition.IsMoney then
-                moneyWidth
-            else
-                Map.tryFind definition.Key fixedWidths |> Option.defaultValue 4
-
-        let desiredWidth (definition: EntryDefinition<'row>) label =
-            if definition.IsMoney then
-                moneyWidth
-            else
-                max (minimumWidth definition) (max 8 (min 24 (width label)))
-
-        let desired columns =
-            columns
-            |> List.sumBy (fun (definition, label) -> desiredWidth definition label)
-            |> fun size -> size + max 0 (columns.Length - 1) * 2
-
-        let rec select columns =
-            if desired columns <= options.Width then
-                columns
-            else
-                let removable =
-                    [ Prominence.Detail; Prominence.Secondary ]
-                    |> List.tryPick (fun prominence ->
-                        columns
-                        |> List.tryFindIndexBack (fun (definition, _) ->
-                            definition.Prominence = prominence))
-
-                match removable with
-                | Some index ->
-                    columns
-                    |> List.indexed
-                    |> List.choose (fun (position, column) ->
-                        if index = position then None else Some column)
-                    |> select
-                | None -> columns
-
-        let columns = select columns
-
-        let minimum = columns |> List.sumBy (fun (definition, _) -> minimumWidth definition)
-
-        if minimum + max 0 (columns.Length - 1) * 2 > options.Width then
-            None
-        else
-            let available = options.Width - max 0 (columns.Length - 1) * 2
-
-            let initial =
-                columns
-                |> List.map (fun (definition, label) ->
-                    definition, label, desiredWidth definition label)
-
-            let rec shrink columns =
-                let total = columns |> List.sumBy (fun (_, _, size) -> size)
-
-                if total <= available then
-                    columns
-                else
-                    let largest =
-                        columns
-                        |> List.filter (fun (definition, _, size) -> size > minimumWidth definition)
-                        |> List.map (fun (_, _, size) -> size)
-                        |> List.max
-
-                    let mutable reduced = false
-
-                    columns
-                    |> List.map (fun (definition, label, size) ->
-                        if not reduced && size > minimumWidth definition && size = largest then
-                            reduced <- true
-                            definition, label, size - 1
-                        else
-                            definition, label, size)
-                    |> shrink
-
-            Some(shrink initial)
-
     let private padded right size text =
         let value = truncate size text
         let padding = String(' ', max 0 (size - width value))
         if right then padding + value else value + padding
 
-    let private headerWith fixedWidths (rendering: RenderingContext) options definitions =
-        match layout fixedWidths rendering options definitions with
-        | None -> ""
-        | Some columns ->
-            let line =
-                columns
-                |> List.map (fun (_, label, size) -> padded false size label)
-                |> String.concat "  "
-                |> _.TrimEnd()
+    let private isMoney =
+        function
+        | PresentedValue.Money _
+        | PresentedValue.MoneyTotal _ -> true
+        | _ -> false
 
-            if options.BoldHeader then
-                "\u001b[1m" + line + "\u001b[0m"
-            else
-                line
+    let private minimumWidth render primary (definition: EntryDefinition<'row>) values =
+        let required value =
+            let cells = render value |> width
 
-    let private rowsWith
-        timeZone
-        fixedWidths
-        (rendering: RenderingContext)
-        options
-        definitions
-        rows
-        =
-        match layout fixedWidths rendering options definitions with
-        | None ->
-            rows
-            |> List.collect (fun row ->
-                (definitions
-                 |> List.map (fun definition ->
-                     {
-                         Entry.Key = definition.Key
-                         Recorded = None
-                         LabelId = definition.LabelId
-                         Prominence = definition.Prominence
-                         Value = definition.Read row
-                     }))
-                |> List.collect (fun entry ->
-                    [
-                        truncate options.Width (ReplyTextFormat.label rendering entry.LabelId)
-                        match entry.Value with
-                        | PresentedValue.Money _
-                        | PresentedValue.MoneyTotal _ ->
-                            TextDescriptorValue.cellIn timeZone rendering entry.Value
-                        | PresentedValue.Identifier _ when entry.Prominence = Prominence.Primary ->
-                            TextDescriptorValue.cellIn timeZone rendering entry.Value
-                        | _ ->
-                            truncate
-                                options.Width
-                                (TextDescriptorValue.cellIn timeZone rendering entry.Value)
-                    ]))
-        | Some columns ->
-            rows
-            |> List.map (fun row ->
-                columns
-                |> List.map (fun (definition, _, size) ->
-                    let value = definition.Read row
+            match value with
+            | PresentedValue.Identifier _ when primary -> cells
+            | PresentedValue.Reference _
+            | PresentedValue.Date _
+            | PresentedValue.DateWithCode _
+            | PresentedValue.Instant _
+            | PresentedValue.Count _
+            | PresentedValue.Code _
+            | PresentedValue.Codes _
+            | PresentedValue.Message _
+            | PresentedValue.State _
+            | PresentedValue.Money _
+            | PresentedValue.MoneyTotal _ -> cells
+            | _ -> min 24 cells
 
-                    let right =
-                        match value with
-                        | PresentedValue.Money _
-                        | PresentedValue.MoneyTotal _ -> true
-                        | _ -> false
+        let baseline = if definition.IsMoney then moneyWidth else 4
+        values |> List.map (definition.Read >> required) |> List.fold max baseline
 
-                    let rendered = TextDescriptorValue.cellIn timeZone rendering value
+    let private renderTableRow render columns row =
+        let cells =
+            columns
+            |> List.map (fun (_, members, size) ->
+                let lines =
+                    members
+                    |> List.map (fun definition ->
+                        let value = definition.Read row
+                        padded (isMoney value) size (render value))
 
-                    if right && width rendered > size then
-                        rendered
-                    else
-                        padded right size rendered)
-                |> String.concat "  "
-                |> _.TrimEnd())
+                size, lines)
 
+        let height = cells |> List.map (snd >> List.length) |> List.fold max 0
 
-    let header (rendering: RenderingContext) options definitions =
-        headerWith Map.empty rendering options definitions
+        [
+            for index in 0 .. height - 1 do
+                yield
+                    cells
+                    |> List.map (fun (size, lines) ->
+                        List.tryItem index lines
+                        |> Option.defaultWith (fun () -> String(' ', size)))
+                    |> String.concat "  "
+                    |> _.TrimEnd()
+        ]
 
-    let rows (rendering: RenderingContext) options definitions rows =
-        rowsWith "UTC" Map.empty rendering options definitions rows
-
-    /// Fixed-size semantic values are measured once for the reply, so header and every row share one plan.
     let pageIn
         timeZone
         (rendering: RenderingContext)
         options
+        joins
         (definitions: EntryDefinition<'row> list)
         values
         =
-        let fixedWidths =
+        let render = TextDescriptorValue.cellIn timeZone rendering
+
+        let cells =
             definitions
-            |> List.map (fun definition ->
-                let minimum =
-                    values
-                    |> List.map (fun row ->
-                        let value = definition.Read row
+            |> List.choose (fun definition ->
+                if Map.containsKey definition.Key joins then
+                    None
+                else
+                    let joined =
+                        definitions
+                        |> List.filter (fun memberColumn ->
+                            Map.tryFind memberColumn.Key joins = Some definition.Key)
 
-                        match value with
-                        | PresentedValue.Identifier _ when
-                            definition.Prominence = Prominence.Primary
-                            ->
-                            TextDescriptorValue.cellIn timeZone rendering value |> width
-                        | PresentedValue.Reference _
-                        | PresentedValue.Date _
-                        | PresentedValue.DateWithCode _
-                        | PresentedValue.Instant _
-                        | PresentedValue.Count _
-                        | PresentedValue.Code _
-                        | PresentedValue.Codes _
-                        | PresentedValue.Message _
-                        | PresentedValue.State _ ->
-                            TextDescriptorValue.cellIn timeZone rendering value |> width
-                        | _ ->
-                            TextDescriptorValue.cellIn timeZone rendering value
-                            |> width
-                            |> min 24
-                            |> max 4)
-                    |> List.fold max 4
+                    Some(ReplyTextFormat.label rendering definition.LabelId, definition, joined))
 
-                definition.Key, minimum)
-            |> Map.ofList
+        let columns =
+            cells
+            |> List.choose (fun (label, anchor, joined) ->
+                if anchor.Prominence = Prominence.Detail then
+                    None
+                else
+                    let members =
+                        anchor
+                        :: List.filter
+                            (fun memberColumn -> memberColumn.Prominence <> Prominence.Detail)
+                            joined
 
-        headerWith fixedWidths rendering options definitions,
-        (fun rows -> rowsWith timeZone fixedWidths rendering options definitions rows)
+                    let primary = anchor.Prominence = Prominence.Primary
+
+                    let minimum =
+                        members
+                        |> List.map (fun definition ->
+                            minimumWidth render primary definition values)
+                        |> List.fold max (width label)
+
+                    Some(label, members, minimum))
+
+        let fits columns =
+            let spaces = max 0 (List.length columns - 1) * 2
+            spaces + (columns |> List.sumBy (fun (_, _, size) -> size)) <= options.Width
+
+        if fits columns then
+            let desired =
+                columns |> List.map (fun (label, members, size) -> label, members, max 8 size)
+
+            let plan = if fits desired then desired else columns
+
+            let header =
+                plan
+                |> List.map (fun (label, _, size) -> padded false size label)
+                |> String.concat "  "
+                |> _.TrimEnd()
+
+            let heading =
+                if options.BoldHeader && header <> "" then
+                    "\u001b[1m" + header + "\u001b[0m"
+                else
+                    header
+
+            heading, List.collect (renderTableRow render plan)
+        else
+            let records row =
+                cells
+                |> List.collect (fun (label, anchor, joined) ->
+                    label
+                    :: ((anchor :: joined)
+                        |> List.map (fun definition -> render (definition.Read row))))
+
+            "", List.collect records
 
     let page (rendering: RenderingContext) options definitions values =
-        pageIn "UTC" rendering options definitions values
+        pageIn "UTC" rendering options Map.empty definitions values
+
+    let header rendering options definitions =
+        page rendering options definitions [] |> fst
+
+    let rows rendering options definitions values =
+        let _, render = page rendering options definitions values
+        render values

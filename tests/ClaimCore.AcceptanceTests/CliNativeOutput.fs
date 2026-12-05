@@ -292,37 +292,59 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
         "The real service and JSON CLI preserve the exact principal identity"
 
     let listEnvironment = Dictionary<string, string>(owner)
-    listEnvironment["COLUMNS"] <- "100"
 
-    let primary =
-        CliCalls.invoke
+    let list width =
+        listEnvironment["COLUMNS"] <- width
+
+        invoke
             fixture
             listEnvironment
-            [ "people"; "list"; "--limit"; "50"; "--format"; "text" ]
+            [
+                "people"
+                "list"
+                "--limit"
+                "50"
+                "--format"
+                "text"
+                "--language"
+                "en"
+                "--display-locale"
+                "en-GB"
+            ]
             Array.empty
             0
+        |> _.StandardOutput
+        |> Encoding.UTF8.GetString
 
-    let primaryText = Encoding.UTF8.GetString primary.StandardOutput
-
-    let primaryRows = primaryText.Split('\n')
+    let table = list "4096"
+    let rows = table.Split '\n'
 
     let nameFirst =
-        primaryRows
+        rows
         |> Array.exists (fun line -> line.StartsWith("Safety  ", StringComparison.Ordinal))
 
     let identityFirst =
-        primaryRows
+        rows
         |> Array.exists (fun line ->
             line.StartsWith("synthetic-", StringComparison.Ordinal)
             || line.StartsWith(actorId, StringComparison.Ordinal))
 
     if not nameFirst || identityFirst then
-        FixtureFiles.write fixture.Directory "account-primary-name.stdout" primary.StandardOutput
+        FixtureFiles.write
+            fixture.Directory
+            "account-primary-name.stdout"
+            (Encoding.UTF8.GetBytes table)
         |> ignore
 
-    Expect.isTrue nameFirst "Primary rows identify the account by its exact authored name"
+    Expect.isTrue nameFirst "A wide table identifies the account by the exact authored name"
+    Expect.isFalse identityFirst "Technical principal and account IDs stay out of the table"
 
-    Expect.isFalse identityFirst "Neither the technical principal nor ID is the leading name"
+    let recordText = list "40"
+    let records = recordText.Split '\n'
+
+    Expect.isTrue
+        (records |> Array.pairwise |> Array.exists ((=) ("Name", "Safety")))
+        "A narrow record gives the exact authored name under its label"
 
     // Generic rendering consumes the supplied HUMAN screen, not principal facts from DATA.
     fixture.TransformNextReply(
@@ -388,7 +410,7 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
 
     for control in [ '\u001B'; '\r'; '\t'; '\b'; '\u0085'; '\u202E' ] do
         Expect.isFalse
-            (primaryText.Contains control || text.Contains control)
+            (table.Contains control || recordText.Contains control || text.Contains control)
             "Neither human table nor technical card emits untrusted terminal instructions"
 
     Expect.isTrue
@@ -405,6 +427,151 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
     Expect.isTrue
         (row.Contains("literal\\\\u{001B}", StringComparison.Ordinal))
         "Literal escape-like strings remain distinguishable"
+
+let private tableLayout (fixture: PublishedFixture.Fixture) =
+    let policy = "TextPolicy-" + (id ()).Substring(24)
+    let insurer = "TextInsurer-4685"
+    let reminder = "Call claimant"
+    let environment = interactiveEnvironment fixture "synthetic-owner" "valid"
+
+    let execute input =
+        CliCalls.run fixture environment (frame "operation.execute" input) 0
+        |> require "ACCEPTED"
+
+    let opened =
+        execute
+            {|
+                operationId = id ()
+                task = "case.open"
+                binding =
+                    {|
+                        kind = "CASE"
+                        expectedRevision = 0
+                    |}
+                inputs =
+                    dict
+                        [
+                            "field:policyNumber", policy
+                            "field:insurerClaimReference", insurer
+                            "field:claimedAmount", "1234.56"
+                            "field:claimedCurrency", "EUR"
+                        ]
+            |}
+
+    let reference =
+        opened.GetProperty("subject").GetProperty("caseReference").GetString()
+
+    execute
+        {|
+            operationId = id ()
+            task = "reminder.create"
+            binding =
+                {|
+                    kind = "REMINDER"
+                    target =
+                        {|
+                            kind = "REFERENCE"
+                            caseReference = reference
+                        |}
+                |}
+            inputs =
+                dict [ "input:reminderAction", reminder; "input:reminderDueDate", "2026-03-19" ]
+        |}
+    |> ignore
+
+    environment["NO_COLOR"] <- "1"
+
+    let output command =
+        invoke
+            fixture
+            environment
+            [
+                "case"
+                command
+                "--text"
+                policy
+                "--format"
+                "text"
+                "--language"
+                "en"
+                "--display-locale"
+                "en-GB"
+            ]
+            Array.empty
+            0
+        |> _.StandardOutput
+        |> Encoding.UTF8.GetString
+
+    let absent (text: string) (value: string) =
+        not (text.Contains(value, StringComparison.Ordinal))
+
+    let issues =
+        [
+            for width in [ "60"; "100"; "220"; "redirected" ] do
+                if width = "redirected" then
+                    environment.Remove "COLUMNS" |> ignore
+                else
+                    environment["COLUMNS"] <- width
+
+                let report = output "summary"
+                let cases = output "list"
+
+                for label in
+                    [
+                        "Currency"
+                        "Claimed amount"
+                        "Cases with a claimed amount"
+                        "Payable amount"
+                        "Cases with a payable amount"
+                        "Net paid"
+                        "Cases with payments"
+                    ] do
+                    if absent report label then
+                        $"Summary at {width} omits {label}."
+
+                for value in
+                    [
+                        "Policy number and insurer claim reference"
+                        policy
+                        insurer
+                        reminder
+                        "19 Mar 2026"
+                    ] do
+                    if absent cases value then
+                        $"Cases at {width} omits {value}."
+
+                let lines = cases.Split('\n') |> Array.map _.Trim()
+
+                if
+                    Array.contains "Insurer claim reference" lines
+                    || Array.contains "Due date" lines
+                    || Array.contains "Action" lines
+                then
+                    $"Cases at {width} labels joined values separately."
+
+                if report.Contains(char 27) || cases.Contains(char 27) then
+                    $"Redirected output at {width} contains ANSI styling."
+        ]
+
+    Expect.equal
+        issues
+        []
+        "Every published text layout keeps secondary measures, complete labels and joined values"
+
+let publishedTableLayout =
+    testCaseAsync
+        "published CLI summary and Cases retain all text columns"
+        (async {
+            do!
+                task {
+                    use fixture = new PublishedFixture.Fixture()
+                    do! fixture.Start()
+                    setup fixture
+                    tableLayout fixture
+                    fixture.Complete()
+                }
+                |> Async.AwaitTask
+        })
 
 let qualify fixture =
     let source, _ = authored fixture
