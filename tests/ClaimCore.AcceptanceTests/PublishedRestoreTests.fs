@@ -560,11 +560,16 @@ let private qualify () =
             "SUCCEEDED"
             "The old continuation is still authorized by the fresh process"
 
+        let warmGroups = warm.GetProperty("data").GetProperty("groups")
+        let coldGroups = cold.GetProperty("data").GetProperty("groups")
+
+        Expect.isGreaterThan
+            (warmGroups.GetArrayLength())
+            0
+            "The continuation returns report groups"
+
         Expect.isTrue
-            (JsonElement.DeepEquals(
-                warm.GetProperty("data").GetProperty("rows"),
-                cold.GetProperty("data").GetProperty("rows")
-            ))
+            (JsonElement.DeepEquals(warmGroups, coldGroups))
             "The fresh process reproduces the same report page through its cold-cache fallback"
 
         fixture.Complete()
