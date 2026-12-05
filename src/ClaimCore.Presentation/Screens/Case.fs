@@ -221,8 +221,9 @@ module CaseScreen =
             then
                 let group title count (table: RegionTable) =
                     {
-                        TitleId = title
+                        Title = PresentedValue.Message title
                         Count = count
+                        CountKind = None
                         RowKeys = List.map (fun (row: RegionRow) -> row.Key) table.Rows
                     }
 

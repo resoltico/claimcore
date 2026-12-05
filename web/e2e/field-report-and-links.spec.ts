@@ -108,19 +108,19 @@ test("renders both related directions and requires a distinct Owner for Owner re
   };
 
   await add(a, b);
-  expect((await related(a)).table.groups?.map((group) => group.titleId)).toEqual([
-    "section.relatedCases.outgoing",
+  expect((await related(a)).table.groups?.map((group) => group.title)).toEqual([
+    { kind: "MESSAGE", messageId: "section.relatedCases.outgoing" },
   ]);
   const incoming = await related(b);
-  expect(incoming.table.groups?.map((group) => group.titleId)).toEqual([
-    "section.relatedCases.incoming",
+  expect(incoming.table.groups?.map((group) => group.title)).toEqual([
+    { kind: "MESSAGE", messageId: "section.relatedCases.incoming" },
   ]);
   expect(incoming.actions?.map((act) => act.task)).toContain("link.add");
   await add(b, c);
   const both = await related(b);
-  expect(both.table.groups?.map((group) => [group.titleId, group.count])).toEqual([
-    ["section.relatedCases.outgoing", 1],
-    ["section.relatedCases.incoming", 1],
+  expect(both.table.groups?.map((group) => [group.title, group.count])).toEqual([
+    [{ kind: "MESSAGE", messageId: "section.relatedCases.outgoing" }, 1],
+    [{ kind: "MESSAGE", messageId: "section.relatedCases.incoming" }, 1],
   ]);
   await page.goto(referencePath(b));
   const region = page.locator('[data-region="RELATED_CASES"]');
@@ -199,7 +199,16 @@ const assertReportTail = async (
     throw new Error("Expected the remaining report row");
   }
   expect(table.rows).toHaveLength(1);
-  expect(table.rows[0]?.values[0]).toEqual({ kind: "IDENTIFIER", value: "2022-03" });
+  expect(table.columns[0]?.key).toBe("currency");
+  expect(table.rows[0]?.values[0]).toEqual({ kind: "CURRENCY", value: "EUR" });
+  expect(table.groups).toEqual([
+    {
+      title: { kind: "IDENTIFIER", value: "2022-03" },
+      count: 1,
+      countKind: "cases",
+      rowKeys: ["2022-03:EUR"],
+    },
+  ]);
   expect(continued.outcome.document.nextCursor).toBeNull();
 };
 
@@ -444,6 +453,15 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option", { name: "Received month" })).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/[?&]groupBy=RECEIVED_MONTH(?:&|$)/u);
+  const groupedLink = page.url();
+  await page.reload();
+  await expect(grouping).toHaveText("Received month");
+  await page.goBack();
+  await expect(grouping).toHaveText("Any");
+  await page.goForward();
+  await expect(page).toHaveURL(groupedLink);
+  await expect(grouping).toHaveText("Received month");
 
   const next = report.getByRole("button", { name: "Next report page" });
   const restart = report.getByRole("button", { name: "Restart report" });
@@ -467,6 +485,12 @@ const finishBrowserReport = async (page: Page, prefix: string) => {
   };
 
   await expect(next).toBeVisible();
+  const firstGroup = report.locator("tbody").first();
+  await expect(firstGroup.locator('th[scope="rowgroup"]')).toHaveText("2018-01 · 1 case");
+  await expect(firstGroup.locator("tr:not(.table-group) td").first()).toHaveAttribute(
+    "data-column",
+    "currency",
+  );
   await exportCsv();
 
   await next.focus();

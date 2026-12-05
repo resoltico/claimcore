@@ -37185,6 +37185,7 @@
               "accessRequests",
               "activity",
               "attachments",
+              "cases",
               "notes",
               "payments"
             ]
@@ -37304,16 +37305,23 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "titleId": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
-            "minLength": 1,
-            "maxLength": 256
+          "title": {
+            "$ref": "#/components/schemas/PresentedValue"
           },
           "count": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "countKind": {
+            "enum": [
+              "accessRequests",
+              "activity",
+              "attachments",
+              "cases",
+              "notes",
+              "payments"
+            ]
           },
           "rowKeys": {
             "type": "array",
@@ -37327,7 +37335,7 @@
           }
         },
         "required": [
-          "titleId",
+          "title",
           "count",
           "rowKeys"
         ]

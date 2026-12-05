@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Regenerate HUMAN clients for presented row-group titles. Grouped reports place case counts in group headings above their currency rows.
 - Update `case.summary` DATA clients to read `groups` and nested currency totals. Report CSV calls its group count `Cases in group`. Regenerate API clients.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Admitted overages get a bounded drain before HTTP 413.
@@ -21,6 +22,7 @@
 - Verification shares acceptance build preparation and keeps private native test evidence on failure.
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
+- Report links keep the grouping and active filters through reload and browser history.
 - Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.
 - Language option hints appear below the name in the current interface language.
 - An editor link opened while the sign-in landing page is loading keeps its destination.

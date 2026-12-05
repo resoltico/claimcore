@@ -429,8 +429,9 @@ let invalidTables =
                     [ row "one" values ]
                     [
                         {
-                            TitleId = "label.details"
+                            Title = PresentedValue.Message "label.details"
                             Count = 1L
+                            CountKind = None
                             RowKeys = [ "other" ]
                         }
                     ]
@@ -739,16 +740,25 @@ let tests =
                         NetPaid = None
                     }
 
+                let usd = measure "USD" "30"
+
                 let report =
                     { original with
                         GroupBy = Some CaseGrouping.ReceivedMonth
-                        Counts = { original.Counts with Total = 2L }
+                        Counts = { original.Counts with Total = 1L }
                         Groups =
                             [
                                 {
                                     Group = Some group
-                                    Count = 2L
-                                    Currencies = [ measure "EUR" "100"; measure "USD" "30" ]
+                                    Count = 1L
+                                    Currencies =
+                                        [
+                                            measure "EUR" "100"
+                                            { usd with
+                                                Claimed = None
+                                                Payable = usd.Claimed
+                                            }
+                                        ]
                                 }
                             ]
                     }
@@ -760,15 +770,12 @@ let tests =
 
                 let grouped = table report
 
-                let countIndex =
-                    grouped.Columns |> List.findIndex (fun column -> column.Key = "count")
+                let groups =
+                    grouped.Groups
+                    |> List.map (fun group ->
+                        group.Title, group.Count, group.CountKind, group.RowKeys)
 
-                let counts =
-                    grouped.Rows
-                    |> List.choose (fun row ->
-                        match row.Values[countIndex] with
-                        | PresentedValue.Count value -> Some value
-                        | _ -> None)
+                let currencyValues = grouped.Rows |> List.map (fun row -> List.head row.Values)
 
                 let overall =
                     table
@@ -786,8 +793,26 @@ let tests =
 
                 let issues =
                     [
-                        if counts <> [ 2L ] then
-                            $"Grouped HUMAN case counts are {counts}."
+                        if
+                            groups
+                            <> [
+                                PresentedValue.Identifier "2026-11",
+                                1L,
+                                Some "cases",
+                                [ "2026-11:EUR"; "2026-11:USD" ]
+                            ]
+                        then
+                            $"Grouped HUMAN case counts and row ownership are {groups}."
+                        if grouped.Columns.Head.Key <> "currency" then
+                            "Currency is the first column in grouped HUMAN."
+                        if
+                            currencyValues
+                            <> [
+                                PresentedValue.Code("currency", "EUR")
+                                PresentedValue.Code("currency", "USD")
+                            ]
+                        then
+                            "Every currency has a value in the first column."
                         if
                             overall.Columns
                             |> List.exists (fun column ->
@@ -800,11 +825,32 @@ let tests =
 
                 Expect.equal issues [] "DATA and HUMAN use the group as the unit of case counts"
 
+                let document = CaseTotalsScreen.document report
+
+                Expect.isOk
+                    (HumanDocumentCodecs.document.Write document
+                     |> HumanDocumentCodecs.document.Read "$")
+                    "A grouped HUMAN report admits more currency rows than cases"
+
+                for language in [ "en"; "ar"; "de"; "es"; "ja"; "ko"; "lv"; "zh-Hans"; "zh-Hant" ] do
+                    let rendering = RenderingContext.create language "en-GB" |> Option.get
+
+                    let headings =
+                        CaseTotalsScreen.view report
+                        |> ViewText.renderWith { Width = 100; BoldHeader = false } rendering
+                        |> List.filter (fun line ->
+                            line.StartsWith("2026-11", System.StringComparison.Ordinal))
+
+                    Expect.equal
+                        headings
+                        [ "2026-11: 1" ]
+                        $"The CLI displays one group count in {language}"
+
                 let authored =
                     """
-                    [{"group":{"kind":"MONTH","value":"2026-11"},"count":2,"currencies":[
+                    [{"group":{"kind":"MONTH","value":"2026-11"},"count":1,"currencies":[
                        {"currency":"EUR","claimed":{"amount":"100","cases":1},"payable":null,"netPaid":null},
-                       {"currency":"USD","claimed":{"amount":"30","cases":1},"payable":null,"netPaid":null}
+                       {"currency":"USD","claimed":null,"payable":{"amount":"30","cases":1},"netPaid":null}
                     ]}]
                     """
                     |> System.Text.Encoding.UTF8.GetBytes

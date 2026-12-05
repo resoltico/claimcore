@@ -1,12 +1,13 @@
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { act, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { moneyText, render, screen } from "../../../../support/presentation-test-support";
 import { humanReadHttpReply as response } from "../../../../support/human-read-reply.fixtures";
 import { endpointResponse } from "../../../../support/transport-response.fixtures";
-import type { HumanDocument } from "@contracts/client";
+import type { CaseSummarySelection, HumanDocument } from "@contracts/client";
 import { workBasis } from "../../../../support/inputs";
-import { SummaryBand } from "../../../../../src/features/work/worklist/SummaryBand";
+import { CaseReport, SummaryBand } from "../../../../../src/features/work/worklist/SummaryBand";
 const summary: HumanDocument = {
   screen: {
     regions: [
@@ -51,7 +52,30 @@ const summary: HumanDocument = {
   basis: { kind: "SNAPSHOT", observation: workBasis },
   disclosure: "CURRENT",
 };
+const ReportSelection = ({ filter }: { filter: CaseSummarySelection }) => {
+  const [selection, setSelection] = useState(filter);
+  return <SummaryBand filter={selection} change={setSelection} />;
+};
+const ControlledReport = ({ filter }: { filter: CaseSummarySelection }) => (
+  <ReportSelection key={JSON.stringify(filter)} filter={filter} />
+);
 afterEach(() => vi.unstubAllGlobals());
+it("restores the report grouping and other filters from a shared URL", async () => {
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValue(response("case.summary", summary));
+  vi.stubGlobal("fetch", fetch);
+  render(<CaseReport query="?view=ALL&groupBy=OUTCOME" available />);
+  await waitFor(() => {
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/case.summary",
+      expect.objectContaining({
+        body: JSON.stringify({ view: "ALL", groupBy: "OUTCOME", limit: 50 }),
+      }),
+    );
+  });
+  expect(screen.getByRole("combobox", { name: "Group by" })).toHaveTextContent("Closure outcome");
+});
 it("removes a single applied report filter and keeps the remaining export selection", async () => {
   vi.stubGlobal(
     "fetch",
@@ -60,7 +84,7 @@ it("removes a single applied report filter and keeps the remaining export select
       .mockImplementation(() => Promise.resolve(response("case.summary", summary))),
   );
   const user = userEvent.setup();
-  render(<SummaryBand filter={{ view: "ALL", assignment: "ASSIGNED_TO_ME" }} />);
+  render(<ReportSelection filter={{ view: "ALL", assignment: "ASSIGNED_TO_ME" }} />);
 
   const view = await screen.findByRole("button", { name: "Clear Case view All" });
   expect(screen.getAllByRole("button", { name: "Clear Case view All" })).toHaveLength(1);
@@ -88,7 +112,9 @@ it("renders independent maximum totals without rounding or single-amount bounds"
     vi.fn<typeof globalThis.fetch>().mockResolvedValue(response("case.summary", summary)),
   );
   render(
-    <SummaryBand filter={{ assignment: "ASSIGNED_TO_ME", order: "RECEIVED", text: "needle" }} />,
+    <ReportSelection
+      filter={{ assignment: "ASSIGNED_TO_ME", order: "RECEIVED", text: "needle" }}
+    />,
   );
   await screen.findByText(moneyText("1,999,999,999,999,999,999.998 EUR"));
   expect(screen.getByText(moneyText("1.200 KWD"))).toBeVisible();
@@ -125,9 +151,9 @@ it("clears prior totals when a different filter is refused", async () => {
       }),
     );
   vi.stubGlobal("fetch", fetch);
-  const view = render(<SummaryBand filter={{ text: "old" }} />);
+  const view = render(<ControlledReport filter={{ text: "old" }} />);
   await screen.findByText(moneyText("1,999,999,999,999,999,999.998 EUR"));
-  view.rerender(<SummaryBand filter={{ text: "new" }} />);
+  view.rerender(<ControlledReport filter={{ text: "new" }} />);
   await screen.findByRole("alert");
   expect(screen.queryByText(moneyText("1,999,999,999,999,999,999.998 EUR"))).toBeNull();
 });
@@ -142,7 +168,7 @@ it("keeps its own loading state until its request completes", async () => {
         }),
     ),
   );
-  render(<SummaryBand filter={{}} />);
+  render(<ReportSelection filter={{}} />);
   expect(screen.getByRole("status")).toBeVisible();
   await act(() =>
     Promise.resolve().then(() => {
@@ -160,7 +186,7 @@ it("forwards the core responsibility descriptor filter unchanged to the actual s
     "fetch",
     vi.fn<typeof globalThis.fetch>().mockResolvedValue(response("case.summary", summary)),
   );
-  render(<SummaryBand filter={{ view: "ALL", responsibleActor }} />);
+  render(<ReportSelection filter={{ view: "ALL", responsibleActor }} />);
   await screen.findByText("2", { exact: true });
   expect(fetch).toHaveBeenCalledWith(
     "/api/case.summary",
@@ -179,7 +205,7 @@ it("offers an explicit retry for read pressure without changing its query", asyn
     )
     .mockResolvedValueOnce(response("case.summary", summary));
   vi.stubGlobal("fetch", fetch);
-  render(<SummaryBand filter={{ view: "ALL", text: "same query" }} />);
+  render(<ReportSelection filter={{ view: "ALL", text: "same query" }} />);
   await screen.findByRole("alert");
   expect(fetch).toHaveBeenCalledTimes(1);
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -198,7 +224,7 @@ it("submits the selected grouping with the existing dates and offers its CSV", a
     .mockResolvedValueOnce(response("case.summary", summary));
   vi.stubGlobal("fetch", fetch);
   render(
-    <SummaryBand filter={{ registeredFrom: "2026-11-01", registeredThrough: "2026-11-30" }} />,
+    <ReportSelection filter={{ registeredFrom: "2026-11-01", registeredThrough: "2026-11-30" }} />,
   );
   await screen.findByText("2", { exact: true });
   const user = userEvent.setup();
@@ -239,7 +265,7 @@ it("starts a new selection at page one and requires a successful result for its 
       ),
     );
   vi.stubGlobal("fetch", fetch);
-  const view = render(<SummaryBand filter={{ text: "old" }} />);
+  const view = render(<ControlledReport filter={{ text: "old" }} />);
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "Next report page" }));
   expect(fetch).toHaveBeenLastCalledWith(
@@ -248,7 +274,7 @@ it("starts a new selection at page one and requires a successful result for its 
       body: JSON.stringify({ text: "old", limit: 50, cursor: "old-next" }),
     }),
   );
-  view.rerender(<SummaryBand filter={{ text: "new" }} />);
+  view.rerender(<ControlledReport filter={{ text: "new" }} />);
   expect(fetch).toHaveBeenLastCalledWith(
     "/api/case.summary",
     expect.objectContaining({ body: JSON.stringify({ text: "new", limit: 50 }) }),
@@ -281,7 +307,7 @@ it.each([
     .mockResolvedValueOnce(refusal(code, "READ_CURRENT"))
     .mockResolvedValueOnce(refusal("diagnostic.RESOURCE_UNAVAILABLE", "ASK_FOR_ACCESS"));
   vi.stubGlobal("fetch", fetch);
-  render(<SummaryBand filter={{ view: "ALL" }} />);
+  render(<ReportSelection filter={{ view: "ALL" }} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("combobox", { name: "Group by" }));
   await user.click(screen.getByRole("option", { name: "Received month" }));
@@ -324,7 +350,7 @@ it("blocks export across a held disclosure retry and reopens it only after succe
     )
     .mockResolvedValueOnce(response("case.summary", summary));
   vi.stubGlobal("fetch", fetch);
-  render(<SummaryBand filter={{ view: "ALL" }} />);
+  render(<ReportSelection filter={{ view: "ALL" }} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("combobox", { name: "Group by" }));
   await user.click(screen.getByRole("option", { name: "Received month" }));
@@ -360,7 +386,7 @@ it("blocks export on a host session refusal", async () => {
       ),
     );
   vi.stubGlobal("fetch", fetch);
-  render(<SummaryBand filter={{ view: "ALL" }} />);
+  render(<ReportSelection filter={{ view: "ALL" }} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("combobox", { name: "Group by" }));
   await user.click(screen.getByRole("option", { name: "Received month" }));

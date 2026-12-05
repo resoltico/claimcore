@@ -167,14 +167,15 @@ module ReminderListScreen =
                 else
                     Some
                         {
-                            RegionRowGroup.TitleId = title
+                            RegionRowGroup.Title = PresentedValue.Message title
                             Count = int64 keys.Length
+                            CountKind = None
                             RowKeys = keys
                         })
 
         let dueGroups =
             groups
-            |> List.collect (fun group -> group.RowKeys |> List.map (fun key -> key, group.TitleId))
+            |> List.collect (fun group -> group.RowKeys |> List.map (fun key -> key, group.Title))
             |> Map.ofList
 
         let data =
@@ -189,7 +190,11 @@ module ReminderListScreen =
                                 |> List.map (function
                                     | PresentedValue.DateWithCode(date, (vocabulary, token)) when
                                         Map.tryFind row.Key dueGroups =
-                                            Some(vocabulary + "." + token + ".label")
+                                            Some(
+                                                PresentedValue.Message(
+                                                    vocabulary + "." + token + ".label"
+                                                )
+                                            )
                                         ->
                                         PresentedValue.Date date
                                     | value -> value)

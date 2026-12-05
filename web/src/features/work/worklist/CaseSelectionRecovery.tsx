@@ -101,7 +101,10 @@ const SelectionRepair = ({
   const workingValues = duplicate ? values.filter(({ position }) => position === chosen) : values;
   const canApply =
     field !== undefined &&
-    (!duplicate || workingValues.some(({ value }) => admitsWorklistScalar(field, value)));
+    (!duplicate ||
+      workingValues.some(({ value }) =>
+        admitsWorklistScalar(field, value, path === "/cases/report"),
+      ));
   const submit = (next: ReadonlyArray<string>) => {
     navigate(repairWorklistQuery(admission.fragments, issue, next, path));
   };

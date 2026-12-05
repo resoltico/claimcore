@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { moneyText, render, screen } from "../../support/presentation-test-support";
 import { PeopleListing } from "../../../src/features/people/PeopleListing";
-import { SummaryBand } from "../../../src/features/work/worklist/SummaryBand";
+import { CaseReport } from "../../../src/features/work/worklist/SummaryBand";
 
 const actorId = "00000000-0000-4000-8000-000000000001";
 const basis = {
@@ -111,7 +111,7 @@ it("renders supplied aggregate precision and opaque totals content from a HUMAN 
     disclosure: "CURRENT",
   };
   vi.stubGlobal("fetch", vi.fn<typeof globalThis.fetch>().mockResolvedValue(response(document)));
-  render(<SummaryBand filter={{ text: "authored filter" }} />);
+  render(<CaseReport query="?q=authored+filter" available />);
   await screen.findByText("Core opaque totals caption Ψ");
   expect(screen.getByText(moneyText("1,999,999,999,999,999,999.998 EUR"))).toBeVisible();
   expect(fetch).toHaveBeenCalledWith(

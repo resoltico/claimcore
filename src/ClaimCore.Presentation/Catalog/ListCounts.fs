@@ -14,6 +14,6 @@ module ListCounts =
         |> Map.ofList
 
     let sectionMessages =
-        [ "payments"; "notes"; "attachments"; "activity"; "accessRequests" ]
+        [ "payments"; "notes"; "attachments"; "activity"; "accessRequests"; "cases" ]
         |> List.map (messagesFor "label.count.")
         |> Map.ofList

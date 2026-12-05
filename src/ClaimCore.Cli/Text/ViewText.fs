@@ -71,7 +71,7 @@ module internal ViewText =
                            |> List.map (fun key ->
                                table.Rows |> List.find (fun row -> row.Key = key))
 
-                       [ label group.TitleId + ": " + text (PresentedValue.Count group.Count) ]
+                       [ text group.Title + ": " + text (PresentedValue.Count group.Count) ]
                        @ rows selected))
             @ (if table.Meter.IsNone then sections table.Sections else [])
 

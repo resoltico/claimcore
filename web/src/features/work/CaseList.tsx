@@ -35,6 +35,7 @@ import { navigate } from "../../routing/navigation";
 import {
   parseWorklistQuery,
   worklistPath,
+  reportPath,
   listRequest,
   type WorklistQuery,
 } from "../../routing/worklistQuery";
@@ -413,7 +414,7 @@ const ReadyCaseList = ({
                   label: p.text("ui.export"),
                   report: p.text("ui.caseReport"),
                   onReport: () => {
-                    navigate(worklistPath(page.query, "/cases/report"));
+                    navigate(reportPath(page.query));
                   },
                 }}
               />
