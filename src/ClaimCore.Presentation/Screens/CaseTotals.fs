@@ -14,9 +14,13 @@ module CaseTotalsScreen =
         | CaseGroupKey.DaysOpen band -> code DaysOpenBand.vocabulary band
         | CaseGroupKey.Missing group -> code MissingCaseGroup.vocabulary group
 
-    let private amount (item: CurrencyTotal option) =
-        item
-        |> Option.map (fun total -> PresentedValue.moneyTotal total.Currency total.Amount)
+    let casesInGroupLabel = "label.casesInGroup"
+
+    let private amount (currency: CaseCurrencyTotals option) select =
+        currency
+        |> Option.bind (fun totals ->
+            select totals
+            |> Option.map (fun total -> PresentedValue.moneyTotal totals.Currency total.Amount))
         |> Option.defaultValue (PresentedValue.Absent "label.notRecorded")
 
     let private count (item: CurrencyTotal option) =
@@ -25,77 +29,94 @@ module CaseTotalsScreen =
         |> Option.map PresentedValue.Count
         |> Option.defaultValue (PresentedValue.Absent "label.notRecorded")
 
-    let private currency (row: CaseMoneyRow) =
-        row.Currency
-        |> Option.map (fun code -> PresentedValue.Code("currency", Currency.format code))
+    type private PresentedCurrency =
+        {
+            Key: string
+            GroupHeading: (CaseGroupKey * int64) option
+            Totals: CaseCurrencyTotals option
+        }
+
+    let private currency (row: PresentedCurrency) =
+        row.Totals
+        |> Option.map (fun totals ->
+            PresentedValue.Code("currency", Currency.format totals.Currency))
         |> Option.defaultValue (PresentedValue.Absent "label.notRecorded")
 
-    let private results empty (rows: CaseMoneyRow list) =
-        let grouped = rows |> List.exists (fun row -> row.Group.IsSome)
-
-        let currencyColumn =
-            column "currency" "label.reportingCurrency" Prominence.Primary false currency
-
-        let cases =
-            column "count" "label.cases" Prominence.Primary false (fun (row: CaseMoneyRow) ->
-                PresentedValue.Count row.Count)
-
+    let private results empty grouped (groups: CaseSummaryGroup list) =
         let identification =
             if grouped then
                 [
                     column "group" "input.groupBy.label" Prominence.Primary false (fun row ->
-                        optional groupValue row.Group)
-                    cases
-                    currencyColumn
+                        row.GroupHeading
+                        |> Option.map (fst >> groupValue)
+                        |> Option.defaultValue (PresentedValue.Text ""))
+                    column "count" casesInGroupLabel Prominence.Primary false (fun row ->
+                        row.GroupHeading
+                        |> Option.map (snd >> PresentedValue.Count)
+                        |> Option.defaultValue (PresentedValue.Text ""))
                 ]
             else
-                [ currencyColumn; cases ]
+                []
+
+        let rows =
+            groups
+            |> List.collect (fun group ->
+                let groupKey =
+                    group.Group |> Option.map CaseGroupKey.token |> Option.defaultValue ""
+
+                let totals = CaseSummaryGroup.currencyRows group
+
+                totals
+                |> List.mapi (fun index currency ->
+                    {
+                        Key =
+                            groupKey
+                            + ":"
+                            + (currency
+                               |> Option.map (_.Currency >> Currency.format)
+                               |> Option.defaultValue "")
+                        GroupHeading =
+                            if index = 0 then
+                                group.Group |> Option.map (fun key -> key, group.Count)
+                            else
+                                None
+                        Totals = currency
+                    }))
 
         let columns =
             identification
             @ [
-                column
-                    "claimed"
-                    "field.claimedAmount.label"
-                    Prominence.Secondary
-                    true
-                    (_.Claimed >> amount)
+                column "currency" "label.reportingCurrency" Prominence.Primary false currency
+                column "claimed" "field.claimedAmount.label" Prominence.Secondary true (fun row ->
+                    amount row.Totals _.Claimed)
                 column
                     "claimedCases"
                     "label.claimedCases"
                     Prominence.Secondary
                     false
-                    (_.Claimed >> count)
-                column
-                    "payable"
-                    "field.payableAmount.label"
-                    Prominence.Secondary
-                    true
-                    (_.Payable >> amount)
+                    (_.Totals >> Option.bind _.Claimed >> count)
+                column "payable" "field.payableAmount.label" Prominence.Secondary true (fun row ->
+                    amount row.Totals _.Payable)
                 column
                     "payableCases"
                     "label.payableCases"
                     Prominence.Secondary
                     false
-                    (_.Payable >> count)
-                column "netPaid" "label.netPaid" Prominence.Secondary true (_.NetPaid >> amount)
+                    (_.Totals >> Option.bind _.Payable >> count)
+                column "netPaid" "label.netPaid" Prominence.Secondary true (fun row ->
+                    amount row.Totals _.NetPaid)
                 column
                     "netPaidCases"
                     "label.netPaidCases"
                     Prominence.Secondary
                     false
-                    (_.NetPaid >> count)
+                    (_.Totals >> Option.bind _.NetPaid >> count)
             ]
-
-        let key row =
-            (row.Group |> Option.map CaseGroupKey.token |> Option.defaultValue "")
-            + ":"
-            + (row.Currency |> Option.map Currency.format |> Option.defaultValue "")
 
         region
             RegionRole.Results
             (Some "label.summaryGroups")
-            (RegionContent.Table(table key (fun _ -> None) columns rows))
+            (RegionContent.Table(table _.Key (fun _ -> None) columns rows))
         |> withEmpty empty
 
     let view (reply: CaseWorklistSummary) =
@@ -128,8 +149,8 @@ module CaseTotalsScreen =
                     else
                         "empty.caseGroups"
 
-                let rows = if reply.Counts.Total = 0L then [] else reply.Rows
-                results empty rows
+                let groups = if reply.Counts.Total = 0L then [] else reply.Groups
+                results empty reply.GroupBy.IsSome groups
             ]
 
     let document (value: CaseWorklistSummary) =

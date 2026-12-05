@@ -20522,6 +20522,54 @@
           "netPaid"
         ]
       },
+      "CaseCurrencyTotals": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "claimed": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyTotal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payable": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyTotal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "netPaid": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyNetTotal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "claimed",
+          "payable",
+          "netPaid"
+        ]
+      },
       "CaseDisposition": {
         "oneOf": [
           {
@@ -21548,38 +21596,6 @@
         "required": [
           "field",
           "change"
-        ]
-      },
-      "CaseMoneyRow": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "group": {
-            "$ref": "#/components/schemas/CaseGroupKey"
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "currency": {
-            "type": "string",
-            "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
-            "minLength": 3,
-            "maxLength": 3
-          },
-          "claimed": {
-            "$ref": "#/components/schemas/CurrencyTotal"
-          },
-          "payable": {
-            "$ref": "#/components/schemas/CurrencyTotal"
-          },
-          "netPaid": {
-            "$ref": "#/components/schemas/CurrencyNetTotal"
-          }
-        },
-        "required": [
-          "count"
         ]
       },
       "CaseNextReminder": {
@@ -22703,6 +22719,40 @@
           "grouping",
           "paymentCount",
           "latestTransferDate"
+        ]
+      },
+      "CaseSummaryGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CaseGroupKey"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseCurrencyTotals"
+            },
+            "minItems": 0,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "group",
+          "count",
+          "currencies"
         ]
       },
       "CaseSummaryReply": {
@@ -24125,10 +24175,10 @@
               "DAYS_OPEN"
             ]
           },
-          "rows": {
+          "groups": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CaseMoneyRow"
+              "$ref": "#/components/schemas/CaseSummaryGroup"
             },
             "minItems": 0,
             "maxItems": 50
@@ -24150,7 +24200,7 @@
           "counts",
           "basis",
           "authorizedScopeEmpty",
-          "rows",
+          "groups",
           "nextCursor"
         ]
       },
@@ -24638,12 +24688,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "currency": {
-            "type": "string",
-            "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
-            "minLength": 3,
-            "maxLength": 3
-          },
           "amount": {
             "$ref": "#/components/schemas/DecimalTotal"
           },
@@ -24654,7 +24698,6 @@
           }
         },
         "required": [
-          "currency",
           "amount",
           "cases"
         ]
@@ -24663,12 +24706,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "currency": {
-            "type": "string",
-            "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
-            "minLength": 3,
-            "maxLength": 3
-          },
           "amount": {
             "$ref": "#/components/schemas/NonnegativeDecimalTotal"
           },
@@ -24679,7 +24716,6 @@
           }
         },
         "required": [
-          "currency",
           "amount",
           "cases"
         ]

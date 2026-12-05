@@ -16,23 +16,24 @@ module internal CaseSummaryQuery =
         | Ok value -> value
         | Error _ -> raise (RecordCorruptException "Invalid case aggregate.")
 
-    let private total signed count currency amount =
-        match currency, amount with
-        | None, None -> None
-        | Some currency, Some amount ->
-            Some
-                {
-                    CurrencyTotal.Currency = Currency.parse currency |> admitted
-                    Amount =
-                        (if signed then
-                             DecimalTotal.parseSigned
-                         else
-                             DecimalTotal.parse)
-                            amount
-                        |> admitted
-                    Cases = count
-                }
-        | _ -> raise (RecordCorruptException "Incomplete aggregate amount and currency.")
+    type private ReportRow =
+        {
+            Group: CaseGroupKey option
+            Count: int64
+            Amounts: CaseCurrencyTotals option
+        }
+
+    let private total signed count amount =
+        {
+            CurrencyTotal.Amount =
+                (if signed then
+                     DecimalTotal.parseSigned
+                 else
+                     DecimalTotal.parse)
+                    amount
+                |> admitted
+            Cases = count
+        }
 
     // Applied after case selection in the report and after case pagination in the list.
     // Each selected case supplies at most one contribution per currency.
@@ -338,21 +339,25 @@ ORDER BY group_key COLLATE "C" NULLS FIRST,currency COLLATE "C" NULLS FIRST
             let data row =
                 let key = position row
 
-                let currency =
-                    if key.CurrencyOrder = "" then
-                        None
-                    else
-                        Some key.CurrencyOrder
-
                 let amount column signed =
-                    match DatabaseSession.optional<string> column row with
-                    | Some value ->
-                        total
-                            signed
-                            (DatabaseSession.value<int64> (column + 1) row)
-                            currency
-                            (Some value)
-                    | None -> None
+                    DatabaseSession.optional<string> column row
+                    |> Option.map (fun value ->
+                        total signed (DatabaseSession.value<int64> (column + 1) row) value)
+
+                let claimed, payable, netPaid = amount 8 false, amount 10 false, amount 12 true
+
+                let amounts =
+                    match key.CurrencyOrder, claimed, payable, netPaid with
+                    | "", None, None, None -> None
+                    | "", _, _, _ -> invalid "An amount row has no currency."
+                    | currency, _, _, _ ->
+                        Some
+                            {
+                                CaseCurrencyTotals.Currency = Currency.parse currency |> admitted
+                                Claimed = claimed
+                                Payable = payable
+                                NetPaid = netPaid
+                            }
 
                 {
                     Group =
@@ -366,10 +371,7 @@ ORDER BY group_key COLLATE "C" NULLS FIRST,currency COLLATE "C" NULLS FIRST
                                  else
                                      Some key.GroupOrder))
                     Count = DatabaseSession.value<int64> 3 row
-                    Currency = currency |> Option.map (Currency.parse >> admitted)
-                    Claimed = amount 8 false
-                    Payable = amount 10 false
-                    NetPaid = amount 12 true
+                    Amounts = amounts
                 }
 
             let counts = facets |> List.map group |> CaseWorklistCounts.fromGroups |> admitted
@@ -385,7 +387,7 @@ ORDER BY group_key COLLATE "C" NULLS FIRST,currency COLLATE "C" NULLS FIRST
     let mutable private reports =
         Map.empty<
             string * string,
-            DateTimeOffset * (CaseWorklistCounts * (CaseReportPosition * CaseMoneyRow) list)
+            DateTimeOffset * (CaseWorklistCounts * (CaseReportPosition * ReportRow) list)
          >
 
     let private page after limit (counts, rows) =
@@ -409,7 +411,19 @@ ORDER BY group_key COLLATE "C" NULLS FIRST,currency COLLATE "C" NULLS FIRST
             else
                 None
 
-        counts, List.map snd visible, next
+        let groups =
+            visible
+            |> List.groupBy (fun (position, _) -> position.GroupOrder)
+            |> List.map (fun (_, members) ->
+                let first = members.Head |> snd
+
+                {
+                    CaseSummaryGroup.Group = first.Group
+                    Count = first.Count
+                    Currencies = members |> List.choose (snd >> _.Amounts)
+                })
+
+        counts, groups, next
 
     let private prune observed =
         reports <-

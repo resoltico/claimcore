@@ -219,18 +219,19 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       throw new Error("Expected the grouped report.");
     }
     expect(report.outcome.data.counts.total).toBe(3);
-    expect(report.outcome.data.rows.map((row) => [row.group, row.count])).toEqual(
-      report.outcome.data.rows.map(() => [{ kind: "MONTH", value: "2026-08" }, 3]),
-    );
-    const row = report.outcome.data.rows.find(({ currency }) => currency === "EUR");
-    expect(row?.claimed).toEqual({ currency: "EUR", amount: ceiling, cases: 2 });
-    expect(row?.payable).toEqual({ currency: "EUR", amount: payable, cases: payableCases });
+    expect(report.outcome.data.groups.map((group) => [group.group, group.count])).toEqual([
+      [{ kind: "MONTH", value: "2026-08" }, 3],
+    ]);
+    const currencies = report.outcome.data.groups.flatMap((group) => group.currencies);
+    const row = currencies.find(({ currency }) => currency === "EUR");
+    expect(row?.claimed).toEqual({ amount: ceiling, cases: 2 });
+    expect(row?.payable).toEqual({ amount: payable, cases: payableCases });
     expect(row?.netPaid).toEqual(
-      euro === undefined ? undefined : { currency: "EUR", amount: euro, cases: contributions },
+      euro === undefined ? null : { amount: euro, cases: contributions },
     );
     expect(
       Object.fromEntries(
-        report.outcome.data.rows
+        currencies
           .filter(({ currency }) => currency !== "EUR")
           .map((item) => [item.currency, item.netPaid?.amount]),
       ),
@@ -252,7 +253,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
       run("summary", "--group-by", "received-month", "--text", marker, "--format", "csv"),
     );
     expect(csvReport.find((item) => item["currency"] === "EUR")).toMatchObject({
-      count: "3",
+      "Cases in group": "3",
       claimed: ceiling,
       claimedCases: "2",
       payable,

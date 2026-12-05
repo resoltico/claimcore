@@ -25,14 +25,12 @@ module CaseTotalsCodecs =
             Currency.format
 
     let private currencyTotal signed =
-        (record (fun currency amount cases ->
+        (record (fun amount cases ->
             {
-                CurrencyTotal.Currency = currency
-                Amount = amount
+                CurrencyTotal.Amount = amount
                 Cases = cases
             })
         : Fields<CurrencyTotal, _>)
-        |> field "currency" _.Currency currency
         |> field "amount" _.Amount (if signed then signedTotal else total)
         |> field "cases" _.Cases (integer 0L SafeInteger.Maximum)
         |> build
@@ -148,34 +146,44 @@ module CaseTotalsCodecs =
                      |> field "value" id (VocabularyCodec.create MissingCaseGroup.vocabulary))
             ]
 
-    let private row =
-        (record (fun group count currency claimed payable netPaid ->
+    let private currencies =
+        (record (fun currency claimed payable netPaid ->
             {
-                CaseMoneyRow.Group = group
-                Count = count
-                Currency = currency
+                CaseCurrencyTotals.Currency = currency
                 Claimed = claimed
                 Payable = payable
                 NetPaid = netPaid
             })
-        : Fields<CaseMoneyRow, _>)
-        |> optionalField "group" _.Group key
-        |> field "count" _.Count (integer 0L JsonValue.MaximumInteger)
-        |> optionalField "currency" _.Currency currency
-        |> optionalField "claimed" _.Claimed (currencyTotal false)
-        |> optionalField "payable" _.Payable (currencyTotal false)
-        |> optionalField "netPaid" _.NetPaid (currencyTotal true)
+        : Fields<CaseCurrencyTotals, _>)
+        |> field "currency" _.Currency currency
+        |> field "claimed" _.Claimed (nullable (currencyTotal false))
+        |> field "payable" _.Payable (nullable (currencyTotal false))
+        |> field "netPaid" _.NetPaid (nullable (currencyTotal true))
         |> build
-        |> named "CaseMoneyRow"
+        |> named "CaseCurrencyTotals"
+
+    let private group =
+        (record (fun group count totals ->
+            {
+                CaseSummaryGroup.Group = group
+                Count = count
+                Currencies = totals
+            })
+        : Fields<CaseSummaryGroup, _>)
+        |> field "group" _.Group (nullable key)
+        |> field "count" _.Count (integer 0L JsonValue.MaximumInteger)
+        |> field "currencies" _.Currencies (list Paging.MaximumPageSize currencies)
+        |> build
+        |> named "CaseSummaryGroup"
 
     let summary =
-        (record (fun counts basis scopeEmpty groupBy rows cursor ->
+        (record (fun counts basis scopeEmpty groupBy groups cursor ->
             {
                 CaseWorklistSummary.Basis = basis
                 Counts = counts
                 AuthorizedScopeEmpty = scopeEmpty
                 GroupBy = groupBy
-                Rows = rows
+                Groups = groups
                 NextCursor = cursor
             })
         : Fields<CaseWorklistSummary, _>)
@@ -183,7 +191,7 @@ module CaseTotalsCodecs =
         |> field "basis" _.Basis ResponseScalars.workDateBasis
         |> field "authorizedScopeEmpty" _.AuthorizedScopeEmpty boolean
         |> optionalField "groupBy" _.GroupBy (VocabularyCodec.create CaseGrouping.vocabulary)
-        |> field "rows" _.Rows (list Paging.MaximumPageSize row)
+        |> field "groups" _.Groups (list Paging.MaximumPageSize group)
         |> field
             "nextCursor"
             _.NextCursor

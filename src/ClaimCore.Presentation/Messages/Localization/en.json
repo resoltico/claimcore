@@ -5265,6 +5265,12 @@
     "text": "Currency",
     "terms": []
   },
+  "label.casesInGroup": {
+    "text": "Cases in group",
+    "terms": [
+      "case"
+    ]
+  },
   "label.claimedCases": {
     "text": "Cases with a claimed amount",
     "terms": [

@@ -413,10 +413,12 @@ let private literalLifecycle (database: PostgresFixture.Database) =
         Expect.equal totals.Counts.Total 2L "Search selects each financial parent once"
 
         Expect.equal
-            (totals.Rows
-             |> List.choose _.Claimed
-             |> List.map (fun value ->
-                 Currency.format value.Currency, DecimalTotal.format value.Amount))
+            (totals.Groups
+             |> List.collect _.Currencies
+             |> List.choose (fun row ->
+                 row.Claimed
+                 |> Option.map (fun value ->
+                     Currency.format row.Currency, DecimalTotal.format value.Amount)))
             [ "EUR", "1000" ]
             "Exact money remains independent of indexes"
 

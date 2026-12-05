@@ -714,6 +714,109 @@ let tests =
                 "case totals"
                 [ RegionRole.Notice; RegionRole.Totals; RegionRole.Results ]
                 (fun () -> data Api.caseSummary |> CaseTotalsScreen.view)
+            testCase "case totals report group counts once" (fun () ->
+                let original = data Api.caseSummary
+
+                let month =
+                    CaseMonth.parse "2026-11"
+                    |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                let group = CaseGroupKey.Month month
+
+                let measure currency raw =
+                    let code =
+                        Currency.parse currency
+                        |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                    let amount =
+                        DecimalTotal.parse raw
+                        |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                    {
+                        CaseCurrencyTotals.Currency = code
+                        Claimed = Some { Amount = amount; Cases = 1L }
+                        Payable = None
+                        NetPaid = None
+                    }
+
+                let report =
+                    { original with
+                        GroupBy = Some CaseGrouping.ReceivedMonth
+                        Counts = { original.Counts with Total = 2L }
+                        Groups =
+                            [
+                                {
+                                    Group = Some group
+                                    Count = 2L
+                                    Currencies = [ measure "EUR" "100"; measure "USD" "30" ]
+                                }
+                            ]
+                    }
+
+                let table view =
+                    match (CaseTotalsScreen.view view).Regions[2].Content with
+                    | RegionContent.Table table -> table
+                    | _ -> failtest "A case report requires a result table"
+
+                let grouped = table report
+
+                let countIndex =
+                    grouped.Columns |> List.findIndex (fun column -> column.Key = "count")
+
+                let counts =
+                    grouped.Rows
+                    |> List.choose (fun row ->
+                        match row.Values[countIndex] with
+                        | PresentedValue.Count value -> Some value
+                        | _ -> None)
+
+                let overall =
+                    table
+                        { report with
+                            GroupBy = None
+                            Groups =
+                                report.Groups
+                                |> List.map (fun group -> { group with Group = None })
+                        }
+
+                let json =
+                    match CaseTotalsCodecs.summary.Write report with
+                    | ClaimCore.Json.JsonValue.Object fields -> Map.ofList fields
+                    | _ -> failtest "A case report must encode an object"
+
+                let issues =
+                    [
+                        if counts <> [ 2L ] then
+                            $"Grouped HUMAN case counts are {counts}."
+                        if
+                            overall.Columns
+                            |> List.exists (fun column ->
+                                column.Key = "group" || column.Key = "count")
+                        then
+                            "Ungrouped HUMAN report has group or count columns."
+                        if not (json.ContainsKey "groups") || json.ContainsKey "rows" then
+                            "DATA does not publish groups in place of flat rows."
+                    ]
+
+                Expect.equal issues [] "DATA and HUMAN use the group as the unit of case counts"
+
+                let authored =
+                    """
+                    [{"group":{"kind":"MONTH","value":"2026-11"},"count":2,"currencies":[
+                       {"currency":"EUR","claimed":{"amount":"100","cases":1},"payable":null,"netPaid":null},
+                       {"currency":"USD","claimed":{"amount":"30","cases":1},"payable":null,"netPaid":null}
+                    ]}]
+                    """
+                    |> System.Text.Encoding.UTF8.GetBytes
+                    |> ClaimCore.Json.StrictJson.read 4096
+                    |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                Expect.equal
+                    (json
+                     |> Map.tryFind "groups"
+                     |> Option.map ClaimCore.Json.CanonicalWriter.bytes)
+                    (Some(ClaimCore.Json.CanonicalWriter.bytes authored))
+                    "Counts and currency contributions have separate meanings in DATA")
             matches
                 "reminder"
                 [ RegionRole.Identity; RegionRole.Facts; RegionRole.Details ]

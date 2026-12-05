@@ -198,10 +198,12 @@ let internal lifecycle fixture =
         let totals = read totals
 
         Expect.equal
-            (totals.Rows
-             |> List.choose _.NetPaid
-             |> List.map (fun total ->
-                 Currency.format total.Currency, DecimalTotal.format total.Amount))
+            (totals.Groups
+             |> List.collect _.Currencies
+             |> List.choose (fun row ->
+                 row.NetPaid
+                 |> Option.map (fun total ->
+                     Currency.format row.Currency, DecimalTotal.format total.Amount)))
             [ "EUR", "60.25"; "USD", "5" ]
             "SQL totals keep currencies separate"
 
@@ -275,10 +277,12 @@ let internal lifecycle fixture =
                 token
 
         Expect.equal
-            ((read after).Rows
-             |> List.choose _.NetPaid
-             |> List.map (fun total ->
-                 Currency.format total.Currency, DecimalTotal.format total.Amount))
+            ((read after).Groups
+             |> List.collect _.Currencies
+             |> List.choose (fun row ->
+                 row.NetPaid
+                 |> Option.map (fun total ->
+                     Currency.format row.Currency, DecimalTotal.format total.Amount)))
             [ "USD", "5" ]
             "Erased paid amounts disappear from totals"
     }

@@ -541,9 +541,15 @@ test("traverses the live 51-month report and complete CSV with independent page 
   }
   const initial = first.outcome.data;
   expect(initial.counts.total).toBe(51);
-  expect(initial.rows).toHaveLength(50);
-  expect(initial.rows[0]?.group).toEqual({ kind: "MONTH", value: "2018-01" });
-  expect(initial.rows[49]?.group).toEqual({ kind: "MONTH", value: "2022-02" });
+  expect(initial.groups).toHaveLength(50);
+  expect(initial.groups[0]).toEqual({
+    group: { kind: "MONTH", value: "2018-01" },
+    count: 1,
+    currencies: [
+      { currency: "EUR", claimed: { amount: "1", cases: 1 }, payable: null, netPaid: null },
+    ],
+  });
+  expect(initial.groups[49]?.group).toEqual({ kind: "MONTH", value: "2022-02" });
   if (initial.nextCursor === null) {
     throw new Error("The first page must continue");
   }
@@ -563,7 +569,7 @@ test("traverses the live 51-month report and complete CSV with independent page 
   const lines = bytes.toString("utf8").trimEnd().split("\r\n");
   expect(lines).toHaveLength(52);
   expect(lines[0]).toBe(
-    "group,count,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases",
+    "group,Cases in group,currency,claimed,claimedCases,payable,payableCases,netPaid,netPaidCases",
   );
   expect(lines[1]).toBe("2018-01,1,EUR,1,1,,,,");
   expect(lines[51]).toBe("2022-03,1,EUR,1,1,,,,");

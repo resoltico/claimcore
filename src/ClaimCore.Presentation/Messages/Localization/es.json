@@ -3816,6 +3816,11 @@
     "text": "Moneda",
     "source": "3ac1a9ec4fa7"
   },
+  "label.casesInGroup": {
+    "text": "Expedientes del grupo",
+    "source": "ce0cf1d773b5",
+    "machineMade": true
+  },
   "label.claimedCases": {
     "text": "expedientes con importe reclamado",
     "source": "55cbe9265b02",
