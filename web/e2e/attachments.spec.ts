@@ -12,6 +12,8 @@ import {
   type Request,
 } from "./fixtures";
 import type { ResponseFor } from "@contracts/client";
+import { operationId as mintOperationId } from "../src/operation/operationId";
+import { casePath } from "../src/routing/routes";
 import { openCase } from "./case-workflow";
 import { bluePage, filledWidgetPdf, redPage, syntheticPdf } from "./attachment-pdf-fixtures";
 import {
@@ -46,6 +48,29 @@ const viewerPath = "/attachment-preview/viewer";
 const pdfName = "coloured-pages.pdf";
 const documentPanel = (page: Page) =>
   page.getByRole("region", { name: "Attachments", exact: true });
+
+const attachmentInFreshDisplay = async (
+  page: Page,
+  marker: string,
+  name: string,
+  bytes: Buffer,
+) => {
+  await openAuthenticated(page);
+  const caseId = mintOperationId();
+  const opened = await workRequest(page, "operation.execute", {
+    operationId: caseId,
+    task: "case.open",
+    binding: { kind: "CASE", expectedRevision: 0 },
+    inputs: { "field:incidentDescription": marker },
+  });
+  expect(opened.outcome.kind).toBe("ACCEPTED");
+  await page.goto(casePath(caseId));
+  const { row } = await upload(page, documentPanel(page), name, name, "application/pdf", bytes);
+  // Give the keyboard assertions their own admitted case view after the unrelated upload setup.
+  await page.reload();
+  await expect(row).toBeVisible();
+  return row;
+};
 const addListedAttachment = async (
   page: Page,
   panel: Locator,
@@ -744,12 +769,15 @@ test("a delayed PDF preview preserves deliberately moved keyboard focus @engine"
 for (const transfer of ["preview", "download"] as const) {
   test(`keyboard focus survives a held attachment ${transfer} @engine`, async ({ page }) => {
     test.setTimeout(90_000);
-    await openAuthenticated(page);
-    await openCase(page, `ATTACH-TRANSFER-FOCUS-${randomUUID().slice(0, 8)}`);
     const name = "unrenderable-preview.pdf";
     const bytes = Buffer.from("%PDF-1.7\n");
     const panel = documentPanel(page);
-    const { row } = await upload(page, panel, name, name, "application/pdf", bytes);
+    const row = await attachmentInFreshDisplay(
+      page,
+      `ATTACH-TRANSFER-FOCUS-${randomUUID().slice(0, 8)}`,
+      name,
+      bytes,
+    );
     const trigger = row.getByRole("button", {
       name: transfer === "preview" ? "Try preview" : "Download",
       exact: true,
@@ -804,15 +832,11 @@ for (const [transfer, key] of [
     page,
   }) => {
     test.setTimeout(90_000);
-    await openAuthenticated(page);
-    await openCase(page, `ATTACH-SETTLEMENT-${randomUUID().slice(0, 8)}`);
     const bytes = syntheticPdf([redPage]);
-    const { row } = await upload(
+    const row = await attachmentInFreshDisplay(
       page,
-      documentPanel(page),
+      `ATTACH-SETTLEMENT-${randomUUID().slice(0, 8)}`,
       pdfName,
-      pdfName,
-      "application/pdf",
       bytes,
     );
     const trigger = row.getByRole("button", {
@@ -890,6 +914,60 @@ for (const [transfer, key] of [
     expect(requests).toBe(2);
   });
 }
+
+test("private display expiry drops a held preview and a fresh admission restores it @engine", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.clock.install();
+  const name = `private-preview-${randomUUID().slice(0, 8)}.pdf`;
+  const row = await attachmentInFreshDisplay(
+    page,
+    "Private preview",
+    name,
+    syntheticPdf([redPage]),
+  );
+  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const frame = page.locator(`.case-workspace iframe[src="${viewerPath}"]`);
+  const { isTransfer, heldStatus, release, aborted } = await holdAttachmentTransferResponse(
+    page,
+    "/api/attachment.preview",
+  );
+  const freshCaseRequested = Promise.withResolvers<void>();
+  const admitFreshCase = Promise.withResolvers<void>();
+  const path = "**/api/case.get";
+  try {
+    await preview.click();
+    expect(await heldStatus).toBe(200);
+    await expect(preview).toHaveAttribute("aria-disabled", "true");
+    await expect(frame).toHaveCount(0);
+    await page.route(path, async (route) => {
+      freshCaseRequested.resolve();
+      await admitFreshCase.promise;
+      await route.continue();
+    });
+
+    await page.clock.fastForward(16_000);
+    await freshCaseRequested.promise;
+    await aborted;
+    await expect(page.locator("body")).not.toContainText(name);
+    await expect(frame).toHaveCount(0);
+    release();
+
+    admitFreshCase.resolve();
+    await expect(preview).toBeEnabled();
+    await expect(frame).toHaveCount(0);
+    const freshPreview = page.waitForResponse((response) => isTransfer(response.request()));
+    await preview.click();
+    expect((await freshPreview).status()).toBe(200);
+    await expect(frame).toHaveCount(1);
+    await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
+  } finally {
+    release();
+    admitFreshCase.resolve();
+    await page.unroute(path);
+  }
+});
 
 for (const { focusOutside, pointerTarget, gesture } of [
   { focusOutside: false, pointerTarget: null, gesture: "keyboard" },
