@@ -46,6 +46,9 @@ uses one line with the locale's list separator. Other present joined values foll
 the declared order. On the web they wrap within their group, so the next reminder action and date
 start together below the case state.
 
+When a grouped table stacks its columns, the first column's label appears beneath each group
+heading. The table keeps its column headers available to assistive technology.
+
 Text and Cases table references use the workspace font. Other identifiers use the mono font at
 the surrounding size. Identifiers wrap first at separators when they wrap. Amounts stay on one line when there is room. At smaller sizes they wrap between digit groups and keep the currency with the final group. A word can split when it
 exceeds the width available to it. The browser matrix exercises maximum accepted values in the
