@@ -84,7 +84,7 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
                   p.setPreferences({ kind: "LANGUAGE", language: resolveLanguage(option.value) });
                 }}
               />
-              <span className="settings-language-option">
+              <span className="settings-option-caption">
                 <span lang={option.value} dir={option.direction}>
                   {option.label}
                 </span>
@@ -163,15 +163,17 @@ export const SettingsPanel = ({ idPrefix }: { idPrefix?: string } = {}) => {
                 type="radio"
                 name={`${id}-mode`}
                 value={mode}
+                aria-labelledby={`${id}-${mode}-theme-name`}
+                aria-describedby={mode === "system" ? `${id}-system-theme-hint` : undefined}
                 checked={p.mode === mode}
                 onChange={() => {
                   p.setPreferences({ kind: "MODE", mode });
                 }}
               />
-              <span>
-                {p.text(modeLabels[mode])}
+              <span className="settings-option-caption">
+                <span id={`${id}-${mode}-theme-name`}>{p.text(modeLabels[mode])}</span>
                 {mode === "system" ? (
-                  <span className="field-hint" aria-hidden="true">
+                  <span className="field-hint" id={`${id}-system-theme-hint`}>
                     {p.text("ui.currentMode", { value: p.text(modeLabels[systemMode]) })}
                   </span>
                 ) : null}

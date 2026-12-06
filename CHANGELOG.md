@@ -26,7 +26,8 @@
 - Report links keep the grouping and active filters through reload and browser history.
 - CLI tables keep all primary and secondary fields and full headings. Narrow terminals show complete records. Joined values share a heading and changed page headings repeat.
 - Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.
-- Language option hints appear below the name in the current interface language.
+- Settings shows hints below option names and exposes the active device theme as an accessible description.
+- Report grouping keeps focus on Group by. Submitting or clearing a search keeps focus in the search field. Clearing an applied filter moves focus there too.
 - An editor link opened while the sign-in landing page is loading keeps its destination.
 - The compact sidebar keeps the account control within the rail and names the account for assistive technology. The full caption appears on desktop.
 - Vocabulary checks enforce short-stem rules from Unicode script in every language. Terms written entirely in Han, Hiragana, Katakana or Hangul are exempt.

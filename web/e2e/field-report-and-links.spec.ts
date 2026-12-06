@@ -599,3 +599,91 @@ test("traverses the live 51-month report and complete CSV with independent page 
   expect(lines[51]).toBe("2022-03,1,EUR,1,1,,,,");
   await finishBrowserReport(page, prefix);
 });
+
+test("keeps focus on report controls during selection and history changes @engine", async ({
+  page,
+}) => {
+  await owner(page);
+  await page.goto("/cases/report?q=FocusCheck");
+  const grouping = page.getByRole("combobox", { name: "Group by" });
+  await grouping.press("ArrowDown");
+  const options = page.getByRole("option");
+  const outcome = page.getByRole("option", { name: "Closure outcome" });
+  const names = await options.allTextContents();
+  const position = names.indexOf("Closure outcome");
+  expect(position).toBeGreaterThan(0);
+  for (let index = 0; index < position; index += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(outcome).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/[?&]groupBy=OUTCOME(?:&|$)/u);
+  await expect(grouping).toHaveText("Closure outcome");
+  await expect(grouping).toBeFocused();
+  await page.goBack();
+  await expect(grouping).toHaveText("Any");
+  await expect(grouping).toBeFocused();
+  await page.goForward();
+  await expect(grouping).toHaveText("Closure outcome");
+  await expect(grouping).toBeFocused();
+  await page.getByRole("button", { name: /Clear .*FocusCheck/u }).press("Enter");
+  await expect(page).toHaveURL(/\/cases\/report\?groupBy=OUTCOME$/u);
+  await expect(page.getByRole("searchbox")).toBeFocused();
+});
+
+test("keeps report search focused after submitting or clearing a query @engine", async ({
+  page,
+}) => {
+  const access = await owner(page);
+  const prefix = `REPORT-SEARCH-${randomUUID().slice(0, 8)}`;
+  const query = `${prefix}-first`;
+  for (const [policy, received] of [
+    [query, "2012-02-01"],
+    [`${prefix}-second`, "2012-03-01"],
+  ] as const) {
+    await execute(page, access, {
+      operationId: operationId(),
+      task: "case.open",
+      binding: { kind: "CASE", expectedRevision: 0 },
+      inputs: { "field:policyNumber": policy, "field:receivedDate": received },
+    });
+  }
+  await page.goto("/cases/report?view=ALL&groupBy=RECEIVED_MONTH");
+  const report = page.getByRole("region", { name: "Case report" });
+  const search = report.getByRole("searchbox");
+  const groups = report.locator('th[scope="rowgroup"]');
+  const first = groups.filter({ hasText: "2012-02 · 1 case" });
+  const second = groups.filter({ hasText: "2012-03 · 1 case" });
+  await expect(first).toBeVisible();
+  await expect(second).toBeVisible();
+
+  const verify = async (text: string | null) => {
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/cases/report" &&
+        url.searchParams.get("view") === "ALL" &&
+        url.searchParams.get("groupBy") === "RECEIVED_MONTH" &&
+        url.searchParams.get("q") === text,
+    );
+    await expect(first).toBeVisible();
+    if (text === null) {
+      await expect(second).toBeVisible();
+    } else {
+      await expect(groups).toHaveCount(1);
+    }
+    await expect(search).toHaveValue(text ?? "");
+    await expect(search).toBeFocused();
+  };
+
+  await search.fill(query);
+  await search.press("Enter");
+  await verify(query);
+  await search.press("Escape");
+  await verify(null);
+
+  await search.fill(query);
+  await search.press("Enter");
+  await verify(query);
+  await report.getByRole("search").getByRole("button", { name: "Clear filters" }).click();
+  await verify(null);
+});

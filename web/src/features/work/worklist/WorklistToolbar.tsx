@@ -8,11 +8,14 @@ import {
   type WorklistQuery,
 } from "../../../routing/worklistQuery";
 import { WorklistFilters } from "./WorklistFilters";
+export const worklistSearchId = "worklist-search";
+
 type Props = {
   query: WorklistQuery;
   search: string;
   onSearch: (value: string) => void;
   onChange: (query: WorklistQuery) => void;
+  onSearchSelection?: (query: WorklistQuery) => void;
   exportAction?: ReactNode;
   additionalFilters?: ReactNode;
   appliedFilters?: ReactNode;
@@ -38,7 +41,7 @@ const WorklistSearch = ({
   return (
     <div className="worklist-search">
       <SearchField
-        id="worklist-search"
+        id={worklistSearchId}
         inputRef={input}
         label={p.text("ui.worklistSearch")}
         clearLabel={p.text("ui.clearFilters")}
@@ -77,7 +80,7 @@ export const WorklistToolbar = (props: Props) => (
       filter={
         <WorklistSearch
           query={props.query}
-          onChange={props.onChange}
+          onChange={props.onSearchSelection ?? props.onChange}
           search={props.search}
           onSearch={props.onSearch}
         />

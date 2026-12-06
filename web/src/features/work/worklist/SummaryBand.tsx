@@ -1,4 +1,4 @@
-import { WorklistToolbar } from "./WorklistToolbar";
+import { WorklistToolbar, worklistSearchId } from "./WorklistToolbar";
 import { clearWorklistFilter } from "./WorklistFilters";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
 import { Page, PageHeading } from "../../../ui/Page";
@@ -196,12 +196,14 @@ const Report = ({ title, ...props }: ReportProps) => {
   );
 };
 
+const reportGroupingId = "report-grouping";
+
 const ReportSelection = ({
   selection,
   change,
 }: {
   selection: WorklistQuery;
-  change: (next: WorklistQuery) => void;
+  change: (next: WorklistQuery, focusId: string) => void;
 }) => {
   const p = usePresentation();
   const items = Object.entries(selection).flatMap(([key, value]) => {
@@ -228,11 +230,8 @@ const ReportSelection = ({
           <Button
             variant="secondary"
             aria-label={p.text("ui.clearFilter", { filter: label, value: display })}
-            onPress={(event) => {
-              change(clearWorklistFilter(selection, key, atom));
-              if (document.activeElement === event.target) {
-                document.getElementById("worklist-search")?.focus({ preventScroll: true });
-              }
+            onPress={() => {
+              change(clearWorklistFilter(selection, key, atom), worklistSearchId);
             }}
           >
             <span>{label}</span> <bdi>{display}</bdi> <Icon name="close" />
@@ -245,7 +244,7 @@ const ReportSelection = ({
 
 type SummaryBandProps = {
   filter: CaseSummarySelection;
-  change: (filter: CaseSummarySelection) => void;
+  change: (filter: CaseSummarySelection, focusId?: string) => void;
   exportAvailable?: boolean;
 };
 export const SummaryBand = ({ filter, change, exportAvailable = true }: SummaryBandProps) => {
@@ -271,9 +270,9 @@ export const SummaryBand = ({ filter, change, exportAvailable = true }: SummaryB
   const worklist = worklistPath(filters);
   const casesPath = worklist === "/cases" ? worklistPath({ view: "ALL" }) : worklist;
 
-  const changeFilters = (next: WorklistQuery) => {
+  const changeFilters = (next: WorklistQuery, focusId?: string) => {
     setSearch(next.text ?? "");
-    change(groupBy === undefined ? next : { ...next, groupBy });
+    change(groupBy === undefined ? next : { ...next, groupBy }, focusId);
   };
   return (
     <Page
@@ -306,14 +305,21 @@ export const SummaryBand = ({ filter, change, exportAvailable = true }: SummaryB
           search={search}
           onSearch={setSearch}
           onChange={changeFilters}
+          onSearchSelection={(next) => {
+            changeFilters(next, worklistSearchId);
+          }}
           allInDialog
           additionalFilters={
             <Select
+              id={reportGroupingId}
               label={renderCatalogKey(p, grouping.labelId)}
               options={options}
               value={groupBy ?? ""}
               onChange={(value) => {
-                change(isTerm("caseGrouping", value) ? { ...filters, groupBy: value } : filters);
+                change(
+                  isTerm("caseGrouping", value) ? { ...filters, groupBy: value } : filters,
+                  reportGroupingId,
+                );
               }}
             />
           }
@@ -351,8 +357,14 @@ export const CaseReport = ({ query, available }: { query: string; available: boo
     <SummaryBand
       key={`${state.epoch}:${state.token}`}
       filter={selection.selection}
-      change={(next) => {
-        navigate(reportPath(next));
+      change={(next, focusId) => {
+        navigate(
+          reportPath(next),
+          false,
+          focusId,
+          focusId === undefined ? undefined : window.scrollY,
+          focusId,
+        );
       }}
       exportAvailable={available}
     />

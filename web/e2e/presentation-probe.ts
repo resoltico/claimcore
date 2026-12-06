@@ -10,7 +10,7 @@ import { writeFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
 import { consumerContractIdentity } from "@contracts/client";
 import { workViewsDocument } from "../tests/support/view-counts.fixtures";
-const presentationBasis = {
+export const presentationBasis = {
   observedAt: "2026-11-04T12:00:00.000000Z",
   businessDate: "2026-11-04",
   timeZone: "Etc/UTC",
@@ -111,11 +111,7 @@ export const observe = async (
     }),
   );
   if (authenticated) {
-    const basis = {
-      observedAt: "2026-11-04T00:00:00.000000Z",
-      businessDate: "2026-11-04",
-      timeZone: "Etc/UTC",
-    };
+    const basis = { ...presentationBasis, observedAt: "2026-11-04T00:00:00.000000Z" };
     await page.route("**/api/work.views", (route) =>
       route.fulfill({
         json: {
