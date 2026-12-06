@@ -27,7 +27,8 @@
 - Narrow CLI records indent values and separate rows. Joined case attention and state share one localized list.
 - CLI group headings and declared region counts use localized count messages. Three Arabic messages now place commas directly after the preceding text.
 - Web reports show group counts above their currency rows. Stacked tables show the first column label under each group heading.
-- Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.
+- In the web Cases list, the due date stays beside the first line of the reminder action when space permits. Longer actions wrap in full below the status chips.
+- Case and report breadcrumbs share a top inset, and case header cards align with the page.
 - Settings shows hints below option names and exposes the active device theme as an accessible description.
 - Report grouping keeps focus on Group by. Submitting or clearing a search keeps focus in the search field. Clearing an applied filter moves focus there too.
 - An editor link opened while the sign-in landing page is loading keeps its destination.

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, type Request } from "@playwright/test";
 import type { ResponseFor } from "@contracts/client";
 import { retainResponseBodies } from "./response-bodies";
 import { observedAccess } from "./work-workflow";
@@ -43,4 +43,38 @@ export const downloadAttachment = async (page: Page, row: Locator, name: string,
   expect(downloaded.suggestedFilename()).toBe(name);
   const file = await downloaded.path();
   expect(await readFile(file)).toEqual(bytes);
+};
+
+export const holdAttachmentTransferResponse = async (page: Page, path: string) => {
+  const url = new URL(path, page.url()).href;
+  const isTransfer = (request: Request) => new URL(request.url()).pathname === path;
+  const held = Promise.withResolvers<number>();
+  const release = Promise.withResolvers<void>();
+  await page.exposeFunction("waitForAttachmentTransferRelease", (status: number) => {
+    held.resolve(status);
+    return release.promise;
+  });
+  // Hold the original browser response at the fetch boundary. One-shot routes can strand
+  // Firefox's subsequent Blob download, tracked at https://github.com/resoltico/claimcore/issues/283.
+  await page.evaluate((expectedUrl) => {
+    const originalFetch = window.fetch.bind(window);
+    const { waitForAttachmentTransferRelease } = window as typeof window & {
+      waitForAttachmentTransferRelease: (status: number) => Promise<void>;
+    };
+    window.fetch = async (input, init) => {
+      const requestUrl = new URL(
+        input instanceof globalThis.Request ? input.url : input,
+        location.href,
+      );
+      const method = init?.method ?? (input instanceof globalThis.Request ? input.method : "GET");
+      if (requestUrl.href !== expectedUrl || method !== "POST") {
+        return originalFetch(input, init);
+      }
+      window.fetch = originalFetch;
+      const response = await originalFetch(input, init);
+      await waitForAttachmentTransferRelease(response.status);
+      return response;
+    };
+  }, url);
+  return { isTransfer, heldStatus: held.promise, release: release.resolve };
 };
