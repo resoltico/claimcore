@@ -226,11 +226,13 @@ let tests =
                             (string (id number))
                             "Supplied reminder identity remains in the CLI read control"
 
-                    for state in [ "Overdue: 1"; "Completed: 1"; "Cancelled: 1" ] do
-                        Expect.stringContains
-                            output
-                            state
-                            "Shared stored-state vocabulary is rendered")
+                    let lines = output.Split '\n'
+
+                    for heading in [ "Overdue · 1"; "Completed · 1"; "Cancelled · 1" ] do
+                        Expect.equal
+                            (lines |> Array.filter ((=) heading) |> Array.length)
+                            1
+                            "Each stored-state group has one complete localized heading")
             testCase "CSV writes literal state identities instead of the ANY query token" (fun () ->
                 let bytes =
                     Array.append
