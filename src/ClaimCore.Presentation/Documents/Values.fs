@@ -51,6 +51,35 @@ module PresentedValue =
                 DisplayScale = DecimalTotal.displayScale currency value
             }
 
+    let private chips =
+        function
+        | PresentedValue.State _ as value -> Some [ value ]
+        | PresentedValue.Code(vocabulary, token) as value when
+            Map.tryFind vocabulary Tones.codeTones |> Option.exists (Map.containsKey token)
+            ->
+            Some [ value ]
+        | PresentedValue.Codes(vocabulary, tokens) ->
+            tokens |> List.map (fun token -> PresentedValue.Code(vocabulary, token)) |> Some
+        | _ -> None
+
+    /// A chip anchor absorbs joined chips. Other present values follow in declaration order.
+    let joinedCell anchor joined =
+        let present =
+            joined
+            |> List.filter (function
+                | PresentedValue.Absent _ -> false
+                | _ -> true)
+
+        match chips anchor with
+        | None -> [], present
+        | Some first ->
+            let compound, separate = present |> List.partition (chips >> Option.isSome)
+
+            if List.isEmpty compound then
+                [], separate
+            else
+                first @ List.collect (chips >> Option.defaultValue []) compound, separate
+
 type Entry =
     {
         Key: string

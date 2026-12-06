@@ -54,7 +54,7 @@ module internal PageCommand =
             let mutable running = true
             let mutable includeHeader = true
             let mutable code = ExitCode.value ExitCode.Success
-            let tableHeaders = Dictionary<int, string>()
+            let tableHeaders = Dictionary<int, int list * string>()
 
             let showTableHeader position header =
                 let unchanged =
