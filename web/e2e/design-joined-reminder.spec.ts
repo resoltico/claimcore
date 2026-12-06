@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Binding_REMINDER } from "@contracts/client";
 import { operationId } from "../src/operation/operationId";
 import { registration } from "../tests/support/inputs";
@@ -62,6 +62,59 @@ const createReminders = async (page: Page, reminders: Binding_REMINDER[]) => {
   return { marker, due };
 };
 
+const readReminderGeometry = (text: Locator) =>
+  text.evaluate(
+    (element) => {
+      const group = element.closest(".data-table-joined");
+      if (group === null) {
+        return null;
+      }
+      const time = group.querySelector("time");
+      const state = group.parentElement?.querySelector('[data-kind="STATE"]') ?? null;
+      if (time === null || state === null) {
+        return null;
+      }
+      const bounds = group.getBoundingClientRect();
+      const timeRect = time.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        timeRect.left + timeRect.width / 2,
+        timeRect.top + timeRect.height / 2,
+      );
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const lines = [...range.getClientRects()].filter((rect) => rect.width > 0);
+      const [firstLine] = lines;
+      if (firstLine === undefined || timeRect.width * timeRect.height === 0) {
+        return null;
+      }
+      const rtl = getComputedStyle(group).direction === "rtl";
+      const inside = (rect: DOMRect) =>
+        rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+      return {
+        below: bounds.top >= state.getBoundingClientRect().bottom - 1,
+        paired: Math.abs(timeRect.top - firstLine.top) <= 1,
+        ordered: rtl ? firstLine.left >= timeRect.right - 1 : firstLine.right <= timeRect.left + 1,
+        contained: inside(timeRect) && lines.every(inside),
+        dateHit: time.contains(hit),
+        follows: timeRect.top >= Math.max(...lines.map(({ bottom }) => bottom)) - 1,
+        lineCount: new Set(lines.map(({ top }) => Math.round(top))).size,
+      };
+    },
+    undefined,
+    { timeout: 1_000 },
+  );
+
+const measureReminder = async (text: Locator, date: Locator, label: string) => {
+  let geometry: Awaited<ReturnType<typeof readReminderGeometry>> = null;
+  // The private display may be masked between a locator wait and the geometry read.
+  await expect(async () => {
+    await date.scrollIntoViewIfNeeded({ timeout: 1_000 });
+    geometry = await readReminderGeometry(text);
+    expect(geometry, label).not.toBeNull();
+  }).toPass({ timeout: 5_000 });
+  return geometry!;
+};
+
 const assertReminderLayout = async (page: Page, marker: string, due: string) => {
   await page.goto(`/cases?view=ALL&q=${marker}`);
   for (const language of ["en", "ar"] as const) {
@@ -78,37 +131,8 @@ const assertReminderLayout = async (page: Page, marker: string, due: string) => 
         const date = text.locator("xpath=ancestor::td[1]").locator("time");
         await expect(date).toHaveAttribute("datetime", due);
         await expect(date).toHaveCSS("user-select", "text");
-        await date.scrollIntoViewIfNeeded();
-        const result = await text.evaluate((element) => {
-          const group = element.closest(".data-table-joined")!;
-          const time = group.querySelector("time")!;
-          const state = group.parentElement!.querySelector('[data-kind="STATE"]')!;
-          const bounds = group.getBoundingClientRect();
-          const timeRect = time.getBoundingClientRect();
-          const hit = document.elementFromPoint(
-            timeRect.left + timeRect.width / 2,
-            timeRect.top + timeRect.height / 2,
-          );
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          const lines = [...range.getClientRects()].filter((rect) => rect.width > 0);
-          const firstLine = lines[0]!;
-          const rtl = getComputedStyle(group).direction === "rtl";
-          const inside = (rect: DOMRect) =>
-            rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
-          return {
-            below: bounds.top >= state.getBoundingClientRect().bottom - 1,
-            paired: Math.abs(timeRect.top - firstLine.top) <= 1,
-            ordered: rtl
-              ? firstLine.left >= timeRect.right - 1
-              : firstLine.right <= timeRect.left + 1,
-            contained: inside(timeRect) && lines.every(inside),
-            dateHit: hit !== null && time.contains(hit),
-            follows: timeRect.top >= Math.max(...lines.map(({ bottom }) => bottom)) - 1,
-            lineCount: new Set(lines.map(({ top }) => Math.round(top))).size,
-          };
-        });
         const label = `${language} at ${width}px, ${action.length} characters`;
+        const result = await measureReminder(text, date, label);
         expect.soft(result, label).toMatchObject({
           below: true,
           contained: true,

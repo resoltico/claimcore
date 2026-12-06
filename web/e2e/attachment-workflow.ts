@@ -50,17 +50,21 @@ export const holdAttachmentTransferResponse = async (page: Page, path: string) =
   const isTransfer = (request: Request) => new URL(request.url()).pathname === path;
   const held = Promise.withResolvers<number>();
   const release = Promise.withResolvers<void>();
+  const aborted = Promise.withResolvers<void>();
   await page.exposeFunction("waitForAttachmentTransferRelease", (status: number) => {
     held.resolve(status);
     return release.promise;
   });
+  await page.exposeFunction("recordAttachmentTransferAbort", aborted.resolve);
   // Hold the original browser response at the fetch boundary. One-shot routes can strand
   // Firefox's subsequent Blob download, tracked at https://github.com/resoltico/claimcore/issues/283.
   await page.evaluate((expectedUrl) => {
     const originalFetch = window.fetch.bind(window);
-    const { waitForAttachmentTransferRelease } = window as typeof window & {
-      waitForAttachmentTransferRelease: (status: number) => Promise<void>;
-    };
+    const { waitForAttachmentTransferRelease, recordAttachmentTransferAbort } =
+      window as typeof window & {
+        waitForAttachmentTransferRelease: (status: number) => Promise<void>;
+        recordAttachmentTransferAbort: () => Promise<void>;
+      };
     window.fetch = async (input, init) => {
       const requestUrl = new URL(
         input instanceof globalThis.Request ? input.url : input,
@@ -71,10 +75,23 @@ export const holdAttachmentTransferResponse = async (page: Page, path: string) =
         return originalFetch(input, init);
       }
       window.fetch = originalFetch;
-      const response = await originalFetch(input, init);
-      await waitForAttachmentTransferRelease(response.status);
-      return response;
+      const observeAbort = () => {
+        void recordAttachmentTransferAbort();
+      };
+      init?.signal?.addEventListener("abort", observeAbort, { once: true });
+      try {
+        const response = await originalFetch(input, init);
+        await waitForAttachmentTransferRelease(response.status);
+        return response;
+      } finally {
+        init?.signal?.removeEventListener("abort", observeAbort);
+      }
     };
   }, url);
-  return { isTransfer, heldStatus: held.promise, release: release.resolve };
+  return {
+    isTransfer,
+    heldStatus: held.promise,
+    release: release.resolve,
+    aborted: aborted.promise,
+  };
 };
