@@ -234,11 +234,14 @@ let tests =
                         (RenderingContext.forLanguage "en")
                         (options 50 false)
                         columns
-                        [ [ PresentedValue.money (DomainInputs.money "1" "EUR") ] ]
+                        [
+                            [ PresentedValue.money (DomainInputs.money "1" "EUR") ]
+                            [ PresentedValue.money (DomainInputs.money "1000" "EUR") ]
+                        ]
 
                 Expect.equal
                     rows
-                    [ "      1.00 EUR" ]
+                    [ "    1.00 EUR"; "1,000.00 EUR" ]
                     "A money cell aligns to the width of its visible column"
 
                 Expect.equal
@@ -247,8 +250,8 @@ let tests =
                         (options 50 false)
                         columns
                         [ [ PresentedValue.Text "1.00 EUR" ] ])
-                    [ "1.00 EUR" ]
-                    "An unrelated text value is not misclassified as money")
+                    [ "1.00"; "EUR" ]
+                    "Text still wraps at whitespace in a column marked for money")
             testCase "monetary precision is never truncated when a table cannot fit" (fun () ->
                 let columns = [ column "money" "field.claimedAmount.label" Prominence.Primary 0 ]
 

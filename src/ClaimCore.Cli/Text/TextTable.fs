@@ -199,8 +199,7 @@ module internal TextTable =
         | PresentedValue.Text _
         | PresentedValue.Narrative _
         | PresentedValue.Actor _ -> render value |> freeText true
-        | PresentedValue.Absent _
-        | PresentedValue.Message _ -> render value |> freeText false
+        | PresentedValue.Absent _ -> render value |> freeText false
         | PresentedValue.Codes(vocabulary, first :: rest) ->
             // Codes are indivisible. A standalone list can wrap at its existing separators.
             let parts =
@@ -294,21 +293,31 @@ module internal TextTable =
                         joined
                         |> List.filter (fun column -> column.Prominence <> Prominence.Detail)
 
-                    Some(freeText false label, readCell members anchor))
+                    Some(freeText false label, readCell members anchor, anchor.IsMoney))
 
-        let labels, readColumns = List.unzip visible
+        let minimums, naturalWidths =
+            visible
+            |> List.map (fun (label, read, money) ->
+                let lines = label :: List.collect read values
+                let required = lines |> List.map minimum |> List.max
 
-        let measure measure (label, read) =
-            values |> List.collect read |> List.map measure |> List.fold max (measure label)
+                let desired =
+                    if money then
+                        required
+                    else
+                        lines |> List.map natural |> List.max
 
-        let minimums = List.map (measure minimum) visible
+                required, desired)
+            |> List.unzip
+
         let budget = options.Width - max 0 (visible.Length - 1) * 2
 
         if visible.IsEmpty then
             [], "", fun _ -> []
         elif List.sum minimums <= budget then
-            let sizes = columnWidths budget minimums (List.map (measure natural) visible)
-            let header = renderGrid sizes (List.map List.singleton labels) |> String.concat "\n"
+            let sizes = columnWidths budget minimums naturalWidths
+            let labels = visible |> List.map (fun (label, _, _) -> [ label ])
+            let header = renderGrid sizes labels |> String.concat "\n"
 
             let heading =
                 if options.BoldHeader && header <> "" then
@@ -318,7 +327,7 @@ module internal TextTable =
 
             sizes,
             heading,
-            fun row -> readColumns |> List.map (fun read -> read row) |> renderGrid sizes
+            fun row -> visible |> List.map (fun (_, read, _) -> read row) |> renderGrid sizes
         else
             let record row =
                 cells
