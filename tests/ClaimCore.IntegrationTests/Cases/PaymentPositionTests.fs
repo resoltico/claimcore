@@ -557,6 +557,7 @@ let private lockedBounds () =
         let rollbackCalendar =
             { new IBusinessCalendar with
                 member _.TimeZoneId = actor.Calendar.TimeZoneId
+                member _.CivilTime = actor.Calendar.CivilTime
                 member _.DateAt _ = DateOnly(2026, 8, 4)
             }
 

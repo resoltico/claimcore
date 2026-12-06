@@ -965,6 +965,7 @@ let private contributionReconciliation (database: PostgresFixture.Database) =
                 Calendar =
                     { new IBusinessCalendar with
                         member _.TimeZoneId = owner.Calendar.TimeZoneId
+                        member _.CivilTime = owner.Calendar.CivilTime
                         member _.DateAt _ = CalendarDate.value (date day)
                     }
             }
