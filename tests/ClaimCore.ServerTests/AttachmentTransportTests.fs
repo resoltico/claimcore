@@ -909,11 +909,19 @@ let private maximumKestrelFrame () =
         builder.Services.AddSingleton<IAuthenticationService>(authentication) |> ignore
         let stub = HandlerStub.Stub()
         use application = builder.Build()
+        use uploadReturned = new SemaphoreSlim(0, 1)
 
         application.Use(
             Func<HttpContext, RequestDelegate, Task>(fun context next ->
-                context.Response.Headers["Test-Connection"] <- context.Connection.Id
-                next.Invoke context)
+                task {
+                    context.Response.Headers["Test-Connection"] <- context.Connection.Id
+
+                    try
+                        do! next.Invoke context
+                    finally
+                        if context.Request.Headers.ContainsKey "Test-Await-Upload" then
+                            uploadReturned.Release() |> ignore
+                })
         )
         |> ignore
 
@@ -996,6 +1004,7 @@ let private maximumKestrelFrame () =
                     use request = new HttpRequestMessage(HttpMethod.Post, "/api/attachment.upload")
                     request.Headers.Add("Authorization", "Bearer synthetic-kestrel")
                     request.Headers.Add("ClaimCore-Contract", ContractIdentity.value)
+                    request.Headers.Add("Test-Await-Upload", "true")
 
                     request.Headers.Add(
                         "ClaimCore-Installation",
@@ -1011,6 +1020,10 @@ let private maximumKestrelFrame () =
 
                     use! response = client.SendAsync(request, deadline.Token)
                     let! reply = response.Content.ReadAsByteArrayAsync deadline.Token
+
+                    // A client can receive the response while the handler still owns the
+                    // transfer permit. Each size case needs to begin with the permit available.
+                    do! uploadReturned.WaitAsync deadline.Token
                     return int response.StatusCode, reply
                 }
 
@@ -1239,7 +1252,12 @@ let private maximumKestrelFrame () =
                     "3", 2, 400
                 ] do
                 let! status, reply = send (stream declaration length) false
-                Expect.equal status expected $"Real HTTPS admission for declaration {declaration}"
+
+                Expect.equal
+                    status
+                    expected
+                    $"Real HTTPS admission for declaration {declaration} and length {length}"
+
                 Expect.isOk (HostFailureCodecs.decode reply) "The failure has a typed host reply"
 
             let! frameOver, _ = send (new ByteArrayContent(Array.zeroCreate 26_284_573)) true
