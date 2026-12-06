@@ -19,6 +19,8 @@ Filters opens a bottom sheet.
 From 640px through 1023px, the sidebar uses icons and keeps the account name in the account
 button’s accessible name. From 1024px, the sidebar also displays the full account name.
 
+## Data tables
+
 Core supplies chip tones, table prominence, column joins, recommendations, consequences and empty
 wording. DataTables use wide rows from a 64rem container, medium rows from 50rem and cards at
 smaller widths. The root reserves space for classic scrollbars, so short and long lists keep the
@@ -27,18 +29,22 @@ same width and opening a work dialog keeps the page behind it still. The
 14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
 between contents and align on the first text line. Medium rows stack columns that Core marks
 secondary under the first primary cell. Cases keeps those values stacked until its table is
-74rem wide. Joined values such as the next reminder action and date start together below the anchor
-and wrap within their group. The Cases table reserves space for money and keeps the case reference
+74rem wide. The Cases table reserves space for money and keeps the case reference
 on one line in medium and wide layouts. All desktop routes share a 15rem sidebar and the same
 content gutter. Breadcrumbs share the same top inset and content edge across routes. The case
 header card follows the page's card edges and uses equal padding on each edge. Medium dates remain selectable in
-linked rows and keep their ISO value in DATA. Cases show the headline and first attention item,
-plus the count of further attention items. The list’s accessible name includes the full set.
-Other chip lists wrap between chips in table rows. Card values flow in reading order.
+linked rows and keep their ISO value in DATA. Card values flow in reading order.
 A wrapped value and the value after it start their own lines. A card chip label wraps only when
 its full width exceeds the line. In cards, monetary values start
 at the inline edge, and rows with a menu reserve room for it at the inline end of the first line.
 A recommendation sits below the values and the stack.
+
+A joined value marked absent is hidden, and the anchor's own absent value remains visible. A state,
+toned code or list of codes joins a chip anchor as one list. The web can condense this list to its
+first two chips and a count of the remainder, with the full list in its accessible name. The CLI
+uses one line with the locale's list separator. Other present joined values follow the anchor in
+the declared order. On the web they wrap within their group, so the next reminder action and date
+start together below the case state.
 
 Text and Cases table references use the workspace font. Other identifiers use the mono font at
 the surrounding size. Identifiers wrap first at separators when they wrap. Amounts stay on one line when there is room. At smaller sizes they wrap between digit groups and keep the currency with the final group. A word can split when it

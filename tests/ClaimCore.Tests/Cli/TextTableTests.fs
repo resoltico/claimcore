@@ -1,6 +1,11 @@
 module ClaimCore.Tests.TextTableTests
 
+open System.IO
+open System.Text
+open System.Text.Json
 open Expecto
+open ClaimCore.Json
+open ClaimCore.Wire
 open ClaimCore.Domain
 open ClaimCore.Presentation
 open ClaimCore.Cli
@@ -26,6 +31,142 @@ let tests =
     testList
         "typed text table layout"
         [
+            testCase "long text and compound headers fit without clipping" (fun () ->
+                let columns =
+                    [
+                        column "references" "label.externalReferences" Prominence.Primary 0
+                        column "claimants" "label.claimants" Prominence.Secondary 1
+                    ]
+
+                let values =
+                    [
+                        [
+                            PresentedValue.Identifier "POL-2026-1007"
+                            PresentedValue.Text "María-José Carreño Quiñones"
+                        ]
+                    ]
+
+                let header, rows =
+                    TextTable.page
+                        (RenderingContext.forLanguage "en")
+                        (options 31 false)
+                        columns
+                        values
+
+                Expect.stringContains header "Claimants" "The secondary label is retained"
+                Expect.stringContains header "\ninsurer claim" "The compound label wraps"
+
+                Expect.stringContains
+                    (String.concat "\n" (rows values))
+                    "Quiñones"
+                    "The name survives"
+
+                Expect.isFalse ((String.concat "\n" (rows values)).Contains '…') "No ellipsis")
+            testCase "a wide table does not clip a long free-text value" (fun () ->
+                let columns = [ column "name" "label.claimants" Prominence.Primary 0 ]
+
+                Expect.equal
+                    (TextTable.rows
+                        (RenderingContext.forLanguage "en")
+                        (options 80 false)
+                        columns
+                        [ [ PresentedValue.Text "María-José Carreño Quiñones" ] ])
+                    [ "María-José Carreño Quiñones" ]
+                    "The former 24-cell limit did not retain the name")
+            testCase "case state joins share the web fixture" (fun () ->
+                let columns =
+                    [
+                        column "state" "label.caseState" Prominence.Primary 0
+                        column "action" "field.reminderAction.label" Prominence.Secondary 1
+                        column "due" "field.reminderDueDate.label" Prominence.Secondary 2
+                        column "attention" "label.attention" Prominence.Primary 3
+                    ]
+
+                let joins = Map.ofList [ "action", "state"; "due", "state"; "attention", "state" ]
+
+                let fixture =
+                    Path.Combine(RepositoryRoot.find (), "tests/fixtures/joined-case-rows.json")
+
+                use document = JsonDocument.Parse(File.ReadAllText fixture)
+
+                let rows =
+                    [
+                        for row in document.RootElement.EnumerateArray() do
+                            [
+                                for value in (row.GetProperty "values").EnumerateArray() do
+                                    match
+                                        Codec.decode
+                                            4096
+                                            PresentedValueCodecs.value
+                                            (Encoding.UTF8.GetBytes(value.GetRawText()))
+                                    with
+                                    | Ok decoded -> decoded
+                                    | Error problem ->
+                                        failtestf "Invalid joined fixture: %A" problem
+                            ]
+                    ]
+
+                let _, render =
+                    TextTable.pageIn
+                        "UTC"
+                        (RenderingContext.forLanguage "en")
+                        (options 100 false)
+                        joins
+                        columns
+                        rows
+
+                Expect.equal
+                    (render rows)
+                    [
+                        "Undecided, No pending reminder, Unassigned"
+                        "Undecided, Overdue deadline"
+                        "Call claimant"
+                        "24 Nov 2026"
+                    ]
+                    "State and attention share one line, absent joins disappear, and action and date follow")
+            testCase "CJK labels can wrap between graphemes" (fun () ->
+                let columns =
+                    [ column "references" "label.externalReferences" Prominence.Primary 0 ]
+
+                let header, _ =
+                    TextTable.page (RenderingContext.forLanguage "ja") (options 8 false) columns []
+
+                Expect.equal
+                    (header.Replace("\n", ""))
+                    "保険証券番号と保険会社の請求参照番号"
+                    "The whole source label remains"
+
+                Expect.isTrue (header.Contains '\n') "The label wraps")
+            testCase "secondary identifiers remain copyable" (fun () ->
+                let columns = [ column "id" "label.before" Prominence.Secondary 0 ]
+                let id = "abcdefghijklmnopqrstuvwxyz0123456789"
+                let values = [ [ PresentedValue.Identifier id ] ]
+
+                let header, rows =
+                    TextTable.page
+                        (RenderingContext.forLanguage "en")
+                        (options 24 false)
+                        columns
+                        values
+
+                Expect.equal header "" "A secondary identifier also sets the minimum width"
+
+                Expect.equal
+                    (rows values)
+                    [ "Before"; "  " + id ]
+                    "The complete ID appears below its label")
+            testCase "records separate rows even when rendered as a batch" (fun () ->
+                let columns = [ column "one" "label.before" Prominence.Primary 0 ]
+                let values = [ [ PresentedValue.Text "ONE" ]; [ PresentedValue.Text "TWO" ] ]
+
+                Expect.equal
+                    (TextTable.rows
+                        (RenderingContext.forLanguage "en")
+                        (options 1 false)
+                        columns
+                        values)
+                    [ "Before"; "  ONE"; ""; "Before"; "  TWO" ]
+                    "Each record has an indented value and is separated by a blank line")
             testCase "table hides details and records retain every field" (fun () ->
                 let columns =
                     [
@@ -49,7 +190,7 @@ let tests =
                         (options 20 false)
                         columns
                         values)
-                    [ "PRIMARY   SECOND" ]
+                    [ "PRIMARY  SECOND" ]
                     "Detail goes first while Secondary still fits"
 
                 Expect.equal
@@ -58,7 +199,7 @@ let tests =
                         (options 12 false)
                         columns
                         values)
-                    [ "Action"; "PRIMARY"; "Before"; "DETAIL"; "After"; "SECOND" ]
+                    [ "Action"; "  PRIMARY"; "Before"; "  DETAIL"; "After"; "  SECOND" ]
                     "Records preserve Primary, Detail and Secondary values")
             testCase "all equally prominent columns survive a narrow terminal" (fun () ->
                 let columns =
@@ -83,7 +224,7 @@ let tests =
 
                 Expect.equal
                     rows
-                    [ "Action"; "PRIMARY"; "Before"; "FIRST"; "After"; "LAST" ]
+                    [ "Action"; "  PRIMARY"; "Before"; "  FIRST"; "After"; "  LAST" ]
                     "Records preserve both secondary values in declaration order")
             testCase "money is aligned by typed value rather than string shape" (fun () ->
                 let columns = [ column "money" "field.claimedAmount.label" Prominence.Primary 0 ]
@@ -97,8 +238,8 @@ let tests =
 
                 Expect.equal
                     rows
-                    [ "                       1.00 EUR" ]
-                    "A bounded full-width money cell pads on the left"
+                    [ "      1.00 EUR" ]
+                    "A money cell aligns to the width of its visible column"
 
                 Expect.equal
                     (TextTable.rows
@@ -122,7 +263,7 @@ let tests =
 
                 Expect.equal
                     output
-                    [ "Claimed amount"; "999,999,999,999,999,999.99 EUR" ]
+                    [ "Claimed amount"; "  999,999,999,999,999,999.99 EUR" ]
                     "Narrow cards preserve every monetary digit for terminal wrapping"
 
                 let wide =
@@ -134,8 +275,8 @@ let tests =
 
                 Expect.equal
                     wide
-                    [ " 999,999,999,999,999,999.99 EUR" ]
-                    "The reserved maximum width retains the complete amount")
+                    [ "999,999,999,999,999,999.99 EUR" ]
+                    "The column reserves the actual width of the complete amount")
             testCase
                 "redirected Arabic payment identities stay complete at 32 and 100 columns"
                 (fun () ->
@@ -203,11 +344,11 @@ let tests =
                         columns
                         values
 
-                Expect.equal header "Before    After" "Only visible anchor labels become headers"
+                Expect.equal header "Before  After" "Only visible anchor labels become headers"
 
                 Expect.equal
                     (table values)
-                    [ "FIRST     LAST"; "JOINED" ]
+                    [ "FIRST   LAST"; "JOINED" ]
                     "The joined value occupies the anchor's next line"
 
                 let header, records =
@@ -223,27 +364,8 @@ let tests =
 
                 Expect.equal
                     (records values)
-                    [ "Before"; "FIRST"; "JOINED"; "After"; "LAST" ]
+                    [ "Before"; "  FIRST"; "  JOINED"; "After"; "  LAST" ]
                     "The record supplies one label for both joined values")
-            testCase "truncation never splits an escape or a grapheme" (fun () ->
-                let escaped = TerminalText.data "A\u001bB\u202eC"
-
-                Expect.equal
-                    (TextTable.truncate 10 escaped)
-                    "A\\u{001B}…"
-                    "The entire escaped control remains visible"
-
-                Expect.equal
-                    (TextTable.truncate 6 escaped)
-                    "A…"
-                    "A large escape is omitted atomically"
-
-                Expect.equal
-                    (TextTable.truncate 3 (TerminalText.data "X\\Y"))
-                    "X…"
-                    "A literal doubled backslash is indivisible"
-
-                Expect.equal (TextTable.truncate 2 "éQZ") "é…" "A combining mark stays attached")
             testCase "header styling is an explicit boundary policy" (fun () ->
                 let columns = [ column "action" "label.action" Prominence.Primary 0 ]
 
@@ -275,7 +397,7 @@ let tests =
 
                 Expect.equal
                     output
-                    [ "Before"; "ONE"; "After"; "TWO" ]
+                    [ "Before"; "  ONE"; "After"; "  TWO" ]
                     "Primary values survive the card fallback"
 
                 Expect.isFalse
@@ -308,30 +430,32 @@ let terminalCells =
                             (TextTable.width text)
                             expected
                             "Cell counts are literal expectations, not self-measurement")
-            testCase "wide clusters and escaped controls remain atomic under clipping" (fun () ->
-                Expect.equal
-                    (TextTable.truncate 5 "山田太郎🚗")
-                    "山田…"
-                    "Two wide glyphs plus one cell ellipsis"
+            testCase "wrapping keeps wide clusters and escaped controls atomic" (fun () ->
+                let columns = [ column "name" "label.before" Prominence.Primary 0 ]
+                let prefix = String.replicate 8 "山"
+                let sample = prefix + "👩‍👩‍👦 āabcdefghijklmnop" + string (char 27) + "xyz\\Q"
 
-                Expect.equal (TextTable.truncate 3 "👩‍👩‍👦AB") "👩‍👩‍👦…" "A family emoji cannot split at ZWJ"
-
-                Expect.equal
-                    (TextTable.truncate 2 "āBC")
-                    "ā…"
-                    "Combining marks stay with their base"
-
-                let escaped = TerminalText.data @"山\u{001B}🚗"
+                let rows =
+                    TextTable.rows
+                        (RenderingContext.forLanguage "en")
+                        (options 10 false)
+                        columns
+                        [ [ PresentedValue.Text sample ] ]
 
                 Expect.equal
-                    (TextTable.truncate 5 escaped)
-                    ("山" + @"\\" + "…")
-                    "Literal escape-like text keeps its doubled backslash atom"
-
-                Expect.equal
-                    (TextTable.truncate 9 (TerminalText.data (string (char 0x1B) + "AB")))
-                    (@"\u{001B}" + "…")
-                    "A data escape is one indivisible layout atom")
+                    rows
+                    [
+                        "山山山山山"
+                        "山山山👩‍👩‍👦 ā"
+                        "abcdefghij"
+                        "klmnop"
+                        "\\u{001B}xy"
+                        "z\\\\Q"
+                        "[Contains"
+                        "U+200D,"
+                        "U+1B]"
+                    ]
+                    "The CJK graphemes, family emoji, accent, control escape and doubled backslash stay whole")
             testCase
                 "mixed wide and narrow names align the next column in every language"
                 (fun () ->

@@ -581,12 +581,15 @@ must establish their current account and installation again.
 
 ## Export
 
-Text tables include every primary and secondary column and use the full column label. If the
-columns and labels cannot fit the terminal width, the CLI prints complete labelled records.
-Joined values appear below their anchor value under the same label. Record lines can wrap in the
-terminal. In an `--all` traversal, a table heading is printed again when its layout changes,
-including when a table resumes after records. Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands advertised
-by help. Web and CLI get CSV from the same server export capability. The server owns its
+Text tables include every primary and secondary column. Labels and free text wrap, while
+identifiers, references, dates, counts, states, codes and amounts stay whole. Money is right-aligned
+and sized to the values on the current page. When the columns cannot fit at their minimum widths,
+the CLI prints complete labelled records, with indented values and blank lines between records.
+Joined values follow the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table
+heading is printed again when its layout changes, including when a table resumes after records.
+
+Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands
+advertised by help. Web and CLI get CSV from the same server export capability. The server owns its
 columns, canonical scalar formatting and RFC 4180 serialization.
 
 CSV cells beginning with formula-trigger characters are prefixed, including after leading spaces.

@@ -51,8 +51,8 @@ module internal ViewText =
                     column.Joins |> Option.map (fun anchor -> column.Key, anchor))
                 |> Map.ofList
 
-            let header, render =
-                TextTable.pageIn
+            let widths, header, render =
+                TextTable.planIn
                     timeZone
                     rendering
                     options
@@ -62,18 +62,26 @@ module internal ViewText =
 
             let rows values =
                 values
-                |> List.collect (fun row -> render [ row.Values ] @ detailLines row.Detail)
+                |> List.mapi (fun index row ->
+                    let lines = render row.Values @ detailLines row.Detail
+
+                    if header = "" && index > 0 then "" :: lines else lines)
+                |> List.concat
 
             (if table.Meter.IsSome then sections table.Sections else [])
             @ (table.Meter
                |> Option.map (fun meter -> message rendering meter.Description)
                |> Option.toList)
-            @ (if showTableHeader position header && header <> "" then
+            @ (if showTableHeader position (widths, header) && header <> "" then
                    [ header ]
                else
                    [])
             @ (if table.Groups.IsEmpty then
-                   rows table.Rows
+                   (if header = "" && not includeHeader && not table.Rows.IsEmpty then
+                        [ "" ]
+                    else
+                        [])
+                   @ rows table.Rows
                else
                    table.Groups
                    |> List.collect (fun group ->
@@ -83,6 +91,7 @@ module internal ViewText =
                                table.Rows |> List.find (fun row -> row.Key = key))
 
                        [ text group.Title + ": " + text (PresentedValue.Count group.Count) ]
+                       @ (if header = "" then [ "" ] else [])
                        @ rows selected))
             @ (if table.Meter.IsNone then sections table.Sections else [])
 

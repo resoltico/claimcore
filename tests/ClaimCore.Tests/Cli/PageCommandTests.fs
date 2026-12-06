@@ -363,13 +363,19 @@ let tests =
 
                 let output =
                     CaseListScreen.rows [ row "STATE-1" ]
-                    |> ViewText.render (RenderingContext.forLanguage "en")
+                    |> ViewText.renderWith
+                        { Width = 100; BoldHeader = false }
+                        (RenderingContext.forLanguage "en")
                     |> String.concat "\n"
 
-                Expect.stringContains
-                    output
-                    "Case state"
-                    "The rendered column names the composite state"
+                let lines = output.Split '\n'
+                let position = lines[0].IndexOf("Case  ", StringComparison.Ordinal)
+                Expect.isGreaterThan position 0 "The table has a case-state heading"
+
+                Expect.stringStarts
+                    (lines[1].Substring position)
+                    "state"
+                    "The state label continues in the same column"
 
                 Expect.isFalse
                     (output.Contains "Case status")
@@ -900,7 +906,7 @@ let tests =
 
                     let code, bytes, _, _ =
                         runAtWidth
-                            180
+                            140
                             [ "--all" ]
                             [
                                 Outcome.Succeeded(page [ records ] (Some "next"))
@@ -912,20 +918,32 @@ let tests =
 
                     Expect.stringContains
                         text
-                        (String('P', 80))
-                        "The first page shows the whole identifier as a record"
+                        ("\n  " + String('P', 80) + "\n")
+                        "The first page shows the whole identifier as an indented record value"
+
+                    let lines = text.Split '\n'
 
                     let headings =
-                        text.Split '\n'
-                        |> Array.filter (fun line ->
+                        lines
+                        |> Array.indexed
+                        |> Array.filter (fun (_, line) ->
                             line.StartsWith("Case reference  ", StringComparison.Ordinal))
 
                     Expect.equal headings.Length 1 "The later table has a heading of its own"
+                    let index, header = headings[0]
 
-                    Expect.stringContains
-                        headings[0]
-                        "Policy number and insurer claim reference"
-                        "The complete heading applies to the later row")
+                    let position =
+                        header.IndexOf("Policy number and insurer", StringComparison.Ordinal)
+
+                    Expect.isGreaterThan
+                        position
+                        0
+                        "The joined column retains its translated heading"
+
+                    Expect.stringStarts
+                        (lines[index + 1].Substring position)
+                        "claim reference"
+                        "The second header line completes the heading in that column")
             testCase "only declared paged readers accept CSV and all options" (fun () ->
                 for args in
                     [
