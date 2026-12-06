@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
+import type { Binding_REMINDER } from "@contracts/client";
 import { operationId } from "../src/operation/operationId";
 import { registration } from "../tests/support/inputs";
 import { prefixedInputs } from "../tests/support/submission-inputs";
@@ -17,7 +18,7 @@ const actions = [
   unbroken,
 ] as const;
 
-const createReminders = async (page: Page) => {
+const createReminders = async (page: Page, reminders: Binding_REMINDER[]) => {
   const context = await workRequest(page, "context", {});
   if (context.outcome.kind !== "SUCCEEDED" || context.outcome.data.requester.kind !== "ACTIVE") {
     throw new Error("Expected the fixture owner's business date.");
@@ -40,24 +41,28 @@ const createReminders = async (page: Page) => {
       throw new Error("Expected a case for the reminder fixture.");
     }
     const { caseReference } = opened.outcome.data.subject;
+    const target = { kind: "REFERENCE", caseReference } as const;
     const reply = await workRequest(page, "operation.execute", {
       operationId: operationId(),
       task: "reminder.create",
-      binding: { kind: "REMINDER", target: { kind: "REFERENCE", caseReference } },
+      binding: { kind: "REMINDER", target },
       inputs: { "input:reminderAction": action, "input:reminderDueDate": due },
     });
-    expect(reply.outcome.kind).toBe("ACCEPTED");
+    if (
+      reply.outcome.kind !== "ACCEPTED" ||
+      reply.outcome.data.subject.kind !== "REMINDER" ||
+      reply.outcome.data.subject.effects.kind !== "SINGLE"
+    ) {
+      throw new Error("Expected an accepted reminder for the geometry fixture.");
+    }
+    const { reminderId, revision } = reply.outcome.data.subject.effects.reminder;
+    reminders.push({ kind: "REMINDER", target, reminderId, expectedRevision: revision });
   }
 
   return { marker, due };
 };
 
-test("keeps selectable reminder dates beside complete action text below the case state @engine", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await openAuthenticated(page);
-  const { marker, due } = await createReminders(page);
+const assertReminderLayout = async (page: Page, marker: string, due: string) => {
   await page.goto(`/cases?view=ALL&q=${marker}`);
   for (const language of ["en", "ar"] as const) {
     if (language === "ar") {
@@ -137,6 +142,29 @@ test("keeps selectable reminder dates beside complete action text below the case
         }
       }
       await noHorizontalOverflow(page, "cases");
+    }
+  }
+};
+
+test("keeps selectable reminder dates beside complete action text below the case state @engine", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openAuthenticated(page);
+  const reminders: Binding_REMINDER[] = [];
+  try {
+    const { marker, due } = await createReminders(page, reminders);
+    await assertReminderLayout(page, marker, due);
+  } finally {
+    // The following tests share this installation's ordinary pending reminders.
+    for (const binding of reminders) {
+      const reply = await workRequest(page, "operation.execute", {
+        operationId: operationId(),
+        task: "reminder.cancel",
+        binding,
+        inputs: {},
+      });
+      expect.soft(reply.outcome.kind, "Cancel the geometry fixture reminder").toBe("ACCEPTED");
     }
   }
 });
