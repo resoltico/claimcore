@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { IdentifierValue } from "../../../src/components/IdentifierValue";
 import { PresentedValue } from "../../../src/components/PresentedValue";
 import type { RegionContent } from "@contracts/client";
+import joinedCaseRows from "../../../../tests/fixtures/joined-case-rows.json";
 import { DataTable } from "../../../src/ui/DataTable";
 import { render, screen } from "../../support/presentation-test-support";
 import { operationAffordance } from "../../support/affordances.fixtures";
@@ -115,6 +116,116 @@ it("keeps all joined case attention in the compact list's accessible name", () =
   expect(within(chips).getByText("No pending reminder")).toBeVisible();
   expect(within(chips).getByText("+1")).toBeVisible();
   expect(within(chips).queryByText("Unassigned")).toBeNull();
+});
+
+const joinedCases: typeof view = {
+  kind: "TABLE",
+  columns: [
+    {
+      key: "state",
+      labelId: "label.caseState",
+      prominence: "PRIMARY",
+      joins: null,
+      isMoney: false,
+    },
+    {
+      key: "action",
+      labelId: "field.reminderAction.label",
+      prominence: "SECONDARY",
+      joins: "state",
+      isMoney: false,
+    },
+    {
+      key: "due",
+      labelId: "field.reminderDueDate.label",
+      prominence: "SECONDARY",
+      joins: "state",
+      isMoney: false,
+    },
+    {
+      key: "attention",
+      labelId: "label.attention",
+      prominence: "PRIMARY",
+      joins: "state",
+      isMoney: false,
+    },
+  ],
+  rows: joinedCaseRows as typeof view.rows,
+};
+
+it("renders the shared CLI and web case joins in the declared order", () => {
+  const { container } = render(<DataTable view={joinedCases} />);
+  const [unreminded, reminded] = [...container.querySelectorAll("tbody tr")];
+  const compact = within(unreminded as HTMLElement).getByRole("list", {
+    name: /Undecided.*No pending reminder.*Unassigned/u,
+  });
+  expect(within(compact).getByText("+1")).toBeVisible();
+  expect(unreminded?.querySelector(".data-table-joined")).toBeNull();
+  expect(within(reminded as HTMLElement).getByText("Overdue deadline")).toBeVisible();
+  expect(
+    [...reminded!.querySelectorAll(".data-table-joined > *")].map((element) =>
+      element.getAttribute("data-kind"),
+    ),
+  ).toEqual(["TEXT", "DATE"]);
+  expect(within(reminded as HTMLElement).getByText("Call claimant")).toBeVisible();
+  expect(reminded?.querySelector("time")).toHaveAttribute("datetime", "2026-11-24");
+});
+
+it("combines chips even when their anchor is the row link", () => {
+  render(
+    <DataTable
+      view={{
+        ...joinedCases,
+        rows: [
+          {
+            ...joinedCases.rows[0]!,
+            link: {
+              endpoint: "case.get",
+              input: { target: { kind: "REFERENCE", caseReference: "CC-55KW-SSJ4-8HMS-G1BH-73" } },
+            },
+          },
+        ],
+      }}
+    />,
+  );
+  const link = screen.getByRole("link");
+  expect(within(link).getByRole("list")).toHaveAccessibleName(
+    /Undecided.*No pending reminder.*Unassigned/u,
+  );
+});
+
+it("retains a secondary absent anchor with a present join in the stacked values", () => {
+  const { container } = render(
+    <DataTable
+      view={{
+        kind: "TABLE",
+        columns: [
+          view.columns[0]!,
+          { ...view.columns[1]!, key: "anchor" },
+          {
+            ...view.columns[2]!,
+            key: "joined",
+            prominence: "SECONDARY",
+            joins: "anchor",
+            labelId: "field.reminderAction.label",
+          },
+        ],
+        rows: [
+          {
+            key: "row",
+            values: [
+              { kind: "REFERENCE", value: "CC-55KW-SSJ4-8HMS-G1BH-73" },
+              { kind: "ABSENT", reasonId: "label.notRecorded" },
+              { kind: "TEXT", value: "Call claimant" },
+            ],
+          },
+        ],
+      }}
+    />,
+  );
+  const stack = container.querySelector('[data-stacked-column="anchor"]');
+  expect(stack).toHaveTextContent("Not recorded");
+  expect(stack).toHaveTextContent("Call claimant");
 });
 
 it("uses the supplied empty message for a table section with no recorded entries", () => {

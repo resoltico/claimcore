@@ -46,6 +46,39 @@
     background: var(--bg-canvas);
   }
 
+  .data-table .table-group-column-label-row {
+    display: none;
+  }
+
+  @container data-table (width < 64rem) {
+    .data-table table[data-grouped] thead {
+      position: absolute;
+      inline-size: var(--border-width);
+      block-size: var(--border-width);
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .data-table tbody .table-group-column-label-row {
+      display: table-row;
+      block-size: auto;
+      border-block-start: 0;
+    }
+
+    .data-table-group-column-label {
+      color: var(--text-secondary);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+  }
+
+  @container data-table (width < 50rem) {
+    .data-table tbody .table-group-column-label-row {
+      display: block;
+      padding-block: 0;
+    }
+  }
+
   .data-table tr[data-linked]:hover {
     background: var(--bg-sunken);
   }
