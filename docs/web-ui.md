@@ -44,8 +44,10 @@ toned code or list of codes joins a chip anchor as one list. The web can condens
 first two chips and a count of the remainder, with the full list in its accessible name. The CLI
 uses the locale's list separator and keeps the list in the anchor cell. Compact tables allow
 the list to wrap within that cell. Other present joined values follow the anchor in the declared
-order. On the web they wrap within their group, so the next reminder action and date
-start together below the case state.
+order. In the web Cases list, the next reminder action and date form a group below the case state.
+They share one line when they fit. A longer action wraps beside the selectable date, aligned with
+its first line. If the action has too little space to wrap at word boundaries beside the date,
+the date follows within the group.
 
 When a grouped table stacks its columns, the first column's label appears beneath each group
 heading. The table keeps its column headers available to assistive technology.
