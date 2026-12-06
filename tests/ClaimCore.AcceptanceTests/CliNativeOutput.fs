@@ -9,6 +9,7 @@ open System.IO
 open System.Text
 open System.Text.Json
 open System.Text.Json.Nodes
+open System.Text.RegularExpressions
 open Expecto
 open ClaimCore.Domain
 open ClaimCore.Wire
@@ -343,7 +344,7 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
     let records = recordText.Split '\n'
 
     Expect.isTrue
-        (records |> Array.pairwise |> Array.exists ((=) ("Name", "Safety")))
+        (records |> Array.pairwise |> Array.exists ((=) ("Name", "  Safety")))
         "A narrow record gives the exact authored name under its label"
 
     // Generic rendering consumes the supplied HUMAN screen, not principal facts from DATA.
@@ -505,6 +506,71 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
     let absent (text: string) (value: string) =
         not (text.Contains(value, StringComparison.Ordinal))
 
+    let reportLabels =
+        [
+            "Currency"
+            "Claimed amount"
+            "Cases with a claimed amount"
+            "Payable amount"
+            "Cases with a payable amount"
+            "Net paid"
+            "Cases with payments"
+        ]
+
+    let caseLabels =
+        [
+            "Case reference"
+            "Case state"
+            "Claimants"
+            "Policy number and insurer claim reference"
+            "Claimed amount"
+            "Responsible person"
+        ]
+
+    // In this English ASCII fixture, the first header line identifies each column's start.
+    // Read every header line within those positions so clipping or dropping a column fails.
+    let displayedLabels (expected: string list) (firstRow: string) (text: string) =
+        let lines = text.Split '\n' |> Array.map _.TrimEnd()
+
+        match
+            lines
+            |> Array.tryFindIndex (fun line ->
+                line.StartsWith(expected.Head, StringComparison.Ordinal))
+        with
+        | None -> false, []
+        | Some index when lines[index] = expected.Head ->
+            false, (lines |> Array.filter (fun line -> List.contains line expected) |> Array.toList)
+        | Some index ->
+            let header = lines[index]
+
+            let starts =
+                [
+                    0
+                    for gap in Regex.Matches(header, @" {2,}(?=\S)") do
+                        gap.Index + gap.Length
+                ]
+
+            let headingLines =
+                lines[index..]
+                |> Array.takeWhile (fun line ->
+                    not (line.StartsWith(firstRow, StringComparison.Ordinal)))
+
+            let ends = List.tail starts @ [ Int32.MaxValue ]
+
+            true,
+            List.map2
+                (fun left right ->
+                    headingLines
+                    |> Array.choose (fun line ->
+                        if left >= line.Length then
+                            None
+                        else
+                            let part = line[left .. min line.Length right - 1].Trim()
+                            if part = "" then None else Some part)
+                    |> String.concat " ")
+                starts
+                ends
+
     let issues =
         [
             for width in [ "60"; "100"; "220"; "redirected" ] do
@@ -516,27 +582,26 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
                 let report = output "summary"
                 let cases = output "list"
 
-                for label in
-                    [
-                        "Currency"
-                        "Claimed amount"
-                        "Cases with a claimed amount"
-                        "Payable amount"
-                        "Cases with a payable amount"
-                        "Net paid"
-                        "Cases with payments"
-                    ] do
-                    if absent report label then
-                        $"Summary at {width} omits {label}."
+                let reportTable, labels = displayedLabels reportLabels "EUR" report
 
-                for value in
-                    [
-                        "Policy number and insurer claim reference"
-                        policy
-                        insurer
-                        reminder
-                        "19 Mar 2026"
-                    ] do
+                if reportTable <> (width <> "60") then
+                    $"Summary at {width} uses the wrong layout."
+
+                if labels <> reportLabels then
+                    $"Summary at {width} displays {labels} instead of the full set of labels."
+
+                let caseTable, labels = displayedLabels caseLabels (nonNull reference) cases
+
+                if (width = "60" && caseTable) || (width = "220" && not caseTable) then
+                    $"Cases at {width} uses the wrong layout."
+
+                if labels <> caseLabels then
+                    $"Cases at {width} displays {labels} instead of the full set of labels."
+
+                if report.Contains '…' || cases.Contains '…' then
+                    $"Output at {width} contains a clipping ellipsis."
+
+                for value in [ policy; insurer; reminder; "19 Mar 2026" ] do
                     if absent cases value then
                         $"Cases at {width} omits {value}."
 
