@@ -1748,37 +1748,41 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
   await pick.setInputFiles(input);
 
   await page.evaluate(() => {
-    const original = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete");
-    if (original?.set === undefined || original.get === undefined) {
-      throw new Error("IndexedDB completion setter is unavailable.");
-    }
-    Object.defineProperty(IDBTransaction.prototype, "oncomplete", {
-      configurable: true,
-      get(this: IDBTransaction) {
-        return original.get!.call(this) as IDBTransaction["oncomplete"];
-      },
-      set(this: IDBTransaction, handler: IDBTransaction["oncomplete"]) {
-        if (this.mode === "readwrite" && this.objectStoreNames.contains("attempts")) {
-          Object.defineProperty(IDBTransaction.prototype, "oncomplete", original);
-          this.addEventListener(
-            "complete",
-            (event) => {
-              document.documentElement.dataset["uploadJournal"] = "held";
-              document.addEventListener(
-                "release-upload-journal",
-                () => {
-                  handler?.call(this, event);
-                },
-                { once: true },
-              );
-            },
-            { once: true },
-          );
-        } else {
-          original.set!.call(this, handler);
-        }
-      },
-    });
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (
+      this: IDBObjectStore,
+      record: unknown,
+      key?: IDBValidKey,
+    ) {
+      const request = add.call(this, record, key);
+      if (
+        this.name !== "attempts" ||
+        typeof record !== "object" ||
+        record === null ||
+        !("act" in record) ||
+        record.act !== "attachment.add"
+      ) {
+        return request;
+      }
+
+      IDBObjectStore.prototype.add = add;
+      const transaction = this.transaction;
+      const complete = transaction.oncomplete;
+      if (complete === null) {
+        throw new Error("The upload journal transaction has no completion handler.");
+      }
+      transaction.oncomplete = (event) => {
+        document.documentElement.dataset["uploadJournal"] = "held";
+        document.addEventListener(
+          "release-upload-journal",
+          () => complete.call(transaction, event),
+          {
+            once: true,
+          },
+        );
+      };
+      return request;
+    };
   });
 
   let sends = 0;
@@ -1794,6 +1798,7 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
   expect(journal).toHaveLength(1);
   const unsent = journal[0]!;
   expect(unsent["act"]).toBe("attachment.add");
+  expect(sends).toBe(0);
   const cancel = dialog.getByRole("button", { name: "Cancel transfer" });
   await cancel.focus();
   await page.keyboard.press("Enter");
