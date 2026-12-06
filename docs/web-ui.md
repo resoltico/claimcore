@@ -42,8 +42,9 @@ A recommendation sits below the values and the stack.
 A joined value marked absent is hidden, and the anchor's own absent value remains visible. A state,
 toned code or list of codes joins a chip anchor as one list. The web can condense this list to its
 first two chips and a count of the remainder, with the full list in its accessible name. The CLI
-uses one line with the locale's list separator. Other present joined values follow the anchor in
-the declared order. On the web they wrap within their group, so the next reminder action and date
+uses the locale's list separator and keeps the list in the anchor cell. Compact tables allow
+the list to wrap within that cell. Other present joined values follow the anchor in the declared
+order. On the web they wrap within their group, so the next reminder action and date
 start together below the case state.
 
 When a grouped table stacks its columns, the first column's label appears beneath each group

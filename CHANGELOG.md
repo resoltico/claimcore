@@ -23,8 +23,8 @@
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
 - Report links keep the grouping and active filters through reload and browser history.
-- CLI tables keep all primary and secondary columns, wrap labels and text without clipping, and repeat headings after layout changes.
-- Narrow CLI records indent values and separate rows. Joined case attention shares a line with the state in both layouts.
+- CLI tables keep all primary and secondary columns, switch to a compact grid when needed, and repeat headings after layout changes.
+- Narrow CLI records indent values and separate rows. Joined case attention and state share one localized list.
 - CLI group headings and declared region counts use localized count messages. Three Arabic messages now place commas directly after the preceding text.
 - Web reports show group counts above their currency rows. Stacked tables show the first column label under each group heading.
 - Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.

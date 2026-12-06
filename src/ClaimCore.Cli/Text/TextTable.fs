@@ -2,6 +2,7 @@ namespace ClaimCore.Cli
 
 open System
 open System.Globalization
+open ClaimCore.Domain
 open ClaimCore.Presentation
 
 [<NoEquality; NoComparison>]
@@ -88,7 +89,12 @@ module internal TextTable =
             Cells: int
         }
 
-    type private Line = { Right: bool; Units: WrapUnit list }
+    type private Line =
+        {
+            Right: bool
+            Units: WrapUnit list
+            BreakWords: bool
+        }
 
     let private unit before text =
         {
@@ -131,12 +137,14 @@ module internal TextTable =
         {
             Right = false
             Units = words splitLong text
+            BreakWords = true
         }
 
     let private atomic right text =
         {
             Right = right
             Units = [ unit "" text ]
+            BreakWords = false
         }
 
     let private minimum line =
@@ -145,10 +153,30 @@ module internal TextTable =
     let private natural line =
         line.Units |> List.sumBy (fun part -> width part.Before + part.Cells)
 
-    let private wrap size line =
+    let private compactMinimum line =
+        if line.BreakWords then
+            line.Units
+            |> List.collect (fun part -> atoms part.Text)
+            |> List.map atomWidth
+            |> List.fold max (min 8 (natural line))
+        else
+            minimum line
+
+    let private breakWord part =
+        match atoms part.Text with
+        | [] -> []
+        | first :: rest -> unit part.Before first :: List.map (unit "") rest
+
+    let private wrap compact size line =
         let rec pack current cells completed =
             function
             | [] -> List.rev (current :: completed)
+            | part :: rest when compact && line.BreakWords && part.Cells > size ->
+                if current = "" then
+                    pack current cells completed (breakWord part @ rest)
+                else
+                    let word = { part with Before = "" }
+                    pack "" 0 (current :: completed) (breakWord word @ rest)
             | part :: rest ->
                 let required = cells + width part.Before + part.Cells
 
@@ -165,13 +193,13 @@ module internal TextTable =
 
         pack "" 0 [] line.Units
 
-    let private renderGrid sizes lines =
+    let private renderGrid compact separator sizes lines =
         let cells =
             List.map2
                 (fun size lines ->
                     lines
                     |> List.collect (fun line ->
-                        wrap size line
+                        wrap compact size line
                         |> List.map (fun content ->
                             let padding = String(' ', max 0 (size - width content))
                             if line.Right then padding + content else content + padding)))
@@ -189,48 +217,78 @@ module internal TextTable =
                             |> Option.defaultWith (fun () -> String(' ', size)))
                         sizes
                         cells
-                    |> String.concat "  "
+                    |> String.concat separator
                     |> _.TrimEnd()
         ]
 
-    let private valueLine rendering render value =
+    let private chipList rendering render compact values =
+        let separator = ReplyTextFormat.list rendering [ ""; "" ]
+        let suffix = separator.TrimEnd()
+        let space = separator.Substring(suffix.Length)
+
+        // Keep the locale's list marks, including marks without a following space.
+        let units =
+            values
+            |> List.mapi (fun index value ->
+                let before = if index = 0 then "" else space
+                let caption = render value
+
+                let caption =
+                    if index = values.Length - 1 then
+                        caption
+                    else
+                        caption + suffix
+
+                if compact then
+                    match words false caption with
+                    | [] -> []
+                    | first :: rest ->
+                        { first with
+                            Before = before + first.Before
+                        }
+                        :: rest
+                else
+                    [ unit before caption ])
+            |> List.concat
+
+        {
+            Right = false
+            Units = units
+            BreakWords = compact
+        }
+
+    let private valueLine rendering render compact value =
         match value with
         | PresentedValue.Party _
         | PresentedValue.Text _
         | PresentedValue.Narrative _
-        | PresentedValue.Actor _ -> render value |> freeText true
+        | PresentedValue.Actor { DisplayName = DisplayName.Named _ } ->
+            render value |> freeText (not compact)
+        | PresentedValue.Actor { DisplayName = DisplayName.Erased } ->
+            { freeText false (render value) with
+                BreakWords = false
+            }
         | PresentedValue.Absent _ -> render value |> freeText false
+        | PresentedValue.State _
+        | PresentedValue.Code _ when compact -> render value |> freeText false
         | PresentedValue.Codes(vocabulary, first :: rest) ->
-            // Codes are indivisible. A standalone list can wrap at its existing separators.
-            let parts =
-                first :: rest
-                |> List.map (fun token -> render (PresentedValue.Code(vocabulary, token)))
-
-            let separator = ReplyTextFormat.list rendering [ ""; "" ]
-            let suffix = separator.TrimEnd()
-            let space = separator.Substring(suffix.Length)
-
-            let units =
-                parts
-                |> List.mapi (fun index part ->
-                    let before = if index = 0 then "" else space
-                    let text = if index = parts.Length - 1 then part else part + suffix
-                    unit before text)
-
-            { Right = false; Units = units }
+            first :: rest
+            |> List.map (fun token -> PresentedValue.Code(vocabulary, token))
+            |> chipList rendering render compact
         | PresentedValue.Money _
         | PresentedValue.MoneyTotal _ -> render value |> atomic true
         | _ -> render value |> atomic false
 
-    let private cellLines rendering render anchor joined =
+    let private cellLines rendering render compact anchor joined =
         let chips, separate = PresentedValue.joinedCell anchor joined
 
         let first =
             match chips with
-            | [] -> valueLine rendering render anchor
+            | [] -> valueLine rendering render compact anchor
+            | _ when compact -> chipList rendering render true chips
             | _ -> chips |> List.map render |> ReplyTextFormat.list rendering |> atomic false
 
-        first :: List.map (valueLine rendering render) separate
+        first :: List.map (valueLine rendering render compact) separate
 
     let private columnWidths budget minimums naturalWidths =
         let sizes = List.toArray minimums
@@ -276,10 +334,16 @@ module internal TextTable =
 
                     Some(ReplyTextFormat.label rendering definition.LabelId, definition, joined))
 
-        let readCell (joined: EntryDefinition<'row> list) (anchor: EntryDefinition<'row>) row =
+        let readCell
+            (joined: EntryDefinition<'row> list)
+            (anchor: EntryDefinition<'row>)
+            compact
+            row
+            =
             cellLines
                 rendering
                 render
+                compact
                 (anchor.Read row)
                 (joined |> List.map (fun column -> column.Read row))
 
@@ -295,40 +359,70 @@ module internal TextTable =
 
                     Some(freeText false label, readCell members anchor, anchor.IsMoney))
 
-        let minimums, naturalWidths =
-            visible
-            |> List.map (fun (label, read, money) ->
-                let lines = label :: List.collect read values
-                let required = lines |> List.map minimum |> List.max
+        let plan compact separator =
+            let widths =
+                visible
+                |> List.map (fun (label, read, money) ->
+                    let lines = label :: List.collect (read compact) values
 
-                let desired =
-                    if money then
-                        required
+                    let wordWidth line =
+                        if compact && line.BreakWords then
+                            min 24 (minimum line)
+                        else
+                            minimum line
+
+                    let words = lines |> List.map wordWidth |> List.max
+
+                    let required =
+                        if compact then
+                            lines |> List.map compactMinimum |> List.max
+                        else
+                            words
+
+                    let natural =
+                        if money then
+                            max required words
+                        else
+                            lines |> List.map natural |> List.max
+
+                    required, words, natural)
+
+            let minimums = widths |> List.map (fun (required, _, _) -> required)
+            let budget = options.Width - (visible.Length - 1) * width separator
+
+            if List.sum minimums > budget then
+                None
+            else
+                let wordWidths = widths |> List.map (fun (_, words, _) -> words)
+                let naturalWidths = widths |> List.map (fun (_, _, natural) -> natural)
+                let sizes = columnWidths budget minimums wordWidths
+                let sizes = columnWidths budget sizes naturalWidths
+                let labels = visible |> List.map (fun (label, _, _) -> [ label ])
+                let header = renderGrid compact separator sizes labels |> String.concat "\n"
+
+                let heading =
+                    if options.BoldHeader && header <> "" then
+                        "\u001b[1m" + header + "\u001b[0m"
                     else
-                        lines |> List.map natural |> List.max
+                        header
 
-                required, desired)
-            |> List.unzip
+                Some(
+                    sizes,
+                    heading,
+                    fun row ->
+                        visible
+                        |> List.map (fun (_, read, _) -> read compact row)
+                        |> renderGrid compact separator sizes
+                )
 
-        let budget = options.Width - max 0 (visible.Length - 1) * 2
-
-        if visible.IsEmpty then
-            [], "", fun _ -> []
-        elif List.sum minimums <= budget then
-            let sizes = columnWidths budget minimums naturalWidths
-            let labels = visible |> List.map (fun (label, _, _) -> [ label ])
-            let header = renderGrid sizes labels |> String.concat "\n"
-
-            let heading =
-                if options.BoldHeader && header <> "" then
-                    "\u001b[1m" + header + "\u001b[0m"
-                else
-                    header
-
-            sizes,
-            heading,
-            fun row -> visible |> List.map (fun (_, read, _) -> read row) |> renderGrid sizes
-        else
+        match
+            (if visible.IsEmpty then
+                 Some([], "", fun _ -> [])
+             else
+                 plan false "  " |> Option.orElseWith (fun () -> plan true "|"))
+        with
+        | Some layout -> layout
+        | None ->
             let record row =
                 cells
                 |> List.collect (fun (label, anchor, joined) ->
