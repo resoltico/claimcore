@@ -582,12 +582,14 @@ must establish their current account and installation again.
 
 ## Export
 
-Text tables include every primary and secondary column. Labels and free text wrap, while
-identifiers, references, dates, counts, states, codes and amounts stay whole. Money is right-aligned
-and sized to the values on the current page. When the columns cannot fit at their minimum widths,
-the CLI prints complete labelled records, with indented values and blank lines between records.
-Joined values follow the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table
-heading is printed again when its layout changes, including when a table resumes after records.
+Text tables include every primary and secondary column. When normal spacing does not fit, the
+CLI tries a compact grid with vertical dividers. Labels, free text and localized state and code
+captions can wrap at word boundaries, or at grapheme boundaries when a word exceeds its compact
+column. Identifiers, references, dates, instants, counts and amounts stay whole. Money is
+right-aligned and sized to the values on the current page. When neither grid fits, the CLI prints
+complete labelled records, with indented values and blank lines between records. Joined values
+follow the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table heading is
+printed again when its layout changes, including when a table resumes after records.
 
 Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands
 advertised by help. Web and CLI get CSV from the same server export capability. The server owns its

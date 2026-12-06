@@ -527,8 +527,28 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
             "Responsible person"
         ]
 
-    // In this English ASCII fixture, the first header line identifies each column's start.
-    // Read every header line within those positions so clipping or dropping a column fails.
+    // A compact header can wrap inside a label word, so consume each fragment at its
+    // original position. A space can disappear only where a line break replaces it.
+    let completeLabel (expected: string) chunks =
+        let rec consume offset =
+            function
+            | [] -> offset = expected.Length
+            | chunk :: rest ->
+                let start =
+                    if offset < expected.Length && expected[offset] = ' ' then
+                        offset + 1
+                    else
+                        offset
+
+                expected
+                    .AsSpan(start)
+                    .StartsWith((chunk: string).AsSpan(), StringComparison.Ordinal)
+                && consume (start + chunk.Length) rest
+
+        consume 0 chunks
+
+    // In this English ASCII fixture the first header line identifies each column's
+    // positions. Reconstruct the ordered labels independently of the table planner.
     let displayedLabels (expected: string list) (firstRow: string) (text: string) =
         let lines = text.Split '\n' |> Array.map _.TrimEnd()
 
@@ -542,34 +562,63 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
             false, (lines |> Array.filter (fun line -> List.contains line expected) |> Array.toList)
         | Some index ->
             let header = lines[index]
+            let compact = header.Contains '|'
 
-            let starts =
-                [
-                    0
-                    for gap in Regex.Matches(header, @" {2,}(?=\S)") do
-                        gap.Index + gap.Length
-                ]
+            let boundaries =
+                Regex.Matches(header, if compact then @"\|" else @" {2,}(?=\S)") |> Seq.toList
+
+            let starts = 0 :: List.map (fun (gap: Match) -> gap.Index + gap.Length) boundaries
+            let ends = (boundaries |> List.map _.Index) @ [ Int32.MaxValue ]
 
             let headingLines =
                 lines[index..]
                 |> Array.takeWhile (fun line ->
                     not (line.StartsWith(firstRow, StringComparison.Ordinal)))
 
-            let ends = List.tail starts @ [ Int32.MaxValue ]
+            let columns =
+                List.map2
+                    (fun left right ->
+                        headingLines
+                        |> Array.choose (fun line ->
+                            if left >= line.Length then
+                                None
+                            else
+                                let part = line[left .. min line.Length right - 1].Trim()
+                                if part = "" then None else Some part)
+                        |> Array.toList)
+                    starts
+                    ends
 
-            true,
-            List.map2
-                (fun left right ->
-                    headingLines
-                    |> Array.choose (fun line ->
-                        if left >= line.Length then
-                            None
-                        else
-                            let part = line[left .. min line.Length right - 1].Trim()
-                            if part = "" then None else Some part)
-                    |> String.concat " ")
-                starts
-                ends
+            let actual =
+                if compact && columns.Length = expected.Length then
+                    List.map2
+                        (fun label chunks ->
+                            if completeLabel label chunks then
+                                label
+                            else
+                                String.concat " " chunks)
+                        expected
+                        columns
+                else
+                    List.map (String.concat " ") columns
+
+            true, actual
+
+    let reminderIn text =
+        if absent text reminder then
+            // The seeded row has ASCII cells and no literal pipe values. The continuation
+            // lines of its state cell can place the action's two words on separate lines.
+            text.Split '\n'
+            |> Array.skipWhile (fun line ->
+                not (line.StartsWith(nonNull reference, StringComparison.Ordinal)))
+            |> Array.takeWhile (fun line -> line.Contains '|')
+            |> Array.map (fun line ->
+                let fields = line.Split '|'
+                fields[1].Trim())
+            |> String.concat " "
+            |> fun state -> not (absent state reminder)
+        else
+            true
 
     let issues =
         [
@@ -592,7 +641,7 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
 
                 let caseTable, labels = displayedLabels caseLabels (nonNull reference) cases
 
-                if (width = "60" && caseTable) || (width = "220" && not caseTable) then
+                if caseTable <> (width <> "60") then
                     $"Cases at {width} uses the wrong layout."
 
                 if labels <> caseLabels then
@@ -601,7 +650,10 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
                 if report.Contains '…' || cases.Contains '…' then
                     $"Output at {width} contains a clipping ellipsis."
 
-                for value in [ policy; insurer; reminder; "19 Mar 2026" ] do
+                if not (reminderIn cases) then
+                    $"Cases at {width} omits {reminder}."
+
+                for value in [ policy; insurer; "19 Mar 2026" ] do
                     if absent cases value then
                         $"Cases at {width} omits {value}."
 

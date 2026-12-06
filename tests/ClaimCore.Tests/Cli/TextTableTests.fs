@@ -124,6 +124,241 @@ let tests =
                         "24 Nov 2026"
                     ]
                     "State and attention share one line, absent joins disappear, and action and date follow")
+            testCase "case list keeps the visible grid at 100 cells in the field locales" (fun () ->
+                let columns =
+                    [
+                        column "reference" "field.caseReference.label" Prominence.Primary 0
+                        column "state" "label.caseState" Prominence.Primary 1
+                        column "claimants" "label.claimants" Prominence.Primary 2
+                        column "policy" "label.externalReferences" Prominence.Secondary 3
+                        column "money" "field.claimedAmount.label" Prominence.Secondary 4
+                        column "responsible" "field.responsibleActor.label" Prominence.Secondary 5
+                        column "attention" "label.attention" Prominence.Secondary 6
+                        column "due" "field.reminderDueDate.label" Prominence.Secondary 7
+                    ]
+
+                let reference = "CC-0H4B-DMXA-X636-RC69-41"
+
+                let secondReference = "CC-6ZWC-NJFG-4TWN-0AK9-91"
+
+                let row reference attention due =
+                    [
+                        PresentedValue.Reference(DomainInputs.reference reference)
+                        PresentedValue.State(CaseHeadline.Undecided, None)
+                        PresentedValue.Text "Дмитрий Шостакович"
+                        PresentedValue.Identifier "POL-2026-1028"
+                        PresentedValue.money (DomainInputs.money "999999999999999999" "JPY")
+                        PresentedValue.Text "Evaluation owner"
+                        PresentedValue.Codes("attention", attention)
+                        due
+                    ]
+
+                let values =
+                    [
+                        row
+                            reference
+                            [ "NO_PENDING_REMINDER"; "UNASSIGNED" ]
+                            (PresentedValue.Absent "label.notRecorded")
+                        row
+                            secondReference
+                            [ "DEADLINE_OVERDUE" ]
+                            (PresentedValue.Date(DomainInputs.date "2026-11-20"))
+                    ]
+
+                let joins = Map.ofList [ "attention", "state"; "due", "state" ]
+
+                for language in [ "en"; "de"; "ja"; "ar" ] do
+                    let header, render =
+                        TextTable.pageIn
+                            "UTC"
+                            (RenderingContext.forLanguage language)
+                            (options 100 false)
+                            joins
+                            columns
+                            values
+
+                    let lines = render values
+
+                    Expect.isTrue
+                        (header.Contains '|')
+                        $"All six columns are in a compact grid in {language}"
+
+                    Expect.isTrue
+                        ((header.Split '\n' |> Array.toList) @ lines
+                         |> List.forall (fun line -> TextTable.width line <= 100))
+                        "Every physical line fits the declared width"
+
+                    let cells = lines |> List.map (fun line -> line.Split '|')
+
+                    Expect.isTrue
+                        (cells |> List.forall (fun line -> line.Length = 6))
+                        "Every row line has six cells"
+
+                    Expect.equal (cells.Head[0].Trim()) reference "The reference stays whole"
+
+                    Expect.equal
+                        (cells.Head[3].Trim())
+                        "POL-2026-1028"
+                        "The policy identifier stays whole"
+
+                    let amount =
+                        if language = "de" then
+                            "999.999.999.999.999.999 JPY"
+                        else
+                            "999,999,999,999,999,999 JPY"
+
+                    Expect.equal
+                        (cells.Head[4].Trim())
+                        amount
+                        "The huge JPY amount stays on one line"
+
+                    if language = "de" then
+                        let letters (value: string) =
+                            System.String.Concat(
+                                value |> Seq.filter (System.Char.IsWhiteSpace >> not)
+                            )
+
+                        let headingCells =
+                            header.Split '\n' |> Array.map (fun line -> line.Split '|')
+
+                        Expect.equal
+                            (headingCells
+                             |> Array.map (fun line -> letters line[2])
+                             |> String.concat "")
+                            "Anspruchsteller"
+                            "The complete compound header survives across physical lines"
+
+                        let secondRow =
+                            cells |> List.findIndex (fun fields -> fields[0] = secondReference)
+
+                        let firstState =
+                            cells
+                            |> List.take secondRow
+                            |> List.map (fun line -> letters line[1])
+                            |> String.concat ""
+
+                        Expect.equal
+                            firstState
+                            "OhneEntscheidung,KeinenächsteWiedervorlage,Nichtzugewiesen"
+                            "The compact joined list preserves its localized phrases, order and punctuation"
+
+                        let secondState =
+                            cells |> List.skip secondRow |> List.map (fun line -> line[1].Trim())
+
+                        Expect.contains secondState "20.11.2026" "The joined date stays whole")
+            testCase "the reminder queue fits 80 cells in the field locales" (fun () ->
+                let columns =
+                    [
+                        column "due" "field.reminderDueDate.label" Prominence.Primary 0
+                        column "action" "field.reminderAction.label" Prominence.Primary 1
+                        column "reference" "field.caseReference.label" Prominence.Primary 2
+                        column "claimants" "label.claimants" Prominence.Secondary 3
+                        column "kind" "field.kind.label" Prominence.Secondary 4
+                        column "responsible" "field.responsibleActor.label" Prominence.Secondary 5
+                    ]
+
+                let values =
+                    [
+                        [
+                            PresentedValue.Date(DomainInputs.date "2026-11-20")
+                            PresentedValue.Text "Reply deadline"
+                            PresentedValue.Reference(
+                                DomainInputs.reference "CC-0H4B-DMXA-X636-RC69-41"
+                            )
+                            PresentedValue.Text "Дмитрий Шостакович"
+                            PresentedValue.Code("reminderKind", "FOLLOW_UP")
+                            PresentedValue.Text "Evaluation owner"
+                        ]
+                    ]
+
+                for language in [ "en"; "de"; "ja"; "ar" ] do
+                    let rendering = RenderingContext.forLanguage language
+                    let heading, rows = TextTable.page rendering (options 80 false) columns values
+
+                    Expect.isNonEmpty
+                        heading
+                        $"The reminder queue retains its heading in {language}"
+
+                    Expect.isTrue
+                        (rows values |> List.forall (fun line -> TextTable.width line <= 80))
+                        "Reminder lines fit the budget"
+
+                    let records, rows = TextTable.page rendering (options 60 false) columns values
+                    Expect.equal records "" "The same reminder still falls back at 60"
+
+                    Expect.contains
+                        (rows values)
+                        "  CC-0H4B-DMXA-X636-RC69-41"
+                        "Records keep the complete reference under its label")
+            testCase "German summary retains the 29-cell JPY total at 110 cells" (fun () ->
+                let money key label index =
+                    { column key label Prominence.Secondary index with
+                        IsMoney = true
+                    }
+
+                let total currency amount =
+                    let currency =
+                        Currency.parse currency
+                        |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                    let amount =
+                        DecimalTotal.parse amount
+                        |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                    PresentedValue.moneyTotal currency amount
+
+                let columns =
+                    [
+                        column "currency" "label.reportingCurrency" Prominence.Primary 0
+                        money "claimed" "field.claimedAmount.label" 1
+                        column "claimedCases" "label.claimedCases" Prominence.Secondary 2
+                        money "payable" "field.payableAmount.label" 3
+                        column "payableCases" "label.payableCases" Prominence.Secondary 4
+                        money "netPaid" "label.netPaid" 5
+                        column "netPaidCases" "label.netPaidCases" Prominence.Secondary 6
+                    ]
+
+                let values =
+                    [
+                        [
+                            PresentedValue.Code("currency", "JPY")
+                            total "JPY" "6000000000000116244"
+                            PresentedValue.Count 12L
+                            total "JPY" "54000"
+                            PresentedValue.Count 3L
+                            total "JPY" "32400"
+                            PresentedValue.Count 3L
+                        ]
+                        [
+                            PresentedValue.Code("currency", "KWD")
+                            total "KWD" "123799.500"
+                            PresentedValue.Count 6L
+                            total "KWD" "42000.000"
+                            PresentedValue.Count 3L
+                            total "KWD" "25200.000"
+                            PresentedValue.Count 3L
+                        ]
+                    ]
+
+                let heading, rows =
+                    TextTable.page
+                        (RenderingContext.forLanguage "de")
+                        (options 110 false)
+                        columns
+                        values
+
+                Expect.isTrue (heading.Contains '|') "The summary switches to the compact grid"
+                let rendered = rows values
+
+                Expect.isTrue
+                    ((heading.Split '\n' |> Array.toList) @ rendered
+                     |> List.forall (fun line -> TextTable.width line <= 110))
+                    "Header and currency lines fit the budget"
+
+                Expect.stringContains
+                    rendered.Head
+                    "6.000.000.000.000.116.244 JPY"
+                    "The amount renders whole")
             testCase "CJK labels can wrap between graphemes" (fun () ->
                 let columns =
                     [ column "references" "label.externalReferences" Prominence.Primary 0 ]
@@ -209,21 +444,24 @@ let tests =
                         column "last" "label.after" Prominence.Secondary 2
                     ]
 
-                let rows =
-                    TextTable.rows
-                        (RenderingContext.forLanguage "en")
-                        (options 20 false)
-                        columns
+                let values =
+                    [
                         [
-                            [
-                                PresentedValue.Text "PRIMARY"
-                                PresentedValue.Text "FIRST"
-                                PresentedValue.Text "LAST"
-                            ]
+                            PresentedValue.Text "PRIMARY"
+                            PresentedValue.Text "FIRST"
+                            PresentedValue.Text "LAST"
                         ]
+                    ]
+
+                let rendering = RenderingContext.forLanguage "en"
 
                 Expect.equal
-                    rows
+                    (TextTable.rows rendering (options 20 false) columns values)
+                    [ "PRIMARY|FIRST |LAST" ]
+                    "Compact columns retain all three cells"
+
+                Expect.equal
+                    (TextTable.rows rendering (options 19 false) columns values)
                     [ "Action"; "  PRIMARY"; "Before"; "  FIRST"; "After"; "  LAST" ]
                     "Records preserve both secondary values in declaration order")
             testCase "money is aligned by typed value rather than string shape" (fun () ->
@@ -459,6 +697,53 @@ let terminalCells =
                         "U+1B]"
                     ]
                     "The CJK graphemes, family emoji, accent, control escape and doubled backslash stay whole")
+            testCase
+                "compact word breaking keeps terminal escapes and literal dividers intact"
+                (fun () ->
+                    let columns =
+                        [
+                            column "caption" "label.before" Prominence.Primary 0
+                            column "id" "label.after" Prominence.Secondary 1
+                        ]
+
+                    let values =
+                        [
+                            [
+                                PresentedValue.Text("alpha" + string (char 27) + "bravo | charlie")
+                                PresentedValue.Identifier "A-1234567"
+                            ]
+                        ]
+
+                    let header, render =
+                        TextTable.page
+                            (RenderingContext.forLanguage "en")
+                            (options 18 false)
+                            columns
+                            values
+
+                    Expect.equal header "Before  |After" "The compact divider occupies one cell"
+                    let rows = render values
+                    let output = String.concat "\n" rows
+                    Expect.stringContains output "\\u{001B}" "The escaped control stays whole"
+
+                    Expect.isTrue
+                        (rows |> List.exists (fun line -> line[..7].Contains '|'))
+                        "The literal pipe stays in the first cell"
+
+                    Expect.stringContains
+                        output
+                        "charlie"
+                        "The text after the literal pipe survives wrapping"
+
+                    Expect.stringContains output "A-1234567" "The identifier remains copyable"
+
+                    Expect.isFalse
+                        (output.Contains(char 27))
+                        "No literal escape reaches the terminal"
+
+                    Expect.isTrue
+                        (rows |> List.forall (fun line -> TextTable.width line <= 18))
+                        "The budget covers every atom")
             testCase
                 "mixed wide and narrow names align the next column in every language"
                 (fun () ->
