@@ -2,9 +2,8 @@
 
 ## [Unreleased]
 
-- Update summary CSV readers to accept `casesInGroup` in place of `Cases in group`. The case count repeats on each currency row.
-- Regenerate HUMAN clients for presented row-group titles. Grouped reports place case counts in group headings above their currency rows.
-- Update `case.summary` DATA clients to read `groups` and nested currency totals. Regenerate API clients.
+- Use `casesInGroup` in place of `count` in [summary CSV](docs/integrating.md#case-reports). The case count repeats on each currency row.
+- Regenerate API clients. HUMAN `RegionRowGroup` replaces `titleId` with presented `title` and adds optional `countKind`. `case.summary` DATA uses `groups` with nested currency totals.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Admitted overages get a bounded drain before HTTP 413.
 - Early HTTP/1 refusals signal connection closure when the declared length exceeds the active transport cap, including uploads refused before intake.
@@ -15,7 +14,7 @@
 - For named JSON verbs, read confirmation guidance on stderr. Cancelled consent produces one correlated `NOT_SENT` frame and exits 130.
 - Remove `CLAIMCORE_WEB_MAX_JSON_BYTES` from deployments. The fixed JSON request cap is 65,536 bytes, and OpenAPI publishes the byte profile.
 - Use typed CSV and attachment refusal codes for automation. Attachment transfers still require verified delivery metadata. Wrong-method replies include `Allow`.
-- Regenerate API clients for the HUMAN review contract. Use operation lookup to settle pending requests across the cut.
+- Use operation lookup to settle pending requests across the HUMAN review contract cut.
 - Use `case.reviseDecision` to update an existing decision. Omitted values stay as recorded. In `case.correct`, send the fields to change or specify `CLEAR` for the decision.
 - Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
 - Web lint uses the patched minimatch release for GHSA-3924-r96c-gp9w.
@@ -24,10 +23,10 @@
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
 - Report links keep the grouping and active filters through reload and browser history.
-- CLI tables wrap labels and text without clipping. Narrow records indent values and separate rows. Joined case attention shares a line with the state.
+- CLI tables keep all primary and secondary columns, wrap labels and text without clipping, and repeat headings after layout changes.
+- Narrow CLI records indent values and separate rows. Joined case attention shares a line with the state in both layouts.
 - CLI group headings and declared region counts use localized count messages. Three Arabic messages now place commas directly after the preceding text.
-- Stacked web tables show the first column label under each group heading.
-- CLI tables keep all primary and secondary fields and full headings. Narrow terminals show complete records. Joined values share a heading and changed page headings repeat.
+- Web reports show group counts above their currency rows. Stacked tables show the first column label under each group heading.
 - Joined reminder actions and dates stay together below the status chips. Case and report breadcrumbs share a top inset, and case header cards align with the page.
 - Settings shows hints below option names and exposes the active device theme as an accessible description.
 - Report grouping keeps focus on Group by. Submitting or clearing a search keeps focus in the search field. Clearing an applied filter moves focus there too.
