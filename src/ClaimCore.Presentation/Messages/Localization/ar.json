@@ -4329,7 +4329,7 @@
     "source": "ab54b2cef767"
   },
   "label.businessDateCaption": {
-    "text": "{date} ، {zone}",
+    "text": "{date}، {zone}",
     "source": "5052078fedd8",
     "machineMade": true
   },
@@ -4433,7 +4433,7 @@
     "machineMade": true
   },
   "label.caseWorklistCaption": {
-    "text": "{attention} تحتاج إلى الانتباه ، {total} إجمالًا",
+    "text": "{attention} تحتاج إلى الانتباه، {total} إجمالًا",
     "source": "df743b5a0f30",
     "machineMade": true
   },
@@ -4933,7 +4933,7 @@
     "machineMade": true
   },
   "label.rowGroupWithCount": {
-    "text": "{group} ، {count}",
+    "text": "{group}، {count}",
     "source": "94e81146b9fd",
     "machineMade": true
   },
