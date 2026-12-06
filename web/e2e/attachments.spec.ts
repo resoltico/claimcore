@@ -17,6 +17,7 @@ import { bluePage, filledWidgetPdf, redPage, syntheticPdf } from "./attachment-p
 import {
   confirmAttachmentChange as confirm,
   downloadAttachment as download,
+  holdAttachmentTransferResponse,
   uploadAttachment as upload,
 } from "./attachment-workflow";
 import { noHorizontalOverflow } from "./layout-support";
@@ -754,45 +755,30 @@ for (const transfer of ["preview", "download"] as const) {
       exact: true,
     });
     const path = `/api/attachment.${transfer}`;
-    const held = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    await page.route(
-      `**${path}`,
-      async (route) => {
-        const response = await route.fetch({ maxRedirects: 0 });
-        held.resolve();
-        await release.promise;
-        await route.fulfill({ response });
-      },
-      { times: 1 },
-    );
+    const { isTransfer, heldStatus, release } = await holdAttachmentTransferResponse(page, path);
 
     const delivery = transfer === "download" ? page.waitForEvent("download") : null;
     await trigger.focus();
     try {
       await page.keyboard.press("Enter");
-      await held.promise;
+      expect(await heldStatus).toBe(200);
       await expect(trigger).toBeFocused();
       await expect(trigger).toHaveAttribute("aria-disabled", "true");
       await expect(trigger).not.toHaveAttribute("disabled");
       await expect(trigger).toHaveCSS("cursor", "not-allowed");
-      const repeated = page
-        .waitForRequest((request) => new URL(request.url()).pathname === path, {
-          timeout: 750,
-        })
-        .then(
-          () => true,
-          (error: unknown) => {
-            if (error instanceof errors.TimeoutError) {
-              return false;
-            }
-            throw error;
-          },
-        );
+      const repeated = page.waitForRequest(isTransfer, { timeout: 750 }).then(
+        () => true,
+        (error: unknown) => {
+          if (error instanceof errors.TimeoutError) {
+            return false;
+          }
+          throw error;
+        },
+      );
       await page.keyboard.press("Enter");
       expect(await repeated).toBe(false);
     } finally {
-      release.resolve();
+      release();
     }
 
     if (delivery === null) {
@@ -837,36 +823,24 @@ for (const [transfer, key] of [
     const frame = row.locator("iframe");
     const status = row.getByRole("status");
     const path = `/api/attachment.${transfer}`;
-    const isTransfer = (request: Request) => new URL(request.url()).pathname === path;
+    const { isTransfer, heldStatus, release } = await holdAttachmentTransferResponse(page, path);
     let requests = 0;
     page.on("request", (request) => {
       if (isTransfer(request)) {
         requests++;
       }
     });
-    const held = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    await page.route(
-      `**${path}`,
-      async (route) => {
-        const response = await route.fetch({ maxRedirects: 0 });
-        held.resolve();
-        await release.promise;
-        await route.fulfill({ response });
-      },
-      { times: 1 },
-    );
 
     const delivery = transfer === "download" ? page.waitForEvent("download") : null;
     await trigger.focus();
     await page.keyboard.press("Enter");
     try {
-      await held.promise;
+      expect(await heldStatus).toBe(200);
       await expect(trigger).toHaveAttribute("aria-disabled", "true");
       await expect(trigger).toBeFocused();
       await page.keyboard.down(key);
     } finally {
-      release.resolve();
+      release();
     }
     try {
       if (delivery === null) {
@@ -874,6 +848,7 @@ for (const [transfer, key] of [
         await expect(close).toBeFocused();
       } else {
         const downloaded = await delivery;
+        expect(downloaded.suggestedFilename()).toBe(pdfName);
         expect(await readFile(await downloaded.path())).toEqual(bytes);
         await expect(trigger).toBeEnabled();
       }
@@ -908,7 +883,9 @@ for (const [transfer, key] of [
     if (nextDownload === null) {
       await expect(status).toHaveText("Page 1 of 1");
     } else {
-      await nextDownload;
+      const downloaded = await nextDownload;
+      expect(downloaded.suggestedFilename()).toBe(pdfName);
+      expect(await readFile(await downloaded.path())).toEqual(bytes);
     }
     expect(requests).toBe(2);
   });
