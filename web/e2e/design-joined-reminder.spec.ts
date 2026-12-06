@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
+import type { Page } from "@playwright/test";
 import { operationId } from "../src/operation/operationId";
-import { openCase } from "./case-workflow";
+import { registration } from "../tests/support/inputs";
+import { prefixedInputs } from "../tests/support/submission-inputs";
 import { expect, test } from "./fixtures";
 import { noHorizontalOverflow } from "./layout-support";
 import { selectFormat, selectLanguage } from "./localization-support";
 import { openAuthenticated } from "./session-helpers";
 import { workRequest } from "./work-workflow";
-import { goToView } from "./workspace-navigation";
 
 const unbroken = "ZX".repeat(98);
 const actions = [
@@ -16,20 +17,29 @@ const actions = [
   unbroken,
 ] as const;
 
-test("keeps selectable reminder dates beside complete action text below the case state @engine", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await openAuthenticated(page);
+const createReminders = async (page: Page) => {
   const context = await workRequest(page, "context", {});
   if (context.outcome.kind !== "SUCCEEDED" || context.outcome.data.requester.kind !== "ACTIVE") {
     throw new Error("Expected the fixture owner's business date.");
   }
   const due = context.outcome.data.requester.businessDate;
   const marker = `REMINDER-FLOW-${randomUUID().slice(0, 8)}`;
+  const inputs = prefixedInputs(
+    "field:",
+    registration({ incidentDate: due, receivedDate: due, incidentDescription: marker }),
+    true,
+  );
   for (const action of actions) {
-    await goToView(page, "cases");
-    const { caseReference } = await openCase(page, marker);
+    const opened = await workRequest(page, "operation.execute", {
+      operationId: operationId(),
+      task: "case.open",
+      binding: { kind: "CASE", expectedRevision: 0 },
+      inputs,
+    });
+    if (opened.outcome.kind !== "ACCEPTED" || opened.outcome.data.subject.kind !== "CASE") {
+      throw new Error("Expected a case for the reminder fixture.");
+    }
+    const { caseReference } = opened.outcome.data.subject;
     const reply = await workRequest(page, "operation.execute", {
       operationId: operationId(),
       task: "reminder.create",
@@ -39,6 +49,15 @@ test("keeps selectable reminder dates beside complete action text below the case
     expect(reply.outcome.kind).toBe("ACCEPTED");
   }
 
+  return { marker, due };
+};
+
+test("keeps selectable reminder dates beside complete action text below the case state @engine", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openAuthenticated(page);
+  const { marker, due } = await createReminders(page);
   await page.goto(`/cases?view=ALL&q=${marker}`);
   for (const language of ["en", "ar"] as const) {
     if (language === "ar") {
