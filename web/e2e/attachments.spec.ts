@@ -1748,13 +1748,18 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
   await pick.setInputFiles(input);
 
   await page.evaluate(() => {
-    const add = IDBObjectStore.prototype.add;
-    IDBObjectStore.prototype.add = function (
+    const descriptor = Object.getOwnPropertyDescriptor(IDBObjectStore.prototype, "add");
+    const originalAdd = descriptor?.value as IDBObjectStore["add"] | undefined;
+    if (originalAdd === undefined) {
+      throw new Error("IndexedDB insertion is unavailable.");
+    }
+
+    IDBObjectStore.prototype.add = function add(
       this: IDBObjectStore,
       record: unknown,
       key?: IDBValidKey,
     ) {
-      const request = add.call(this, record, key);
+      const request = originalAdd.call(this, record, key);
       if (
         this.name !== "attempts" ||
         typeof record !== "object" ||
@@ -1765,8 +1770,8 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
         return request;
       }
 
-      IDBObjectStore.prototype.add = add;
-      const transaction = this.transaction;
+      IDBObjectStore.prototype.add = originalAdd;
+      const { transaction } = this;
       const complete = transaction.oncomplete;
       if (complete === null) {
         throw new Error("The upload journal transaction has no completion handler.");
@@ -1775,7 +1780,9 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
         document.documentElement.dataset["uploadJournal"] = "held";
         document.addEventListener(
           "release-upload-journal",
-          () => complete.call(transaction, event),
+          () => {
+            complete.call(transaction, event);
+          },
           {
             once: true,
           },
