@@ -4,7 +4,7 @@ namespace ClaimCore.Presentation
 module ListCounts =
     let private messagesFor prefix subject =
         subject,
-        ([ "zero"; "one"; "two"; "few"; "many"; "other" ]
+        (PluralCategory.categories
          |> List.map (fun category -> category, prefix + subject + "." + category)
          |> Map.ofList)
 

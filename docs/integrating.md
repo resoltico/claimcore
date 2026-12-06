@@ -249,7 +249,8 @@ captions refuses the continuation. Restart from the first page.
 
 HUMAN report tables place each group's title and case count in `groups` and list its currencies
 as member rows. HUMAN row groups carry a presented `title`, including message titles for reminders
-and related cases.
+and related cases. Group headings use the whole localized count message when a group declares a
+count kind. Regions that declare a count kind use the same counted wording.
 
 CSV keeps one row per group and currency and a blank-currency row for groups without money.
 The `casesInGroup` column gives the group's case count, repeated on each of its currency rows. The measure

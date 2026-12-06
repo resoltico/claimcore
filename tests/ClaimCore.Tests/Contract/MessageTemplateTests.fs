@@ -4,6 +4,7 @@ open System
 open System.IO
 open System.Text.Json
 open Expecto
+open ClaimCore.Cli
 open ClaimCore.Domain
 open ClaimCore.Wire
 open ClaimCore.Presentation
@@ -97,4 +98,96 @@ let tests =
             testCase "unsupported syntax and unsafe literals refuse" rejected
             testCase "producer arguments exactly match template holes" arguments
             testCase "catalog admission rejects duplicate and invalid definitions" catalog
+        ]
+
+[<Tests>]
+let integerPluralCategories =
+    testList
+        "integer plural categories"
+        [
+            for language, count, expected in
+                [
+                    "es", 1_000_000L, "many"
+                    "lv", 11L, "zero"
+                    "ar", 100L, "other"
+                    "ar", 3L, "few"
+                ] do
+                yield
+                    testCase $"{language} {count} selects {expected}" (fun () ->
+                        Expect.equal
+                            (PluralCategory.select language count)
+                            expected
+                            "CLDR integer cardinal category")
+
+            yield
+                testCase
+                    "the CLI renders a region's declared count as a complete message"
+                    (fun () ->
+                        let region =
+                            ScreenEntries.entryRegion
+                                RegionRole.Notes
+                                (Some "section.notes.label")
+                                [
+                                    ScreenEntries.value
+                                        "note"
+                                        "field.noteText.label"
+                                        Prominence.Primary
+                                        (PresentedValue.Text "Synthetic note")
+                                ]
+
+                        let options: TextTableOptions = { Width = 100; BoldHeader = false }
+
+                        let lines language displayLocale quantity =
+                            [ ScreenEntries.withCount "notes" quantity region ]
+                            |> Screen.create
+                            |> ViewText.renderWith
+                                options
+                                (RenderingContext.create language displayLocale |> Option.get)
+
+                        Expect.contains
+                            (lines "en" "en-GB" 2L)
+                            "2 notes"
+                            "Uses the whole English counted message"
+
+                        Expect.contains
+                            (lines "ar" "ar-EG" 3L)
+                            "٣ ملاحظات"
+                            "Uses Arabic digits and the few category"
+
+                        Expect.hasLength
+                            (lines "en" "en-GB" 0L)
+                            2
+                            "A zero caption is omitted as in the web section")
+            yield
+                testCase "all supported languages match the independent ICU samples" (fun () ->
+                    let path =
+                        Path.Combine(RepositoryRoot.find (), "tests/fixtures/integer-plurals.json")
+
+                    use fixture = JsonDocument.Parse(File.ReadAllText path)
+
+                    let languages =
+                        fixture.RootElement.GetProperty("languages").EnumerateArray()
+                        |> Seq.map (fun entry -> entry.GetString() |> nonNull)
+                        |> Seq.toList
+
+                    Expect.equal
+                        (Set.ofList languages)
+                        (Set.ofList LocalizationPolicy.languages)
+                        "The sample covers all nine languages"
+
+                    let samples = fixture.RootElement.GetProperty("samples")
+
+                    Expect.isGreaterThan
+                        (samples.GetArrayLength())
+                        400
+                        "The sample covers complete low-count periods and high boundaries"
+
+                    for sample in samples.EnumerateArray() do
+                        let count = sample[0].GetInt64()
+
+                        for index, language in List.indexed languages do
+                            Expect.equal
+                                (PluralCategory.select language count)
+                                (sample[index + 1].GetString() |> nonNull)
+                                $"{language} selects the ICU category for {count}")
         ]
