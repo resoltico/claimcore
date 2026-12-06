@@ -458,7 +458,8 @@ profiles only after an owner enters and confirms them.
 
 An Auditor with an installation-wide grant can open **Access and export log** in Web or run
 `claimcore disclosure trail`. Filter by actor ID, case reference or ID, event kind, and the
-register’s business dates. The Web account picker searches while you type and retains the
+register’s business dates. These date filters use the time-zone rules admitted at runtime startup.
+The Web account picker searches while you type and retains the
 selected account without searching its display label again. Follow the continuation to review
 further pages. Open a row’s details or use `--details` in the CLI to see complete identifiers.
 Each authorized page read adds a trail-read event.

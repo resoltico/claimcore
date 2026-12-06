@@ -32,10 +32,7 @@ let private other =
     |> Option.get
 
 let private calendar =
-    { new IBusinessCalendar with
-        member _.TimeZoneId = "Etc/UTC"
-        member _.DateAt value = DateOnly.FromDateTime value.UtcDateTime
-    }
+    ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
 /// A port failure has no transaction state and never invokes application callbacks.
 type private FailingStore() =

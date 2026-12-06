@@ -23,17 +23,15 @@ module BusinessCalendar =
                         [| zone.GetUtcOffset wall |]
         }
 
-    let internal civilTimeFor timeZone =
-        TimeZoneInfo.FindSystemTimeZoneById timeZone |> civilTime
-
     let internal calendar timeZone rules =
         { new IBusinessCalendar with
             member _.TimeZoneId = timeZone
+            member _.CivilTime = rules
             member _.DateAt instant = BusinessTime.dateAt rules instant
         }
 
     let resolve timeZone =
-        calendar timeZone (civilTimeFor timeZone)
+        calendar timeZone (TimeZoneInfo.FindSystemTimeZoneById timeZone |> civilTime)
 
 module internal InstallationCheck =
     /// Database traffic uses TLS. GSS encryption is never negotiated, so hosts neither need nor probe

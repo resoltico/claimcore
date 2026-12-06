@@ -82,6 +82,8 @@ gutters, focus outlines, wheel and keyboard access, and transitions through sele
 Review enters at the heading and the active scroll surface returns to the start. **Return to editing**
 restores the draft and moves focus to its review action. A discard confirmation starts at **Keep
 editing**. Exact confirmation associates the displayed value and mismatch feedback with its input.
+Session termination moves focus to the dialog heading as the confirmation button becomes disabled.
+Escape can dismiss the dialog after an unconfirmed reply has appeared.
 After sign-in returns to the workspace root, the browser restores the requested workspace route.
 If the browser has already opened an explicit workspace address, that address takes precedence.
 

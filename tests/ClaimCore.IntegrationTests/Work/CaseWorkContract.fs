@@ -853,6 +853,7 @@ let internal reminderTiming fixture =
         let calendar =
             { new IBusinessCalendar with
                 member _.TimeZoneId = fixture.Calendar.TimeZoneId
+                member _.CivilTime = fixture.Calendar.CivilTime
                 member _.DateAt _ = businessDate
             }
 

@@ -349,11 +349,9 @@ module internal DisclosureReads =
             return accounts |> Map.toList |> List.map snd, cases
         }
 
-    let private dateBounds timeZone (request: DisclosureTrailRequest) =
-        let zone = lazy (BusinessCalendar.civilTimeFor timeZone)
-
+    let private dateBounds zone (request: DisclosureTrailRequest) =
         let rec beginning (date: DateOnly) =
-            match BusinessTime.occurrence zone.Value TimeOnly.MinValue date with
+            match BusinessTime.occurrence zone TimeOnly.MinValue date with
             | Some instant -> Some instant.ScheduledAt
             | None when date < DateOnly.MaxValue -> beginning (date.AddDays 1)
             | None -> None
@@ -390,7 +388,7 @@ module internal DisclosureReads =
 
     let private selectTrail (tx: ReadTx) services view request =
         task {
-            match dateBounds services.Calendar.TimeZoneId request with
+            match dateBounds services.Calendar.CivilTime request with
             | Error refusal -> return Error refusal
             | Ok request ->
                 match request.CaseReference with

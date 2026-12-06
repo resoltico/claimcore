@@ -25,11 +25,7 @@ let service =
     PrincipalKey.service "https://issuer.example/" "service"
     |> Result.defaultWith (string >> failtest)
 
-let calendar =
-    { new IBusinessCalendar with
-        member _.TimeZoneId = "Etc/UTC"
-        member _.DateAt value = DateOnly.FromDateTime value.UtcDateTime
-    }
+let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
 let private decisionStore =
     { new IStore with

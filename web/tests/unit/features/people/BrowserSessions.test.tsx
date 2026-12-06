@@ -529,19 +529,43 @@ it("keeps the earlier same-target identity after a forward read and a lost trans
   };
   sessionStorage.setItem(recoveryKey, JSON.stringify([attempt]));
   const forward = { ...scope, observedAt: new Date(observed + 2 * 60_000).toISOString() };
-  const transport = vi.fn<typeof globalThis.fetch>().mockRejectedValueOnce(new Error("Lost reply"));
+  const reply = Promise.withResolvers<Response>();
+  const transport = vi.fn<typeof globalThis.fetch>().mockReturnValueOnce(reply.promise);
   vi.stubGlobal("fetch", transport);
   renderOwnTermination(forward);
 
   expect(screen.getByText(/outside the current recovery window/u)).toBeVisible();
   expect(screen.queryByRole("button", { name: "Forget expired request" })).toBeNull();
   await confirm("Start a new termination");
+  await waitFor(() => {
+    expect(transport).toHaveBeenCalledOnce();
+  });
+  const dialog = screen.getByRole("dialog");
+  const heading = within(dialog).getByRole("heading", {
+    name: "End my ClaimCore browser sessions",
+  });
+  expect(heading).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  expect(dialog).toBeVisible();
+
+  const firstRequest = JSON.parse(requestText(transport.mock.calls[0]?.[1]?.body)) as Record<
+    string,
+    unknown
+  >;
+  const newer = firstRequest["input:operationId"];
+  expect(typeof newer).toBe("string");
+  expect(newer).not.toBe(attempt.id);
+  reply.reject(new Error("Lost reply"));
   await screen.findByText(/Repeat it using the same request ID/u);
-  expect(currentAttempts()).toMatchObject([attempt, { target: "self" }]);
+  expect(heading).toHaveFocus();
+  expect(currentAttempts()).toMatchObject([attempt, { target: "self", id: newer }]);
 
   // The earlier ID is still selectable after rollback even while the newer request is unresolved.
   freshContext();
   await userEvent.keyboard("{Escape}");
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   transport.mockResolvedValueOnce(response({ kind: "SUCCEEDED", self: true, document }));
   const earlier = screen.getByText(attempt.id).closest("li")!;
   await userEvent.click(
@@ -549,7 +573,7 @@ it("keeps the earlier same-target identity after a forward read and a lost trans
   );
   await userEvent.click(screen.getByRole("dialog").querySelector("footer button")!);
   await screen.findByText("ClaimCore browser sessions ended.");
-  expect(currentAttempts()).toMatchObject([{ target: "self" }]);
+  expect(currentAttempts()).toMatchObject([{ target: "self", id: newer }]);
   expect(currentAttempts()).not.toContainEqual(attempt);
   expect(screen.queryByText(/outside the current recovery window/u)).toBeNull();
   expect(transport).toHaveBeenCalledTimes(2);
