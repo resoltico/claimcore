@@ -7,7 +7,7 @@ import { login } from "./session-helpers";
 test.use({ storageState: { cookies: [], origins: [] }, trace: "off" });
 
 const holdAutomaticSignIn = async (page: Page, baseURL: string) => {
-  const origin = new URL(baseURL).origin;
+  const { origin } = new URL(baseURL);
   const pending = Promise.withResolvers<void>();
   const disposition = Promise.withResolvers<"continue" | "abort">();
   const completed = Promise.withResolvers<void>();

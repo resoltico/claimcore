@@ -13,7 +13,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import {
-  errors,
+  errors as playwrightErrors,
   expect,
   test,
   type Browser,
@@ -435,6 +435,26 @@ const applicationAddress = (page: Page): URL => {
   const configured = new URL(base);
   return configured.origin === start.origin ? start : configured;
 };
+const waitForLoginView = async (page: Page, visible: Locator): Promise<void> => {
+  const diagnosticBudget = 500;
+  try {
+    await visible.waitFor({ timeout: loginNavigationTimeout - diagnosticBudget });
+  } catch (cause) {
+    if (!(cause instanceof playwrightErrors.TimeoutError)) {
+      throw cause;
+    }
+    const main = await page
+      .locator("main")
+      .first()
+      .getAttribute("class", { timeout: diagnosticBudget })
+      .catch(() => null);
+    const kind =
+      main
+        ?.split(/\s+/u)
+        .find((value) => ["loading", "login-shell", "app-shell"].includes(value)) ?? "other";
+    throw new Error(`E2E_LOGIN_VIEW_${kind.toUpperCase().replace(/-/gu, "_")}`, { cause });
+  }
+};
 export const login = async (
   page: Page,
   workspaceHeading: string | null = "Cases",
@@ -458,24 +478,7 @@ export const login = async (
     .or(page.locator(".login-card h1, #sign-in-incomplete"))
     .filter({ visible: true })
     .first();
-  const diagnosticBudget = 500;
-  try {
-    await visible.waitFor({ timeout: loginNavigationTimeout - diagnosticBudget });
-  } catch (cause) {
-    if (!(cause instanceof errors.TimeoutError)) {
-      throw cause;
-    }
-    const main = await page
-      .locator("main")
-      .first()
-      .getAttribute("class", { timeout: diagnosticBudget })
-      .catch(() => null);
-    const kind =
-      main
-        ?.split(/\s+/u)
-        .find((value) => ["loading", "login-shell", "app-shell"].includes(value)) ?? "other";
-    throw new Error(`E2E_LOGIN_VIEW_${kind.toUpperCase().replace(/-/gu, "_")}`, { cause });
-  }
+  await waitForLoginView(page, visible);
   if (await authenticated.isVisible()) {
     await progress("login-auth");
     await progress("login-ready");
