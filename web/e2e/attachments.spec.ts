@@ -45,6 +45,24 @@ const viewerPath = "/attachment-preview/viewer";
 const pdfName = "coloured-pages.pdf";
 const documentPanel = (page: Page) =>
   page.getByRole("region", { name: "Attachments", exact: true });
+const addListedAttachment = async (
+  page: Page,
+  panel: Locator,
+  name: string,
+  mimeType: string,
+  buffer: Buffer,
+) => {
+  await expect(panel.getByRole("button", { name: "Choose a file", exact: true })).toBeEnabled();
+  const listed = panel.locator(".data-table tbody").filter({
+    has: page.getByText(name, { exact: true }),
+  });
+  const expectedCount = (await listed.count()) + 1;
+  await panel.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer });
+  const { operationId } = await confirm(page, "/api/attachment.upload");
+  await expect(listed).toHaveCount(expectedCount);
+  return operationId;
+};
+
 const previewDocument = async (row: Locator) => {
   const preview = row.getByRole("button", { name: "Try preview", exact: true });
   await expect(preview).toBeEnabled();
@@ -1214,11 +1232,9 @@ test("same-name attachments require visible IDs and distinct actions at desktop 
       digest: "5e0cc84ef3452a965bc454ba3d186d277290b3dd7eae5ad043a7217687b7c51e",
     },
   ];
-  const pick = panel.locator('input[type="file"]');
   const ids: string[] = [];
   for (const { bytes } of files) {
-    await pick.setInputFiles({ name: "collision.png", mimeType: "image/png", buffer: bytes });
-    ids.push((await confirm(page, "/api/attachment.upload")).operationId);
+    ids.push(await addListedAttachment(page, panel, "collision.png", "image/png", bytes));
   }
   const rows = ids.map((id) => panel.locator(".data-table tbody").filter({ hasText: id }));
   expect(files[0]!.bytes.length).toBe(files[1]!.bytes.length);
@@ -1963,17 +1979,20 @@ test("rejects a valid control moved to the wrong same-name row", async ({ page }
   await openAuthenticated(page);
   await openCase(page, `ATTACH-ROW-SWAP-${randomUUID().slice(0, 8)}`);
   const panel = documentPanel(page);
-  const input = panel.locator('input[type="file"]');
-  const add = async (data: string) => {
-    await input.setInputFiles({
-      name: "same.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(data),
-    });
-    return (await confirm(page, "/api/attachment.upload")).operationId;
-  };
-  const first = await add("aaa");
-  const second = await add("bbb");
+  const first = await addListedAttachment(
+    page,
+    panel,
+    "same.txt",
+    "text/plain",
+    Buffer.from("aaa"),
+  );
+  const second = await addListedAttachment(
+    page,
+    panel,
+    "same.txt",
+    "text/plain",
+    Buffer.from("bbb"),
+  );
   const firstRow = panel.locator(".data-table tbody").filter({ hasText: first });
   await expect(firstRow.getByRole("button", { name: /Download/u })).toBeVisible();
   let sends = 0;
@@ -2123,10 +2142,8 @@ test("rejects an attachment list without a primary filename at compact width", a
   const name = "same.txt";
   const files = [Buffer.from("abc"), Buffer.from("def")];
   const ids: string[] = [];
-  const pick = panel.locator('input[type="file"]');
   for (const buffer of files) {
-    await pick.setInputFiles({ name, mimeType: "text/plain", buffer });
-    ids.push((await confirm(page, "/api/attachment.upload")).operationId);
+    ids.push(await addListedAttachment(page, panel, name, "text/plain", buffer));
   }
 
   const rows = ids.map((id) => panel.locator(".data-table tbody").filter({ hasText: id }));
