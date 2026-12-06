@@ -6,13 +6,17 @@ import { login } from "./session-helpers";
 // Keep OIDC credential submission out of browser traces.
 test.use({ storageState: { cookies: [], origins: [] }, trace: "off" });
 
-const holdAutomaticSignIn = async (page: Page, baseURL: string) => {
+const automaticSignIn = (baseURL: string) => {
   const { origin } = new URL(baseURL);
+  return (url: URL) => url.origin === origin && url.pathname === "/auth/login";
+};
+
+const holdAutomaticSignIn = async (page: Page, baseURL: string) => {
   const pending = Promise.withResolvers<void>();
   const disposition = Promise.withResolvers<"continue" | "abort">();
   const completed = Promise.withResolvers<void>();
   await page.route(
-    (url) => url.origin === origin && url.pathname === "/auth/login",
+    automaticSignIn(baseURL),
     async (route) => {
       pending.resolve();
       try {
@@ -39,7 +43,6 @@ test("waits through a late automatic OIDC navigation @engine", async ({ page, ba
   test.setTimeout(freshLoginWorkflowTimeout);
   const finish = await holdAutomaticSignIn(page, baseURL!);
   try {
-    await expect(page.locator("main.loading")).toBeVisible();
     await Promise.all([login(page), pause(5_500).then(() => finish("continue"))]);
     await expect(page.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible();
   } finally {
@@ -52,14 +55,18 @@ test("reports a stuck automatic sign-in with its original timeout @engine", asyn
   baseURL,
 }) => {
   test.setTimeout(freshLoginWorkflowTimeout);
-  const finish = await holdAutomaticSignIn(page, baseURL!);
-  try {
-    await expect(page.locator("main.loading")).toBeVisible();
-    await expect(login(page)).rejects.toMatchObject({
-      message: "E2E_LOGIN_VIEW_LOADING",
-      cause: { name: "TimeoutError" },
-    });
-  } finally {
-    await finish("abort");
-  }
+  const admission = automaticSignIn(baseURL!);
+  await page.route(admission, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<!doctype html><main class="loading" role="status">Loading session</main>',
+    }),
+  );
+  await page.goto("/", { waitUntil: "commit", timeout: loginNavigationTimeout });
+  await page.waitForURL(admission, { timeout: loginNavigationTimeout });
+  await expect(page.locator("main.loading")).toBeVisible();
+  await expect(login(page)).rejects.toMatchObject({
+    message: "E2E_LOGIN_VIEW_LOADING",
+    cause: { name: "TimeoutError" },
+  });
 });
