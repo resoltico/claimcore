@@ -12,11 +12,14 @@ import {
   type Request,
 } from "./fixtures";
 import type { ResponseFor } from "@contracts/client";
+import { operationId as mintOperationId } from "../src/operation/operationId";
+import { casePath } from "../src/routing/routes";
 import { openCase } from "./case-workflow";
 import { bluePage, filledWidgetPdf, redPage, syntheticPdf } from "./attachment-pdf-fixtures";
 import {
   confirmAttachmentChange as confirm,
   downloadAttachment as download,
+  holdAttachmentTransferResponse,
   uploadAttachment as upload,
 } from "./attachment-workflow";
 import { noHorizontalOverflow } from "./layout-support";
@@ -45,6 +48,47 @@ const viewerPath = "/attachment-preview/viewer";
 const pdfName = "coloured-pages.pdf";
 const documentPanel = (page: Page) =>
   page.getByRole("region", { name: "Attachments", exact: true });
+
+const attachmentInFreshDisplay = async (
+  page: Page,
+  marker: string,
+  name: string,
+  bytes: Buffer,
+) => {
+  await openAuthenticated(page);
+  const caseId = mintOperationId();
+  const opened = await workRequest(page, "operation.execute", {
+    operationId: caseId,
+    task: "case.open",
+    binding: { kind: "CASE", expectedRevision: 0 },
+    inputs: { "field:incidentDescription": marker },
+  });
+  expect(opened.outcome.kind).toBe("ACCEPTED");
+  await page.goto(casePath(caseId));
+  const { row } = await upload(page, documentPanel(page), name, name, "application/pdf", bytes);
+  // Give the keyboard assertions their own admitted case view after the unrelated upload setup.
+  await page.reload();
+  await expect(row).toBeVisible();
+  return row;
+};
+const addListedAttachment = async (
+  page: Page,
+  panel: Locator,
+  name: string,
+  mimeType: string,
+  buffer: Buffer,
+) => {
+  await expect(panel.getByRole("button", { name: "Choose a file", exact: true })).toBeEnabled();
+  const listed = panel.locator(".data-table tbody").filter({
+    has: page.getByText(name, { exact: true }),
+  });
+  const expectedCount = (await listed.count()) + 1;
+  await panel.locator('input[type="file"]').setInputFiles({ name, mimeType, buffer });
+  const { operationId } = await confirm(page, "/api/attachment.upload");
+  await expect(listed).toHaveCount(expectedCount);
+  return operationId;
+};
+
 const previewDocument = async (row: Locator) => {
   const preview = row.getByRole("button", { name: "Try preview", exact: true });
   await expect(preview).toBeEnabled();
@@ -725,56 +769,44 @@ test("a delayed PDF preview preserves deliberately moved keyboard focus @engine"
 for (const transfer of ["preview", "download"] as const) {
   test(`keyboard focus survives a held attachment ${transfer} @engine`, async ({ page }) => {
     test.setTimeout(90_000);
-    await openAuthenticated(page);
-    await openCase(page, `ATTACH-TRANSFER-FOCUS-${randomUUID().slice(0, 8)}`);
     const name = "unrenderable-preview.pdf";
     const bytes = Buffer.from("%PDF-1.7\n");
     const panel = documentPanel(page);
-    const { row } = await upload(page, panel, name, name, "application/pdf", bytes);
+    const row = await attachmentInFreshDisplay(
+      page,
+      `ATTACH-TRANSFER-FOCUS-${randomUUID().slice(0, 8)}`,
+      name,
+      bytes,
+    );
     const trigger = row.getByRole("button", {
       name: transfer === "preview" ? "Try preview" : "Download",
       exact: true,
     });
     const path = `/api/attachment.${transfer}`;
-    const held = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    await page.route(
-      `**${path}`,
-      async (route) => {
-        const response = await route.fetch({ maxRedirects: 0 });
-        held.resolve();
-        await release.promise;
-        await route.fulfill({ response });
-      },
-      { times: 1 },
-    );
+    const { isTransfer, heldStatus, release } = await holdAttachmentTransferResponse(page, path);
 
     const delivery = transfer === "download" ? page.waitForEvent("download") : null;
     await trigger.focus();
     try {
       await page.keyboard.press("Enter");
-      await held.promise;
+      expect(await heldStatus).toBe(200);
       await expect(trigger).toBeFocused();
       await expect(trigger).toHaveAttribute("aria-disabled", "true");
       await expect(trigger).not.toHaveAttribute("disabled");
       await expect(trigger).toHaveCSS("cursor", "not-allowed");
-      const repeated = page
-        .waitForRequest((request) => new URL(request.url()).pathname === path, {
-          timeout: 750,
-        })
-        .then(
-          () => true,
-          (error: unknown) => {
-            if (error instanceof errors.TimeoutError) {
-              return false;
-            }
-            throw error;
-          },
-        );
+      const repeated = page.waitForRequest(isTransfer, { timeout: 750 }).then(
+        () => true,
+        (error: unknown) => {
+          if (error instanceof errors.TimeoutError) {
+            return false;
+          }
+          throw error;
+        },
+      );
       await page.keyboard.press("Enter");
       expect(await repeated).toBe(false);
     } finally {
-      release.resolve();
+      release();
     }
 
     if (delivery === null) {
@@ -800,15 +832,11 @@ for (const [transfer, key] of [
     page,
   }) => {
     test.setTimeout(90_000);
-    await openAuthenticated(page);
-    await openCase(page, `ATTACH-SETTLEMENT-${randomUUID().slice(0, 8)}`);
     const bytes = syntheticPdf([redPage]);
-    const { row } = await upload(
+    const row = await attachmentInFreshDisplay(
       page,
-      documentPanel(page),
+      `ATTACH-SETTLEMENT-${randomUUID().slice(0, 8)}`,
       pdfName,
-      pdfName,
-      "application/pdf",
       bytes,
     );
     const trigger = row.getByRole("button", {
@@ -819,36 +847,24 @@ for (const [transfer, key] of [
     const frame = row.locator("iframe");
     const status = row.getByRole("status");
     const path = `/api/attachment.${transfer}`;
-    const isTransfer = (request: Request) => new URL(request.url()).pathname === path;
+    const { isTransfer, heldStatus, release } = await holdAttachmentTransferResponse(page, path);
     let requests = 0;
     page.on("request", (request) => {
       if (isTransfer(request)) {
         requests++;
       }
     });
-    const held = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    await page.route(
-      `**${path}`,
-      async (route) => {
-        const response = await route.fetch({ maxRedirects: 0 });
-        held.resolve();
-        await release.promise;
-        await route.fulfill({ response });
-      },
-      { times: 1 },
-    );
 
     const delivery = transfer === "download" ? page.waitForEvent("download") : null;
     await trigger.focus();
     await page.keyboard.press("Enter");
     try {
-      await held.promise;
+      expect(await heldStatus).toBe(200);
       await expect(trigger).toHaveAttribute("aria-disabled", "true");
       await expect(trigger).toBeFocused();
       await page.keyboard.down(key);
     } finally {
-      release.resolve();
+      release();
     }
     try {
       if (delivery === null) {
@@ -856,6 +872,7 @@ for (const [transfer, key] of [
         await expect(close).toBeFocused();
       } else {
         const downloaded = await delivery;
+        expect(downloaded.suggestedFilename()).toBe(pdfName);
         expect(await readFile(await downloaded.path())).toEqual(bytes);
         await expect(trigger).toBeEnabled();
       }
@@ -890,11 +907,67 @@ for (const [transfer, key] of [
     if (nextDownload === null) {
       await expect(status).toHaveText("Page 1 of 1");
     } else {
-      await nextDownload;
+      const downloaded = await nextDownload;
+      expect(downloaded.suggestedFilename()).toBe(pdfName);
+      expect(await readFile(await downloaded.path())).toEqual(bytes);
     }
     expect(requests).toBe(2);
   });
 }
+
+test("private display expiry drops a held preview and a fresh admission restores it @engine", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.clock.install();
+  const name = `private-preview-${randomUUID().slice(0, 8)}.pdf`;
+  const row = await attachmentInFreshDisplay(
+    page,
+    "Private preview",
+    name,
+    syntheticPdf([redPage]),
+  );
+  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const frame = page.locator(`.case-workspace iframe[src="${viewerPath}"]`);
+  const { isTransfer, heldStatus, release, aborted } = await holdAttachmentTransferResponse(
+    page,
+    "/api/attachment.preview",
+  );
+  const freshCaseRequested = Promise.withResolvers<void>();
+  const admitFreshCase = Promise.withResolvers<void>();
+  const path = "**/api/case.get";
+  try {
+    await preview.click();
+    expect(await heldStatus).toBe(200);
+    await expect(preview).toHaveAttribute("aria-disabled", "true");
+    await expect(frame).toHaveCount(0);
+    await page.route(path, async (route) => {
+      freshCaseRequested.resolve();
+      await admitFreshCase.promise;
+      await route.continue();
+    });
+
+    await page.clock.fastForward(16_000);
+    await freshCaseRequested.promise;
+    await aborted;
+    await expect(page.locator("body")).not.toContainText(name);
+    await expect(frame).toHaveCount(0);
+    release();
+
+    admitFreshCase.resolve();
+    await expect(preview).toBeEnabled();
+    await expect(frame).toHaveCount(0);
+    const freshPreview = page.waitForResponse((response) => isTransfer(response.request()));
+    await preview.click();
+    expect((await freshPreview).status()).toBe(200);
+    await expect(frame).toHaveCount(1);
+    await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
+  } finally {
+    release();
+    admitFreshCase.resolve();
+    await page.unroute(path);
+  }
+});
 
 for (const { focusOutside, pointerTarget, gesture } of [
   { focusOutside: false, pointerTarget: null, gesture: "keyboard" },
@@ -1214,11 +1287,9 @@ test("same-name attachments require visible IDs and distinct actions at desktop 
       digest: "5e0cc84ef3452a965bc454ba3d186d277290b3dd7eae5ad043a7217687b7c51e",
     },
   ];
-  const pick = panel.locator('input[type="file"]');
   const ids: string[] = [];
   for (const { bytes } of files) {
-    await pick.setInputFiles({ name: "collision.png", mimeType: "image/png", buffer: bytes });
-    ids.push((await confirm(page, "/api/attachment.upload")).operationId);
+    ids.push(await addListedAttachment(page, panel, "collision.png", "image/png", bytes));
   }
   const rows = ids.map((id) => panel.locator(".data-table tbody").filter({ hasText: id }));
   expect(files[0]!.bytes.length).toBe(files[1]!.bytes.length);
@@ -1732,37 +1803,48 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
   await pick.setInputFiles(input);
 
   await page.evaluate(() => {
-    const original = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete");
-    if (original?.set === undefined || original.get === undefined) {
-      throw new Error("IndexedDB completion setter is unavailable.");
+    const descriptor = Object.getOwnPropertyDescriptor(IDBObjectStore.prototype, "add");
+    const originalAdd = descriptor?.value as IDBObjectStore["add"] | undefined;
+    if (originalAdd === undefined) {
+      throw new Error("IndexedDB insertion is unavailable.");
     }
-    Object.defineProperty(IDBTransaction.prototype, "oncomplete", {
-      configurable: true,
-      get(this: IDBTransaction) {
-        return original.get!.call(this) as IDBTransaction["oncomplete"];
-      },
-      set(this: IDBTransaction, handler: IDBTransaction["oncomplete"]) {
-        if (this.mode === "readwrite" && this.objectStoreNames.contains("attempts")) {
-          Object.defineProperty(IDBTransaction.prototype, "oncomplete", original);
-          this.addEventListener(
-            "complete",
-            (event) => {
-              document.documentElement.dataset["uploadJournal"] = "held";
-              document.addEventListener(
-                "release-upload-journal",
-                () => {
-                  handler?.call(this, event);
-                },
-                { once: true },
-              );
-            },
-            { once: true },
-          );
-        } else {
-          original.set!.call(this, handler);
-        }
-      },
-    });
+
+    IDBObjectStore.prototype.add = function add(
+      this: IDBObjectStore,
+      record: unknown,
+      key?: IDBValidKey,
+    ) {
+      const request = originalAdd.call(this, record, key);
+      if (
+        this.name !== "attempts" ||
+        typeof record !== "object" ||
+        record === null ||
+        !("act" in record) ||
+        record.act !== "attachment.add"
+      ) {
+        return request;
+      }
+
+      IDBObjectStore.prototype.add = originalAdd;
+      const { transaction } = this;
+      const complete = transaction.oncomplete;
+      if (complete === null) {
+        throw new Error("The upload journal transaction has no completion handler.");
+      }
+      transaction.oncomplete = (event) => {
+        document.documentElement.dataset["uploadJournal"] = "held";
+        document.addEventListener(
+          "release-upload-journal",
+          () => {
+            complete.call(transaction, event);
+          },
+          {
+            once: true,
+          },
+        );
+      };
+      return request;
+    };
   });
 
   let sends = 0;
@@ -1778,6 +1860,7 @@ test("cancel while the upload journal publishes prevents dispatch and allows a s
   expect(journal).toHaveLength(1);
   const unsent = journal[0]!;
   expect(unsent["act"]).toBe("attachment.add");
+  expect(sends).toBe(0);
   const cancel = dialog.getByRole("button", { name: "Cancel transfer" });
   await cancel.focus();
   await page.keyboard.press("Enter");
@@ -1963,17 +2046,20 @@ test("rejects a valid control moved to the wrong same-name row", async ({ page }
   await openAuthenticated(page);
   await openCase(page, `ATTACH-ROW-SWAP-${randomUUID().slice(0, 8)}`);
   const panel = documentPanel(page);
-  const input = panel.locator('input[type="file"]');
-  const add = async (data: string) => {
-    await input.setInputFiles({
-      name: "same.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(data),
-    });
-    return (await confirm(page, "/api/attachment.upload")).operationId;
-  };
-  const first = await add("aaa");
-  const second = await add("bbb");
+  const first = await addListedAttachment(
+    page,
+    panel,
+    "same.txt",
+    "text/plain",
+    Buffer.from("aaa"),
+  );
+  const second = await addListedAttachment(
+    page,
+    panel,
+    "same.txt",
+    "text/plain",
+    Buffer.from("bbb"),
+  );
   const firstRow = panel.locator(".data-table tbody").filter({ hasText: first });
   await expect(firstRow.getByRole("button", { name: /Download/u })).toBeVisible();
   let sends = 0;
@@ -2123,10 +2209,8 @@ test("rejects an attachment list without a primary filename at compact width", a
   const name = "same.txt";
   const files = [Buffer.from("abc"), Buffer.from("def")];
   const ids: string[] = [];
-  const pick = panel.locator('input[type="file"]');
   for (const buffer of files) {
-    await pick.setInputFiles({ name, mimeType: "text/plain", buffer });
-    ids.push((await confirm(page, "/api/attachment.upload")).operationId);
+    ids.push(await addListedAttachment(page, panel, name, "text/plain", buffer));
   }
 
   const rows = ids.map((id) => panel.locator(".data-table tbody").filter({ hasText: id }));

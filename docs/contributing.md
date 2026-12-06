@@ -256,6 +256,10 @@ locale-data variants, including the wide Korean day periods `오전` and `오후
 `AM` and `PM` supplied by different ICU data sets. The pinned Alpine SDK image supplies full ICU
 data. Preserve production formatting and retain wrong-locale and wrong-date negative controls.
 
+The [integer plural fixture](../tests/fixtures/integer-plurals.json) records Node ICU cardinal
+categories for all nine languages. The core and browser tests both read these independent values.
+The sample covers 0–204, multiples of 9,973 through 1,994,600 and boundaries near one and two million.
+
 Each native platform publishes and runs the CLI apphost offline and qualifies its dependency closure, notices and source archive. Complete
 published service/client integration runs on Linux x64.
 Web license checks and packaged notices use the production packages selected by pinned npm.

@@ -24,6 +24,22 @@ module internal ViewText =
         let text = TextDescriptorValue.renderIn timeZone rendering
         let sections = TextDescriptorValue.sectionsIn timeZone rendering
         let label = ReplyTextFormat.label rendering
+        let format = MessageCatalogs.render rendering.Language
+
+        let countText kind count =
+            let category = PluralCategory.select rendering.Language count
+            let key = ListCounts.sectionMessages[kind][category]
+            format key (Map.ofList [ "count", ReplyTextFormat.number rendering count ])
+
+        let groupHeading (group: RegionRowGroup) =
+            let count =
+                match group.CountKind with
+                | Some kind -> countText kind group.Count
+                | None -> ReplyTextFormat.number rendering group.Count
+
+            format
+                "label.rowGroupWithCount"
+                (Map.ofList [ "group", text group.Title; "count", count ])
 
         let detailLines =
             function
@@ -51,8 +67,8 @@ module internal ViewText =
                     column.Joins |> Option.map (fun anchor -> column.Key, anchor))
                 |> Map.ofList
 
-            let header, render =
-                TextTable.pageIn
+            let widths, header, render =
+                TextTable.planIn
                     timeZone
                     rendering
                     options
@@ -62,18 +78,26 @@ module internal ViewText =
 
             let rows values =
                 values
-                |> List.collect (fun row -> render [ row.Values ] @ detailLines row.Detail)
+                |> List.mapi (fun index row ->
+                    let lines = render row.Values @ detailLines row.Detail
+
+                    if header = "" && index > 0 then "" :: lines else lines)
+                |> List.concat
 
             (if table.Meter.IsSome then sections table.Sections else [])
             @ (table.Meter
                |> Option.map (fun meter -> message rendering meter.Description)
                |> Option.toList)
-            @ (if showTableHeader position header && header <> "" then
+            @ (if showTableHeader position (widths, header) && header <> "" then
                    [ header ]
                else
                    [])
             @ (if table.Groups.IsEmpty then
-                   rows table.Rows
+                   (if header = "" && not includeHeader && not table.Rows.IsEmpty then
+                        [ "" ]
+                    else
+                        [])
+                   @ rows table.Rows
                else
                    table.Groups
                    |> List.collect (fun group ->
@@ -82,7 +106,8 @@ module internal ViewText =
                            |> List.map (fun key ->
                                table.Rows |> List.find (fun row -> row.Key = key))
 
-                       [ text group.Title + ": " + text (PresentedValue.Count group.Count) ]
+                       [ groupHeading group ]
+                       @ (if header = "" then [ "" ] else [])
                        @ rows selected))
             @ (if table.Meter.IsNone then sections table.Sections else [])
 
@@ -99,6 +124,15 @@ module internal ViewText =
                             |> not
                         | _ -> true)
                     |> Option.map label
+                    |> Option.toList
+                else
+                    []
+
+            let count =
+                if includeHeader then
+                    region.Count
+                    |> Option.filter (fun value -> value.Quantity > 0L)
+                    |> Option.map (fun value -> countText value.CountKind value.Quantity)
                     |> Option.toList
                 else
                     []
@@ -186,11 +220,11 @@ module internal ViewText =
 
             if body.IsEmpty then
                 if includeHeader && showEmpty then
-                    region.EmptyId |> Option.map label |> Option.toList
+                    count @ (region.EmptyId |> Option.map label |> Option.toList)
                 else
                     []
             else
-                heading @ body
+                heading @ count @ body
 
         screen.Regions
         |> List.indexed

@@ -832,7 +832,18 @@ let tests =
                      |> HumanDocumentCodecs.document.Read "$")
                     "A grouped HUMAN report admits more currency rows than cases"
 
-                for language in [ "en"; "ar"; "de"; "es"; "ja"; "ko"; "lv"; "zh-Hans"; "zh-Hant" ] do
+                for language, expected in
+                    [
+                        "en", "2026-11 · 1 case"
+                        "ar", "2026-11، ملف واحد (1)"
+                        "de", "2026-11 · 1 Fall"
+                        "es", "2026-11 · 1 expediente"
+                        "ja", "2026-11 · 案件 1 件"
+                        "ko", "2026-11 · 청구 건 1건"
+                        "lv", "2026-11 · 1 lieta"
+                        "zh-Hans", "2026-11 · 1 件案件"
+                        "zh-Hant", "2026-11 · 1 件案件"
+                    ] do
                     let rendering = RenderingContext.create language "en-GB" |> Option.get
 
                     let headings =
@@ -843,7 +854,7 @@ let tests =
 
                     Expect.equal
                         headings
-                        [ "2026-11: 1" ]
+                        [ expected ]
                         $"The CLI displays one group count in {language}"
 
                 let authored =

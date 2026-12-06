@@ -687,3 +687,51 @@ test("keeps report search focused after submitting or clearing a query @engine",
   await report.getByRole("search").getByRole("button", { name: "Clear filters" }).click();
   await verify(null);
 });
+
+test("labels the first column within every stacked report group @engine", async ({ page }) => {
+  const access = await owner(page);
+  const marker = `GROUP-HEADING-${randomUUID().slice(0, 8)}`;
+  for (const [month, currency] of [
+    ["2012-02", "EUR"],
+    ["2012-02", "USD"],
+    ["2012-03", "EUR"],
+  ] as const) {
+    await execute(page, access, {
+      operationId: operationId(),
+      task: "case.open",
+      binding: { kind: "CASE", expectedRevision: 0 },
+      inputs: {
+        "field:policyNumber": marker,
+        "field:receivedDate": `${month}-01`,
+        "field:claimedAmount": "42",
+        "field:claimedCurrency": currency,
+      },
+    });
+  }
+
+  for (const width of [1280, 375, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/cases/report?q=${marker}&groupBy=RECEIVED_MONTH`);
+    const table = page.getByRole("region", { name: "Case report" }).locator("table");
+    const headings = table.locator('th[scope="rowgroup"]');
+    await expect(headings).toHaveText(["2012-02 · 2 cases", "2012-03 · 1 case"]);
+    const labels = table.locator(".table-group-column-label-row");
+    await expect(labels).toHaveCount(2);
+    await expect(labels).toHaveText(["Currency", "Currency"]);
+    if (width < 1600) {
+      await expect(table.locator("thead")).toHaveCSS("position", "absolute");
+      for (const label of await labels.all()) {
+        await expect(label).toBeVisible();
+        await expect(label.locator("..").locator("tr").nth(1)).toHaveClass(
+          /table-group-column-label-row/u,
+        );
+        await expect(label).toHaveAttribute("aria-hidden", "true");
+      }
+    } else {
+      await expect(table.locator("thead")).toHaveCSS("position", "static");
+      for (const label of await labels.all()) {
+        await expect(label).toBeHidden();
+      }
+    }
+  }
+});

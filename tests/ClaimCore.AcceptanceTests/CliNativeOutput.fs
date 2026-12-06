@@ -9,6 +9,7 @@ open System.IO
 open System.Text
 open System.Text.Json
 open System.Text.Json.Nodes
+open System.Text.RegularExpressions
 open Expecto
 open ClaimCore.Domain
 open ClaimCore.Wire
@@ -343,7 +344,7 @@ let private humanActorData (fixture: PublishedFixture.Fixture) =
     let records = recordText.Split '\n'
 
     Expect.isTrue
-        (records |> Array.pairwise |> Array.exists ((=) ("Name", "Safety")))
+        (records |> Array.pairwise |> Array.exists ((=) ("Name", "  Safety")))
         "A narrow record gives the exact authored name under its label"
 
     // Generic rendering consumes the supplied HUMAN screen, not principal facts from DATA.
@@ -505,6 +506,120 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
     let absent (text: string) (value: string) =
         not (text.Contains(value, StringComparison.Ordinal))
 
+    let reportLabels =
+        [
+            "Currency"
+            "Claimed amount"
+            "Cases with a claimed amount"
+            "Payable amount"
+            "Cases with a payable amount"
+            "Net paid"
+            "Cases with payments"
+        ]
+
+    let caseLabels =
+        [
+            "Case reference"
+            "Case state"
+            "Claimants"
+            "Policy number and insurer claim reference"
+            "Claimed amount"
+            "Responsible person"
+        ]
+
+    // A compact header can wrap inside a label word, so consume each fragment at its
+    // original position. A space can disappear only where a line break replaces it.
+    let completeLabel (expected: string) chunks =
+        let rec consume offset =
+            function
+            | [] -> offset = expected.Length
+            | chunk :: rest ->
+                let start =
+                    if offset < expected.Length && expected[offset] = ' ' then
+                        offset + 1
+                    else
+                        offset
+
+                expected
+                    .AsSpan(start)
+                    .StartsWith((chunk: string).AsSpan(), StringComparison.Ordinal)
+                && consume (start + chunk.Length) rest
+
+        consume 0 chunks
+
+    // In this English ASCII fixture the first header line identifies each column's
+    // positions. Reconstruct the ordered labels independently of the table planner.
+    let displayedLabels (expected: string list) (firstRow: string) (text: string) =
+        let lines = text.Split '\n' |> Array.map _.TrimEnd()
+
+        match
+            lines
+            |> Array.tryFindIndex (fun line ->
+                line.StartsWith(expected.Head, StringComparison.Ordinal))
+        with
+        | None -> false, []
+        | Some index when lines[index] = expected.Head ->
+            false, (lines |> Array.filter (fun line -> List.contains line expected) |> Array.toList)
+        | Some index ->
+            let header = lines[index]
+            let compact = header.Contains '|'
+
+            let boundaries =
+                Regex.Matches(header, if compact then @"\|" else @" {2,}(?=\S)") |> Seq.toList
+
+            let starts = 0 :: List.map (fun (gap: Match) -> gap.Index + gap.Length) boundaries
+            let ends = (boundaries |> List.map _.Index) @ [ Int32.MaxValue ]
+
+            let headingLines =
+                lines[index..]
+                |> Array.takeWhile (fun line ->
+                    not (line.StartsWith(firstRow, StringComparison.Ordinal)))
+
+            let columns =
+                List.map2
+                    (fun left right ->
+                        headingLines
+                        |> Array.choose (fun line ->
+                            if left >= line.Length then
+                                None
+                            else
+                                let part = line[left .. min line.Length right - 1].Trim()
+                                if part = "" then None else Some part)
+                        |> Array.toList)
+                    starts
+                    ends
+
+            let actual =
+                if compact && columns.Length = expected.Length then
+                    List.map2
+                        (fun label chunks ->
+                            if completeLabel label chunks then
+                                label
+                            else
+                                String.concat " " chunks)
+                        expected
+                        columns
+                else
+                    List.map (String.concat " ") columns
+
+            true, actual
+
+    let reminderIn text =
+        if absent text reminder then
+            // The seeded row has ASCII cells and no literal pipe values. The continuation
+            // lines of its state cell can place the action's two words on separate lines.
+            text.Split '\n'
+            |> Array.skipWhile (fun line ->
+                not (line.StartsWith(nonNull reference, StringComparison.Ordinal)))
+            |> Array.takeWhile (fun line -> line.Contains '|')
+            |> Array.map (fun line ->
+                let fields = line.Split '|'
+                fields[1].Trim())
+            |> String.concat " "
+            |> fun state -> not (absent state reminder)
+        else
+            true
+
     let issues =
         [
             for width in [ "60"; "100"; "220"; "redirected" ] do
@@ -516,27 +631,29 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
                 let report = output "summary"
                 let cases = output "list"
 
-                for label in
-                    [
-                        "Currency"
-                        "Claimed amount"
-                        "Cases with a claimed amount"
-                        "Payable amount"
-                        "Cases with a payable amount"
-                        "Net paid"
-                        "Cases with payments"
-                    ] do
-                    if absent report label then
-                        $"Summary at {width} omits {label}."
+                let reportTable, labels = displayedLabels reportLabels "EUR" report
 
-                for value in
-                    [
-                        "Policy number and insurer claim reference"
-                        policy
-                        insurer
-                        reminder
-                        "19 Mar 2026"
-                    ] do
+                if reportTable <> (width <> "60") then
+                    $"Summary at {width} uses the wrong layout."
+
+                if labels <> reportLabels then
+                    $"Summary at {width} displays {labels} instead of the full set of labels."
+
+                let caseTable, labels = displayedLabels caseLabels (nonNull reference) cases
+
+                if caseTable <> (width <> "60") then
+                    $"Cases at {width} uses the wrong layout."
+
+                if labels <> caseLabels then
+                    $"Cases at {width} displays {labels} instead of the full set of labels."
+
+                if report.Contains '…' || cases.Contains '…' then
+                    $"Output at {width} contains a clipping ellipsis."
+
+                if not (reminderIn cases) then
+                    $"Cases at {width} omits {reminder}."
+
+                for value in [ policy; insurer; "19 Mar 2026" ] do
                     if absent cases value then
                         $"Cases at {width} omits {value}."
 

@@ -52,10 +52,9 @@ const Cell = ({ value, timeZone }: { value: Value; timeZone: string }) => {
   );
 };
 
-const linkedValue = (link: RowLink | undefined, value: Value, timeZone: string) => {
-  const cell = <Cell value={value} timeZone={timeZone} />;
-  return link === undefined ? (
-    cell
+const linkedValue = (link: RowLink | undefined, value: Value, content: ReactNode) =>
+  link === undefined ? (
+    content
   ) : (
     <a
       href={link.href}
@@ -68,10 +67,9 @@ const linkedValue = (link: RowLink | undefined, value: Value, timeZone: string) 
         followLink(event, link.follow);
       }}
     >
-      {cell}
+      {content}
     </a>
   );
-};
 
 const asChips = (value: Value) => {
   switch (value.kind) {
@@ -107,19 +105,20 @@ const JoinedCell = ({
       : [{ source, item, chips: asChips(item) }];
   });
   const baseChips = asChips(value);
-  const condense = baseChips !== null && link === undefined;
-  const separate = joined.filter(({ chips }) => !condense || chips === null);
+  const separate = joined.filter(({ chips }) => baseChips === null || chips === null);
+  const content =
+    baseChips === null ? (
+      <Cell value={value} timeZone={timeZone} />
+    ) : (
+      <ChipList
+        values={[...baseChips, ...joined.flatMap(({ chips }) => chips ?? [])]}
+        condensed={joined.some(({ chips }) => chips !== null)}
+      />
+    );
   return (
     <>
       <div className="data-table-value" data-kind={value.kind}>
-        {baseChips === null || link !== undefined ? (
-          linkedValue(link, value, timeZone)
-        ) : (
-          <ChipList
-            values={[...baseChips, ...joined.flatMap(({ chips }) => chips ?? [])]}
-            condensed={joined.some(({ chips }) => chips !== null)}
-          />
-        )}
+        {linkedValue(link, value, content)}
       </div>
       {separate.length > 0 && (
         <div className="data-table-joined">
@@ -188,7 +187,8 @@ const SecondaryCells = ({
         .filter(({ prominence }) => prominence === "SECONDARY")
         .map((column) => {
           const value = row.values[column.index];
-          return value === undefined || value.kind === "ABSENT" ? null : (
+          return value === undefined ||
+            (value.kind === "ABSENT" && column.joined.length === 0) ? null : (
             <div key={column.key} data-stacked-column={column.key}>
               <dt>{renderCatalogKey(p, column.labelId)}</dt>
               <dd>
@@ -344,7 +344,7 @@ const DataRow = ({
             key={column.key}
             data-column={column.key}
             data-prominence={column.prominence}
-            data-present={value.kind !== "ABSENT" || undefined}
+            data-present={value.kind !== "ABSENT" || column.joined.length > 0 || undefined}
             data-money={column.isMoney || undefined}
           >
             {column.prominence === "PRIMARY" ? (
@@ -452,21 +452,30 @@ const DataGrid = ({
       <RowSupplement columns={columnsCount} content={interaction.renderSupplement?.(row)} />
     </Fragment>
   );
+  const groups = view.groups ?? [];
+  const [firstColumn] = columns;
   const body =
-    (view.groups ?? []).length === 0 ? (
+    groups.length === 0 ? (
       <DataGridBody
         rows={view.rows}
         renderRow={renderRow}
         isolateRows={interaction.renderSupplement !== undefined}
       />
     ) : (
-      view.groups?.map((group) => (
+      groups.map((group) => (
         <tbody key={group.rowKeys[0]}>
           <tr className="table-group">
             <th scope="rowgroup" colSpan={columnsCount}>
               <RowGroupHeading group={group} timeZone={timeZone} />
             </th>
           </tr>
+          {firstColumn === undefined ? null : (
+            <tr className="table-group table-group-column-label-row" aria-hidden="true">
+              <td className="data-table-group-column-label" colSpan={columnsCount}>
+                {renderCatalogKey(p, firstColumn.labelId)}
+              </td>
+            </tr>
+          )}
           {group.rowKeys.flatMap((key) => {
             const row = rows.get(key);
             return row === undefined ? [] : [renderRow(row)];
@@ -477,6 +486,7 @@ const DataGrid = ({
   return (
     <div className="table-view data-table">
       <table
+        data-grouped={groups.length > 0 || undefined}
         {...(interaction.labelledBy === undefined
           ? { "aria-label": p.text("label.results") }
           : { "aria-labelledby": interaction.labelledBy })}

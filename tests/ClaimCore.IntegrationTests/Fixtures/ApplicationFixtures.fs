@@ -22,11 +22,7 @@ let owner =
     PrincipalKey.human "https://issuer.example/" "owner"
     |> Result.defaultWith (string >> failtest)
 
-let calendar =
-    { new IBusinessCalendar with
-        member _.TimeZoneId = "Etc/UTC"
-        member _.DateAt value = DateOnly.FromDateTime value.UtcDateTime
-    }
+let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
 let fixture () =
     task {

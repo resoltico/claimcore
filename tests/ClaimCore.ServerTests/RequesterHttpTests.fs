@@ -31,13 +31,7 @@ let private claimsReachContext () =
         let storage =
             HandlerStub.ScriptedStore(observed, None, reads = database.Fixture.Store)
 
-        let calendar =
-            { new IBusinessCalendar with
-                member _.TimeZoneId = "Etc/UTC"
-
-                member _.DateAt instant =
-                    DateOnly.FromDateTime instant.UtcDateTime
-            }
+        let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
         use host =
             new Host(
@@ -139,13 +133,7 @@ let private activeIssuer () =
                         System.Threading.Tasks.Task.FromResult(Ok()))
             )
 
-        let calendar =
-            { new IBusinessCalendar with
-                member _.TimeZoneId = "Etc/UTC"
-
-                member _.DateAt instant =
-                    DateOnly.FromDateTime instant.UtcDateTime
-            }
+        let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
         let service principal =
             Service.create "synthetic" installation storage calendar principal

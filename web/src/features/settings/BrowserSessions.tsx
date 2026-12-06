@@ -631,6 +631,7 @@ const TerminationDialog = ({
   meaningId: string;
 }) => {
   const p = usePresentation();
+  const heading = useRef<HTMLElement | null>(null);
   const { phase, busy, expired, ready, recovered, close, confirm } = model;
   const feedback = phase.kind === "answered" ? phase.feedback : null;
   const confirmation = confirmationFor(phase);
@@ -639,6 +640,8 @@ const TerminationDialog = ({
   const commit = () => {
     if (confirmation !== null) {
       guardedDeparture(() => {
+        // The confirmation button is disabled during dispatch. Keep keyboard focus in the dialog.
+        heading.current?.focus();
         void confirm(confirmation.attempt, confirmation.resume);
       });
     }
@@ -652,6 +655,9 @@ const TerminationDialog = ({
   return (
     <Dialog
       title={label}
+      headingRef={(element) => {
+        heading.current = element;
+      }}
       closeLabel={p.text("ui.close")}
       isOpen={dialogOpen(phase)}
       isDismissable={!busy}

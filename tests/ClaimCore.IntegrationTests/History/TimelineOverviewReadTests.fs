@@ -44,10 +44,7 @@ let private actor ids number name =
     }
 
 let private calendar =
-    { new IBusinessCalendar with
-        member _.TimeZoneId = "Etc/UTC"
-        member _.DateAt value = DateOnly.FromDateTime value.UtcDateTime
-    }
+    ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
 let private service (database: PostgresFixture.Database) (person: Actor) =
     Service.create

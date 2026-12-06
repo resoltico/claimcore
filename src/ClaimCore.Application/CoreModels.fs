@@ -32,6 +32,7 @@ type internal Verdict<'proceed> =
 
 type IBusinessCalendar =
     abstract TimeZoneId: string
+    abstract CivilTime: BusinessTime.Zone
     abstract DateAt: instant: DateTimeOffset -> DateOnly
 
 

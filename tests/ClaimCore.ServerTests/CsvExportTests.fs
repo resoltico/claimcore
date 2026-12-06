@@ -359,12 +359,7 @@ let tests =
 let private installation = Guid.Parse "10000000-0000-4000-8000-000000000001"
 
 let private calendar =
-    { new ClaimCore.Application.IBusinessCalendar with
-        member _.TimeZoneId = "Etc/UTC"
-
-        member _.DateAt instant =
-            DateOnly.FromDateTime instant.UtcDateTime
-    }
+    ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
 let private requestBody =
     Encoding.UTF8.GetBytes """{"query":"case.list","selection":{}}"""

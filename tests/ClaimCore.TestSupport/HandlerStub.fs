@@ -256,13 +256,7 @@ type Stub() =
                     Task.FromResult(Error StoreFailure.Unavailable)
             }
 
-        let calendar =
-            { new IBusinessCalendar with
-                member _.TimeZoneId = "Etc/UTC"
-
-                member _.DateAt instant =
-                    DateOnly.FromDateTime instant.UtcDateTime
-            }
+        let calendar = ClaimCore.Application.Storage.BusinessCalendar.resolve "Etc/UTC"
 
         Service.create BuildIdentity.current.Version operationId store calendar principal
 
