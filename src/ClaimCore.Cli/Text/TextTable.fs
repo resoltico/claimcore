@@ -170,24 +170,119 @@ module internal TextTable =
 
         first :: List.map (valueLine rendering render) separate
 
-    let private columnWidths budget minimums naturalWidths =
+    [<RequireQualifiedAccess>]
+    type private Objective =
+        | Lines
+        | Breaks
+
+    /// Chooses widths that render the page (header and rows) in the fewest lines. Each step
+    /// gives cells to the column whose next useful width removes the most lines per cell.
+    /// When no column removes a line, a step removes breaks between Han or kana graphemes;
+    /// otherwise it widens the column farthest from its natural width.
+    let private columnWidths budget minimums naturalWidths (columns: Line list list list) =
         let sizes = List.toArray minimums
         let natural = List.toArray naturalWidths
+        let columns = columns |> List.map List.toArray |> List.toArray
+        let rows = if columns.Length = 0 then 0 else columns[0].Length
+        let measured = Collections.Generic.Dictionary<struct (int * int), int array * int>()
+
+        let measure column size =
+            let key = struct (column, size)
+
+            match measured.TryGetValue key with
+            | true, result -> result
+            | _ ->
+                let wrapped = columns[column] |> Array.map (List.map (wrap size))
+                let heights = wrapped |> Array.map (List.sumBy List.length)
+
+                let breaks =
+                    wrapped
+                    |> Array.sumBy (
+                        List.sumBy (fun lines ->
+                            lines
+                            |> List.pairwise
+                            |> List.filter (fun (before, after) ->
+                                TerminalLineBreak.splitsEastAsian before after)
+                            |> List.length)
+                    )
+
+                measured[key] <- (heights, breaks)
+                heights, breaks
+
+        let evaluate (sizes: int array) =
+            let columnsMeasured = sizes |> Array.mapi measure
+            let mutable height = 0
+
+            for row in 0 .. rows - 1 do
+                height <-
+                    height
+                    + (columnsMeasured |> Array.map (fun (heights, _) -> heights[row]) |> Array.max)
+
+            height, columnsMeasured |> Array.sumBy snd
+
+        // The smallest wider size of one column that improves the objective.
+        let nextUseful spare (height, breaks) objective column =
+            let limit = min natural[column] (sizes[column] + spare)
+
+            seq { sizes[column] + 1 .. limit }
+            |> Seq.tryPick (fun size ->
+                let trial = Array.copy sizes
+                trial[column] <- size
+                let trialHeight, trialBreaks = evaluate trial
+
+                match objective with
+                | Objective.Lines when trialHeight < height ->
+                    Some(column, size, height - trialHeight, trialBreaks)
+                | Objective.Breaks when trialHeight <= height && trialBreaks < breaks ->
+                    Some(column, size, breaks - trialBreaks, trialBreaks)
+                | _ -> None)
+
+        // Gain per cell, compared exactly; then fewer breaks; then farthest from natural.
+        let better (column, size, gain, breaks) (other, otherSize, otherGain, otherBreaks) =
+            let cells = size - sizes[column]
+            let otherCells = otherSize - sizes[other]
+
+            match compare (gain * otherCells) (otherGain * cells) with
+            | 0 ->
+                match compare otherBreaks breaks with
+                | 0 -> natural[column] - sizes[column] > natural[other] - sizes[other]
+                | order -> order > 0
+            | order -> order > 0
+
         let mutable spare = budget - List.sum minimums
 
-        // Add one cell at a time to the column currently farthest from its natural width.
         while spare > 0 do
-            let index =
-                sizes
-                |> Array.mapi (fun index size -> index, natural[index] - size)
-                |> Array.maxBy snd
-                |> fst
+            let current = evaluate sizes
 
-            if sizes[index] >= natural[index] then
-                spare <- 0
-            else
-                sizes[index] <- sizes[index] + 1
-                spare <- spare - 1
+            let candidate objective =
+                [ 0 .. sizes.Length - 1 ]
+                |> List.choose (nextUseful spare current objective)
+                |> List.fold
+                    (fun best candidate ->
+                        match best with
+                        | Some chosen when not (better candidate chosen) -> best
+                        | _ -> Some candidate)
+                    None
+
+            match
+                candidate Objective.Lines
+                |> Option.orElseWith (fun () -> candidate Objective.Breaks)
+            with
+            | Some(column, size, _, _) ->
+                spare <- spare - (size - sizes[column])
+                sizes[column] <- size
+            | None ->
+                let index =
+                    sizes
+                    |> Array.mapi (fun index size -> index, natural[index] - size)
+                    |> Array.maxBy snd
+                    |> fst
+
+                if sizes[index] >= natural[index] then
+                    spare <- 0
+                else
+                    sizes[index] <- sizes[index] + 1
+                    spare <- spare - 1
 
         Array.toList sizes
 
@@ -258,8 +353,12 @@ module internal TextTable =
             if List.sum minimums > budget then
                 None
             else
-                let sizes = columnWidths budget minimums naturalWidths
                 let labels = visible |> List.map (fun (label, _, _) -> [ label ])
+
+                let cells =
+                    visible |> List.map (fun (label, read, _) -> [ label ] :: List.map read values)
+
+                let sizes = columnWidths budget minimums naturalWidths cells
 
                 let header =
                     renderGrid options.IsTerminal separator sizes labels |> String.concat "\n"

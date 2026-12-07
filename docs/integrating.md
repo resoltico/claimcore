@@ -587,12 +587,18 @@ must establish their current account and installation again.
 
 Text tables include every primary and secondary column. When normal spacing does not fit, the
 CLI tries a compact grid with one-cell vertical dividers. Both grids wrap labels, text, captions
-and joined chip lists at Unicode line-break opportunities after whitespace, breaking hyphens
-and eligible punctuation. Han and kana can wrap between graphemes with their punctuation kept
-on the appropriate line. Party and actor names use only whitespace and breaking hyphens
-(Unicode classes HY and HH). When these opportunities leave a free-text or name token longer
-than 24 cells, the token can wrap at grapheme boundaries. Identifiers, references, dates, instants,
-counts, amounts and supplied messages stay whole. Money stays on one line and is right-aligned.
+and joined chip lists at Unicode line-break opportunities after whitespace and after hyphens
+(Unicode classes HY and HH). Captions and free text also break after other break-after
+characters (class BA, such as U+2013 EN DASH and U+007C VERTICAL LINE). Han and Hiragana can wrap
+between graphemes, and UAX #14 non-starters stay with the preceding grapheme. A maximal run of
+Katakana-script characters, U+30FB and U+30FC is one unit, like a word. Party and actor names
+break only at whitespace and after HY and HH, because a name split at a dash or bar would misread.
+When these opportunities leave a free-text or name token longer than 24 cells, the token can
+wrap at grapheme boundaries; captions never break inside a word or katakana run. Identifiers,
+references, dates, instants, counts, amounts and supplied messages stay whole. Money stays on one
+line and is right-aligned. Among the column widths that fit, the CLI chooses those that render
+the page, header included, in the fewest lines. Ties prefer fewer breaks between Han or kana
+graphemes, then the column farthest from its natural width.
 When neither grid fits the widest indivisible unit in each column, the CLI prints complete
 labelled records, with indented values and blank lines between records. Joined values follow
 the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table heading is printed

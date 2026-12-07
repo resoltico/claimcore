@@ -24,7 +24,7 @@
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
 - Report links keep the grouping and active filters through reload and browser history.
-- CLI tables keep all primary and secondary columns, wrap at Unicode line-break opportunities, fall back to complete records when needed, and repeat headings after layout changes.
+- CLI tables keep all primary and secondary columns and katakana words whole, choose widths for the fewest lines, fall back to complete records when needed, and repeat headings after layout changes.
 - HUMAN case and reminder lists return grouped party names as `PARTY_NAMES` values. Regenerate clients that consume HUMAN documents.
 - CLI tables keep columns in logical order in bidirectional terminals by isolating each cell on lines with right-to-left text.
 - HUMAN note and payment regions report their count once. Timeline headings show a count when the first page contains the complete activity.
