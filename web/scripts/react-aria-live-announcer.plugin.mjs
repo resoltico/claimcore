@@ -3,18 +3,17 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
-// Upstream: https://github.com/adobe/react-spectrum/issues/11012
-const version = "3.53.1";
+const version = "3.54.0";
 /** @type {ReadonlyArray<readonly [extension: string, sha256: string]>} */
 const originalModules = [
-  ["cjs", "ff1b3b3d5d58e49c782165043b9cfa94d87b035b211f22f79a51a2b677ff9dea"],
-  ["js", "2b2d677199bb877de2e3eb92be9c4a4300cf71a8d70f9b17739270e5ee00fc9b"],
-  ["mjs", "8718978874d413b3abcc7114f18128342fef5ece7fa38388d59953cb059fd787"],
+  ["cjs", "f271dbdc67981048b11e35eb02e2d94ae258908b72bcce54606d1aa743d7aee0"],
+  ["js", "e60e86801357c47be562e3dfd7d2e0e32b08ca5045292d1fc272d3c103326859"],
+  ["mjs", "eda64422dc98d8db3e623be3dcf87396ece0dc6ba8951227f1ba02008dcb0330"],
 ];
 
 const moduleDirectory = "dist/private/live-announcer";
 const changeNotice =
-  "/*! ClaimCore modifies React Aria to clear live announcements without parsing HTML and to use external CSS. */";
+  "/*! ClaimCore modifies React Aria to style live announcements through external CSS. */";
 const review =
   "Review the React Aria LiveAnnouncer transform and the locked dependency. Run npm ci to replace an older patched installation.";
 
@@ -77,13 +76,7 @@ export default function reactAriaLiveAnnouncer() {
         );
       }
       return {
-        code: source
-          .replace(
-            "this.assertiveLog.innerHTML = '';",
-            `this.assertiveLog.replaceChildren(); ${changeNotice}`,
-          )
-          .replace(/Object\.assign\(this\.node\.style, \{[\s\S]*?\}\);/u, "")
-          .replace("this.politeLog.innerHTML = '';", "this.politeLog.replaceChildren();"),
+        code: source.replace(/Object\.assign\(this\.node\.style, \{[\s\S]*?\}\);/u, changeNotice),
         map: null,
       };
     },
