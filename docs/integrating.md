@@ -250,7 +250,10 @@ captions refuses the continuation. Restart from the first page.
 HUMAN report tables place each group's title and case count in `groups` and list its currencies
 as member rows. Read the presented `title`, including message titles for reminders and related
 cases. The optional `countKind` selects a localized message with the group's `count`. Regions
-that declare a count kind use the same counted wording.
+that declare a count kind use the same counted wording. A region's `count` describes its whole set
+and is the single source for the count heading. The region's own sections omit count entries.
+Notes and payments retain their totals across pages. Activity declares a count when its first
+page contains the complete timeline.
 
 CSV keeps one row per group and currency and a blank-currency row for groups without money.
 The `casesInGroup` column gives the group's case count, repeated on each of its currency rows.

@@ -30,54 +30,34 @@ module NotesScreen =
                     PresentedValue.Instant item.RecordedAt)
             ]
 
-        let table =
-            ScreenEntries.tableWithControls
-                (fun (item: NoteReadModel) -> NoteId.format item.NoteId)
-                (fun item ->
-                    Some
-                        {
-                            Summary = None
-                            Highlights = []
-                            Sections =
-                                [
-                                    section
-                                        "label.technicalDetails"
-                                        [
-                                            value
-                                                "noteText"
-                                                "field.noteText.label"
-                                                Prominence.Detail
-                                                (PresentedValue.Narrative(
-                                                    NoteText.format item.Text
-                                                ))
-                                            value
-                                                "noteId"
-                                                "field.noteId.label"
-                                                Prominence.Detail
-                                                (PresentedValue.Identifier(
-                                                    NoteId.format item.NoteId
-                                                ))
-                                        ]
-                                ]
-                        })
-                definitions
-                (fun item -> None, TaskAffordances.noteRemove caseId item)
-                notes.Items
-
-        { table with
-            Sections =
-                [
-                    section
-                        "label.notesCount"
-                        [
-                            value
-                                "notesCount"
-                                "label.notesCount"
-                                Prominence.Secondary
-                                (PresentedValue.Count notes.Count)
-                        ]
-                ]
-        }
+        ScreenEntries.tableWithControls
+            (fun (item: NoteReadModel) -> NoteId.format item.NoteId)
+            (fun item ->
+                Some
+                    {
+                        Summary = None
+                        Highlights = []
+                        Sections =
+                            [
+                                section
+                                    "label.technicalDetails"
+                                    [
+                                        value
+                                            "noteText"
+                                            "field.noteText.label"
+                                            Prominence.Detail
+                                            (PresentedValue.Narrative(NoteText.format item.Text))
+                                        value
+                                            "noteId"
+                                            "field.noteId.label"
+                                            Prominence.Detail
+                                            (PresentedValue.Identifier(NoteId.format item.NoteId))
+                                    ]
+                            ]
+                    })
+            definitions
+            (fun item -> None, TaskAffordances.noteRemove caseId item)
+            notes.Items
 
     let page (page: CaseNotesPage) =
         Screen.create

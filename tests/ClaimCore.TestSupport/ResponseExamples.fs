@@ -422,7 +422,7 @@ let internal replies () : IEndpointOutput list =
         yield!
             actorRead
                 Api.caseTimeline
-                TimelineScreen.document
+                (TimelineScreen.document None)
                 (Outcome.Succeeded
                     {
                         Disclosure = HistoryDisclosure.Full

@@ -52,9 +52,7 @@ const PaymentDecisionEntries = ({
 }) => {
   const shown = sections.map((section) => ({
     ...section,
-    entries: section.entries.filter(
-      (entry) => entry.recorded !== false && entry.value.kind !== "COUNT",
-    ),
+    entries: section.entries.filter((entry) => entry.recorded !== false),
   }));
   const entries = shown.flatMap((section) => section.entries);
   return (

@@ -497,17 +497,23 @@ module TimelineScreen =
                     other
         }
 
-    let rows entries =
+    let rows complete entries =
+        let activity =
+            region RegionRole.Activity None (RegionContent.Timeline(List.map item entries))
+            |> withEmpty "empty.activity"
+
         Screen.create
             [
-                region RegionRole.Activity None (RegionContent.Timeline(List.map item entries))
-                |> withEmpty "empty.activity"
-                |> withCount "activity" (int64 entries.Length)
+                if complete then
+                    withCount "activity" (int64 entries.Length) activity
+                else
+                    activity
             ]
 
-    let view (reply: CaseTimelinePage) = rows reply.Items
+    let view (afterCursor: string option) (reply: CaseTimelinePage) =
+        rows (afterCursor.IsNone && reply.NextCursor.IsNone) reply.Items
 
-    let document (value: CaseTimelinePage) =
+    let document afterCursor (value: CaseTimelinePage) =
         let disclosure =
             match value.Disclosure with
             | HistoryDisclosure.Full -> HumanDisclosure.Full
@@ -516,7 +522,7 @@ module TimelineScreen =
 
         HumanDocument.snapshot
             value.Basis
-            (view value)
+            (view afterCursor value)
             DocumentSubject.List
             []
             []

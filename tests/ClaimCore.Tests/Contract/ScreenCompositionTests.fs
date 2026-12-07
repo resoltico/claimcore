@@ -472,6 +472,107 @@ let invalidTables =
                 "Invalid table structure is refused before serialization")
 
 [<Tests>]
+let regionCounts =
+    testList
+        "region count ownership"
+        [
+            testCase "note and payment sections do not repeat their region count" (fun () ->
+                let sections (screen: Screen) =
+                    screen.Regions
+                    |> List.filter (fun region -> region.Count.IsSome)
+                    |> List.collect (fun region ->
+                        match region.Content with
+                        | RegionContent.Table table -> table.Sections
+                        | _ -> [])
+                    |> List.collect _.Entries
+
+                let screens =
+                    [
+                        data Api.caseNotes |> NotesScreen.page
+                        data Api.casePayments |> PaymentsScreen.page
+                    ]
+
+                for screen in screens do
+                    Expect.isFalse
+                        (sections screen
+                         |> List.exists (fun entry ->
+                             match entry.Value with
+                             | PresentedValue.Count _ -> true
+                             | _ -> false))
+                        "The count appears once at the region")
+            testCase "payment receipts keep their single count entry" (fun () ->
+                let page = data Api.casePayments
+                let position = CaseState.fields page.State |> Option.get
+
+                let entries =
+                    (PaymentsScreen.changes position [] []).Sections |> List.collect _.Entries
+
+                Expect.equal
+                    (entries
+                     |> List.filter (fun entry -> entry.Key = "paymentCount")
+                     |> List.map _.Value)
+                    [ PresentedValue.Count 0L ]
+                    "The receipt does not declare a region count")
+            testCase "screen construction rejects a counted region with a count entry" (fun () ->
+                let region =
+                    {
+                        Role = RegionRole.Notes
+                        TitleId = None
+                        EmptyId = None
+                        Count = Some { CountKind = "notes"; Quantity = 1L }
+                        Link = None
+                        Actions = []
+                        Content =
+                            RegionContent.Table
+                                {
+                                    Columns = []
+                                    Rows = []
+                                    Groups = []
+                                    Meter = None
+                                    Sections =
+                                        [
+                                            ScreenEntries.section
+                                                "section.notes.label"
+                                                [
+                                                    ScreenEntries.count
+                                                        "duplicate"
+                                                        "label.notesCount"
+                                                        1L
+                                                ]
+                                        ]
+                                }
+                    }
+
+                Expect.throwsT<System.ArgumentException>
+                    (fun () -> Screen.create [ region ] |> ignore)
+                    "A second region total is invalid")
+            testCase "a partial timeline page has no region count" (fun () ->
+                let page = data Api.caseTimeline
+                let partial = TimelineScreen.view None { page with NextCursor = Some "next" }
+
+                Expect.isNone
+                    partial.Regions.Head.Count
+                    "A continuation means this page cannot state the count"
+
+                let last = TimelineScreen.view (Some "previous") page
+
+                Expect.isNone
+                    last.Regions.Head.Count
+                    "The last page cannot state the count of earlier entries"
+
+                let complete = TimelineScreen.view None page
+
+                Expect.equal
+                    complete.Regions.Head.Count
+                    (Some
+                        {
+                            CountKind = "activity"
+                            Quantity = int64 page.Items.Length
+                        })
+                    "The only page states its count")
+        ]
+
+[<Tests>]
 let tests =
     testList
         "screen composition"
@@ -680,13 +781,8 @@ let tests =
 
                         Expect.equal
                             (entries |> List.map _.Key)
-                            [ "paymentCount"; "paymentDecisionDate"; "payable"; "decisionBasis" ]
+                            [ "paymentDecisionDate"; "payable"; "decisionBasis" ]
                             "Authored summary order"
-
-                        Expect.equal
-                            entries.Head.Value
-                            (PresentedValue.Count 0L)
-                            "Known zero count"
 
                         Expect.equal
                             screen.Regions[1].Count
@@ -887,7 +983,7 @@ let tests =
             matches "reminder list" [ RegionRole.Results ] (fun () ->
                 data Api.reminders |> ReminderListScreen.view None None)
             matches "timeline" [ RegionRole.Activity ] (fun () ->
-                data Api.caseTimeline |> TimelineScreen.view)
+                data Api.caseTimeline |> TimelineScreen.view None)
             matches "people" [ RegionRole.Results ] (fun () ->
                 data Api.peopleList |> PeopleScreen.view)
             matches

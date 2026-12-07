@@ -48,7 +48,10 @@ module internal ApiRoutes =
                 ReminderListScreen.document
                 Service.Disclosure.reminders
         | ActorEndpoint.Query QueryTaskId.CaseTimeline ->
-            Route.protectedRead Api.caseTimeline TimelineScreen.document Service.Disclosure.timeline
+            Route.protectedReadWithInput
+                Api.caseTimeline
+                (fun input -> TimelineScreen.document input.AfterCursor)
+                Service.Disclosure.timeline
         | ActorEndpoint.Query QueryTaskId.Context ->
             Route.protectedRead Api.context ContextScreen.document Service.Disclosure.context
         | ActorEndpoint.Query QueryTaskId.CaseGet ->

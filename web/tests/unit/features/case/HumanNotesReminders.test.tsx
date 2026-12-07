@@ -26,6 +26,7 @@ it("renders supplied note narrative and author captions and binds remove to the 
         {
           role: "NOTES",
           titleId: "section.notes.label",
+          count: { kind: "notes", value: 1 },
           content: {
             kind: "TABLE",
             columns: [
@@ -57,19 +58,6 @@ it("renders supplied note narrative and author captions and binds remove to the 
                 values: [
                   { kind: "NARRATIVE", value: "Core note narrative Ω" },
                   { kind: "TEXT", value: "Core opaque author Ψ" },
-                ],
-              },
-            ],
-            sections: [
-              {
-                titleId: "label.notesCount",
-                entries: [
-                  {
-                    key: "notesCount",
-                    labelId: "label.notesCount",
-                    prominence: "SECONDARY",
-                    value: { kind: "COUNT", value: 1 },
-                  },
                 ],
               },
             ],

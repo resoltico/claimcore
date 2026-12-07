@@ -16,22 +16,6 @@ const supplied: Region = {
   count: { kind: "notes", value: 7 },
   content: {
     kind: "TABLE",
-    sections: [
-      {
-        titleId: "label.notesCount",
-        entries: [
-          {
-            key: "notesCount",
-            labelId: "label.notesCount",
-            prominence: "SECONDARY",
-            value: {
-              kind: "COUNT",
-              value: 7,
-            },
-          },
-        ],
-      },
-    ],
     columns: [
       {
         key: "noteText",

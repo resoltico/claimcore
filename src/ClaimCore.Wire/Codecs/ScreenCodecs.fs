@@ -459,7 +459,9 @@ module ScreenCodecs =
             |> build
 
         (record (fun regions groups ->
-            Screen.create regions |> Screen.withCurrentGroups (defaultArg groups []))
+            Screen.checkSectionCounts regions
+            |> Result.map (fun () ->
+                Screen.create regions |> Screen.withCurrentGroups (defaultArg groups [])))
         : Fields<Screen, _>)
         |> field
             "regions"
@@ -471,6 +473,6 @@ module ScreenCodecs =
                  PresentationStructure.regions
                  regions)
         |> optionalField "currentGroups" (_.CurrentGroups >> supplied) (list 2 currentGroup)
-        |> build
+        |> buildResult (fun path reason -> { Path = path; Reason = reason })
         |> fun codec -> restrict codec.Schema PresentationStructure.screen codec
         |> named "Screen"

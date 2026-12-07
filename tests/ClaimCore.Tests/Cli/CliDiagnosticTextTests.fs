@@ -554,7 +554,7 @@ let nextAndConflicts =
                         let output =
                             DiagnosticText.refusalLinesWithView
                                 true
-                                (Some(TimelineScreen.rows entries))
+                                (Some(TimelineScreen.rows true entries))
                                 (RenderingContext.forLanguage language)
                                 (Some "CC-55KW-SSJ4-8HMS-G1BH-73")
                                 refusal

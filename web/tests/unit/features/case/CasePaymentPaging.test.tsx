@@ -54,22 +54,6 @@ const table = (handles: ReadonlyArray<Handle>, currency: string, firstAmount: nu
         },
       ],
     })),
-    sections: [
-      {
-        titleId: "label.paymentTotals",
-        entries: [
-          {
-            key: "paymentCount",
-            labelId: "label.payments",
-            prominence: "PRIMARY",
-            value: {
-              kind: "COUNT",
-              value: 55,
-            },
-          },
-        ],
-      },
-    ],
   },
 });
 const preview = ids.map((paymentId) => ({

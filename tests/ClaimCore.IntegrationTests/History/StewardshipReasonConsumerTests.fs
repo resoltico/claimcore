@@ -220,7 +220,9 @@ let private scenario database =
                 reason
                 (encoded
                     Api.caseTimeline.Output
-                    (RepresentationReply.Human(HumanReplies.read TimelineScreen.document isolated)))
+                    (RepresentationReply.Human(
+                        HumanReplies.read (TimelineScreen.document None) isolated
+                    )))
 
         for number in [ 180; 181 ] do
             let! lookup = Service.operationGet reader { OperationId = id fixture number } token
@@ -273,7 +275,7 @@ let private scenario database =
             "SUMMARY HUMAN history"
             (encoded
                 Api.caseTimeline.Output
-                (RepresentationReply.Human(HumanReplies.read TimelineScreen.document summary)))
+                (RepresentationReply.Human(HumanReplies.read (TimelineScreen.document None) summary)))
 
         let! revoked =
             grant
@@ -358,7 +360,9 @@ let private scenario database =
             "Erased HUMAN history"
             (encoded
                 Api.caseTimeline.Output
-                (RepresentationReply.Human(HumanReplies.read TimelineScreen.document erasedHistory)))
+                (RepresentationReply.Human(
+                    HumanReplies.read (TimelineScreen.document None) erasedHistory
+                )))
 
         let! _ = verified database
 

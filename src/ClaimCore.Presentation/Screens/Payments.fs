@@ -63,6 +63,7 @@ module PaymentsScreen =
             payees |> List.exists (fun payee -> payee.Id = party && payee.Removed))
 
     let tableWithControls
+        includePaymentCount
         select
         controls
         (position: FinancialPosition)
@@ -172,11 +173,12 @@ module PaymentsScreen =
             section
                 "label.paymentTotals"
                 [
-                    value
-                        "paymentCount"
-                        "label.payments"
-                        Prominence.Primary
-                        (PresentedValue.Count position.PaymentCount)
+                    if includePaymentCount then
+                        value
+                            "paymentCount"
+                            "label.payments"
+                            Prominence.Primary
+                            (PresentedValue.Count position.PaymentCount)
                     for KeyValue(currency, net) in FinancialPosition.actualBalances position do
                         value
                             ("netPaid." + Currency.format currency)
@@ -225,12 +227,13 @@ module PaymentsScreen =
         }
 
     let table position entries =
-        tableWithControls id (fun _ -> None, []) position None [] entries
+        tableWithControls false id (fun _ -> None, []) position None [] entries
 
     /// Receipts retain the direction and identity of every accepted payment change.
     let changes position (balances: BalanceDifference list) differences =
         let table =
             tableWithControls
+                true
                 PaymentDifference.entry
                 (fun _ -> None, [])
                 position
@@ -326,6 +329,7 @@ module PaymentsScreen =
                         (Some "label.payments")
                         (RegionContent.Table(
                             tableWithControls
+                                false
                                 (fun (item: CasePaymentItem) -> item.Entry)
                                 (fun item ->
                                     None,
