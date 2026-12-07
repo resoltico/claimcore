@@ -98,7 +98,13 @@ let private run arguments (replies: Outcome<CaseTimelinePage> list) =
 
                             match Frames.representation frame with
                             | Representation.Human ->
-                                HumanReplies.read TimelineScreen.document outcome
+                                let request =
+                                    Api.caseTimeline.Input.Read "$" (Frames.input frame)
+                                    |> CaseBuilders.accepted
+
+                                HumanReplies.read
+                                    (TimelineScreen.document request.AfterCursor)
+                                    outcome
                                 |> RepresentationReply.Human
                             | Representation.Data -> RepresentationReply.Data outcome
                         ))
@@ -217,7 +223,7 @@ let tests =
                         let text =
                             ViewText.render
                                 (RenderingContext.forLanguage language)
-                                (TimelineScreen.rows [ item ])
+                                (TimelineScreen.rows true [ item ])
                             |> String.concat "\n"
 
                         Expect.stringContains

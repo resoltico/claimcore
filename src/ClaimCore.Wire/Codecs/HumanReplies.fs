@@ -129,7 +129,7 @@ module HumanReplies =
                 | Some(ConflictChanges.Page page) ->
                     HumanDocument.create
                         DocumentSubject.List
-                        (TimelineScreen.rows page.Entries)
+                        (TimelineScreen.rows page.NextCursor.IsNone page.Entries)
                         []
                         []
                         page.NextCursor

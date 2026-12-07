@@ -512,9 +512,31 @@ module Screen =
         |> List.countBy _.Role
         |> List.forall (fun (_, count) -> count = 1)
 
+    let checkSectionCounts regions =
+        let hasDuplicate region =
+            match region.Count, region.Content with
+            | Some _, RegionContent.Table table ->
+                table.Sections
+                |> List.exists (fun section ->
+                    section.Entries
+                    |> List.exists (fun entry ->
+                        match entry.Value with
+                        | PresentedValue.Count _ -> true
+                        | _ -> false))
+            | _ -> false
+
+        if List.exists hasDuplicate regions then
+            Error "A counted region cannot contain count entries in its sections."
+        else
+            Ok()
+
     let create regions =
         if not (valid regions) then
             invalidArg (nameof regions) "Only FACTS may repeat within a screen."
+
+        match checkSectionCounts regions with
+        | Error message -> invalidArg (nameof regions) message
+        | Ok() -> ()
 
         let unique values = List.distinct values = values
 

@@ -26,6 +26,7 @@
 - CLI tables keep all primary and secondary columns, wrap at Unicode line-break opportunities, fall back to complete records when needed, and repeat headings after layout changes.
 - HUMAN case and reminder lists return grouped party names as `PARTY_NAMES` values. Regenerate clients that consume HUMAN documents.
 - CLI tables keep columns in logical order in bidirectional terminals by isolating each cell on lines with right-to-left text.
+- HUMAN note and payment regions report their count once. Timeline headings show a count when the first page contains the complete activity.
 - CLI entry blocks attach the colon to each label and align values by terminal cells.
 - Narrow CLI records indent values and separate rows. Joined case attention and state share one localized list.
 - CLI group headings and declared region counts use localized count messages. Three Arabic messages now place commas directly after the preceding text.

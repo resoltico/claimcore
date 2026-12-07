@@ -47,16 +47,11 @@ const select = (reply: HumanResponseByEndpoint[typeof apiEndpoints.caseNotes]) =
 type Page = NonNullable<ReturnType<typeof select>>;
 
 const noteCounts = (view: Screen) => {
-  const content = view.regions.find((item) => item.role === "NOTES")?.content;
-  const count =
-    content?.kind === "TABLE"
-      ? (content.sections ?? [])
-          .flatMap((section) => section.entries)
-          .find((entry) => entry.key === "notesCount")?.value
-      : undefined;
+  const region = view.regions.find((item) => item.role === "NOTES");
+  const content = region?.content;
   return {
     shown: content?.kind === "TABLE" ? content.rows.length : 0,
-    total: count?.kind === "COUNT" ? count.value : null,
+    total: region?.count?.value ?? null,
   };
 };
 
@@ -207,6 +202,7 @@ const NoteDisclosure = ({
 }) => {
   const p = usePresentation();
   const [expanded, setExpanded] = useState(false);
+  const { total, shown } = noteCounts(current.screen);
   return expanded ? (
     <AllNotes
       current={current}
@@ -220,7 +216,7 @@ const NoteDisclosure = ({
         zone={current.basis.observation.timeZone}
         {...(editing ? {} : { onRemove })}
       />
-      {(noteCounts(current.screen).total ?? 0) > noteCounts(current.screen).shown ? (
+      {(total ?? 0) > shown ? (
         <Button
           variant="secondary"
           onPress={() => {
