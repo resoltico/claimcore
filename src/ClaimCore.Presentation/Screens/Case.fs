@@ -223,7 +223,7 @@ module CaseScreen =
                     {
                         Title = PresentedValue.Message title
                         Count = count
-                        CountKind = None
+                        CountKind = "links"
                         RowKeys = List.map (fun (row: RegionRow) -> row.Key) table.Rows
                     }
 

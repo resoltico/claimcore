@@ -67,7 +67,7 @@ module CaseTotalsScreen =
                         {
                             Title = groupValue key
                             Count = group.Count
-                            CountKind = Some "cases"
+                            CountKind = "cases"
                             RowKeys = List.map _.Key rows
                         })
 

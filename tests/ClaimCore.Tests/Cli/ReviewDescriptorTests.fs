@@ -163,8 +163,8 @@ let reviews =
 
                 Expect.stringContains
                     text
-                    "Before → After\nSecond line"
-                    "Admitted narrative layout is preserved"
+                    "Handling summary: Before → After\n                  Second line"
+                    "Admitted narrative layout is preserved and continues under the value column"
 
                 Expect.equal
                     (text.Split('\n')

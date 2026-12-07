@@ -4982,5 +4982,65 @@
     "text": "{count} 件案件",
     "source": "b07d75f71eef",
     "machineMade": true
+  },
+  "label.count.reminders.zero": {
+    "text": "{count} 則提醒",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.one": {
+    "text": "{count} 則提醒",
+    "source": "eefefd916045",
+    "machineMade": true
+  },
+  "label.count.reminders.two": {
+    "text": "{count} 則提醒",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.few": {
+    "text": "{count} 則提醒",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.many": {
+    "text": "{count} 則提醒",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.other": {
+    "text": "{count} 則提醒",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.links.zero": {
+    "text": "{count} 件相關案件",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.one": {
+    "text": "{count} 件相關案件",
+    "source": "757834d8df5a",
+    "machineMade": true
+  },
+  "label.count.links.two": {
+    "text": "{count} 件相關案件",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.few": {
+    "text": "{count} 件相關案件",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.many": {
+    "text": "{count} 件相關案件",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.other": {
+    "text": "{count} 件相關案件",
+    "source": "51a4aae065d5",
+    "machineMade": true
   }
 }

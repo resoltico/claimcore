@@ -213,7 +213,7 @@ module ScreenCodecs =
         : Fields<RegionRowGroup, _>)
         |> field "title" _.Title value
         |> field "count" _.Count (integer 0L SafeInteger.Maximum)
-        |> optionalField "countKind" _.CountKind sectionCountKind
+        |> field "countKind" _.CountKind sectionCountKind
         |> field "rowKeys" _.RowKeys (list 50 key)
         |> build
         |> named "RegionRowGroup"

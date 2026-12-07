@@ -77,11 +77,13 @@ it("renders only supplied groups in their order with stable row identities", () 
                 {
                   title: { kind: "MESSAGE", messageId: "reminderDue.TODAY.label" },
                   count: 1,
+                  countKind: "reminders",
                   rowKeys: ["b"],
                 },
                 {
                   title: { kind: "MESSAGE", messageId: "reminderDue.OVERDUE.label" },
                   count: 1,
+                  countKind: "reminders",
                   rowKeys: ["a"],
                 },
               ],
@@ -168,11 +170,13 @@ it("routes grouped row actions by supplied identity rather than visible position
                 {
                   title: { kind: "MESSAGE", messageId: "reminderDue.TODAY.label" },
                   count: 1,
+                  countKind: "reminders",
                   rowKeys: ["second-id"],
                 },
                 {
                   title: { kind: "MESSAGE", messageId: "reminderDue.OVERDUE.label" },
                   count: 1,
+                  countKind: "reminders",
                   rowKeys: ["first-id"],
                 },
               ],

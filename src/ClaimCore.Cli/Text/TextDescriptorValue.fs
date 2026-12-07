@@ -93,7 +93,7 @@ module internal TextDescriptorValue =
                 label
                 + ":"
                 + String(' ', maximum - width label + 1)
-                + renderIn timeZone rendering entry.Value)
+                + TerminalCells.hang (maximum + 2) (renderIn timeZone rendering entry.Value))
             labels
             values
 

@@ -4980,5 +4980,65 @@
     "text": "{count} expedientes",
     "source": "b07d75f71eef",
     "machineMade": true
+  },
+  "label.count.reminders.zero": {
+    "text": "{count} recordatorios",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.one": {
+    "text": "{count} recordatorio",
+    "source": "eefefd916045",
+    "machineMade": true
+  },
+  "label.count.reminders.two": {
+    "text": "{count} recordatorios",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.few": {
+    "text": "{count} recordatorios",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.many": {
+    "text": "{count} de recordatorios",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.other": {
+    "text": "{count} recordatorios",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.links.zero": {
+    "text": "{count} expedientes relacionados",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.one": {
+    "text": "{count} expediente relacionado",
+    "source": "757834d8df5a",
+    "machineMade": true
+  },
+  "label.count.links.two": {
+    "text": "{count} expedientes relacionados",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.few": {
+    "text": "{count} expedientes relacionados",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.many": {
+    "text": "{count} de expedientes relacionados",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.other": {
+    "text": "{count} expedientes relacionados",
+    "source": "51a4aae065d5",
+    "machineMade": true
   }
 }

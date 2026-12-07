@@ -170,7 +170,7 @@ module Discovery =
                        |> Option.defaultValue ""
 
                    (if input.Argument = CommandArgument.Operand then
-                        (CommandGrammar.inputName input.Name).ToUpperInvariant()
+                        CommandGrammar.operandName input.Name
                     else
                         "--" + CommandGrammar.kebab (CommandGrammar.inputName input.Name))
                    + " — "

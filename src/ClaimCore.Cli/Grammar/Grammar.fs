@@ -531,6 +531,9 @@ module Grammar =
                 )
             )
 
+        let attachmentOperand =
+            CommandGrammar.operandName (TaskInputId.Target InputTarget.AttachmentId)
+
         let selection =
             match option "--case-id", operands with
             | Some raw, [ attachment ] ->
@@ -543,17 +546,24 @@ module Grammar =
                 match CaseReference.parse reference with
                 | Ok _ -> Some(CaseSelector.Reference reference, attachment)
                 | Error _ ->
-                    problems.Add(QueryArguments.referenceIssue "CASE-REFERENCE" reference)
+                    problems.Add(
+                        QueryArguments.referenceIssue CommandGrammar.caseReferenceOperand reference
+                    )
 
                     None
             | _ ->
-                problems.Add(UsageError.MissingOperand "CASE ATTACHMENT-ID")
+                problems.Add(
+                    UsageError.MissingOperand(
+                        CommandGrammar.caseReferenceOperand + " " + attachmentOperand
+                    )
+                )
+
                 None
 
         let selection =
             selection
             |> Option.bind (fun (target, attachment) ->
-                match VerbOptions.uuid "ATTACHMENT-ID" attachment with
+                match VerbOptions.uuid attachmentOperand attachment with
                 | Ok id ->
                     Some
                         {

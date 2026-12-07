@@ -36,12 +36,11 @@ module internal PresentationStructure =
             let counts =
                 groups
                 |> List.forall (fun group ->
-                    match JsonValue.tryMember "count" group with
-                    | Some(JsonValue.Integer count) ->
-                        RegionRowGroup.validCount
-                            count
-                            (JsonValue.tryMember "countKind" group)
-                            (array "rowKeys" group).Length
+                    match
+                        JsonValue.tryMember "count" group, JsonValue.tryMember "countKind" group
+                    with
+                    | Some(JsonValue.Integer count), Some(JsonValue.String _) ->
+                        RegionRowGroup.validCount count (array "rowKeys" group).Length
                     | _ -> false)
 
             let joins =

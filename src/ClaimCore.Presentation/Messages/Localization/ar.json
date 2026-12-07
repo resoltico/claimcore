@@ -4966,5 +4966,65 @@
     "text": "{count} ملف",
     "source": "b07d75f71eef",
     "machineMade": true
+  },
+  "label.count.reminders.zero": {
+    "text": "{count} تذكيرات",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.one": {
+    "text": "{count} تذكير",
+    "source": "eefefd916045",
+    "machineMade": true
+  },
+  "label.count.reminders.two": {
+    "text": "{count} تذكيران",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.few": {
+    "text": "{count} تذكيرات",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.many": {
+    "text": "{count} تذكيرًا",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.reminders.other": {
+    "text": "{count} تذكير",
+    "source": "5e9ab33272f9",
+    "machineMade": true
+  },
+  "label.count.links.zero": {
+    "text": "{count} ملفات مرتبطة",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.one": {
+    "text": "{count} ملف مرتبط",
+    "source": "757834d8df5a",
+    "machineMade": true
+  },
+  "label.count.links.two": {
+    "text": "{count} ملفان مرتبطان",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.few": {
+    "text": "{count} ملفات مرتبطة",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.many": {
+    "text": "{count} ملفًا مرتبطًا",
+    "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.count.links.other": {
+    "text": "{count} ملف مرتبط",
+    "source": "51a4aae065d5",
+    "machineMade": true
   }
 }

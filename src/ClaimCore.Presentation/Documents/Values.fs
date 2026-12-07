@@ -377,17 +377,13 @@ type RegionRowGroup =
     {
         Title: PresentedValue
         Count: int64
-        CountKind: string option
+        /// Every group heading uses counted wording (N4).
+        CountKind: string
         RowKeys: string list
     }
 
 module RegionRowGroup =
-    let validCount count countKind rowCount =
-        rowCount > 0
-        && (if Option.isSome countKind then
-                count > 0L
-            else
-                count >= int64 rowCount)
+    let validCount count rowCount = rowCount > 0 && count > 0L
 
 type PresentedMoneyMeter =
     {
@@ -570,10 +566,7 @@ module Screen =
                                             action.Task = task && action.ShortLabelId.IsSome)))))
                         && (table.Groups
                             |> List.forall (fun group ->
-                                RegionRowGroup.validCount
-                                    group.Count
-                                    group.CountKind
-                                    group.RowKeys.Length))
+                                RegionRowGroup.validCount group.Count group.RowKeys.Length))
                         && (table.Groups.IsEmpty || Set.ofList keys = Set.ofList grouped)
                     )
                 then

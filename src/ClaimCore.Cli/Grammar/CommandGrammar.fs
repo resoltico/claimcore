@@ -107,6 +107,13 @@ module CommandGrammar =
         | TaskInputId.TimelineFilter -> "filter"
         | input -> TaskInputId.key input
 
+    /// The one display name of an operand, in usage lines, help and usage errors (X6).
+    let operandName input =
+        (kebab (inputName input)).ToUpperInvariant()
+
+    let caseReferenceOperand =
+        operandName (TaskInputId.Target(InputTarget.Field BusinessField.CaseReference))
+
     let words (entry: string) =
         entry.Split('.') |> Array.map kebab |> List.ofArray
 
@@ -509,28 +516,30 @@ module CommandGrammar =
                      "[" + syntax + "]")
                 + "...")
 
-        let operands =
-            positional
-            |> List.map (fun input -> kebab (inputName input.Name) |> _.ToUpperInvariant())
+        let operands = positional |> List.map (fun input -> operandName input.Name)
 
         let operands =
             match operands with
             | [] -> []
             | _ :: rest when positionalCaseAlternative ->
-                "(--case-id UUID | [--] CASE-REFERENCE)" :: rest
+                $"(--case-id UUID | [--] {caseReferenceOperand})" :: rest
             | values -> "[--]" :: values
 
         String.concat
             " "
             (words operation
              @ (if selectsGrantScope operation then
-                    [ "(--installation | --case-id UUID | --case-reference CASE-REFERENCE)" ]
+                    [
+                        $"(--installation | --case-id UUID | --case-reference {caseReferenceOperand})"
+                    ]
                 else
                     [])
              @ (if relatedFlags.IsEmpty then
                     []
                 else
-                    [ "(--related-case-reference CASE-REFERENCE | --related-case-id UUID)" ])
+                    [
+                        $"(--related-case-reference {caseReferenceOperand} | --related-case-id UUID)"
+                    ])
              @ arguments
              @ repeated
              @ textSources

@@ -32,10 +32,7 @@ module internal ViewText =
             format key (Map.ofList [ "count", ReplyTextFormat.number rendering count ])
 
         let groupHeading (group: RegionRowGroup) =
-            let count =
-                match group.CountKind with
-                | Some kind -> countText kind group.Count
-                | None -> ReplyTextFormat.number rendering group.Count
+            let count = countText group.CountKind group.Count
 
             format
                 "label.rowGroupWithCount"
