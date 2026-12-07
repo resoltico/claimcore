@@ -22,6 +22,7 @@ type PresentedValue =
     | DateWithCode of CalendarDate * code: (string * string)
     | Instant of DateTimeOffset
     | Party of PartyName
+    | PartyNames of string
     | Text of string
     | Narrative of string
     | Message of messageId: string
@@ -36,6 +37,19 @@ type PresentedValue =
 
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module PresentedValue =
+    [<Literal>]
+    let private partyNamesSeparator = "; "
+
+    let maximumPartyNamesBytes =
+        PartyContent.MaximumCurrent * PartyName.MaximumBytes
+        + (PartyContent.MaximumCurrent - 1) * partyNamesSeparator.Length
+
+    let partyNames names =
+        names
+        |> List.map PartyName.format
+        |> String.concat partyNamesSeparator
+        |> PresentedValue.PartyNames
+
     let money value =
         PresentedValue.Money
             {

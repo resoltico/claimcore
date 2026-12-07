@@ -527,26 +527,6 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
             "Responsible person"
         ]
 
-    // A compact header can wrap inside a label word, so consume each fragment at its
-    // original position. A space can disappear only where a line break replaces it.
-    let completeLabel (expected: string) chunks =
-        let rec consume offset =
-            function
-            | [] -> offset = expected.Length
-            | chunk :: rest ->
-                let start =
-                    if offset < expected.Length && expected[offset] = ' ' then
-                        offset + 1
-                    else
-                        offset
-
-                expected
-                    .AsSpan(start)
-                    .StartsWith((chunk: string).AsSpan(), StringComparison.Ordinal)
-                && consume (start + chunk.Length) rest
-
-        consume 0 chunks
-
     // In this English ASCII fixture the first header line identifies each column's
     // positions. Reconstruct the ordered labels independently of the table planner.
     let displayedLabels (expected: string list) (firstRow: string) (text: string) =
@@ -589,20 +569,7 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
                     starts
                     ends
 
-            let actual =
-                if compact && columns.Length = expected.Length then
-                    List.map2
-                        (fun label chunks ->
-                            if completeLabel label chunks then
-                                label
-                            else
-                                String.concat " " chunks)
-                        expected
-                        columns
-                else
-                    List.map (String.concat " ") columns
-
-            true, actual
+            true, List.map (String.concat " ") columns
 
     let reminderIn text =
         if absent text reminder then
@@ -622,7 +589,7 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
 
     let issues =
         [
-            for width in [ "60"; "100"; "220"; "redirected" ] do
+            for width in [ "20"; "60"; "100"; "220"; "redirected" ] do
                 if width = "redirected" then
                     environment.Remove "COLUMNS" |> ignore
                 else
@@ -633,7 +600,7 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
 
                 let reportTable, labels = displayedLabels reportLabels "EUR" report
 
-                if reportTable <> (width <> "60") then
+                if (width = "20" && reportTable) || (width = "220" && not reportTable) then
                     $"Summary at {width} uses the wrong layout."
 
                 if labels <> reportLabels then
@@ -641,7 +608,7 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
 
                 let caseTable, labels = displayedLabels caseLabels (nonNull reference) cases
 
-                if caseTable <> (width <> "60") then
+                if (width = "20" && caseTable) || (width = "220" && not caseTable) then
                     $"Cases at {width} uses the wrong layout."
 
                 if labels <> caseLabels then

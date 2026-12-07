@@ -32,6 +32,7 @@
           "Duende.IdentityModel": "[8.1.0, )",
           "Duende.IdentityModel.OidcClient": "[7.1.1, )",
           "FSharp.Core": "[11.0.101, )",
+          "Meziantou.Framework.Unicode": "[2.0.18, )",
           "Wcwidth": "[5.0.2, )"
         }
       },

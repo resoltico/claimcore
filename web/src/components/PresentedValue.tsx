@@ -19,6 +19,7 @@ type Scalar = Extract<
       | "DATE"
       | "INSTANT"
       | "PARTY"
+      | "PARTY_NAMES"
       | "TEXT"
       | "NARRATIVE"
       | "REFERENCE"
@@ -53,6 +54,7 @@ const ScalarValue = ({ value, timeZone }: { value: Scalar; timeZone: string }) =
     case "COUNTRY":
       return <CountryValue value={value.value} />;
     case "PARTY":
+    case "PARTY_NAMES":
     case "TEXT":
     case "NARRATIVE":
       return (

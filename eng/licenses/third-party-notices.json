@@ -61,6 +61,16 @@
       "file": "Acornima-BSD-3-Clause.txt",
       "sha256": "4182d3e7ce42f69b01f35c6ed27d075d26794a3c2f0b0182aa475be6ca565bab",
       "source": "https://raw.githubusercontent.com/adams85/acornima/34ec81b8a992b4c8669cbc0bf5f619c99f6bced1/LICENSE"
+    },
+    {
+      "file": "Meziantou-MIT.txt",
+      "sha256": "e129f6513bb481326d4cb27a26270626ed369e7f9092b60d8b24418abd02aeec",
+      "source": "https://raw.githubusercontent.com/meziantou/Meziantou.Framework/e2954da7cfdf87176d53ed16341f0a54dd7a5ed8/LICENSE.txt"
+    },
+    {
+      "file": "Unicode-3.0.txt",
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+      "source": "https://www.unicode.org/license.txt (Unicode License V3)"
     }
   ],
   "packages": [
@@ -316,6 +326,20 @@
       ],
       "packageRevision": "34ec81b8a992b4c8669cbc0bf5f619c99f6bced1",
       "licenseRevision": "34ec81b8a992b4c8669cbc0bf5f619c99f6bced1"
+    },
+    {
+      "id": "Meziantou.Framework.Unicode",
+      "version": "2.0.18",
+      "repository": "https://github.com/meziantou/Meziantou.Framework",
+      "texts": [
+        "Meziantou-MIT.txt",
+        "Unicode-3.0.txt"
+      ],
+      "assets": [
+        "runtime:Meziantou.Framework.Unicode.dll"
+      ],
+      "packageRevision": "e2954da7cfdf87176d53ed16341f0a54dd7a5ed8",
+      "licenseRevision": "e2954da7cfdf87176d53ed16341f0a54dd7a5ed8"
     }
   ],
   "host": {

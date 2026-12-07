@@ -1,5 +1,6 @@
 namespace ClaimCore.Cli
 
+open System
 open System.Globalization
 open System.Text
 
@@ -39,3 +40,40 @@ module internal TerminalText =
     /// LF belongs to trusted paragraph layout; every retained data segment is independently escaped.
     let paragraphs (value: string) =
         value.Split('\n') |> Array.map data |> String.concat "\n"
+
+/// Measure the exact escaped text written to a terminal.
+module internal TerminalCells =
+    let atoms (text: string) =
+        let rec collect index values =
+            if index >= text.Length then
+                List.rev values
+            else
+                let size =
+                    if text[index] = '\\' && index + 1 < text.Length && text[index + 1] = '\\' then
+                        2
+                    elif
+                        text[index] = '\\'
+                        && text.Substring(index).StartsWith("\\u{", StringComparison.Ordinal)
+                    then
+                        let finish = text.IndexOf('}', index + 3)
+                        if finish >= 0 then finish - index + 1 else 1
+                    else
+                        StringInfo.GetNextTextElement(text, index).Length
+
+                let atom = text.Substring(index, size)
+                collect (index + size) (atom :: values)
+
+        collect 0 []
+
+    let atomWidth (atom: string) =
+        if atom.StartsWith("\\", StringComparison.Ordinal) then
+            atom.Length
+        else
+            let cells = Wcwidth.UnicodeCalculator.GetWidth(atom)
+
+            if cells < 0 then
+                invalidOp "Terminal data must be escaped before table layout."
+
+            cells
+
+    let width text = atoms text |> List.sumBy atomWidth

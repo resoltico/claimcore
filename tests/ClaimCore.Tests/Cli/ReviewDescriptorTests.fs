@@ -64,6 +64,9 @@ let kindGoldens =
                         ]
                     ]
                     PresentedValue.Party(DomainInputs.name "Tess"), List.replicate 3 [ "Tess" ]
+                    PresentedValue.partyNames
+                        [ DomainInputs.name "Tess"; DomainInputs.name "山田 太郎" ],
+                    List.replicate 3 [ "Tess; 山田 太郎" ]
                     PresentedValue.Text "Text", List.replicate 3 [ "Text" ]
                     PresentedValue.Narrative "First\nSecond", List.replicate 3 [ "First\nSecond" ]
                     PresentedValue.Message "label.recorded",
