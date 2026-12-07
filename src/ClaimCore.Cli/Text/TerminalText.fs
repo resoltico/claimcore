@@ -77,3 +77,11 @@ module internal TerminalCells =
             cells
 
     let width text = atoms text |> List.sumBy atomWidth
+
+    /// Continuation lines of a value start at its value column; blank lines stay empty (X5).
+    let hang column (value: string) =
+        let indent = String(' ', column)
+
+        value.Split '\n'
+        |> Array.mapi (fun index line -> if index = 0 || line = "" then line else indent + line)
+        |> String.concat "\n"

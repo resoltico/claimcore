@@ -250,7 +250,8 @@ captions refuses the continuation. Restart from the first page.
 
 HUMAN report tables place each group's title and case count in `groups` and list its currencies
 as member rows. Read the presented `title`, including message titles for reminders and related
-cases. The optional `countKind` selects a localized message with the group's `count`. Regions
+cases. The required `countKind` (`cases`, `reminders` or `links`) selects a localized message
+with the group's `count`, so every group heading uses counted wording. Regions
 that declare a count kind use the same counted wording. A region's `count` describes its whole set
 and is the single source for the count heading. The region's own sections omit count entries.
 Notes and payments retain their totals across pages. Activity declares a count when its first
@@ -606,7 +607,8 @@ the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table h
 again when its layout changes, including when a table resumes after records. A table region
 without rows prints its empty message and no column header; a section without entries prints its
 title and empty message. Entry blocks place the colon directly after each label and align values by
-terminal cells.
+terminal cells. A multi-line value continues under its value column in entry blocks and under the
+record value indent in records; blank lines inside a value stay empty.
 
 On a terminal, each table line containing right-to-left text starts left to right and isolates
 the contents of each cell. The framing takes zero terminal cells and keeps columns in their

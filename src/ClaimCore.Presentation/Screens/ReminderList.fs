@@ -166,7 +166,7 @@ module ReminderListScreen =
                         {
                             RegionRowGroup.Title = PresentedValue.Message title
                             Count = int64 keys.Length
-                            CountKind = None
+                            CountKind = "reminders"
                             RowKeys = keys
                         })
 

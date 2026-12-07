@@ -137,15 +137,10 @@ const JoinedCell = ({
 const RowGroupHeading = ({ group, timeZone }: { group: RegionRowGroup; timeZone: string }) => {
   const p = usePresentation();
   const formattedCount = p.integer(group.count);
-  const count =
-    group.countKind === undefined
-      ? formattedCount
-      : p.text(
-          sectionCountMessages[group.countKind][
-            new Intl.PluralRules(p.language).select(group.count)
-          ],
-          { count: formattedCount },
-        );
+  const count = p.text(
+    sectionCountMessages[group.countKind][new Intl.PluralRules(p.language).select(group.count)],
+    { count: formattedCount },
+  );
   return renderIsolatedValues(
     p,
     "label.rowGroupWithCount",

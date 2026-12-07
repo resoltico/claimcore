@@ -228,7 +228,12 @@ let tests =
 
                     let lines = output.Split '\n'
 
-                    for heading in [ "Overdue · 1"; "Completed · 1"; "Cancelled · 1" ] do
+                    for heading in
+                        [
+                            "Overdue · 1 reminder"
+                            "Completed · 1 reminder"
+                            "Cancelled · 1 reminder"
+                        ] do
                         Expect.equal
                             (lines |> Array.filter ((=) heading) |> Array.length)
                             1

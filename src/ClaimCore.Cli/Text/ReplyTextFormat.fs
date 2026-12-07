@@ -69,7 +69,9 @@ module internal ReplyTextFormat =
     let principalKind (rendering: RenderingContext) value =
         term rendering PrincipalKind.vocabulary value
 
-    let line (rendering: RenderingContext) key value = label rendering key + ": " + value
+    let line (rendering: RenderingContext) key value =
+        let prefix = label rendering key + ": "
+        prefix + TerminalCells.hang (TerminalCells.width prefix) value
 
     let private exactMoney (rendering: RenderingContext) canonical code scale =
         let parts = (canonical: string).Split '.'

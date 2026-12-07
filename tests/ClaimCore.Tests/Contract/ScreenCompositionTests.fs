@@ -429,7 +429,7 @@ let invalidTables =
                         {
                             Title = PresentedValue.Message "label.details"
                             Count = 1L
-                            CountKind = None
+                            CountKind = "links"
                             RowKeys = [ "other" ]
                         }
                     ]
@@ -890,7 +890,7 @@ let tests =
                             <> [
                                 PresentedValue.Identifier "2026-11",
                                 1L,
-                                Some "cases",
+                                "cases",
                                 [ "2026-11:EUR"; "2026-11:USD" ]
                             ]
                         then

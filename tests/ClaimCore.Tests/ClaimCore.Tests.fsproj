@@ -278,6 +278,7 @@
     <Compile Include="Cli/CliDisplayLocaleTests.fs" />
     <Compile Include="Cli/TextTableTests.fs" />
     <Compile Include="Cli/TableHeightTests.fs" />
+    <Compile Include="Cli/GroupHeadingAndValueLayoutTests.fs" />
     <Compile Include="Cli/PeopleHistoryTests.fs" />
     <Compile Include="Cli/DisclosureTrailTests.fs" />
     <Compile Include="Contract/CsvExportTests.fs" />

@@ -54,12 +54,7 @@ module internal QueryArguments =
                         && options.ContainsKey "--case-id"
                     )
                 then
-                    problems.Add(
-                        UsageError.MissingOperand(
-                            CommandGrammar.kebab (CommandGrammar.inputName input.Name)
-                            |> _.ToUpperInvariant()
-                        )
-                    )
+                    problems.Add(UsageError.MissingOperand(CommandGrammar.operandName input.Name))
 
                 value |> Option.toList
             | CommandArgument.Named ->

@@ -415,7 +415,8 @@ module internal TextTable =
                             chips |> List.map render |> ReplyTextFormat.list rendering
 
                     label
-                    :: (first :: List.map render separate |> List.map (fun line -> "  " + line)))
+                    :: (first :: List.map render separate
+                        |> List.map (fun line -> "  " + TerminalCells.hang 2 line)))
 
             [], "", record
 

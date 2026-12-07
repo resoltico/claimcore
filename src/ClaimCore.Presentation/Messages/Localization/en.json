@@ -6459,5 +6459,89 @@
       "case"
     ],
     "context": "Case count in a report group heading for the other plural category."
+  },
+  "label.count.reminders.zero": {
+    "text": "{count} reminders",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Reminder count in a row group heading for the zero plural category."
+  },
+  "label.count.reminders.one": {
+    "text": "{count} reminder",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Reminder count in a row group heading for the one plural category."
+  },
+  "label.count.reminders.two": {
+    "text": "{count} reminders",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Reminder count in a row group heading for the two plural category."
+  },
+  "label.count.reminders.few": {
+    "text": "{count} reminders",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Reminder count in a row group heading for the few plural category."
+  },
+  "label.count.reminders.many": {
+    "text": "{count} reminders",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Reminder count in a row group heading for the many plural category."
+  },
+  "label.count.reminders.other": {
+    "text": "{count} reminders",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Reminder count in a row group heading for the other plural category."
+  },
+  "label.count.links.zero": {
+    "text": "{count} related cases",
+    "terms": [
+      "relatedCase"
+    ],
+    "context": "Count of related case links in a row group heading for the zero plural category."
+  },
+  "label.count.links.one": {
+    "text": "{count} related case",
+    "terms": [
+      "relatedCase"
+    ],
+    "context": "Count of related case links in a row group heading for the one plural category."
+  },
+  "label.count.links.two": {
+    "text": "{count} related cases",
+    "terms": [
+      "relatedCase"
+    ],
+    "context": "Count of related case links in a row group heading for the two plural category."
+  },
+  "label.count.links.few": {
+    "text": "{count} related cases",
+    "terms": [
+      "relatedCase"
+    ],
+    "context": "Count of related case links in a row group heading for the few plural category."
+  },
+  "label.count.links.many": {
+    "text": "{count} related cases",
+    "terms": [
+      "relatedCase"
+    ],
+    "context": "Count of related case links in a row group heading for the many plural category."
+  },
+  "label.count.links.other": {
+    "text": "{count} related cases",
+    "terms": [
+      "relatedCase"
+    ],
+    "context": "Count of related case links in a row group heading for the other plural category."
   }
 }

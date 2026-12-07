@@ -37202,8 +37202,10 @@
               "activity",
               "attachments",
               "cases",
+              "links",
               "notes",
-              "payments"
+              "payments",
+              "reminders"
             ]
           },
           "value": {
@@ -37335,8 +37337,10 @@
               "activity",
               "attachments",
               "cases",
+              "links",
               "notes",
-              "payments"
+              "payments",
+              "reminders"
             ]
           },
           "rowKeys": {
@@ -37353,6 +37357,7 @@
         "required": [
           "title",
           "count",
+          "countKind",
           "rowKeys"
         ]
       },

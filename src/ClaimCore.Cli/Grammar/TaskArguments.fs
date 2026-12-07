@@ -52,13 +52,7 @@ module internal TaskArguments =
                 remaining <- rest
                 Some value
             | CommandArgument.Operand, [] ->
-                problems.Add(
-                    UsageError.MissingOperand(
-                        CommandGrammar.inputName input.Name
-                        |> CommandGrammar.kebab
-                        |> _.ToUpperInvariant()
-                    )
-                )
+                problems.Add(UsageError.MissingOperand(CommandGrammar.operandName input.Name))
 
                 None
             | _ -> raw input.Name
