@@ -852,24 +852,34 @@ let terminalCells =
                     PartyName.parse "山田 太郎"
                     |> Result.defaultWith (fun error -> failtestf "%A" error)
 
-                let rows =
-                    [
-                        [ PresentedValue.Text "「リマインダー、次" ]
-                        [ PresentedValue.Party party ]
-                        [ PresentedValue.PartyNames "山田; 山田" ]
-                    ]
+                let render width rows =
+                    let heading, render =
+                        TextTable.page
+                            (RenderingContext.forLanguage "ja")
+                            (options width false)
+                            columns
+                            rows
 
-                let _, render =
-                    TextTable.page
-                        (RenderingContext.forLanguage "ja")
-                        (options 6 false)
-                        columns
-                        rows
+                    heading, render rows
+
+                let caption = [ [ PresentedValue.Text "「リマインダー、次" ] ]
 
                 Expect.equal
-                    (render rows)
-                    [ "「リマ"; "イン"; "ダー、"; "次"; "山田"; "太郎"; "山田;"; "山田" ]
-                    "Punctuation and Choonpu attach to preceding graphemes, names split at the space")
+                    (render 16 caption)
+                    ("請求者", [ "「リマインダー、"; "次" ])
+                    "Brackets and the ideographic comma attach to the whole katakana run"
+
+                Expect.equal
+                    (render 15 caption)
+                    ("", [ "請求者"; "  「リマインダー、次" ])
+                    "A katakana run that cannot fit sends the table to records"
+
+                Expect.equal
+                    (render
+                        6
+                        [ [ PresentedValue.Party party ]; [ PresentedValue.PartyNames "山田; 山田" ] ])
+                    ("請求者", [ "山田"; "太郎"; "山田;"; "山田" ])
+                    "Names split at the space and after the separator")
             testCase "a long name uses its hyphens before grapheme breaks" (fun () ->
                 let columns = [ column "name" "label.before" Prominence.Primary 0 ]
                 let name = "Hohenzollern-Sigmaringen-Braunfels"

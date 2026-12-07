@@ -16,7 +16,7 @@ the applicable final stages once, choosing CI or local execution as their owner.
 | [ci_policy.py](ci_policy.py) | Selects qualification work and checks required GitHub job results |
 | [validate_advisories.py](validate_advisories.py) | Checks native advisory report coverage before interpreting findings |
 | [ContractGenerator](ClaimCore.ContractGenerator/Program.fs) | Generates tracked contracts and prepares resolved browser catalogs through the shared Presentation language policy |
-| [generate-cli-unicode.py](generate-cli-unicode.py) | Regenerates CLI break and direction properties from the pinned Unicode Character Database. Pass the extracted UCD directory and use `--check` to verify the resource. |
+| [generate-cli-unicode.py](generate-cli-unicode.py) | Regenerates CLI break, direction and katakana-run properties from the pinned Unicode Character Database. Pass the extracted UCD directory and use `--check` to verify the resource. |
 | [prepare-browser-catalogs.sh](prepare-browser-catalogs.sh) | Restores the pinned SDK project and emits the browser catalog input under `web/artifacts/catalogs` |
 | [third-party-notices.json](licenses/third-party-notices.json) | Reviewed package/apphost notices; native and acceptance checks verify actual publication contents |
 

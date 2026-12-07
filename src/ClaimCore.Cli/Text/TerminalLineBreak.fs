@@ -16,6 +16,7 @@ module internal TerminalUnicode =
         | Glue = 16
         | RightToLeft = 32
         | Hyphen = 64
+        | KatakanaRun = 128
 
     let private ranges =
         use stream =
@@ -94,12 +95,26 @@ module internal TerminalLineBreak =
             Properties: Property
         }
 
-    let private isEastAsian atom =
-        match UnicodeScripts.GetScript atom.Scalar with
+    let private isEastAsianScalar (scalar: int) =
+        match UnicodeScripts.GetScript scalar with
         | UnicodeScript.Han
         | UnicodeScript.Hiragana
         | UnicodeScript.Katakana -> true
         | _ -> false
+
+    let private isEastAsian atom = isEastAsianScalar atom.Scalar
+
+    /// Whether a wrapped line ends and the next begins with Han or kana graphemes.
+    let splitsEastAsian (before: string) (after: string) =
+        before <> ""
+        && after <> ""
+        && isEastAsianScalar (Char.ConvertToUtf32(List.last (TerminalCells.atoms before), 0))
+        && isEastAsianScalar (Char.ConvertToUtf32(after, 0))
+
+    // A maximal katakana run, including U+30FB and U+30FC, is one loanword.
+    let private withinKatakanaRun left right =
+        left.Properties.HasFlag Property.KatakanaRun
+        && right.Properties.HasFlag Property.KatakanaRun
 
     let private permitsBoundary left right =
         not (
@@ -164,6 +179,7 @@ module internal TerminalLineBreak =
             && (whitespace left
                 || left.Properties.HasFlag Property.Hyphen
                 || (mode <> Mode.Name
+                    && not (withinKatakanaRun left right)
                     && (left.Properties.HasFlag Property.BreakAfter
                         || isEastAsian left
                         || isEastAsian right)))
