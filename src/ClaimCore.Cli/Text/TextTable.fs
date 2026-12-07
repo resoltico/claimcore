@@ -174,11 +174,13 @@ module internal TextTable =
     type private Objective =
         | Lines
         | Breaks
+        | Wraps
 
     /// Chooses widths that render the page (header and rows) in the fewest lines. Each step
     /// gives cells to the column whose next useful width removes the most lines per cell.
-    /// When no column removes a line, a step removes breaks between Han or kana graphemes;
-    /// otherwise it widens the column farthest from its natural width.
+    /// When no column removes a line, a step removes breaks between Han or kana graphemes,
+    /// then wrapped lines inside cells; otherwise it widens the column farthest from its
+    /// natural width.
     let private columnWidths budget minimums naturalWidths (columns: Line list list list) =
         let sizes = List.toArray minimums
         let natural = List.toArray naturalWidths
@@ -218,23 +220,29 @@ module internal TextTable =
                     height
                     + (columnsMeasured |> Array.map (fun (heights, _) -> heights[row]) |> Array.max)
 
-            height, columnsMeasured |> Array.sumBy snd
+            let breaks = columnsMeasured |> Array.sumBy snd
+            let cellLines = columnsMeasured |> Array.sumBy (fst >> Array.sum)
+            height, breaks, cellLines
 
         // The smallest wider size of one column that improves the objective.
-        let nextUseful spare (height, breaks) objective column =
+        let nextUseful spare (height, breaks, cellLines) objective column =
             let limit = min natural[column] (sizes[column] + spare)
 
             seq { sizes[column] + 1 .. limit }
             |> Seq.tryPick (fun size ->
                 let trial = Array.copy sizes
                 trial[column] <- size
-                let trialHeight, trialBreaks = evaluate trial
+                let trialHeight, trialBreaks, trialCellLines = evaluate trial
 
                 match objective with
                 | Objective.Lines when trialHeight < height ->
                     Some(column, size, height - trialHeight, trialBreaks)
                 | Objective.Breaks when trialHeight <= height && trialBreaks < breaks ->
                     Some(column, size, breaks - trialBreaks, trialBreaks)
+                | Objective.Wraps when
+                    trialHeight <= height && trialBreaks <= breaks && trialCellLines < cellLines
+                    ->
+                    Some(column, size, cellLines - trialCellLines, trialBreaks)
                 | _ -> None)
 
         // Gain per cell, compared exactly; then fewer breaks; then farthest from natural.
@@ -267,6 +275,7 @@ module internal TextTable =
             match
                 candidate Objective.Lines
                 |> Option.orElseWith (fun () -> candidate Objective.Breaks)
+                |> Option.orElseWith (fun () -> candidate Objective.Wraps)
             with
             | Some(column, size, _, _) ->
                 spare <- spare - (size - sizes[column])

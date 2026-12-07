@@ -598,7 +598,7 @@ wrap at grapheme boundaries; captions never break inside a word or katakana run.
 references, dates, instants, counts, amounts and supplied messages stay whole. Money stays on one
 line and is right-aligned. Among the column widths that fit, the CLI chooses those that render
 the page, header included, in the fewest lines. Ties prefer fewer breaks between Han or kana
-graphemes, then the column farthest from its natural width.
+graphemes, then fewer wrapped lines inside cells, then the column farthest from its natural width.
 When neither grid fits the widest indivisible unit in each column, the CLI prints complete
 labelled records, with indented values and blank lines between records. Joined values follow
 the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table heading is printed

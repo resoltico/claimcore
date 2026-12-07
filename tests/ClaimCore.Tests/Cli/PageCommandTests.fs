@@ -381,13 +381,8 @@ let tests =
                     |> String.concat "\n"
 
                 let lines = output.Split '\n'
-                let position = lines[0].IndexOf("Case  ", StringComparison.Ordinal)
-                Expect.isGreaterThan position 0 "The table has a case-state heading"
-
-                Expect.stringStarts
-                    (lines[1].Substring position)
-                    "state"
-                    "The state label continues in the same column"
+                let position = lines[0].IndexOf("Case state", StringComparison.Ordinal)
+                Expect.isGreaterThan position 0 "The table has a whole case-state heading"
 
                 Expect.isFalse
                     (output.Contains "Case status")
@@ -944,18 +939,27 @@ let tests =
                     Expect.equal headings.Length 1 "The later table has a heading of its own"
                     let index, header = headings[0]
 
-                    let position =
-                        header.IndexOf("Policy number and insurer", StringComparison.Ordinal)
+                    let position = header.IndexOf("Policy number", StringComparison.Ordinal)
 
                     Expect.isGreaterThan
                         position
                         0
                         "The joined column retains its translated heading"
 
-                    Expect.stringStarts
-                        (lines[index + 1].Substring position)
-                        "claim reference"
-                        "The second header line completes the heading in that column")
+                    // The heading may wrap at any space; each header line continues it in that column.
+                    let continued =
+                        [ header; lines[index + 1] ]
+                        |> List.map (fun (line: string) ->
+                            let rest = line.Substring(min position line.Length)
+                            let finish = rest.IndexOf("  ", StringComparison.Ordinal)
+                            (if finish < 0 then rest else rest.Substring(0, finish)).Trim())
+                        |> List.filter ((<>) "")
+                        |> String.concat " "
+
+                    Expect.equal
+                        continued
+                        "Policy number and insurer claim reference"
+                        "The header lines complete the heading in that column")
             testCase "only declared paged readers accept CSV and all options" (fun () ->
                 for args in
                     [

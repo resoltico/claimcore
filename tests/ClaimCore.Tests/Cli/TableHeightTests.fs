@@ -196,6 +196,34 @@ let private summary =
             PresentedValue.Count paidCases
         ])
 
+// Shaped like `people grants` in the native acceptance walkthrough.
+let private grantColumns =
+    [
+        column "role" "field.role.label" Prominence.Primary false 0
+        column "scope" "input.scope.label" Prominence.Primary false 1
+        column "reference" "field.caseReference.label" Prominence.Primary false 2
+        column "grantedAt" "label.grantedAt" Prominence.Secondary false 3
+        column "grantedBy" "label.grantedBy" Prominence.Secondary false 4
+    ]
+
+let private grants =
+    [
+        for role, scope, reference in
+            [
+                "Case handler",
+                "One case",
+                PresentedValue.Reference(DomainInputs.reference "CC-24FV-EPGF-3A83-JBPW-41")
+                "Case reader", "All cases", PresentedValue.Absent "label.notRecorded"
+            ] do
+            [
+                PresentedValue.Text role
+                PresentedValue.Text scope
+                reference
+                PresentedValue.Instant(DateTimeOffset.Parse "2026-12-07T16:05:00Z")
+                actor "Published fixture owner"
+            ]
+    ]
+
 let private totalLines layout =
     layout.Header.Length + layout.Rows.Length
 
@@ -204,6 +232,15 @@ let tests =
     testList
         "height-minimising table widths"
         [
+            testCase "a short role stays whole when widening it costs no page line" (fun () ->
+                for width in [ 95..100 ] do
+                    let page = layout "en" width grantColumns grants
+                    Expect.isNonEmpty page.Header $"The grants table remains a grid at {width}"
+
+                    Expect.equal
+                        (columnLines page 0 page.Rows)
+                        [ "Case handler"; "Case reader" ]
+                        $"Each role is one line at {width}")
             testCase "Japanese people keep contact words whole at 80 columns" (fun () ->
                 let page = layout "ja" 80 peopleColumns people
                 Expect.isNonEmpty page.Header "The people list remains a grid at 80"
