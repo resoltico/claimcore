@@ -7,7 +7,6 @@ import {
   presentationAccents,
   presentationModes,
   presentationLanguageAliases,
-  presentationDisplayOptions,
 } from "@contracts/client";
 import tokens from "../theme/tokens.json" with { type: "json" };
 
@@ -85,20 +84,23 @@ export const resolveDisplayLocale = (value: unknown): DisplayLocale => {
   const tag = canonicalTag(value);
   return displayLocales.find((locale) => locale === tag) ?? defaults.displayLocale;
 };
+const displayLocaleForTag = (tag: string): DisplayLocale | undefined => {
+  const language = matchingLanguage(tag);
+  const preferred =
+    displayLocales.find((locale) => locale === tag) ??
+    presentationLanguageOptions.find((option) => option.value === language)?.displayLocale;
+  if (preferred !== undefined) {
+    return preferred;
+  }
+  const family = displayLocales.filter((locale) => locale.split("-")[0] === tag.split("-")[0]);
+  return family.length === 1 ? family[0] : undefined;
+};
 export const negotiatePreferences = (requested: ReadonlyArray<string>): Preferences => {
   const tags = requested.map(canonicalTag).filter((tag) => tag !== null);
   const language = tags
     .map(matchingLanguage)
     .find((candidate) => candidate !== undefined && candidate !== presentationPseudolanguage);
-  const displayLocale = tags
-    .map(
-      (tag) =>
-        displayLocales.find((locale) => locale === tag) ??
-        presentationDisplayOptions.find((option) => option.language === matchingLanguage(tag))
-          ?.value ??
-        displayLocales.find((locale) => locale.split("-")[0] === tag.split("-")[0]),
-    )
-    .find((locale) => locale !== undefined);
+  const displayLocale = tags.map(displayLocaleForTag).find((locale) => locale !== undefined);
   return {
     ...defaults,
     language: resolveLanguage(language),

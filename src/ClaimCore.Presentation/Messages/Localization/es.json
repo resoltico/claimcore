@@ -4364,8 +4364,9 @@
     "source": "b6c9d62a2202"
   },
   "label.count.payments.many": {
-    "text": "{count} pagos",
-    "source": "b6c9d62a2202"
+    "text": "{count} de pagos",
+    "source": "b6c9d62a2202",
+    "machineMade": true
   },
   "label.count.payments.other": {
     "text": "{count} pagos",
@@ -4388,8 +4389,9 @@
     "source": "ea8395656e1d"
   },
   "label.count.notes.many": {
-    "text": "{count} notas",
-    "source": "ea8395656e1d"
+    "text": "{count} de notas",
+    "source": "ea8395656e1d",
+    "machineMade": true
   },
   "label.count.notes.other": {
     "text": "{count} notas",
@@ -4412,8 +4414,9 @@
     "source": "7bb1847693bc"
   },
   "label.count.attachments.many": {
-    "text": "{count} archivos adjuntos",
-    "source": "7bb1847693bc"
+    "text": "{count} de archivos adjuntos",
+    "source": "7bb1847693bc",
+    "machineMade": true
   },
   "label.count.attachments.other": {
     "text": "{count} archivos adjuntos",
@@ -4436,8 +4439,9 @@
     "source": "4c01cfb945ef"
   },
   "label.count.activity.many": {
-    "text": "{count} entradas de actividad",
-    "source": "4c01cfb945ef"
+    "text": "{count} de entradas de actividad",
+    "source": "4c01cfb945ef",
+    "machineMade": true
   },
   "label.count.activity.other": {
     "text": "{count} entradas de actividad",
@@ -4460,8 +4464,9 @@
     "source": "43a0751e47d9"
   },
   "label.count.accessRequests.many": {
-    "text": "{count} solicitudes de acceso",
-    "source": "43a0751e47d9"
+    "text": "{count} de solicitudes de acceso",
+    "source": "43a0751e47d9",
+    "machineMade": true
   },
   "label.count.accessRequests.other": {
     "text": "{count} solicitudes de acceso",
@@ -4967,7 +4972,7 @@
     "machineMade": true
   },
   "label.count.cases.many": {
-    "text": "{count} expedientes",
+    "text": "{count} de expedientes",
     "source": "b07d75f71eef",
     "machineMade": true
   },
