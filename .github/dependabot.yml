@@ -12,8 +12,9 @@ updates:
       default-days: 7
     open-pull-requests-limit: 5
     ignore:
+      # Bundled Firefox revision 1572 crashes accessibility checks. https://github.com/resoltico/claimcore/issues/292
       - dependency-name: "@playwright/test"
-        versions: ["1.65.1"]
+        versions: [">=1.65.0 <=1.65.2"]
     groups:
       web-npm:
         patterns: ["*"]

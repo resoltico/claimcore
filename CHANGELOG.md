@@ -84,6 +84,7 @@
 - CSV reserves capacity before buffering, releases storage before delivery and bounds the total write. The streaming TLS profile correlates gateway and host logs.
 - Clean up authorized, idle worktrees after isolated verification. Keep dirty checkouts registered and preview expired registrations before pruning. See the [guide](docs/contributing.md#first-checkout).
 - Web builds derive production license checks and notices from pinned npm. Optional Canvas binaries receive the shared license text.
+- Dependabot skips Playwright 1.65.0 through 1.65.2 while their bundled Firefox revision fails browser qualification.
 
 ## [0.25.0] - 2026-11-29
 

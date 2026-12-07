@@ -365,8 +365,8 @@ React Aria. The workspace policy requires Trusted Types and disallows creating p
 See the [transform](../web/scripts/react-aria-live-announcer.plugin.mjs) and
 [upstream issue](https://github.com/adobe/react-spectrum/issues/11012).
 The [Playwright pin](../web/package.json) must support Firefox accessible names across execution
-worlds. Use the Firefox acceptance checks when evaluating a bump. See the
-[upstream accessible-name issue](https://github.com/microsoft/playwright/issues/43967).
+worlds. Use the full Firefox acceptance job when evaluating a bump. The [Firefox bundle pin](https://github.com/resoltico/claimcore/issues/292)
+records the affected revisions and the criteria for removing the workaround.
 Keep actual authentication, CSP, origin/antiforgery, erasure, private-file and disclosure controls intact.
 
 Published acceptance uses host port reservations for public origins and subprocess listeners
