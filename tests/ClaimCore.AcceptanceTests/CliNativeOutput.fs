@@ -527,8 +527,10 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
             "Responsible person"
         ]
 
-    // In this English ASCII fixture the first header line identifies each column's
-    // positions. Reconstruct the ordered labels independently of the table planner.
+    // In this English ASCII fixture the first header line identifies where each column
+    // starts. A column extends to the next column's start, because a later header line
+    // can be wider than the first. Reconstruct the ordered labels independently of the
+    // table planner.
     let displayedLabels (expected: string list) (firstRow: string) (text: string) =
         let lines = text.Split '\n' |> Array.map _.TrimEnd()
 
@@ -548,7 +550,11 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
                 Regex.Matches(header, if compact then @"\|" else @" {2,}(?=\S)") |> Seq.toList
 
             let starts = 0 :: List.map (fun (gap: Match) -> gap.Index + gap.Length) boundaries
-            let ends = (boundaries |> List.map _.Index) @ [ Int32.MaxValue ]
+
+            let ends =
+                (boundaries
+                 |> List.map (fun gap -> if compact then gap.Index else gap.Index + gap.Length))
+                @ [ Int32.MaxValue ]
 
             let headingLines =
                 lines[index..]
