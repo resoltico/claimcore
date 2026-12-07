@@ -32,7 +32,7 @@ const Content = ({
 }) => {
   switch (content.kind) {
     case "ENTRIES": {
-      const entries = content.entries.filter((entry) => entry.recorded !== false);
+      const { entries } = content;
       if (entries.length === 0 && emptyId !== undefined) {
         return <EmptyState messageId={emptyId} />;
       }

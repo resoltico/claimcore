@@ -11,6 +11,17 @@ open CliCalls
 
 let qualify (fixture: PublishedFixture.Fixture) source (readHead: unit -> int64) =
     let owner = interactiveEnvironment fixture "synthetic-owner" "valid"
+
+    // The screen lists only recorded entries, so the case records a description for
+    // the reply transform below to replace.
+    let source =
+        let request = JsonNode.Parse(source: byte array) |> nonNull
+
+        ((request["input"] |> nonNull)["inputs"] |> nonNull)["field:incidentDescription"] <-
+            JsonValue.Create "Recorded description"
+
+        Encoding.UTF8.GetBytes(request.ToJsonString())
+
     let opened = CliCalls.run fixture fixture.Environment source 0 |> require "ACCEPTED"
 
     let reference =

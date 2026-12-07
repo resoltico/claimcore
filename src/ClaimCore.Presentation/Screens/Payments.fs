@@ -167,7 +167,7 @@ module PaymentsScreen =
                          |> Option.bind Decision.basis
                          |> optional (NoteText.format >> PresentedValue.Narrative))
                  ]
-                 |> List.map withRecorded)
+                 |> recorded)
 
         let paymentTotals =
             section
@@ -276,7 +276,6 @@ module PaymentsScreen =
                         LabelId = "label.action"
                         Prominence = Prominence.Primary
                         IsMoney = false
-                        Recorded = true
                         Joins = None
                     }
                 ]
@@ -284,7 +283,6 @@ module PaymentsScreen =
                    |> List.map (fun column ->
                        { column with
                            Prominence = Prominence.Primary
-                           Recorded = true
                        }))
             Rows =
                 List.map2
@@ -342,6 +340,7 @@ module PaymentsScreen =
                                 value.Payees
                                 value.Items
                         ))
+                    |> ScreenEntries.withEmpty "label.noPayments"
                     |> ScreenEntries.withCount "payments" position.PaymentCount
                 ]
 

@@ -11,7 +11,6 @@ module ScreenEntries =
         |> List.map (fun definition ->
             {
                 Entry.Key = definition.Key
-                Recorded = None
                 LabelId = definition.LabelId
                 Prominence = definition.Prominence
                 Value = definition.Read value
@@ -86,7 +85,6 @@ module ScreenEntries =
     let value key label prominence value =
         {
             Entry.Key = key
-            Recorded = None
             LabelId = label
             Prominence = prominence
             Value = value
@@ -131,7 +129,6 @@ module ScreenEntries =
     let count key label value =
         {
             Entry.Key = key
-            Recorded = None
             LabelId = label
             Prominence = Prominence.Primary
             Value = PresentedValue.Count value
@@ -298,18 +295,32 @@ module ScreenEntries =
                     }
         }
 
-    let withRecorded (entry: Entry) =
-        let recorded =
-            match entry.Value with
-            | PresentedValue.Absent _ -> false
-            | _ -> true
+    // Withheld and erased details state what the reader may know; they are not missing values.
+    let private disclosureReasons =
+        set
+            [
+                "label.detailsWithheld"
+                "label.changesWithheld"
+                "label.changesErased"
+                "lifecycle.ERASED.label"
+            ]
 
-        { entry with
-            Recorded = entry.Recorded |> Option.orElse (Some recorded)
-        }
+    let statesDisclosure (entry: Entry) =
+        match entry.Value with
+        | PresentedValue.Absent reason -> disclosureReasons.Contains reason
+        | _ -> false
+
+    /// The core decides which facts appear: an entry without a value is left out, and a section
+    /// or region with no entries left shows its declared empty message. Disclosure statements stay.
+    let recorded (entries: Entry list) =
+        entries
+        |> List.filter (fun entry ->
+            match entry.Value with
+            | PresentedValue.Absent _ -> statesDisclosure entry
+            | _ -> true)
 
     let entryRegion role title entries =
-        region role title (RegionContent.Entries(List.map withRecorded entries))
+        region role title (RegionContent.Entries(recorded entries))
 
     let headline (state: CaseHeadline) outcome =
         let detail =
@@ -349,7 +360,6 @@ module ScreenEntries =
                         LabelId = definition.LabelId
                         Prominence = definition.Prominence
                         IsMoney = definition.IsMoney
-                        Recorded = false
                         Joins = None
                     })
             Rows =

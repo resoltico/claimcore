@@ -74,11 +74,13 @@ export const CasePaymentPages = ({
   return (
     <div className="case-payment-pages" aria-busy={result.loading}>
       {result.views.map((observed) => {
-        const content = observed.view.regions.find((region) => region.role === "PAYMENTS")?.content;
+        const region = observed.view.regions.find((candidate) => candidate.role === "PAYMENTS");
+        const content = region?.content;
         return content?.kind === "TABLE" ? (
           <PaymentRows
             key={content.rows[0]?.key ?? "empty"}
             content={content}
+            emptyId={region?.emptyId}
             zone={observed.basis.timeZone}
             onAction={onAction}
           />

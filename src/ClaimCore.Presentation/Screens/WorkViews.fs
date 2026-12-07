@@ -74,7 +74,6 @@ module WorkViewsScreen =
         [
             {
                 Column.Key = "area"
-                Recorded = false
                 Joins = None
                 LabelId = "label.workArea"
                 Prominence = Prominence.Primary
@@ -82,7 +81,6 @@ module WorkViewsScreen =
             }
             {
                 Column.Key = "view"
-                Recorded = false
                 Joins = None
                 LabelId = "label.views"
                 Prominence = Prominence.Primary
@@ -90,7 +88,6 @@ module WorkViewsScreen =
             }
             {
                 Column.Key = "count"
-                Recorded = false
                 Joins = None
                 LabelId = "label.total"
                 Prominence = Prominence.Secondary

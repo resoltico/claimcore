@@ -102,7 +102,6 @@ type Entry =
         LabelId: string
         Prominence: Prominence
         Value: PresentedValue
-        Recorded: bool option
     }
 
 type Section =
@@ -118,7 +117,6 @@ type Column =
         LabelId: string
         Prominence: Prominence
         IsMoney: bool
-        Recorded: bool
         Joins: string option
     }
 

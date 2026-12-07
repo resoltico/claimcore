@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Use `casesInGroup` in place of `count` in [summary CSV](docs/integrating.md#case-reports). The case count repeats on each currency row.
+- Regenerate API clients. HUMAN entries and columns drop `recorded`. The Core omits unrecorded facts and supplies empty messages; render what it sends.
 - Regenerate API clients. HUMAN `RegionRowGroup` replaces `titleId` with presented `title` and adds optional `countKind`. `case.summary` DATA uses `groups` with nested currency totals.
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Earlier development format-14 stores are refused. Keep matching earlier software and keys for earlier backups.
 - Send attachment byte counts without leading zeros. Shutdown during body intake returns `503 RUNTIME_STOPPING`. Admitted overages get a bounded drain before HTTP 413.
@@ -29,7 +30,7 @@
 - CLI tables keep columns in logical order in bidirectional terminals by isolating each cell on lines with right-to-left text.
 - HUMAN note and payment regions report their count once. Timeline headings show a count when the first page contains the complete activity.
 - Web uses the core language defaults for first-visit regional formatting. Spanish and Arabic counted headings use corrected wording.
-- CLI entry regions and table sections attach the colon to each label and align values by terminal cells.
+- CLI entry regions and table sections attach the colon to each label and align values by terminal cells. Empty sections and tables print their empty message without a header.
 - Narrow CLI records indent values and separate rows. Joined case attention and state share one localized list.
 - CLI group headings and declared region counts use localized count messages. Three Arabic messages now place commas directly after the preceding text.
 - Web reports show group counts above their currency rows. Stacked tables show the first column label under each group heading.

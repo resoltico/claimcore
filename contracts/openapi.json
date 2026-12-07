@@ -35407,9 +35407,6 @@
           "isMoney": {
             "type": "boolean"
           },
-          "recorded": {
-            "type": "boolean"
-          },
           "joins": {
             "oneOf": [
               {
@@ -35455,9 +35452,6 @@
           },
           "value": {
             "$ref": "#/components/schemas/PresentedValue"
-          },
-          "recorded": {
-            "type": "boolean"
           }
         },
         "required": [

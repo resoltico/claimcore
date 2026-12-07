@@ -16,10 +16,9 @@ module ScreenCodecs =
     open AffordanceCodecs
 
     let private entry =
-        (record (fun key label prominence value recorded ->
+        (record (fun key label prominence value ->
             {
                 Entry.Key = key
-                Recorded = recorded
                 LabelId = label
                 Prominence = prominence
                 Value = value
@@ -29,7 +28,6 @@ module ScreenCodecs =
         |> field "labelId" _.LabelId messageId
         |> field "prominence" _.Prominence (VocabularyCodec.create Prominence.vocabulary)
         |> field "value" _.Value value
-        |> optionalField "recorded" _.Recorded boolean
         |> build
         |> named "PresentedEntry"
 
@@ -48,10 +46,9 @@ module ScreenCodecs =
         |> named "PresentedSection"
 
     let private column =
-        (record (fun key label prominence money recorded joins ->
+        (record (fun key label prominence money joins ->
             {
                 Column.Key = key
-                Recorded = defaultArg recorded false
                 LabelId = label
                 Prominence = prominence
                 IsMoney = money
@@ -62,10 +59,6 @@ module ScreenCodecs =
         |> field "labelId" _.LabelId messageId
         |> field "prominence" _.Prominence (VocabularyCodec.create Prominence.vocabulary)
         |> field "isMoney" _.IsMoney boolean
-        |> optionalField
-            "recorded"
-            (fun value -> if value.Recorded then Some true else None)
-            boolean
         |> field "joins" _.Joins (nullable key)
         |> build
         |> named "PresentedColumn"

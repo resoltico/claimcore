@@ -200,19 +200,18 @@ let redesignDeclarations =
                         ))
                         "The closed headline contains the typed outcome"
 
-                    Expect.isTrue
+                    Expect.isFalse
                         (regions
-                         |> List.forall (fun region ->
+                         |> List.exists (fun region ->
                              match region.Content with
                              | RegionContent.Entries entries ->
-                                 List.forall (fun (entry: Entry) -> entry.Recorded.IsSome) entries
-                             | _ -> true))
-                        "Every entry region declares presence"
-
-                    Expect.isTrue
-                        (facts RegionRole.Facts
-                         |> List.exists (fun entry -> entry.Recorded = Some false))
-                        "An absent optional fact is explicit"
+                                 entries
+                                 |> List.exists (fun (entry: Entry) ->
+                                     match entry.Value with
+                                     | PresentedValue.Absent _ -> true
+                                     | _ -> false)
+                             | _ -> false))
+                        "The core leaves unrecorded facts out of entry regions"
 
                     match
                         (regions
@@ -402,7 +401,6 @@ let invalidTables =
 
         let column: Column =
             {
-                Recorded = false
                 Key = "value"
                 LabelId = "label.details"
                 Prominence = Prominence.Primary
@@ -779,10 +777,9 @@ let tests =
                         Expect.isNone table.Meter "Undecided position has no progress meter"
                         let entries = table.Sections |> List.collect _.Entries
 
-                        Expect.equal
-                            (entries |> List.map _.Key)
-                            [ "paymentDecisionDate"; "payable"; "decisionBasis" ]
-                            "Authored summary order"
+                        Expect.isEmpty
+                            entries
+                            "The undecided page leaves out every unrecorded decision value"
 
                         Expect.equal
                             screen.Regions[1].Count
@@ -802,10 +799,9 @@ let tests =
                             (Some "empty.paymentDecision")
                             "The undecided view declares its empty message"
 
-                        Expect.isTrue
-                            (decision.Entries
-                             |> List.forall (fun entry -> entry.Recorded = Some false))
-                            "Every unrecorded decision value is explicitly absent"
+                        Expect.isEmpty
+                            decision.Entries
+                            "The core leaves out every unrecorded decision value"
                     | _ -> failtest "Financial summary table required")
             matches
                 "case totals"
@@ -1043,11 +1039,9 @@ let tests =
 
                 match (List.last screen.Regions).Content with
                 | RegionContent.Entries entries ->
-                    let operation = entries |> List.find (fun entry -> entry.Key = "operationId")
-
-                    Expect.equal
-                        operation.Recorded
-                        (Some true)
+                    Expect.exists
+                        entries
+                        (fun entry -> entry.Key = "operationId")
                         "The receipt's known operation identity remains present"
                 | _ -> failtest "Receipt details contain the operation identity"
 

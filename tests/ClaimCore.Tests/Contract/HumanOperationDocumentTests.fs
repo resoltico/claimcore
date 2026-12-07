@@ -391,16 +391,18 @@ let mutationSummary =
 
         Expect.stringContains text "Closed" "The accepted snapshot supplies the case status"
         Expect.isFalse (text.Contains "Status filter") "A case field is not a view filter"
-        Expect.stringContains text "Policy number:" "The supplied semantic receipt is preserved"
+
+        Expect.isFalse
+            (text.Contains "Policy number:")
+            "The core leaves out facts this operation did not record"
 
         let full =
             ViewText.renderDocument false (RenderingContext.forLanguage "en") document
             |> String.concat "\n"
 
-        Expect.stringContains
-            full
-            "Policy number:"
-            "The full supplied receipt remains available independently"
+        Expect.isFalse
+            (full.Contains "Policy number:")
+            "The full receipt shows the same core-decided facts"
 
         Expect.equal
             (ReplyTextFormat.instantIn
@@ -446,13 +448,7 @@ let mutationSummary =
                             ScreenEntries.region
                                 RegionRole.Payments
                                 None
-                                (RegionContent.Table
-                                    { table with
-                                        Columns =
-                                            table.Columns
-                                            |> List.map (fun column ->
-                                                { column with Recorded = true })
-                                    })
+                                (RegionContent.Table table)
                         ]
             }
 

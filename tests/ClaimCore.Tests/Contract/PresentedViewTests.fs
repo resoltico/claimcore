@@ -54,7 +54,6 @@ let tests =
                                         RegionContent.Entries
                                             [
                                                 {
-                                                    Recorded = None
                                                     Key = "future-field"
                                                     LabelId = "field.caseReference.label"
                                                     Prominence = Prominence.Primary
@@ -109,7 +108,6 @@ let tests =
 
                     let column =
                         {
-                            Recorded = false
                             Column.Key = "future-count"
                             LabelId = "label.sequence"
                             Prominence = Prominence.Primary
@@ -230,7 +228,6 @@ let tests =
                                         RegionContent.Entries
                                             [
                                                 {
-                                                    Recorded = None
                                                     Key = "case"
                                                     LabelId = "field.caseReference.label"
                                                     Prominence = Prominence.Primary
@@ -251,7 +248,6 @@ let tests =
                                         RegionContent.Entries
                                             [
                                                 {
-                                                    Recorded = None
                                                     Key = "version"
                                                     LabelId = "label.revisionLabel"
                                                     Prominence = Prominence.Detail

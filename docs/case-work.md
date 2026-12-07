@@ -80,7 +80,8 @@ date, narrative, policy number, insurer claim reference and claimed amount with 
 means the date your office received the claim. Each observed date must be a valid calendar date at
 or before the business date. Record the actual dates even when they arrived out of order.
 
-Missing facts show **Not recorded**. An unrecorded country represents an unknown country. Explicit
+Case pages and receipts leave out facts that are not recorded; tables and correction forms show
+**Not recorded**. An unrecorded country represents an unknown country. Explicit
 zero claimed money remains visible and contributes to summaries. An amount and currency are
 recorded or cleared together. Amend or correct facts as they become known.
 
