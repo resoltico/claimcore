@@ -435,28 +435,17 @@ module ReceiptScreen =
             label = "field.reason.label"
             || (selected |> Option.map (Set.contains label) |> Option.defaultValue true)
 
-        let markEntry (entry: Entry) =
-            { entry with
-                Recorded = Some(entry.Recorded <> Some false && isRecorded entry.LabelId)
-            }
-
         Screen.mapContent
             (fun role content ->
                 match content with
                 | RegionContent.Entries values when
                     role = RegionRole.Facts || role = RegionRole.Work
                     ->
-                    RegionContent.Entries(List.map markEntry values)
-                | RegionContent.Table table ->
-                    RegionContent.Table
-                        { table with
-                            Columns =
-                                table.Columns
-                                |> List.map (fun column ->
-                                    { column with
-                                        Recorded = isRecorded column.LabelId
-                                    })
-                        }
+                    RegionContent.Entries(
+                        values
+                        |> List.filter (fun (entry: Entry) ->
+                            isRecorded entry.LabelId || statesDisclosure entry)
+                    )
                 | content -> content)
             screen
 

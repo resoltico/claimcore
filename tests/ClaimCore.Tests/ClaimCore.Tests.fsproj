@@ -208,6 +208,7 @@
     <Compile Include="Contract/WorkDescriptorTests.fs" />
     <Compile Include="Contract/PresentedViewTests.fs" />
     <Compile Include="Contract/ScreenCompositionTests.fs" />
+    <Compile Include="Contract/CoreEntryTests.fs" />
     <Compile Include="Contract/SchemaFormatTests.fs" />
     <Compile Include="ContractGenerator/ContractArtifactTests.fs" />
     <Compile Include="ContractGenerator/ResponseDecoderTests.fs" />

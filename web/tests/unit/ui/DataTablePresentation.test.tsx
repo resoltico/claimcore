@@ -228,7 +228,7 @@ it("retains a secondary absent anchor with a present join in the stacked values"
   expect(stack).toHaveTextContent("Call claimant");
 });
 
-it("uses the supplied empty message for a table section with no recorded entries", () => {
+it("uses the supplied empty message for a table section without entries", () => {
   render(
     <DataTable
       view={{
@@ -237,15 +237,7 @@ it("uses the supplied empty message for a table section with no recorded entries
           {
             titleId: "group.decision.label",
             emptyId: "empty.paymentDecision",
-            entries: [
-              {
-                key: "paymentDecisionDate",
-                labelId: "field.paymentDecisionDate.label",
-                prominence: "PRIMARY",
-                value: { kind: "ABSENT", reasonId: "label.notRecorded" },
-                recorded: false,
-              },
-            ],
+            entries: [],
           },
         ],
       }}

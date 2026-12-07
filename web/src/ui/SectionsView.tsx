@@ -19,7 +19,7 @@ const EntrySection = ({
   const p = usePresentation();
   const heading = useId();
   const Heading = ({ 2: "h2", 3: "h3", 4: "h4" } as const)[headingLevel];
-  const entries = section.entries.filter((entry) => entry.recorded !== false);
+  const { entries } = section;
   if (entries.length === 0 && section.emptyId === undefined) {
     return null;
   }

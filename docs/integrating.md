@@ -132,7 +132,10 @@ claimcore people history
 Every HUMAN read uses the shared `HumanReadReply` and `HumanDocument` grammar. Operation outcomes
 embed that same document. Its closed subject identifies the resource; screen regions, actions, links,
 continuation, observation basis, disclosure and history describe the current presentation. DATA replies
-retain endpoint-specific automation types. Use the supplied region empty messages, row recommendations,
+retain endpoint-specific automation types. Render the entries a document supplies: the Core leaves out
+facts without a value, and an entry region, section or table region left empty carries its declared
+empty message (`emptyId`). Withheld and erased details remain as `ABSENT` disclosure entries, and
+correction groups (`currentGroups`) keep absent before-values. Use the supplied row recommendations,
 view and column prominence, typed state details, review modes, collection labels and presentation
 tones. A REVIEWED response supplies ordered facts with display mode, prominence and optional group
 headings. Its subject supplies an acknowledgement or an exact confirmation target. Creation reviews
@@ -602,8 +605,10 @@ graphemes, then fewer wrapped lines inside cells, then the column farthest from 
 When neither grid fits the widest indivisible unit in each column, the CLI prints complete
 labelled records, with indented values and blank lines between records. Joined values follow
 the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table heading is printed
-again when its layout changes, including when a table resumes after records. Entry blocks place
-the colon directly after each label and align values by terminal cells.
+again when its layout changes, including when a table resumes after records. A table region
+without rows prints its empty message and no column header; a section without entries prints its
+title and empty message. Entry blocks place the colon directly after each label and align values by
+terminal cells.
 
 On a terminal, each table line containing right-to-left text starts left to right and isolates
 the contents of each cell. The framing takes zero terminal cells and keeps columns in their

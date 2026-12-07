@@ -16,12 +16,14 @@ import {} from "./payments.css";
 type PaymentTable = Extract<Region["content"], { kind: "TABLE" }>;
 const PaymentPreview = ({
   content,
+  emptyId,
   total,
   zone,
   onAction,
   onExpand,
 }: {
   content: PaymentTable;
+  emptyId: string | undefined;
   total: number | null;
   zone: string;
   onAction: (action: Affordance, origin?: string) => void;
@@ -30,11 +32,12 @@ const PaymentPreview = ({
   const p = usePresentation();
   return (
     <>
-      {content.rows.length === 0 ? (
-        <p className="payments-empty">{p.text("label.noPayments")}</p>
-      ) : (
-        <PaymentRows content={content} zone={zone} onAction={onAction} />
-      )}
+      {content.rows.length > 0 ? (
+        <PaymentRows content={content} emptyId={emptyId} zone={zone} onAction={onAction} />
+      ) : null}
+      {content.rows.length === 0 && emptyId !== undefined ? (
+        <p className="payments-empty">{renderCatalogKey(p, emptyId)}</p>
+      ) : null}
       {total !== null && total > content.rows.length ? (
         <Button variant="secondary" onPress={onExpand}>
           {p.text("ui.showAllPayments")}
@@ -50,15 +53,11 @@ const PaymentDecisionEntries = ({
   sections: NonNullable<PaymentTable["sections"]>;
   zone: string;
 }) => {
-  const shown = sections.map((section) => ({
-    ...section,
-    entries: section.entries.filter((entry) => entry.recorded !== false),
-  }));
-  const entries = shown.flatMap((section) => section.entries);
+  const entries = sections.flatMap((section) => section.entries);
   return (
     <>
       {entries.length === 0 ? null : <Entries entries={entries} timeZone={zone} />}
-      {shown.map((section) =>
+      {sections.map((section) =>
         section.entries.length === 0 && section.emptyId !== undefined ? (
           <EmptyState key={section.titleId} messageId={section.emptyId} />
         ) : null,
@@ -103,6 +102,7 @@ export const CasePayments = ({
       ) : (
         <PaymentPreview
           content={content}
+          emptyId={region.emptyId}
           total={total}
           zone={zone}
           onAction={onAct}

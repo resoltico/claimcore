@@ -958,7 +958,6 @@ let terminalCells =
                             LabelId = id
                             Prominence = Prominence.Primary
                             Value = PresentedValue.Count 1L
-                            Recorded = None
                         })
 
                 for language, expected in

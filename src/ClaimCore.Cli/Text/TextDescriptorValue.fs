@@ -99,14 +99,21 @@ module internal TextDescriptorValue =
 
     let entries (rendering: RenderingContext) values = entriesIn "UTC" rendering values
 
+    /// A section without entries shows its declared empty message, or nothing.
     let sectionsIn timeZone (rendering: RenderingContext) values =
         values
-        |> List.filter (fun (section: Section) -> not section.Entries.IsEmpty)
         |> List.collect (fun (section: Section) ->
-            (if section.Entries |> List.exists (fun entry -> entry.LabelId = section.TitleId) then
-                 []
-             else
-                 [ ReplyTextFormat.label rendering section.TitleId ])
-            @ entriesIn timeZone rendering section.Entries)
+            let title =
+                if
+                    section.Entries |> List.exists (fun entry -> entry.LabelId = section.TitleId)
+                then
+                    []
+                else
+                    [ ReplyTextFormat.label rendering section.TitleId ]
+
+            match section.Entries, section.EmptyMessageId with
+            | [], None -> []
+            | [], Some empty -> title @ [ ReplyTextFormat.label rendering empty ]
+            | entries, _ -> title @ entriesIn timeZone rendering entries)
 
     let sections (rendering: RenderingContext) values = sectionsIn "UTC" rendering values

@@ -49,7 +49,7 @@ module internal ViewText =
                 @ sections detail.Highlights
                 @ (if includeDetails then sections detail.Sections else [])
 
-        let table position (table: RegionTable) =
+        let table position empty (table: RegionTable) =
             let definitions =
                 table.Columns
                 |> List.mapi (fun index column ->
@@ -88,11 +88,17 @@ module internal ViewText =
             @ (table.Meter
                |> Option.map (fun meter -> message rendering meter.Description)
                |> Option.toList)
-            @ (if showTableHeader position (widths, header) && header <> "" then
+            @ (if
+                   showTableHeader position (widths, header)
+                   && header <> ""
+                   && not table.Rows.IsEmpty
+               then
                    [ header ]
                else
                    [])
-            @ (if table.Groups.IsEmpty then
+            @ (if table.Rows.IsEmpty then
+                   empty
+               elif table.Groups.IsEmpty then
                    (if header = "" && not includeHeader && not table.Rows.IsEmpty then
                         [ "" ]
                     else
@@ -151,7 +157,14 @@ module internal ViewText =
                     && data.Meter.IsNone
                     ->
                     []
-                | RegionContent.Table data -> table position data
+                | RegionContent.Table data ->
+                    let empty =
+                        if showEmpty then
+                            region.EmptyId |> Option.map label |> Option.toList
+                        else
+                            []
+
+                    table position empty data
                 | RegionContent.Stages data ->
                     data.Steps
                     |> List.map (fun step ->
