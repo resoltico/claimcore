@@ -5,6 +5,7 @@ this probe does not claim that current admission accepted the unsafe text.
 """
 import json
 import os
+import re
 import sys
 import time
 from ShellTerminalProbe import Terminal
@@ -29,6 +30,13 @@ def segment(output, start, end):
     return bytes(output[begin:finish]).replace(b"\r\n", b"\n")
 
 
+def value_column(output, start):
+    begin = output.index(start)
+    line = bytes(output[output.rfind(b"\n", 0, begin) + 1:begin])
+    # The labels are ASCII; drop terminal styling sequences before counting.
+    return len(re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", line).replace(b"\r", b""))
+
+
 def run(cli, reference, reminder):
     terminal = Terminal(cli, os.environ.copy())
     try:
@@ -45,8 +53,11 @@ def run(cli, reference, reminder):
         terminal.finish(0)
         suffix = "\\u{001B}[31m\\u{0085}\\u{202E}العربية\u200c\u200d-literal\\\\u{001B} "
         for name in ["DESCRIPTION", "SUMMARY"]:
-            actual = segment(terminal.output, f"RETAINED-{name}-FIRST".encode(), f"END-{name}".encode())
-            expected = (f"RETAINED-{name}-FIRST\n\nRETAINED-{name}-SECOND" + suffix + f"END-{name}").encode()
+            first = f"RETAINED-{name}-FIRST".encode()
+            actual = segment(terminal.output, first, f"END-{name}".encode())
+            # Continuation lines hang at the column where the value's first line starts.
+            indent = " " * value_column(terminal.output, first)
+            expected = (f"RETAINED-{name}-FIRST\n\n{indent}RETAINED-{name}-SECOND" + suffix + f"END-{name}").encode()
             if actual != expected:
                 raise RuntimeError(f"Retained {name.lower()} paragraph/escape output differs")
             if any(control in actual for control in [b"\x1b", b"\xc2\x85", b"\xe2\x80\xae"]):
