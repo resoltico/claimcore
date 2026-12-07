@@ -805,6 +805,11 @@ observation output shows the same instant explicitly labelled UTC; the server's 
 retained. Changing a preference does not reinterpret a previously authored amount or
 date. JSON requests/replies, DATA output, CSV, identifiers and protocol tokens remain canonical.
 
+On a first visit, Web checks each browser language preference in order. It uses an exact display
+locale when available, then the matched language's declared display locale. A display-only language
+with a single regional format supplies that format. For example, `ar` selects `ar-AE` and `ar-EG`
+selects its exact format. Saved preferences take precedence over browser negotiation.
+
 A ledger request's identity and installation are frozen at its first preview. A long confirmation
 cannot silently allocate another operation or switch installations. Expiry requires an explicit new
 review. Session termination has its own recovery. Fresh named commands can omit the request

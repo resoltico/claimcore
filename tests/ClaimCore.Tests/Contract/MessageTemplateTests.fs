@@ -163,6 +163,44 @@ let integerPluralCategories =
                             (lines "en" "en-GB" 0L)
                             2
                             "A zero caption is omitted as in the web section")
+            for language, displayLocale, subject, quantity, expected in
+                [
+                    "es", "es-ES", "cases", 1_000_000L, "1.000.000 de expedientes"
+                    "es", "es-ES", "payments", 1_000_000L, "1.000.000 de pagos"
+                    "es", "es-ES", "notes", 1_000_000L, "1.000.000 de notas"
+                    "es", "es-ES", "attachments", 1_000_000L, "1.000.000 de archivos adjuntos"
+                    "es", "es-ES", "activity", 1_000_000L, "1.000.000 de entradas de actividad"
+                    "es",
+                    "es-ES",
+                    "accessRequests",
+                    1_000_000L,
+                    "1.000.000 de solicitudes de acceso"
+                    "ar", "ar-AE", "cases", 11L, "11 ملفًا"
+                ] do
+                yield
+                    testCase $"counted wording in {language} for {subject}" (fun () ->
+                        let region =
+                            ScreenEntries.entryRegion
+                                RegionRole.Facts
+                                None
+                                [
+                                    ScreenEntries.value
+                                        "value"
+                                        "label.before"
+                                        Prominence.Primary
+                                        (PresentedValue.Text "Synthetic")
+                                ]
+                            |> ScreenEntries.withCount subject quantity
+
+                        let rendering =
+                            RenderingContext.create language displayLocale |> Option.get
+
+                        let output = Screen.create [ region ] |> ViewText.render rendering
+
+                        Expect.contains
+                            output
+                            expected
+                            "The authored count message appears as a complete heading")
             yield
                 testCase "all supported languages match the independent ICU samples" (fun () ->
                     let path =

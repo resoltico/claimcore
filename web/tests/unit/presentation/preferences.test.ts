@@ -75,6 +75,14 @@ it.each([
   expect(resolveLanguage(tag)).toBe(language);
   expect(negotiatePreferences(["it-IT", tag]).language).toBe(language);
 });
+it.each([
+  ["ar", "ar-AE"],
+  ["ar-EG", "ar-EG"],
+  ["en", "en-GB"],
+])("negotiates the declared display locale for %s", (tag, displayLocale) => {
+  expect(negotiatePreferences([tag]).displayLocale).toBe(displayLocale);
+});
+
 it("keeps regional formatting separate from text and respects script in detected defaults", () => {
   expect(negotiatePreferences(["zh-Hant-CN"])).toMatchObject({
     language: "zh-Hant",
