@@ -125,11 +125,14 @@ let tests =
                     |> ReplyText.resultLines (RenderingContext.forLanguage "en") None
                     |> String.concat "\n"
 
-                Expect.stringContains text "Case status: Open" "Business status remains visible"
+                Expect.stringContains
+                    text
+                    "Case status:             Open"
+                    "Business status remains visible"
 
                 Expect.stringContains
                     text
-                    "Payment progress: Undecided"
+                    "Payment progress:        Undecided"
                     "Payment progress remains visible")
             testCase "people review uses the typed branch and localized grants" (fun () ->
                 for language in [ "en"; "lv"; "ar" ] do

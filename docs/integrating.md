@@ -587,10 +587,11 @@ must establish their current account and installation again.
 
 Text tables include every primary and secondary column. When normal spacing does not fit, the
 CLI tries a compact grid with one-cell vertical dividers. Both grids wrap labels, text, captions
-and joined chip lists at Unicode line-break opportunities. Han and kana can wrap between
-graphemes with their punctuation kept on the appropriate line. Party and actor names wrap at
-whitespace and hyphens. When those opportunities leave a free-text or name token longer than
-24 cells, the token can wrap at grapheme boundaries. Identifiers, references, dates, instants,
+and joined chip lists at Unicode line-break opportunities after whitespace, breaking hyphens
+and eligible punctuation. Han and kana can wrap between graphemes with their punctuation kept
+on the appropriate line. Party and actor names use only whitespace and breaking hyphens
+(Unicode classes HY and HH). When these opportunities leave a free-text or name token longer
+than 24 cells, the token can wrap at grapheme boundaries. Identifiers, references, dates, instants,
 counts, amounts and supplied messages stay whole. Money stays on one line and is right-aligned.
 When neither grid fits the widest indivisible unit in each column, the CLI prints complete
 labelled records, with indented values and blank lines between records. Joined values follow

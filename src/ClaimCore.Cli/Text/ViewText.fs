@@ -141,8 +141,7 @@ module internal ViewText =
                 match region.Content with
                 | RegionContent.Entries entries ->
                     if includeHeader || (includeDetails && region.Role = RegionRole.Details) then
-                        entries
-                        |> List.map (fun entry -> label entry.LabelId + ": " + text entry.Value)
+                        TextDescriptorValue.entriesIn timeZone rendering entries
                     else
                         []
                 | RegionContent.Table data when
