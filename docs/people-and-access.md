@@ -1,7 +1,7 @@
 # Accounts and access
 
 Open **Accounts and access** from Administration in the sidebar or from **More** on a phone.
-**Add person** lists the available registration and access-request operations. Choose a row's detail
+**Add account** lists the available registration and access-request operations. Choose a row's detail
 in its action menu. Access history and the access and export log show an event per row and open its
 details in a dialog. Settings groups language, appearance, browser sessions and **About ClaimCore**.
 
@@ -21,7 +21,7 @@ The address controls delivery of the daily counts and is cleared by profile eras
 
 ## Add a person
 
-Choose **Add person**, enter their sign-in identity, and give them a name. Contact details are optional.
+Choose **Add account**, enter their sign-in identity, and give them a name. Contact details are optional.
 Choose the roles they need and where each role applies. Review the complete plan before recording it.
 The account, profile and selected roles are recorded together: a refused change adds none of them.
 
@@ -86,13 +86,13 @@ reviewable.
 
 Select a person to review their profile, responsibilities and all grants, following **Load more** when offered. A row summary is not a full grant list.
 
-**Responsible for** counts active open cases assigned to that person within *your* case-read access.
+**Responsible open cases** counts active open cases assigned to that person within *your* case-read access.
 Follow its link to the filtered Cases view. Use each row's **Reassign** action to hand over a case: choose
 the new responsible person, review and confirm once. Each row retains its own work version; a concurrent
 change requires a fresh review. A visible zero means no matching cases; an omitted count means your roles do not
 provide that case visibility. Responsibility never grants access.
 
-Enter a name or contact detail in **Search people** and press Enter. The **Role** filter applies when you select it. In the CLI,
+Enter a name or contact detail in **Search accounts** and press Enter. The **Role** filter applies when you select it. In the CLI,
 `people list --text TEXT --role case-handler` combines current saved name/contact search with the
 selected role.
 Use the returned actor ID with `people grants ACTOR-ID` and the person-change verbs (grant, revoke,
@@ -166,7 +166,7 @@ registration and to roleless accounts with current credentials. A bound account 
 sign in again can still sign out of its current session. Ordinary **Sign out** ends the current ClaimCore browser session
 and hands off to the identity provider when its sign-out endpoint is available.
 
-An owner can select a person and choose **End this person’s ClaimCore browser sessions**. Permission
+An owner can select a person and choose **End this account’s ClaimCore browser sessions**. Permission
 is checked again when deletion runs. A confirmed result reports the number of stored session tickets
 removed, including tickets for earlier reserved identities and tickets issued before registration.
 A former identity can end only its own verified-principal tickets. On an unconfirmed result,

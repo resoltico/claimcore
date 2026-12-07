@@ -6,9 +6,8 @@ The [catalog](../contracts/catalog.json) supplies meanings and choices. `claimco
 verbs and flags from task declarations.
 
 Use matching server, browser and CLI builds. Regenerate integrations when the contract identity changes.
-This wire revision preserves the current installation and recovery formats. Retain pending operation
-IDs and recovery files through the cutover. Check them under their original installation and account
-scope before retrying. Unreadable recovery records still require investigation.
+Retain pending operation IDs and recovery files when replacing builds. Check them under their original
+installation and account scope before retrying. Unreadable recovery records still require investigation.
 `claimcore version --json` includes `contractIdentity`, the lowercase SHA-256 identity used in
 the CLI's HTTPS requests. A typed HTTP 409 `CONTRACT_MISMATCH` can include
 `ClaimCore-Host-Contract` with the responding host's identity, including before account admission.
@@ -44,8 +43,7 @@ A separate `caseOpenRefusal` supplies the opening decision’s advice for the cr
 
 ## HTTP admission
 
-Use matching server, Web and CLI builds and regenerate API consumers from the current OpenAPI
-contract. A pre-invocation 503 can identify session storage unavailability, service shutdown, an
+A pre-invocation 503 can identify session storage unavailability, service shutdown, an
 unavailable witness or an inactive register generation. Treat the declared code and execution
 phase together. For an operation without a conclusive receipt, use its original ID to recover
 settlement. A definite `FAILED` response with `CORE_STORE_UNAVAILABLE` also uses 503 and keeps its
@@ -654,7 +652,7 @@ or payable can change currencies. Absent endpoints have blank currency and amoun
 negative net is written as a canonical signed number. Spreadsheet formula protection still applies
 to free-text values such as references.
 
-#Amounts and exact totals admit at most three fractional digits. A selected currency may allow fewer.
+Amounts and exact totals admit at most three fractional digits. A selected currency may allow fewer.
 Attachment SHA-256 digests use lowercase hexadecimal text.
 
 ## CSV downloads
@@ -782,7 +780,7 @@ shell quoting alone does not change option classification. A separate named valu
 `--text -h` remains text; `-h` and `--help` request command help only when not consumed as a
 value and before the `--` marker. For example,
 `claimcore people list --text='--urgent'` preserves the exact text filter. Repeated choices and
-collection rows use repeated assigned options, such as `--lifecycle=ACTIVE --lifecycle=VOIDED`.
+collection rows use repeated assigned options, such as `--lifecycle=active --lifecycle=voided`.
 
 `--` ends option parsing. Put options before the marker. Tokens after it are operands, and each
 operand still has to satisfy its normal validation. The CLI inserts profile defaults before the

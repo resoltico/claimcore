@@ -144,10 +144,6 @@ workload and host capacity.
 
 ## Install a fresh register
 
-Earlier development format-14 stores require a fresh installation. The current identity binds
-three-place scalar limits and canonical lowercase attachment digests. The public format number
-remains 14 and the installation identity distinguishes the new baseline.
-
 Use matching service, browser and CLI builds. Initialize an empty database with the current
 [SQL baseline](../db/baseline.sql) and provision a matching independent [recovery
 witness](../db/witness.sql). The service and owner commands check the exact
@@ -213,15 +209,18 @@ uncertain result. Remote database connections require verified TLS.
 | Owner command | Task |
 | --- | --- |
 | `initialize ZONE --owner-issuer URL --owner-subject SUBJECT --owner-name NAME` | Create the baseline, zone and first owner atomically. |
+| `recover-owner --owner-issuer URL --owner-subject SUBJECT [--owner-name NAME] [--actor-id ID]` | Enable a person, bind the sign-in identity and grant installation Owner. See [Recover owner access](#recover-owner-access). |
 | `head` | Emit a reusable checkpoint with installation, operation prefix/hash and expiry frontier. |
 | `status` | Read identity, formats, zone, policy, head, maintenance, recovery publication generation and counts. |
 | `maintenance acquire GENERATION PAUSE_ID` | Serialize with earlier writes and pause register writes. |
 | `maintenance resume GENERATION PAUSE_ID` | End the current pause after inspecting status. |
+| `maintenance takeover GENERATION PAUSE_ID NEW_PAUSE_ID` | Replace the exact current pause handle. See [Register-write maintenance](#register-write-maintenance). |
 | `verify [--checkpoint FILE]` | Check retained history, projections and optionally a trusted checkpoint. |
 | `rebuild --checkpoint FILE --pause-generation GENERATION --pause-id PAUSE_ID` | Check projections under a maintenance fence and rebuild when they diverge. |
 | `repair-attachment --checkpoint FILE --pause-generation GENERATION --pause-id PAUSE_ID --case-id ID --blob-id ID --payload-file FILE` | Restore the exact retained bytes for an authenticated accepting blob during maintenance. |
 | `admit-restored-installation --checkpoint FILE --pause-generation GENERATION --pause-id PAUSE_ID` | Prepare and admit a separately fenced restore generation. See [Backups and restore](#backups-and-restore). |
 | `rotate-encryption-generation --pause-generation GENERATION --pause-id PAUSE_ID` | Activate new cursor and durable encryption keys under the current maintenance handle. Restart all runtime processes before resuming service. |
+| `rotate-master-key --new-key-file FILE` | Rewrap the installation data key under a replacement master key. See [Data-at-rest keys](#data-at-rest-keys). |
 
 ## Recover owner access
 
@@ -398,7 +397,7 @@ or key failures close authentication; inspect sanitized diagnostics.
 **End my ClaimCore browser sessions** in Settings or on the access screen deletes every stored
 browser ticket for the current account and its reserved sign-in identities. A verified requester
 without a current binding can end tickets only for their own principal. An Owner can use
-**End this person’s ClaimCore browser sessions** for the selected account. Core rechecks
+**End this account’s ClaimCore browser sessions** for the selected account. Core rechecks
 ManageAccess against the locked action state, including on retries. Both actions are limited to ClaimCore browser tickets.
 Identity-provider sessions, credentials and independent bearer tokens remain valid, and neither
 action creates a ledger operation. A confirmed termination of your own browser sessions clears
@@ -791,8 +790,8 @@ remain ledger metadata. Closing notes, reopening reasons and decision bases are 
 Case erasure clears all attachment bytes and private file descriptors, including withdrawn and
 reattached files. Verification checks retained attachment bytes against accepted commitments.
 Projection rebuild restores list membership and preview eligibility for each current canonical
-filename using the verified bytes. Format 14 stores preview eligibility only in the rebuildable
-projection. Initialize a fresh register and recovery witness with matching binaries. Use [exact payload repair](#repair-exact-attachment-payloads)
+filename using the verified bytes. Preview eligibility is stored only in the rebuildable
+projection. Use [exact payload repair](#repair-exact-attachment-payloads)
 when the accepting record is intact and you have independently retained bytes. Use trusted restore
 for damage to the accepting record or its references. Withdrawn files remain in the database and
 its backups until the applicable erasure and backup retention policies take effect.
@@ -931,8 +930,7 @@ reservation and the accepted case and blob identities. Downloads
 release the read snapshot and read permit before sending bytes to the client.
 
 The maximum upload body is 25 MiB plus a 65,536-byte JSON manifest and 4,636 bytes for framing.
-The server uses a fixed 65,536-byte JSON request limit. Remove the former
-`CLAIMCORE_WEB_MAX_JSON_BYTES` setting from deployment configuration. The host ignores it.
+The server uses a fixed 65,536-byte JSON request limit.
 The default maximum is 26,284,572 bytes. Multipart boundaries are limited to 70 ASCII characters.
 Run the configured proxy with at least those transfer sizes and deadlines. Preserve security
 headers, the original host and origin, and identity encoding. Forward downloads and previews
