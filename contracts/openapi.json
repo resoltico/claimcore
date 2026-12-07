@@ -35573,6 +35573,9 @@
             "$ref": "#/components/schemas/PresentedScalar.PARTY"
           },
           {
+            "$ref": "#/components/schemas/PresentedScalar.PARTY_NAMES"
+          },
+          {
             "$ref": "#/components/schemas/PresentedScalar.TEXT"
           },
           {
@@ -35615,6 +35618,7 @@
             "DATE_WITH_CODE": "#/components/schemas/PresentedScalar.DATE_WITH_CODE",
             "INSTANT": "#/components/schemas/PresentedScalar.INSTANT",
             "PARTY": "#/components/schemas/PresentedScalar.PARTY",
+            "PARTY_NAMES": "#/components/schemas/PresentedScalar.PARTY_NAMES",
             "TEXT": "#/components/schemas/PresentedScalar.TEXT",
             "NARRATIVE": "#/components/schemas/PresentedScalar.NARRATIVE",
             "MESSAGE": "#/components/schemas/PresentedScalar.MESSAGE",
@@ -35915,6 +35919,24 @@
             "minLength": 1,
             "maxLength": 1024,
             "x-claimcore-maxUtf8Bytes": 1024
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "PresentedScalar.PARTY_NAMES": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "PARTY_NAMES"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20518
           }
         },
         "required": [

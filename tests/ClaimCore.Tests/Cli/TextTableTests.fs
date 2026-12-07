@@ -124,7 +124,7 @@ let tests =
                         "24 Nov 2026"
                     ]
                     "State and attention share one line, absent joins disappear, and action and date follow")
-            testCase "case list keeps the visible grid at 100 cells in the field locales" (fun () ->
+            testCase "case list keeps six columns at the compact boundary" (fun () ->
                 let columns =
                     [
                         column "reference" "field.caseReference.label" Prominence.Primary 0
@@ -168,24 +168,34 @@ let tests =
                 let joins = Map.ofList [ "attention", "state"; "due", "state" ]
 
                 for language in [ "en"; "de"; "ja"; "ar" ] do
-                    let header, render =
+                    let page width =
                         TextTable.pageIn
                             "UTC"
                             (RenderingContext.forLanguage language)
-                            (options 100 false)
+                            (options width false)
                             joins
                             columns
                             values
 
+                    let width, header, render =
+                        [ 60..160 ]
+                        |> List.tryPick (fun width ->
+                            let header, render = page width
+
+                            if header.Contains '|' then
+                                Some(width, header, render)
+                            else
+                                None)
+                        |> Option.defaultWith (fun () ->
+                            failtestf "The case list never enters a compact grid in %s" language)
+
+                    let previous, _ = page (width - 1)
+                    Expect.equal previous "" "One cell less requires complete records"
                     let lines = render values
 
                     Expect.isTrue
-                        (header.Contains '|')
-                        $"All six columns are in a compact grid in {language}"
-
-                    Expect.isTrue
                         ((header.Split '\n' |> Array.toList) @ lines
-                         |> List.forall (fun line -> TextTable.width line <= 100))
+                         |> List.forall (fun line -> TextTable.width line <= width))
                         "Every physical line fits the declared width"
 
                     let cells = lines |> List.map (fun line -> line.Split '|')
@@ -218,15 +228,14 @@ let tests =
                                 value |> Seq.filter (System.Char.IsWhiteSpace >> not)
                             )
 
-                        let headingCells =
-                            header.Split '\n' |> Array.map (fun line -> line.Split '|')
-
                         Expect.equal
-                            (headingCells
-                             |> Array.map (fun line -> letters line[2])
-                             |> String.concat "")
+                            (header.Split '\n'
+                             |> Array.head
+                             |> fun line -> line.Split '|'
+                             |> Array.item 2
+                             |> _.Trim())
                             "Anspruchsteller"
-                            "The complete compound header survives across physical lines"
+                            "The complete compound header fits on one physical line"
 
                         let secondRow =
                             cells |> List.findIndex (fun fields -> fields[0] = secondReference)
@@ -246,7 +255,7 @@ let tests =
                             cells |> List.skip secondRow |> List.map (fun line -> line[1].Trim())
 
                         Expect.contains secondState "20.11.2026" "The joined date stays whole")
-            testCase "the reminder queue fits 80 cells in the field locales" (fun () ->
+            testCase "reminders keep whole headings and fall back when narrow" (fun () ->
                 let columns =
                     [
                         column "due" "field.reminderDueDate.label" Prominence.Primary 0
@@ -273,17 +282,22 @@ let tests =
 
                 for language in [ "en"; "de"; "ja"; "ar" ] do
                     let rendering = RenderingContext.forLanguage language
-                    let heading, rows = TextTable.page rendering (options 80 false) columns values
+
+                    let heading, rows = TextTable.page rendering (options 140 false) columns values
 
                     Expect.isNonEmpty
                         heading
                         $"The reminder queue retains its heading in {language}"
 
                     Expect.isTrue
-                        (rows values |> List.forall (fun line -> TextTable.width line <= 80))
+                        (rows values |> List.forall (fun line -> TextTable.width line <= 140))
                         "Reminder lines fit the budget"
 
-                    let records, rows = TextTable.page rendering (options 60 false) columns values
+                    let narrowWidth = if language = "de" then 80 else 60
+
+                    let records, rows =
+                        TextTable.page rendering (options narrowWidth false) columns values
+
                     Expect.equal records "" "The same reminder still falls back at 60"
 
                     Expect.contains
@@ -671,6 +685,140 @@ let terminalCells =
                             (TextTable.width text)
                             expected
                             "Cell counts are literal expectations, not self-measurement")
+            testCase "German reminder captions stay whole at the compact boundary" (fun () ->
+                let columns =
+                    [
+                        column "due" "field.reminderDueDate.label" Prominence.Primary 0
+                        column "owner" "field.responsibleActor.label" Prominence.Secondary 1
+                    ]
+
+                let values =
+                    [
+                        [
+                            PresentedValue.Identifier "POL-2026-1014"
+                            PresentedValue.Text "Evaluation owner"
+                        ]
+                    ]
+
+                let page size =
+                    TextTable.page
+                        (RenderingContext.forLanguage "de")
+                        (options size false)
+                        columns
+                        values
+
+                let header, render = page 27
+
+                Expect.equal
+                    header
+                    "Fälligkeitsdatum|Zuständige\n                |Person"
+                    "The compact grid fits whole words"
+
+                Expect.equal
+                    (render values)
+                    [ "POL-2026-1014   |Evaluation"; "                |owner" ]
+                    "No value splits inside a word"
+
+                let header, render = page 26
+                Expect.equal header "" "The records begin below the whole-word minimum"
+
+                Expect.equal
+                    (render values)
+                    [
+                        "Fälligkeitsdatum"
+                        "  POL-2026-1014"
+                        "Zuständige Person"
+                        "  Evaluation owner"
+                    ]
+                    "All values survive fallback")
+            testCase "Japanese punctuation and names retain their legal breaks" (fun () ->
+                let columns = [ column "name" "label.claimants" Prominence.Primary 0 ]
+
+                let party =
+                    PartyName.parse "山田 太郎"
+                    |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                let rows =
+                    [
+                        [ PresentedValue.Text "「リマインダー、次" ]
+                        [ PresentedValue.Party party ]
+                        [ PresentedValue.PartyNames "山田; 山田" ]
+                    ]
+
+                let _, render =
+                    TextTable.page
+                        (RenderingContext.forLanguage "ja")
+                        (options 6 false)
+                        columns
+                        rows
+
+                Expect.equal
+                    (render rows)
+                    [ "「リマ"; "イン"; "ダー、"; "次"; "山田"; "太郎"; "山田;"; "山田" ]
+                    "Punctuation and Choonpu attach to preceding graphemes, names split at the space")
+            testCase "a long name uses its hyphens before grapheme breaks" (fun () ->
+                let columns = [ column "name" "label.before" Prominence.Primary 0 ]
+                let name = "Hohenzollern-Sigmaringen-Braunfels"
+
+                let party =
+                    PartyName.parse name |> Result.defaultWith (fun error -> failtestf "%A" error)
+
+                let rows = [ [ PresentedValue.Party party ] ]
+
+                let _, render =
+                    TextTable.page
+                        (RenderingContext.forLanguage "en")
+                        (options 13 false)
+                        columns
+                        rows
+
+                Expect.equal
+                    (render rows)
+                    [ "Hohenzollern-"; "Sigmaringen-"; "Braunfels" ]
+                    "The long token needs only its existing hyphens")
+            testCase "an overlong token breaks only when its whole segment cannot fit" (fun () ->
+                let columns = [ column "name" "label.before" Prominence.Primary 0 ]
+                let rows = [ [ PresentedValue.Text "abc-abcdefghijklmnopqrstuvwxyz" ] ]
+
+                let render width =
+                    TextTable.rows
+                        (RenderingContext.forLanguage "en")
+                        (options width false)
+                        columns
+                        rows
+
+                Expect.equal
+                    (render 26)
+                    [ "abc-"; "abcdefghijklmnopqrstuvwxyz" ]
+                    "Use the hyphen and keep the remaining token whole"
+
+                Expect.equal
+                    (render 25)
+                    [ "abc-"; "abcdefghijklmnopqrstuvwxy"; "z" ]
+                    "The oversized segment needs a grapheme break after the hyphen")
+            testCase "entry values align in cells after their attached colon" (fun () ->
+                let entries =
+                    [ "label.notesCount"; "label.netPaid" ]
+                    |> List.map (fun id ->
+                        {
+                            Key = id
+                            LabelId = id
+                            Prominence = Prominence.Primary
+                            Value = PresentedValue.Count 1L
+                            Recorded = None
+                        })
+
+                for language, expected in
+                    [
+                        "ja", [ "メモ:     1"; "純支払額: 1" ]
+                        "ar", [ "الملاحظات:    1"; "صافي المدفوع: 1" ]
+                    ] do
+                    Expect.equal
+                        (TextDescriptorValue.entries
+                            (RenderingContext.forLanguage language)
+                            entries)
+                        expected
+                        "Align at the widest label in terminal cells")
             testCase "wrapping keeps wide clusters and escaped controls atomic" (fun () ->
                 let columns = [ column "name" "label.before" Prominence.Primary 0 ]
                 let prefix = String.replicate 8 "山"
@@ -687,9 +835,9 @@ let terminalCells =
                     rows
                     [
                         "山山山山山"
-                        "山山山👩‍👩‍👦 ā"
-                        "abcdefghij"
-                        "klmnop"
+                        "山山山👩‍👩‍👦"
+                        "āabcdefghi"
+                        "jklmnop"
                         "\\u{001B}xy"
                         "z\\\\Q"
                         "[Contains"
@@ -698,7 +846,7 @@ let terminalCells =
                     ]
                     "The CJK graphemes, family emoji, accent, control escape and doubled backslash stay whole")
             testCase
-                "compact word breaking keeps terminal escapes and literal dividers intact"
+                "compact wrapping keeps terminal escapes and literal dividers intact"
                 (fun () ->
                     let columns =
                         [
@@ -717,17 +865,21 @@ let terminalCells =
                     let header, render =
                         TextTable.page
                             (RenderingContext.forLanguage "en")
-                            (options 18 false)
+                            (options 28 false)
                             columns
                             values
 
-                    Expect.equal header "Before  |After" "The compact divider occupies one cell"
+                    Expect.equal
+                        header
+                        "Before            |After"
+                        "The compact divider occupies one cell"
+
                     let rows = render values
                     let output = String.concat "\n" rows
                     Expect.stringContains output "\\u{001B}" "The escaped control stays whole"
 
                     Expect.isTrue
-                        (rows |> List.exists (fun line -> line[..7].Contains '|'))
+                        (rows |> List.exists (fun line -> line[..17].Contains '|'))
                         "The literal pipe stays in the first cell"
 
                     Expect.stringContains
@@ -742,7 +894,7 @@ let terminalCells =
                         "No literal escape reaches the terminal"
 
                     Expect.isTrue
-                        (rows |> List.forall (fun line -> TextTable.width line <= 18))
+                        (rows |> List.forall (fun line -> TextTable.width line <= 28))
                         "The budget covers every atom")
             testCase
                 "mixed wide and narrow names align the next column in every language"

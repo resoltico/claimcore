@@ -40,12 +40,8 @@ module CaseListScreen =
                     match CaseState.fields row.State with
                     | None -> PresentedValue.Absent "lifecycle.ERASED.label"
                     | Some fields ->
-                        match Map.tryFind role fields.Parties |> Option.defaultValue [] with
-                        | [] -> optional PresentedValue.Text None
-                        | names ->
-                            PresentedValue.Text(
-                                names |> List.map PartyName.format |> String.concat "; "
-                            ))
+                        fields.Parties |> Map.tryFind role |> Option.defaultValue [] |> partyNames)
+
             for field, read in
                 [
                     BusinessField.PolicyNumber,

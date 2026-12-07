@@ -64,6 +64,7 @@
     <Compile Include="Delivery/RemoteFrameProcessing.fs" />
     <Compile Include="Text/TextDescriptorValue.fs" />
     <Compile Include="Text/TextObservation.fs" />
+    <Compile Include="Text/TerminalLineBreak.fs" />
     <Compile Include="Text/TextTable.fs" />
     <Compile Include="Text/ControlHints.fs" />
     <Compile Include="Text/ViewText.fs" />
@@ -88,6 +89,8 @@
     <EmbeddedResource Include="Localization/*.json" LogicalName="ClaimCore.Localization.%(Filename).cli%(Extension)" />
     <EmbeddedResource Include="../ClaimCore.Presentation/Messages/Localization/*.json" LogicalName="ClaimCore.Localization.%(Filename).core%(Extension)" />
     <ProjectReference Include="../ClaimCore.HostSecurity/ClaimCore.HostSecurity.fsproj" />
+    <EmbeddedResource Include="Text/UnicodeProperties.tsv" LogicalName="ClaimCore.Cli.UnicodeProperties.tsv" />
+    <PackageReference Include="Meziantou.Framework.Unicode" />
     <PackageReference Include="Wcwidth" />
     <PackageReference Include="Duende.IdentityModel" />
     <PackageReference Include="Duende.IdentityModel.OidcClient" />

@@ -583,14 +583,19 @@ must establish their current account and installation again.
 ## Export
 
 Text tables include every primary and secondary column. When normal spacing does not fit, the
-CLI tries a compact grid with vertical dividers. Labels, free text and localized state and code
-captions can wrap at word boundaries, or at grapheme boundaries when a word exceeds its compact
-column. Identifiers, references, dates, instants, counts and amounts stay whole. Money is
-right-aligned and sized to the values on the current page. When neither grid fits, the CLI prints
-complete labelled records, with indented values and blank lines between records. Joined values
-follow the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table heading is
-printed again when its layout changes, including when a table resumes after records.
+CLI tries a compact grid with one-cell vertical dividers. Both grids wrap labels, text, captions
+and joined chip lists at Unicode line-break opportunities. Han and kana can wrap between
+graphemes with their punctuation kept on the appropriate line. Party and actor names wrap at
+whitespace and hyphens. When those opportunities leave a free-text or name token longer than
+24 cells, the token can wrap at grapheme boundaries. Identifiers, references, dates, instants,
+counts, amounts and supplied messages stay whole. Money stays on one line and is right-aligned.
+When neither grid fits the widest indivisible unit in each column, the CLI prints complete
+labelled records, with indented values and blank lines between records. Joined values follow
+the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table heading is printed
+again when its layout changes, including when a table resumes after records. Entry blocks place
+the colon directly after each label and align values by terminal cells.
 
+In HUMAN list documents, `PARTY_NAMES` carries a display string for grouped party names.
 Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands
 advertised by help. Web and CLI get CSV from the same server export capability. The server owns its
 columns, canonical scalar formatting and RFC 4180 serialization.

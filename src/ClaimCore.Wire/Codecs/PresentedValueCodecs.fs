@@ -203,6 +203,14 @@ module PresentedValueCodecs =
                     | _ -> None)
                     (record id |> field "value" id partyName)
                 variant
+                    "PARTY_NAMES"
+                    PresentedValue.PartyNames
+                    (function
+                    | PresentedValue.PartyNames value -> Some value
+                    | _ -> None)
+                    (record id
+                     |> field "value" id (boundedText 1 PresentedValue.maximumPartyNamesBytes))
+                variant
                     "TEXT"
                     PresentedValue.Text
                     (function

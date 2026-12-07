@@ -114,6 +114,11 @@ module ScreenEntries =
     let optional format =
         Option.map format >> Option.defaultValue absent
 
+    let partyNames =
+        function
+        | [] -> absent
+        | names -> PresentedValue.partyNames names
+
     /// A full card uses all declared facts, including non-listed fields; complete money pairs stay atomic.
 
     let section title entries =

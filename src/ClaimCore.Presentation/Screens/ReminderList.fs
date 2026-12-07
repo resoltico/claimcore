@@ -58,10 +58,7 @@ module ReminderListScreen =
                 else
                     optional (code ReminderDue.vocabulary) item.Timing)
             column "claimants" "label.claimants" Prominence.Secondary false (fun item ->
-                match item.Claimants with
-                | [] -> optional PresentedValue.Text None
-                | names ->
-                    PresentedValue.Text(names |> List.map PartyName.format |> String.concat "; "))
+                partyNames item.Claimants)
             column
                 "responsible"
                 "field.responsibleActor.label"

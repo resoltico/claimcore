@@ -1,7 +1,6 @@
 namespace ClaimCore.Cli
 
 open System
-open System.Globalization
 open ClaimCore.Domain
 open ClaimCore.Wire
 open ClaimCore.Presentation
@@ -47,6 +46,7 @@ module internal TextDescriptorValue =
                 [ ReplyTextFormat.date rendering value; code rendering vocabulary token ]
         | PresentedValue.Instant value -> ReplyTextFormat.instantIn rendering timeZone value
         | PresentedValue.Party value -> PartyName.format value |> text rendering
+        | PresentedValue.PartyNames value
         | PresentedValue.Text value -> text rendering value
         | PresentedValue.Narrative value -> ReplyTextFormat.narrative rendering (Some value)
         | PresentedValue.Message key -> ReplyTextFormat.label rendering key
@@ -85,14 +85,14 @@ module internal TextDescriptorValue =
         let labels =
             values |> List.map (fun entry -> ReplyTextFormat.label rendering entry.LabelId)
 
-        let width value = StringInfo(value).LengthInTextElements
+        let width = TerminalCells.width
         let maximum = labels |> List.map width |> List.fold max 0
 
         List.map2
             (fun label entry ->
                 label
-                + String(' ', maximum - width label)
-                + ": "
+                + ":"
+                + String(' ', maximum - width label + 1)
                 + renderIn timeZone rendering entry.Value)
             labels
             values

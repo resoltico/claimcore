@@ -164,6 +164,7 @@ const rowCaption = (p: ReturnType<typeof usePresentation>, main: Value | undefin
       return p.date(main.value);
     case "REFERENCE":
     case "PARTY":
+    case "PARTY_NAMES":
     case "TEXT":
       return main.value;
     default:

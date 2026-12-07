@@ -659,13 +659,22 @@ let fullDirectoryAndAuditDetails =
                     (FrameResult.Reply directory)
                 |> String.concat "\n"
 
-            for role in [ Role.CaseReader; Role.CaseHandler ] do
-                Expect.stringContains
-                    detailText
-                    (ReplyTextFormat.label
-                        (RenderingContext.forLanguage "en")
-                        (Vocabulary.messageKey Role.vocabulary role "label"))
-                    "The directory view preserves the supplied role identities"
+            let lines = detailText.Split '\n'
+            let roleStart = lines[0].IndexOf("Role", StringComparison.Ordinal)
+            let roleEnd = lines[0].IndexOf("Responsible open", StringComparison.Ordinal)
+
+            let roleText =
+                lines[1..]
+                |> Array.takeWhile (fun line ->
+                    not (line.StartsWith("Business date:", StringComparison.Ordinal)))
+                |> Array.map (fun line -> line[roleStart .. roleEnd - 1].Trim())
+                |> Array.filter (fun line -> line <> "")
+                |> String.concat " "
+
+            Expect.equal
+                roleText
+                "Case reader, Case handler"
+                "The role column preserves both complete captions"
 
             let exported =
                 CliReplies.ofValue
