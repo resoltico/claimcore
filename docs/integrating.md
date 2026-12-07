@@ -595,6 +595,10 @@ the [data table rules](web-ui.md#data-tables). In an `--all` traversal a table h
 again when its layout changes, including when a table resumes after records. Entry blocks place
 the colon directly after each label and align values by terminal cells.
 
+On a terminal, each table line containing right-to-left text starts left to right and isolates
+the contents of each cell. The framing takes zero terminal cells and keeps columns in their
+logical order. Record layouts and redirected output use plain text without this framing.
+
 In HUMAN list documents, `PARTY_NAMES` carries a display string for grouped party names.
 Use DATA JSON when you need typed facts and proof fields. CSV is available on the commands
 advertised by help. Web and CLI get CSV from the same server export capability. The server owns its

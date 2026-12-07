@@ -848,7 +848,13 @@ let tests =
 
                     let headings =
                         CaseTotalsScreen.view report
-                        |> ViewText.renderWith { Width = 100; BoldHeader = false } rendering
+                        |> ViewText.renderWith
+                            {
+                                Width = 100
+                                BoldHeader = false
+                                IsTerminal = false
+                            }
+                            rendering
                         |> List.filter (fun line ->
                             line.StartsWith("2026-11", System.StringComparison.Ordinal))
 

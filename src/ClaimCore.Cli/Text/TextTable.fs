@@ -5,16 +5,23 @@ open ClaimCore.Domain
 open ClaimCore.Presentation
 
 [<NoEquality; NoComparison>]
-type internal TextTableOptions = { Width: int; BoldHeader: bool }
+type internal TextTableOptions =
+    {
+        Width: int
+        BoldHeader: bool
+        IsTerminal: bool
+    }
 
 /// Layout measures escaped graphemes and never clips a label or cell.
 module internal TextTable =
     let width = TerminalCells.width
 
     let environment () =
+        let isTerminal = not Console.IsOutputRedirected
+
         let terminalWidth () =
             try
-                if Console.IsOutputRedirected then
+                if not isTerminal then
                     100
                 else
                     let width = Console.WindowWidth
@@ -29,9 +36,8 @@ module internal TextTable =
 
         {
             Width = width
-            BoldHeader =
-                not Console.IsOutputRedirected
-                && isNull (Environment.GetEnvironmentVariable "NO_COLOR")
+            BoldHeader = isTerminal && isNull (Environment.GetEnvironmentVariable "NO_COLOR")
+            IsTerminal = isTerminal
         }
 
     type private Line =
@@ -83,7 +89,7 @@ module internal TextTable =
 
         pack "" 0 [] line.Units
 
-    let private renderGrid separator sizes lines =
+    let private renderGrid isTerminal separator sizes lines =
         let cells =
             List.map2
                 (fun size lines ->
@@ -92,7 +98,11 @@ module internal TextTable =
                         wrap size line
                         |> List.map (fun content ->
                             let padding = String(' ', max 0 (size - width content))
-                            if line.Right then padding + content else content + padding)))
+
+                            if line.Right then
+                                (padding, content, "")
+                            else
+                                ("", content, padding))))
                 sizes
                 lines
 
@@ -100,15 +110,28 @@ module internal TextTable =
 
         [
             for index in 0 .. height - 1 do
-                yield
+                let row =
                     List.map2
                         (fun size lines ->
                             List.tryItem index lines
-                            |> Option.defaultWith (fun () -> String(' ', size)))
+                            |> Option.defaultWith (fun () -> "", "", String(' ', size)))
                         sizes
                         cells
-                    |> String.concat separator
-                    |> _.TrimEnd()
+
+                let isolate =
+                    isTerminal
+                    && (row
+                        |> List.exists (fun (_, content, _) ->
+                            TerminalUnicode.hasRightToLeft content))
+
+                let format (before, content, after) =
+                    if isolate then
+                        before + "\u2068" + content + "\u2069" + after
+                    else
+                        before + content + after
+
+                let text = row |> List.map format |> String.concat separator |> _.TrimEnd()
+                yield if isolate then "\u200e" + text else text
         ]
 
     let private chipList rendering render values =
@@ -237,11 +260,16 @@ module internal TextTable =
             else
                 let sizes = columnWidths budget minimums naturalWidths
                 let labels = visible |> List.map (fun (label, _, _) -> [ label ])
-                let header = renderGrid separator sizes labels |> String.concat "\n"
+
+                let header =
+                    renderGrid options.IsTerminal separator sizes labels |> String.concat "\n"
 
                 let heading =
                     if options.BoldHeader && header <> "" then
-                        "\u001b[1m" + header + "\u001b[0m"
+                        if header.StartsWith '\u200e' then
+                            "\u200e\u001b[1m" + header[1..] + "\u001b[0m"
+                        else
+                            "\u001b[1m" + header + "\u001b[0m"
                     else
                         header
 
@@ -251,7 +279,7 @@ module internal TextTable =
                     fun row ->
                         visible
                         |> List.map (fun (_, read, _) -> read row)
-                        |> renderGrid separator sizes
+                        |> renderGrid options.IsTerminal separator sizes
                 )
 
         match
