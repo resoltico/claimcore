@@ -541,9 +541,7 @@ test.describe("adopted work surface design matrix", () => {
   registerOpeningGeometry("en");
   registerOpeningGeometry("ar");
 
-  test("opening work reaches its actions by wheel and keyboard at short heights @engine", async ({
-    page,
-  }) => {
+  const openShortWorkDialog = async (page: Page, viewport: { width: number; height: number }) => {
     const dimension: Dimension = { language: "en", width: 844, mode: "light", accent: "green" };
     await page.context().addCookies(dataset.cookies);
     await configureDimension(page, dimension);
@@ -557,6 +555,12 @@ test.describe("adopted work surface design matrix", () => {
     const settings = dialog.getByRole("button", { name: "Settings", exact: true });
     const surface = dialog.locator("..");
     const reset = async () => {
+      // Give each geometry probe a fresh display lifetime. The private-view tests cover expiry.
+      const [context] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/api/context"),
+        page.evaluate(() => window.dispatchEvent(new Event("focus"))),
+      ]);
+      expect(context.ok()).toBe(true);
       await settings.focus();
       await surface.evaluate((panel) => {
         panel.scrollTop = 0;
@@ -567,22 +571,29 @@ test.describe("adopted work surface design matrix", () => {
       await page.keyboard.press("Shift+Tab");
       await expect(review).toBeFocused();
     };
-    const scrollState = () =>
-      surface.evaluate((panel) => ({
-        surface: panel.scrollTop,
-        body: panel.querySelector(".ui-dialog-body")!.scrollTop,
-        page: document.scrollingElement!.scrollTop,
-      }));
-    for (const viewport of [
-      { width: 844, height: 390 },
-      { width: 320, height: 500 },
-    ]) {
-      await page.setViewportSize(viewport);
+    await page.setViewportSize(viewport);
+    return { dialog, review, surface, reset, focusReview };
+  };
+
+  const registerShortOpeningGeometry = (viewport: { width: number; height: number }) => {
+    test(`opening work reaches its actions by wheel and keyboard at ${viewport.width}x${viewport.height} @engine`, async ({
+      page,
+    }) => {
+      const { dialog, review, surface, reset, focusReview } = await openShortWorkDialog(
+        page,
+        viewport,
+      );
+      const scrollState = () =>
+        surface.evaluate((panel) => ({
+          surface: panel.scrollTop,
+          body: panel.querySelector(".ui-dialog-body")!.scrollTop,
+          page: document.scrollingElement!.scrollTop,
+        }));
       await reset();
-      expect(await workFrame(dialog)).toMatchObject({ centered: true, contained: true });
+      const frame = await workFrame(dialog);
+      expect(frame).toMatchObject({ centered: true, contained: true });
       await expect(review).not.toBeInViewport();
       const before = await scrollState();
-      const frame = await workFrame(dialog);
       await page.mouse.move(frame.x + frame.width / 2, viewport.height / 2);
       await expect(async () => {
         await page.mouse.wheel(0, 2600);
@@ -602,8 +613,20 @@ test.describe("adopted work surface design matrix", () => {
       expect(await workFrame(dialog)).toEqual(frame);
       await dialog.getByRole("button", { name: "Return to editing" }).click();
       await expect(review).toBeFocused();
-    }
+    });
+  };
+  registerShortOpeningGeometry({ width: 844, height: 390 });
+  registerShortOpeningGeometry({ width: 320, height: 500 });
+
+  test("opening work cannot bring clipped actions into view @engine", async ({ page }) => {
+    const viewport = { width: 320, height: 500 };
+    const { dialog, review, surface, reset, focusReview } = await openShortWorkDialog(
+      page,
+      viewport,
+    );
     await reset();
+    const frame = await workFrame(dialog);
+    await page.mouse.move(frame.x + frame.width / 2, viewport.height / 2);
     await surface.evaluate((panel) => {
       panel.style.overflow = "clip";
     });

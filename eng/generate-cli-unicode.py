@@ -46,7 +46,7 @@ def generate(directory):
 
     breaks = properties(
         sources["LineBreak.txt"],
-        {"SP": 1, "BA": 2, "HY": 2, "OP": 4,
+        {"SP": 1, "BA": 2, "OP": 4, "HY": 64, "HH": 64,
          **dict.fromkeys(("NS", "CJ", "CL", "CP", "EX", "IS"), 8),
          **dict.fromkeys(("GL", "WJ", "ZWJ"), 16)},
     )

@@ -322,8 +322,8 @@ let private humanBudgetAndOrdinaryControl () =
             Expect.isTrue
                 (text.Split('\n')
                  |> Array.exists (fun line ->
-                     line.StartsWith(label, System.StringComparison.Ordinal)
-                     && line.Substring(label.Length).TrimStart(' ') = ": " + value))
+                     line.StartsWith(label + ":", System.StringComparison.Ordinal)
+                     && line.Substring(label.Length + 1).TrimStart(' ') = value))
                 "Ordinary text has no warning suffix")
 
 let private retainedTerminalControls () =

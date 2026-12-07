@@ -15,6 +15,7 @@ module internal TerminalUnicode =
         | NonStarter = 8
         | Glue = 16
         | RightToLeft = 32
+        | Hyphen = 64
 
     let private ranges =
         use stream =
@@ -161,8 +162,11 @@ module internal TerminalLineBreak =
             opportunities.Contains right.Start
             && permitsBoundary left right
             && (whitespace left
-                || left.Properties.HasFlag Property.BreakAfter
-                || (mode <> Mode.Name && (isEastAsian left || isEastAsian right)))
+                || left.Properties.HasFlag Property.Hyphen
+                || (mode <> Mode.Name
+                    && (left.Properties.HasFlag Property.BreakAfter
+                        || isEastAsian left
+                        || isEastAsian right)))
 
         let slice first finish =
             let start = atoms[first].Start

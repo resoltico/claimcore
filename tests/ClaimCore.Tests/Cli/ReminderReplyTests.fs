@@ -161,7 +161,7 @@ let tests =
 
                 Expect.stringContains
                     output
-                    "Case state: Inactive work"
+                    "Case state:     Inactive work"
                     "The single reminder names the supplied case state"
 
                 Expect.isFalse

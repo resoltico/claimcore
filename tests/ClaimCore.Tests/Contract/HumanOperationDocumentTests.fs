@@ -612,7 +612,7 @@ let receiptStatusAndProgress =
 
                     Expect.stringContains
                         output
-                        "Case status: Open"
+                        "Case status:      Open"
                         "Payment does not implicitly change the case status"
 
                     Expect.stringContains
@@ -621,7 +621,7 @@ let receiptStatusAndProgress =
                         "Payment progress has its own label"
 
                     Expect.isFalse
-                        (output.Contains("Case status: " + progress))
+                        (output.Contains("Case status:      " + progress))
                         "A payment headline is never a case status"
 
                     if act = (TaskId.ofLiteral "case.decide") then
@@ -648,7 +648,7 @@ let receiptStatusAndProgress =
 
                 Expect.stringContains
                     output
-                    "Case status: Closed"
+                    "Case status:      Closed"
                     "Explicit closure supplies status"
 
                 Expect.stringContains
@@ -661,7 +661,7 @@ let receiptStatusAndProgress =
 
                 Expect.stringContains
                     output
-                    "Lifecycle: Voided"
+                    "Lifecycle:        Voided"
                     "Voiding is a lifecycle transition"
 
                 Expect.stringContains
@@ -694,6 +694,6 @@ let receiptStatusAndProgress =
                     if disclosure = SnapshotDisclosure.Erased then
                         Expect.stringContains
                             output
-                            "Lifecycle: Erased"
+                            "Lifecycle:      Erased"
                             "Erasure has its lifecycle label")
         ]

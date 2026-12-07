@@ -359,11 +359,12 @@ Dependabot ignores `eclipse-temurin` major updates but still proposes Keycloak m
 update, update both Compose files and [the PostgreSQL baseline](../db/postgresql-baseline.json)
 together. CI checks those pins against the baseline.
 
-The LiveAnnouncer transform checks the locked React Aria sources for development, tests and
-production builds. Review the transform and run Chromium Trusted Types acceptance when updating
-React Aria. The workspace policy requires Trusted Types and disallows creating policies.
-See the [transform](../web/scripts/react-aria-live-announcer.plugin.mjs) and
-[upstream issue](https://github.com/adobe/react-spectrum/issues/11012).
+React Aria clears announcement logs with `replaceChildren()`. The hash-checked
+[LiveAnnouncer transform](../web/scripts/react-aria-live-announcer.plugin.mjs) removes inline
+announcer styling so [external CSS](../web/src/ui/aria-layout.css) hides the live region.
+Review that transform and the separate layout adaptation when updating React Aria. Run Chromium
+Trusted Types acceptance and the LiveAnnouncer unit regression. The workspace policy requires
+Trusted Types and disallows creating policies.
 The [Playwright pin](../web/package.json) must support Firefox accessible names across execution
 worlds. Use the full Firefox acceptance job when evaluating a bump. The [Firefox bundle pin](https://github.com/resoltico/claimcore/issues/292)
 records the affected revisions and the criteria for removing the workaround.

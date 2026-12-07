@@ -88,14 +88,16 @@ def plan():
     platforms = [{"os": "ubuntu-24.04", "rid": "linux-x64"}]
     # Playwright shards by file. Six shards put attachment transport and the design matrix
     # in separate suite budgets for the current inventory.
-    chromium_shards = 6
-    engines = [
-        {"engine": "chromium", "shard": f"{index}/{chromium_shards}"}
-        for index in range(1, chromium_shards + 1)
-    ]
+    browser_shards = {"chromium": 6}
     if full:
         platforms += [{"os": "ubuntu-24.04", "rid": "linux-musl-x64"}, {"os": "macos-15", "rid": "osx-arm64"}]
-        engines += [{"engine": engine, "shard": "1/1"} for engine in ("firefox", "webkit")]
+        # A full WebKit run hit the suite deadline before the last case could run.
+        browser_shards.update(firefox=1, webkit=2)
+    engines = [
+        {"engine": engine, "shard": f"{index}/{shards}"}
+        for engine, shards in browser_shards.items()
+        for index in range(1, shards + 1)
+    ]
     dockerfile = Path("deployment/Dockerfile").read_text(encoding="utf-8")
     images = re.findall(r"^FROM (node:[^\s]+@sha256:[0-9a-f]{64}) AS node$", dockerfile, re.M)
     if len(images) != 1:

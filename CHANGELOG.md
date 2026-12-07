@@ -19,6 +19,7 @@
 - Refuse compressed HTTP request bodies. Show when to retry sign-in just after re-enabling an account.
 - Web lint uses the patched minimatch release for GHSA-3924-r96c-gp9w.
 - CI reuses npm downloads for package installs and refreshes Ubuntu package indexes once per browser job.
+- Full CI splits WebKit acceptance into two jobs so the engine cases complete within the suite deadlines.
 - Verification shares acceptance build preparation and keeps private native test evidence on failure.
 - Decoder checks mutate admitted CLI frames and reuse each strict HTTP parse across endpoints with the same limit.
 - Compose smoke runs isolate their installation and remove their temporary containers, volumes and image tags. Local setup reports incompatible OpenSSL before creating configuration.
@@ -28,7 +29,7 @@
 - CLI tables keep columns in logical order in bidirectional terminals by isolating each cell on lines with right-to-left text.
 - HUMAN note and payment regions report their count once. Timeline headings show a count when the first page contains the complete activity.
 - Web uses the core language defaults for first-visit regional formatting. Spanish and Arabic counted headings use corrected wording.
-- CLI entry blocks attach the colon to each label and align values by terminal cells.
+- CLI entry regions and table sections attach the colon to each label and align values by terminal cells.
 - Narrow CLI records indent values and separate rows. Joined case attention and state share one localized list.
 - CLI group headings and declared region counts use localized count messages. Three Arabic messages now place commas directly after the preceding text.
 - Web reports show group counts above their currency rows. Stacked tables show the first column label under each group heading.
@@ -85,6 +86,7 @@
 - Clean up authorized, idle worktrees after isolated verification. Keep dirty checkouts registered and preview expired registrations before pruning. See the [guide](docs/contributing.md#first-checkout).
 - Web builds derive production license checks and notices from pinned npm. Optional Canvas binaries receive the shared license text.
 - Dependabot skips Playwright 1.65.0 through 1.65.2 while their bundled Firefox revision fails browser qualification.
+- React Aria clears announcements through its published Trusted Types fix. ClaimCore keeps external styling for the hidden live region.
 
 ## [0.25.0] - 2026-11-29
 

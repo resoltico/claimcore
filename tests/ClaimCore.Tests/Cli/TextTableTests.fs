@@ -890,6 +890,35 @@ let terminalCells =
                     (render rows)
                     [ "Hohenzollern-"; "Sigmaringen-"; "Braunfels" ]
                     "The long token needs only its existing hyphens")
+            testCase "preferred breaks distinguish hyphens from other punctuation" (fun () ->
+                for mode in
+                    [
+                        TerminalLineBreak.Mode.Caption
+                        TerminalLineBreak.Mode.FreeText
+                        TerminalLineBreak.Mode.Name
+                    ] do
+                    for text, expected in
+                        [
+                            "María-José", [ "María-"; "José" ]
+                            "María‐José", [ "María‐"; "José" ]
+                            "María‑José", [ "María‑José" ]
+                            "María José", [ "María"; "José" ]
+                        ] do
+                        Expect.equal
+                            (TerminalLineBreak.units mode text |> List.map _.Text)
+                            expected
+                            text
+
+                for mode, expected in
+                    [
+                        TerminalLineBreak.Mode.Caption, [ "María|"; "José" ]
+                        TerminalLineBreak.Mode.FreeText, [ "María|"; "José" ]
+                        TerminalLineBreak.Mode.Name, [ "María|José" ]
+                    ] do
+                    Expect.equal
+                        (TerminalLineBreak.units mode "María|José" |> List.map _.Text)
+                        expected
+                        "Only names limit preferred breaks to whitespace and hyphens")
             testCase "an overlong token breaks only when its whole segment cannot fit" (fun () ->
                 let columns = [ column "name" "label.before" Prominence.Primary 0 ]
                 let rows = [ [ PresentedValue.Text "abc-abcdefghijklmnopqrstuvwxyz" ] ]
@@ -932,7 +961,19 @@ let terminalCells =
                             (RenderingContext.forLanguage language)
                             entries)
                         expected
-                        "Align at the widest label in terminal cells")
+                        "Align at the widest label in terminal cells"
+
+                    let screen =
+                        Screen.create [ ScreenEntries.entryRegion RegionRole.Facts None entries ]
+
+                    Expect.equal
+                        (ViewText.renderWithDetails
+                            false
+                            (options 80 false)
+                            (RenderingContext.forLanguage language)
+                            screen)
+                        expected
+                        "Plain entry regions use the same alignment")
             testCase "wrapping keeps wide clusters and escaped controls atomic" (fun () ->
                 let columns = [ column "name" "label.before" Prominence.Primary 0 ]
                 let prefix = String.replicate 8 "山"

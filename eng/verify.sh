@@ -19,8 +19,8 @@ Native acceptance selector
 Browser selectors
   CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE=chromium|firefox|webkit
   CLAIMCORE_ACCEPTANCE_BROWSER_SPEC=<Playwright file filter>
-  CLAIMCORE_ACCEPTANCE_BROWSER_SHARD=<index>/<total> (Chromium only)
-  See eng/ci_policy.py for the hosted Chromium shard allocation.
+  CLAIMCORE_ACCEPTANCE_BROWSER_SHARD=<index>/<total> (applies to the selected engine)
+  See eng/ci_policy.py for the hosted browser shard allocation.
 
 With no selectors, native acceptance runs both groups and browser acceptance
 runs all engines. Firefox and WebKit run the @engine cases.

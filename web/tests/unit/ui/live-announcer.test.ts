@@ -14,6 +14,9 @@ it("clears both React Aria announcement logs without assigning innerHTML", () =>
     announce("Routine update", "polite");
     vi.advanceTimersByTime(100);
 
+    const announcer = document.querySelector("[data-live-announcer]");
+    expect(announcer).toBeInTheDocument();
+    expect(announcer).not.toHaveAttribute("style");
     const assertive = document.querySelector('[data-live-announcer] [aria-live="assertive"]');
     const polite = document.querySelector('[data-live-announcer] [aria-live="polite"]');
     expect(assertive).toHaveTextContent("Important update");
