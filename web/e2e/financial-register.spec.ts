@@ -335,12 +335,11 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
   };
   await expectCoverageFact("case.get", { target: a.target });
   await expectCoverageFact("operation.get", { operationId: zeroDecision.operationId });
-  expect(run("get", a.reference, "--format", "text", "--details")).toMatch(
-    /progress: No payment due/iu,
-  );
+  const noPaymentDueProgress = /^Payment progress: +No payment due$/imu;
+  expect(run("get", a.reference, "--format", "text", "--details")).toMatch(noPaymentDueProgress);
   expect(
     runCli("operation", "get", zeroDecision.operationId, "--format", "text", "--details"),
-  ).toMatch(/progress: No payment due/iu);
+  ).toMatch(noPaymentDueProgress);
   const party = await booked({
     operationId: mintOperationId(),
     task: "party.add",
