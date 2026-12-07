@@ -32,11 +32,11 @@ and dependency-changing PRs. Compose restart runs on full events and PRs that af
 Gate checks that every job in scope succeeded.
 
 CI splits native acceptance into `walkthrough` and `remaining` via `CLAIMCORE_ACCEPTANCE_SHARD`.
-An unset selector runs all native cases. The [CI policy](ci_policy.py) builds the Chromium shard
+An unset selector runs all native cases. The [CI policy](ci_policy.py) builds the browser shard
 matrix for `CLAIMCORE_ACCEPTANCE_BROWSER_SHARD`. The current six-way Chromium allocation puts
 attachment transport and the design matrix in separate suite budgets. Firefox and WebKit select
-`@engine` cases without splitting.
-Each job owns its fixtures.
+`@engine` cases. WebKit runs them in two shards so each has its own suite budget.
+Each job owns its fixtures. With all engines selected locally, the shard selector applies to Chromium.
 
 The [CI toolchain action](../.github/actions/toolchain/action.yml) caches project NuGet packages
 by runner OS and lockfiles. The formatting job restores its pinned tool separately. Jobs that

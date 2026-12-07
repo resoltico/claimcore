@@ -278,7 +278,7 @@ let private run engine =
                else
                    [ "--project"; engine ])
             @ (browserShard
-               |> Option.filter (fun _ -> engine = "chromium")
+               |> Option.filter (fun _ -> engine = "chromium" || engines = [ engine ])
                |> Option.map (fun shard -> [ "--shard"; shard ])
                |> Option.defaultValue [])
             @ (if engine = "chromium" then [] else [ "--grep"; "@engine" ])
