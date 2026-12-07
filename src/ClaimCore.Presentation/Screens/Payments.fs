@@ -340,6 +340,7 @@ module PaymentsScreen =
                                 value.Payees
                                 value.Items
                         ))
+                    |> ScreenEntries.withEmpty "label.noPayments"
                     |> ScreenEntries.withCount "payments" position.PaymentCount
                 ]
 

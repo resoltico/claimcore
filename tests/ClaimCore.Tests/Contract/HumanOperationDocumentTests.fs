@@ -391,6 +391,7 @@ let mutationSummary =
 
         Expect.stringContains text "Closed" "The accepted snapshot supplies the case status"
         Expect.isFalse (text.Contains "Status filter") "A case field is not a view filter"
+
         Expect.isFalse
             (text.Contains "Policy number:")
             "The core leaves out facts this operation did not record"

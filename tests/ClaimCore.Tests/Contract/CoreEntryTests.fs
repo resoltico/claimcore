@@ -3,11 +3,20 @@ module ClaimCore.Tests.CoreEntryTests
 open System.IO
 open Expecto
 open ClaimCore.Domain
+open ClaimCore.Application.Contracts
 open ClaimCore.Presentation
+open ClaimCore.Wire
 open ClaimCore.Cli
 open ClaimCore.TestSupport
 
 // X3: the core decides which entries and empty states appear; interfaces render what they receive.
+
+let private data
+    (endpoint: Endpoint<'request, RepresentationReply<HumanReadReply, Outcome<'reply>>>)
+    =
+    match ResponseExamples.defaultReply endpoint with
+    | RepresentationReply.Data(Outcome.Succeeded reply) -> reply
+    | _ -> failtest "The independent response example needs a successful read"
 
 let private options =
     {
@@ -169,6 +178,28 @@ let tests =
                         registration.Entries
                         (fun entry -> entry.Key = "policyNumber" && isAbsent entry)
                         "The correction's current values name the unrecorded policy number")
+            testCase "the payments page declares its empty payments message" (fun () ->
+                let screen = PaymentsScreen.page (data Api.casePayments)
+
+                let payments =
+                    screen.Regions |> List.find (fun region -> region.Role = RegionRole.Payments)
+
+                Expect.equal
+                    payments.EmptyId
+                    (Some "label.noPayments")
+                    "The page region declares its message"
+
+                let lines = text "en" screen
+
+                Expect.contains
+                    lines
+                    "No payment entries recorded."
+                    "The CLI prints it without a header"
+
+                Expect.contains
+                    lines
+                    "No payment decision yet"
+                    "The decision section prints its message")
             testCase "the published contract has no recorded flag" (fun () ->
                 let openApi =
                     File.ReadAllText(
