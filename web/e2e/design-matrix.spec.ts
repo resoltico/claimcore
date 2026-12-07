@@ -541,54 +541,54 @@ test.describe("adopted work surface design matrix", () => {
   registerOpeningGeometry("en");
   registerOpeningGeometry("ar");
 
-  test("opening work reaches its actions by wheel and keyboard at short heights @engine", async ({
-    page,
-  }) => {
-    const dimension: Dimension = { language: "en", width: 844, mode: "light", accent: "green" };
-    await page.context().addCookies(dataset.cookies);
-    await configureDimension(page, dimension);
-    await visitRoute(
+  for (const viewport of [
+    { width: 844, height: 390, checkClipped: false },
+    { width: 320, height: 500, checkClipped: true },
+  ]) {
+    test(`opening work reaches its actions by wheel and keyboard at ${viewport.width}x${viewport.height} @engine`, async ({
       page,
-      dataset.routes.find(({ id }) => id === "editor-open")!,
-      dimension,
-    );
-    const dialog = page.getByRole("dialog");
-    const review = dialog.getByRole("button", { name: "Review changes" });
-    const settings = dialog.getByRole("button", { name: "Settings", exact: true });
-    const surface = dialog.locator("..");
-    const reset = async () => {
-      // Give each geometry probe a fresh display lifetime. The private-view tests cover expiry.
-      const [context] = await Promise.all([
-        page.waitForResponse((response) => new URL(response.url()).pathname === "/api/context"),
-        page.evaluate(() => window.dispatchEvent(new Event("focus"))),
-      ]);
-      expect(context.ok()).toBe(true);
-      await settings.focus();
-      await surface.evaluate((panel) => {
-        panel.scrollTop = 0;
-      });
-    };
-    const focusReview = async () => {
-      // The footer is the last stop in the dialog's tab order.
-      await page.keyboard.press("Shift+Tab");
-      await expect(review).toBeFocused();
-    };
-    const scrollState = () =>
-      surface.evaluate((panel) => ({
-        surface: panel.scrollTop,
-        body: panel.querySelector(".ui-dialog-body")!.scrollTop,
-        page: document.scrollingElement!.scrollTop,
-      }));
-    for (const viewport of [
-      { width: 844, height: 390 },
-      { width: 320, height: 500 },
-    ]) {
-      await page.setViewportSize(viewport);
+    }) => {
+      const dimension: Dimension = { language: "en", width: 844, mode: "light", accent: "green" };
+      await page.context().addCookies(dataset.cookies);
+      await configureDimension(page, dimension);
+      await visitRoute(
+        page,
+        dataset.routes.find(({ id }) => id === "editor-open")!,
+        dimension,
+      );
+      const dialog = page.getByRole("dialog");
+      const review = dialog.getByRole("button", { name: "Review changes" });
+      const settings = dialog.getByRole("button", { name: "Settings", exact: true });
+      const surface = dialog.locator("..");
+      const reset = async () => {
+        // Give each geometry probe a fresh display lifetime. The private-view tests cover expiry.
+        const [context] = await Promise.all([
+          page.waitForResponse((response) => new URL(response.url()).pathname === "/api/context"),
+          page.evaluate(() => window.dispatchEvent(new Event("focus"))),
+        ]);
+        expect(context.ok()).toBe(true);
+        await settings.focus();
+        await surface.evaluate((panel) => {
+          panel.scrollTop = 0;
+        });
+      };
+      const focusReview = async () => {
+        // The footer is the last stop in the dialog's tab order.
+        await page.keyboard.press("Shift+Tab");
+        await expect(review).toBeFocused();
+      };
+      const scrollState = () =>
+        surface.evaluate((panel) => ({
+          surface: panel.scrollTop,
+          body: panel.querySelector(".ui-dialog-body")!.scrollTop,
+          page: document.scrollingElement!.scrollTop,
+        }));
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await reset();
-      expect(await workFrame(dialog)).toMatchObject({ centered: true, contained: true });
+      const frame = await workFrame(dialog);
+      expect(frame).toMatchObject({ centered: true, contained: true });
       await expect(review).not.toBeInViewport();
       const before = await scrollState();
-      const frame = await workFrame(dialog);
       await page.mouse.move(frame.x + frame.width / 2, viewport.height / 2);
       await expect(async () => {
         await page.mouse.wheel(0, 2600);
@@ -608,22 +608,25 @@ test.describe("adopted work surface design matrix", () => {
       expect(await workFrame(dialog)).toEqual(frame);
       await dialog.getByRole("button", { name: "Return to editing" }).click();
       await expect(review).toBeFocused();
-    }
-    await reset();
-    await surface.evaluate((panel) => {
-      panel.style.overflow = "clip";
+
+      if (viewport.checkClipped) {
+        await reset();
+        await surface.evaluate((panel) => {
+          panel.style.overflow = "clip";
+        });
+        try {
+          await page.mouse.wheel(0, 2600);
+          await focusReview();
+          expect(await clippedControlEdges(review)).not.toEqual([]);
+          await expect(review).not.toBeInViewport();
+        } finally {
+          await surface.evaluate((panel) => {
+            panel.removeAttribute("style");
+          });
+        }
+      }
     });
-    try {
-      await page.mouse.wheel(0, 2600);
-      await focusReview();
-      expect(await clippedControlEdges(review)).not.toEqual([]);
-      await expect(review).not.toBeInViewport();
-    } finally {
-      await surface.evaluate((panel) => {
-        panel.removeAttribute("style");
-      });
-    }
-  });
+  }
 
   test("People session action has space above and below at both widths @engine", async ({
     page,
