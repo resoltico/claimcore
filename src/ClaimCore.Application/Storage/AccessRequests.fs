@@ -91,14 +91,14 @@ module internal AccessRequests =
             let! _ =
                 DatabaseSession.execute
                     connection
-                    "DELETE FROM claimcore.access_request WHERE principal_key IN (SELECT principal_key FROM claimcore.access_request ORDER BY last_seen DESC,principal_key OFFSET 1000)"
-                    [||]
+                    "DELETE FROM claimcore.access_request WHERE principal_key IN (SELECT principal_key FROM claimcore.access_request ORDER BY last_seen DESC,principal_key OFFSET $1)"
+                    [| box AccessRequest.MaximumRetained |]
                     token
 
             return ()
         }
 
-    // The inbox already caps membership at 1000 rows. Witness only identity and last-seen
+    // The inbox already caps membership at AccessRequest.MaximumRetained rows. Witness only identity and last-seen
     // order. Hint edits on the same row can remain live.
     let witness connection observed token =
         let timestamp = DatabaseSession.instantExpression "last_seen"

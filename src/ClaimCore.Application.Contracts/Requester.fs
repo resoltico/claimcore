@@ -107,6 +107,10 @@ type AccessRequest =
 module AccessRequest =
     let private retention = System.TimeSpan.FromDays 30.
 
+    /// The access-request inbox keeps at most this many most recently seen requests.
+    [<Literal>]
+    let MaximumRetained = 1000
+
     let cutoff (observed: System.DateTimeOffset) = observed.ToUniversalTime() - retention
 
     let expiresAt (lastSeen: System.DateTimeOffset) = lastSeen.ToUniversalTime() + retention
