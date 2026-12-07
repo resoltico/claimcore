@@ -174,7 +174,10 @@
       font-family: inherit;
     }
 
-    .worklist .data-table-value[data-kind="TEXT"]:not(.data-table-joined > *) {
+    .worklist
+      .data-table-value:is([data-kind="TEXT"], [data-kind="PARTY_NAMES"]):not(
+        .data-table-joined > *
+      ) {
       --value-measure: var(--worklist-text-measure);
     }
 
@@ -259,6 +262,7 @@
 
   .data-table-value:is(
     [data-kind="PARTY"],
+    [data-kind="PARTY_NAMES"],
     [data-kind="TEXT"],
     [data-kind="NARRATIVE"],
     [data-kind="MESSAGE"]
