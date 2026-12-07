@@ -134,7 +134,15 @@ let private runAtWidth width arguments (replies: Outcome<CaseSummaryPage> list) 
         }
 
     let code =
-        PageCommand.runWith { Width = width; BoldHeader = false } io pending CancellationToken.None
+        PageCommand.runWith
+            {
+                Width = width
+                BoldHeader = false
+                IsTerminal = false
+            }
+            io
+            pending
+            CancellationToken.None
         |> fun task -> task.GetAwaiter().GetResult()
 
     code, output.ToArray(), errors.ToArray(), List.ofSeq calls
@@ -364,7 +372,11 @@ let tests =
                 let output =
                     CaseListScreen.rows [ row "STATE-1" ]
                     |> ViewText.renderWith
-                        { Width = 100; BoldHeader = false }
+                        {
+                            Width = 100
+                            BoldHeader = false
+                            IsTerminal = false
+                        }
                         (RenderingContext.forLanguage "en")
                     |> String.concat "\n"
 

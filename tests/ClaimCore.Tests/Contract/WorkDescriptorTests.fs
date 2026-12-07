@@ -83,7 +83,11 @@ let tests =
                     let rendered =
                         TextTable.rows
                             (RenderingContext.forLanguage "en")
-                            { Width = width; BoldHeader = false }
+                            {
+                                Width = width
+                                BoldHeader = false
+                                IsTerminal = false
+                            }
                             columns
                             [ () ]
                         |> String.concat "\n"

@@ -135,7 +135,12 @@ let integerPluralCategories =
                                         (PresentedValue.Text "Synthetic note")
                                 ]
 
-                        let options: TextTableOptions = { Width = 100; BoldHeader = false }
+                        let options: TextTableOptions =
+                            {
+                                Width = 100
+                                BoldHeader = false
+                                IsTerminal = false
+                            }
 
                         let lines language displayLocale quantity =
                             [ ScreenEntries.withCount "notes" quantity region ]

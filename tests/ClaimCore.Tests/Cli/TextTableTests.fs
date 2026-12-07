@@ -24,6 +24,7 @@ let private options width bold =
     {
         TextTableOptions.Width = width
         BoldHeader = bold
+        IsTerminal = false
     }
 
 [<Tests>]
@@ -636,6 +637,119 @@ let tests =
                     (TextTable.header (RenderingContext.forLanguage "en") (options 30 true) columns)
                     "\u001b[1mAction\u001b[0m"
                     "Only the permitted header receives trusted ANSI")
+            testCase "RTL cells stay isolated in terminal headers and rows" (fun () ->
+                let columns =
+                    [
+                        column "before" "label.before" Prominence.Primary 0
+                        column "after" "label.after" Prominence.Secondary 1
+                    ]
+
+                let values = [ [ PresentedValue.Text "زيد"; PresentedValue.Text "سلم" ] ]
+                let render = RenderingContext.forLanguage "ar"
+
+                let header, rows =
+                    TextTable.page
+                        render
+                        { options 7 false with
+                            IsTerminal = true
+                        }
+                        columns
+                        values
+
+                Expect.equal
+                    header
+                    "\u200e\u2068قبل\u2069|\u2068بعد\u2069"
+                    "Logical column order begins with LRM"
+
+                Expect.equal
+                    (rows values)
+                    [ "\u200e\u2068زيد\u2069|\u2068سلم\u2069" ]
+                    "Each cell has its own direction"
+
+                let redirected, rows = TextTable.page render (options 7 false) columns values
+                Expect.equal redirected "قبل|بعد" "Redirected headers keep the merged-main bytes"
+
+                Expect.equal
+                    (rows values)
+                    [ "زيد|سلم" ]
+                    "Redirected rows keep the merged-main bytes"
+
+                let bold =
+                    { options 7 true with
+                        IsTerminal = true
+                    }
+
+                let styled, _ = TextTable.page render bold columns values
+
+                Expect.equal
+                    styled
+                    "\u200e\u001b[1m\u2068قبل\u2069|\u2068بعد\u2069\u001b[0m"
+                    "LRM precedes even trusted header styling"
+
+                let narrow =
+                    { options 4 false with
+                        IsTerminal = true
+                    }
+
+                let _, records = TextTable.page render narrow columns values
+
+                Expect.equal
+                    (records values)
+                    [ "قبل"; "  زيد"; "بعد"; "  سلم" ]
+                    "Record output has no table framing")
+            testCase "mixed RTL terminal lines isolate content and leave padding outside" (fun () ->
+                let columns =
+                    [
+                        column "before" "label.before" Prominence.Primary 0
+                        column "after" "label.after" Prominence.Secondary 1
+                    ]
+
+                let values =
+                    [
+                        [ PresentedValue.Text "علي"; PresentedValue.Identifier "A-12" ]
+                        [ PresentedValue.Text "Ann"; PresentedValue.Identifier "B-34" ]
+                    ]
+
+                let header, rows =
+                    TextTable.page
+                        (RenderingContext.forLanguage "en")
+                        { options 12 false with
+                            IsTerminal = true
+                        }
+                        columns
+                        values
+
+                Expect.equal header "Before|After" "The English header keeps its bytes"
+
+                Expect.equal
+                    (rows values)
+                    [ "\u200e\u2068علي\u2069   |\u2068A-12\u2069"; "Ann   |B-34" ]
+                    "The divider stays in cell seven and the all-LTR row has no marks"
+
+                Expect.equal
+                    (TextTable.width (rows values).Head)
+                    11
+                    "The framing occupies zero terminal cells"
+
+                let source =
+                    [ [ PresentedValue.Text "علي\u2068"; PresentedValue.Identifier "A-12" ] ]
+
+                let _, escaped =
+                    TextTable.page
+                        (RenderingContext.forLanguage "en")
+                        { options 100 false with
+                            IsTerminal = true
+                        }
+                        columns
+                        source
+
+                let body = (escaped source).Head
+                Expect.stringContains body "\\u{2068}" "The input isolate is visibly escaped"
+
+                Expect.equal
+                    (body |> Seq.filter ((=) '\u2068') |> Seq.length)
+                    2
+                    "Only the renderer introduces literal isolates")
             testCase "narrow layouts retain every primary field as a labelled card" (fun () ->
                 let columns =
                     [

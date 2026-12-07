@@ -51,6 +51,10 @@ module internal TerminalUnicode =
 
         find 0 (ranges.Length - 1)
 
+    let hasRightToLeft (text: string) =
+        text.EnumerateRunes()
+        |> Seq.exists (fun rune -> properties rune.Value &&& Property.RightToLeft <> Property.None)
+
 module internal TerminalLineBreak =
     open TerminalUnicode
 
