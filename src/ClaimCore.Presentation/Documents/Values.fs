@@ -37,6 +37,8 @@ type PresentedValue =
 
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module PresentedValue =
+    // Names may contain commas ("O'Connor & Sons, Ltd."), so a locale list pattern such as
+    // ", " or "、" would be ambiguous. The semicolon keeps grouped names distinct in every language.
     [<Literal>]
     let private partyNamesSeparator = "; "
 
