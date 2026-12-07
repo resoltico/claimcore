@@ -541,10 +541,11 @@ test.describe("adopted work surface design matrix", () => {
   registerOpeningGeometry("en");
   registerOpeningGeometry("ar");
 
-  for (const viewport of [
-    { width: 844, height: 390, checkClipped: false },
-    { width: 320, height: 500, checkClipped: true },
-  ]) {
+  const registerShortOpeningGeometry = (viewport: {
+    width: number;
+    height: number;
+    checkClipped: boolean;
+  }) => {
     test(`opening work reaches its actions by wheel and keyboard at ${viewport.width}x${viewport.height} @engine`, async ({
       page,
     }) => {
@@ -626,7 +627,9 @@ test.describe("adopted work surface design matrix", () => {
         }
       }
     });
-  }
+  };
+  registerShortOpeningGeometry({ width: 844, height: 390, checkClipped: false });
+  registerShortOpeningGeometry({ width: 320, height: 500, checkClipped: true });
 
   test("People session action has space above and below at both widths @engine", async ({
     page,
