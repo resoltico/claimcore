@@ -557,6 +557,12 @@ test.describe("adopted work surface design matrix", () => {
     const settings = dialog.getByRole("button", { name: "Settings", exact: true });
     const surface = dialog.locator("..");
     const reset = async () => {
+      // Give each geometry probe a fresh display lifetime. The private-view tests cover expiry.
+      const [context] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/api/context"),
+        page.evaluate(() => window.dispatchEvent(new Event("focus"))),
+      ]);
+      expect(context.ok()).toBe(true);
       await settings.focus();
       await surface.evaluate((panel) => {
         panel.scrollTop = 0;
