@@ -27,7 +27,7 @@ On phones, swipe the view tabs to reach More views or open **Filters** for the l
 including closed cases in the Closed view. **Unassigned** finds active, open cases with nobody
 responsible. Supervisors can find active assignments for unavailable people through People and hand
 the work over without clearing its reminder dates.
-**Decided and not fully paid** includes partly paid cases. Cases ready to close and active cases with financial exceptions need attention too.
+**Decided, not fully paid** includes partly paid cases. Cases ready to close and active cases with financial exceptions need attention too.
 A case with several attention reasons counts once. **Due today** includes any active, open case
 with a pending reminder on the business date, including cases that also appear in **Overdue**.
 **Next reminder timing** classifies the earliest pending reminder. Select **Today** in Reminders for
@@ -361,7 +361,7 @@ Use **Next report page** to continue and **Restart report** to return to page 1.
 becomes invalid, restart the report to refresh the selection. For a temporary read failure,
 **Try again** reloads the requested page.
 
-**Export case list CSV** and **Export report CSV** download the current selection. A case report
+**Case list (CSV)** in the Cases **Export** menu and **Export report CSV** download the current selection. A case report
 can be exported with or without grouping. The export uses the selected grouping and filters
 regardless of the report page on screen. If a continuation is refused, restart from the first
 page to confirm the current selection before exporting. Empty results distinguish a filter
@@ -382,7 +382,7 @@ See [Digest configuration](operating.md#daily-reminder-digest).
 
 ### Case reminder queue
 
-The case workspace supplies a **Case reminders** link for a readable case that has not been erased.
+The case workspace supplies a **Reminders for this case** link for a readable case that has not been erased.
 It opens the queue with that case reference, an explicit **Any** state selection and inactive cases
 included, so pending, completed and cancelled reminders on closed or voided cases remain reachable. The queue visibly identifies whether the restriction uses a case
 reference or ID. State, due, assignment and text selections compose with it and survive reload.

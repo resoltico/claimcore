@@ -75,7 +75,8 @@ The cascade runs through reset, tokens, base, layout, components and views. The 
 properties for inline and block spacing. Check keyboard focus, Arabic, both colour schemes, reduced
 motion and forced colours.
 
-L5 confines form controls to the UI components. L6 protects word wrapping. The browser matrix checks
+The [design lint](../web/scripts/design-lint.mjs) confines form controls to the UI components and
+restricts `overflow-wrap: anywhere` to identifier values. The browser matrix checks
 control geometry, word integrity, primary emphasis, page offsets, minimum type size, disclosure
 placement, page titles, first-row position and feedback focus. See [Verification](contributing.md#verification).
 Work dialogs center within the usable viewport with a shared 48rem cap and stable top edge. The entire work dialog scrolls at every height, with the header and actions in document flow.

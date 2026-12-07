@@ -292,7 +292,7 @@ With current Release applications, acceptance assembly and frontend assets built
 
 ```sh
 CLAIMCORE_ACCEPTANCE_BROWSER_ENGINE=chromium \
-CLAIMCORE_ACCEPTANCE_BROWSER_SPEC=localization-editor.spec.ts \
+CLAIMCORE_ACCEPTANCE_BROWSER_SPEC=localization-correction.spec.ts \
 dotnet test --project tests/ClaimCore.AcceptanceTests --configuration Release --no-build --no-restore \
   --zero-tests-policy=strict --filter 'FullyQualifiedName~published browser acceptance' \
   -- --settings=eng/expecto.acceptance.runsettings

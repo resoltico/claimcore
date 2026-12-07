@@ -33,9 +33,9 @@ Gate checks that every job in scope succeeded.
 
 CI splits native acceptance into `walkthrough` and `remaining` via `CLAIMCORE_ACCEPTANCE_SHARD`.
 An unset selector runs all native cases. The [CI policy](ci_policy.py) builds the browser shard
-matrix for `CLAIMCORE_ACCEPTANCE_BROWSER_SHARD`. The current six-way Chromium allocation puts
-attachment transport and the design matrix in separate suite budgets. Firefox and WebKit select
-`@engine` cases. WebKit runs them in two shards so each has its own suite budget.
+matrix for `CLAIMCORE_ACCEPTANCE_BROWSER_SHARD` and owns the shard count for each engine. Its
+Chromium allocation puts attachment transport and the design matrix in separate suite budgets.
+Firefox and WebKit select `@engine` cases.
 Each job owns its fixtures. With all engines selected locally, the shard selector applies to Chromium.
 
 The [CI toolchain action](../.github/actions/toolchain/action.yml) caches project NuGet packages
@@ -66,9 +66,8 @@ then change the rule and require failure at that assertion. The JSON depth limit
 derivation notes and hand-authored expected bytes. [SQL baseline identity](../src/ClaimCore.Application/Storage/Schema/Baseline.fs) derives from
 exact embedded source bytes. The installation format is owned by [InstallationFormat.fs](../src/ClaimCore.RecordFormat/InstallationFormat.fs).
 
-See the [glossary](../docs/glossary.md) for project terminology.
-
-
 For simultaneous published acceptance processes on one development host, set
 `CLAIMCORE_ACCEPTANCE_PORT_RANGE=FIRST-LAST` to a different inclusive range for each process.
 Use disjoint ranges within 10000–32767. Each fixture still skips restricted, ephemeral and occupied ports.
+
+See the [glossary](../docs/glossary.md) for project terminology.
