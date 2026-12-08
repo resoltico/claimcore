@@ -1,5 +1,4 @@
 import { Section } from "../../ui/Section";
-import { EmptyState } from "../../ui/EmptyState";
 import type { Affordance, Region } from "@contracts/client";
 import { useState } from "react";
 import { CasePaymentPages } from "./CasePaymentPages";
@@ -53,13 +52,16 @@ const PaymentDecisionEntries = ({
   sections: NonNullable<PaymentTable["sections"]>;
   zone: string;
 }) => {
+  const p = usePresentation();
   const entries = sections.flatMap((section) => section.entries);
   return (
     <>
       {entries.length === 0 ? null : <Entries entries={entries} timeZone={zone} />}
       {sections.map((section) =>
         section.entries.length === 0 && section.emptyId !== undefined ? (
-          <EmptyState key={section.titleId} messageId={section.emptyId} />
+          <p key={section.titleId} className="payments-empty">
+            {renderCatalogKey(p, section.emptyId)}
+          </p>
         ) : null,
       )}
     </>
