@@ -61,7 +61,7 @@
 - Use the runtime's admitted time-zone rules for disclosure trail business-date filters.
 - Keep keyboard focus on the route heading when the same account's workspace is rechecked.
 - Find shows external references and invalid check digits. Reports list their filters. The access and export log uses readable case references, current account names and business dates.
-- Use medium dates, keep case references on one line in wide lists and put attachment actions on their own row.
+- Use medium dates, keep case references on one line in every wide table (text columns narrow to make room) and put attachment actions on their own row.
 - Keep the selected account in audit filters without searching its display label again.
 - Use `--actions` for runnable CLI hints. Default text reads show results, the core recommendation and any next-page command.
 - Use `--language` and `--display-locale` before or after any CLI command. After `--` they are ordinary arguments.
