@@ -556,3 +556,27 @@ test("G36 requires the full case reference outside the phone app bar", async ({ 
   await page.addStyleTag({ content: ".identifier-value { display: none }" });
   expect(await geometryFailures(page)).toContain("G36");
 });
+
+test("G37 rejects a wrapped reference in a wide data table and allows one in a stacked table @engine", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const table = (width: string, rule: string) =>
+    page.setContent(`<!doctype html>
+      <title>Reminders · ClaimCore</title>
+      <style>
+        .data-table { width: ${width}; container-type: inline-size }
+        .data-table-value { display: inline-block; max-inline-size: 10rem; ${rule} }
+      </style>
+      <main class="workspace-main"><h1>Reminders</h1>
+        <div class="data-table"><table><tbody><tr><td>
+          <span class="data-table-value" data-kind="REFERENCE">CC-24FV-EPGF-3A83-JBPW-41-CC-24FV-EPGF</span>
+        </td></tr></tbody></table></div>
+      </main>`);
+  await table("60rem", "");
+  expect(await geometryFailures(page)).toContain("G37");
+  await table("60rem", "max-inline-size: none; white-space: nowrap");
+  expect(await geometryFailures(page)).not.toContain("G37");
+  await table("40rem", "");
+  expect(await geometryFailures(page)).not.toContain("G37");
+});

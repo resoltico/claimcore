@@ -39,7 +39,8 @@ export type GeometryId =
   | "G33"
   | "G34"
   | "G35"
-  | "G36";
+  | "G36"
+  | "G37";
 
 type GeometryOptions = {
   limits?: boolean;
@@ -268,6 +269,36 @@ export const geometryReport = (page: Page, options: GeometryOptions = {}) =>
       return splits;
     };
     const splitWords = wordSplits();
+    // G37: in a data table at least 50rem wide, every case reference renders on one line.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const referenceLines = (value: Element) => {
+      // Count text lines by centre: inline boxes of one line (link, monospace text) differ by a pixel or two.
+      const centres: number[] = [];
+      const texts = document.createTreeWalker(value, NodeFilter.SHOW_TEXT);
+      for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
+        range.selectNodeContents(node);
+        for (const box of lineRects(range)) {
+          const centre = box.top + box.height / 2;
+          if (!centres.some((line) => Math.abs(line - centre) < box.height / 2)) {
+            centres.push(centre);
+          }
+        }
+      }
+      return centres.length;
+    };
+    const references = [
+      ...document.querySelectorAll('.data-table .data-table-value[data-kind="REFERENCE"]'),
+    ]
+      .filter(visible)
+      .map((value) => {
+        const table = value.closest(".data-table")!;
+        const style = getComputedStyle(table);
+        const content =
+          table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return { wide: content >= 50 * rem, lines: referenceLines(value) };
+      });
+    const multiLineReferences = references.filter(({ lines }) => lines > 1).length;
+    const wrappedReferences = references.filter(({ wide, lines }) => wide && lines > 1).length;
     const identifiersOut = [...document.querySelectorAll(".identifier-value:not(input)")].some(
       (id) => {
         if (!visible(id)) {
@@ -997,6 +1028,7 @@ export const geometryReport = (page: Page, options: GeometryOptions = {}) =>
           firstRow.getBoundingClientRect().top > innerHeight * 0.6,
       ],
       ["G17", identifiersOut],
+      ["G37", wrappedReferences > 0],
       ["G18", rowControlsOutside],
       ["G19", wrongFields],
       ["G20", labelsMisaligned],
@@ -1007,6 +1039,8 @@ export const geometryReport = (page: Page, options: GeometryOptions = {}) =>
     return {
       violations: findings.flatMap(([id, violated]) => (violated ? [id] : [])),
       splitWords,
+      wrappedReferences,
+      multiLineReferences,
       overflowingRegions,
       pageSpill,
       firstRowTop: firstRow?.getBoundingClientRect().top,

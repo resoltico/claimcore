@@ -26,11 +26,13 @@ wording. DataTables use wide rows from a 64rem container, medium rows from 50rem
 smaller widths. The root reserves space for classic scrollbars, so short and long lists keep the
 same width and opening a work dialog keeps the page behind it still. The
 [layout styles](../web/src/ui/layout.css) set default table column measures of 10rem for identifiers,
-14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
+14rem for text, 12rem for people, 9rem for money and 18rem for chips. In tables at least 50rem wide, text and claimant
+columns are capped at 14% of the table width. Wide and medium cells have at least 12px
 between contents and align on the first text line. Medium rows stack columns that Core marks
 secondary under the first primary cell. Cases keeps those values stacked until its table is
-74rem wide. The Cases table reserves space for money and keeps the case reference
-on one line in medium and wide layouts. All desktop routes share a 15rem sidebar and the same
+74rem wide. The Cases table reserves space for money. Every data table keeps case references on
+one line in medium and wide layouts; cards keep the identifier measure, so a reference wraps only at
+its hyphens. All desktop routes share a 15rem sidebar and the same
 content gutter. Breadcrumbs share the same top inset and content edge across routes. The case
 header card follows the page's card edges and uses equal padding on each edge. Medium dates remain selectable in
 linked rows and keep their ISO value in DATA. Card values flow in reading order.

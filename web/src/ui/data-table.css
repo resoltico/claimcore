@@ -154,18 +154,29 @@
     --value-measure: var(--measure-identifier);
   }
 
+  /* Case references stay on one line in every wide data table; stacked layouts keep the measure.
+     Text measures scale with the table, so the one-line reference leaves the table room to fit. */
+  @container data-table (width >= 50rem) {
+    .data-table-value[data-kind="REFERENCE"] {
+      --value-measure: none;
+      white-space: nowrap;
+    }
+
+    .data-table-value:is([data-kind="TEXT"], [data-kind="PARTY_NAMES"]):not(
+        .data-table-joined > *
+      ) {
+      --value-measure: min(var(--measure-text), 14cqi);
+    }
+  }
+
   @container data-table (width >= 50rem) {
     .worklist .data-table td {
       --worklist-text-measure: min(var(--measure-text), 11cqi);
       font-size: var(--text-xs);
     }
 
-    .worklist .data-table-value:is([data-kind="REFERENCE"], [data-kind="IDENTIFIER"]) {
+    .worklist .data-table-value[data-kind="IDENTIFIER"] {
       --value-measure: none;
-    }
-
-    .worklist .data-table-value[data-kind="REFERENCE"] {
-      white-space: nowrap;
     }
 
     .worklist

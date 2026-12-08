@@ -1002,3 +1002,27 @@ export const prepareWorklistDensity = async (browser: Browser, baseURL: string) 
     await context.close();
   }
 };
+
+/** The density cases plus one related-case link, so Cases, Reminders and Related cases show references. */
+export const prepareReferenceLines = async (browser: Browser, baseURL: string) => {
+  const prepared = await prepareWorklistDensity(browser, baseURL);
+  const [first, second] = prepared.references;
+  if (first === undefined || second === undefined) {
+    throw new Error("Expected two density cases to relate.");
+  }
+  const context = await browser.newContext({ baseURL, ignoreHTTPSErrors: true });
+  try {
+    await context.addCookies(prepared.cookies);
+    const page = await context.newPage();
+    await openAuthenticated(page);
+    await execute(page, {
+      operationId: mintOperationId(),
+      task: "link.add",
+      binding: { kind: "LINK", target: { kind: "REFERENCE", caseReference: first } },
+      inputs: { "input:relatedCase": { kind: "REFERENCE", caseReference: second } },
+    });
+    return { ...prepared, related: first, cookies: await context.cookies() };
+  } finally {
+    await context.close();
+  }
+};
