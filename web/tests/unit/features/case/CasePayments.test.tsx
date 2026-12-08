@@ -155,3 +155,34 @@ it("renders the supplied partial position and exact accessible caption", () => {
   expect(document.body).toHaveTextContent("999,999,999,999,999,999.998");
   expect(document.body).toHaveTextContent("999,999,999,999,999,999.999");
 });
+it("shows both empty payment messages in the card's plain secondary style", () => {
+  const { content } = supplied;
+  if (content.kind !== "TABLE") {
+    throw new Error("Table fixture required");
+  }
+  render(
+    <CasePayments
+      region={{
+        ...supplied,
+        emptyId: "label.noPayments",
+        content: {
+          ...content,
+          rows: [],
+          sections: [
+            { titleId: "group.decision.label", emptyId: "empty.paymentDecision", entries: [] },
+          ],
+        },
+      }}
+      current={current}
+      onAct={vi.fn()}
+      onChanged={vi.fn()}
+    />,
+  );
+  const messages = ["No payment decision yet", "No payment entries recorded."].map((text) =>
+    screen.getByText(text),
+  );
+  for (const message of messages) {
+    expect(message.classList.contains("payments-empty")).toBe(true);
+    expect(message.closest(".empty-state")).toBeNull();
+  }
+});
