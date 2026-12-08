@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-08
+
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Stores from v0.25.0 (format 13) and earlier development format-14 builds are refused.
 - Settle unconfirmed operations against the v0.25.0 installation before replacing it. Keep its build and keys for its backups and unresolved operation IDs.
 - Remove `CLAIMCORE_WEB_MAX_JSON_BYTES` from deployments. The fixed JSON request cap is 65,536 bytes, and OpenAPI publishes the byte profile.
