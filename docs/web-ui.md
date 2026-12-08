@@ -26,7 +26,8 @@ wording. DataTables use wide rows from a 64rem container, medium rows from 50rem
 smaller widths. The root reserves space for classic scrollbars, so short and long lists keep the
 same width and opening a work dialog keeps the page behind it still. The
 [layout styles](../web/src/ui/layout.css) set default table column measures of 10rem for identifiers,
-14rem for text, 12rem for people, 9rem for money and 18rem for chips. Wide and medium cells have at least 12px
+14rem for text, 12rem for people, 9rem for money and 18rem for chips. In tables at least 50rem wide, text and claimant
+columns are capped at 14% of the table width. Wide and medium cells have at least 12px
 between contents and align on the first text line. Medium rows stack columns that Core marks
 secondary under the first primary cell. Cases keeps those values stacked until its table is
 74rem wide. The Cases table reserves space for money. Every data table keeps case references on

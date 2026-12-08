@@ -154,11 +154,18 @@
     --value-measure: var(--measure-identifier);
   }
 
-  /* Case references stay on one line in every wide data table; stacked layouts keep the measure. */
+  /* Case references stay on one line in every wide data table; stacked layouts keep the measure.
+     Text measures scale with the table, so the one-line reference leaves the table room to fit. */
   @container data-table (width >= 50rem) {
     .data-table-value[data-kind="REFERENCE"] {
       --value-measure: none;
       white-space: nowrap;
+    }
+
+    .data-table-value:is([data-kind="TEXT"], [data-kind="PARTY_NAMES"]):not(
+        .data-table-joined > *
+      ) {
+      --value-measure: min(var(--measure-text), 14cqi);
     }
   }
 
