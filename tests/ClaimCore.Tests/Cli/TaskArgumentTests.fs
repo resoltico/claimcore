@@ -219,9 +219,9 @@ let tests =
                             "--name"
                             "Editable name"
                             "--grant"
-                            """{"input:role":"CASE_READER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}}"""
+                            """{"role":"case-reader","case":"CC-55KW-SSJ4-8HMS-G1BH-73"}"""
                             "--grant"
-                            """{"input:role":"AUDITOR","input:scope":{"kind":"INSTALLATION"}}"""
+                            """{"role":"auditor","scope":"installation"}"""
                         ]
                     |> Submissions.command
 

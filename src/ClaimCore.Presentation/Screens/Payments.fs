@@ -82,7 +82,6 @@ module PaymentsScreen =
             payees |> List.exists (fun payee -> payee.Id = party && payee.Removed))
 
     let tableWithControls
-        includePaymentCount
         select
         controls
         (position: FinancialPosition)
@@ -192,12 +191,6 @@ module PaymentsScreen =
             section
                 "label.paymentTotals"
                 [
-                    if includePaymentCount then
-                        value
-                            "paymentCount"
-                            "label.payments"
-                            Prominence.Primary
-                            (PresentedValue.Count position.PaymentCount)
                     for KeyValue(currency, net) in FinancialPosition.actualBalances position do
                         value
                             ("netPaid." + Currency.format currency)
@@ -246,13 +239,12 @@ module PaymentsScreen =
         }
 
     let table position entries =
-        tableWithControls false id (fun _ -> None, []) position None [] entries
+        tableWithControls id (fun _ -> None, []) position None [] entries
 
     /// Receipts retain the direction and identity of every accepted payment change.
     let changes position (balances: BalanceDifference list) differences =
         let table =
             tableWithControls
-                true
                 PaymentDifference.entry
                 (fun _ -> None, [])
                 position
@@ -263,41 +255,45 @@ module PaymentsScreen =
         let columns, identifier =
             table.Columns |> List.partition (fun column -> column.Key <> "paymentId")
 
+        let multiple = differences.Length > 1
+
         { table with
             Meter = None
             Sections =
-                table.Sections
-                @ (balances
-                   |> List.map (fun balance ->
-                       section
-                           "label.netPaid"
-                           [
-                               value
-                                   ("balance." + Currency.format balance.Currency + ".before")
-                                   "label.before"
-                                   Prominence.Secondary
-                                   (optional
-                                       (PresentedValue.moneyTotal balance.Currency)
-                                       balance.Net.Before)
-                               value
-                                   ("balance." + Currency.format balance.Currency + ".after")
-                                   "label.after"
-                                   Prominence.Primary
-                                   (optional
-                                       (PresentedValue.moneyTotal balance.Currency)
-                                       balance.Net.After)
-                           ]))
+                (balances
+                 |> List.map (fun balance ->
+                     section
+                         "label.netPaid"
+                         [
+                             value
+                                 ("balance." + Currency.format balance.Currency + ".before")
+                                 "label.before"
+                                 Prominence.Secondary
+                                 (balance.Net.Before
+                                  |> Option.map (PresentedValue.moneyTotal balance.Currency)
+                                  |> Option.defaultValue (
+                                      PresentedValue.AbsentBalance balance.Currency
+                                  ))
+                             value
+                                 ("balance." + Currency.format balance.Currency + ".after")
+                                 "label.after"
+                                 Prominence.Primary
+                                 (optional
+                                     (PresentedValue.moneyTotal balance.Currency)
+                                     balance.Net.After)
+                         ]))
             Columns =
                 columns
                 @ [
-                    {
-                        Key = "change"
-                        LabelId = "label.action"
-                        Prominence = Prominence.Primary
-                        IsMoney = false
-                        Joins = None
-                        TextJoins = None
-                    }
+                    if multiple then
+                        {
+                            Key = "change"
+                            LabelId = "label.action"
+                            Prominence = Prominence.Primary
+                            IsMoney = false
+                            Joins = None
+                            TextJoins = None
+                        }
                 ]
                 @ (identifier
                    |> List.map (fun column ->
@@ -316,7 +312,8 @@ module PaymentsScreen =
                             Values =
                                 (row.Values |> List.take columns.Length)
                                 @ [
-                                    PresentedValue.Message direction
+                                    if multiple then
+                                        PresentedValue.Message direction
                                     difference |> PaymentDifference.entry |> identity
                                 ]
                         })
@@ -347,7 +344,6 @@ module PaymentsScreen =
                         (Some "label.payments")
                         (RegionContent.Table(
                             tableWithControls
-                                false
                                 (fun (item: CasePaymentItem) -> item.Entry)
                                 (fun item ->
                                     None,

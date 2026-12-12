@@ -112,6 +112,7 @@ let peopleReceipt (request: OperationSubmission) =
         Subject =
             ReceiptSubject.People
                 {
+                    Grants = []
                     TargetActor = PeopleTargetDisclosure.Withheld(CaseFixtures.actorId operationId)
                     Act = request.Task
                     Effects =

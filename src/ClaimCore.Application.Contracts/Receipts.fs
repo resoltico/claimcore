@@ -53,6 +53,7 @@ module PeopleTargetDisclosure =
 type PeopleReceipt =
     {
         Effects: PeopleReceiptEffect list
+        Grants: ActorGrant list
         TargetActor: PeopleTargetDisclosure
         Act: TaskId
     }

@@ -34,7 +34,20 @@ let private verbArguments verb (bytes: byte array) =
         match value.Name with
         | "input:parties" ->
             value.Value.EnumerateArray()
-            |> Seq.collect (fun row -> [ "--party"; row.GetRawText() ])
+            |> Seq.collect (fun row ->
+                let data =
+                    row.EnumerateObject()
+                    |> Seq.map (fun member' ->
+                        match member'.Name with
+                        | "input:partyRole" ->
+                            "role",
+                            box ((member'.Value.GetString() |> nonNull).ToLowerInvariant())
+                        | "input:partyName" -> "name", box member'.Value
+                        | "input:partyDetails" -> "details", box member'.Value
+                        | field -> failtestf "Unexpected party fixture member %s" field)
+                    |> dict
+
+                [ "--party"; JsonSerializer.Serialize data ])
         | _ -> scalarFlag value |> Seq.ofList
 
     let values (element: JsonElement) =

@@ -128,7 +128,13 @@ module internal QueryArguments =
                     match CaseReference.parse value with
                     | Ok _ -> Some(RequestCodecs.caseSelector.Write(CaseSelector.Reference value))
                     | Error _ ->
-                        problems.Add(referenceIssue (flag name) value)
+                        let label =
+                            if input.Argument = CommandArgument.Operand then
+                                CommandGrammar.operandName name
+                            else
+                                flag name
+
+                        problems.Add(referenceIssue label value)
 
                         None
                 | TaskInputId.ActorId
@@ -237,7 +243,7 @@ module internal QueryArguments =
         |> List.iter (UsageError.ExtraOperand >> problems.Add)
 
         for name in options.Keys do
-            if not (used.Contains name || List.contains name CommandGrammar.globalFlags) then
+            if not (used.Contains name || List.contains name CommandGrammar.specialFlags) then
                 problems.Add(UsageError.NotApplicable(name, declaration.Id))
 
         if problems.Count > 0 then

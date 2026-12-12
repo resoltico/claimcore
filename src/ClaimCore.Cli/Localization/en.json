@@ -189,7 +189,7 @@
     ]
   },
   "cli.help.call": {
-    "text": "`call` reads one JSON request from stdin; `batch` reads one request per line.\nIf a change request has no operation ID, the CLI creates one and prints it.\nSee docs/integrating.md#cli-use for the exact request format and limits.\nUse each stdout frame for its request verdict and the batch exit for the whole run. At EOF, pending work (4) takes precedence over faults (3), refusals (2), and success (0). An uncertain write, cancellation, invalid framing that cannot be resumed, or failed output stops the batch. Failed machine output exits 3, or 4 if a write is unconfirmed.",
+    "text": "`call` reads one JSON request from stdin; `batch` reads one request per line.\nIf a change request has no operation ID, the CLI creates one and prints it.\nSee {documentation} for the exact request format and limits.\nUse each stdout frame for its request verdict and the batch exit for the whole run. At EOF, pending work (4) takes precedence over faults (3), refusals (2), and success (0). An uncertain write, cancellation, invalid framing that cannot be resumed, or failed output stops the batch. Failed machine output exits 3, or 4 if a write is unconfirmed.",
     "terms": [
       "cancel",
       "change",
@@ -205,11 +205,11 @@
     "terms": []
   },
   "cli.help.configuration": {
-    "text": "Settings are saved in ~/.config/claimcore/profile.json. Environment variables override them.\nSecrets are never saved; supply them through a file.\nRun `claimcore configure --show` to see effective values and their sources.\nSee docs/integrating.md#cli-use.",
+    "text": "Settings are saved in {profile}. Environment variables override them.\nSecrets are never saved; supply them through a file.\nRun `claimcore configure --show` to see effective values and their sources.\nSee {documentation}.",
     "terms": []
   },
   "cli.help.configure": {
-    "text": "Save public connection, language and display-locale settings in the profile.\nLanguage selects wording; --display-locale selects dates and numbers. Display locale uses flag, CLAIMCORE_DISPLAY_LOCALE, profile, then the language default.\nRun `claimcore configure --show` to inspect effective values and their sources.\nSupply secrets through files; they are never saved in the profile.\nSee docs/integrating.md#cli-use.",
+    "text": "Save public connection, language and display-locale settings in the profile.\nLanguage selects wording; --display-locale selects dates and numbers. Display locale uses flag, CLAIMCORE_DISPLAY_LOCALE, profile, then the language default.\nRun `claimcore configure --show` to inspect effective values and their sources.\nSupply secrets through files; they are never saved in the profile.\nSee {documentation}.",
     "terms": []
   },
   "cli.help.delivery": {
@@ -230,10 +230,6 @@
     "text": "Explore command families or select a topic. Use --format json for structured help, or help exit-codes for process results.",
     "terms": []
   },
-  "cli.help.layout": {
-    "text": "ClaimCore structured HTTPS client. Help and discovery work offline; call and batch require authentication.\n{body}",
-    "terms": []
-  },
   "cli.help.liveTraversal": {
     "text": "Text and JSON page reads recheck access and may require restarting the traversal. Use --consistent-snapshot where offered to require the same register state.\nCSV checks its own continuation and cannot be combined with --consistent-snapshot. With --all --format csv, a later refusal leaves earlier bytes on stdout and exits with an incomplete export diagnostic.",
     "terms": [
@@ -251,7 +247,7 @@
     "terms": []
   },
   "cli.help.shell": {
-    "text": "Run commands interactively; use `exit` or EOF to leave.\nSign-in tokens and command history stay in memory until you leave.\nCtrl-C cancels the current command.\nSee docs/integrating.md#cli-use for quoting and recovery rules.",
+    "text": "Run commands interactively; use `exit` or EOF to leave.\nSign-in tokens and command history stay in memory until you leave.\nCtrl-C cancels the current command.\nSee {documentation} for quoting and recovery rules.",
     "terms": []
   },
   "cli.help.version": {
@@ -356,7 +352,7 @@
     "terms": []
   },
   "cli.usage.helpTopic": {
-    "text": "Unknown help topic.",
+    "text": "Unknown help topic {topic}.",
     "terms": []
   },
   "cli.usage.invalidChoice": {
@@ -632,6 +628,66 @@
   },
   "cli.text.rateLimitedNotSent": {
     "text": "The request was not sent.",
+    "terms": []
+  },
+  "cli.help.commandOptions": {
+    "text": "Command options",
+    "terms": []
+  },
+  "cli.help.topics": {
+    "text": "Help topics",
+    "terms": []
+  },
+  "cli.help.option.file": {
+    "text": "Read the attachment from this file.",
+    "terms": [
+      "attachment"
+    ]
+  },
+  "cli.help.option.confirm": {
+    "text": "Supply the exact value required by the review.",
+    "terms": []
+  },
+  "cli.help.option.output": {
+    "text": "Write the download to this path.",
+    "terms": []
+  },
+  "cli.help.option.all": {
+    "text": "Follow all pages of the query.",
+    "terms": []
+  },
+  "cli.help.option.preview": {
+    "text": "Review the change and its operational hints.",
+    "terms": [
+      "change"
+    ]
+  },
+  "cli.help.option.dryRun": {
+    "text": "Prepare the request offline with copied ledger hints.",
+    "terms": [
+      "copy"
+    ]
+  },
+  "cli.help.option.installationId": {
+    "text": "Bind the command to this installation ID.",
+    "terms": [
+      "installation"
+    ]
+  },
+  "cli.help.idFromCommand": {
+    "text": "As listed by `{command}`.",
+    "terms": []
+  },
+  "cli.help.profileUnavailable": {
+    "text": "unavailable",
+    "terms": []
+  },
+  "cli.usage.unknownSchema": {
+    "text": "Unknown schema {schema}.",
+    "terms": []
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "Use --confirm {value}.",
     "terms": []
   }
 }

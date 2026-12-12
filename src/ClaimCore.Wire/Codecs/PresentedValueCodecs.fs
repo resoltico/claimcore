@@ -277,6 +277,15 @@ module PresentedValueCodecs =
                     | _ -> None)
                     (record id |> field "reasonId" id messageId)
                 variant
+                    "ABSENT_BALANCE"
+                    PresentedValue.AbsentBalance
+                    (function
+                    | PresentedValue.AbsentBalance currency -> Some currency
+                    | _ -> None)
+                    (record id
+                     |> fixedField "messageId" PresentedValue.absentBalanceMessageId
+                     |> field "currency" id currencyCode)
+                variant
                     "COUNTRY"
                     (CountryCode.format >> fun token -> PresentedValue.Code("country", token))
                     (function

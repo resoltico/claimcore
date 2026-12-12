@@ -199,11 +199,14 @@ module ReceiptScreen =
                section
                    "label.effect"
                    [
-                       value
-                           "act"
-                           "label.action"
-                           Prominence.Primary
-                           (PresentedValue.Message("task." + TaskId.token effect.Act + ".label"))
+                       if item.Effects.Length > 1 then
+                           value
+                               "act"
+                               "label.action"
+                               Prominence.Primary
+                               (PresentedValue.Message(
+                                   "task." + TaskId.token effect.Act + ".label"
+                               ))
                        value
                            ("effect." + string (EffectId.index effect.Id) + ".position")
                            "label.effectPosition"
@@ -214,6 +217,25 @@ module ReceiptScreen =
                            "label.effectId"
                            Prominence.Detail
                            (PresentedValue.Identifier(EffectId.format effect.Id))
+                   ]))
+        @ (item.Grants
+           |> List.mapi (fun index grant ->
+               section
+                   "field.grants.label"
+                   [
+                       value
+                           ("grant." + string index + ".role")
+                           "field.role.label"
+                           Prominence.Primary
+                           (code Role.vocabulary grant.Role)
+                       value
+                           ("grant." + string index + ".scope")
+                           "input.scope.label"
+                           Prominence.Primary
+                           (match grant.Scope with
+                            | Scope.Installation ->
+                                code ScopeKind.vocabulary ScopeKind.Installation
+                            | Scope.Case id -> PresentedValue.Identifier(CaseId.format id))
                    ])),
         [
             value
@@ -435,19 +457,27 @@ module ReceiptScreen =
             label = "field.reason.label"
             || (selected |> Option.map (Set.contains label) |> Option.defaultValue true)
 
-        Screen.mapContent
-            (fun role content ->
-                match content with
-                | RegionContent.Entries values when
-                    role = RegionRole.Facts || role = RegionRole.Work
-                    ->
-                    RegionContent.Entries(
-                        values
-                        |> List.filter (fun (entry: Entry) ->
-                            isRecorded entry.LabelId || statesDisclosure entry)
-                    )
-                | content -> content)
-            screen
+        let recorded =
+            Screen.mapContent
+                (fun role content ->
+                    match content with
+                    | RegionContent.Entries values when
+                        role = RegionRole.Facts || role = RegionRole.Work
+                        ->
+                        RegionContent.Entries(
+                            values
+                            |> List.filter (fun (entry: Entry) ->
+                                isRecorded entry.LabelId || statesDisclosure entry)
+                        )
+                    | content -> content)
+                screen
+
+        recorded.Regions
+        |> List.filter (fun region ->
+            match region.Role, region.Content with
+            | (RegionRole.Facts | RegionRole.Work), RegionContent.Entries [] -> false
+            | _ -> true)
+        |> fun regions -> Screen.withRegions regions recorded
 
     let view (receipt: OperationReceipt) =
         let source = sections receipt
@@ -458,7 +488,7 @@ module ReceiptScreen =
             match receipt.Subject with
             | ReceiptSubject.Case {
                                       Snapshot = SnapshotDisclosure.Disclosed live
-                                  } ->
+                                  } when not live.Payments.IsEmpty || not live.Balances.IsEmpty ->
                 let fields =
                     match live.State with
                     | LiveCase.Active fields
@@ -563,6 +593,25 @@ module ReceiptScreen =
                     (PresentedValue.Instant receipt.RecordedAt)
             ]
 
+        let acceptedCase =
+            match receipt.Subject with
+            | ReceiptSubject.Case item ->
+                match item.Snapshot with
+                | SnapshotDisclosure.Disclosed live ->
+                    caseFacts
+                        {
+                            CaseId = item.CaseId
+                            Reference = item.Reference
+                            Revision = item.Revision
+                            State = LiveCase.toState live.State
+                        }
+                    |> List.collect _.Entries
+                    |> entryRegion RegionRole.ReceiptSnapshot (Some "label.receiptCaseSnapshot")
+                    |> List.singleton
+                | SnapshotDisclosure.Erased
+                | SnapshotDisclosure.Withheld -> []
+            | _ -> []
+
         let message =
             match receipt.Subject with
             | ReceiptSubject.People item when
@@ -608,6 +657,7 @@ module ReceiptScreen =
                        (Some "label.paymentDecisionAndPayments")
                        (RegionContent.Table table))
                |> Option.toList)
+            @ acceptedCase
             @ [
                 entryRegion
                     RegionRole.Details

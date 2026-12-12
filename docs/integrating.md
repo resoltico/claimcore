@@ -786,7 +786,10 @@ For the business workflow and terminology, see [Case work](case-work.md) and the
 CLI existing-case reads and actions accept the issued reference as an operand, or select the Case ID
 with `--case-id UUID`. For grant and revoke commands, choose one of `--installation`,
 `--case-id UUID`, or `--case-reference CASE-REFERENCE`. Initial grants use separate explicit
-JSON rows with `--grant`. ID-based erasure previews the authoritative reference and confirms it
+JSON rows with `--grant`. Use lowercase choice tokens and unprefixed field names in CLI rows.
+For example, `--party '{"role":"claimant","name":"Alex Example"}'` adds a party. Select a grant’s
+scope with `"scope":"installation"`, a `"case"` reference, or a `"caseId"` UUID.
+ID-based erasure previews the authoritative reference and confirms it
 before sending the identical prepared operation.
 
 Copied ledger action hints use `--preview`; operational hints use `--dry-run`. Hints retain the

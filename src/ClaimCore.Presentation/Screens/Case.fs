@@ -552,7 +552,6 @@ module CaseScreen =
                                 (Some "label.paymentDecisionAndPayments")
                                 (RegionContent.Table(
                                     PaymentsScreen.tableWithControls
-                                        false
                                         id
                                         (fun entry ->
                                             None,

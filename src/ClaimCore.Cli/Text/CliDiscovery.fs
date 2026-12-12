@@ -109,5 +109,5 @@ let discovery output errors fallbackLanguage =
             errors
             fallbackLanguage
             "schema"
-            (UsageError.UnknownCommand(selector, []))
+            (UsageError.UnknownSchema selector)
     | _ -> unsupported errors "en" [] (UsageError.NotApplicable("arguments", "command"))

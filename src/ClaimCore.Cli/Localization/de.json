@@ -132,8 +132,9 @@
     "machineMade": true
   },
   "cli.help.call": {
-    "text": "`call` liest eine JSON-Anfrage von stdin; `batch` liest eine Anfrage pro Zeile.\nFehlt einer Änderungsanfrage die Vorgangs-ID, erstellt die CLI eine und gibt sie aus.\nFormat und Grenzen: docs/integrating.md#cli-use.\nDen Ausgang einer Anfrage zeigt ihr stdout-Frame, den des gesamten Laufs der Exitcode von batch. Am Eingabeende haben ausstehende Ergebnisse (4) Vorrang vor Fehlern (3), Ablehnungen (2) und Erfolg (0). Ein unbestätigter Schreibvorgang, Abbruch, eine fehlende sichere Framegrenze oder ein Ausgabefehler beendet den Stapel. Bei fehlgeschlagener Maschinenausgabe gilt 3, bei unbestätigtem Schreibvorgang 4.",
-    "source": "70af1d6e4e29"
+    "text": "`call` liest eine JSON-Anfrage von stdin; `batch` liest eine Anfrage pro Zeile.\nFehlt einer Änderungsanfrage die Vorgangs-ID, erstellt die CLI eine und gibt sie aus.\nFormat und Grenzen: {documentation}.\nDen Ausgang einer Anfrage zeigt ihr stdout-Frame, den des gesamten Laufs der Exitcode von batch. Am Eingabeende haben ausstehende Ergebnisse (4) Vorrang vor Fehlern (3), Ablehnungen (2) und Erfolg (0). Ein unbestätigter Schreibvorgang, Abbruch, eine fehlende sichere Framegrenze oder ein Ausgabefehler beendet den Stapel. Bei fehlgeschlagener Maschinenausgabe gilt 3, bei unbestätigtem Schreibvorgang 4.",
+    "source": "22c4a2f45059",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "Führen Sie {command} aus, um Befehle anzuzeigen.\nSetzen Sie --language und --display-locale vor oder nach die Befehlswörter. Nach -- gelten sie als gewöhnliche Argumente.",
@@ -145,12 +146,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "Einstellungen liegen in ~/.config/claimcore/profile.json. Umgebungsvariablen haben Vorrang.\nGeheimnisse werden nie gespeichert; geben Sie sie über eine Datei an.\n`claimcore configure --show` zeigt wirksame Werte und ihre Quellen.\nSiehe docs/integrating.md#cli-use.",
-    "source": "e26ea3ad2660"
+    "text": "Einstellungen liegen in {profile}. Umgebungsvariablen haben Vorrang.\nGeheimnisse werden nie gespeichert; geben Sie sie über eine Datei an.\n`claimcore configure --show` zeigt wirksame Werte und ihre Quellen.\nSiehe {documentation}.",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "Speichern Sie öffentliche Verbindungs-, Sprach- und Anzeigegebietsschema-Einstellungen im Profil.\nDie Sprache bestimmt den Wortlaut; --display-locale bestimmt Datums- und Zahlenformate. Vorrang: Option, CLAIMCORE_DISPLAY_LOCALE, Profil, Sprachstandard.\n`claimcore configure --show` zeigt wirksame Werte und Quellen.\nGeben Sie Geheimnisse über Dateien an; sie werden nie im Profil gespeichert.\nSiehe docs/integrating.md#cli-use.",
-    "source": "2a54539e2577"
+    "text": "Speichern Sie öffentliche Verbindungs-, Sprach- und Anzeigegebietsschema-Einstellungen im Profil.\nDie Sprache bestimmt den Wortlaut; --display-locale bestimmt Datums- und Zahlenformate. Vorrang: Option, CLAIMCORE_DISPLAY_LOCALE, Profil, Sprachstandard.\n`claimcore configure --show` zeigt wirksame Werte und Quellen.\nGeben Sie Geheimnisse über Dateien an; sie werden nie im Profil gespeichert.\nSiehe {documentation}.",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "Bei unbestätigter Übermittlung gibt Exitcode 4 die genaue Anfrage aus.\nPrüfen Sie den ursprünglichen Vorgang mit `claimcore recovery list` und `claimcore recovery check`. Wenn die Vorbereitung einer Änderung {window} zurückliegt, kann eine erfolgreiche Prüfung endgültig bestätigen, dass sie im aktuellen Verlauf fehlt.\nSolange derselbe Verlauf erhalten ist, kann das erneute Senden genau derselben Anfrage die Änderung nicht doppelt erfassen. Bitten Sie nach einer Wiederherstellung den Betreiber vor dem Wiederholen der Änderung zu bestätigen, dass der wiederhergestellte Verlauf das frühere Ergebnis abdeckt.",
@@ -169,10 +172,6 @@
     "text": "Erkunden Sie die Befehlsgruppen oder wählen Sie ein Thema. Verwenden Sie --format json für strukturierte Hilfe oder help exit-codes für Prozessergebnisse.",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "Strukturierter HTTPS-Client von ClaimCore. Hilfe und Erkundung funktionieren offline; call und batch erfordern Authentifizierung.\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "Text- und JSON-Seiten prüfen den Zugriff erneut und können einen Neustart ab Seite eins erfordern. Mit --consistent-snapshot muss der Registerzustand gleich bleiben, sofern die Option angeboten wird.\nCSV prüft seinen eigenen Fortsetzungscursor. --consistent-snapshot ist dabei unzulässig. Wird bei --all --format csv eine spätere Seite abgelehnt, bleiben die bereits geschriebenen Bytes auf stdout erhalten. Der Befehl endet mit einem Hinweis auf den unvollständigen Export.",
     "source": "446bd2885523",
@@ -187,8 +186,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "Führen Sie Befehle interaktiv aus; verlassen Sie die Sitzung mit `exit` oder EOF.\nAnmeldetokens und Befehlsverlauf bleiben bis zum Verlassen im Speicher.\nCtrl-C bricht den aktuellen Befehl ab.\nRegeln für Anführungszeichen und Wiederaufnahme: docs/integrating.md#cli-use.",
-    "source": "019061e9599f"
+    "text": "Führen Sie Befehle interaktiv aus; verlassen Sie die Sitzung mit `exit` oder EOF.\nAnmeldetokens und Befehlsverlauf bleiben bis zum Verlassen im Speicher.\nCtrl-C bricht den aktuellen Befehl ab.\nRegeln für Anführungszeichen und Wiederaufnahme: {documentation}.",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "Clientversion anzeigen.",
@@ -281,8 +281,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "Unbekanntes Hilfethema.",
-    "source": "8040ce20254b"
+    "text": "Unbekanntes Hilfethema {topic}.",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "Ungültiger Wert {value} für {flag}; erwartet: {allowed}.",
@@ -565,6 +566,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "Die Anfrage wurde nicht gesendet.",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "Befehlsoptionen",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "Hilfethemen",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "Anhang aus dieser Datei lesen.",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "Den in der Prüfung verlangten Wert exakt angeben.",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "Download unter diesem Pfad speichern.",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "Alle Seiten der Abfrage abrufen.",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "Änderung und Hinweise zur Ausführung prüfen.",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "Anfrage offline mit kopierten Angaben aus dem Register vorbereiten.",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "Befehl an diese Installations-ID binden.",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "Wie von `{command}` aufgelistet.",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "nicht verfügbar",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "Unbekanntes Schema {schema}.",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "Verwenden Sie --confirm {value}.",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

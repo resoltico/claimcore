@@ -240,6 +240,7 @@ let private run words (answer: string option) =
                                         ReceiptSubject.People
                                             {
                                                 Act = kind
+                                                Grants = []
                                                 TargetActor =
                                                     PeopleTargetDisclosure.Disclosed targetActor
                                                 Effects =

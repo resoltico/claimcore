@@ -35813,6 +35813,9 @@
             "$ref": "#/components/schemas/PresentedScalar.ABSENT"
           },
           {
+            "$ref": "#/components/schemas/PresentedScalar.ABSENT_BALANCE"
+          },
+          {
             "$ref": "#/components/schemas/PresentedScalar.COUNTRY"
           },
           {
@@ -35838,6 +35841,7 @@
             "REFERENCE": "#/components/schemas/PresentedScalar.REFERENCE",
             "IDENTIFIER": "#/components/schemas/PresentedScalar.IDENTIFIER",
             "ABSENT": "#/components/schemas/PresentedScalar.ABSENT",
+            "ABSENT_BALANCE": "#/components/schemas/PresentedScalar.ABSENT_BALANCE",
             "COUNTRY": "#/components/schemas/PresentedScalar.COUNTRY",
             "CURRENCY": "#/components/schemas/PresentedScalar.CURRENCY"
           }
@@ -35860,6 +35864,29 @@
         "required": [
           "kind",
           "reasonId"
+        ]
+      },
+      "PresentedScalar.ABSENT_BALANCE": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ABSENT_BALANCE"
+          },
+          "messageId": {
+            "const": "label.noBalanceIn"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "required": [
+          "kind",
+          "messageId",
+          "currency"
         ]
       },
       "PresentedScalar.ACTOR": {
@@ -36871,6 +36898,14 @@
               "people.admit"
             ]
           },
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActorGrant"
+            },
+            "minItems": 0,
+            "maxItems": 48
+          },
           "effects": {
             "type": "array",
             "items": {
@@ -37089,7 +37124,8 @@
               "TOTALS",
               "ACCOUNT",
               "ACCESS",
-              "DETAILS"
+              "DETAILS",
+              "RECEIPT_SNAPSHOT"
             ]
           },
           "titleId": {
@@ -37427,6 +37463,7 @@
               "activity",
               "attachments",
               "cases",
+              "fieldsToCheck",
               "links",
               "notes",
               "payments",
@@ -37562,6 +37599,7 @@
               "activity",
               "attachments",
               "cases",
+              "fieldsToCheck",
               "links",
               "notes",
               "payments",
@@ -40568,6 +40606,21 @@
                   "properties": {
                     "role": {
                       "const": "DETAILS"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "RECEIPT_SNAPSHOT"
                     }
                   }
                 },

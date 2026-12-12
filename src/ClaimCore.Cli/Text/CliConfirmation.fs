@@ -90,7 +90,7 @@ module internal CliConfirmation =
             match prepared.Confirmation with
             | Some value when value <> target ->
                 Some(UsageError.InvalidChoice("--confirm", value, [ target ]))
-            | None when not isInteractive -> Some(UsageError.MissingOption "--confirm")
+            | None when not isInteractive -> Some(UsageError.ConfirmationRequired target)
             | _ -> None)
 
     let needsReferencePreview invocation =

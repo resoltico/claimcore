@@ -174,7 +174,7 @@ let grammar =
                                     issues
                                     [
                                         UsageError.InvalidValueWithReason(
-                                            "--case-reference",
+                                            "CASE-REFERENCE",
                                             alias,
                                             "diagnostic.REFERENCE_FORMAT"
                                         )

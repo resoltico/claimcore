@@ -491,17 +491,18 @@ declined(reference_confirmation, b"wrong\n")
 declined(reference_confirmation, b"\x04")
 for interrupt in (signal.SIGINT, signal.SIGTERM):
     declined(reference_confirmation, interrupt=interrupt)
-invalid_consent(reference_confirmation, "/api/context", b"Missing option: --confirm.")
+invalid_consent(reference_confirmation, "/api/context",
+                f'Use --confirm {read["caseReference"]}.'.encode())
 invalid_consent(reference_confirmation + ["--confirm", "wrong"], "/api/context",
                 b"Invalid value wrong for --confirm")
 invalid_consent(["case","erase","--case-id",target["caseId"],"--expected-revision","8",
                  "--erasure-review-token","synthetic-review-token"],
-                "/api/operation.preview", b"Missing option: --confirm.")
+                "/api/operation.preview", b"Use --confirm CASE-REFERENCE.")
 invalid_consent(["attachment","add",read["caseReference"],"--file",str(synthetic_file)],
-                "/api/operation.preview", b"Missing option: --confirm.", editor)
+                "/api/operation.preview", b"Use --confirm yes.", editor)
 declined(["people","admit","--principal-kind","human","--issuer","https://identity.example/",
           "--subject","synthetic-new-principal","--name","Synthetic candidate","--grant",
-          '{"input:role":"CASE_HANDLER","input:scope":{"kind":"INSTALLATION"}}'], b"wrong\n")
+          '{"role":"case-handler","scope":"installation"}'], b"wrong\n")
 declined(["attachment","add",read["caseReference"],"--file",str(synthetic_file)],
          b"no\n", editor, path="/api/attachment.upload")
 note("CLI named JSON declines and SIGINT/SIGTERM at the PTY prompt send no mutation")

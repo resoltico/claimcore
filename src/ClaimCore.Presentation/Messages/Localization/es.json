@@ -2088,8 +2088,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "Cuenta añadida con sus roles.",
-    "source": "34e9d9f27a5d"
+    "text": "Se añadió la cuenta.",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "Esto añade la cuenta, guarda su perfil y registra todos los roles seleccionados a la vez.",
@@ -5256,6 +5257,56 @@
   "task.people.recoverOwner.activity": {
     "text": "Se recuperó el acceso del propietario",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "Nombre de la cuenta",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "Orientación para iniciar sesión",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "Expediente al aceptarse",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "Sin saldo en {currency}",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "{count} campos por comprobar.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "{count} campo por comprobar.",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "{count} campos por comprobar.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "{count} campos por comprobar.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "{count} campos por comprobar.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "{count} campos por comprobar.",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }

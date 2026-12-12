@@ -31,8 +31,9 @@ module internal HumanText =
 
     let rejection details (rendering: RenderingContext) =
         function
-        | HumanRejection.Input(value, issues) ->
-            advice rendering value @ (issues |> List.map (issue rendering))
+        | HumanRejection.Input(_, issues) ->
+            ReplyTextFormat.sectionCount rendering "fieldsToCheck" (int64 issues.Length)
+            :: (issues |> List.map (issue rendering))
         | HumanRejection.Conflict(value, actual, document) ->
             let render =
                 if

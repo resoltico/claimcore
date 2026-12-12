@@ -26,6 +26,16 @@ type CliMessage =
         internalError: string *
         cancelled: string
     | [<MessageKey("cli.help.globalOptions")>] GlobalOptions
+    | [<MessageKey("cli.help.commandOptions")>] CommandOptions
+    | [<MessageKey("cli.help.topics")>] Topics
+    | [<MessageKey("cli.help.option.file")>] FileOption
+    | [<MessageKey("cli.help.option.confirm")>] ConfirmOption
+    | [<MessageKey("cli.help.option.output")>] OutputOption
+    | [<MessageKey("cli.help.option.all")>] AllOption
+    | [<MessageKey("cli.help.option.preview")>] PreviewOption
+    | [<MessageKey("cli.help.option.dryRun")>] DryRunOption
+    | [<MessageKey("cli.help.option.installationId")>] InstallationIdOption
+    | [<MessageKey("cli.help.idFromCommand")>] IdFromCommand of command: string
     | [<MessageKey("cli.help.commands")>] HelpCommands of command: string
     | [<MessageKey("cli.help.dryRunUsage")>] DryRunUsage of usage: string
     | [<MessageKey("cli.help.defaultValue")>] DefaultValue of value: string
@@ -54,6 +64,8 @@ type CliMessage =
 
     | [<MessageKey("cli.help.liveTraversal")>] LiveTraversalHelp
     | [<MessageKey("cli.usage.unknownCommand")>] UnknownCommand of command: string
+    | [<MessageKey("cli.usage.unknownSchema")>] UnknownSchema of schema: string
+    | [<MessageKey("cli.usage.confirmationRequired")>] ConfirmationRequired of value: string
     | [<MessageKey("cli.usage.unknownOption")>] UnknownOption of flag: string
     | [<MessageKey("cli.usage.unknownOptionFor")>] UnknownOptionFor of
         flag: string *
@@ -97,7 +109,7 @@ type CliMessage =
     | [<MessageKey("cli.usage.fileUnreadable")>] UsageFileUnreadable
     | [<MessageKey("cli.usage.fileChanged")>] UsageFileChanged
     | [<MessageKey("cli.usage.synopsis")>] Synopsis of synopsis: string
-    | [<MessageKey("cli.usage.helpTopic")>] UnknownHelpTopic
+    | [<MessageKey("cli.usage.helpTopic")>] UnknownHelpTopic of topic: string
     | [<MessageKey("cli.usage.helpOptions")>] InvalidHelpOptions
     | [<MessageKey("cli.usage.schemaSelector")>] InvalidSchemaSelector
     | [<MessageKey("cli.usage.schemaOptions")>] InvalidSchemaOptions
@@ -109,9 +121,11 @@ type CliMessage =
         statusCommand: string
     | [<MessageKey("cli.configurationIssue")>] ConfigurationIssue of setting: string * issue: string
     | [<MessageKey("label.characterWarning")>] CharacterWarning of characters: string
-    | [<MessageKey("cli.help.layout")>] HelpLayout of body: string
-    | [<MessageKey("cli.help.call")>] HelpCall
-    | [<MessageKey("cli.help.configuration")>] HelpConfiguration
+    | [<MessageKey("cli.help.call")>] HelpCall of documentation: string
+    | [<MessageKey("cli.help.configuration")>] HelpConfiguration of
+        profile: string *
+        documentation: string
+    | [<MessageKey("cli.help.profileUnavailable")>] ProfileUnavailable
     | [<MessageKey("cli.help.delivery")>] HelpDelivery of window: string
     | [<MessageKey("label.action")>] ActionLabel
     | [<MessageKey("label.availableActs")>] AvailableActsLabel
@@ -171,8 +185,8 @@ type CliMessage =
     | [<MessageKey("cli.family.shell")>] ShellFamily
     | [<MessageKey("cli.family.configure")>] ConfigureFamily
     | [<MessageKey("cli.help.recovery")>] HelpRecovery
-    | [<MessageKey("cli.help.shell")>] HelpShell
-    | [<MessageKey("cli.help.configure")>] HelpConfigure
+    | [<MessageKey("cli.help.shell")>] HelpShell of documentation: string
+    | [<MessageKey("cli.help.configure")>] HelpConfigure of documentation: string
     | [<MessageKey("cli.shell.exitCode")>] ShellExitCode of code: string
     | [<MessageKey("cli.shell.invalidLine")>] InvalidShellLine
     | [<MessageKey("cli.usage.shellInteractiveRequired")>] ShellInteractiveRequired

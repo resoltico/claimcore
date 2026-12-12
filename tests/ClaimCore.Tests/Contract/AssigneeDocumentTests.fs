@@ -159,12 +159,10 @@ let tests =
                                                             |> List.map (fun row ->
                                                                 { row with
                                                                     Values =
-                                                                        [
-                                                                            PresentedValue.Text(
-                                                                                "opaque:"
-                                                                                + row.Key
-                                                                            )
-                                                                        ]
+                                                                        PresentedValue.Text(
+                                                                            "opaque:" + row.Key
+                                                                        )
+                                                                        :: List.tail row.Values
                                                                 })
                                                     }
                                         }

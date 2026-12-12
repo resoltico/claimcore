@@ -47,7 +47,7 @@ let private producerMutations () =
             "cli.delivery.unresolved", "statusCommand"
             "cli.help.delivery", "window"
             "label.operationWindow", "minutes"
-            "cli.help.layout", "body"
+            "cli.help.configuration", "profile"
         ]
 
     for key, argument in producers do

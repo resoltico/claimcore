@@ -2220,8 +2220,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "أُضيف الحساب مع أدواره.",
-    "source": "34e9d9f27a5d"
+    "text": "تمت إضافة الحساب.",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "يضيف هذا الحساب ويحفظ ملفه الحسابي ويسجل جميع الأدوار المحددة معًا.",
@@ -5243,6 +5244,56 @@
   "task.people.recoverOwner.activity": {
     "text": "تمت استعادة وصول المالك",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "اسم الحساب",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "إرشادات تسجيل الدخول",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "الملف وقت القبول",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "لا يوجد رصيد بعملة {currency}",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "عدد الحقول المطلوب التحقق منها {count}.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "حقل واحد للتحقق ({count}).",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "حقلان للتحقق ({count}).",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "{count} حقول للتحقق.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "{count} حقلًا للتحقق.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "{count} حقل للتحقق.",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }

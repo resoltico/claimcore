@@ -64,6 +64,7 @@ let tests =
                             Subject =
                                 ReceiptSubject.People
                                     {
+                                        Grants = []
                                         TargetActor = PeopleTargetDisclosure.Disclosed actor
                                         Act = (TaskId.ofLiteral "people.admit")
                                         Effects = effects
@@ -123,6 +124,7 @@ let tests =
                             Subject =
                                 ReceiptSubject.People
                                     {
+                                        Grants = []
                                         TargetActor = PeopleTargetDisclosure.Withheld actor.ActorId
                                         Act = (TaskId.ofLiteral "people.admit")
                                         Effects = effects

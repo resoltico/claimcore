@@ -131,8 +131,9 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` 从标准输入读取一个 JSON 请求；`batch` 每行读取一个请求。\n如果更改请求没有操作 ID，CLI 会创建并输出 ID。\n准确格式和限制见 docs/integrating.md#cli-use。\n请从 stdout 的各个帧读取相应请求的结果，并用 batch 的退出码判断整次运行。输入结束时，待定结果 (4) 优先于故障 (3)、拒绝 (2) 和成功 (0)。写入无法确认、操作取消、无法确定安全的帧边界或输出失败时，批处理停止。机器可读输出失败时退出码为 3，仍有写入未确认时为 4。",
-    "source": "70af1d6e4e29"
+    "text": "`call` 从标准输入读取一个 JSON 请求；`batch` 每行读取一个请求。\n如果更改请求没有操作 ID，CLI 会创建并输出 ID。\n准确格式和限制见 {documentation}。\n请从 stdout 的各个帧读取相应请求的结果，并用 batch 的退出码判断整次运行。输入结束时，待定结果 (4) 优先于故障 (3)、拒绝 (2) 和成功 (0)。写入无法确认、操作取消、无法确定安全的帧边界或输出失败时，批处理停止。机器可读输出失败时退出码为 3，仍有写入未确认时为 4。",
+    "source": "22c4a2f45059",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "运行 {command} 查看命令。\n可在命令词前后指定 --language 和 --display-locale。在 -- 之后，它们作为普通参数处理。",
@@ -144,12 +145,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "设置保存在 ~/.config/claimcore/profile.json；环境变量优先。\n机密不会保存，请通过文件提供。\n运行 `claimcore configure --show` 查看生效值及其来源。\n参见 docs/integrating.md#cli-use。",
-    "source": "e26ea3ad2660"
+    "text": "设置保存在 {profile}；环境变量优先。\n机密不会保存，请通过文件提供。\n运行 `claimcore configure --show` 查看生效值及其来源。\n参见 {documentation}。",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "在配置文件中保存公开连接、语言和显示区域设置。\n语言决定措辞；--display-locale 决定日期和数字格式。优先级：选项、CLAIMCORE_DISPLAY_LOCALE、配置文件、语言默认值。\n使用 `claimcore configure --show` 查看有效值及其来源。\n通过文件提供机密信息；它们不会保存在配置文件中。\n参阅 docs/integrating.md#cli-use。",
-    "source": "2a54539e2577"
+    "text": "在配置文件中保存公开连接、语言和显示区域设置。\n语言决定措辞；--display-locale 决定日期和数字格式。优先级：选项、CLAIMCORE_DISPLAY_LOCALE、配置文件、语言默认值。\n使用 `claimcore configure --show` 查看有效值及其来源。\n通过文件提供机密信息；它们不会保存在配置文件中。\n参阅 {documentation}。",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "传送未确认时，退出码 4 会原样输出请求。\n使用 `claimcore recovery list` 和 `claimcore recovery check` 查询原始操作。 更改准备满 {window} 后，成功的查询可以最终确认当前历史记录中没有这项更改。\n只要同一份历史记录保持完整，重新发送完全相同的请求就不会重复记录这项更改。 从备份还原后，请先让运维人员确认还原后的历史记录涵盖先前的结果，再重复这项更改。",
@@ -168,10 +171,6 @@
     "text": "浏览命令组或选择主题。使用 --format json 获取结构化帮助，或使用 help exit-codes 查看进程结果。",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "ClaimCore 结构化 HTTPS 客户端。帮助和命令发现支持离线使用；call 和 batch 需要身份验证。\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "读取文本和 JSON 分页时会重新检查访问权限，可能需要从第一页重新开始。如果支持 --consistent-snapshot，可以用它要求登记册状态保持一致。\nCSV 会检查专用的续页游标，不能与 --consistent-snapshot 一起使用。如果 --all --format csv 的后续页面被拒绝，已写入 stdout 的字节会保留，命令会提示导出未完成并退出。",
     "source": "446bd2885523",
@@ -186,8 +185,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "交互运行命令；使用 `exit` 或 EOF 退出。\n登录令牌和命令历史仅保留在内存中，直到退出。\nCtrl-C 取消当前命令。\n引用和恢复规则见 docs/integrating.md#cli-use。",
-    "source": "019061e9599f"
+    "text": "交互运行命令；使用 `exit` 或 EOF 退出。\n登录令牌和命令历史仅保留在内存中，直到退出。\nCtrl-C 取消当前命令。\n引用和恢复规则见 {documentation}。",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "显示客户端版本。",
@@ -280,8 +280,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "未知的帮助主题。",
-    "source": "8040ce20254b"
+    "text": "未知帮助主题 {topic}。",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "{flag} 的值 {value} 无效；应为 {allowed}。",
@@ -563,6 +564,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "请求未发送。",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "命令选项",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "帮助主题",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "从此文件读取附件。",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "提供审阅时要求的确切值。",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "将下载内容写入此路径。",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "读取查询结果的所有页面。",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "审阅更改及其操作提示。",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "使用复制的登记信息离线准备请求。",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "将命令绑定到此安装 ID。",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "使用 `{command}` 列出的值。",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "不可用",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "未知架构 {schema}。",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "请使用 --confirm {value}。",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

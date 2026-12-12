@@ -67,6 +67,11 @@ module internal TextDescriptorValue =
         | PresentedValue.Reference value -> CaseReference.format value |> text rendering
         | PresentedValue.Identifier value -> text rendering value
         | PresentedValue.Absent reason -> ReplyTextFormat.label rendering reason
+        | PresentedValue.AbsentBalance currency ->
+            MessageCatalogs.render
+                rendering.Language
+                PresentedValue.absentBalanceMessageId
+                (Map.ofList [ "currency", Currency.format currency ])
 
     let render (rendering: RenderingContext) value = renderIn "UTC" rendering value
 

@@ -134,8 +134,8 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call`は標準入力から1つのJSON要求を読み、`batch`は1行につき1つの要求を読みます。\n変更要求に操作IDがない場合、CLIが作成して出力します。\n正確な形式と制限はdocs/integrating.md#cli-useを参照してください。\n個々の要求の結果は stdout の各フレームで、処理全体の結果は batch の終了コードで確認してください。入力の終端では、保留 (4)、障害 (3)、拒否 (2)、成功 (0) の順に優先されます。書き込みを確認できない場合、取消された場合、安全なフレーム境界を確定できない場合、または出力に失敗した場合は、バッチ処理を停止します。機械処理用の出力に失敗すると 3、確認できない書き込みがある場合は 4 で終了します。",
-    "source": "70af1d6e4e29",
+    "text": "`call`は標準入力から1つのJSON要求を読み、`batch`は1行につき1つの要求を読みます。\n変更要求に操作IDがない場合、CLIが作成して出力します。\n正確な形式と制限は{documentation}を参照してください。\n個々の要求の結果は stdout の各フレームで、処理全体の結果は batch の終了コードで確認してください。入力の終端では、保留 (4)、障害 (3)、拒否 (2)、成功 (0) の順に優先されます。書き込みを確認できない場合、取消された場合、安全なフレーム境界を確定できない場合、または出力に失敗した場合は、バッチ処理を停止します。機械処理用の出力に失敗すると 3、確認できない書き込みがある場合は 4 で終了します。",
+    "source": "22c4a2f45059",
     "machineMade": true
   },
   "cli.help.commands": {
@@ -148,12 +148,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "設定は~/.config/claimcore/profile.jsonに保存され、環境変数が優先されます。\n秘密情報は保存されません。ファイルで指定してください。\n`claimcore configure --show`で有効な値と取得元を確認できます。\ndocs/integrating.md#cli-useを参照してください。",
-    "source": "e26ea3ad2660"
+    "text": "設定は{profile}に保存され、環境変数が優先されます。\n秘密情報は保存されません。ファイルで指定してください。\n`claimcore configure --show`で有効な値と取得元を確認できます。\n{documentation}を参照してください。",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "公開接続設定、言語、表示ロケールをプロファイルに保存します。\n言語は文言を、--display-locale は日付と数値の形式を指定します。優先順位はオプション、CLAIMCORE_DISPLAY_LOCALE、プロファイル、言語の既定値です。\n`claimcore configure --show` で有効な値と取得元を確認できます。\n秘密情報はファイルで指定し、プロファイルには保存されません。\ndocs/integrating.md#cli-use を参照してください。",
-    "source": "2a54539e2577"
+    "text": "公開接続設定、言語、表示ロケールをプロファイルに保存します。\n言語は文言を、--display-locale は日付と数値の形式を指定します。優先順位はオプション、CLAIMCORE_DISPLAY_LOCALE、プロファイル、言語の既定値です。\n`claimcore configure --show` で有効な値と取得元を確認できます。\n秘密情報はファイルで指定し、プロファイルには保存されません。\n{documentation} を参照してください。",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "送信結果が未確認の場合、終了コード4で送信した要求をそのまま出力します。\n`claimcore recovery list`と`claimcore recovery check`で元の操作を照会してください。変更の準備から{window}が経過すると、照会に成功した場合は現在の履歴に記録がないことを確定できます。\n同じ履歴が保たれている間は、同一の要求を再送信しても変更が二重に記録されることはありません。復元後に変更を繰り返す前に、以前の結果が復元済みの履歴に含まれることを運用担当者に確認してください。",
@@ -172,10 +174,6 @@
     "text": "コマンド群を調べるか、トピックを選択してください。構造化ヘルプには--format json、プロセスの終了結果にはhelp exit-codesを使用してください。",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "ClaimCoreの構造化HTTPSクライアントです。ヘルプと機能の確認はオフラインで利用でき、callとbatchには認証が必要です。\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "テキストと JSON のページではアクセス権を再確認し、最初のページからのやり直しが必要な場合があります。--consistent-snapshot が利用できる場合は、台帳の状態が変わっていないことを要求できます。\nCSV は専用の継続カーソルを検証します。--consistent-snapshot は併用できません。--all --format csv で後続ページが拒否された場合、stdout に出力済みのデータは残り、エクスポートが不完全であることを通知して終了します。",
     "source": "446bd2885523",
@@ -190,8 +188,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "対話的にコマンドを実行し、`exit`またはEOFで終了します。\nサインイントークンとコマンド履歴は終了までメモリ内だけに保持されます。\nCtrl-Cで現在のコマンドを取り消します。\n引用符と再確認の規則はdocs/integrating.md#cli-useを参照してください。",
-    "source": "019061e9599f"
+    "text": "対話的にコマンドを実行し、`exit`またはEOFで終了します。\nサインイントークンとコマンド履歴は終了までメモリ内だけに保持されます。\nCtrl-Cで現在のコマンドを取り消します。\n引用符と再確認の規則は{documentation}を参照してください。",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "クライアントの版を表示します。",
@@ -287,8 +286,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "不明なヘルプ項目です。",
-    "source": "8040ce20254b"
+    "text": "不明なヘルプトピック {topic}。",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "{flag}の値{value}は無効です。指定可能な値：{allowed}。",
@@ -572,6 +572,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "リクエストは送信されませんでした。",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "コマンドオプション",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "ヘルプトピック",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "このファイルから添付ファイルを読み込みます。",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "レビューで求められた値を正確に指定します。",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "このパスにダウンロードを保存します。",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "クエリの全ページを取得します。",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "変更内容と実行時のヒントを確認します。",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "台帳からコピーした情報を使い、オフラインでリクエストを準備します。",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "この設置環境 ID にコマンドを関連付けます。",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "`{command}` に表示される値を使用します。",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "利用できません",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "不明なスキーマ {schema}。",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "--confirm {value} を指定してください。",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

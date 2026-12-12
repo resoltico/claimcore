@@ -6,10 +6,15 @@
 
 - Settle CLI recovery attempts before upgrading. The local journal moves to format 5 and refuses older records.
 - Install .NET 11 runtime patch 11.0.1 or later before upgrading framework-dependent installations.
-- Regenerate API clients for typed activity subjects, review notices, grant restrictions and `HUMAN_ACCOUNT_REQUIRED`.
+- Update repeated CLI JSON rows to unprefixed field names and lowercase choice tokens. Use `case` or `caseId` for case grants.
+- Use `--details` on write receipts when you need the full accepted case.
+- Regenerate API clients for typed activity subjects, review notices, service-account refusals, grant restrictions, receipt snapshots and absent balances.
 
 ### Changes
 
+- CLI help keeps flags with their commands, lists configuration and exit-code topics, shows row examples and the effective profile path, and links to matching release docs.
+- CLI lists show the party, attachment and account IDs needed for follow-up commands. Context lists role scopes.
+- CLI receipts show recorded effects, including role scopes for account admissions.
 - Recovery list reads the private local journal offline and marks the listing as unchecked.
 - Allow one active write and four queued writes per principal. Web and CLI retry once on a rate limit before execution.
 - Activity and stale-edit reviews name each recorded act and its disclosed subject. Erased and withheld subjects are omitted.
@@ -19,7 +24,8 @@
 
 ### Fixed
 
-- The CLI clears refused attempts with IDs it minted and reports an unavailable identity provider.
+- The CLI clears definitively refused attempts with IDs it minted.
+- CLI sign-in identifies an unreachable identity provider.
 - Case advice lists actions on the current case. Human-only work refusals identify the account restriction.
 
 ### Security

@@ -141,6 +141,16 @@ module internal ReceiptReads =
                                                     else
                                                         PeopleTargetDisclosure.Withheld id
                                                 Act = declaration.Id
+                                                Grants =
+                                                    if declaration.Creates then
+                                                        history
+                                                        |> Map.values
+                                                        |> Seq.collect _.Grants
+                                                        |> Seq.filter _.After
+                                                        |> Seq.map _.Grant
+                                                        |> Seq.toList
+                                                    else
+                                                        []
                                                 Effects =
                                                     StoredEffect.ofOperation record
                                                     |> List.map (fun effect ->

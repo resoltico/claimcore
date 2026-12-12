@@ -127,6 +127,8 @@ let private samples =
             "notApplicable", "«flag» does not apply with «because»."
             "duplicateOption", "Option supplied more than once: «flag»."
             "missingValue", "Missing value for «flag»."
+            "helpTopic", "Unknown help topic «topic»."
+            "unknownSchema", "Unknown schema «schema»."
             "schemaOptions", "Schema accepts a name or an endpoint and direction, without options."
             "versionOptions", "The `version` command accepts only --json."
             "invocation",
@@ -145,6 +147,8 @@ let private samples =
             "notApplicable", "«flag» nav piemērojams kopā ar «because»."
             "duplicateOption", "Opcija norādīta vairākas reizes: «flag»."
             "missingValue", "Trūkst vērtības opcijai «flag»."
+            "helpTopic", "Nezināma palīdzības tēma «topic»."
+            "unknownSchema", "Nezināma shēma «schema»."
             "schemaOptions", "Schema pieņem nosaukumu vai galapunktu un virzienu bez opcijām."
             "versionOptions", "Komanda `version` pieņem tikai --json."
             "invocation", "Nederīgs «command» izsaukums. Šī komanda nepieņem opcijas vai operandus."
@@ -162,6 +166,8 @@ let private samples =
             "notApplicable", "لا ينطبق «flag» مع «because»."
             "duplicateOption", "تم تقديم الخيار أكثر من مرة: «flag»."
             "missingValue", "قيمة الخيار «flag» مفقودة."
+            "helpTopic", "موضوع المساعدة «topic» غير معروف."
+            "unknownSchema", "المخطط «schema» غير معروف."
             "schemaOptions", "يقبل schema اسمًا أو نقطة نهاية واتجاهًا، دون خيارات."
             "versionOptions", "لا يقبل الأمر `version` سوى --json."
             "invocation", "استدعاء «command» غير صالح. لا يقبل هذا الأمر خيارات أو معاملات."
@@ -225,11 +231,7 @@ let tests =
 
 let private hostExamples =
     [
-        "help topic",
-        [ "help"; "unknown-topic" ],
-        "unknownCommand",
-        [ "command", "unknown-topic" ],
-        "help"
+        "help topic", [ "help"; "unknown-topic" ], "helpTopic", [ "topic", "unknown-topic" ], "help"
         "help selector",
         [ "help"; "case"; "bad" ],
         "unknownCommand",
@@ -237,8 +239,8 @@ let private hostExamples =
         "help case"
         "schema selector",
         [ "schema"; "unknown-schema" ],
-        "unknownCommand",
-        [ "command", "unknown-schema" ],
+        "unknownSchema",
+        [ "schema", "unknown-schema" ],
         "help schema"
         "schema option",
         [ "schema"; "invocation"; "--draft" ],
@@ -402,7 +404,7 @@ let referenceDigits =
 
         Expect.equal
             (run "CC-7K3M-Q8T2-PW6D-X9HR-48")
-            "Invalid value CC-7K3M-Q8T2-PW6D-X9HR-48 for --case-reference. Check the last two digits of the case reference.\nRun claimcore help case get.\n"
+            "Invalid value CC-7K3M-Q8T2-PW6D-X9HR-48 for CASE-REFERENCE. Check the last two digits of the case reference.\nRun claimcore help case get.\n"
             "A well-formed reference with a wrong digit receives direct repair guidance"
 
         Expect.stringContains

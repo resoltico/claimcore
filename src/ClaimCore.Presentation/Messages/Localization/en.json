@@ -2975,7 +2975,7 @@
     ]
   },
   "task.people.admit.done": {
-    "text": "Account added with its roles.",
+    "text": "Account added.",
     "terms": [
       "account"
     ]
@@ -6766,5 +6766,55 @@
     "terms": [
       "owner"
     ]
+  },
+  "label.accountName": {
+    "text": "Account name",
+    "terms": [
+      "account"
+    ]
+  },
+  "label.signInGuidance": {
+    "text": "Sign-in guidance",
+    "terms": []
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "Case at acceptance",
+    "terms": [
+      "case"
+    ]
+  },
+  "label.noBalanceIn": {
+    "text": "No balance in {currency}",
+    "terms": []
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "{count} fields to check.",
+    "terms": [],
+    "context": "Used for the zero plural category in the display language."
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "{count} field to check.",
+    "terms": [],
+    "context": "Used for the one plural category in the display language."
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "{count} fields to check.",
+    "terms": [],
+    "context": "Used for the two plural category in the display language."
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "{count} fields to check.",
+    "terms": [],
+    "context": "Used for the few plural category in the display language."
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "{count} fields to check.",
+    "terms": [],
+    "context": "Used for the many plural category in the display language."
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "{count} fields to check.",
+    "terms": [],
+    "context": "Used for the other plural category in the display language."
   }
 }

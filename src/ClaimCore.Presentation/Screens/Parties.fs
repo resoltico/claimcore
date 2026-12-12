@@ -20,6 +20,12 @@ module PartiesScreen =
                     Prominence.Primary
                     false
                     (fun party -> ScreenEntries.code PartyRole.vocabulary party.Role)
+                ScreenEntries.column
+                    "partyId"
+                    "field.partyId.label"
+                    Prominence.Secondary
+                    false
+                    (fun party -> PresentedValue.Identifier(PartyId.format party.PartyId))
             ]
 
         let screen =

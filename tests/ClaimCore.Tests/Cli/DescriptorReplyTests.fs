@@ -394,8 +394,8 @@ let assigneePresentation =
 
             Expect.equal
                 (columns |> List.find (fun column -> column.Key = "actorId")).Prominence
-                Prominence.Detail
-                "Stable IDs remain technical details"
+                Prominence.Secondary
+                "The account identifier appears in the assignee list"
 
             for language in LocalizationPolicy.languages do
                 let text =
@@ -662,22 +662,13 @@ let fullDirectoryAndAuditDetails =
                     (FrameResult.Reply directory)
                 |> String.concat "\n"
 
-            let lines = detailText.Split '\n'
-            let roleStart = lines[0].IndexOf("Role", StringComparison.Ordinal)
-            let roleEnd = lines[0].IndexOf("Responsible open", StringComparison.Ordinal)
+            Expect.stringContains detailText "Case reader" "The first role caption is visible"
+            Expect.stringContains detailText "Case handler" "The second role caption is visible"
 
-            let roleText =
-                lines[1..]
-                |> Array.takeWhile (fun line ->
-                    not (line.StartsWith("Business date:", StringComparison.Ordinal)))
-                |> Array.map (fun line -> line[roleStart .. roleEnd - 1].Trim())
-                |> Array.filter (fun line -> line <> "")
-                |> String.concat " "
-
-            Expect.equal
-                roleText
-                "Case reader, Case handler"
-                "The role column preserves both complete captions"
+            Expect.stringContains
+                detailText
+                (ActorId.format mixed.Actor.ActorId)
+                "The account identifier needed by follow-up commands is visible"
 
             let exported =
                 CliReplies.ofValue

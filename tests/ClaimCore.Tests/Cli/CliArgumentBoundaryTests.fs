@@ -391,7 +391,7 @@ let tests =
                                 issues
                                 [
                                     UsageError.InvalidValueWithReason(
-                                        "--case-reference",
+                                        "CASE-REFERENCE",
                                         reference,
                                         "diagnostic.REFERENCE_FORMAT"
                                     )
@@ -484,9 +484,7 @@ let tests =
                                 .Replace(
                                     "'<JSON>'",
                                     CommandGrammar.quoteArgument (
-                                        sprintf
-                                            """{"input:role":"CASE_READER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"%s"}}}"""
-                                            reference
+                                        sprintf """{"role":"case-reader","case":"%s"}""" reference
                                     )
                                 )
 

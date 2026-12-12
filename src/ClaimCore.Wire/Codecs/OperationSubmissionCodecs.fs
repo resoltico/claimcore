@@ -98,9 +98,6 @@ module OperationSubmissionCodecs =
 
         fieldMapWithPresence (members @ collections)
 
-    let readGrantRow collection value =
-        (inputFields collection []).Read "$" value
-
     let private inputs (declaration: ClientTaskDeclaration) =
         let authored =
             declaration.Inputs

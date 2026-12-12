@@ -2100,8 +2100,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "役割とともにアカウントを追加しました。",
-    "source": "34e9d9f27a5d"
+    "text": "アカウントを追加しました。",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "アカウントを追加し、プロフィールを保存し、選択したすべての役割を一度に記録します。",
@@ -5264,6 +5265,56 @@
   "task.people.recoverOwner.activity": {
     "text": "所有者のアクセスを復旧しました",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "アカウント名",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "サインインの案内",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "受理時の案件",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "{currency}の残高なし",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "確認する項目は{count}件です。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "確認する項目は{count}件です。",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "確認する項目は{count}件です。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "確認する項目は{count}件です。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "確認する項目は{count}件です。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "確認する項目は{count}件です。",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }
