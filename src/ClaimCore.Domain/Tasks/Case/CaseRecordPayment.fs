@@ -27,6 +27,7 @@ let declaration =
         Consequence.Routine
         [ Capability.RecordPayment ]
         (operation :: caseTarget :: revision :: paymentInputs)
+    |> withActivitySubject ActivitySubjectKind.Payment
 
 let private capability = List.exactlyOne declaration.Capabilities
 

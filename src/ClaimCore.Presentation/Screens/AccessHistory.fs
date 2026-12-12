@@ -16,7 +16,7 @@ module AccessHistoryScreen =
                 false
                 (fun (item: PeopleHistoryEntry) -> PresentedValue.Instant item.RecordedAt)
             column "act" "label.action" Prominence.Primary false (fun item ->
-                PresentedValue.Message("task." + TaskId.token item.Task + ".label"))
+                PresentedValue.Message(TimelineEventPresentation.activityHeadline item.Task))
             column "recordedBy" "label.recordedBy" Prominence.Primary false (fun item ->
                 ActorPresentation.authorityValue item.RecordedBy)
             column "target" "label.targetAccount" Prominence.Primary false (fun item ->
@@ -88,7 +88,7 @@ module AccessHistoryScreen =
                     Who = ActorPresentation.authorityValue item.RecordedBy
                     Summary =
                         {
-                            MessageId = "task." + TaskId.token item.Task + ".label"
+                            MessageId = TimelineEventPresentation.activityHeadline item.Task
                             Arguments = Map.empty
                         }
                     Highlights =

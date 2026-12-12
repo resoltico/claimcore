@@ -2,7 +2,7 @@ module ClaimCore.Tests.AdviceWireFixtures
 
 open System.Text.Json.Nodes
 open ClaimCore.Domain
-open ClaimCore.Domain.Tasks
+open ClaimCore.Application.Contracts
 
 /// Complete unrelated availability members so focused raw vectors isolate their intended defect.
 let completeAdviceWire (raw: string) =
@@ -17,10 +17,7 @@ let completeAdviceWire (raw: string) =
     let paused = maintenance["pauseId"] <> null
     let blocked = JsonArray()
 
-    for token in
-        (Registry.clientDeclarations
-         |> List.filter (fun declaration -> declaration.Target = ActSubject.Case)
-         |> List.map (fun declaration -> TaskId.token declaration.Id)) do
+    for token in CaseAdvice.taskIds |> List.map TaskId.token do
         if not (Set.contains token offered) then
             let item = JsonObject()
             item["act"] <- JsonValue.Create token

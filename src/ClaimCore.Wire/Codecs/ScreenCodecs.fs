@@ -240,14 +240,23 @@ module ScreenCodecs =
         |> optionalField "meter" _.Meter moneyMeter
 
     let private noticeFields =
-        (record (fun message reason tone ->
+        (record (fun message arguments reason tone ->
             {
                 RegionNotice.MessageId = message
+                Arguments = defaultArg arguments Map.empty
                 Reason = reason
                 Tone = tone
             })
         : Fields<RegionNotice, _>)
         |> field "messageId" _.MessageId messageId
+        |> optionalField
+            "arguments"
+            (fun notice ->
+                if notice.Arguments.IsEmpty then
+                    None
+                else
+                    Some notice.Arguments)
+            messageArguments
         |> optionalField "reason" _.Reason value
         |> field "tone" _.Tone (VocabularyCodec.create NoticeTone.vocabulary)
 

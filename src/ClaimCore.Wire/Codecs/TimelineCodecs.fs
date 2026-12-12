@@ -302,7 +302,7 @@ module TimelineCodecs =
             [
                 for part in Vocabulary.all PartKind.vocabulary do
                     yield
-                        unitEvent
+                        unitVariant
                             ("PART_" + PartKind.token part + "_RECORDED")
                             (TimelineEvent.PartChanged part)
                 yield
@@ -359,14 +359,70 @@ module TimelineCodecs =
                      |> field "facets" snd (boundedList 1 TimelineFacet.all.Length facets))
             ]
 
+    let private activitySubject =
+        tagged
+            "ActivitySubject"
+            [
+                variant
+                    "ATTACHMENT"
+                    ActivitySubject.Attachment
+                    (function
+                    | ActivitySubject.Attachment name -> Some name
+                    | _ -> None)
+                    (record id |> field "name" id AttachmentCodecs.name)
+                variant
+                    "PAYMENT"
+                    ActivitySubject.Payment
+                    (function
+                    | ActivitySubject.Payment(amount, direction) -> Some(amount, direction)
+                    | _ -> None)
+                    (record (fun amount direction -> amount, direction)
+                     |> field "amount" fst money
+                     |> field "direction" snd (VocabularyCodec.create PaymentDirection.vocabulary))
+                variant
+                    "DECISION"
+                    ActivitySubject.Decision
+                    (function
+                    | ActivitySubject.Decision amount -> Some amount
+                    | _ -> None)
+                    (record id |> field "amount" id money)
+                variant
+                    "REMINDER"
+                    ActivitySubject.Reminder
+                    (function
+                    | ActivitySubject.Reminder(action, due) -> Some(action, due)
+                    | _ -> None)
+                    (record (fun action due -> action, due)
+                     |> field "action" fst reminderAction
+                     |> field "due" snd calendarDate)
+                variant
+                    "PARTY"
+                    ActivitySubject.Party
+                    (function
+                    | ActivitySubject.Party(role, name) -> Some(role, name)
+                    | _ -> None)
+                    (record (fun role name -> role, name)
+                     |> field "role" fst (VocabularyCodec.create PartyRole.vocabulary)
+                     |> optionalField "name" snd partyName)
+                variant
+                    "NOTE_EXCERPT"
+                    ActivitySubject.NoteExcerpt
+                    (function
+                    | ActivitySubject.NoteExcerpt text -> Some text
+                    | _ -> None)
+                    (record id |> field "text" id (boundedUtf8Text 1 NoteText.MaximumBytes))
+            ]
+
     let private overview =
-        (record (fun event highlights ->
+        (record (fun event activitySubject highlights ->
             {
                 TimelineOverview.Event = event
+                ActivitySubject = activitySubject
                 Highlights = highlights
             })
         : Fields<TimelineOverview, _>)
         |> field "event" _.Event event
+        |> optionalField "activitySubject" _.ActivitySubject activitySubject
         |> field "highlights" _.Highlights (list maximumChanges highlight)
         |> build
         |> named "TimelineOverview"

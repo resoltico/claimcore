@@ -17,6 +17,7 @@ module OperationScreen =
                             {
                                 MessageId = "label.operationPending"
                                 Reason = Some(PresentedValue.Instant finalAt)
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Info
                             }
                         ])
@@ -33,6 +34,7 @@ module OperationScreen =
                             {
                                 MessageId = "label.operationNotAccepted"
                                 Reason = None
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Final
                             }
                         ])

@@ -147,7 +147,11 @@ let tests =
                 let value = item false ReminderState.Pending None
                 let entries = ReminderScreen.reminder value |> List.collect _.Entries
                 let parent = entries |> List.find (fun entry -> entry.Key = "parentState")
-                Expect.equal parent.LabelId "label.caseState" "Inactive work is not a CaseStatus"
+
+                Expect.equal
+                    parent.LabelId
+                    "label.caseWorkAvailability"
+                    "Inactive work is not a CaseStatus"
 
                 Expect.equal
                     parent.Value
@@ -161,8 +165,8 @@ let tests =
 
                 Expect.stringContains
                     output
-                    "Case state:     Inactive work"
-                    "The single reminder names the supplied case state"
+                    "Case work availability: Inactive work"
+                    "The single reminder names the supplied availability"
 
                 Expect.isFalse
                     (output.Contains "Case status:")

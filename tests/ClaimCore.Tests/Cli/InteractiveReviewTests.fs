@@ -76,9 +76,7 @@ let private caseReply =
                 ]
 
             let blocked =
-                ClaimCore.Domain.Tasks.Registry.clientDeclarations
-                |> List.filter (fun declaration -> declaration.Target = ActSubject.Case)
-                |> List.map _.Id
+                CaseAdvice.taskIds
                 |> List.filter (fun kind -> not (List.contains kind offers))
                 |> List.map (fun kind ->
                     {
@@ -897,6 +895,7 @@ let reminderReviewDetails =
                                 {
                                     OperationReview.ChangesOwnSignInIdentity = false
                                     PaymentPayees = []
+                                    PaymentCurrencyMismatch = None
                                     PeopleAccess = None
                                     Task =
                                         TaskId.ofLiteral (

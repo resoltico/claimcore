@@ -30,9 +30,14 @@ let tests =
         [
             testCase "the real catalogs satisfy register and glossary checks" (fun () ->
                 CatalogValidation.validate () |> ignore)
+            testCase "duplicated translated concept labels are refused" (fun () ->
+                rejects "Concept labels share" (fun () ->
+                    CatalogValidation.validateConceptLabels
+                        "ko"
+                        [ "field.status.label", "상태"; "label.overview", "상태" ]))
             testCase "timeline event sentences obey the GUI terminology register" (fun () ->
                 AuthoredMessages.all ()
-                |> update "en" "change.CASE.recorded" "A snapshot was recorded"
+                |> update "en" "task.case.open.activity" "A snapshot was recorded"
                 |> fun source ->
                     rejects "Implementation terminology in GUI copy" (fun () ->
                         MessageRegisters.validateCopy source))

@@ -17,7 +17,7 @@ module CaseListScreen =
             }
             {
                 Key = "headline"
-                LabelId = "label.caseState"
+                LabelId = "label.overview"
                 Prominence = Prominence.Primary
                 IsMoney = false
                 Read =
@@ -138,7 +138,9 @@ module CaseListScreen =
     let private resultRows emptyId rows =
         let attention =
             column "attention" "label.attention" Prominence.Primary false (fun (row: CaseSummary) ->
-                codes CaseAttention.vocabulary row.Attention)
+                row.Attention
+                |> List.filter ((<>) CaseAttention.Unassigned)
+                |> codes CaseAttention.vocabulary)
 
         let visible, details =
             caseSummaryColumns
@@ -186,9 +188,8 @@ module CaseListScreen =
                             column.LabelId
                     Joins =
                         match column.Key with
-                        | "attention"
-                        | "nextReminder"
-                        | "nextDue" -> Some "headline"
+                        | "attention" -> Some "headline"
+                        | "nextDue" -> Some "nextReminder"
                         | "insurerClaimReference" -> Some "policyNumber"
                         | _ -> None
                 })
@@ -236,6 +237,7 @@ module CaseListScreen =
                             {
                                 MessageId = "notice.caseReferenceCheckDigits"
                                 Reason = None
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Info
                             }
                         ])

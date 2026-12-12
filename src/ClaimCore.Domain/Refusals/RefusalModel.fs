@@ -113,6 +113,7 @@ module RequesterKind =
 type AccessRefusal =
     | ResourceUnavailable
     | NotAuthorized of required: Capability
+    | HumanAccountRequired of capability: Capability
     | RequesterNotActive of state: RequesterKind
 
 [<RequireQualifiedAccess>]
@@ -149,7 +150,7 @@ module Refusal =
         | Refusal.Reminder(ReminderRuleRefusal.NotOffered _) -> true
         | Refusal.Case(CaseRefusal.AssigneeUnavailable | CaseRefusal.FamilyChanged | CaseRefusal.CorrectionRequiresExistingValue | CaseRefusal.PaymentNotFound | CaseRefusal.PartyLimit | CaseRefusal.SelfLink | CaseRefusal.DuplicateLink | CaseRefusal.LinkLimitReached)
         | Refusal.People(PeopleRefusal.LastOwner | PeopleRefusal.DistinctOwnerRequired | PeopleRefusal.ActorAlreadyRegistered | PeopleRefusal.ActorUnknown | PeopleRefusal.ActorChanged | PeopleRefusal.HumanPrincipalRequired | PeopleRefusal.RoleScopeNotApplicable | PeopleRefusal.IdentityReserved)
-        | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _ | AccessRefusal.RequesterNotActive _)
+        | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _ | AccessRefusal.HumanAccountRequired _ | AccessRefusal.RequesterNotActive _)
         | Refusal.InvalidInput _
         | Refusal.RevisionConflict _
         | Refusal.OperationIdOutOfWindow _

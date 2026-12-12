@@ -287,7 +287,7 @@ const fact = (revision: number): RegionTimelineEntry => ({
     },
   },
   summary: {
-    messageId: "change.CASE.recorded",
+    messageId: "task.case.open.activity",
     arguments: [],
   },
   target: { kind: "TEXT", value: `Core change ${revision}` },

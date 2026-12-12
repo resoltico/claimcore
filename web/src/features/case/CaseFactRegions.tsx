@@ -26,6 +26,7 @@ export const CaseFactRegions = ({
   const facts = view.regions.filter(({ role }) => role === "FACTS");
   const parties = view.regions.find(({ role }) => role === "PARTIES");
   const payments = view.regions.find(({ role }) => role === "PAYMENTS");
+  const paymentCoverage = view.regions.find(({ role }) => role === "PAYMENT_COVERAGE");
   return (
     <>
       {facts.length === 0 ? null : (
@@ -39,7 +40,9 @@ export const CaseFactRegions = ({
       {parties === undefined ? null : <div className="case-area-parties">{display(parties)}</div>}
       {payments === undefined ? null : (
         <div className="case-area-payments">
-          <CasePayments region={payments} current={current} onAct={onAct} onChanged={onChanged} />
+          <CasePayments region={payments} current={current} onAct={onAct} onChanged={onChanged}>
+            {paymentCoverage === undefined ? null : display(paymentCoverage)}
+          </CasePayments>
         </div>
       )}
     </>

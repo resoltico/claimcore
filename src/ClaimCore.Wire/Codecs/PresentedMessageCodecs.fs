@@ -12,7 +12,7 @@ module PresentedMessageCodecs =
     open PresentationKeys
     open PresentedValueCodecs
 
-    let private messageArguments =
+    let messageArguments =
         record (fun key value -> key, value)
         |> field "key" fst key
         |> field "value" snd value

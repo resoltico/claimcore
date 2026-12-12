@@ -16,6 +16,7 @@ let declaration =
         Consequence.Routine
         [ Capability.Decide ]
         [ operation; caseTarget; revision ]
+    |> withActivitySubject ActivitySubjectKind.Decision
 
 let private capability = List.exactlyOne declaration.Capabilities
 

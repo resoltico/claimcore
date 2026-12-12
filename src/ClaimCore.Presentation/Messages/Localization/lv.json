@@ -971,8 +971,9 @@
     "source": "f2af358c083c"
   },
   "label.action": {
-    "text": "Darbība",
-    "source": "64cff1319d2f"
+    "text": "Uzdevums",
+    "source": "4bc74b21357c",
+    "machineMade": true
   },
   "label.actionableCases": {
     "text": "Aktīvas atvērtas lietas",
@@ -1571,10 +1572,6 @@
     "text": "Izmantojiet derīgu izpaušanas notikuma veidu.",
     "source": "164fcd0efd4a"
   },
-  "input.disclosureCaseId.label": {
-    "text": "Lietas ID",
-    "source": "e0aed7cf64e8"
-  },
   "input.disclosureCaseId.hint": {
     "text": "Ievadiet lietas ID, lai filtrētu žurnālu.",
     "source": "d23a16269a61"
@@ -1612,8 +1609,9 @@
     "source": "2dcabacd08dc"
   },
   "label.disclosureOutcome": {
-    "text": "Iznākums",
-    "source": "4e80abb5b146"
+    "text": "Izpaušanas iznākums",
+    "source": "eef0e7aec0f3",
+    "machineMade": true
   },
   "label.disclosureExportQuery": {
     "text": "Eksporta vaicājums",
@@ -2590,10 +2588,6 @@
     "text": "Par lietu vairs neatbild: {person}",
     "source": "c7f660305433"
   },
-  "timeline.event.workRecorded": {
-    "text": "Lietas apstrādes informācija atjaunināta",
-    "source": "3dceb48f1eb4"
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "Apstrādes kopsavilkums pievienots",
     "source": "3a01b6b4766a"
@@ -2944,10 +2938,6 @@
     "text": "Efekta identifikators",
     "source": "aa08b7d30ad9"
   },
-  "label.caseState": {
-    "text": "Lietas stāvoklis",
-    "source": "19cc1fc68f2a"
-  },
   "diagnostic.ACTOR_CHANGED": {
     "text": "Šis konts kopš pārskatīšanas ir mainījies. Pirms atkārtota mēģinājuma pārskatiet jaunāko konta stāvokli.",
     "source": "357d6749b470"
@@ -2993,35 +2983,6 @@
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "Vienas lietas tvērumam izvēlieties atsauci vai ID; visu lietu tvērumam nelietojiet nevienu.",
     "source": "8cd27490b35d"
-  },
-  "change.CASE.recorded": {
-    "text": "Lietas fakti reģistrēti",
-    "source": "8e5b5d6ba758"
-  },
-  "change.PAYMENT.recorded": {
-    "text": "Maksājuma izmaiņa reģistrēta",
-    "source": "5fda4f37c572"
-  },
-  "change.WORK.recorded": {
-    "text": "Lietas apstrāde reģistrēta",
-    "source": "d970b01f341f",
-    "machineMade": true
-  },
-  "change.REMINDER.recorded": {
-    "text": "Atgādinājuma izmaiņa reģistrēta",
-    "source": "6050baf70370"
-  },
-  "change.NOTE.recorded": {
-    "text": "Piezīmes izmaiņa reģistrēta",
-    "source": "db3aa5c9b123"
-  },
-  "change.PERSON.recorded": {
-    "text": "Konta izmaiņa reģistrēta",
-    "source": "6d1a5a30e98a"
-  },
-  "timeline.event.noteAdded": {
-    "text": "Piezīme pievienota",
-    "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
     "text": "Piezīme noņemta",
@@ -3351,10 +3312,6 @@
     "text": "Dalībnieks",
     "source": "dfa82f21b3f3"
   },
-  "change.PARTY.recorded": {
-    "text": "Reģistrētas dalībnieka izmaiņas",
-    "source": "c7a2307e491a"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "Dalībnieks, kas iesniedz prasījumu.",
     "source": "108eafc68665"
@@ -3591,11 +3548,6 @@
     "text": "Saite uz saistītu lietu",
     "source": "6b9cb1614d67"
   },
-  "change.LINK.recorded": {
-    "text": "Mainītas saistītās lietas",
-    "source": "b6f71c022a4f",
-    "machineMade": true
-  },
   "field.linkId.label": {
     "text": "Saites identifikators",
     "source": "0897474545c6"
@@ -3769,10 +3721,6 @@
     "text": "Kad darbs tika pabeigts. Datums nedrīkst būt vēlāks par šodienas darba datumu. Atstājiet lauku tukšu, lai izmantotu šodienas datumu.",
     "source": "e6557cef8221",
     "machineMade": true
-  },
-  "input.reminderKind.label": {
-    "text": "Atgādinājuma veids",
-    "source": "f2d012a6ceef"
   },
   "input.reminderKind.rule": {
     "text": "Filtrējiet sarakstu pēc atgādinājuma veida.",
@@ -4187,10 +4135,6 @@
   "subject.ATTACHMENT.label": {
     "text": "Pielikums",
     "source": "040d2b3689dd"
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "Reģistrētas pielikuma izmaiņas",
-    "source": "b2b61553b5df"
   },
   "endpoint.attachment.download.label": {
     "text": "Lejupielādēt",
@@ -5005,6 +4949,281 @@
   "label.count.links.other": {
     "text": "{count} saistītās lietas",
     "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.overview": {
+    "text": "Pārskats",
+    "source": "d4b1ea5708dd",
+    "machineMade": true
+  },
+  "label.caseWorkAvailability": {
+    "text": "Lietas apstrādes pieejamība",
+    "source": "fed64ee500df",
+    "machineMade": true
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "Pakalpojumu konti nevar veikt šo darbību ({capability}).",
+    "source": "474b54ce1ae4",
+    "machineMade": true
+  },
+  "label.review.principalRestrictions": {
+    "text": "Konta veida ierobežojumi",
+    "source": "2964bb337a9f",
+    "machineMade": true
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "Šim kontam nepieejamās iespējas",
+    "source": "97a4b530488c",
+    "machineMade": true
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "Šis maksājums ir valūtā {entry}, bet izmaksas lēmums ir valūtā {decision}. Maksājumu neieskaita maksājamajā summā.",
+    "source": "f7953cf4601a",
+    "machineMade": true
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "Summas valūtās, kas atšķiras no izmaksas lēmuma valūtas, neieskaita maksājamajā summā.",
+    "source": "b375fd90c2d5",
+    "machineMade": true
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "source": "1cb9238a4e4d",
+    "machineMade": true
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "source": "4809b84cd393",
+    "machineMade": true
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "source": "c77cf29a8d33",
+    "machineMade": true
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "source": "074c2f0876d7",
+    "machineMade": true
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "source": "543224240e07",
+    "machineMade": true
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "source": "ef7034373a5b",
+    "machineMade": true
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "source": "4c2c6bac882e",
+    "machineMade": true
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "Pierakstīšanās identitāte ir mainīta",
+    "source": "3a48857ee685",
+    "machineMade": true
+  },
+  "task.case.open.activity": {
+    "text": "Lieta atvērta",
+    "source": "06d0c814073c",
+    "machineMade": true
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "Reģistrācijas dati atjaunināti",
+    "source": "2916020aefb3",
+    "machineMade": true
+  },
+  "task.case.correct.activity": {
+    "text": "Lietas dati laboti",
+    "source": "9a71874038f0",
+    "machineMade": true
+  },
+  "task.case.decide.activity": {
+    "text": "Izmaksas lēmums reģistrēts",
+    "source": "17798f3d21af",
+    "machineMade": true
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "Izmaksas lēmums atsaukts",
+    "source": "0f54656f1d92",
+    "machineMade": true
+  },
+  "task.case.recordPayment.activity": {
+    "text": "Maksājums reģistrēts",
+    "source": "00335a8bfd17",
+    "machineMade": true
+  },
+  "task.case.close.activity": {
+    "text": "Lieta slēgta",
+    "source": "aa56ad4b2d16",
+    "machineMade": true
+  },
+  "task.case.reopen.activity": {
+    "text": "Lieta atvērta no jauna",
+    "source": "00dae005cb0c",
+    "machineMade": true
+  },
+  "task.case.void.activity": {
+    "text": "Lieta anulēta",
+    "source": "38d380a51a59",
+    "machineMade": true
+  },
+  "task.case.reinstate.activity": {
+    "text": "Lieta atjaunota",
+    "source": "d9c28b4df570",
+    "machineMade": true
+  },
+  "task.case.erase.activity": {
+    "text": "Lieta dzēsta",
+    "source": "258332be465d",
+    "machineMade": true
+  },
+  "task.people.register.activity": {
+    "text": "Konts reģistrēts",
+    "source": "f8dc349a3e1c",
+    "machineMade": true
+  },
+  "task.people.admit.activity": {
+    "text": "Konts pievienots ar tā lomām",
+    "source": "f3537858831f",
+    "machineMade": true
+  },
+  "task.people.setProfile.activity": {
+    "text": "Profils atjaunināts",
+    "source": "9c5551e87cb7",
+    "machineMade": true
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "Profils dzēsts",
+    "source": "a2b989f6269d",
+    "machineMade": true
+  },
+  "task.people.grant.activity": {
+    "text": "Loma piešķirta",
+    "source": "3a2ecf835f0c",
+    "machineMade": true
+  },
+  "task.people.revoke.activity": {
+    "text": "Loma atsaukta",
+    "source": "97b324fe3cb4",
+    "machineMade": true
+  },
+  "task.people.enable.activity": {
+    "text": "Konta piekļuve iespējota",
+    "source": "b3b0e6520997",
+    "machineMade": true
+  },
+  "task.people.disable.activity": {
+    "text": "Konta piekļuve atspējota",
+    "source": "3d5bc38abba8",
+    "machineMade": true
+  },
+  "task.work.update.activity": {
+    "text": "Lietas apstrādes informācija atjaunināta",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
+  },
+  "task.reminder.create.activity": {
+    "text": "Atgādinājums pievienots",
+    "source": "f2947a9333dd",
+    "machineMade": true
+  },
+  "task.reminder.update.activity": {
+    "text": "Atgādinājums atjaunināts",
+    "source": "87124f754c23",
+    "machineMade": true
+  },
+  "task.reminder.complete.activity": {
+    "text": "Atgādinājums pabeigts",
+    "source": "1ecfa283c074",
+    "machineMade": true
+  },
+  "task.reminder.cancel.activity": {
+    "text": "Atgādinājums atcelts",
+    "source": "005e1cd32968",
+    "machineMade": true
+  },
+  "task.reminder.reopen.activity": {
+    "text": "Atgādinājums atvērts no jauna",
+    "source": "3202cb804f79",
+    "machineMade": true
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "Atgādinājums pabeigts un nākamais atgādinājums ieplānota",
+    "source": "1c57c94fb78e",
+    "machineMade": true
+  },
+  "task.case.removePayment.activity": {
+    "text": "Maksājuma ieraksts noņemts",
+    "source": "49cb55fa2f47",
+    "machineMade": true
+  },
+  "task.note.add.activity": {
+    "text": "Piezīme pievienota",
+    "source": "a7886ebc4ffd",
+    "machineMade": true
+  },
+  "task.note.remove.activity": {
+    "text": "Piezīme noņemta",
+    "source": "b9096ff4a83e",
+    "machineMade": true
+  },
+  "task.case.correctPayment.activity": {
+    "text": "Maksājuma ieraksts izlabots",
+    "source": "afb387bc56bc",
+    "machineMade": true
+  },
+  "task.party.add.activity": {
+    "text": "Dalībnieks pievienots",
+    "source": "23896a470730",
+    "machineMade": true
+  },
+  "task.party.update.activity": {
+    "text": "Dalībnieka dati laboti",
+    "source": "93569875240e",
+    "machineMade": true
+  },
+  "task.party.remove.activity": {
+    "text": "Dalībnieks noņemts",
+    "source": "50203943edfd",
+    "machineMade": true
+  },
+  "task.link.add.activity": {
+    "text": "Saistītā lieta pievienota",
+    "source": "0843a892d64d",
+    "machineMade": true
+  },
+  "task.link.remove.activity": {
+    "text": "Saite uz saistīto lietu noņemta",
+    "source": "ec83408fc1e7",
+    "machineMade": true
+  },
+  "task.attachment.add.activity": {
+    "text": "Pielikums pievienots",
+    "source": "f39a309fb005",
+    "machineMade": true
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "Pielikums atsaukts",
+    "source": "62e819592df4",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "Izmaksas lēmums mainīts",
+    "source": "c6079016c78e",
+    "machineMade": true
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "Pievienots pirmais īpašnieks",
+    "source": "0b8d6532525e",
+    "machineMade": true
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "Atjaunota īpašnieka piekļuve",
+    "source": "cc159abcf58d",
     "machineMade": true
   }
 }

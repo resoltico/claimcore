@@ -940,7 +940,7 @@
     },
     {
       "name": "disclosureCaseId",
-      "labelId": "input.disclosureCaseId.label",
+      "labelId": "input.caseId.label",
       "hintId": "input.disclosureCaseId.hint",
       "ruleId": "input.disclosureCaseId.rule",
       "scalar": null
@@ -1055,7 +1055,7 @@
     },
     {
       "name": "reminderKind",
-      "labelId": "input.reminderKind.label",
+      "labelId": "field.kind.label",
       "hintId": null,
       "ruleId": "input.reminderKind.rule",
       "scalar": null

@@ -20,14 +20,7 @@ module CaseWorkPolicy =
                 Some(CaseRefusal.NotOffered CaseHeadline.Closed))
 
     let authorize principal actor caseId =
-        let resource = Scope.Case caseId
-
-        if not (Access.can principal actor Capability.ReadCase resource) then
-            Error(Refusal.Access AccessRefusal.ResourceUnavailable)
-        elif not (Access.can principal actor Capability.ManageCaseWork resource) then
-            Error(Refusal.Access(AccessRefusal.NotAuthorized Capability.ManageCaseWork))
-        else
-            Ok()
+        Access.requireCaseCapability principal actor caseId Capability.ManageCaseWork
 
     let canEdit principal actor maintenance (snapshot: CaseSnapshot) =
         not maintenance

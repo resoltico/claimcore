@@ -123,6 +123,7 @@ module CaseTotalsScreen =
                             {
                                 MessageId = "notice.summaryCurrentFacts"
                                 Reason = None
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Info
                             }
                         ])

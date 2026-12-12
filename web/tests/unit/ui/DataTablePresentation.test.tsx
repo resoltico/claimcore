@@ -82,7 +82,7 @@ it("keeps all joined case attention in the compact list's accessible name", () =
         columns: [
           {
             key: "headline",
-            labelId: "label.caseState",
+            labelId: "label.overview",
             prominence: "PRIMARY",
             joins: null,
             isMoney: false,
@@ -123,7 +123,7 @@ const joinedCases: typeof view = {
   columns: [
     {
       key: "state",
-      labelId: "label.caseState",
+      labelId: "label.overview",
       prominence: "PRIMARY",
       joins: null,
       isMoney: false,
@@ -358,7 +358,7 @@ it("puts declared joins in the target cell and prefixes a joined date", () => {
         columns: [
           {
             key: "status",
-            labelId: "label.caseState",
+            labelId: "label.overview",
             prominence: "PRIMARY",
             isMoney: false,
             joins: null,

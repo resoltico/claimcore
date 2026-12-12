@@ -152,6 +152,7 @@ module internal ReviewDocumentParts =
                 | _ ->
                     {
                         MessageId = PresentationKeys.consequence review.Task
+                        Arguments = Map.empty
                         Reason = None
                         Tone =
                             if TaskConsequences.ofTask review.Task = Consequence.Routine then
@@ -159,10 +160,31 @@ module internal ReviewDocumentParts =
                             else
                                 NoticeTone.Warning
                     }
+                match review.PaymentCurrencyMismatch with
+                | Some currency ->
+                    {
+                        MessageId = "notice.paymentCurrencyMismatch"
+                        Arguments =
+                            Map.ofList
+                                [
+                                    "entry",
+                                    PresentedValue.Identifier(
+                                        Currency.format currency.EntryCurrency
+                                    )
+                                    "decision",
+                                    PresentedValue.Identifier(
+                                        Currency.format currency.DecisionCurrency
+                                    )
+                                ]
+                        Reason = None
+                        Tone = NoticeTone.Warning
+                    }
+                | None -> ()
                 if review.ChangesOwnSignInIdentity then
                     {
                         MessageId = "notice.changesOwnSignInIdentity"
                         Reason = None
+                        Arguments = Map.empty
                         Tone = NoticeTone.Warning
                     }
             ]

@@ -416,6 +416,20 @@ let private lifecycle database =
              |> List.forall (fun entry -> entry.Changes = TimelineChanges.Erased))
             "No historical note text survives erasure"
 
+        let summaries =
+            (read erasedHistory).Items
+            |> List.map (ClaimCore.Presentation.TimelineScreen.item >> _.Summary)
+
+        Expect.isNonEmpty summaries "The erased history still contains public acts"
+
+        for summary in summaries do
+            Expect.contains
+                [ "task.note.add.activity"; "task.note.remove.activity" ]
+                summary.MessageId
+                "The act is still shown"
+
+            Expect.isEmpty summary.Arguments "No erased note excerpt is rendered"
+
         let! _ = verified database
         return ()
     }

@@ -611,7 +611,7 @@ test("renders core view ordering, counts and row semantics without reconstructin
                   },
                   {
                     key: "headline",
-                    labelId: "label.caseState",
+                    labelId: "label.overview",
                     prominence: "PRIMARY",
                     joins: null,
                     isMoney: false,
@@ -1141,7 +1141,7 @@ for (const language of ["en", "ar"] as const) {
       const entry = {
         ...openedTimelineEntry,
         summary: {
-          messageId: "change.CASE.recorded",
+          messageId: "task.case.open.activity",
           arguments: [],
         },
         highlights: [

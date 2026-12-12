@@ -34,7 +34,9 @@ module internal OperationText =
                 | RegionContent.Notice notices ->
                     notices
                     |> List.forall (fun notice ->
-                        plain notice.MessageId && (notice.Reason |> Option.forall value))
+                        message notice.MessageId (notice.Arguments |> Map.keys |> Set.ofSeq)
+                        && (notice.Arguments |> Map.values |> Seq.forall value)
+                        && (notice.Reason |> Option.forall value))
                 | _ -> false)
 
         HumanReview.hasReviewedSubject review

@@ -542,7 +542,7 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
     let caseLabels =
         [
             "Case reference"
-            "Case state"
+            "Overview"
             "Claimants"
             "Policy number and insurer claim reference"
             "Claimed amount"

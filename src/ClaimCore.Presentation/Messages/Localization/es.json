@@ -973,8 +973,9 @@
     "source": "f2af358c083c"
   },
   "label.action": {
-    "text": "Acción",
-    "source": "64cff1319d2f"
+    "text": "Tarea",
+    "source": "4bc74b21357c",
+    "machineMade": true
   },
   "label.actionableCases": {
     "text": "Expedientes activos y abiertos",
@@ -1454,10 +1455,6 @@
     "text": "Use un tipo de evento de divulgación reconocido.",
     "source": "164fcd0efd4a"
   },
-  "input.disclosureCaseId.label": {
-    "text": "ID de expediente",
-    "source": "e0aed7cf64e8"
-  },
   "input.disclosureCaseId.hint": {
     "text": "Introduzca el ID de expediente para filtrar el registro.",
     "source": "d23a16269a61"
@@ -1495,8 +1492,9 @@
     "source": "2dcabacd08dc"
   },
   "label.disclosureOutcome": {
-    "text": "Resultado",
-    "source": "4e80abb5b146"
+    "text": "Resultado de la divulgación",
+    "source": "eef0e7aec0f3",
+    "machineMade": true
   },
   "label.disclosureExportQuery": {
     "text": "Consulta de exportación",
@@ -2457,11 +2455,6 @@
     "text": "{person} ya no es responsable",
     "source": "c7f660305433"
   },
-  "timeline.event.workRecorded": {
-    "text": "Tramitación del expediente actualizada",
-    "source": "3dceb48f1eb4",
-    "machineMade": true
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "Resumen de tramitación añadido",
     "source": "3a01b6b4766a"
@@ -2815,11 +2808,6 @@
     "text": "Identidad del efecto",
     "source": "aa08b7d30ad9"
   },
-  "label.caseState": {
-    "text": "Estado del expediente",
-    "source": "19cc1fc68f2a",
-    "machineMade": true
-  },
   "diagnostic.CASE_ID_REQUIRED": {
     "text": "Introduce un UUID de expediente no vacío.",
     "source": "857bfe9e40a1"
@@ -2870,35 +2858,6 @@
     "text": "Usa el token de confirmación de la supresión obtenido al consultar el expediente actual.",
     "source": "3bd321be769e",
     "machineMade": true
-  },
-  "change.CASE.recorded": {
-    "text": "Datos del expediente registrados",
-    "source": "8e5b5d6ba758"
-  },
-  "change.PAYMENT.recorded": {
-    "text": "Cambio del pago registrado",
-    "source": "5fda4f37c572"
-  },
-  "change.WORK.recorded": {
-    "text": "Tramitación del expediente registrada",
-    "source": "d970b01f341f",
-    "machineMade": true
-  },
-  "change.REMINDER.recorded": {
-    "text": "Cambio del recordatorio registrado",
-    "source": "6050baf70370"
-  },
-  "change.NOTE.recorded": {
-    "text": "Cambio de la nota registrado",
-    "source": "db3aa5c9b123"
-  },
-  "change.PERSON.recorded": {
-    "text": "Cambio de la cuenta registrado",
-    "source": "6d1a5a30e98a"
-  },
-  "timeline.event.noteAdded": {
-    "text": "Nota añadida",
-    "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
     "text": "Nota quitada",
@@ -3234,10 +3193,6 @@
     "text": "Parte",
     "source": "dfa82f21b3f3"
   },
-  "change.PARTY.recorded": {
-    "text": "Cambio de parte registrado",
-    "source": "c7a2307e491a"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "Una parte que presenta la reclamación.",
     "source": "108eafc68665"
@@ -3475,11 +3430,6 @@
     "source": "6b9cb1614d67",
     "machineMade": true
   },
-  "change.LINK.recorded": {
-    "text": "Se cambiaron los expedientes relacionados",
-    "source": "b6f71c022a4f",
-    "machineMade": true
-  },
   "field.linkId.label": {
     "text": "ID del vínculo",
     "source": "0897474545c6"
@@ -3655,10 +3605,6 @@
     "text": "Cuándo se terminó el trabajo. La fecha no puede ser posterior a la fecha operativa de hoy. Deje el campo en blanco para usar la fecha de hoy.",
     "source": "e6557cef8221",
     "machineMade": true
-  },
-  "input.reminderKind.label": {
-    "text": "Tipo de recordatorio",
-    "source": "f2d012a6ceef"
   },
   "input.reminderKind.rule": {
     "text": "Filtre la lista por tipo de recordatorio.",
@@ -4091,10 +4037,6 @@
   "subject.ATTACHMENT.label": {
     "text": "Adjunto",
     "source": "040d2b3689dd"
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "Cambio de adjunto registrado",
-    "source": "b2b61553b5df"
   },
   "endpoint.attachment.download.label": {
     "text": "Descargar",
@@ -5039,6 +4981,281 @@
   "label.count.links.other": {
     "text": "{count} expedientes relacionados",
     "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.overview": {
+    "text": "Vista general",
+    "source": "d4b1ea5708dd",
+    "machineMade": true
+  },
+  "label.caseWorkAvailability": {
+    "text": "Disponibilidad de la tramitación del expediente",
+    "source": "fed64ee500df",
+    "machineMade": true
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "Las cuentas de servicio no pueden realizar esta acción ({capability}).",
+    "source": "474b54ce1ae4",
+    "machineMade": true
+  },
+  "label.review.principalRestrictions": {
+    "text": "Límites del tipo de cuenta",
+    "source": "2964bb337a9f",
+    "machineMade": true
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "Capacidades no disponibles para esta cuenta",
+    "source": "97a4b530488c",
+    "machineMade": true
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "Este pago está en {entry} y la decisión de pago en {decision}. No se computa para el importe pagadero.",
+    "source": "f7953cf4601a",
+    "machineMade": true
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "Los importes en otras monedas distintas de la de la decisión de pago no se computan para el importe pagadero.",
+    "source": "b375fd90c2d5",
+    "machineMade": true
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "source": "1cb9238a4e4d",
+    "machineMade": true
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "source": "4809b84cd393",
+    "machineMade": true
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "source": "c77cf29a8d33",
+    "machineMade": true
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "source": "074c2f0876d7",
+    "machineMade": true
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "source": "543224240e07",
+    "machineMade": true
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "source": "ef7034373a5b",
+    "machineMade": true
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "source": "4c2c6bac882e",
+    "machineMade": true
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "Se cambió la identidad de inicio de sesión",
+    "source": "3a48857ee685",
+    "machineMade": true
+  },
+  "task.case.open.activity": {
+    "text": "Expediente abierto",
+    "source": "06d0c814073c",
+    "machineMade": true
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "Registro actualizado",
+    "source": "2916020aefb3",
+    "machineMade": true
+  },
+  "task.case.correct.activity": {
+    "text": "Datos del expediente corregidos",
+    "source": "9a71874038f0",
+    "machineMade": true
+  },
+  "task.case.decide.activity": {
+    "text": "Decisión de pago registrada",
+    "source": "17798f3d21af",
+    "machineMade": true
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "Decisión de pago retirada",
+    "source": "0f54656f1d92",
+    "machineMade": true
+  },
+  "task.case.recordPayment.activity": {
+    "text": "Pago registrado",
+    "source": "00335a8bfd17",
+    "machineMade": true
+  },
+  "task.case.close.activity": {
+    "text": "Expediente cerrado",
+    "source": "aa56ad4b2d16",
+    "machineMade": true
+  },
+  "task.case.reopen.activity": {
+    "text": "Expediente reabierto",
+    "source": "00dae005cb0c",
+    "machineMade": true
+  },
+  "task.case.void.activity": {
+    "text": "Expediente anulado",
+    "source": "38d380a51a59",
+    "machineMade": true
+  },
+  "task.case.reinstate.activity": {
+    "text": "Expediente restablecido",
+    "source": "d9c28b4df570",
+    "machineMade": true
+  },
+  "task.case.erase.activity": {
+    "text": "Expediente suprimido",
+    "source": "258332be465d",
+    "machineMade": true
+  },
+  "task.people.register.activity": {
+    "text": "Cuenta registrada",
+    "source": "f8dc349a3e1c",
+    "machineMade": true
+  },
+  "task.people.admit.activity": {
+    "text": "Cuenta añadida con sus roles",
+    "source": "f3537858831f",
+    "machineMade": true
+  },
+  "task.people.setProfile.activity": {
+    "text": "Perfil actualizado",
+    "source": "9c5551e87cb7",
+    "machineMade": true
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "Perfil suprimido",
+    "source": "a2b989f6269d",
+    "machineMade": true
+  },
+  "task.people.grant.activity": {
+    "text": "Rol asignado",
+    "source": "3a2ecf835f0c",
+    "machineMade": true
+  },
+  "task.people.revoke.activity": {
+    "text": "Rol revocado",
+    "source": "97b324fe3cb4",
+    "machineMade": true
+  },
+  "task.people.enable.activity": {
+    "text": "Acceso de la cuenta habilitado",
+    "source": "b3b0e6520997",
+    "machineMade": true
+  },
+  "task.people.disable.activity": {
+    "text": "Acceso de la cuenta deshabilitado",
+    "source": "3d5bc38abba8",
+    "machineMade": true
+  },
+  "task.work.update.activity": {
+    "text": "Tramitación del expediente actualizada",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
+  },
+  "task.reminder.create.activity": {
+    "text": "Recordatorio añadido",
+    "source": "f2947a9333dd",
+    "machineMade": true
+  },
+  "task.reminder.update.activity": {
+    "text": "Recordatorio actualizado",
+    "source": "87124f754c23",
+    "machineMade": true
+  },
+  "task.reminder.complete.activity": {
+    "text": "Recordatorio completado",
+    "source": "1ecfa283c074",
+    "machineMade": true
+  },
+  "task.reminder.cancel.activity": {
+    "text": "Recordatorio cancelado",
+    "source": "005e1cd32968",
+    "machineMade": true
+  },
+  "task.reminder.reopen.activity": {
+    "text": "Recordatorio reabierto",
+    "source": "3202cb804f79",
+    "machineMade": true
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "Recordatorio completado y próximo recordatorio planificada",
+    "source": "1c57c94fb78e",
+    "machineMade": true
+  },
+  "task.case.removePayment.activity": {
+    "text": "Asiento de pago quitado",
+    "source": "49cb55fa2f47",
+    "machineMade": true
+  },
+  "task.note.add.activity": {
+    "text": "Nota añadida",
+    "source": "a7886ebc4ffd",
+    "machineMade": true
+  },
+  "task.note.remove.activity": {
+    "text": "Nota quitada",
+    "source": "b9096ff4a83e",
+    "machineMade": true
+  },
+  "task.case.correctPayment.activity": {
+    "text": "Asiento de pago corregido",
+    "source": "afb387bc56bc",
+    "machineMade": true
+  },
+  "task.party.add.activity": {
+    "text": "Parte añadida",
+    "source": "23896a470730",
+    "machineMade": true
+  },
+  "task.party.update.activity": {
+    "text": "Parte actualizada",
+    "source": "93569875240e",
+    "machineMade": true
+  },
+  "task.party.remove.activity": {
+    "text": "Parte quitada",
+    "source": "50203943edfd",
+    "machineMade": true
+  },
+  "task.link.add.activity": {
+    "text": "Se vinculó el expediente relacionado",
+    "source": "0843a892d64d",
+    "machineMade": true
+  },
+  "task.link.remove.activity": {
+    "text": "Se quitó el vínculo con el expediente relacionado",
+    "source": "ec83408fc1e7",
+    "machineMade": true
+  },
+  "task.attachment.add.activity": {
+    "text": "Adjunto añadido",
+    "source": "f39a309fb005",
+    "machineMade": true
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "Adjunto retirado",
+    "source": "62e819592df4",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "Se ha cambiado la decisión de pago",
+    "source": "c6079016c78e",
+    "machineMade": true
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "Se añadió el primer propietario",
+    "source": "0b8d6532525e",
+    "machineMade": true
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "Se recuperó el acceso del propietario",
+    "source": "cc159abcf58d",
     "machineMade": true
   }
 }

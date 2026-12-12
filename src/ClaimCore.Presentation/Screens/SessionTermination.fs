@@ -17,6 +17,7 @@ module SessionTerminationScreen =
                                     {
                                         MessageId = "label.sessionsTerminated"
                                         Reason = None
+                                        Arguments = Map.empty
                                         Tone = NoticeTone.Info
                                     }
                                 ])
@@ -46,6 +47,7 @@ module SessionTerminationScreen =
                                     {
                                         MessageId = messageId
                                         Reason = None
+                                        Arguments = Map.empty
                                         Tone = tone
                                     }
                                 ])

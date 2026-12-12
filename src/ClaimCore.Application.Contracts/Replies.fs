@@ -5,10 +5,17 @@ open ClaimCore.Domain
 
 open System
 
+type ReviewedGrantRestriction =
+    {
+        Grant: ActorGrant
+        Capabilities: Capability list
+    }
+
 type ReviewedPeopleAccess =
     {
         AssignmentChanged: bool option
         Capabilities: ReviewedCapability list
+        RestrictedGrants: ReviewedGrantRestriction list
     }
 
 /// Reviews describe accepted part changes, independently of task-specific command representations.
@@ -23,6 +30,7 @@ type OperationReview =
         Context: RuntimeContext
         ChangesOwnSignInIdentity: bool
         PaymentPayees: PaymentPayee list
+        PaymentCurrencyMismatch: PaymentCurrencyMismatch option
         PeopleAccess: ReviewedPeopleAccess option
     }
 

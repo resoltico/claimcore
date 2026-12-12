@@ -245,7 +245,7 @@ const current = {
               },
               {
                 key: "headline",
-                labelId: "label.caseState",
+                labelId: "label.caseWorkAvailability",
                 prominence: "PRIMARY",
                 value: {
                   kind: "STATE",

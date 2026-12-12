@@ -15,7 +15,6 @@ let private accepted =
 
 let private kinds =
     [
-        (TaskId.ofLiteral "case.open")
         (TaskId.ofLiteral "case.amendRegistration")
         (TaskId.ofLiteral "case.correct")
         (TaskId.ofLiteral "case.decide")
@@ -48,7 +47,7 @@ let model =
 
         Expect.isError
             (CaseAdvice.create [] HistoryAccess.None (List.tail blocked))
-            "A missing Open reason is detected"
+            "A missing subject-action reason is detected"
 
         Expect.isError
             (CaseAdvice.create [] HistoryAccess.None (blocked @ [ List.head blocked ]))
@@ -57,6 +56,10 @@ let model =
         Expect.isError
             (CaseAdvice.create [ (TaskId.ofLiteral "case.void") ] HistoryAccess.None blocked)
             "Offered acts cannot also be blocked"
+
+        Expect.isError
+            (CaseAdvice.create [ TaskId.ofLiteral "case.open" ] HistoryAccess.None blocked)
+            "An opening is not a subject action"
 
         let invalid =
             { List.head blocked with

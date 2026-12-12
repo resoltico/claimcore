@@ -83,6 +83,13 @@ module internal Declarations =
             RequiresErasureReview = false
             Execution = TaskExecution.Structured
             Capabilities = capabilities
+            ActivitySubject =
+                match target with
+                | ActSubject.Attachment -> ActivitySubjectKind.Attachment
+                | ActSubject.Reminder -> ActivitySubjectKind.Reminder
+                | ActSubject.Party -> ActivitySubjectKind.Party
+                | ActSubject.Note -> ActivitySubjectKind.Note
+                | _ -> ActivitySubjectKind.ActOnly
             Inputs = inputs
             Collections = collections
         }
@@ -123,6 +130,11 @@ module internal Declarations =
             TaskReview.Required
             capabilities
             inputs
+
+    let withActivitySubject subject (declaration: TaskDeclaration) =
+        { declaration with
+            ActivitySubject = subject
+        }
 
     let signInIdentity =
         [ InputTarget.PrincipalIssuer; InputTarget.PrincipalSubject ]

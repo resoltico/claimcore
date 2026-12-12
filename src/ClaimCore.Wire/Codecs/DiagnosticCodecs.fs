@@ -200,6 +200,15 @@ module DiagnosticCodecs =
                 (record id
                  |> actionField RecommendedAction.AskForAccess
                  |> field "required" id (VocabularyCodec.create Capability.vocabulary))
+            variant
+                "HUMAN_ACCOUNT_REQUIRED"
+                (AccessRefusal.HumanAccountRequired >> Refusal.Access)
+                (function
+                | Refusal.Access(AccessRefusal.HumanAccountRequired capability) -> Some capability
+                | _ -> None)
+                (record id
+                 |> actionField RecommendedAction.NoneRequired
+                 |> field "capability" id (VocabularyCodec.create Capability.vocabulary))
         ]
 
     let private reminderVariants =
@@ -364,6 +373,7 @@ module DiagnosticCodecs =
                     "NOT_OFFERED"
                     "RESOURCE_UNAVAILABLE"
                     "NOT_AUTHORIZED"
+                    "HUMAN_ACCOUNT_REQUIRED"
                     "REGISTER_MAINTENANCE"
                 ])
         |> groupedTaggedOn "code" "CaseActAvailabilityReason"

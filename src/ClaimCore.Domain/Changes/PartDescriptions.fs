@@ -333,6 +333,44 @@ module PartDescriptions =
             | None -> generic
         | _ -> generic
 
+    let activitySubject kind (part: DescribedPart) =
+        match kind, part.Description with
+        | ActivitySubjectKind.Attachment, PartDescription.Attachment attachment ->
+            attachment.Display |> Option.map (_.Name >> ActivitySubject.Attachment)
+        | ActivitySubjectKind.Payment, PartDescription.Payment payment ->
+            payment.Entry
+            |> Option.map (fun entry ->
+                ActivitySubject.Payment(PaymentEntry.money entry, PaymentEntry.direction entry))
+        | ActivitySubjectKind.Decision, PartDescription.Case case ->
+            case.Values.After
+            |> Option.bind (fun fields -> fields.Finance.Decision)
+            |> Option.orElseWith (fun () ->
+                case.Values.Before |> Option.bind (fun fields -> fields.Finance.Decision))
+            |> Option.map (Decision.payable >> ActivitySubject.Decision)
+        | ActivitySubjectKind.Reminder, PartDescription.Reminder reminder ->
+            reminder.Plans.After
+            |> Option.orElse reminder.Plans.Before
+            |> Option.map (fun plan -> ActivitySubject.Reminder(plan.Action, plan.Due))
+        | ActivitySubjectKind.Party, PartDescription.Party party ->
+            party.Content.After
+            |> Option.orElse party.Content.Before
+            |> Option.map (fun content -> ActivitySubject.Party(content.Role, content.Name))
+        | ActivitySubjectKind.Note, PartDescription.Note note ->
+            note.Text
+            |> Option.bind _.After
+            |> Option.map (fun note ->
+                let text = NoteText.format note
+                let elements = System.Globalization.StringInfo.ParseCombiningCharacters text
+
+                let excerpt =
+                    if elements.Length > 80 then
+                        text[.. elements[80] - 1]
+                    else
+                        text
+
+                ActivitySubject.NoteExcerpt excerpt)
+        | _ -> None
+
     /// Domain values are adapted to the existing typed timeline grammar, never re-diffed.
     let timeline (actors: Map<ActorId, ActorRef>) (part: DescribedPart) =
         let missing = Error RecordViolation.InvalidSubjectState
@@ -514,6 +552,7 @@ module PartDescriptions =
                 items
                 {
                     Event = event
+                    ActivitySubject = None
                     Highlights = highlights
                 }
             |> Result.mapError (fun _ -> RecordViolation.InvalidSubjectState))

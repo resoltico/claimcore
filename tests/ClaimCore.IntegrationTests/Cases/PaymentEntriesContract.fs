@@ -44,6 +44,144 @@ let private selected =
         View = Some CaseView.DecidedUnpaid
     }
 
+let internal crossCurrency fixture =
+    task {
+        let! owner = caseWorker fixture
+        let reference = "PAY-COVERAGE"
+
+        let! opened =
+            execute
+                fixture
+                owner
+                10
+                reference
+                0L
+                "case.open"
+                (RegistrationInput.values DomainInputs.registration |> Submissions.fields)
+
+        let caseId = accepted opened |> caseReceipt |> _.CaseId
+
+        let! decided =
+            execute fixture owner 11 reference 1L "case.decide" (decision "100" "EUR")
+
+        accepted decided |> ignore
+
+        let submission =
+            request fixture 12 reference 2L "case.recordPayment" (payment "2026-08-20" "25" "USD")
+
+        let! preview = Service.previewSubmission owner submission token
+
+        let reviewed =
+            match preview.Outcome with
+            | Outcome.Succeeded(Previewed.Reviewed review) -> review
+            | other -> failtestf "Expected payment review, got %A" other
+
+        Expect.equal
+            (reviewed.PaymentCurrencyMismatch
+             |> Option.map (fun difference ->
+                 Currency.format difference.EntryCurrency,
+                 Currency.format difference.DecisionCurrency))
+            (Some("USD", "EUR"))
+            "The review carries both currencies from the admitted decision"
+
+        let reviewDocument =
+            ClaimCore.Presentation.HumanReviewDocument.ofSubmission submission reviewed
+
+        Expect.exists
+            reviewDocument.Document.Screen.Regions
+            (fun region ->
+                match region.Content with
+                | ClaimCore.Presentation.RegionContent.Notice notices ->
+                    notices
+                    |> List.exists (fun notice ->
+                        notice.MessageId = "notice.paymentCurrencyMismatch"
+                        && notice.Tone = ClaimCore.Presentation.NoticeTone.Warning
+                        && notice.Arguments =
+                            Map.ofList
+                                [
+                                    "entry",
+                                    ClaimCore.Presentation.PresentedValue.Identifier "USD"
+                                    "decision",
+                                    ClaimCore.Presentation.PresentedValue.Identifier "EUR"
+                                ])
+                | _ -> false)
+            "The same typed currencies reach the human review consequence"
+
+        let! recorded = Service.executeSubmission owner submission token
+        accepted recorded |> ignore
+
+        let! later =
+            execute
+                fixture
+                owner
+                13
+                reference
+                3L
+                "case.recordPayment"
+                (payment "2026-08-21" "50" "EUR")
+
+        accepted later |> ignore
+
+        let! stale =
+            Service.previewSubmission
+                owner
+                (request
+                    fixture
+                    14
+                    reference
+                    2L
+                    "case.recordPayment"
+                    (payment "2026-08-22" "10" "EUR"))
+                token
+
+        let entries =
+            match stale.Outcome with
+            | Outcome.Rejected(Refusal.RevisionConflict conflict) ->
+                match conflict.Changes with
+                | Some(ConflictChanges.Page page) -> page.Entries
+                | other -> failtestf "Expected disclosed conflict history, got %A" other
+            | other -> failtestf "Expected a stale payment review, got %A" other
+
+        let summaries =
+            entries
+            |> List.map (fun entry ->
+                let summary = (ClaimCore.Presentation.TimelineScreen.item entry).Summary
+
+                let amount =
+                    match summary.Arguments["amount"] with
+                    | ClaimCore.Presentation.PresentedValue.Money value ->
+                        Money.amount value.Value |> Amount.format, Money.currency value.Value
+                    | other -> failtestf "Expected a typed amount, got %A" other
+
+                summary.MessageId, summary.Arguments["act"], amount)
+
+        Expect.sequenceEqual
+            summaries
+            [
+                "timeline.activity.payment",
+                ClaimCore.Presentation.PresentedValue.Message "task.case.recordPayment.activity",
+                ("50", "EUR")
+                "timeline.activity.payment",
+                ClaimCore.Presentation.PresentedValue.Message "task.case.recordPayment.activity",
+                ("25", "USD")
+            ]
+            "Each stale review entry shows its own act and payment"
+
+        let! reply = Service.get owner { Target = CaseSelector.Id caseId } token
+        let screen = ClaimCore.Presentation.CaseScreen.view (read reply)
+
+        Expect.exists
+            screen.Regions
+            (fun region ->
+                match region.Content with
+                | ClaimCore.Presentation.RegionContent.Notice notices ->
+                    notices
+                    |> List.exists (fun notice ->
+                        notice.MessageId = "notice.otherCurrencyCoverage")
+                | _ -> false)
+            "The payment section reports that the recorded USD amount does not count toward EUR coverage"
+    }
+
 let internal lifecycle fixture =
     task {
         let! owner = caseWorker fixture

@@ -979,8 +979,9 @@
     "source": "f2af358c083c"
   },
   "label.action": {
-    "text": "Aufgabe",
-    "source": "64cff1319d2f"
+    "text": "Vorgang",
+    "source": "4bc74b21357c",
+    "machineMade": true
   },
   "label.actionableCases": {
     "text": "Aktive offene Fälle",
@@ -1466,10 +1467,6 @@
     "source": "164fcd0efd4a",
     "machineMade": true
   },
-  "input.disclosureCaseId.label": {
-    "text": "Fall-ID",
-    "source": "e0aed7cf64e8"
-  },
   "input.disclosureCaseId.hint": {
     "text": "Geben Sie die Fall-ID ein, um das Protokoll zu filtern.",
     "source": "d23a16269a61"
@@ -1508,8 +1505,9 @@
     "machineMade": true
   },
   "label.disclosureOutcome": {
-    "text": "Ergebnis",
-    "source": "4e80abb5b146"
+    "text": "Offenlegungsergebnis",
+    "source": "eef0e7aec0f3",
+    "machineMade": true
   },
   "label.disclosureExportQuery": {
     "text": "Exportabfrage",
@@ -2470,10 +2468,6 @@
     "text": "{person} ist nicht mehr zuständig",
     "source": "c7f660305433"
   },
-  "timeline.event.workRecorded": {
-    "text": "Fallbearbeitung aktualisiert",
-    "source": "3dceb48f1eb4"
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "Bearbeitungszusammenfassung hinzugefügt",
     "source": "3a01b6b4766a",
@@ -2822,10 +2816,6 @@
     "text": "Identität der Auswirkung",
     "source": "aa08b7d30ad9"
   },
-  "label.caseState": {
-    "text": "Fallzustand",
-    "source": "19cc1fc68f2a"
-  },
   "diagnostic.CASE_ID_REQUIRED": {
     "text": "Geben Sie eine nicht leere Fall-UUID ein.",
     "source": "857bfe9e40a1"
@@ -2871,35 +2861,6 @@
   "field.erasureReviewToken.rule": {
     "text": "Verwenden Sie das Token für die Löschprüfung aus dem aktuellen Fallabruf.",
     "source": "3bd321be769e"
-  },
-  "change.CASE.recorded": {
-    "text": "Falldaten erfasst",
-    "source": "8e5b5d6ba758"
-  },
-  "change.PAYMENT.recorded": {
-    "text": "Zahlungsänderung erfasst",
-    "source": "5fda4f37c572"
-  },
-  "change.WORK.recorded": {
-    "text": "Fallbearbeitung erfasst",
-    "source": "d970b01f341f"
-  },
-  "change.REMINDER.recorded": {
-    "text": "Wiedervorlagesänderung erfasst",
-    "source": "6050baf70370",
-    "machineMade": true
-  },
-  "change.NOTE.recorded": {
-    "text": "Notizänderung erfasst",
-    "source": "db3aa5c9b123"
-  },
-  "change.PERSON.recorded": {
-    "text": "Kontoänderung erfasst",
-    "source": "6d1a5a30e98a"
-  },
-  "timeline.event.noteAdded": {
-    "text": "Notiz hinzugefügt",
-    "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
     "text": "Notiz entfernt",
@@ -3231,10 +3192,6 @@
     "text": "Partei",
     "source": "dfa82f21b3f3"
   },
-  "change.PARTY.recorded": {
-    "text": "Änderung an einer Partei erfasst",
-    "source": "c7a2307e491a"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "Eine Partei, die den Anspruch geltend macht.",
     "source": "108eafc68665"
@@ -3476,11 +3433,6 @@
     "source": "6b9cb1614d67",
     "machineMade": true
   },
-  "change.LINK.recorded": {
-    "text": "Verknüpfte Fälle geändert",
-    "source": "b6f71c022a4f",
-    "machineMade": true
-  },
   "field.linkId.label": {
     "text": "Verknüpfungs-ID",
     "source": "0897474545c6"
@@ -3658,11 +3610,6 @@
   "field.doneOn.hint": {
     "text": "Wann die Arbeit abgeschlossen wurde. Das Datum darf nicht nach dem heutigen Geschäftsdatum liegen. Leer lassen, um das heutige Datum zu verwenden.",
     "source": "e6557cef8221",
-    "machineMade": true
-  },
-  "input.reminderKind.label": {
-    "text": "Wiedervorlagesart",
-    "source": "f2d012a6ceef",
     "machineMade": true
   },
   "input.reminderKind.rule": {
@@ -4081,10 +4028,6 @@
   "subject.ATTACHMENT.label": {
     "text": "Anhang",
     "source": "040d2b3689dd"
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "Änderung am Anhang erfasst",
-    "source": "b2b61553b5df"
   },
   "endpoint.attachment.download.label": {
     "text": "Herunterladen",
@@ -5026,6 +4969,281 @@
   "label.count.links.other": {
     "text": "{count} verknüpfte Fälle",
     "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.overview": {
+    "text": "Übersicht",
+    "source": "d4b1ea5708dd",
+    "machineMade": true
+  },
+  "label.caseWorkAvailability": {
+    "text": "Verfügbarkeit der Fallbearbeitung",
+    "source": "fed64ee500df",
+    "machineMade": true
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "Dienstkonten können diese Aktion nicht ausführen ({capability}).",
+    "source": "474b54ce1ae4",
+    "machineMade": true
+  },
+  "label.review.principalRestrictions": {
+    "text": "Grenzen des Kontotyps",
+    "source": "2964bb337a9f",
+    "machineMade": true
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "Für dieses Konto nicht verfügbare Berechtigungen",
+    "source": "97a4b530488c",
+    "machineMade": true
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "Diese Zahlung lautet auf {entry} und der Zahlungsentscheidung auf {decision}. Sie wird nicht auf den zahlbaren Betrag angerechnet.",
+    "source": "f7953cf4601a",
+    "machineMade": true
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "Beträge in anderen Währungen als der Währung des Zahlungsentscheidungs werden nicht auf den zahlbaren Betrag angerechnet.",
+    "source": "b375fd90c2d5",
+    "machineMade": true
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "source": "1cb9238a4e4d",
+    "machineMade": true
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "source": "4809b84cd393",
+    "machineMade": true
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "source": "c77cf29a8d33",
+    "machineMade": true
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "source": "074c2f0876d7",
+    "machineMade": true
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "source": "543224240e07",
+    "machineMade": true
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "source": "ef7034373a5b",
+    "machineMade": true
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "source": "4c2c6bac882e",
+    "machineMade": true
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "Die Anmeldeidentität wurde geändert",
+    "source": "3a48857ee685",
+    "machineMade": true
+  },
+  "task.case.open.activity": {
+    "text": "Fall eröffnet",
+    "source": "06d0c814073c",
+    "machineMade": true
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "Registrierung aktualisiert",
+    "source": "2916020aefb3",
+    "machineMade": true
+  },
+  "task.case.correct.activity": {
+    "text": "Falldaten korrigiert",
+    "source": "9a71874038f0",
+    "machineMade": true
+  },
+  "task.case.decide.activity": {
+    "text": "Zahlungsentscheidung erfasst",
+    "source": "17798f3d21af",
+    "machineMade": true
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "Zahlungsentscheidung zurückgezogen",
+    "source": "0f54656f1d92",
+    "machineMade": true
+  },
+  "task.case.recordPayment.activity": {
+    "text": "Zahlung erfasst",
+    "source": "00335a8bfd17",
+    "machineMade": true
+  },
+  "task.case.close.activity": {
+    "text": "Fall geschlossen",
+    "source": "aa56ad4b2d16",
+    "machineMade": true
+  },
+  "task.case.reopen.activity": {
+    "text": "Fall wieder geöffnet",
+    "source": "00dae005cb0c",
+    "machineMade": true
+  },
+  "task.case.void.activity": {
+    "text": "Fall storniert",
+    "source": "38d380a51a59",
+    "machineMade": true
+  },
+  "task.case.reinstate.activity": {
+    "text": "Fall wiederhergestellt",
+    "source": "d9c28b4df570",
+    "machineMade": true
+  },
+  "task.case.erase.activity": {
+    "text": "Fall gelöscht",
+    "source": "258332be465d",
+    "machineMade": true
+  },
+  "task.people.register.activity": {
+    "text": "Konto registriert",
+    "source": "f8dc349a3e1c",
+    "machineMade": true
+  },
+  "task.people.admit.activity": {
+    "text": "Konto mit seinen Rollen hinzugefügt",
+    "source": "f3537858831f",
+    "machineMade": true
+  },
+  "task.people.setProfile.activity": {
+    "text": "Profil aktualisiert",
+    "source": "9c5551e87cb7",
+    "machineMade": true
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "Profil gelöscht",
+    "source": "a2b989f6269d",
+    "machineMade": true
+  },
+  "task.people.grant.activity": {
+    "text": "Rolle zugewiesen",
+    "source": "3a2ecf835f0c",
+    "machineMade": true
+  },
+  "task.people.revoke.activity": {
+    "text": "Rolle entzogen",
+    "source": "97b324fe3cb4",
+    "machineMade": true
+  },
+  "task.people.enable.activity": {
+    "text": "Kontozugriff aktiviert",
+    "source": "b3b0e6520997",
+    "machineMade": true
+  },
+  "task.people.disable.activity": {
+    "text": "Kontozugriff deaktiviert",
+    "source": "3d5bc38abba8",
+    "machineMade": true
+  },
+  "task.work.update.activity": {
+    "text": "Fallbearbeitung aktualisiert",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
+  },
+  "task.reminder.create.activity": {
+    "text": "Wiedervorlage hinzugefügt",
+    "source": "f2947a9333dd",
+    "machineMade": true
+  },
+  "task.reminder.update.activity": {
+    "text": "Wiedervorlage aktualisiert",
+    "source": "87124f754c23",
+    "machineMade": true
+  },
+  "task.reminder.complete.activity": {
+    "text": "Wiedervorlage erledigt",
+    "source": "1ecfa283c074",
+    "machineMade": true
+  },
+  "task.reminder.cancel.activity": {
+    "text": "Wiedervorlage abgebrochen",
+    "source": "005e1cd32968",
+    "machineMade": true
+  },
+  "task.reminder.reopen.activity": {
+    "text": "Wiedervorlage wieder geöffnet",
+    "source": "3202cb804f79",
+    "machineMade": true
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "Wiedervorlage erledigt und nächste Wiedervorlage geplant",
+    "source": "1c57c94fb78e",
+    "machineMade": true
+  },
+  "task.case.removePayment.activity": {
+    "text": "Zahlungseintrag entfernt",
+    "source": "49cb55fa2f47",
+    "machineMade": true
+  },
+  "task.note.add.activity": {
+    "text": "Notiz hinzugefügt",
+    "source": "a7886ebc4ffd",
+    "machineMade": true
+  },
+  "task.note.remove.activity": {
+    "text": "Notiz entfernt",
+    "source": "b9096ff4a83e",
+    "machineMade": true
+  },
+  "task.case.correctPayment.activity": {
+    "text": "Zahlungseintrag korrigiert",
+    "source": "afb387bc56bc",
+    "machineMade": true
+  },
+  "task.party.add.activity": {
+    "text": "Partei hinzugefügt",
+    "source": "23896a470730",
+    "machineMade": true
+  },
+  "task.party.update.activity": {
+    "text": "Partei aktualisiert",
+    "source": "93569875240e",
+    "machineMade": true
+  },
+  "task.party.remove.activity": {
+    "text": "Partei entfernt",
+    "source": "50203943edfd",
+    "machineMade": true
+  },
+  "task.link.add.activity": {
+    "text": "Verknüpften Fall hinzugefügt",
+    "source": "0843a892d64d",
+    "machineMade": true
+  },
+  "task.link.remove.activity": {
+    "text": "Verknüpften Fall entfernt",
+    "source": "ec83408fc1e7",
+    "machineMade": true
+  },
+  "task.attachment.add.activity": {
+    "text": "Anhang hinzugefügt",
+    "source": "f39a309fb005",
+    "machineMade": true
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "Anhang zurückgezogen",
+    "source": "62e819592df4",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "Die Zahlungsentscheidung wurde geändert",
+    "source": "c6079016c78e",
+    "machineMade": true
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "Erster Inhaber hinzugefügt",
+    "source": "0b8d6532525e",
+    "machineMade": true
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "Inhaberzugriff wiederhergestellt",
+    "source": "cc159abcf58d",
     "machineMade": true
   }
 }

@@ -77,7 +77,7 @@ let tests =
             testCase "case state joins share the web fixture" (fun () ->
                 let columns =
                     [
-                        column "state" "label.caseState" Prominence.Primary 0
+                        column "state" "label.overview" Prominence.Primary 0
                         column "action" "field.reminderAction.label" Prominence.Secondary 1
                         column "due" "field.reminderDueDate.label" Prominence.Secondary 2
                         column "attention" "label.attention" Prominence.Primary 3
@@ -129,7 +129,7 @@ let tests =
                 let columns =
                     [
                         column "reference" "field.caseReference.label" Prominence.Primary 0
-                        column "state" "label.caseState" Prominence.Primary 1
+                        column "state" "label.overview" Prominence.Primary 1
                         column "claimants" "label.claimants" Prominence.Primary 2
                         column "policy" "label.externalReferences" Prominence.Secondary 3
                         column "money" "field.claimedAmount.label" Prominence.Secondary 4
@@ -449,7 +449,7 @@ let tests =
                         (options 12 false)
                         columns
                         values)
-                    [ "Action"; "  PRIMARY"; "Before"; "  DETAIL"; "After"; "  SECOND" ]
+                    [ "Task"; "  PRIMARY"; "Before"; "  DETAIL"; "After"; "  SECOND" ]
                     "Records preserve Primary, Detail and Secondary values")
             testCase "all equally prominent columns survive a narrow terminal" (fun () ->
                 let columns =
@@ -477,7 +477,7 @@ let tests =
 
                 Expect.equal
                     (TextTable.rows rendering (options 19 false) columns values)
-                    [ "Action"; "  PRIMARY"; "Before"; "  FIRST"; "After"; "  LAST" ]
+                    [ "Task"; "  PRIMARY"; "Before"; "  FIRST"; "After"; "  LAST" ]
                     "Records preserve both secondary values in declaration order")
             testCase "money is aligned by typed value rather than string shape" (fun () ->
                 let columns = [ column "money" "field.claimedAmount.label" Prominence.Primary 0 ]
@@ -630,12 +630,12 @@ let tests =
                         (RenderingContext.forLanguage "en")
                         (options 30 false)
                         columns)
-                    "Action"
+                    "Task"
                     "Redirected and NO_COLOR output has no ANSI style"
 
                 Expect.equal
                     (TextTable.header (RenderingContext.forLanguage "en") (options 30 true) columns)
-                    "\u001b[1mAction\u001b[0m"
+                    "\u001b[1mTask\u001b[0m"
                     "Only the permitted header receives trusted ANSI")
             testCase "RTL cells stay isolated in terminal headers and rows" (fun () ->
                 let columns =

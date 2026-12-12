@@ -80,16 +80,22 @@ module CaseAdvice =
         | Refusal.RegisterMaintenance -> true
         | _ -> false
 
-    let private caseTasks =
+    let taskIds =
         ClaimCore.Domain.Tasks.Registry.clientDeclarations
-        |> List.filter (fun declaration -> declaration.Target = ActSubject.Case)
+        |> List.filter (fun declaration ->
+            declaration.Target = ActSubject.Case && not declaration.Creates)
+        |> List.map _.Id
 
     let create acts history blocked =
+        let offered = Set.ofList acts
+        let applicable = Set.ofList taskIds
+
         if blocked |> List.exists (fun blocked -> not (availabilityReason blocked.Reason)) then
             Error "An unavailable act requires a permission, maintenance or state reason."
         elif
-            (blocked |> List.map _.Act |> Set.ofList)
-            <> Set.difference (Set.ofList (caseTasks |> List.map _.Id)) (Set.ofList acts)
+            not (Set.isSubset offered applicable)
+            || offered.Count <> List.length acts
+            || (blocked |> List.map _.Act |> Set.ofList) <> Set.difference applicable offered
             || (blocked |> List.map _.Act |> List.distinct |> List.length)
                <> List.length blocked
         then

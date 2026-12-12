@@ -281,6 +281,7 @@ module ContextScreen =
                             [
                                 {
                                     MessageId = "requesterState.SIGN_IN_REQUIRED.retry"
+                                    Arguments = Map.empty
                                     Tone = NoticeTone.Info
                                     Reason =
                                         reply.SignInRetryAt
@@ -302,6 +303,7 @@ module ContextScreen =
                                 {
                                     MessageId = "label.accessRequested"
                                     Reason = None
+                                    Arguments = Map.empty
                                     Tone = NoticeTone.Info
                                 }
                             ])
@@ -314,6 +316,7 @@ module ContextScreen =
                                 {
                                     MessageId = "diagnostic.REGISTER_MAINTENANCE"
                                     Reason = None
+                                    Arguments = Map.empty
                                     Tone = NoticeTone.Warning
                                 }
                             ])

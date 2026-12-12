@@ -594,6 +594,7 @@ module ReceiptScreen =
                             {
                                 MessageId = message
                                 Reason = None
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Info
                             }
                         ])

@@ -5,6 +5,18 @@
 ### Action required
 
 - Install .NET 11 runtime patch 11.0.1 or later before upgrading framework-dependent installations.
+- Regenerate API clients for typed activity subjects, review notices, grant restrictions and `HUMAN_ACCOUNT_REQUIRED`.
+
+### Changes
+
+- Activity and stale-edit reviews name each recorded act and its disclosed subject. Erased and withheld subjects are omitted.
+- Case lists label the headline and attention as Overview and show the next reminder in its own column. Case details show Status and Payment progress.
+- Payment and correction reviews flag a currency mismatch, and payment sections explain when other currencies are excluded from coverage.
+- Grant and admission reviews show human-only capabilities that a service account cannot exercise.
+
+### Fixed
+
+- Case advice lists actions on the current case. Human-only work refusals identify the account restriction.
 
 ### Security
 

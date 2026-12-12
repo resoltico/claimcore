@@ -51,6 +51,11 @@ module HumanReplies =
                         Access.rolesFor required |> List.map Role.token
                     ))
                     message.Arguments
+            | Refusal.Access(AccessRefusal.HumanAccountRequired capability) ->
+                Map.add
+                    "capability"
+                    (ScreenEntries.code Capability.vocabulary capability)
+                    message.Arguments
             | Refusal.CaseDateRange upper ->
                 Map.add
                     "field"

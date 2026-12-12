@@ -33,6 +33,7 @@ type TaskDeclaration =
         Execution: TaskExecution
         // Potential capability needs; input-dependent requirements stay with the task.
         Capabilities: Capability list
+        ActivitySubject: ActivitySubjectKind
         Inputs: TaskInputDeclaration list
         Collections: TaskCollectionDeclaration list
     }
@@ -40,6 +41,8 @@ type TaskDeclaration =
     member this.RequiresHumanRequester =
         not this.Capabilities.IsEmpty
         && List.forall Access.humanOnlyCapability this.Capabilities
+
+    member this.ActivityHeadline = "task." + TaskId.token this.Id + ".activity"
 
 module TaskDeclaration =
     let editableInputs (declaration: TaskDeclaration) =

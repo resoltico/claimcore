@@ -355,13 +355,13 @@ let tests =
             testCase
                 "all declared paged queries traverse their actual typed reply grammar"
                 declaredPages
-            testCase "case list labels composite headline as state" (fun () ->
+            testCase "case list labels the headline and attention as Overview" (fun () ->
                 let entries = CaseListScreen.caseSummary (row "STATE-1") |> List.collect _.Entries
                 let headline = entries |> List.find (fun entry -> entry.Key = "headline")
 
                 Expect.equal
                     headline.LabelId
-                    "label.caseState"
+                    "label.overview"
                     "A composite headline is not the status field"
 
                 Expect.equal
@@ -381,8 +381,8 @@ let tests =
                     |> String.concat "\n"
 
                 let lines = output.Split '\n'
-                let position = lines[0].IndexOf("Case state", StringComparison.Ordinal)
-                Expect.isGreaterThan position 0 "The table has a whole case-state heading"
+                let position = lines[0].IndexOf("Overview", StringComparison.Ordinal)
+                Expect.isGreaterThan position 0 "The table has a whole Overview heading"
 
                 Expect.isFalse
                     (output.Contains "Case status")

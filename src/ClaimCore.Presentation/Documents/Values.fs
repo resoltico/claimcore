@@ -303,6 +303,7 @@ type RegionRole =
     | Context
     | Facts
     | Payments
+    | PaymentCoverage
     | Work
     | NextReminders
     | Notes
@@ -420,6 +421,7 @@ type RegionStages =
 type RegionNotice =
     {
         MessageId: string
+        Arguments: Map<string, PresentedValue>
         Reason: PresentedValue option
         Tone: NoticeTone
     }

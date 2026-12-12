@@ -228,7 +228,7 @@ let tests =
             testCase "captions reject a terminal full stop" (fun () ->
                 for key in
                     [
-                        "change.PARTY.recorded"
+                        "task.party.add.activity"
                         "task.people.grant.label"
                         "timeline.event.reminderPlanned"
                         "label.paymentProgress"

@@ -10,6 +10,25 @@ module PaymentsScreen =
     [<Literal>]
     let ProgressMaximum = 1000
 
+    let coverageNotice position =
+        if FinancialPosition.hasOtherCurrencyNet position then
+            [
+                region
+                    RegionRole.PaymentCoverage
+                    None
+                    (RegionContent.Notice
+                        [
+                            {
+                                MessageId = "notice.otherCurrencyCoverage"
+                                Arguments = Map.empty
+                                Reason = None
+                                Tone = NoticeTone.Info
+                            }
+                        ])
+            ]
+        else
+            []
+
     let private meter (assessment: FinancialAssessment) =
         if assessment.NeedsReview then
             None
@@ -342,6 +361,7 @@ module PaymentsScreen =
                         ))
                     |> ScreenEntries.withEmpty "label.noPayments"
                     |> ScreenEntries.withCount "payments" position.PaymentCount
+                    yield! coverageNotice position
                 ]
 
         Screen.create (

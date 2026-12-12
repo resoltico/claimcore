@@ -65,6 +65,25 @@ let tests =
         "shared part timeline disclosure"
         [
             testCase
+                "note activity keeps at most 80 graphemes without splitting a text element"
+                (fun () ->
+                    let element = "👩🏿‍💻"
+                    let eighty = String.replicate 80 element
+                    let note = NoteText.parse (eighty + element) |> required
+
+                    let recorded =
+                        PartDescription.Note
+                            {
+                                Text = Some { Before = None; After = Some note }
+                                Removed = Some { Before = None; After = Some false }
+                            }
+                        |> part
+
+                    Expect.equal
+                        (PartDescriptions.activitySubject ActivitySubjectKind.Note recorded)
+                        (Some(ActivitySubject.NoteExcerpt eighty))
+                        "The excerpt ends on the eightieth grapheme")
+            testCase
                 "actor lookup rejects missing and mismatched identities and preserves current references"
                 (fun () ->
                     let change =
@@ -242,7 +261,13 @@ let tests =
                             "Producer arguments match the published template contract"
 
                         let disclosure =
-                            TimelineDisclosure.create [] { Event = event; Highlights = [] }
+                            TimelineDisclosure.create
+                                []
+                                {
+                                    Event = event
+                                    ActivitySubject = None
+                                    Highlights = []
+                                }
                             |> required
 
                         let original = entry (TimelineChanges.Disclosed disclosure)
@@ -259,10 +284,16 @@ let tests =
                         let overview = changes["overview"] |> nonNull
                         let encodedEvent = overview["event"] |> nonNull
 
-                        Expect.equal
-                            ((encodedEvent["messageId"] |> nonNull).GetValue<string>())
-                            description.MessageId
-                            "Codec message selection agrees with Core presentation"
+                        match event with
+                        | TimelineEvent.PartChanged _ ->
+                            Expect.isNull
+                                encodedEvent["messageId"]
+                                "The machine event carries no stream-family headline"
+                        | _ ->
+                            Expect.equal
+                                ((encodedEvent["messageId"] |> nonNull).GetValue<string>())
+                                description.MessageId
+                                "Codec message selection agrees with Core presentation"
 
                         encodedEvent["messageId"] <- JsonValue.Create "timeline.event.invalid"
 
@@ -289,7 +320,7 @@ let tests =
 
                         (node["changes"] |> nonNull)["overview"] <-
                             JsonNode.Parse(
-                                """{"event":{"kind":"WORK_RECORDED","messageId":"timeline.event.workRecorded"},"highlights":[]}"""
+                                """{"event":{"kind":"WORK_RECORDED","messageId":"task.work.update.activity"},"highlights":[]}"""
                             )
 
                         Expect.isError
@@ -327,6 +358,7 @@ let tests =
                     let overview =
                         {
                             Event = TimelineEvent.WorkRecorded
+                            ActivitySubject = None
                             Highlights =
                                 [
                                     TimelineHighlight.Change 0

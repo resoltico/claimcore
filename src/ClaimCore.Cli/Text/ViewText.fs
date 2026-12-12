@@ -196,7 +196,7 @@ module internal ViewText =
                 | RegionContent.Notice notices ->
                     notices
                     |> List.collect (fun notice ->
-                        [ label notice.MessageId ]
+                        [ format notice.MessageId (Map.map (fun _ -> text) notice.Arguments) ]
                         @ (notice.Reason |> Option.map text |> Option.toList))
                 | RegionContent.Timeline entries ->
                     entries

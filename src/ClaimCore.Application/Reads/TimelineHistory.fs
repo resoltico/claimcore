@@ -235,12 +235,37 @@ module internal TimelineHistory =
                                             entry.Change.Aggregate
                                             [ description ]
 
+                                    let kind =
+                                        ClaimCore.Domain.Tasks.Registry.findDeclaration entry.Task
+                                        |> Option.map _.ActivitySubject
+                                        |> Option.defaultValue ActivitySubjectKind.ActOnly
+
+                                    let summary =
+                                        PartDescriptions.activitySubject kind description
+                                        |> Option.orElseWith (fun () ->
+                                            if kind = ActivitySubjectKind.Payment then
+                                                descriptions
+                                                |> List.rev
+                                                |> List.choose id
+                                                |> List.tryPick (
+                                                    PartDescriptions.activitySubject kind
+                                                )
+                                            else
+                                                None)
+
                                     return
                                         PartDescriptions.timeline
                                             (references.Actors
                                              |> List.map (fun actor -> actor.ActorId, actor)
                                              |> Map.ofList)
                                             description
+                                        |> Result.map (fun disclosure ->
+                                            { disclosure with
+                                                Overview =
+                                                    { disclosure.Overview with
+                                                        ActivitySubject = summary
+                                                    }
+                                            })
                                         |> Result.map TimelineChanges.Disclosed
                                         |> Result.mapError (fun _ -> CoreFault.StoreIntegrityError)
                     }

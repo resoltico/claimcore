@@ -67,9 +67,7 @@ let caseAdvice state =
     let headline = CaseHeadline.ofCase state
 
     let blocked =
-        (ClaimCore.Domain.Tasks.Registry.clientDeclarations
-         |> List.filter (fun declaration -> declaration.Target = ActSubject.Case)
-         |> List.map _.Id)
+        CaseAdvice.taskIds
         |> List.map (fun act ->
             {
                 CaseTaskRefusal.Act = act

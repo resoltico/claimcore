@@ -26,6 +26,9 @@ let internal tests factory =
                 "payment entries persist exact totals selection removal and erasure"
                 (withFixture factory PaymentEntriesContract.lifecycle)
             testCaseAsync
+                "cross-currency payments show the review consequence and payment coverage note"
+                (withFixture factory PaymentEntriesContract.crossCurrency)
+            testCaseAsync
                 "input refusal ordering retains readable private and absent target policy"
                 (withFixture factory RequesterAdmissionContract.targetPrivacy)
             testCaseAsync

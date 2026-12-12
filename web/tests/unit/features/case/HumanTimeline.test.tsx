@@ -30,7 +30,7 @@ const document = (
                   availability: "AVAILABLE",
                 },
               },
-              summary: { messageId: "change.CASE.recorded", arguments: [] },
+              summary: { messageId: "task.case.open.activity", arguments: [] },
               highlights: [],
               details: [],
             },

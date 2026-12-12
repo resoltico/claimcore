@@ -62,6 +62,7 @@ let reminderCreationReview =
                     }
                 ChangesOwnSignInIdentity = false
                 PaymentPayees = []
+                PaymentCurrencyMismatch = None
                 PeopleAccess = None
                 Changes =
                     [
@@ -127,6 +128,7 @@ let noteCreationReview =
                     }
                 ChangesOwnSignInIdentity = false
                 PaymentPayees = []
+                PaymentCurrencyMismatch = None
                 PeopleAccess = None
                 Changes =
                     [

@@ -206,8 +206,6 @@ let tests =
                                     }
                         }
 
-                    let vocabulary = "task"
-
                     let act =
                         TimelineScreen.timelineEntry item
                         |> List.head
@@ -216,7 +214,7 @@ let tests =
 
                     Expect.equal
                         act.Value
-                        (PresentedValue.Message("task." + token + ".label"))
+                        (PresentedValue.Message("task." + token + ".activity"))
                         "Work and reminder metadata cannot be relabelled as financial acts"
 
                     for language in LocalizationPolicy.languages do
@@ -230,7 +228,7 @@ let tests =
                             text
                             (ReplyTextFormat.label
                                 (RenderingContext.forLanguage language)
-                                (PresentationKeys.code vocabulary token))
+                                ("task." + token + ".activity"))
                             "Actual per-entity labels render in all supported languages")
             testCase "retired history and activity verbs and API endpoints refuse" (fun () ->
                 for verb in [ "history"; "activity" ] do
@@ -428,6 +426,7 @@ let tests =
                                         Overview =
                                             {
                                                 Event = TimelineEvent.PartChanged PartKind.Case
+                                                ActivitySubject = None
                                                 Highlights = []
                                             }
                                     }
@@ -495,7 +494,7 @@ let tests =
                             text
                             (ReplyTextFormat.label
                                 (RenderingContext.forLanguage language)
-                                "task.case.close.label")
+                                "task.case.close.activity")
                             "The supplied act is localized."
 
                         Expect.stringContains

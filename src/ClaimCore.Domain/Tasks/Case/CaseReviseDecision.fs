@@ -20,6 +20,7 @@ let declaration =
          :: caseTarget
          :: revision
          :: group TaskInputMode.Update RecordGroup.Decision)
+    |> withActivitySubject ActivitySubjectKind.Decision
 
 let private capability = List.exactlyOne declaration.Capabilities
 

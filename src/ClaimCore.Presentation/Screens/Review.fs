@@ -90,6 +90,15 @@ module ReviewScreen =
                 _.Details
         ]
 
+    let private grantScope (references: ChangeReferences) =
+        function
+        | Scope.Installation -> code ScopeKind.vocabulary ScopeKind.Installation
+        | Scope.Case id ->
+            references.Cases
+            |> List.tryFind (fun value -> value.CaseId = id)
+            |> Option.map (fun value -> PresentedValue.Reference value.Reference)
+            |> Option.defaultValue (PresentedValue.Identifier(CaseId.format id))
+
     let describePart references (partId: System.Guid) description =
         let prefix = partId.ToString("D") + "."
 
@@ -450,14 +459,7 @@ module ReviewScreen =
             let grants =
                 value.Grants
                 |> List.mapi (fun index grant ->
-                    let scope =
-                        match grant.Grant.Scope with
-                        | Scope.Installation -> code ScopeKind.vocabulary ScopeKind.Installation
-                        | Scope.Case id ->
-                            references.Cases
-                            |> List.tryFind (fun value -> value.CaseId = id)
-                            |> Option.map (fun value -> PresentedValue.Reference value.Reference)
-                            |> Option.defaultValue (PresentedValue.Identifier(CaseId.format id))
+                    let scope = grantScope references grant.Grant.Scope
 
                     changed
                         (prefix + "role." + string index)
@@ -681,6 +683,36 @@ module ReviewScreen =
                                 (available capability.After)
                     ]))
 
+        let restrictedGrants =
+            review.PeopleAccess
+            |> Option.toList
+            |> List.collect _.RestrictedGrants
+            |> List.mapi (fun index restriction ->
+                let key = "restrictedGrant." + string index
+
+                let field name label value =
+                    {
+                        ReviewChange.Key = key + "." + name
+                        LabelId = label
+                        Before = absent
+                        After = value
+                        GroupId = Some "label.review.principalRestrictions"
+                        Prominence = Prominence.Primary
+                        Mode = ReviewValueMode.After
+                    }
+
+                [
+                    field
+                        "scope"
+                        (Vocabulary.messageKey Role.vocabulary restriction.Grant.Role "label")
+                        (grantScope review.References restriction.Grant.Scope)
+                    field
+                        "capabilities"
+                        "label.review.restrictedCapabilities"
+                        (codes Capability.vocabulary restriction.Capabilities)
+                ])
+            |> List.concat
+
         {
             ReviewPresentation.Changes =
                 changes
@@ -690,6 +722,6 @@ module ReviewScreen =
                         || match change.After with
                            | PresentedValue.Absent _ -> false
                            | _ -> true))
-                |> fun changes -> changes @ access
+                |> fun changes -> changes @ access @ restrictedGrants
             NotEntered = []
         }
