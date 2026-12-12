@@ -158,8 +158,8 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "يقرأ `call` طلب JSON واحدًا من الإدخال القياسي؛ ويقرأ `batch` طلبًا في كل سطر.\nإذا لم يتضمن طلب التغيير معرّف العملية، تنشئه CLI وتطبعه.\nراجع docs/integrating.md#cli-use للتنسيق والحدود الدقيقة.\nاقرأ نتيجة كل طلب من إطاره في stdout ونتيجة التشغيل كله من رمز خروج batch. عند نهاية الإدخال، تكون الأولوية للنتائج المعلّقة (4)، ثم للأعطال (3)، ثم للرفض (2)، ثم للنجاح (0). تتوقف الدفعة إذا تعذّر تأكيد عملية كتابة، أو حدث إلغاء، أو تعذّر تحديد حدّ إطار آمن، أو فشل الإخراج. رمز فشل الإخراج المقروء آليًا هو 3، أو 4 إذا بقيت عملية كتابة غير مؤكدة.",
-    "source": "70af1d6e4e29",
+    "text": "يقرأ `call` طلب JSON واحدًا من الإدخال القياسي؛ ويقرأ `batch` طلبًا في كل سطر.\nإذا لم يتضمن طلب التغيير معرّف العملية، تنشئه CLI وتطبعه.\nراجع {documentation} للتنسيق والحدود الدقيقة.\nاقرأ نتيجة كل طلب من إطاره في stdout ونتيجة التشغيل كله من رمز خروج batch. عند نهاية الإدخال، تكون الأولوية للنتائج المعلّقة (4)، ثم للأعطال (3)، ثم للرفض (2)، ثم للنجاح (0). تتوقف الدفعة إذا تعذّر تأكيد عملية كتابة، أو حدث إلغاء، أو تعذّر تحديد حدّ إطار آمن، أو فشل الإخراج. رمز فشل الإخراج المقروء آليًا هو 3، أو 4 إذا بقيت عملية كتابة غير مؤكدة.",
+    "source": "22c4a2f45059",
     "machineMade": true
   },
   "cli.help.commands": {
@@ -172,12 +172,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "تُحفظ الإعدادات في ~/.config/claimcore/profile.json. تتجاوزها متغيرات البيئة.\nلا تُحفظ الأسرار؛ قدمها عبر ملف.\nيعرض `claimcore configure --show` القيم الفعلية ومصادرها.\nراجع docs/integrating.md#cli-use.",
-    "source": "e26ea3ad2660"
+    "text": "تُحفظ الإعدادات في {profile}. تتجاوزها متغيرات البيئة.\nلا تُحفظ الأسرار؛ قدمها عبر ملف.\nيعرض `claimcore configure --show` القيم الفعلية ومصادرها.\nراجع {documentation}.",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "احفظ إعدادات الاتصال العامة واللغة والإعدادات المحلية للعرض في الملف الشخصي.\nتحدد اللغة النص؛ ويحدد --display-locale تنسيق التواريخ والأرقام. الأولوية: الخيار ثم CLAIMCORE_DISPLAY_LOCALE ثم الملف الشخصي ثم القيمة الافتراضية للغة.\nاستخدم `claimcore configure --show` لعرض القيم الفعلية ومصادرها.\nقدم الأسرار عبر ملفات؛ ولا تُحفظ في الملف الشخصي.\nراجع docs/integrating.md#cli-use.",
-    "source": "2a54539e2577"
+    "text": "احفظ إعدادات الاتصال العامة واللغة والإعدادات المحلية للعرض في الملف الشخصي.\nتحدد اللغة النص؛ ويحدد --display-locale تنسيق التواريخ والأرقام. الأولوية: الخيار ثم CLAIMCORE_DISPLAY_LOCALE ثم الملف الشخصي ثم القيمة الافتراضية للغة.\nاستخدم `claimcore configure --show` لعرض القيم الفعلية ومصادرها.\nقدم الأسرار عبر ملفات؛ ولا تُحفظ في الملف الشخصي.\nراجع {documentation}.",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "عند عدم تأكيد التسليم، يطبع رمز الخروج 4 الطلب كما أُرسل.\nاستخدم `claimcore recovery list` و`claimcore recovery check` للتحقق من العملية الأصلية. بعد مرور {window} على إعداد التغيير، يمكن للتحقق الناجح أن يؤكد نهائيًا عدم تسجيله في السجل الحالي.\nما دام السجل نفسه محفوظًا، لا تؤدي إعادة إرسال الطلب نفسه إلى تسجيل التغيير مرتين. بعد الاستعادة، اطلب من مشغّل التثبيت تأكيد أن السجل المستعاد يغطي النتيجة السابقة قبل تكرار التغيير.",
@@ -196,10 +198,6 @@
     "text": "استعرض مجموعات الأوامر أو اختر موضوعًا. استخدم --format json للمساعدة المنظمة أو help exit-codes لنتائج العملية.",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "عميل ClaimCore لبروتوكول HTTPS. تعمل المساعدة دون اتصال وتتطلب الطلبات المصادقة.\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "تتحقق صفحات النص وJSON من الوصول مجددًا، وقد يلزم البدء من الصفحة الأولى. استخدم --consistent-snapshot عندما يكون متاحًا لاشتراط بقاء حالة السجل كما هي.\nيتحقق CSV من رمز المتابعة الخاص به، ولا يمكن استخدامه مع --consistent-snapshot. مع --all --format csv، يبقى ما كُتب سابقًا على stdout إذا رُفضت صفحة لاحقة، وينتهي الأمر بإشعار بأن التصدير غير مكتمل.",
     "source": "446bd2885523",
@@ -214,8 +212,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "نفذ الأوامر تفاعليًا؛ استخدم `exit` أو EOF للمغادرة.\nتبقى رموز تسجيل الدخول وسجل الأوامر في الذاكرة حتى المغادرة.\nيلغي Ctrl-C الأمر الحالي.\nراجع docs/integrating.md#cli-use لقواعد الاقتباس والاستعادة.",
-    "source": "019061e9599f"
+    "text": "نفذ الأوامر تفاعليًا؛ استخدم `exit` أو EOF للمغادرة.\nتبقى رموز تسجيل الدخول وسجل الأوامر في الذاكرة حتى المغادرة.\nيلغي Ctrl-C الأمر الحالي.\nراجع {documentation} لقواعد الاقتباس والاستعادة.",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "اعرض إصدار العميل.",
@@ -310,8 +309,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "موضوع المساعدة غير معروف.",
-    "source": "8040ce20254b"
+    "text": "موضوع المساعدة {topic} غير معروف.",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "قيمة غير صالحة {value} للخيار {flag}؛ المتوقع {allowed}.",
@@ -567,6 +567,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "لم يُرسل الطلب.",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "خيارات الأمر",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "موضوعات المساعدة",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "اقرأ المرفق من هذا الملف.",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "أدخل القيمة الدقيقة المطلوبة في المراجعة.",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "احفظ التنزيل في هذا المسار.",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "تابع جميع صفحات الاستعلام.",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "راجع التغيير وتلميحات تنفيذه.",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "حضّر الطلب دون اتصال باستخدام نسخ من بيانات السجل.",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "اربط الأمر بمعرّف التثبيت هذا.",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "كما يظهر في `{command}`.",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "غير متاح",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "المخطط {schema} غير معروف.",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "استخدم --confirm {value}.",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

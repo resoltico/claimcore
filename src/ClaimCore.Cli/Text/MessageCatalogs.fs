@@ -124,21 +124,51 @@ module internal MessageCatalogs =
             @ (CliCommand.all
                |> List.map (fun command -> CliCommand.token command, hostMeaning command))
 
-        CliIdentity.programName
-        + "\n"
-        + (families
-           |> List.map (fun (family, key) -> family + " — " + renderCli language key)
-           |> String.concat "\n")
+        (families
+         |> List.map (fun (family, key) -> family + " — " + renderCli language key)
+         |> String.concat "\n")
         + "\n"
         + renderCli language (CliMessage.HelpCommands(CliIdentity.programName + " help <family>"))
         + "\n"
+        + renderCli language CliMessage.Topics
+        + " "
+        + (Vocabulary.tokens HelpTopic.vocabulary |> String.concat ", ")
+        + "\n"
+
+    let globalOptionsText language operation =
+        let options =
+            CommandGrammar.globalOptions operation
+            |> List.map (fun (flag, value) ->
+                flag
+                + (if value = "" then "" else " " + value)
+                + (if flag = "--dry-run" then
+                       " — " + renderCli language CliMessage.DryRunOption
+                   else
+                       ""))
+
+        renderCli language CliMessage.GlobalOptions
+        + "\n  "
+        + String.concat "\n  " options
+        + "\n"
+
+    let private documentation =
+        "https://github.com/resoltico/claimcore/blob/v"
+        + BuildIdentity.current.Version
+        + "/docs/integrating.md#cli-use"
+
+    let private effectiveProfile language =
+        CliProfile.location (fun name -> Environment.GetEnvironmentVariable name |> Option.ofObj)
+        |> Result.defaultValue (renderCli language CliMessage.ProfileUnavailable)
 
     // This total HelpTopic-to-text table has no nested decisions; keep every topic compiler-checked.
     let private helpBody formatNumber language =
         function
-        | HelpTopic.Call -> renderCli language (CliMessage.HelpCall)
-        | HelpTopic.Batch -> renderCli language (CliMessage.HelpCall)
-        | HelpTopic.Configuration -> renderCli language (CliMessage.HelpConfiguration)
+        | HelpTopic.Call
+        | HelpTopic.Batch -> renderCli language (CliMessage.HelpCall documentation)
+        | HelpTopic.Configuration ->
+            renderCli
+                language
+                (CliMessage.HelpConfiguration(effectiveProfile language, documentation))
         | HelpTopic.Delivery ->
             renderCli language (CliMessage.HelpDelivery(window formatNumber language))
         | HelpTopic.Examples -> renderCli language CliMessage.HelpExamples
@@ -146,8 +176,8 @@ module internal MessageCatalogs =
         | HelpTopic.Schema -> renderCli language CliMessage.HelpSchema
         | HelpTopic.Version -> renderCli language CliMessage.HelpVersion
         | HelpTopic.Recovery -> renderCli language CliMessage.HelpRecovery
-        | HelpTopic.Shell -> renderCli language CliMessage.HelpShell
-        | HelpTopic.Configure -> renderCli language CliMessage.HelpConfigure
+        | HelpTopic.Shell -> renderCli language (CliMessage.HelpShell documentation)
+        | HelpTopic.Configure -> renderCli language (CliMessage.HelpConfigure documentation)
         | HelpTopic.Overview -> overview language
         | HelpTopic.ExitCodes ->
             let value code = string (ExitCode.value code)
@@ -172,19 +202,13 @@ module internal MessageCatalogs =
 
     let private guidanceBody formatNumber language =
         function
-        | CliGuidance.ProtocolGuidance -> renderCli language (CliMessage.HelpCall)
+        | CliGuidance.ProtocolGuidance -> renderCli language (CliMessage.HelpCall documentation)
         | CliGuidance.ConfigurationIssue -> helpBody formatNumber language HelpTopic.Configuration
 
     let helpWithNumber formatNumber language topic =
-        let body =
-            match topic with
-            | CliTopic.Help help -> helpBody formatNumber language help
-            | CliTopic.Diagnostic guidance -> guidanceBody formatNumber language guidance
-
         match topic with
-        | CliTopic.Help(HelpTopic.Overview | HelpTopic.Verbs) -> body
-        | CliTopic.Help _
-        | CliTopic.Diagnostic _ -> renderCli language (CliMessage.HelpLayout body)
+        | CliTopic.Help help -> helpBody formatNumber language help
+        | CliTopic.Diagnostic guidance -> guidanceBody formatNumber language guidance
 
     let help language topic =
         helpWithNumber

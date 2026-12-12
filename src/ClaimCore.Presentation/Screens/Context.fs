@@ -20,7 +20,11 @@ module ContextScreen =
             | RequesterState.Active item ->
                 RequesterKind.Active,
                 [
-                    value "self" "label.account" Prominence.Primary (PresentedValue.Actor item.Self)
+                    value
+                        "self"
+                        "label.accountName"
+                        Prominence.Primary
+                        (PresentedValue.Actor item.Self)
                     value
                         "capabilities"
                         "label.capabilities"
@@ -50,7 +54,11 @@ module ContextScreen =
             | RequesterState.NoRoles item ->
                 RequesterKind.NoRoles,
                 [
-                    value "self" "label.account" Prominence.Primary (PresentedValue.Actor item.Self)
+                    value
+                        "self"
+                        "label.accountName"
+                        Prominence.Primary
+                        (PresentedValue.Actor item.Self)
                     value
                         "installationId"
                         "label.installationId"
@@ -69,7 +77,9 @@ module ContextScreen =
                 ]
             | RequesterState.Disabled item ->
                 RequesterKind.Disabled,
-                [ value "self" "label.account" Prominence.Primary (PresentedValue.Actor item) ]
+                [
+                    value "self" "label.accountName" Prominence.Primary (PresentedValue.Actor item)
+                ]
             | RequesterState.SignInRequired -> RequesterKind.SignInRequired, []
             | RequesterState.FormerIdentity -> RequesterKind.FormerIdentity, []
             | (RequesterState.NotRegistered item | RequesterState.AccessPending item) as state ->
@@ -97,11 +107,12 @@ module ContextScreen =
                         "label.accountState"
                         Prominence.Primary
                         (code RequesterKind.vocabulary state)
-                    value
-                        "guidance"
-                        "label.account"
-                        Prominence.Primary
-                        (PresentedValue.Message(RequesterGuidance.meaningId state))
+                    if state <> RequesterKind.Active then
+                        value
+                            "guidance"
+                            "label.signInGuidance"
+                            Prominence.Primary
+                            (PresentedValue.Message(RequesterGuidance.meaningId state))
                  ]
                  @ details)
         ]
@@ -156,12 +167,11 @@ module ContextScreen =
             | RequesterState.Active item ->
                 RequesterKind.Active,
                 [
-                    value "self" "label.account" Prominence.Primary (PresentedValue.Actor item.Self)
                     value
-                        "roles"
-                        "field.role.label"
-                        Prominence.Secondary
-                        (codes Role.vocabulary (item.Roles |> List.map _.Role |> List.distinct))
+                        "self"
+                        "label.accountName"
+                        Prominence.Primary
+                        (PresentedValue.Actor item.Self)
                 ],
                 [
                     value
@@ -200,7 +210,11 @@ module ContextScreen =
             | RequesterState.NoRoles item ->
                 RequesterKind.NoRoles,
                 [
-                    value "self" "label.account" Prominence.Primary (PresentedValue.Actor item.Self)
+                    value
+                        "self"
+                        "label.accountName"
+                        Prominence.Primary
+                        (PresentedValue.Actor item.Self)
                 ],
                 [
                     value
@@ -223,7 +237,9 @@ module ContextScreen =
                 ]
             | RequesterState.Disabled item ->
                 RequesterKind.Disabled,
-                [ value "self" "label.account" Prominence.Primary (PresentedValue.Actor item) ],
+                [
+                    value "self" "label.accountName" Prominence.Primary (PresentedValue.Actor item)
+                ],
                 [],
                 []
             | RequesterState.SignInRequired -> RequesterKind.SignInRequired, [], [], []
@@ -252,11 +268,12 @@ module ContextScreen =
                     "label.accountState"
                     Prominence.Primary
                     (code RequesterKind.vocabulary state)
-                value
-                    "guidance"
-                    "label.account"
-                    Prominence.Secondary
-                    (PresentedValue.Message(RequesterGuidance.meaningId state))
+                if state <> RequesterKind.Active then
+                    value
+                        "guidance"
+                        "label.signInGuidance"
+                        Prominence.Secondary
+                        (PresentedValue.Message(RequesterGuidance.meaningId state))
             ]
             @ identity
 
@@ -323,6 +340,9 @@ module ContextScreen =
                 | _ -> ()
                 if not facts.IsEmpty then
                     entryRegion RegionRole.Facts None facts
+                match reply.Requester with
+                | RequesterState.Active item -> yield! roleSections item.Roles |> factRegions
+                | _ -> ()
                 if not details.IsEmpty then
                     entryRegion RegionRole.Details (Some "label.technicalDetails") details
             ]

@@ -18,6 +18,7 @@ export const canonicalPresented = (value: PresentedValue): string => {
     case "MESSAGE":
       return value.messageId;
     case "ABSENT":
+    case "ABSENT_BALANCE":
       return "null";
     default:
       return String(value.value);

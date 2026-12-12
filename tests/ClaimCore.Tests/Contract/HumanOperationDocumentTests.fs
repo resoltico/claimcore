@@ -238,6 +238,7 @@ let tests =
                         Subject =
                             ReceiptSubject.People
                                 {
+                                    Grants = []
                                     TargetActor = PeopleTargetDisclosure.Disclosed actor
                                     Act = (TaskId.ofLiteral "people.disable")
                                     Effects =
@@ -397,12 +398,17 @@ let mutationSummary =
             "The core leaves out facts this operation did not record"
 
         let full =
-            ViewText.renderDocument false (RenderingContext.forLanguage "en") document
+            OperationText.receiptLinesWithDetails
+                true
+                (RenderingContext.forLanguage "en")
+                false
+                document
             |> String.concat "\n"
 
-        Expect.isFalse
-            (full.Contains "Policy number:")
-            "The full receipt shows the same core-decided facts"
+        Expect.stringContains
+            full
+            "Policy number:"
+            "The full receipt includes the accepted case snapshot"
 
         Expect.equal
             (ReplyTextFormat.instantIn

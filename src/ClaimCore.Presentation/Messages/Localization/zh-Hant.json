@@ -2098,8 +2098,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "已添加帳戶及其角色。",
-    "source": "34e9d9f27a5d"
+    "text": "已新增帳戶。",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "這會一並添加帳戶、保存帳戶資料並記錄全部所選角色。",
@@ -5257,6 +5258,56 @@
   "task.people.recoverOwner.activity": {
     "text": "已恢復擁有者存取權限",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "帳戶名稱",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "登入指引",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "受理時的案件",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "沒有 {currency} 餘額",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "有 {count} 個欄位需要檢查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "有 {count} 個欄位需要檢查。",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "有 {count} 個欄位需要檢查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "有 {count} 個欄位需要檢查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "有 {count} 個欄位需要檢查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "有 {count} 個欄位需要檢查。",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }

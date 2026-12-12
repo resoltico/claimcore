@@ -159,8 +159,9 @@
     "machineMade": true
   },
   "cli.help.call": {
-    "text": "`call` nolasa vienu JSON pieprasījumu no standarta ievades; `batch` nolasa vienu pieprasījumu katrā rindā.\nJa izmaiņas pieprasījumam nav operācijas ID, CLI to izveido un izdrukā.\nPrecīzu formātu un ierobežojumus skatiet docs/integrating.md#cli-use.\nPieprasījuma rezultātu lasiet tā stdout kadrā, bet visas izpildes rezultātu nosakiet pēc batch izejas koda. Ievades beigās prioritāte ir neizlemtiem rezultātiem (4), tad kļūdām (3), atteikumiem (2) un panākumiem (0). Neapstiprināts ieraksts, atcelšana, ievade bez drošas kadra robežas vai izvades kļūme aptur batch. Mašīnlasāmas izvades kļūme dod kodu 3 vai 4, ja ieraksts nav apstiprināts.",
-    "source": "70af1d6e4e29"
+    "text": "`call` nolasa vienu JSON pieprasījumu no standarta ievades; `batch` nolasa vienu pieprasījumu katrā rindā.\nJa izmaiņas pieprasījumam nav operācijas ID, CLI to izveido un izdrukā.\nPrecīzu formātu un ierobežojumus skatiet {documentation}.\nPieprasījuma rezultātu lasiet tā stdout kadrā, bet visas izpildes rezultātu nosakiet pēc batch izejas koda. Ievades beigās prioritāte ir neizlemtiem rezultātiem (4), tad kļūdām (3), atteikumiem (2) un panākumiem (0). Neapstiprināts ieraksts, atcelšana, ievade bez drošas kadra robežas vai izvades kļūme aptur batch. Mašīnlasāmas izvades kļūme dod kodu 3 vai 4, ja ieraksts nav apstiprināts.",
+    "source": "22c4a2f45059",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "Komandām izmantojiet {command}.\nLietojiet --language un --display-locale pirms vai pēc komandas vārdiem. Pēc -- tie ir parasti argumenti.",
@@ -172,12 +173,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "Iestatījumi tiek saglabāti ~/.config/claimcore/profile.json. Vides mainīgie tos aizstāj.\nNoslēpumi netiek saglabāti; norādiet tos failā.\n`claimcore configure --show` rāda faktiskās vērtības un to avotus.\nSkatiet docs/integrating.md#cli-use.",
-    "source": "e26ea3ad2660"
+    "text": "Iestatījumi tiek saglabāti {profile}. Vides mainīgie tos aizstāj.\nNoslēpumi netiek saglabāti; norādiet tos failā.\n`claimcore configure --show` rāda faktiskās vērtības un to avotus.\nSkatiet {documentation}.",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "Saglabājiet publiskos savienojuma, valodas un attēlošanas lokalizācijas iestatījumus profilā.\nValoda nosaka tekstu; --display-locale nosaka datumu un skaitļu formātu. Prioritāte: parametrs, CLAIMCORE_DISPLAY_LOCALE, profils, valodas noklusējums.\nIzmantojiet `claimcore configure --show`, lai skatītu vērtības un to avotus.\nNoslēpumus norādiet failos; tie netiek saglabāti profilā.\nSkatiet docs/integrating.md#cli-use.",
-    "source": "2a54539e2577"
+    "text": "Saglabājiet publiskos savienojuma, valodas un attēlošanas lokalizācijas iestatījumus profilā.\nValoda nosaka tekstu; --display-locale nosaka datumu un skaitļu formātu. Prioritāte: parametrs, CLAIMCORE_DISPLAY_LOCALE, profils, valodas noklusējums.\nIzmantojiet `claimcore configure --show`, lai skatītu vērtības un to avotus.\nNoslēpumus norādiet failos; tie netiek saglabāti profilā.\nSkatiet {documentation}.",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "Ja piegāde nav apstiprināta, izejas kods 4 izdrukā precīzu pieprasījumu.\nPārbaudiet sākotnējo darbību ar `claimcore recovery list` un `claimcore recovery check`. Kad kopš izmaiņas sagatavošanas ir pagājis {window}, sekmīga pārbaude var galīgi apstiprināt, ka tās nav pašreizējā vēsturē.\nKamēr saglabāta tā pati vēsture, atkārtoti nosūtot tieši to pašu pieprasījumu, izmaiņu nevar reģistrēt divreiz. Pēc atjaunošanas pirms izmaiņas atkārtošanas lūdziet operatoram apstiprināt, ka atjaunotā vēsture aptver iepriekšējo iznākumu.",
@@ -196,10 +199,6 @@
     "text": "Izpētiet komandu saimes vai izvēlieties tēmu. Strukturētai palīdzībai izmantojiet --format json; procesa rezultātiem — help exit-codes.",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "ClaimCore strukturēts HTTPS klients. Palīdzība un izziņa darbojas bezsaistē; pieprasījumiem vajadzīga autentifikācija.\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "Lasot teksta un JSON lapas, piekļuve tiek pārbaudīta atkārtoti, tāpēc var būt jāsāk no pirmās lapas. Izmantojiet --consistent-snapshot, ja šī opcija ir pieejama, lai pieprasītu nemainīgu reģistra stāvokli.\nCSV pārbauda savu turpinājuma kursoru, un to nevar apvienot ar --consistent-snapshot. Ja ar --all --format csv tiek atteikta kāda nākamā lapa, stdout jau ierakstītie baiti paliek un komanda beidzas ar paziņojumu par nepabeigtu eksportu.",
     "source": "446bd2885523",
@@ -214,8 +213,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "Palaidiet komandas interaktīvi; izejiet ar `exit` vai EOF.\nPieteikšanās pilnvaras un komandu vēsture paliek atmiņā līdz iziešanai.\nCtrl-C atceļ pašreizējo komandu.\nPēdiņu un atkopšanas noteikumus skatiet docs/integrating.md#cli-use.",
-    "source": "019061e9599f"
+    "text": "Palaidiet komandas interaktīvi; izejiet ar `exit` vai EOF.\nPieteikšanās pilnvaras un komandu vēsture paliek atmiņā līdz iziešanai.\nCtrl-C atceļ pašreizējo komandu.\nPēdiņu un atkopšanas noteikumus skatiet {documentation}.",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "Parādīt klienta versiju.",
@@ -309,8 +309,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "Nezināma palīdzības tēma.",
-    "source": "8040ce20254b"
+    "text": "Nezināma palīdzības tēma {topic}.",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "Nederīga vērtība {value} opcijai {flag}; jābūt {allowed}.",
@@ -566,6 +567,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "Pieprasījums netika nosūtīts.",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "Komandas opcijas",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "Palīdzības tēmas",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "Nolasa pielikumu no šī faila.",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "Norādiet pārskatīšanā prasīto precīzo vērtību.",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "Saglabā lejupielādi šajā ceļā.",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "Iegūst visas vaicājuma lapas.",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "Pārskata izmaiņas un izpildes norādes.",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "Sagatavo pieprasījumu bezsaistē ar kopētām reģistra norādēm.",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "Piesaista komandu šim instalācijas ID.",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "Izmantojiet vērtību, ko rāda `{command}`.",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "nav pieejams",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "Nezināma shēma {schema}.",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "Izmantojiet --confirm {value}.",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

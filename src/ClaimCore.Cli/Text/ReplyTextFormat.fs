@@ -45,6 +45,15 @@ module internal ReplyTextFormat =
     let label (rendering: RenderingContext) key =
         MessageCatalogs.renderWithNumber (number rendering) rendering.Language key Map.empty
 
+    let sectionCount (rendering: RenderingContext) kind count =
+        let category = PluralCategory.select rendering.Language count
+        let key = ListCounts.sectionMessages[kind][category]
+
+        MessageCatalogs.render
+            rendering.Language
+            key
+            (Map.ofList [ "count", number rendering count ])
+
     let diagnostic (rendering: RenderingContext) code parameters =
         let arguments =
             parameters

@@ -38,11 +38,11 @@ The CLI performs the same admission in one request:
 ```sh
 claimcore people admit --principal-kind human --issuer https://identity.example/ \
   --subject PERSON-SUBJECT --confirm PERSON-SUBJECT --name "Alex Example" \
-  --grant '{"input:role":"CASE_HANDLER","input:scope":{"kind":"INSTALLATION"}}'
+  --grant '{"role":"case-handler","scope":"installation"}'
 ```
 
-Repeat `--grant` for each assignment. For a case grant, use an `"input:scope"` object with `"kind":"CASE"` and a
-`"target"` containing one tagged case selector. Choose each role and case
+Repeat `--grant` for each assignment. For a case grant, supply `"case"` with the case reference or
+`"caseId"` with the case UUID. Choose each role and case
 combination once. One admission can include up to 48 initial assignments.
 Use `claimcore help people admit` for the complete options.
 The CLI profile can supply the issuer when you omit it.

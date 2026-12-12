@@ -67,7 +67,7 @@ let private qualify directory =
             "Human failure does not fabricate machine output"
 
         let text = Encoding.UTF8.GetString failed.StandardError
-        Expect.stringContains text "Nezināma komanda" "Independent Latvian failure expectation"
+        Expect.stringContains text "Nezināma shēma" "Independent Latvian failure expectation"
 
         Expect.stringContains
             text
@@ -106,7 +106,7 @@ let private qualify directory =
 
     Expect.stringContains
         (Encoding.UTF8.GetString explicit.StandardError)
-        "Nezināma komanda"
+        "Nezināma shēma"
         "The lookup failure uses the explicit rendering language"
 
     let schema =

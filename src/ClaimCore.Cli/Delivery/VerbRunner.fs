@@ -570,8 +570,18 @@ module internal VerbRunner =
                 && (CliConfirmation.needsReferencePreview prepared.Invocation
                     || CliConfirmation.needsAttachmentAcknowledgement prepared.Invocation)
                 ->
+                let expected =
+                    if CliConfirmation.needsAttachmentAcknowledgement prepared.Invocation then
+                        "yes"
+                    else
+                        CommandGrammar.caseReferenceOperand
+
                 return
-                    confirmationUsage io prepared arguments (UsageError.MissingOption "--confirm")
+                    confirmationUsage
+                        io
+                        prepared
+                        arguments
+                        (UsageError.ConfirmationRequired expected)
             | Ok(prepared, None) when
                 CliConfirmation.needsAttachmentAcknowledgement prepared.Invocation
                 ->
@@ -590,7 +600,7 @@ module internal VerbRunner =
                         | Some supplied when supplied <> reference ->
                             Some(UsageError.InvalidChoice("--confirm", supplied, [ reference ]))
                         | None when not io.Review.IsInteractive ->
-                            Some(UsageError.MissingOption "--confirm")
+                            Some(UsageError.ConfirmationRequired reference)
                         | _ -> None
 
                     match issue with

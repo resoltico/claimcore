@@ -509,7 +509,7 @@ let regionCounts =
                              | PresentedValue.Count _ -> true
                              | _ -> false))
                         "The count appears once at the region")
-            testCase "payment receipts keep their single count entry" (fun () ->
+            testCase "payment receipts omit a bare payment count" (fun () ->
                 let page = data Api.casePayments
                 let position = CaseState.fields page.State |> Option.get
 
@@ -520,8 +520,8 @@ let regionCounts =
                     (entries
                      |> List.filter (fun entry -> entry.Key = "paymentCount")
                      |> List.map _.Value)
-                    [ PresentedValue.Count 0L ]
-                    "The receipt does not declare a region count")
+                    []
+                    "The receipt reports the accepted payment effect")
             testCase "screen construction rejects a counted region with a count entry" (fun () ->
                 let region =
                     {
@@ -777,7 +777,7 @@ let tests =
                 Expect.isFalse (output.Contains "Case status:") "No case status survives erasure")
             matches "paged notes" [ RegionRole.Identity; RegionRole.Notes ] (fun () ->
                 data Api.caseNotes |> NotesScreen.page)
-            matches "assignee choices" [ RegionRole.Results; RegionRole.Details ] (fun () ->
+            matches "assignee choices" [ RegionRole.Results ] (fun () ->
                 data Api.caseAssignees |> AssigneesScreen.view)
             testCase
                 "undecided payment page supplies financial count and absent totals without a meter"

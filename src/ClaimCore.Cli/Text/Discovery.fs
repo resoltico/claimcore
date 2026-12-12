@@ -37,7 +37,7 @@ module Discovery =
         |> Option.map TaskChoiceId.tokens
         |> Option.defaultValue []
 
-    let private partyExample (collection: CommandCollection) =
+    let private rowExample (collection: CommandCollection) =
         let examples =
             collection.RowConstraints
             |> List.choose (function
@@ -49,13 +49,14 @@ module Discovery =
             CommandGrammar.needsValue value || Set.contains value.Input examples)
         |> List.map (fun memberInput ->
             let value =
-                match choices memberInput.Input, memberInput.Atom with
-                | choice :: _, _ -> JsonValue.String choice
-                | [], TaskAtom.Text -> JsonValue.String "Example"
-                | [], TaskAtom.Integer -> JsonValue.Integer 1L
-                | [], TaskAtom.Boolean -> JsonValue.Boolean true
+                match memberInput.Input, choices memberInput.Input, memberInput.Atom with
+                | TaskInputId.Scope, _, _ -> JsonValue.String "installation"
+                | _, choice :: _, _ -> JsonValue.String(CommandGrammar.kebab choice)
+                | _, [], TaskAtom.Text -> JsonValue.String "Example"
+                | _, [], TaskAtom.Integer -> JsonValue.Integer 1L
+                | _, [], TaskAtom.Boolean -> JsonValue.Boolean true
 
-            TaskInputId.token memberInput.Input, value)
+            CommandGrammar.collectionMemberName collection memberInput.Input, value)
         |> JsonValue.Object
         |> WireWriter.bytes
         |> Encoding.UTF8.GetString
@@ -66,7 +67,7 @@ module Discovery =
             let code, parameters = DiagnosticCodecs.describeViolation missing
             ReplyTextFormat.diagnostic rendering code parameters
 
-    let private rowConstraintJson =
+    let private rowConstraintJson collection =
         function
         | TaskRowConstraint.AtLeastOne(members, missing) ->
             let code, _ = DiagnosticCodecs.describeViolation missing
@@ -75,9 +76,44 @@ module Discovery =
                 [
                     "kind", JsonValue.String "AT_LEAST_ONE"
                     "members",
-                    JsonValue.Array(members |> List.map (TaskInputId.token >> JsonValue.String))
+                    JsonValue.Array(
+                        members
+                        |> List.map (
+                            CommandGrammar.collectionMemberName collection >> JsonValue.String
+                        )
+                    )
                     "messageId", JsonValue.String(DiagnosticCode.key code)
                 ]
+
+    let private identifierListing =
+        function
+        | TaskInputId.Target InputTarget.AttachmentId ->
+            Some("field.attachmentId.label", CommandGrammar.commandText "case.attachments")
+        | TaskInputId.Target(InputTarget.PartyId | InputTarget.PaymentPayee) ->
+            Some("field.partyId.label", CommandGrammar.commandText "case.parties")
+        | TaskInputId.Target InputTarget.PaymentId ->
+            Some("field.paymentId.label", CommandGrammar.commandText "case.payments")
+        | TaskInputId.Target InputTarget.NoteId ->
+            Some("field.noteId.label", CommandGrammar.commandText "case.notes")
+        | TaskInputId.Target InputTarget.LinkId ->
+            Some("field.linkId.label", CommandGrammar.commandText "case.get" + " --format json")
+        | TaskInputId.CaseId
+        | TaskInputId.DisclosureCaseId ->
+            Some("input.caseId.label", CommandGrammar.commandText "case.list" + " --format json")
+        | TaskInputId.Target(InputTarget.Field BusinessField.ResponsibleActor) ->
+            Some("input.actorId.label", CommandGrammar.commandText "case.assignees")
+        | TaskInputId.ActorId ->
+            Some("input.actorId.label", CommandGrammar.commandText "people.list")
+        | _ -> None
+
+    let private publishedCodes =
+        function
+        | TaskInputId.Target(InputTarget.Field field) ->
+            match (BusinessField.describe field).Kind with
+            | FieldValueKind.Country -> CodeVocabularies.countries
+            | FieldValueKind.Currency -> CodeVocabularies.currencies
+            | _ -> []
+        | _ -> []
 
     let private operationText (rendering: RenderingContext) operations =
         operations
@@ -126,10 +162,16 @@ module Discovery =
 
                // The dry-run form is shown only where its requirements differ, and says so.
                if (TaskRouting.act operation).IsSome && draft <> execution then
+                   let prefix = String.concat " " (CommandGrammar.words operation)
+
                    [
                        MessageCatalogs.renderCli
                            rendering.Language
-                           (CliMessage.DryRunUsage(CliIdentity.programName + " " + draft))
+                           (CliMessage.DryRunUsage(
+                               CliIdentity.programName
+                               + " "
+                               + draft.Insert(prefix.Length, " --dry-run")
+                           ))
                    ]
                else
                    [])
@@ -169,15 +211,35 @@ module Discovery =
                                (CliMessage.DefaultValue displayed))
                        |> Option.defaultValue ""
 
+                   let inputLabel, guidanceText =
+                       match identifierListing input.Name with
+                       | Some(labelId, listingCommand) ->
+                           (if labelId = input.LabelId then
+                                message labelId
+                            else
+                                message input.LabelId + " (" + message labelId + ")"),
+                           MessageCatalogs.renderCli
+                               rendering.Language
+                               (CliMessage.IdFromCommand listingCommand)
+                       | None ->
+                           message input.LabelId,
+                           MessageCatalogs.render rendering.Language guidance.Key arguments
+
+                   let codes =
+                       match publishedCodes input.Name with
+                       | [] -> ""
+                       | values -> " [" + String.concat " " values + "]"
+
                    (if input.Argument = CommandArgument.Operand then
                         CommandGrammar.operandName input.Name
                     else
                         "--" + CommandGrammar.kebab (CommandGrammar.inputName input.Name))
                    + " — "
-                   + message input.LabelId
+                   + inputLabel
                    + ". "
-                   + MessageCatalogs.render rendering.Language guidance.Key arguments
+                   + guidanceText
                    + allowed
+                   + codes
                    + defaultValue
                    + pairGuidance input))
             @ (CommandGrammar.collections operation
@@ -206,36 +268,37 @@ module Discovery =
                    + "–"
                    + ReplyTextFormat.number rendering (int64 binding.MaximumItems)
                    + "]"
-                   + (if definition.Collection <> TaskCollectionId.Parties then
-                          ""
-                      else
-                          let members =
-                              definition.Members
-                              |> List.map (fun item ->
-                                  let token = TaskInputId.token item.Input
+                   + (let members =
+                       definition.Members
+                       |> List.map (fun item ->
+                           let token = CommandGrammar.collectionMemberName definition item.Input
 
-                                  let choices =
-                                      match choices item.Input with
-                                      | [] -> ""
-                                      | values -> " " + String.concat "|" values
+                           let choices =
+                               match choices item.Input with
+                               | [] -> ""
+                               | values ->
+                                   " "
+                                   + (values
+                                      |> List.map CommandGrammar.kebab
+                                      |> String.concat "|")
 
-                                  let field = token + choices
+                           let field = token + choices
 
-                                  if CommandGrammar.needsValue item then
-                                      field
-                                  else
-                                      "[" + field + "]")
+                           if CommandGrammar.needsValue item then
+                               field
+                           else
+                               "[" + field + "]")
 
-                          "\n  "
-                          + String.concat "\n  " members
-                          + (definition.RowConstraints
-                             |> List.map (fun constraint' ->
-                                 "\n  " + rowConstraintText rendering constraint')
-                             |> String.concat "")
-                          + "\n  "
-                          + CommandGrammar.collectionFlag definition
-                          + " "
-                          + CommandGrammar.quoteArgument (partyExample definition))))
+                      "\n  "
+                      + String.concat "\n  " members
+                      + (definition.RowConstraints
+                         |> List.map (fun constraint' ->
+                             "\n  " + rowConstraintText rendering constraint')
+                         |> String.concat "")
+                      + "\n  "
+                      + CommandGrammar.collectionFlag definition
+                      + " "
+                      + CommandGrammar.quoteArgument (rowExample definition))))
             |> String.concat "\n")
         |> String.concat "\n\n"
         |> fun text -> Encoding.UTF8.GetBytes(text + "\n")
@@ -253,18 +316,24 @@ module Discovery =
         | Some operation ->
             Some(operationText rendering [ operation ])
             |> Option.map (fun bytes ->
-                let globals =
-                    CommandGrammar.globalOptions operation
-                    |> List.map (fun (flag, value) ->
-                        flag + (if value = "" then "" else " " + value))
-                    |> List.distinct
+                let options =
+                    CommandGrammar.commandOptions operation
+                    |> List.map (fun (flag, value, description) ->
+                        flag
+                        + (if value = "" then "" else " " + value)
+                        + " — "
+                        + MessageCatalogs.renderCli rendering.Language description)
 
                 Encoding.UTF8.GetString bytes
                 + "\n"
-                + MessageCatalogs.renderCli rendering.Language CliMessage.GlobalOptions
-                + "\n  "
-                + String.concat "\n  " globals
-                + "\n"
+                + (if options.IsEmpty then
+                       ""
+                   else
+                       MessageCatalogs.renderCli rendering.Language CliMessage.CommandOptions
+                       + "\n  "
+                       + String.concat "\n  " options
+                       + "\n\n")
+                + MessageCatalogs.globalOptionsText rendering.Language operation
                 + (if CommandGrammar.formats operation |> List.contains "csv" then
                        "\n"
                        + MessageCatalogs.renderCli rendering.Language CliMessage.LiveTraversalHelp
@@ -285,12 +354,12 @@ module Discovery =
             |> fun text -> Some(text + "\n")
 
     let helpJson (rendering: RenderingContext) topic text (operations: string list) =
-        let input required (value: TaskInputDeclaration) =
-            let choices = choices value.Input
+        let input required name choiceToken (value: TaskInputDeclaration) =
+            let choices = choices value.Input |> List.map choiceToken
 
             JsonValue.Object
                 [
-                    "id", JsonValue.String(TaskInputId.token value.Input)
+                    "id", JsonValue.String(name value.Input)
                     "labelId",
                     JsonValue.String(TaskInputPresentation.messageKey value.Input "label")
                     "mode", JsonValue.String(TaskInputMode.token value.Mode)
@@ -323,12 +392,15 @@ module Discovery =
                             "members",
                             item.Members
                             |> List.map (fun value ->
-                                input (CommandGrammar.needsValue value) value)
+                                input
+                                    (CommandGrammar.needsValue value)
+                                    (CommandGrammar.collectionMemberName item)
+                                    CommandGrammar.kebab
+                                    value)
                             |> JsonValue.Array
                             "rowConstraints",
-                            JsonValue.Array(List.map rowConstraintJson item.RowConstraints)
-                            if item.Collection = TaskCollectionId.Parties then
-                                "example", JsonValue.String(partyExample item)
+                            JsonValue.Array(List.map (rowConstraintJson item) item.RowConstraints)
+                            "example", JsonValue.String(rowExample item)
                         ])
 
             JsonValue.Object
@@ -345,6 +417,8 @@ module Discovery =
                             |> List.map (fun value ->
                                 input
                                     (Map.tryFind value.Input required |> Option.defaultValue false)
+                                    TaskInputId.token
+                                    id
                                     value)
                             |> JsonValue.Array
                             "collections", JsonValue.Array collections

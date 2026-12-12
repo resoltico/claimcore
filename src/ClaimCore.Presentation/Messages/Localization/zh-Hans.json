@@ -2091,8 +2091,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "已添加账户及其角色。",
-    "source": "34e9d9f27a5d"
+    "text": "已添加账户。",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "这会一并添加账户、保存账户资料并记录全部所选角色。",
@@ -5242,6 +5243,56 @@
   "task.people.recoverOwner.activity": {
     "text": "已恢复所有者访问权限",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "账户名称",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "登录指引",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "受理时的案件",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "没有 {currency} 余额",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "有 {count} 个字段需要检查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "有 {count} 个字段需要检查。",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "有 {count} 个字段需要检查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "有 {count} 个字段需要检查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "有 {count} 个字段需要检查。",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "有 {count} 个字段需要检查。",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }

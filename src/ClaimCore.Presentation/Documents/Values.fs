@@ -34,9 +34,11 @@ type PresentedValue =
     | Reference of CaseReference
     | Identifier of string
     | Absent of reasonId: string
+    | AbsentBalance of Currency
 
 [<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module PresentedValue =
+    let absentBalanceMessageId = "label.noBalanceIn"
     // Names may contain commas ("O'Connor & Sons, Ltd."), so a locale list pattern such as
     // ", " or "、" would be ambiguous. The semicolon keeps grouped names distinct in every language.
     [<Literal>]
@@ -321,6 +323,7 @@ type RegionRole =
     | Account
     | Access
     | Details
+    | ReceiptSnapshot
 
 module RegionRole =
     let vocabulary =

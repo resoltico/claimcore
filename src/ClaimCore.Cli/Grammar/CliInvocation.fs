@@ -154,6 +154,8 @@ module CliInvocations =
             match operands with
             | [] -> help "overview" language json
             | [ topic ] when CliTopic.parse topic |> Option.isSome -> help topic language json
+            | [ topic ] when not (List.contains topic CommandGrammar.families) ->
+                Error(UsageError.UnknownTopic topic)
             | words -> commandHelp words language json)
 
     let private schemaSelector operands =
@@ -164,8 +166,8 @@ module CliInvocations =
             match Api.tryFind name, direction with
             | Some endpoint, "request" -> Ok(CliSchema.Request(Api.id endpoint))
             | Some endpoint, "response" -> Ok(CliSchema.Response(Api.id endpoint))
-            | _ -> Error(UsageError.UnknownCommand(String.concat " " operands, []))
-        | _ -> Error(UsageError.UnknownCommand(String.concat " " operands, []))
+            | _ -> Error(UsageError.UnknownSchema(String.concat " " operands))
+        | _ -> Error(UsageError.UnknownSchema(String.concat " " operands))
 
     let private unexpectedArgument (argument: string) =
         if argument.StartsWith("-", System.StringComparison.Ordinal) then
@@ -242,7 +244,7 @@ module CliInvocations =
             |> Option.map (fun operation ->
                 (CommandGrammar.optionGrammar operation).Switches
                 @ CommandGrammar.textSourceSwitches operation)
-            |> Option.defaultValue CommandGrammar.globalSwitches
+            |> Option.defaultValue CommandGrammar.specialSwitches
 
         let helpRequested =
             VerbOptions.beforeTerminator arguments

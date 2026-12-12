@@ -97,6 +97,7 @@ let internal people =
         Subject =
             ReceiptSubject.People
                 {
+                    Grants = []
                     TargetActor = PeopleTargetDisclosure.Withheld(CaseFixtures.actorId id)
                     Act = (TaskId.ofLiteral "people.register")
                     Effects = effects

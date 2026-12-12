@@ -280,6 +280,21 @@ module CommandGrammar =
 
     let collectionPlaceholder (_: CommandCollection) = "JSON"
 
+    let collectionMemberName (collection: CommandCollection) input =
+        let key = TaskInputId.key input
+
+        if
+            collection.Collection = TaskCollectionId.Parties
+            && key.Length > "party".Length
+            && key.StartsWith("party", System.StringComparison.Ordinal)
+        then
+            let memberName = key.Substring("party".Length)
+            memberName[..0].ToLowerInvariant() + memberName[1..]
+        elif input = SubmissionDeclarations.caseReferenceInput then
+            "case"
+        else
+            key
+
     let families = operations |> List.map (words >> List.head) |> List.distinct
 
     let supportsAll operation =
@@ -306,39 +321,49 @@ module CommandGrammar =
             yield!
                 renderingOptions
                 |> List.map (fun (name, choices) -> name, String.concat "|" choices)
-            if binary then
-                "--output", "PATH"
-            else
+            if not binary then
                 "--dry-run", ""
                 "--details", ""
                 "--actions", ""
-
-                if terminatesSessions operation then
-                    "--installation-id", "UUID"
-
-                if TaskRouting.requiresExactConfirmation operation then
-                    "--confirm", "TARGET"
-
-                if attachmentTransfer operation then
-                    "--confirm", "yes"
-
-                if uploadsFile operation then
-                    "--file", "PATH"
-
-                if (TaskRouting.act operation).IsSome then
-                    "--preview", ""
-
-                if supportsAll operation then
-                    "--all", ""
         ]
 
-    let globalFlags =
-        operations |> List.collect (globalOptions >> List.map fst) |> List.distinct
+    let commandOptions operation =
+        let binary = List.contains operation binaryOperations
 
-    let globalSwitches =
-        operations
+        [
+            if binary then
+                "--output", "PATH", CliMessage.OutputOption
+            else
+                if terminatesSessions operation then
+                    "--installation-id", "UUID", CliMessage.InstallationIdOption
+
+                if TaskRouting.requiresExactConfirmation operation then
+                    "--confirm", "TARGET", CliMessage.ConfirmOption
+
+                if attachmentTransfer operation then
+                    "--confirm", "yes", CliMessage.ConfirmOption
+
+                if uploadsFile operation then
+                    "--file", "PATH", CliMessage.FileOption
+
+                if (TaskRouting.act operation).IsSome then
+                    "--preview", "", CliMessage.PreviewOption
+
+                if supportsAll operation then
+                    "--all", "", CliMessage.AllOption
+        ]
+
+    let private availableSpecialOptions operation =
+        globalOptions operation
+        @ (commandOptions operation |> List.map (fun (flag, value, _) -> flag, value))
+
+    let specialFlags =
+        verbs |> List.collect (availableSpecialOptions >> List.map fst) |> List.distinct
+
+    let specialSwitches =
+        verbs
         |> List.collect (
-            globalOptions
+            availableSpecialOptions
             >> List.choose (fun (flag, value) -> if value = "" then Some flag else None)
         )
         |> List.distinct
@@ -394,9 +419,9 @@ module CommandGrammar =
             (named |> List.map (fun input -> flag input.Name)) @ clears @ rows @ scopeSwitch
 
         {
-            Known = globalFlags @ flags
-            Available = (globalOptions operation |> List.map fst) @ flags
-            Switches = globalSwitches @ clears @ scopeSwitch
+            Known = specialFlags @ flags
+            Available = (availableSpecialOptions operation |> List.map fst) @ flags
+            Switches = specialSwitches @ clears @ scopeSwitch
             Repeated =
                 (named
                  |> List.choose (fun input ->
@@ -491,9 +516,9 @@ module CommandGrammar =
                 else
                     None)
 
-        let globals =
-            globalOptions operation
-            |> List.map (fun (flag, value) ->
+        let options =
+            commandOptions operation
+            |> List.map (fun (flag, value, _) ->
                 let text = flag + (if value = "" then "" else " " + value)
 
                 if
@@ -544,7 +569,7 @@ module CommandGrammar =
              @ repeated
              @ textSources
              @ clears
-             @ globals
+             @ options
              @ operands)
 
     let synopsis operation = synopsisForDraft false operation

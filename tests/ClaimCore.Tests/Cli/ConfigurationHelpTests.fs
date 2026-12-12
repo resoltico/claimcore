@@ -148,7 +148,7 @@ let private configureLines () =
         Expect.isGreaterThan firstCommand 0 "The configure synopsis follows its explanatory body"
         let body = rendered[.. firstCommand - 1]
         let lines = body.Split('\n')
-        Expect.hasLength lines 6 "The common heading and five authored body lines"
+        Expect.hasLength lines 5 "The topic contains five authored body lines"
 
         Expect.isTrue
             (lines |> Array.forall (String.IsNullOrWhiteSpace >> not))
@@ -221,10 +221,7 @@ let private nativeAcquisition () =
             UsageError.InvalidCollection("--party", CollectionProblem.MalformedJson),
             "INVALID_COLLECTION"
             opening
-            @ [
-                "--party"
-                "{\"input:partyName\":\"" + privateValue + "\",\"input:partyName\":\"Again\"}"
-            ],
+            @ [ "--party"; "{\"name\":\"" + privateValue + "\",\"name\":\"Again\"}" ],
             UsageError.InvalidCollection("--party", CollectionProblem.DuplicateMember),
             "INVALID_COLLECTION"
             opening @ [ "--party"; "[]" ],
@@ -233,7 +230,7 @@ let private nativeAcquisition () =
             opening @ [ "--party"; "{\"private\":\"" + privateValue + "\"}" ],
             UsageError.InvalidCollection("--party", CollectionProblem.UnknownMember),
             "INVALID_COLLECTION"
-            opening @ [ "--party"; """{"input:partyRole":true}""" ],
+            opening @ [ "--party"; """{"role":true}""" ],
             UsageError.InvalidCollection("--party", CollectionProblem.InvalidMember),
             "INVALID_COLLECTION"
             opening @ (List.replicate 21 [ "--party"; "{}" ] |> List.concat),
@@ -296,23 +293,19 @@ let private authoredHelp () =
         (members
          |> List.map (fun row ->
              row.GetProperty("id").GetString(), row.GetProperty("required").GetBoolean()))
-        [
-            "input:partyRole", true
-            "input:partyName", false
-            "input:partyDetails", false
-        ]
+        [ "role", true; "name", false; "details", false ]
         "Party help supplies the actual row grammar"
 
     Expect.equal
         (members.Head.GetProperty("choices").EnumerateArray()
          |> Seq.map _.GetString()
          |> Set.ofSeq)
-        (set [ "CLAIMANT"; "INSURER"; "REPRESENTATIVE"; "OTHER" ])
+        (set [ "claimant"; "insurer"; "representative"; "other" ])
         "Choices are exact JSON tokens"
 
     let helpText = help.RootElement.GetProperty("text").GetString() |> nonNull
 
-    for token in [ "input:partyRole"; "[input:partyName]"; "[input:partyDetails]"; "CLAIMANT" ] do
+    for token in [ "role"; "[name]"; "[details]"; "claimant" ] do
         Expect.stringContains helpText token "Text help exposes the same grammar"
 
     let required = rows.GetProperty("rowConstraints").EnumerateArray() |> Seq.toList
@@ -328,7 +321,7 @@ let private authoredHelp () =
         (constraint'.GetProperty("members").EnumerateArray()
          |> Seq.map _.GetString()
          |> Seq.toList)
-        [ "input:partyName"; "input:partyDetails" ]
+        [ "name"; "details" ]
         "Either individually optional member satisfies the joint requirement"
 
     Expect.equal

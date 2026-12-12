@@ -26,10 +26,7 @@ module internal ViewText =
         let label = ReplyTextFormat.label rendering
         let format = MessageCatalogs.render rendering.Language
 
-        let countText kind count =
-            let category = PluralCategory.select rendering.Language count
-            let key = ListCounts.sectionMessages[kind][category]
-            format key (Map.ofList [ "count", ReplyTextFormat.number rendering count ])
+        let countText = ReplyTextFormat.sectionCount rendering
 
         let groupHeading (group: RegionRowGroup) =
             let count = countText group.CountKind group.Count

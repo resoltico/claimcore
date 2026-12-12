@@ -132,8 +132,9 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` lee una solicitud JSON desde stdin; `batch` lee una solicitud por línea.\nSi una solicitud de cambio no tiene ID de operación, la CLI lo crea y lo imprime.\nConsulta el formato y los límites en docs/integrating.md#cli-use.\nConsulte el resultado de cada solicitud en su trama de stdout y el de toda la ejecución en el código de salida de batch. Al final de la entrada prevalecen los resultados pendientes (4), después los fallos (3), los rechazos (2) y el éxito (0). Una escritura sin confirmar, la cancelación, una trama sin un límite seguro o un fallo de salida detienen el lote. Un fallo de salida legible por máquina devuelve 3, o 4 si hay una escritura sin confirmar.",
-    "source": "70af1d6e4e29"
+    "text": "`call` lee una solicitud JSON desde stdin; `batch` lee una solicitud por línea.\nSi una solicitud de cambio no tiene ID de operación, la CLI lo crea y lo imprime.\nConsulta el formato y los límites en {documentation}.\nConsulte el resultado de cada solicitud en su trama de stdout y el de toda la ejecución en el código de salida de batch. Al final de la entrada prevalecen los resultados pendientes (4), después los fallos (3), los rechazos (2) y el éxito (0). Una escritura sin confirmar, la cancelación, una trama sin un límite seguro o un fallo de salida detienen el lote. Un fallo de salida legible por máquina devuelve 3, o 4 si hay una escritura sin confirmar.",
+    "source": "22c4a2f45059",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "Ejecuta {command} para consultar los comandos.\nColoque --language y --display-locale antes o después de las palabras del comando. Tras -- se tratan como argumentos ordinarios.",
@@ -145,12 +146,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "Los ajustes se guardan en ~/.config/claimcore/profile.json. Las variables de entorno tienen prioridad.\nLos secretos nunca se guardan; proporciónalos mediante un archivo.\n`claimcore configure --show` muestra los valores efectivos y sus fuentes.\nConsulta docs/integrating.md#cli-use.",
-    "source": "e26ea3ad2660"
+    "text": "Los ajustes se guardan en {profile}. Las variables de entorno tienen prioridad.\nLos secretos nunca se guardan; proporciónalos mediante un archivo.\n`claimcore configure --show` muestra los valores efectivos y sus fuentes.\nConsulta {documentation}.",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "Guarde la conexión pública, el idioma y la configuración regional de visualización en el perfil.\nEl idioma determina el texto; --display-locale determina fechas y números. Prioridad: opción, CLAIMCORE_DISPLAY_LOCALE, perfil y valor predeterminado del idioma.\nUse `claimcore configure --show` para ver valores y fuentes.\nProporcione secretos mediante archivos; nunca se guardan en el perfil.\nConsulte docs/integrating.md#cli-use.",
-    "source": "2a54539e2577"
+    "text": "Guarde la conexión pública, el idioma y la configuración regional de visualización en el perfil.\nEl idioma determina el texto; --display-locale determina fechas y números. Prioridad: opción, CLAIMCORE_DISPLAY_LOCALE, perfil y valor predeterminado del idioma.\nUse `claimcore configure --show` para ver valores y fuentes.\nProporcione secretos mediante archivos; nunca se guardan en el perfil.\nConsulte {documentation}.",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "Si la entrega no se confirma, el código de salida 4 imprime la solicitud exacta.\nUsa `claimcore recovery list` y `claimcore recovery check` para consultar la operación original. Una vez transcurrido {window} desde que se preparó el cambio, una comprobación satisfactoria puede confirmar de forma definitiva que no consta en el historial actual.\nMientras se conserve el mismo historial, reenviar la misma solicitud no puede registrar el cambio dos veces. Después de una restauración, pide al operador que confirme que el historial restaurado abarca el resultado anterior antes de repetir el cambio.",
@@ -169,10 +172,6 @@
     "text": "Explore las familias de comandos o elija un tema. Use --format json para obtener ayuda estructurada o help exit-codes para los resultados del proceso.",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "Cliente HTTPS estructurado de ClaimCore. La ayuda y la exploración funcionan sin conexión; call y batch requieren autenticación.\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "Al leer páginas de texto o JSON se vuelve a comprobar el acceso y puede ser necesario empezar desde la primera página. Usa --consistent-snapshot, cuando esté disponible, para exigir el mismo estado del registro.\nCSV verifica su propio cursor de continuación y no admite --consistent-snapshot. Con --all --format csv, si se rechaza una página posterior, se conservan los bytes ya escritos en stdout y el comando termina con un aviso de exportación incompleta.",
     "source": "446bd2885523",
@@ -187,8 +186,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "Ejecuta comandos de forma interactiva; usa `exit` o EOF para salir.\nLos tokens de acceso y el historial permanecen en memoria hasta salir.\nCtrl-C cancela el comando actual.\nConsulta las reglas de comillas y recuperación en docs/integrating.md#cli-use.",
-    "source": "019061e9599f"
+    "text": "Ejecuta comandos de forma interactiva; usa `exit` o EOF para salir.\nLos tokens de acceso y el historial permanecen en memoria hasta salir.\nCtrl-C cancela el comando actual.\nConsulta las reglas de comillas y recuperación en {documentation}.",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "Mostrar la versión del cliente.",
@@ -282,8 +282,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "Tema de ayuda desconocido.",
-    "source": "8040ce20254b"
+    "text": "Tema de ayuda desconocido {topic}.",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "Valor {value} no válido para {flag}; se esperaba {allowed}.",
@@ -566,6 +567,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "La solicitud no se envió.",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "Opciones del comando",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "Temas de ayuda",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "Lee el archivo adjunto desde este archivo.",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "Indica el valor exacto que muestra la vista previa.",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "Guarda la descarga en esta ruta.",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "Recorre todas las páginas de la consulta.",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "Revisa el cambio y sus indicaciones operativas.",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "Prepara la solicitud sin conexión con los datos copiados del registro.",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "Vincula el comando con este ID de instalación.",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "Tal como aparece en `{command}`.",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "no disponible",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "Esquema desconocido {schema}.",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "Usa --confirm {value}.",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

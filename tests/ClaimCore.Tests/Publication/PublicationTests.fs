@@ -217,7 +217,7 @@ let private nativePublication () =
 
             Expect.stringContains
                 (Encoding.UTF8.GetString literal.StandardError)
-                ("Invalid value " + alias + " for --case-reference.")
+                ("Invalid value " + alias + " for CASE-REFERENCE.")
                 "The published terminator preserves the literal for reference validation"
 
         use selected =

@@ -88,7 +88,10 @@ module UsageText =
                 "label.attachmentFileTooLarge"
                 (Map.ofList [ "maximumBytes", number (int64 maximum); "actualBytes", number actual ])
 
-        | UsageError.UnknownTopic _ -> message language CliMessage.UnknownHelpTopic
+        | UsageError.UnknownTopic topic -> message language (CliMessage.UnknownHelpTopic topic)
+        | UsageError.UnknownSchema schema -> message language (CliMessage.UnknownSchema schema)
+        | UsageError.ConfirmationRequired value ->
+            message language (CliMessage.ConfirmationRequired value)
 
     let render language arguments errors =
         let matched =

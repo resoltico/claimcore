@@ -218,9 +218,14 @@ module internal TaskArguments =
                         problems.Add(UsageError.MissingOption name)
 
                     let parseRow (value: string) =
+                        let grantRow =
+                            collection.Members
+                            |> List.exists (fun input -> input.Input = TaskInputId.Scope)
+
                         let fields =
                             collection.Members
-                            |> List.map (fun input -> TaskInputId.token input.Input, input)
+                            |> List.map (fun input ->
+                                CommandGrammar.collectionMemberName collection input.Input, input)
                             |> Map.ofList
 
                         let denied reason =
@@ -239,41 +244,62 @@ module internal TaskArguments =
                                 denied CollectionProblem.DuplicateMember
                             | JsonFailureReason.TooLarge -> denied CollectionProblem.TooLarge
                             | JsonFailureReason.Schema -> denied CollectionProblem.InvalidMember
-                        | Ok(JsonValue.Object _ as row) when
-                            collection.Collection = TaskCollectionId.PeopleGrants
-                            ->
-                            OperationSubmissionCodecs.readGrantRow collection.Members row
-                            |> Result.defaultWith (fun _ -> denied CollectionProblem.InvalidMember)
                         | Ok(JsonValue.Object values) ->
                             if values |> List.exists (fst >> fields.ContainsKey >> not) then
                                 denied CollectionProblem.UnknownMember
                             else
+                                let grant target =
+                                    Some(TaskInputId.Scope, SubmissionValue.GrantScope target)
+
                                 let admit (key, atom) =
                                     let field = fields[key]
 
-                                    match atom, field.Atom, field.Clearable with
-                                    | JsonValue.String text, TaskAtom.Text, _ ->
+                                    match field.Input, atom, field.Atom, field.Clearable with
+                                    | TaskInputId.Scope, JsonValue.String "installation", _, _ ->
+                                        grant AuthoredGrantScope.Installation
+                                    | TaskInputId.Scope, _, _, _ -> None
+                                    | input, JsonValue.String text, _, _ when
+                                        input = SubmissionDeclarations.caseReferenceInput
+                                        && grantRow
+                                        ->
+                                        grant (
+                                            AuthoredGrantScope.Case(CaseSelector.Reference text)
+                                        )
+                                    | TaskInputId.CaseId, JsonValue.String text, _, _ when grantRow ->
+                                        match Guid.TryParseExact(text, "D") with
+                                        | true, id ->
+                                            CaseId.create id
+                                            |> Option.bind (
+                                                CaseSelector.Id >> AuthoredGrantScope.Case >> grant
+                                            )
+                                        | _ -> None
+                                    | _, JsonValue.String text, TaskAtom.Text, _ ->
                                         let choices =
                                             TaskChoiceId.ofInput field.Input
                                             |> Option.map TaskChoiceId.tokens
                                             |> Option.defaultValue []
 
-                                        if choices.IsEmpty || List.contains text choices then
+                                        if choices.IsEmpty then
                                             Some(field.Input, SubmissionValue.Text text)
                                         else
-                                            None
-                                    | JsonValue.Boolean flag, TaskAtom.Boolean, _ ->
+                                            choices
+                                            |> List.tryFind (fun choice ->
+                                                CommandGrammar.kebab choice = text)
+                                            |> Option.map (fun choice ->
+                                                field.Input, SubmissionValue.Text choice)
+                                    | _, JsonValue.Boolean flag, TaskAtom.Boolean, _ ->
                                         Some(field.Input, SubmissionValue.Boolean flag)
-                                    | JsonValue.Integer number, TaskAtom.Integer, _ ->
+                                    | _, JsonValue.Integer number, TaskAtom.Integer, _ ->
                                         Some(field.Input, SubmissionValue.Integer number)
-                                    | JsonValue.Null, _, true ->
+                                    | _, JsonValue.Null, _, true ->
                                         Some(field.Input, SubmissionValue.Clear)
                                     | _ -> None
 
                                 let members = values |> List.choose admit
+                                let mapped = Map.ofList members
 
-                                if members.Length = values.Length then
-                                    Map.ofList members
+                                if mapped.Count = values.Length then
+                                    mapped
                                 else
                                     denied CollectionProblem.InvalidMember
                         | Ok _ -> denied CollectionProblem.ExpectedObject

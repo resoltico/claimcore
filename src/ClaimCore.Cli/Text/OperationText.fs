@@ -62,7 +62,21 @@ module internal OperationText =
              [ ReplyTextFormat.label rendering "label.alreadyRecorded" ]
          else
              [])
-        @ ViewText.renderDocument details rendering receipt
+        @ (let document =
+            if details then
+                receipt
+            else
+                let regions =
+                    receipt.Screen.Regions
+                    |> List.filter (fun region ->
+                        region.Role <> RegionRole.ReceiptSnapshot
+                        && region.Role <> RegionRole.Details)
+
+                { receipt with
+                    Screen = Screen.withRegions regions receipt.Screen
+                }
+
+           ViewText.renderDocument details rendering document)
 
     let receiptLines (rendering: RenderingContext) alreadyRecorded receipt =
         receiptLinesWithDetails false rendering alreadyRecorded receipt

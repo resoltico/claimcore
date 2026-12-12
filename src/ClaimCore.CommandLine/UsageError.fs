@@ -37,6 +37,8 @@ type UsageError =
     | RequestTooLarge of maximumBytes: int
     | AttachmentFileTooLarge of maximumBytes: int * actualBytes: int64
     | UnknownTopic of topic: string
+    | UnknownSchema of schema: string
+    | ConfirmationRequired of value: string
 
 module UsageError =
     open Codec
@@ -185,6 +187,20 @@ module UsageError =
                 | UsageError.UnknownTopic topic -> Some topic
                 | _ -> None)
                 (record id |> field "topic" id text)
+            variant
+                "UNKNOWN_SCHEMA"
+                UsageError.UnknownSchema
+                (function
+                | UsageError.UnknownSchema schema -> Some schema
+                | _ -> None)
+                (record id |> field "schema" id text)
+            variant
+                "CONFIRMATION_REQUIRED"
+                UsageError.ConfirmationRequired
+                (function
+                | UsageError.ConfirmationRequired value -> Some value
+                | _ -> None)
+                (record id |> field "value" id text)
         ]
 
     let private collectionProblem =

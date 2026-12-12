@@ -94,10 +94,7 @@ let tests =
                         ],
                         identity ()
                         baseArguments
-                        @ [
-                            "--grant"
-                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
-                        ],
+                        @ [ "--grant"; """{"role":"case-reader","scope":"installation"}""" ],
                         "new-person"
                     ] do
                     let plain = Grammar.prepare identity words |> CaseBuilders.accepted
@@ -118,7 +115,7 @@ let tests =
 
                     Expect.equal
                         (CliConfirmation.validate false plain)
-                        (Some(UsageError.MissingOption "--confirm"))
+                        (Some(UsageError.ConfirmationRequired target))
                         "Redirected writes require explicit confirmation"
 
                     Expect.equal
@@ -185,7 +182,7 @@ let tests =
                             "--name"
                             "Authored name"
                             "--grant"
-                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            """{"role":"case-reader","scope":"installation"}"""
                             "--confirm"
                             value
                         ]
@@ -239,7 +236,7 @@ let tests =
                         "--name"
                         "Authored"
                         "--grant"
-                        """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                        """{"role":"case-reader","scope":"installation"}"""
                     ]
 
                 let profile = Map.ofList [ CliSetting.Issuer, "https://profile.example/" ]
@@ -299,13 +296,11 @@ let tests =
                                 "--contact"
                                 "Contact"
                                 "--grant"
-                                """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                                """{"role":"case-reader","scope":"installation"}"""
                                 "--grant"
-                                """{"input:role":"CASE_HANDLER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}}"""
+                                """{"role":"case-handler","case":"CC-55KW-SSJ4-8HMS-G1BH-73"}"""
                                 "--grant"
-                                (sprintf
-                                    """{"input:role":"AUDITOR","input:scope":{"kind":"CASE","target":{"kind":"ID","caseId":"%s"}}}"""
-                                    uuid)
+                                (sprintf """{"role":"auditor","caseId":"%s"}""" uuid)
                             ]
 
                     Expect.equal
@@ -354,11 +349,11 @@ let tests =
                     admission
                         [
                             "--grant"
-                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            """{"role":"case-reader","scope":"installation"}"""
                             "--grant"
-                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            """{"role":"case-reader","scope":"installation"}"""
                             "--grant"
-                            """{"input:role":"OWNER","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CC-55KW-SSJ4-8HMS-G1BH-73"}}}"""
+                            """{"role":"owner","case":"CC-55KW-SSJ4-8HMS-G1BH-73"}"""
                         ]
 
                 Expect.equal
@@ -385,10 +380,7 @@ let tests =
                     let roles n =
                         List.replicate
                             n
-                            [
-                                "--grant"
-                                """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
-                            ]
+                            [ "--grant"; """{"role":"case-reader","scope":"installation"}""" ]
                         |> List.concat
 
                     Expect.equal
@@ -439,18 +431,12 @@ let tests =
                     (prepared
                         [
                             "--grant"
-                            """{"input:role":"CASE_READER","input:scope":{"kind":"INSTALLATION"}}"""
+                            """{"role":"case-reader","scope":"installation"}"""
                             "--clear-contact"
                         ])
                     "Inapplicable clear is refused")
             testCase "unknown roles are usage failures and never invent grant objects" (fun () ->
-                match
-                    prepared
-                        [
-                            "--grant"
-                            """{"input:role":"NOT_A_ROLE","input:scope":{"kind":"CASE","target":{"kind":"REFERENCE","caseReference":"CASE-1"}}}"""
-                        ]
-                with
+                match prepared [ "--grant"; """{"role":"not-a-role","case":"CASE-1"}""" ] with
                 | Error issues ->
                     Expect.isTrue
                         (issues

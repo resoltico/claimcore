@@ -2222,8 +2222,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "Konts pievienots ar tā lomām.",
-    "source": "34e9d9f27a5d"
+    "text": "Konts pievienots.",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "Tas vienlaikus pievieno kontu, saglabā tā profilu un reģistrē visas izvēlētās lomas.",
@@ -5224,6 +5225,56 @@
   "task.people.recoverOwner.activity": {
     "text": "Atjaunota īpašnieka piekļuve",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "Konta nosaukums",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "Pierakstīšanās norādes",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "Lieta pieņemšanas brīdī",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "Nav atlikuma valūtā {currency}",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "Jāpārbauda {count} lauki.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "Jāpārbauda {count} lauks.",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "Jāpārbauda {count} lauki.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "Jāpārbauda {count} lauki.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "Jāpārbauda {count} lauki.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "Jāpārbauda {count} lauki.",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }

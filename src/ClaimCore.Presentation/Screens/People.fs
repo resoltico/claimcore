@@ -30,7 +30,7 @@ module PeopleScreen =
                     |> Option.defaultValue (PresentedValue.Absent "label.detailsWithheld"))
             column "contact" "field.profile.contact.label" Prominence.Secondary false (fun item ->
                 optional (ContactText.format >> PresentedValue.Text) item.Contact)
-            column "actorId" "input.actorId.label" Prominence.Detail false (fun item ->
+            column "actorId" "input.actorId.label" Prominence.Secondary false (fun item ->
                 PresentedValue.Identifier(ActorId.format item.Actor.ActorId))
             column "principalKind" "field.principal.kind.label" Prominence.Detail false (fun item ->
                 let kind, _, _ = PrincipalKey.parts item.Principal in
@@ -73,8 +73,7 @@ module PeopleScreen =
     let rows rows =
         let columns =
             actorColumns
-            |> List.filter (fun column ->
-                not (List.contains column.Key [ "actorId"; "issuer"; "subject" ]))
+            |> List.filter (fun column -> not (List.contains column.Key [ "issuer"; "subject" ]))
 
         resultScreenWithControls
             "label.noPeople"

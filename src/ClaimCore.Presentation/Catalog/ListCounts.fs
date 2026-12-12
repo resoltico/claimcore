@@ -23,6 +23,7 @@ module ListCounts =
             "cases"
             "reminders"
             "links"
+            "fieldsToCheck"
         ]
         |> List.map (messagesFor "label.count.")
         |> Map.ofList

@@ -2101,8 +2101,9 @@
     "source": "8beb0718d0ce"
   },
   "task.people.admit.done": {
-    "text": "Konto mit seinen Rollen hinzugefügt.",
-    "source": "34e9d9f27a5d"
+    "text": "Konto hinzugefügt.",
+    "source": "4797d0681dd3",
+    "machineMade": true
   },
   "task.people.admit.consequence": {
     "text": "Dadurch werden das Konto hinzugefügt, sein Profil gespeichert und alle ausgewählten Rollen gemeinsam erfasst.",
@@ -5244,6 +5245,56 @@
   "task.people.recoverOwner.activity": {
     "text": "Inhaberzugriff wiederhergestellt",
     "source": "cc159abcf58d",
+    "machineMade": true
+  },
+  "label.accountName": {
+    "text": "Kontoname",
+    "source": "a704d8d4a818",
+    "machineMade": true
+  },
+  "label.signInGuidance": {
+    "text": "Hinweise zur Anmeldung",
+    "source": "8718f1911f2e",
+    "machineMade": true
+  },
+  "label.receiptCaseSnapshot": {
+    "text": "Fall bei Annahme",
+    "source": "d67a0c0378a7",
+    "machineMade": true
+  },
+  "label.noBalanceIn": {
+    "text": "Kein Saldo in {currency}",
+    "source": "4ca0e80aec26",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.zero": {
+    "text": "{count} Felder prüfen.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.one": {
+    "text": "{count} Feld prüfen.",
+    "source": "49110c659c5c",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.two": {
+    "text": "{count} Felder prüfen.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.few": {
+    "text": "{count} Felder prüfen.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.many": {
+    "text": "{count} Felder prüfen.",
+    "source": "54bd5fdf23a1",
+    "machineMade": true
+  },
+  "label.count.fieldsToCheck.other": {
+    "text": "{count} Felder prüfen.",
+    "source": "54bd5fdf23a1",
     "machineMade": true
   }
 }

@@ -81,6 +81,12 @@ let kindGoldens =
                     PresentedValue.Reference(DomainInputs.reference "CC-NVJN-9VCD-PZVY-CKAX-07"),
                     List.replicate 3 [ "CC-NVJN-9VCD-PZVY-CKAX-07" ]
                     PresentedValue.Identifier "ID-1", List.replicate 3 [ "ID-1" ]
+                    PresentedValue.AbsentBalance(Currency.parse "EUR" |> CaseBuilders.accepted),
+                    [
+                        [ "No balance in EUR" ]
+                        [ "Nav atlikuma valūtā EUR" ]
+                        [ "لا يوجد رصيد بعملة EUR" ]
+                    ]
                     PresentedValue.Absent "label.notRecorded",
                     [ [ "Not recorded" ]; [ "Nav ierakstīts" ]; [ "غير مسجّل" ] ]
                 ]
@@ -270,6 +276,7 @@ let reviews =
                                 ReceiptSubject.People
                                     {
                                         Act = (TaskId.ofLiteral "people.disable")
+                                        Grants = []
                                         TargetActor = PeopleTargetDisclosure.Withheld identity
                                         Effects =
                                             [

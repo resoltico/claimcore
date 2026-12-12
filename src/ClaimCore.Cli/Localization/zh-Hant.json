@@ -131,8 +131,9 @@
     "source": "cc58af0433de"
   },
   "cli.help.call": {
-    "text": "`call` 從標準輸入讀取一個 JSON 請求；`batch` 每行讀取一個請求。\n如果更改請求沒有操作 ID，CLI 會創建並輸出 ID。\n準確格式和限制見 docs/integrating.md#cli-use。\n請從 stdout 的各個訊框讀取相應請求的結果，並用 batch 的結束代碼判斷整次執行。輸入結束時，待定結果 (4) 優先於故障 (3)、拒絕 (2) 和成功 (0)。寫入無法確認、操作取消、無法確定安全的訊框邊界或輸出失敗時，批次處理會停止。機器可讀輸出失敗時結束代碼為 3，仍有寫入未確認時為 4。",
-    "source": "70af1d6e4e29"
+    "text": "`call` 從標準輸入讀取一個 JSON 請求；`batch` 每行讀取一個請求。\n如果更改請求沒有操作 ID，CLI 會創建並輸出 ID。\n準確格式和限制見 {documentation}。\n請從 stdout 的各個訊框讀取相應請求的結果，並用 batch 的結束代碼判斷整次執行。輸入結束時，待定結果 (4) 優先於故障 (3)、拒絕 (2) 和成功 (0)。寫入無法確認、操作取消、無法確定安全的訊框邊界或輸出失敗時，批次處理會停止。機器可讀輸出失敗時結束代碼為 3，仍有寫入未確認時為 4。",
+    "source": "22c4a2f45059",
+    "machineMade": true
   },
   "cli.help.commands": {
     "text": "執行 {command} 查看命令。\n可在命令詞前後指定 --language 和 --display-locale。在 -- 之後，它們會視為一般引數。",
@@ -144,12 +145,14 @@
     "source": "b498ecb06a43"
   },
   "cli.help.configuration": {
-    "text": "設置保存在 ~/.config/claimcore/profile.json；環境變量優先。\n機密不會保存，請通過文件提供。\n運行 `claimcore configure --show` 查看生效值及其來源。\n參見 docs/integrating.md#cli-use。",
-    "source": "e26ea3ad2660"
+    "text": "設置保存在 {profile}；環境變量優先。\n機密不會保存，請通過文件提供。\n運行 `claimcore configure --show` 查看生效值及其來源。\n參見 {documentation}。",
+    "source": "04bd11e6c2d6",
+    "machineMade": true
   },
   "cli.help.configure": {
-    "text": "在設定檔中儲存公開連線、語言和顯示地區設定。\n語言決定措辭；--display-locale 決定日期和數字格式。優先順序：選項、CLAIMCORE_DISPLAY_LOCALE、設定檔、語言預設值。\n使用 `claimcore configure --show` 查看有效值及其來源。\n透過檔案提供機密資訊；它們不會儲存在設定檔中。\n參閱 docs/integrating.md#cli-use。",
-    "source": "2a54539e2577"
+    "text": "在設定檔中儲存公開連線、語言和顯示地區設定。\n語言決定措辭；--display-locale 決定日期和數字格式。優先順序：選項、CLAIMCORE_DISPLAY_LOCALE、設定檔、語言預設值。\n使用 `claimcore configure --show` 查看有效值及其來源。\n透過檔案提供機密資訊；它們不會儲存在設定檔中。\n參閱 {documentation}。",
+    "source": "f82592719e40",
+    "machineMade": true
   },
   "cli.help.delivery": {
     "text": "傳送未確認時，結束碼 4 會原樣輸出要求。\n使用 `claimcore recovery list` 和 `claimcore recovery check` 查詢原始操作。 更改準備滿 {window} 後，成功的查詢可以最終確認目前的歷程記錄中沒有這項更改。\n只要同一份歷程記錄保持完整，重新傳送完全相同的要求就不會重複記錄這項更改。 從備份還原後，請先由維運人員確認還原後的歷程記錄涵蓋先前的結果，再重複這項更改。",
@@ -168,10 +171,6 @@
     "text": "瀏覽命令群組或選擇主題。使用 --format json 取得結構化說明，或使用 help exit-codes 查看程序結果。",
     "source": "e601a5b87c90"
   },
-  "cli.help.layout": {
-    "text": "ClaimCore 結構化 HTTPS 用戶端。幫助和命令發現支援離線使用；call 和 batch 需要身分驗證。\n{body}",
-    "source": "31ab8703d7b9"
-  },
   "cli.help.liveTraversal": {
     "text": "讀取文字和 JSON 分頁時會重新檢查存取權限，可能需要從第一頁重新開始。如果支援 --consistent-snapshot，可使用此選項要求登記冊維持相同狀態。\nCSV 會檢查專用的續頁游標，不能與 --consistent-snapshot 一起使用。如果 --all --format csv 的後續頁面遭到拒絕，已寫入 stdout 的位元組會保留，命令會顯示匯出未完成的訊息後結束。",
     "source": "446bd2885523",
@@ -186,8 +185,9 @@
     "source": "e211543795a2"
   },
   "cli.help.shell": {
-    "text": "交互運行命令；使用 `exit` 或 EOF 退出。\n登入權杖和命令歷史僅保留在內存中，直到退出。\nCtrl-C 取消當前命令。\n引用和恢復規則見 docs/integrating.md#cli-use。",
-    "source": "019061e9599f"
+    "text": "交互運行命令；使用 `exit` 或 EOF 退出。\n登入權杖和命令歷史僅保留在內存中，直到退出。\nCtrl-C 取消當前命令。\n引用和恢復規則見 {documentation}。",
+    "source": "0dfa76578807",
+    "machineMade": true
   },
   "cli.help.version": {
     "text": "顯示用戶端版本。",
@@ -280,8 +280,9 @@
     "source": "fee254477993"
   },
   "cli.usage.helpTopic": {
-    "text": "未知的幫助主題。",
-    "source": "8040ce20254b"
+    "text": "未知說明主題 {topic}。",
+    "source": "9414003777fd",
+    "machineMade": true
   },
   "cli.usage.invalidChoice": {
     "text": "{flag} 的值 {value} 無效；應為 {allowed}。",
@@ -566,6 +567,71 @@
   "cli.text.rateLimitedNotSent": {
     "text": "請求尚未送出。",
     "source": "034dd9b05cab",
+    "machineMade": true
+  },
+  "cli.help.commandOptions": {
+    "text": "命令選項",
+    "source": "dcd9ee1bcd09",
+    "machineMade": true
+  },
+  "cli.help.topics": {
+    "text": "說明主題",
+    "source": "138dc09b288a",
+    "machineMade": true
+  },
+  "cli.help.option.file": {
+    "text": "從此檔案讀取附件。",
+    "source": "35cd45fadc64",
+    "machineMade": true
+  },
+  "cli.help.option.confirm": {
+    "text": "提供檢閱時要求的確切值。",
+    "source": "7b585931e06e",
+    "machineMade": true
+  },
+  "cli.help.option.output": {
+    "text": "將下載內容寫入此路徑。",
+    "source": "3dad50b77f6b",
+    "machineMade": true
+  },
+  "cli.help.option.all": {
+    "text": "讀取查詢結果的所有頁面。",
+    "source": "1dd372465b6f",
+    "machineMade": true
+  },
+  "cli.help.option.preview": {
+    "text": "檢閱更改及其操作提示。",
+    "source": "0d9e9b18c00c",
+    "machineMade": true
+  },
+  "cli.help.option.dryRun": {
+    "text": "使用複製的登記資訊離線準備請求。",
+    "source": "630220dcf20e",
+    "machineMade": true
+  },
+  "cli.help.option.installationId": {
+    "text": "將命令繫結到此安裝 ID。",
+    "source": "149bb7b7f255",
+    "machineMade": true
+  },
+  "cli.help.idFromCommand": {
+    "text": "使用 `{command}` 列出的值。",
+    "source": "70bf1a1cf1f2",
+    "machineMade": true
+  },
+  "cli.help.profileUnavailable": {
+    "text": "無法使用",
+    "source": "ba691ba042bc",
+    "machineMade": true
+  },
+  "cli.usage.unknownSchema": {
+    "text": "未知結構描述 {schema}。",
+    "source": "b225f38d662c",
+    "machineMade": true
+  },
+  "cli.usage.confirmationRequired": {
+    "text": "請使用 --confirm {value}。",
+    "source": "32a82133bf0d",
     "machineMade": true
   }
 }

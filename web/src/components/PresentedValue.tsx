@@ -89,6 +89,15 @@ const MoneyAmount = ({ value }: { value: Extract<Value, { kind: "MONEY" | "MONEY
   );
 };
 
+const CodeValue = ({ value }: { value: Extract<Value, { kind: "CODE" }> }) => {
+  const p = usePresentation();
+  return chipTone(value) === undefined ? (
+    <span>{p.term(value.vocabulary, value.token)}</span>
+  ) : (
+    <Chip value={value} />
+  );
+};
+
 /** Exhaustive presentation of supplied tagged values; no comparison, inference or name lookup. */
 export const PresentedValue = ({
   value,
@@ -116,15 +125,13 @@ export const PresentedValue = ({
     case "STATE":
       return <ChipList values={[value]} />;
     case "CODE":
-      return chipTone(value) === undefined ? (
-        <span>{p.term(value.vocabulary, value.token)}</span>
-      ) : (
-        <Chip value={value} />
-      );
+      return <CodeValue value={value} />;
     case "CODES":
       return <ChipList values={chipValues(value)} />;
     case "ABSENT":
       return <span>{renderCatalogKey(p, value.reasonId)}</span>;
+    case "ABSENT_BALANCE":
+      return <span>{p.text(value.messageId, { currency: value.currency })}</span>;
     case "MESSAGE":
       return <span>{renderCatalogKey(p, value.messageId)}</span>;
     default:

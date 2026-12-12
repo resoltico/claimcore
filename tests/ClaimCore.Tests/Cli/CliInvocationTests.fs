@@ -123,7 +123,9 @@ let private descriptionPunctuation () =
         let descriptions =
             overview :: familyHelp
             |> List.collect (fun text -> text.Split('\n') |> Array.toList)
-            |> List.filter (fun line -> line.Contains(" — ", StringComparison.Ordinal))
+            |> List.filter (fun line ->
+                line.Contains(" — ", StringComparison.Ordinal)
+                && not (line.TrimStart().StartsWith "--"))
 
         Expect.isNonEmpty descriptions "Help exposes family and verb descriptions"
 

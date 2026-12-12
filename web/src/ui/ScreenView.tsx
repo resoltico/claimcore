@@ -22,7 +22,9 @@ export const ScreenView = ({
   return (
     <div className="screen-view">
       {view.regions
-        .filter((region) => roles === undefined || roles.includes(region.role))
+        .filter((region) =>
+          roles === undefined ? region.role !== "RECEIPT_SNAPSHOT" : roles.includes(region.role),
+        )
         .map((region, index) => (
           <RegionView
             // oxlint-disable-next-line react/no-array-index-key -- FACTS regions can repeat, and regions own no input state.
