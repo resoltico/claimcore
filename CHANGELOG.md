@@ -12,6 +12,7 @@
 
 ### Changes
 
+- Local evaluation setup writes a private service-client credential file for CLI automation.
 - Review shows filename changes before upload. Attachment names retain spaces, dashes and common punctuation.
 - Open the attachment row menu for downloads, previews, withdrawal and details.
 - On phones, open More views to reach tabs that do not fit.
@@ -27,6 +28,8 @@
 
 ### Fixed
 
+- Return JSON 404 for unrecognized API and health paths.
+- Access-request confirmation says the request was recorded.
 - Correct German reminder compounds and Chinese, Spanish and Latvian wording.
 - Count messages use cardinal plural forms in the selected language.
 - The CLI clears definitively refused attempts with IDs it minted.

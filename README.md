@@ -53,7 +53,8 @@ run `claimcore work views` to inspect work queues or `claimcore operation get OP
 | Coordinate changes | Review, version checks, atomic acceptance and recovery by the original operation ID | Resolving business conflicts and confirming external actions |
 | Verify and recover recorded work | Authorized receipts and history, an access and export log, checkpoint verification, projection rebuild and repair from matching retained attachment bytes | Running the independent PostgreSQL recovery witness, keeping trusted checkpoints and restoring backups and WAL |
 | Erase private contents | Erasure of private case and profile contents in the live register. Permanent case references and retained ledger metadata remain | Managing retention and disposal of WAL, backups, replicas and other copies |
-| Run the service | Attested Linux x64 server image, CLI archives for Linux x64 with glibc or musl and macOS ARM64, production Compose template and separate evaluation setup | Hosting, capacity, monitoring, HTTPS credentials, key custody and backups |
+| Run the service | Attested Linux x64 server image, production Compose template and separate evaluation setup | Hosting, capacity, monitoring, HTTPS credentials, key custody and backups |
+| Access the workspace | CLI for `linux-x64`, `linux-musl-x64` and `osx-arm64`. Windows users use the Web workspace. | A supported CLI platform or a browser |
 
 ## Languages
 

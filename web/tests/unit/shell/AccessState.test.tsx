@@ -159,7 +159,7 @@ it.each(inactive)(
     expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
     if (requester.subject.state === "NOT_REGISTERED") {
       expect(view.container).toHaveTextContent("own-account");
-      expect(view.container).toHaveTextContent("We’ve let the owners know");
+      expect(view.container).toHaveTextContent("Your request was recorded.");
       expect(view.container).toHaveTextContent("IdP hint");
     } else {
       expect(view.container).toHaveTextContent(

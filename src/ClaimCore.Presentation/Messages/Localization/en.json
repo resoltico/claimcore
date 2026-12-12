@@ -4096,7 +4096,7 @@
     "terms": []
   },
   "label.accessRequested": {
-    "text": "We’ve let the owners know. An owner can give this account access.",
+    "text": "Your request was recorded. An owner can give this account access.",
     "terms": [
       "account",
       "owner"

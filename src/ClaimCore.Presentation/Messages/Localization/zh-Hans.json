@@ -3485,8 +3485,8 @@
     "machineMade": true
   },
   "label.accessRequested": {
-    "text": "我们已通知所有者。所有者可为此账户授予访问权限。",
-    "source": "fbdca8dba390",
+    "text": "您的请求已记录。所有者可以向此账户授予访问权限。",
+    "source": "7b609166d892",
     "machineMade": true
   },
   "label.noPayments": {

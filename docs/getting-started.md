@@ -13,6 +13,8 @@ prints the commands to run after installing NSS tools. The Playwright browser fa
 npm version in [`web/package.json`](../web/package.json). Building the optional CLI needs the
 .NET SDK in [`global.json`](../global.json).
 
+The CLI supports `linux-x64`, `linux-musl-x64` and `osx-arm64`. Windows users use the Web workspace.
+
 For certificate setup, put an OpenSSL with `x509 -copy_extensions` on PATH. On macOS, select a
 compatible OpenSSL earlier on PATH if the system LibreSSL lacks this option.
 
@@ -207,6 +209,31 @@ still checks current business rules and rights.
 Use `claimcore help` for flags and choices, and
 [examples](../examples/README.md) for synthetic exact frames. Existing-case text verbs can fetch the
 revision and show an interactive review in a terminal; automation supplies `--expected-revision`.
+
+## Set up a CLI automation profile
+
+The evaluation realm creates the service client `claimcore-service`. The client credential is in
+`$claimcore_config/service-client.secret` with mode 0600. Create an isolated automation profile using
+the same public CA and the service and issuer addresses for your configuration.
+
+```sh
+claimcore_automation() {
+  XDG_CONFIG_HOME="$claimcore_config/automation-cli" \
+    XDG_STATE_HOME="$claimcore_config/automation-state" \
+    CLAIMCORE_OIDC_CLIENT_SECRET_FILE="$claimcore_config/service-client.secret" command claimcore "$@"
+}
+claimcore_automation configure --service-url https://localhost:7443/ \
+  --issuer https://identity.localhost:7444/realms/claimcore \
+  --client-id claimcore-service --auth-mode automation \
+  --service-trust-root-file "$claimcore_config/ca.pem" \
+  --oidc-trust-root-file "$claimcore_config/ca.pem"
+claimcore_automation configure --show
+claimcore_automation people requests submit
+```
+
+Sign in to the Web workspace as the evaluation owner and admit the service account from
+[Access requests](people-and-access.md#handle-access-requests). Grant only the roles the automation
+needs. After admission, use `claimcore_automation context` to check the account and its scope.
 
 ## Stop and retain data
 
