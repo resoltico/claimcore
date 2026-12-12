@@ -8,7 +8,7 @@ import {
 } from "@contracts/client";
 import { PresentedValue } from "../components/PresentedValue";
 import { usePresentation } from "../presentation/context";
-import { renderCatalogKey, renderIsolatedValues } from "../presentation/messages";
+import { pluralKey, renderCatalogKey, renderIsolatedValues } from "../presentation/messages";
 import { actorName } from "../presentation/actorName";
 import { followLink } from "../routing/followLink";
 import { personLinkActorId } from "../routing/coreLinks";
@@ -147,7 +147,7 @@ const RowGroupHeading = ({ group, timeZone }: { group: RegionRowGroup; timeZone:
   );
   return renderIsolatedValues(
     p,
-    "label.rowGroupWithCount",
+    pluralKey(p.language, "label.rowGroupWithCount", group.count),
     { group: "", count },
     {
       group: <PresentedValue key="group" value={group.title} timeZone={timeZone} />,

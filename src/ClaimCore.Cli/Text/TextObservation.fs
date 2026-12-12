@@ -30,9 +30,13 @@ module internal TextObservation =
     let footer (rendering: RenderingContext) count cursor basis allowAll =
         [
             yield
-                MessageCatalogs.renderCli
+                MessageCatalogs.render
                     rendering.Language
-                    (CliMessage.PageCount(ReplyTextFormat.number rendering (int64 count)))
+                    (PluralCategory.messageId
+                        rendering.Language
+                        CliMessages.pageCountKey
+                        (int64 count))
+                    (Map.ofList [ "count", ReplyTextFormat.number rendering (int64 count) ])
             match cursor with
             | Some cursor ->
                 yield

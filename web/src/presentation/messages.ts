@@ -61,6 +61,17 @@ export const translate = <K extends MessageKey>(
   key: K,
   ...values: Values<K>
 ): string => renderKey(preferences, key, values[0] ?? {});
+type PluralCategory = ReturnType<Intl.PluralRules["select"]>;
+type PluralFamily<K extends MessageKey = MessageKey> = K extends `${infer F}.${PluralCategory}`
+  ? F
+  : never;
+
+export const pluralKey = <F extends PluralFamily>(
+  language: Preferences["language"],
+  family: F,
+  count: number,
+) => `${family}.${new Intl.PluralRules(language).select(count)}` as const;
+
 export const hasMessage = (key: string): key is MessageKey => Object.hasOwn(shapes, key);
 /** Parameter-free catalog wording can be retained without retaining caller-supplied values. */
 export const hasStaticMessage = (key: string): boolean => {

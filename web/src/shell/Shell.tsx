@@ -10,7 +10,7 @@ import {
 import { apiEndpoints } from "../api/service";
 import { useRequesterContext } from "../hooks/useRequesterContext";
 import { coreLinkPath } from "../routing/coreLinks";
-import { renderCatalogKey } from "../presentation/messages";
+import { pluralKey, renderCatalogKey } from "../presentation/messages";
 import { useRecovery } from "../recovery/RecoveryContext";
 import { PresentedValue } from "../components/PresentedValue";
 import { useWorkspaceViews } from "../features/work/WorkspaceViews";
@@ -108,7 +108,9 @@ const ShellLink = ({
           {" "}
           <span id={`${captionId}-count`} className="shell-count">
             {area.name === "reminders" && count.value.kind === "COUNT" ? (
-              p.text("label.remindersDue", { count: p.integer(count.value.value) })
+              p.text(pluralKey(p.language, "label.remindersDue", count.value.value), {
+                count: p.integer(count.value.value),
+              })
             ) : (
               <PresentedValue value={count.value} timeZone={count.timeZone} />
             )}
@@ -248,7 +250,9 @@ export const Shell = ({
     { id: "settings", label: p.text("ui.settings"), path: "/settings", icon: "settings" as const },
     {
       id: "recovery",
-      label: p.text("label.recoveryCount", { count: p.integer(recovery.operations.length) }),
+      label: p.text(pluralKey(p.language, "label.recoveryCount", recovery.operations.length), {
+        count: p.integer(recovery.operations.length),
+      }),
       path: "/recovery",
       icon: "pending" as const,
     },

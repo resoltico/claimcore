@@ -8,6 +8,7 @@ import { CountryHint } from "./CountryHint";
 import type { FieldCatalogEntry } from "../api/service";
 import type { Notice } from "../protocol/notices";
 import { usePresentation } from "../presentation/context";
+import { pluralKey } from "../presentation/messages";
 
 type CatalogFieldProps = {
   field: FieldCatalogEntry;
@@ -64,7 +65,7 @@ const ScalarCounter = ({ field, value }: { field: FieldCatalogEntry; value: stri
       className="scalar-counter"
       data-over-limit={count > field.scalar.maximumScalars || undefined}
     >
-      {p.text("ui.scalarCount", {
+      {p.text(pluralKey(p.language, "ui.scalarCount", count), {
         count: p.integer(count),
         maximum: p.integer(field.scalar.maximumScalars),
       })}

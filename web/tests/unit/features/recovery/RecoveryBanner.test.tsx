@@ -20,7 +20,7 @@ it("keeps the scoped unresolved journal count visible until the last attempt is 
       <RecoveryBanner />
     </RecoveryProvider>,
   );
-  expect(await screen.findByText("Unconfirmed changes: 1")).toBeVisible();
+  expect(await screen.findByText("Unconfirmed change: 1")).toBeVisible();
   expect(screen.getByRole("link", { name: "Check now" })).toHaveAttribute("href", "/recovery");
   expect(screen.queryByRole("button")).toBeNull();
   await act(async () => {
@@ -30,7 +30,7 @@ it("keeps the scoped unresolved journal count visible until the last attempt is 
   await act(async () => {
     await testJournal.remove(first);
   });
-  expect(await screen.findByText("Unconfirmed changes: 1")).toBeVisible();
+  expect(await screen.findByText("Unconfirmed change: 1")).toBeVisible();
   await act(async () => {
     await testJournal.remove(second);
   });

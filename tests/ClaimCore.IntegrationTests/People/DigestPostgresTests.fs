@@ -524,7 +524,11 @@ let private integration
                     "The inaccessible case contributes nothing"
 
                 let body = mail.RootElement.GetProperty("Text").GetString() |> nonNull
-                Expect.stringContains body "Overdue deadlines — 1" "Typed localized count"
+
+                Expect.stringContains
+                    body
+                    "Overdue deadline — 1"
+                    "The localized count uses singular wording"
 
                 Expect.stringContains
                     body

@@ -2,7 +2,7 @@ namespace ClaimCore.Presentation
 
 /// CLDR cardinal categories for integers (no fractional digits or compact exponent).
 module PluralCategory =
-    let internal categories = [ "zero"; "one"; "two"; "few"; "many"; "other" ]
+    let categories = [ "zero"; "one"; "two"; "few"; "many"; "other" ]
 
     let select language (count: int64) =
         let language =
@@ -35,3 +35,9 @@ module PluralCategory =
             | _ when tail >= 11L -> "many"
             | _ -> "other"
         | _ -> "other"
+
+
+    let messageIds family =
+        categories |> List.map (fun category -> family + "." + category)
+
+    let messageId language family count = family + "." + select language count

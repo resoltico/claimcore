@@ -2,6 +2,7 @@ namespace ClaimCore.Cli
 
 open System
 open Microsoft.FSharp.Reflection
+open ClaimCore.Presentation
 
 /// A producer-owned message identity. Named union fields are its exact interpolation arguments.
 [<AttributeUsage(AttributeTargets.All, AllowMultiple = false)>]
@@ -146,7 +147,6 @@ type CliMessage =
     | [<MessageKey("cli.text.workBusinessDate")>] WorkBusinessDateLabel
     | [<MessageKey("cli.text.workTimeZone")>] WorkTimeZoneLabel
     | [<MessageKey("cli.text.next")>] NextLabel
-    | [<MessageKey("cli.text.pageCount")>] PageCount of count: string
     | [<MessageKey("cli.text.pageMore")>] PageMore of cursor: string
     | [<MessageKey("cli.text.pageMoreAll")>] PageMoreAll of cursor: string
     | [<MessageKey("empty.accessHistory")>] PeopleHistoryEmpty
@@ -242,6 +242,8 @@ module CliMessages =
             failure, failureKey failure)
         |> Array.toList
 
+    let pageCountKey = "cli.text.pageCount"
+
     let contracts =
         let definitions =
             (FSharpType.GetUnionCases typeof<CliMessage>
@@ -249,6 +251,11 @@ module CliMessages =
              |> Array.map definition)
             |> Array.append (
                 failureDefinitions |> List.map (fun (_, key) -> key, [||]) |> List.toArray
+            )
+            |> Array.append (
+                PluralCategory.messageIds pageCountKey
+                |> List.map (fun key -> key, [| "count" |])
+                |> List.toArray
             )
 
         let result =

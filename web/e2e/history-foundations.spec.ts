@@ -15,7 +15,7 @@ test("confirmed compact departure focuses Recovery and restores the initiating l
   const caseUrl = page.url();
   const menu = page.locator(".shell-more");
   const trigger = page.locator("#workspace-more");
-  const recovery = menu.getByRole("link", { name: /^Unconfirmed changes/u });
+  const recovery = menu.getByRole("link", { name: /^Unconfirmed changes?/u });
   const guard = page.getByRole("dialog", { name: "Discard these draft changes?" });
   await trigger.press("Enter");
   await recovery.press("Enter");
@@ -51,7 +51,7 @@ test("Back returns focus to More before an unrelated Cases read finishes @engine
   await expect(queue).toHaveAttribute("aria-busy", "false");
   const menu = page.locator(".shell-more");
   const trigger = page.locator("#workspace-more");
-  const recovery = menu.getByRole("link", { name: /^Unconfirmed changes/u });
+  const recovery = menu.getByRole("link", { name: /^Unconfirmed changes?/u });
   const people = menu.getByRole("link", { name: "Accounts and access", exact: true });
   await trigger.press("Enter");
   await recovery.press("Enter");

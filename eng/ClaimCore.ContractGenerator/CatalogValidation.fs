@@ -124,6 +124,30 @@ module CatalogValidation =
                 let keys = labels |> List.map fst |> String.concat ", "
                 invalidOp ($"{language}: Concept labels share {text}: {keys}."))
 
+    let private countFamily (key: string) =
+        let separator = key.LastIndexOf('.')
+
+        if separator > 0 && List.contains key[separator + 1 ..] PluralCategory.categories then
+            Some key[.. separator - 1]
+        else
+            None
+
+    /// A template with a count belongs to a complete cardinal family with one argument contract.
+    let validateCountFamilies (templates: Map<string, Template>) =
+        for KeyValue(key, template) in templates do
+            let arguments = Template.arguments template
+
+            if Set.contains "count" arguments then
+                let family =
+                    countFamily key
+                    |> Option.defaultWith (fun () ->
+                        invalidOp ("Count message requires a plural family: " + key))
+
+                for memberId in PluralCategory.messageIds family do
+                    match Map.tryFind memberId templates with
+                    | Some memberTemplate when Template.arguments memberTemplate = arguments -> ()
+                    | _ -> invalidOp ("Incomplete count plural family: " + memberId)
+
     let validateCatalogs (authored: Map<string, (string * string) list>) =
         MessageRegisters.validateCopy authored
         authored |> Map.iter validateConceptLabels
@@ -142,12 +166,24 @@ module CatalogValidation =
         let english = catalogs["en"]
         let keys = english |> Map.keys |> Set.ofSeq
 
+        validateCountFamilies english
+
+        let referenceKeys =
+            english
+            |> Map.toList
+            |> List.map (fun (key, template) ->
+                if Template.arguments template |> Set.contains "count" then
+                    countFamily key |> Option.defaultValue key
+                else
+                    key)
+            |> Set.ofList
+
         let ui =
-            keys
+            referenceKeys
             |> Set.filter (fun key -> key.StartsWith("ui.", System.StringComparison.Ordinal))
 
         let cli =
-            keys
+            referenceKeys
             |> Set.filter (fun key -> key.StartsWith("cli.", System.StringComparison.Ordinal))
 
         validateReferences "browser" ui (AuthoredMessages.references "browser")

@@ -1,5 +1,6 @@
 import { useRecovery } from "../../recovery/RecoveryContext";
 import { usePresentation } from "../../presentation/context";
+import { pluralKey } from "../../presentation/messages";
 import { followLink } from "../../routing/followLink";
 import { navigate } from "../../routing/navigation";
 
@@ -12,7 +13,11 @@ export const RecoveryBanner = () => {
   }
   return (
     <aside className="shell-warning recovery-banner" aria-label={p.text("ui.recovery")}>
-      <p>{p.text("ui.shell.unresolved", { count: p.integer(recovery.operations.length) })}</p>
+      <p>
+        {p.text(pluralKey(p.language, "ui.shell.unresolved", recovery.operations.length), {
+          count: p.integer(recovery.operations.length),
+        })}
+      </p>
       {recovery.coordinationUnavailable ? (
         <p role="alert">{p.text("ui.recoveryCoordinationUnavailable")}</p>
       ) : null}

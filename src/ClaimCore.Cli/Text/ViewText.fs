@@ -32,7 +32,7 @@ module internal ViewText =
             let count = countText group.CountKind group.Count
 
             format
-                "label.rowGroupWithCount"
+                (PluralCategory.messageId rendering.Language "label.rowGroupWithCount" group.Count)
                 (Map.ofList [ "group", text group.Title; "count", count ])
 
         let detailLines =

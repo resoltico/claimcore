@@ -183,7 +183,7 @@ for (const [name, role, scoped] of cases) {
       await expect(navigation.getByRole("link", { name: /^Cases/u })).toBeVisible();
       await narrow.locator("#workspace-more").press("Enter");
       const more = narrow.locator(".shell-more");
-      await expect(more.getByRole("link", { name: /^Unconfirmed changes/u })).toBeVisible();
+      await expect(more.getByRole("link", { name: /^Unconfirmed changes?/u })).toBeVisible();
       await expect(more.getByRole("link", { name: "Access history" })).toHaveCount(0);
       await narrow.keyboard.press("Escape");
       await expect(

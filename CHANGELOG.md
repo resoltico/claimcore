@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- Correct German reminder compounds and Chinese, Spanish and Latvian wording.
+- Count messages use cardinal plural forms in the selected language.
 - The CLI clears definitively refused attempts with IDs it minted.
 - CLI sign-in identifies an unreachable identity provider.
 - Case advice lists actions on the current case. Human-only work refusals identify the account restriction.
@@ -37,6 +39,7 @@
 
 ### Contributors
 
+- Mark unreviewed translations and declare complete plural families for messages with a count.
 - Use .NET SDK 11.0.101. CI checks the SDK, container images and runtime-band NuGet pins together.
 - Use Node.js 26.15.0 for frontend builds.
 - Playwright bundle upgrades run the full Firefox qualification on their pull requests.

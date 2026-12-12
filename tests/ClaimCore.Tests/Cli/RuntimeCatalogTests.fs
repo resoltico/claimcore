@@ -26,7 +26,7 @@ let tests =
 
                 let translated =
                     Encoding.UTF8.GetBytes
-                        "{\"greeting\":{\"text\":\"STALE_CANARY\",\"source\":\"000000000000\"}}"
+                        "{\"greeting\":{\"text\":\"STALE_CANARY\",\"source\":\"000000000000\",\"machineMade\":true}}"
 
                 let catalog = MessageCatalogs.catalogFrom "lv" [ english ] [ translated ]
 

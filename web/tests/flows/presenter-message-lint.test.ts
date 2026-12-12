@@ -49,6 +49,8 @@ it.each([
 });
 
 it("accepts a catalog message with named arguments", () => {
-  const result = check('p.text("ui.filtersWithCount", { count: p.integer(count) });');
+  const result = check(
+    'p.text(pluralKey(p.language, "ui.filtersWithCount", count), { count: p.integer(count) });',
+  );
   expect(result.status, result.stdout + result.stderr).toBe(0);
 });

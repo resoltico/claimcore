@@ -64,10 +64,23 @@ export const chooseAttachmentAction = async (
 };
 
 export const downloadAttachment = async (page: Page, row: Locator, name: string, bytes: Buffer) => {
+  // Observe ClaimCore's filename before the browser applies its filesystem rules.
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    delete root.dataset["downloadHandoff"];
+    const capture = (event: MouseEvent) => {
+      const link = event.target;
+      if (link instanceof HTMLAnchorElement && link.download && link.protocol === "blob:") {
+        root.dataset["downloadHandoff"] = link.download;
+        document.removeEventListener("click", capture, true);
+      }
+    };
+    document.addEventListener("click", capture, true);
+  });
   const delivery = page.waitForEvent("download");
   await chooseAttachmentAction(row, "Download");
   const downloaded = await delivery;
-  expect(downloaded.suggestedFilename()).toBe(name);
+  await expect(page.locator("html")).toHaveAttribute("data-download-handoff", name);
   const file = await downloaded.path();
   expect(await readFile(file)).toEqual(bytes);
 };

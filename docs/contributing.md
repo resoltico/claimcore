@@ -177,7 +177,7 @@ for the whole phrase. Use a `not` entry with `term` and `sense` only when the wo
 Share an existing message when meaning and grammar agree.
 When either differs, give the entry a `context` describing that difference. `--check` applies these rules
 in all three catalogs and verifies every translated message against the source concepts.
-Each non-English entry is `{ "text": "…", "source": "…" }`, where `source` is the first twelve lowercase
+Each non-English entry records `text`, `source` and `machineMade: true` while its locale awaits fluent review. The `source` is the first twelve lowercase
 hex digits of SHA-256 over the English text's UTF-8 bytes. Translate the changed English, then record its
 hash. Presentation fills stale or missing entries with English during browser asset preparation and native catalog loading. The generator checks the same resolver and reports translation issues on stderr.
 
@@ -194,7 +194,8 @@ The contract generator validates the vocabulary in every authored catalog. A ste
 four letters or the complete term when the term is shorter. The rule uses the Unicode script of
 each letter in the term. Terms written entirely in Han, Hiragana, Katakana or Hangul are exempt.
 List inflections separately when they cannot share that stem, and explain irregular forms.
-Mark agent-authored translations with `machineMade` until a fluent reviewer approves them.
+Record fluent reviews in the language policy. Every message with a `count` argument uses a complete
+cardinal plural family, selected using the language before formatting the count for the display locale.
 
 Use the [glossary](glossary.md). Keep GUI hints short and put exact syntax in rules. Shared scalar wording
 uses input-specific arguments derived by `ScalarGuidance`; equal rule text does not imply equal bounds.

@@ -1,11 +1,13 @@
 {
   "cli.family.attachment": {
     "text": "Lietas pielikumi",
-    "source": "5c371fd9e78a"
+    "source": "5c371fd9e78a",
+    "machineMade": true
   },
   "cli.attachment.saved": {
     "text": "Pielikums saglabāts.",
-    "source": "866af90b0880"
+    "source": "866af90b0880",
+    "machineMade": true
   },
   "cli.attachment.destinationInvalid": {
     "text": "Izvēlieties derīgu izvades ceļu esošā direktorijā.",
@@ -24,31 +26,38 @@
   },
   "cli.attachment.outputFailed": {
     "text": "Pielikumu neizdevās saglabāt izvēlētajā vietā.",
-    "source": "915060f3dc90"
+    "source": "915060f3dc90",
+    "machineMade": true
   },
   "cli.attachment.unresolved": {
     "text": "Augšupielāde nav apstiprināta. Pārbaudiet sākotnējo darbību ar {statusCommand}. Ja nevarat atgūt tieši pārskatīto failu, pirms jaunas augšupielādes sagaidiet galīgu apstiprinājumu, ka darbība nav reģistrēta.",
-    "source": "7870875bce87"
+    "source": "7870875bce87",
+    "machineMade": true
   },
   "cli.help.defaultValue": {
     "text": "Noklusējuma vērtība ir {value}.",
-    "source": "9756d5de7f5b"
+    "source": "9756d5de7f5b",
+    "machineMade": true
   },
   "cli.beforeDispatchFailure": {
     "text": "Negaidīta kļūme pirms nosūtīšanas.",
-    "source": "dfb0a6878428"
+    "source": "dfb0a6878428",
+    "machineMade": true
   },
   "cli.callbackAccepted": {
     "text": "Pierakstīšanās pabeigta. Varat aizvērt šo cilni un atgriezties terminālī.",
-    "source": "1fccb6eb38a8"
+    "source": "1fccb6eb38a8",
+    "machineMade": true
   },
   "cli.callbackRefused": {
     "text": "Autentifikācijas atbilde tika atteikta.",
-    "source": "b52b0a24f7df"
+    "source": "b52b0a24f7df",
+    "machineMade": true
   },
   "cli.configurationIssue": {
     "text": "{setting}: {issue}.",
-    "source": "400400a0cc9b"
+    "source": "400400a0cc9b",
+    "machineMade": true
   },
   "cli.delivery.unresolved": {
     "text": "Izmaiņa nav apstiprināta. Pārbaudiet to ar {statusCommand} vai, kamēr saglabāta tā pati vēsture, nosūtiet tieši to pašu pieprasījumu ar {retryCommand}. Pēc atjaunošanas pirms izmaiņas atkārtošanas lūdziet operatoram apstiprināt, ka atjaunotā vēsture aptver iepriekšējo iznākumu.",
@@ -57,47 +66,58 @@
   },
   "cli.failure.AUTHENTICATION_FAILED": {
     "text": "Autentifikācija neizdevās.",
-    "source": "0ddedf905779"
+    "source": "0ddedf905779",
+    "machineMade": true
   },
   "cli.failure.CANCELLED": {
     "text": "Pieprasījums tika atcelts.",
-    "source": "cef7146670a6"
+    "source": "cef7146670a6",
+    "machineMade": true
   },
   "cli.failure.CONFIGURATION_INVALID": {
     "text": "CLI konfigurācija nav derīga.",
-    "source": "cbc456852dbe"
+    "source": "cbc456852dbe",
+    "machineMade": true
   },
   "cli.failure.CONTRACT_MISMATCH": {
     "text": "Šī CLI un pakalpojums ir dažādās versijās. Izmantojiet CLI no tā paša ClaimCore laidiena kā pakalpojums.",
-    "source": "74dd9495b897"
+    "source": "74dd9495b897",
+    "machineMade": true
   },
   "cli.failure.INSTALLATION_MISMATCH": {
     "text": "Nav nosūtīts: šis pieprasījums pieder citai instalācijai. Atrisiniet to sākotnējā instalācijā; šai instalācijai sagatavojiet jaunu pieprasījumu.",
-    "source": "6b7f1bcd4abc"
+    "source": "6b7f1bcd4abc",
+    "machineMade": true
   },
   "cli.failure.INTERNAL": {
     "text": "Radās iekšēja klienta kļūda.",
-    "source": "8933e31a1425"
+    "source": "8933e31a1425",
+    "machineMade": true
   },
   "cli.failure.INVALID_FRAME": {
     "text": "Ievades ziņojums nav derīgs.",
-    "source": "3b27d46b26e6"
+    "source": "3b27d46b26e6",
+    "machineMade": true
   },
   "cli.failure.INVALID_RESPONSE": {
     "text": "Pakalpojuma atbilde nav derīga.",
-    "source": "459d594c59b3"
+    "source": "459d594c59b3",
+    "machineMade": true
   },
   "cli.failure.RECOVERY_UNAVAILABLE": {
     "text": "Nav nosūtīts: nevar saglabāt neapstiprināto izmaiņu lokālo ierakstu. Pārbaudiet brīvo vietu un piekļuves tiesības konfigurētajā atkopšanas stāvokļa direktorijā, tad mēģiniet vēlreiz.",
-    "source": "bf924be63a75"
+    "source": "bf924be63a75",
+    "machineMade": true
   },
   "cli.failure.SERVICE_UNAVAILABLE": {
     "text": "Pakalpojums nav pieejams.",
-    "source": "6468ac9f9bca"
+    "source": "6468ac9f9bca",
+    "machineMade": true
   },
   "cli.family.disclosure": {
     "text": "Skatīt piekļuves un eksporta žurnālu",
-    "source": "637731605ab4"
+    "source": "637731605ab4",
+    "machineMade": true
   },
   "cli.family.people": {
     "text": "Konti un piekļuve",
@@ -106,31 +126,38 @@
   },
   "cli.family.call": {
     "text": "Nosūtīt vienu strukturētu pieprasījumu",
-    "source": "0e7bfab3d0f9"
+    "source": "0e7bfab3d0f9",
+    "machineMade": true
   },
   "cli.family.case": {
     "text": "Lietu fakti un lēmumi",
-    "source": "80b97b9bb858"
+    "source": "80b97b9bb858",
+    "machineMade": true
   },
   "cli.family.configure": {
     "text": "Saglabājiet publiskos savienojuma iestatījumus vai skatiet to avotus",
-    "source": "63efb28d6a2b"
+    "source": "63efb28d6a2b",
+    "machineMade": true
   },
   "cli.family.context": {
     "text": "Jūsu konts un instalācija",
-    "source": "14cc2a6da0af"
+    "source": "14cc2a6da0af",
+    "machineMade": true
   },
   "cli.family.help": {
     "text": "Lasīt palīdzības tēmas",
-    "source": "997d5cb3102e"
+    "source": "997d5cb3102e",
+    "machineMade": true
   },
   "cli.family.operation": {
     "text": "Pārbaudīt, vai izmaiņas tika reģistrētas",
-    "source": "bcc19b5882f4"
+    "source": "bcc19b5882f4",
+    "machineMade": true
   },
   "cli.family.recovery": {
     "text": "Neapstiprinātās izmaiņas šajā datorā",
-    "source": "9c665f4a25ff"
+    "source": "9c665f4a25ff",
+    "machineMade": true
   },
   "cli.family.reminder": {
     "text": "Nākamie atgādinājumi un turpmākās darbības",
@@ -139,19 +166,23 @@
   },
   "cli.family.schema": {
     "text": "Lasīt protokola shēmas",
-    "source": "185d9926112e"
+    "source": "185d9926112e",
+    "machineMade": true
   },
   "cli.family.batch": {
     "text": "Apstrādāt strukturētus pieprasījumus vienā sesijā",
-    "source": "37a69388dd43"
+    "source": "37a69388dd43",
+    "machineMade": true
   },
   "cli.family.shell": {
     "text": "Izpildiet interaktīvas komandas pēc vienas pierakstīšanās",
-    "source": "830d427babdb"
+    "source": "830d427babdb",
+    "machineMade": true
   },
   "cli.family.version": {
     "text": "Parādīt produkta versiju",
-    "source": "1b36334e67e1"
+    "source": "1b36334e67e1",
+    "machineMade": true
   },
   "cli.family.work": {
     "text": "Atbildība un apstrādes kopsavilkums",
@@ -170,7 +201,8 @@
   },
   "cli.help.dryRunUsage": {
     "text": "Ar --dry-run: {usage}",
-    "source": "b498ecb06a43"
+    "source": "b498ecb06a43",
+    "machineMade": true
   },
   "cli.help.configuration": {
     "text": "Iestatījumi tiek saglabāti {profile}. Vides mainīgie tos aizstāj.\nNoslēpumi netiek saglabāti; norādiet tos failā.\n`claimcore configure --show` rāda faktiskās vērtības un to avotus.\nSkatiet {documentation}.",
@@ -189,15 +221,18 @@
   },
   "cli.help.examples": {
     "text": "Sagatavojiet pieprasījumus bezsaistē, pārbaudiet shēmas un nosūtiet pieņemamu ietvaru.",
-    "source": "e3260de1bc58"
+    "source": "e3260de1bc58",
+    "machineMade": true
   },
   "cli.help.globalOptions": {
     "text": "Globālās opcijas",
-    "source": "52ab73d5c107"
+    "source": "52ab73d5c107",
+    "machineMade": true
   },
   "cli.help.help": {
     "text": "Izpētiet komandu saimes vai izvēlieties tēmu. Strukturētai palīdzībai izmantojiet --format json; procesa rezultātiem — help exit-codes.",
-    "source": "e601a5b87c90"
+    "source": "e601a5b87c90",
+    "machineMade": true
   },
   "cli.help.liveTraversal": {
     "text": "Lasot teksta un JSON lapas, piekļuve tiek pārbaudīta atkārtoti, tāpēc var būt jāsāk no pirmās lapas. Izmantojiet --consistent-snapshot, ja šī opcija ir pieejama, lai pieprasītu nemainīgu reģistra stāvokli.\nCSV pārbauda savu turpinājuma kursoru, un to nevar apvienot ar --consistent-snapshot. Ja ar --all --format csv tiek atteikta kāda nākamā lapa, stdout jau ierakstītie baiti paliek un komanda beidzas ar paziņojumu par nepabeigtu eksportu.",
@@ -206,11 +241,13 @@
   },
   "cli.help.recovery": {
     "text": "Ar `recovery list` skatiet neapstiprinātās izmaiņas.\nAr `recovery check ATTEMPT_ID` pārbaudiet vienu izmaiņu; interaktīvā pārbaude gaida galīgu atbildi.\nMašīnlasāmai izvadei izmantojiet --format json.\nPēc restartēšanas pārbaude iepriekšējās izmaiņas nenosūta atkārtoti.",
-    "source": "bd12b72bd432"
+    "source": "bd12b72bd432",
+    "machineMade": true
   },
   "cli.help.schema": {
     "text": "Apskatiet pieprasījumu un atbilžu shēmas. Shēmas izvade ir JSON.",
-    "source": "e211543795a2"
+    "source": "e211543795a2",
+    "machineMade": true
   },
   "cli.help.shell": {
     "text": "Palaidiet komandas interaktīvi; izejiet ar `exit` vai EOF.\nPieteikšanās pilnvaras un komandu vēsture paliek atmiņā līdz iziešanai.\nCtrl-C atceļ pašreizējo komandu.\nPēdiņu un atkopšanas noteikumus skatiet {documentation}.",
@@ -219,35 +256,43 @@
   },
   "cli.help.version": {
     "text": "Parādīt klienta versiju.",
-    "source": "03909c9f41c8"
+    "source": "03909c9f41c8",
+    "machineMade": true
   },
   "cli.review.confirm": {
     "text": "Reģistrēt šīs izmaiņas? [j/N] ",
-    "source": "b05636c3fa99"
+    "source": "b05636c3fa99",
+    "machineMade": true
   },
   "cli.shell.exitCode": {
     "text": "Izejas kods: {code}",
-    "source": "eadf357d1f29"
+    "source": "eadf357d1f29",
+    "machineMade": true
   },
   "cli.shell.invalidLine": {
     "text": "Neaizvērta pēdiņa vai atpakaļsvītra rindas beigās. Komanda netika izpildīta.",
-    "source": "bf3c9a053463"
+    "source": "bf3c9a053463",
+    "machineMade": true
   },
   "cli.text.accessSources": {
     "text": "Tiešās lomas: {direct}; no instalācijas mantotās lomas: {inherited}; spēkā: {effective}",
-    "source": "db07af8055e6"
+    "source": "db07af8055e6",
+    "machineMade": true
   },
   "cli.text.code": {
     "text": "Kods",
-    "source": "340f463033e0"
+    "source": "340f463033e0",
+    "machineMade": true
   },
   "cli.text.cursorReached": {
     "text": "Apturēts pie kursora {cursor}.",
-    "source": "db9f554fac80"
+    "source": "db9f554fac80",
+    "machineMade": true
   },
   "cli.text.editorCleanupUnavailable": {
     "text": "Privātā redaktora teksta dzēšana neizdevās. Pieprasījums netika sagatavots. Pirms atkārtošanas pārbaudiet lokālos pagaidu failus.",
-    "source": "c1410b481e98"
+    "source": "c1410b481e98",
+    "machineMade": true
   },
   "cli.text.grants": {
     "text": "Lomu piešķīrumi",
@@ -256,15 +301,18 @@
   },
   "cli.text.next": {
     "text": "Nākamais",
-    "source": "1ff57a29d7c9"
+    "source": "1ff57a29d7c9",
+    "machineMade": true
   },
   "cli.text.notRecorded": {
     "text": "Nav reģistrēts.",
-    "source": "57a5c6d1c207"
+    "source": "57a5c6d1c207",
+    "machineMade": true
   },
   "cli.text.observed": {
     "text": "Novērots {observed} · darba datums {businessDate} ({timeZone})",
-    "source": "fe17412aedcf"
+    "source": "fe17412aedcf",
+    "machineMade": true
   },
   "cli.text.recoveryAttempt": {
     "text": "Mēģinājums {attemptId}: {subject} {act}; darbība {operationId}. Nav pārbaudīts.",
@@ -278,35 +326,43 @@
   },
   "cli.text.state": {
     "text": "Stāvoklis",
-    "source": "a3b50c476732"
+    "source": "a3b50c476732",
+    "machineMade": true
   },
   "cli.text.uncertain": {
     "text": "Iznākums nav noskaidrots. Saglabājiet stderr izvadīto precīzo atkārtošanas kadru; identiska pieprasījuma atkārtošana ir droša.",
-    "source": "841daa7d0f2d"
+    "source": "841daa7d0f2d",
+    "machineMade": true
   },
   "cli.text.workBusinessDate": {
     "text": "Darba datums",
-    "source": "46dd9ef417da"
+    "source": "46dd9ef417da",
+    "machineMade": true
   },
   "cli.text.workTimeZone": {
     "text": "Darba laika josla",
-    "source": "72823cae55c8"
+    "source": "72823cae55c8",
+    "machineMade": true
   },
   "cli.usage.configureOptions": {
     "text": "Configure pieņem --show atsevišķi vai dokumentētos publiskos iestatījumus. Noslēpumu opcijas tiek atteiktas.",
-    "source": "7535de0429b0"
+    "source": "7535de0429b0",
+    "machineMade": true
   },
   "cli.usage.duplicateOption": {
     "text": "Opcija norādīta vairākas reizes: {flag}.",
-    "source": "90db2cf2a04e"
+    "source": "90db2cf2a04e",
+    "machineMade": true
   },
   "cli.usage.extraOperand": {
     "text": "Negaidīts arguments: {operand}.",
-    "source": "f345f28f8de2"
+    "source": "f345f28f8de2",
+    "machineMade": true
   },
   "cli.usage.helpOptions": {
     "text": "Izmantojiet help [topic | family [verb]] ar --format text|json, neobligātu --language un --display-locale.",
-    "source": "fee254477993"
+    "source": "fee254477993",
+    "machineMade": true
   },
   "cli.usage.helpTopic": {
     "text": "Nezināma palīdzības tēma {topic}.",
@@ -315,67 +371,83 @@
   },
   "cli.usage.invalidChoice": {
     "text": "Nederīga vērtība {value} opcijai {flag}; jābūt {allowed}.",
-    "source": "c28a48b46590"
+    "source": "c28a48b46590",
+    "machineMade": true
   },
   "cli.usage.invalidInteger": {
     "text": "Nederīga vesela skaitļa vērtība {value} opcijai {flag}.",
-    "source": "01b4154f1e2b"
+    "source": "01b4154f1e2b",
+    "machineMade": true
   },
   "cli.usage.invalidValue": {
     "text": "Nederīga vērtība {value} opcijai {flag}.",
-    "source": "8cd141d16cdd"
+    "source": "8cd141d16cdd",
+    "machineMade": true
   },
   "cli.usage.invocation": {
     "text": "Nederīgs {command} izsaukums. Šī komanda nepieņem opcijas vai operandus.",
-    "source": "bab498e8152a"
+    "source": "bab498e8152a",
+    "machineMade": true
   },
   "cli.usage.missingOperand": {
     "text": "Trūkst argumenta: {operand}.",
-    "source": "c5a6b674be9d"
+    "source": "c5a6b674be9d",
+    "machineMade": true
   },
   "cli.usage.missingOption": {
     "text": "Trūkst opcijas: {flag}.",
-    "source": "a615f937ef5e"
+    "source": "a615f937ef5e",
+    "machineMade": true
   },
   "cli.usage.missingValue": {
     "text": "Trūkst vērtības opcijai {flag}.",
-    "source": "0a7d23d89969"
+    "source": "0a7d23d89969",
+    "machineMade": true
   },
   "cli.usage.notApplicable": {
     "text": "{flag} nav piemērojams kopā ar {because}.",
-    "source": "cbbcde131737"
+    "source": "cbbcde131737",
+    "machineMade": true
   },
   "cli.usage.requestTooLarge": {
     "text": "Sagatavotais pieprasījums nedrīkst pārsniegt {maximumBytes} UTF-8 baitus.",
-    "source": "4be839718a10"
+    "source": "4be839718a10",
+    "machineMade": true
   },
   "cli.usage.schemaOptions": {
     "text": "Schema pieņem nosaukumu vai galapunktu un virzienu bez opcijām.",
-    "source": "a2b8d2d6f85e"
+    "source": "a2b8d2d6f85e",
+    "machineMade": true
   },
   "cli.usage.schemaSelector": {
     "text": "Nezināma shēmas atlase. Norādiet shēmas nosaukumu vai galapunktu un request vai response.",
-    "source": "21ee1a2ce6b3"
+    "source": "21ee1a2ce6b3",
+    "machineMade": true
   },
   "cli.usage.suggestion": {
     "text": "Vai bija domāts {suggestion}?",
-    "source": "7cb1f249afab"
+    "source": "7cb1f249afab",
+    "machineMade": true
   },
   "cli.usage.synopsis": {
     "text": "Lietojums: {synopsis}",
-    "source": "6066483c0647"
+    "source": "6066483c0647",
+    "machineMade": true
   },
   "cli.usage.unknownCommand": {
     "text": "Nezināma komanda \"{command}\".",
-    "source": "c9553d41670a"
+    "source": "c9553d41670a",
+    "machineMade": true
   },
   "cli.usage.unknownOption": {
     "text": "Nezināma opcija: {flag}.",
-    "source": "54225ccd6234"
+    "source": "54225ccd6234",
+    "machineMade": true
   },
   "cli.usage.unknownOptionFor": {
     "text": "Nezināma opcija \"{flag}\" komandai \"{command}\".",
-    "source": "a17c1133a2f4"
+    "source": "a17c1133a2f4",
+    "machineMade": true
   },
   "cli.usage.versionOptions": {
     "text": "Komanda `version` pieņem tikai --json.",
@@ -384,91 +456,138 @@
   },
   "cli.review.typeTarget": {
     "text": "Lai apstiprinātu, ievadiet {target}: ",
-    "source": "654ddc36082a"
+    "source": "654ddc36082a",
+    "machineMade": true
   },
-  "cli.text.pageCount": {
+  "cli.text.pageCount.zero": {
     "text": "Rezultātu skaits: {count}.",
-    "source": "2cbae46b9df3"
+    "source": "2cbae46b9df3",
+    "machineMade": true
+  },
+  "cli.text.pageCount.one": {
+    "text": "Rezultāts: {count}.",
+    "source": "43c041ab517f",
+    "machineMade": true
+  },
+  "cli.text.pageCount.two": {
+    "text": "Rezultātu skaits: {count}.",
+    "source": "2cbae46b9df3",
+    "machineMade": true
+  },
+  "cli.text.pageCount.few": {
+    "text": "Rezultātu skaits: {count}.",
+    "source": "2cbae46b9df3",
+    "machineMade": true
+  },
+  "cli.text.pageCount.many": {
+    "text": "Rezultātu skaits: {count}.",
+    "source": "2cbae46b9df3",
+    "machineMade": true
+  },
+  "cli.text.pageCount.other": {
+    "text": "Rezultātu skaits: {count}.",
+    "source": "2cbae46b9df3",
+    "machineMade": true
   },
   "cli.text.pageMore": {
     "text": "Ir vēl rezultāti — lietojiet --cursor {cursor}.",
-    "source": "ea9dfdf8ab7a"
+    "source": "ea9dfdf8ab7a",
+    "machineMade": true
   },
   "cli.text.pageMoreAll": {
     "text": "Ir vēl rezultāti — lietojiet --cursor {cursor} vai --all.",
-    "source": "a339111148f7"
+    "source": "a339111148f7",
+    "machineMade": true
   },
   "cli.next.correctInput": {
     "text": "Izlabojiet norādītos laukus un mēģiniet vēlreiz.",
-    "source": "2c034083a7d5"
+    "source": "2c034083a7d5",
+    "machineMade": true
   },
   "cli.next.readCurrent": {
     "text": "Pirms atkārtotas darbības izlasiet un pārskatiet pašreizējo ierakstu.",
-    "source": "6d91ac78825c"
+    "source": "6d91ac78825c",
+    "machineMade": true
   },
   "cli.next.retrySafe": {
     "text": "Atkārtojiet tieši to pašu pieprasījumu.",
-    "source": "6971123a315b"
+    "source": "6971123a315b",
+    "machineMade": true
   },
   "cli.next.investigate": {
     "text": "Apturiet darbību un lūdziet administratoram pārbaudīt problēmu.",
-    "source": "5b8f17a04e98"
+    "source": "5b8f17a04e98",
+    "machineMade": true
   },
   "cli.next.askAccess": {
     "text": "Lūdziet īpašniekam pārbaudīt jūsu piekļuvi.",
-    "source": "a18257b39d89"
+    "source": "a18257b39d89",
+    "machineMade": true
   },
   "cli.next.askRoles": {
     "text": "Lūdziet īpašniekam piešķirt lomu: {roles}.",
-    "source": "1519ea1bb543"
+    "source": "1519ea1bb543",
+    "machineMade": true
   },
   "cli.next.reviewLatest": {
     "text": "Izlasiet jaunāko ierakstu un pārskatiet izmaiņas pirms atkārtotas darbības.",
-    "source": "d232a68f0042"
+    "source": "d232a68f0042",
+    "machineMade": true
   },
   "cli.next.reviewCommand": {
     "text": "Izpildiet {command} un pārskatiet izmaiņas.",
-    "source": "cf870c2bb8f5"
+    "source": "cf870c2bb8f5",
+    "machineMade": true
   },
   "cli.next.conflictMore": {
     "text": "Vairāk izmaiņu — izpildiet {command}.",
-    "source": "bc8d51b8ce45"
+    "source": "bc8d51b8ce45",
+    "machineMade": true
   },
   "cli.family.note": {
     "text": "Lietas piezīmes",
-    "source": "54c2a0df2066"
+    "source": "54c2a0df2066",
+    "machineMade": true
   },
   "cli.help.exitCodes": {
     "text": "{success} Veiksmīgi.\n{rejected} Pieprasījums atteikts.\n{failed} Kļūme; pirms atkārtošanas pārbaudiet piegādi.\n{unknown} Iznākums nav zināms; pārbaudiet sākotnējo operāciju.\n{usage} Komandas lietojuma kļūda.\n{internalError} Lokāla CLI kļūda.\n{cancelled} Atcelts.",
-    "source": "26e472e5465d"
+    "source": "26e472e5465d",
+    "machineMade": true
   },
   "cli.family.payment": {
     "text": "Lietas maksājumi",
-    "source": "942c7b3fea92"
+    "source": "942c7b3fea92",
+    "machineMade": true
   },
   "cli.usage.shellInteractiveRequired": {
     "text": "shell nepieciešams interaktīvs terminālis un interaktīva pierakstīšanās. Caurulētiem pieprasījumiem izmantojiet batch.",
-    "source": "0444cb8fe219"
+    "source": "0444cb8fe219",
+    "machineMade": true
   },
   "cli.usage.invalidRange": {
     "text": "{flag} jābūt no {minimum} līdz {maximum}; saņemts {value}.",
-    "source": "8826c22553e7"
+    "source": "8826c22553e7",
+    "machineMade": true
   },
   "cli.failure.AUTHENTICATION_TIMEOUT": {
     "text": "Pierakstīšanās netika pabeigta divu minūšu laikā. Palaidiet komandu vēlreiz un pabeidziet pierakstīšanos pārlūkā.",
-    "source": "fc5087e49e05"
+    "source": "fc5087e49e05",
+    "machineMade": true
   },
   "cli.text.operationalUnresolved": {
     "text": "Komandas atbilde nav apstiprināta. Atkārtošana var ietekmēt jaunāku stāvokli.",
-    "source": "36c6a1c8ce7e"
+    "source": "36c6a1c8ce7e",
+    "machineMade": true
   },
   "cli.family.party": {
     "text": "Lietas dalībnieki",
-    "source": "8eb8f1a7c97c"
+    "source": "8eb8f1a7c97c",
+    "machineMade": true
   },
   "cli.family.link": {
     "text": "Saites uz saistītām lietām",
-    "source": "99bba925fcb4"
+    "source": "99bba925fcb4",
+    "machineMade": true
   },
   "cli.usage.invalidUuid": {
     "text": "Parametram {flag} izmantojiet nenulles UUID ar defisēm.",
@@ -477,23 +596,28 @@
   },
   "cli.usage.invalidBoolean": {
     "text": "Parametram {flag} izmantojiet true vai false.",
-    "source": "fab3d618d06d"
+    "source": "fab3d618d06d",
+    "machineMade": true
   },
   "cli.usage.collectionJson": {
     "text": "Katrai {flag} rindai izmantojiet derīgu JSON.",
-    "source": "fca50076f4c1"
+    "source": "fca50076f4c1",
+    "machineMade": true
   },
   "cli.usage.collectionDuplicateMember": {
     "text": "{flag} rindā katru lauku norādiet ne vairāk kā vienu reizi.",
-    "source": "b3d8707365d0"
+    "source": "b3d8707365d0",
+    "machineMade": true
   },
   "cli.usage.collectionExpectedObject": {
     "text": "Katrai {flag} rindai norādiet vienu JSON objektu.",
-    "source": "3fdec4cf8ccc"
+    "source": "3fdec4cf8ccc",
+    "machineMade": true
   },
   "cli.usage.collectionUnknownMember": {
     "text": "Izmantojiet tikai palīdzībā norādītos {flag} lauku nosaukumus.",
-    "source": "d6f035190064"
+    "source": "d6f035190064",
+    "machineMade": true
   },
   "cli.usage.collectionInvalidMember": {
     "text": "Izmantojiet palīdzībā norādītos {flag} lauku veidus un izvēles.",
@@ -502,27 +626,33 @@
   },
   "cli.usage.collectionTooLarge": {
     "text": "{flag} rinda pārsniedz lieluma ierobežojumu.",
-    "source": "79a67afc982a"
+    "source": "79a67afc982a",
+    "machineMade": true
   },
   "cli.usage.collectionCount": {
     "text": "Parametram {flag} norādiet no {minimum} līdz {maximum} rindām.",
-    "source": "b824190ee0f3"
+    "source": "b824190ee0f3",
+    "machineMade": true
   },
   "cli.failure.RECOVERY_ROOT_NOT_ABSOLUTE": {
     "text": "Lai izmantotu lokālo atkopšanu, iestatiet {setting} uz absolūtu mapes ceļu.",
-    "source": "5c168d61cfd3"
+    "source": "5c168d61cfd3",
+    "machineMade": true
   },
   "cli.contractIdentities": {
     "text": "CLI līgums: {local}. Pakalpojuma līgums: {host}.",
-    "source": "3da6268e3a39"
+    "source": "3da6268e3a39",
+    "machineMade": true
   },
   "cli.usage.configureShowFromShell": {
     "text": "Palaidiet {command} operētājsistēmas terminālī.",
-    "source": "278514d04b5d"
+    "source": "278514d04b5d",
+    "machineMade": true
   },
   "cli.browserOpenManually": {
     "text": "Lai pierakstītos, atveriet šo adresi pārlūkprogrammā: {url}",
-    "source": "bf2997f0b8c2"
+    "source": "bf2997f0b8c2",
+    "machineMade": true
   },
   "cli.review.yesWords": {
     "text": "j|jā",
