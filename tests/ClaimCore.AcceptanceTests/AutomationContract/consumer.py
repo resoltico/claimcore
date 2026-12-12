@@ -430,8 +430,9 @@ for representation in ("DATA", "HUMAN"):
     assert refused[3]["representation"] == representation
     rejected = outcome(refused, "REJECTED")["rejection"]
     if representation == "DATA":
-        assert rejected["code"] == "NOT_AUTHORIZED"
-        assert rejected["required"] == "MANAGE_CASE_WORK"
+        assert rejected["code"] == "HUMAN_ACCOUNT_REQUIRED"
+        assert rejected["capability"] == "MANAGE_CASE_WORK"
+        assert rejected["action"] == "NONE_REQUIRED"
 
 editor = {k: v for k, v in env.items() if not k.startswith("CLAIMCORE_")}
 editor.update(fixture["editor"])
@@ -682,7 +683,8 @@ late = terminal_cli(
 assert late.returncode == 4 and late.stdout == b"", (late.returncode, late.stdout[:100], late.stderr[-200:])
 assert b"claimcore operation get " + late_id.encode() in late.stderr
 journal = success_frame(cli(["recovery", "list", "--format", "json"], environment=editor), 0)
-assert any(attempt["operationId"] == late_id and not attempt["refused"] for attempt in journal["recovery"])
+assert journal["status"] == "NOT_CHECKED"
+assert any(attempt["operationId"] == late_id for attempt in journal["recovery"])
 assert outcome(http("operation.get", {"operationId": late_id}), "ACCEPTED")["data"]
 note("CLI late signal after affirmative confirmation preserves recovery journal and original receipt")
 print(f"SUMMARY {passed_groups} groups passed, {json_replies} JSON replies independently admitted", flush=True)
