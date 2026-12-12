@@ -71,9 +71,13 @@ export const goToView = async (
     await destination.click();
   }
 };
-export const selectViewTab = async (container: Locator, name: string | RegExp): Promise<void> => {
+export const selectViewTab = async (
+  container: Locator,
+  name: string | RegExp,
+  menuLabel = "More views",
+): Promise<void> => {
   const tab = container.getByRole("tab", { name, exact: true });
-  const more = container.getByRole("button", { name: "More views", exact: true });
+  const more = container.getByRole("button", { name: menuLabel, exact: true });
   await expect(tab.or(more).first()).toBeVisible();
 
   if (await tab.isVisible()) {
