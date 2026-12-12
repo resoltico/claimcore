@@ -244,6 +244,7 @@ npm --prefix web run test:unit -- tests/unit/presentation/presenter.test.ts
 
 Use `bash eng/verify.sh --fast` at coherent checkpoints. For final qualification, use CI on the delivered
 commit. PRs run Linux x64 and the Chromium shards defined by [CI policy](../eng/ci_policy.py).
+A PR that changes the Playwright browser bundle also runs the complete Firefox qualification.
 Main pushes, merge groups and manual dispatch run Linux x64, Linux musl, macOS ARM64 and all three
 engines. Use the automatic full main-push result for a release candidate.
 The required Gate includes [Compose restart](../.github/workflows/compose.yml) on full runs and on
@@ -351,6 +352,8 @@ It is excluded from the gate, has no thresholds and writes no reports. It is not
 Use locked restore and `npm ci`; update affected consumers, notices and checks together.
 
 [Dependabot](../.github/dependabot.yml) checks the deployment Dockerfile and both Compose files.
+Its .NET group combines SDK, Dockerfile and NuGet updates. Review the CI Alpine SDK image
+alongside the group. The [CI policy](../eng/ci_policy.py) checks all these servicing pins together.
 The Keycloak fixture reads its image pin from the Dockerfile's `keycloak` stage. Update the
 [Dockerfile](../deployment/Dockerfile) JDK major deliberately when Keycloak's runtime Java changes;
 Dependabot ignores `eclipse-temurin` major updates but still proposes Keycloak majors. Update the

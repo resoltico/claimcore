@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Action required
+
+- Install .NET 11 runtime patch 11.0.1 or later before upgrading framework-dependent installations.
+
+### Security
+
+- Update the .NET runtime and libraries to 11.0.1 to fix denial of service (GHSA-jhxf-6qff-p2jg / CVE-2026-128145).
+
+### Contributors
+
+- Use .NET SDK 11.0.101. CI checks the SDK, container images and runtime-band NuGet pins together.
+- Use Node.js 26.15.0 for frontend builds.
+- Playwright bundle upgrades run the full Firefox qualification on their pull requests.
+
 ## [0.26.0] - 2026-12-08
 
 - Start a [fresh format-14 installation](docs/operating.md#install-a-fresh-register). Stores from v0.25.0 (format 13) and earlier development format-14 builds are refused.

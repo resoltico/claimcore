@@ -128,7 +128,7 @@ it("separates array and object scopes and ignores structural text inside string 
       },
     ],
   });
-  expect(parse('{"value":"\\\"key\\\":1,{[]}","empty":{},"array":["x",null]}')).toEqual({
+  expect(parse('{"value":"\\"key\\":1,{[]}","empty":{},"array":["x",null]}')).toEqual({
     value: '"key":1,{[]}',
     empty: {},
     array: ["x", null],

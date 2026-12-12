@@ -13,7 +13,7 @@ the applicable final stages once, choosing CI or local execution as their owner.
 | [native_test_report.py](native_test_report.py) | Requires every selected native test to pass in the fresh TRX report |
 | [versioning.py](versioning.py) | Evaluated product version, lockfile and toolchain version checks, and release-note extraction |
 | [compose-restart-smoke.sh](compose-restart-smoke.sh) | Builds the evaluation Compose stack and proves `down`/`up` keeps the installation in [CI qualification and scheduled runs](../.github/workflows/compose.yml) |
-| [ci_policy.py](ci_policy.py) | Selects qualification work and checks required GitHub job results |
+| [ci_policy.py](ci_policy.py) | Selects qualification work and checks required GitHub job results and .NET servicing consistency |
 | [validate_advisories.py](validate_advisories.py) | Checks native advisory report coverage before interpreting findings |
 | [ContractGenerator](ClaimCore.ContractGenerator/Program.fs) | Generates tracked contracts and prepares resolved browser catalogs through the shared Presentation language policy |
 | [generate-cli-unicode.py](generate-cli-unicode.py) | Regenerates CLI break, direction and katakana-run properties from the pinned Unicode Character Database. Pass the extracted UCD directory and use `--check` to verify the resource. |
@@ -30,6 +30,8 @@ Pull requests use Linux x64 and Chromium. Main pushes, merge groups and manual d
 Linux musl and macOS ARM64, plus Chromium, Firefox and WebKit. Dependency advisories run on full events
 and dependency-changing PRs. Compose restart runs on full events and PRs that affect the stack.
 Gate checks that every job in scope succeeded.
+The configuration job keeps the Docker and CI SDK images aligned with `global.json` and checks
+that the runtime image and runtime-band NuGet packages use the matching .NET patch.
 
 CI splits native acceptance into `walkthrough` and `remaining` via `CLAIMCORE_ACCEPTANCE_SHARD`.
 An unset selector runs all native cases. The [CI policy](ci_policy.py) builds the browser shard

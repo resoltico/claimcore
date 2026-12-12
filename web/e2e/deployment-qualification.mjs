@@ -13,7 +13,7 @@ const { consumerContractIdentity, presentationLanguages, presentationPseudolangu
   await import(path.join(root, "contracts/client.ts"));
 const { operationId } = await import(path.join(root, "web/src/operation/operationId.ts"));
 const businessZone = "Europe/Riga";
-const configuration = path.join(owned, "configuration $CLAIMCORE_QA_PATH # :, \" \\\' end\\");
+const configuration = path.join(owned, "configuration $CLAIMCORE_QA_PATH # :, \" \\' end\\");
 const composeFile = path.join(root, "deployment/compose.yaml");
 const cleanupImage = JSON.parse(
   readFileSync(path.join(root, "db/postgresql-baseline.json"), "utf8"),
