@@ -5,7 +5,7 @@
     {
       "file": "Microsoft-MIT.txt",
       "sha256": "480d420fd388a3ce0cecb73d79aee3f02f70fee060e95f4727b1335feff33201",
-      "source": "https://raw.githubusercontent.com/dotnet/dotnet/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/src/fsharp/License.txt"
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/d203efbcc95e6e682202de9bfe890a1bfd20a3f9/src/fsharp/License.txt"
     },
     {
       "file": "IdentityModel-MIT.txt",
@@ -15,22 +15,22 @@
     {
       "file": "DotNet-Foundation-MIT.txt",
       "sha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
-      "source": "https://raw.githubusercontent.com/dotnet/dotnet/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/src/runtime/LICENSE.TXT"
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/d203efbcc95e6e682202de9bfe890a1bfd20a3f9/src/runtime/LICENSE.TXT"
     },
     {
       "file": "AspNetCore-NOTICES.txt",
       "sha256": "fe970484b338399def0b81b24d8a6005122d5c9f559a257c2ad22cbb83644cab",
-      "source": "https://raw.githubusercontent.com/dotnet/dotnet/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/src/aspnetcore/THIRD-PARTY-NOTICES.txt"
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/d203efbcc95e6e682202de9bfe890a1bfd20a3f9/src/aspnetcore/THIRD-PARTY-NOTICES.txt"
     },
     {
       "file": "Runtime-NOTICES.txt",
-      "sha256": "4790bb15f0edd1b105aecb05174fc6c589d4d9fad0c50616ef5f7dc365f1c8a6",
-      "source": "https://raw.githubusercontent.com/dotnet/dotnet/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/src/runtime/THIRD-PARTY-NOTICES.TXT"
+      "sha256": "63602f4e12a4521c80c921faf58bd2abaabb376a5895dfe87857d4547c1c1179",
+      "source": "https://raw.githubusercontent.com/dotnet/dotnet/d203efbcc95e6e682202de9bfe890a1bfd20a3f9/src/runtime/THIRD-PARTY-NOTICES.TXT"
     },
     {
       "file": "SDK-Host-NOTICES.txt",
-      "sha256": "d30078edf6426ec7ef9427b3048b407fee214d1eb7834a681a3a09290387d591",
-      "source": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.100/dotnet-sdk-11.0.100-osx-arm64.tar.gz (SHA-512-verified SDK distribution root ThirdPartyNotices.txt)"
+      "sha256": "837cceee3c6c32726edbc08ae9f07c45be7d50191e318b7e2f9a2ec103723c29",
+      "source": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz (SHA-512-verified SDK distribution root ThirdPartyNotices.txt)"
     },
     {
       "file": "PostgreSQL-NPGSQL.txt",
@@ -50,22 +50,22 @@
     {
       "file": "MailKit-MIT.txt",
       "sha256": "35b9fc9bfb7a201a6e0b9e3ce71b639a830a2347d4aea55a2b1affbc487a1fb3",
-      "source": "https://raw.githubusercontent.com/jstedfast/MailKit/003eca6349aad5bdca54904d8cba764eb4f37c42/LICENSE"
+      "source": "https://raw.githubusercontent.com/jstedfast/MailKit/967f36428aade6bd85eb47d4b6207353ffcc422f/LICENSE"
     },
     {
       "file": "MimeKit-MIT.txt",
       "sha256": "c613af70a219d1cafd732f2cefd4fca9f1462ac5696f8461108a7d643513f3bf",
-      "source": "https://raw.githubusercontent.com/jstedfast/MimeKit/d3884a84ef98fa203d7ffd29f0c90ce16ec7e713/LICENSE"
+      "source": "https://raw.githubusercontent.com/jstedfast/MimeKit/3512184d59fac3cd7d2f3514b7756de83b9a0fe6/LICENSE"
     },
     {
       "file": "Acornima-BSD-3-Clause.txt",
       "sha256": "4182d3e7ce42f69b01f35c6ed27d075d26794a3c2f0b0182aa475be6ca565bab",
-      "source": "https://raw.githubusercontent.com/adams85/acornima/34ec81b8a992b4c8669cbc0bf5f619c99f6bced1/LICENSE"
+      "source": "https://raw.githubusercontent.com/adams85/acornima/b697bee54234f4ca31636f4af67a315161d0f2b0/LICENSE"
     },
     {
       "file": "Meziantou-MIT.txt",
       "sha256": "e129f6513bb481326d4cb27a26270626ed369e7f9092b60d8b24418abd02aeec",
-      "source": "https://raw.githubusercontent.com/meziantou/Meziantou.Framework/e2954da7cfdf87176d53ed16341f0a54dd7a5ed8/LICENSE.txt"
+      "source": "https://raw.githubusercontent.com/meziantou/Meziantou.Framework/de261ee39564e5013e41dcd582e4bcfdcb5473f0/LICENSE.txt"
     },
     {
       "file": "Unicode-3.0.txt",
@@ -102,7 +102,7 @@
     },
     {
       "id": "FSharp.Core",
-      "version": "11.0.101",
+      "version": "11.0.102",
       "repository": "https://github.com/dotnet/dotnet",
       "texts": [
         "Microsoft-MIT.txt"
@@ -123,12 +123,12 @@
         "resources:zh-Hant/FSharp.Core.resources.dll",
         "runtime:FSharp.Core.dll"
       ],
-      "packageRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f",
-      "licenseRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f"
+      "packageRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+      "licenseRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
     {
       "id": "Microsoft.AspNetCore.Authentication.JwtBearer",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "repository": "https://github.com/dotnet/dotnet",
       "texts": [
         "Microsoft-MIT.txt",
@@ -138,12 +138,12 @@
       "assets": [
         "runtime:Microsoft.AspNetCore.Authentication.JwtBearer.dll"
       ],
-      "packageRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f",
-      "licenseRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f"
+      "packageRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+      "licenseRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
     {
       "id": "Microsoft.AspNetCore.Authentication.OpenIdConnect",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "repository": "https://github.com/dotnet/dotnet",
       "texts": [
         "Microsoft-MIT.txt",
@@ -153,12 +153,12 @@
       "assets": [
         "runtime:Microsoft.AspNetCore.Authentication.OpenIdConnect.dll"
       ],
-      "packageRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f",
-      "licenseRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f"
+      "packageRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+      "licenseRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
     {
       "id": "Microsoft.Bcl.Cryptography",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "repository": "https://github.com/dotnet/dotnet",
       "texts": [
         "Microsoft-MIT.txt",
@@ -168,8 +168,8 @@
       "assets": [
         "runtime:Microsoft.Bcl.Cryptography.dll"
       ],
-      "packageRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f",
-      "licenseRevision": "297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f"
+      "packageRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+      "licenseRevision": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
     {
       "id": "Microsoft.IdentityModel.Abstractions",
@@ -290,7 +290,7 @@
     },
     {
       "id": "MailKit",
-      "version": "5.0.0",
+      "version": "5.1.0",
       "repository": "https://github.com/jstedfast/MailKit",
       "texts": [
         "MailKit-MIT.txt"
@@ -298,12 +298,12 @@
       "assets": [
         "runtime:MailKit.dll"
       ],
-      "packageRevision": "003eca6349aad5bdca54904d8cba764eb4f37c42",
-      "licenseRevision": "003eca6349aad5bdca54904d8cba764eb4f37c42"
+      "packageRevision": "967f36428aade6bd85eb47d4b6207353ffcc422f",
+      "licenseRevision": "967f36428aade6bd85eb47d4b6207353ffcc422f"
     },
     {
       "id": "MimeKit.Core",
-      "version": "5.0.0",
+      "version": "5.1.0",
       "repository": "https://github.com/jstedfast/MimeKit",
       "texts": [
         "MimeKit-MIT.txt"
@@ -311,12 +311,12 @@
       "assets": [
         "runtime:MimeKit.Core.dll"
       ],
-      "packageRevision": "d3884a84ef98fa203d7ffd29f0c90ce16ec7e713",
-      "licenseRevision": "d3884a84ef98fa203d7ffd29f0c90ce16ec7e713"
+      "packageRevision": "3512184d59fac3cd7d2f3514b7756de83b9a0fe6",
+      "licenseRevision": "3512184d59fac3cd7d2f3514b7756de83b9a0fe6"
     },
     {
       "id": "Acornima",
-      "version": "1.9.2",
+      "version": "1.9.3",
       "repository": "https://github.com/adams85/acornima",
       "texts": [
         "Acornima-BSD-3-Clause.txt"
@@ -324,12 +324,12 @@
       "assets": [
         "runtime:Acornima.dll"
       ],
-      "packageRevision": "34ec81b8a992b4c8669cbc0bf5f619c99f6bced1",
-      "licenseRevision": "34ec81b8a992b4c8669cbc0bf5f619c99f6bced1"
+      "packageRevision": "b697bee54234f4ca31636f4af67a315161d0f2b0",
+      "licenseRevision": "b697bee54234f4ca31636f4af67a315161d0f2b0"
     },
     {
       "id": "Meziantou.Framework.Unicode",
-      "version": "2.0.18",
+      "version": "2.0.19",
       "repository": "https://github.com/meziantou/Meziantou.Framework",
       "texts": [
         "Meziantou-MIT.txt",
@@ -338,8 +338,8 @@
       "assets": [
         "runtime:Meziantou.Framework.Unicode.dll"
       ],
-      "packageRevision": "e2954da7cfdf87176d53ed16341f0a54dd7a5ed8",
-      "licenseRevision": "e2954da7cfdf87176d53ed16341f0a54dd7a5ed8"
+      "packageRevision": "de261ee39564e5013e41dcd582e4bcfdcb5473f0",
+      "licenseRevision": "de261ee39564e5013e41dcd582e4bcfdcb5473f0"
     }
   ],
   "host": {

@@ -163,8 +163,8 @@ Prepare separate database-owner and runtime credentials, a protected Web key rin
 and audience, and HTTPS. The [evaluation Compose file](../deployment/compose.yaml) and
 [image build](../deployment/Dockerfile) declare deployment inputs. Supported PostgreSQL versions and
 image pins are in [postgresql-baseline.json](../db/postgresql-baseline.json). Framework-dependent CLI
-distributions require the .NET runtime matching the SDK baseline in [global.json](../global.json);
-the supplied application images include their pinned runtime.
+distributions require at least the .NET runtime patch supplied by the SDK in [global.json](../global.json).
+The supplied application images include their pinned runtime.
 
 ### PostgreSQL database profile
 

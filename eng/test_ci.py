@@ -5,12 +5,42 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
-from ci_policy import gate_failures, qualification
+from ci_policy import browser_matrix, check_dotnet_servicing, gate_failures, qualification
 from validate_advisories import expected_frameworks, findings
 
 
 class QualificationTests(unittest.TestCase):
+    def test_playwright_updates_require_complete_firefox_qualification(self):
+        firefox = {"engine": "firefox", "shard": "1/1"}
+        self.assertIn(firefox, browser_matrix(False, True))
+        self.assertNotIn(firefox, browser_matrix(False, False))
+
+    def test_dotnet_servicing_rejects_mismatched_images_and_packages(self):
+        dockerfile = (
+            "FROM mcr.microsoft.com/dotnet/sdk:11.0.102 AS sdk\n"
+            "FROM mcr.microsoft.com/dotnet/aspnet:11.0.2-resolute-chiseled-extra AS runtime"
+        )
+        workflow = "mcr.microsoft.com/dotnet/sdk:11.0.102-alpine3.24"
+        props = (
+            '<Project><PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.2" />'
+            '<PackageVersion Include="Microsoft.OpenApi" Version="3.11.1" /></Project>'
+        )
+        check_dotnet_servicing("11.0.102", dockerfile, workflow, ET.fromstring(props))
+
+        for invalid_dockerfile, invalid_workflow, invalid_props, message in (
+            (dockerfile.replace("11.0.102", "11.0.101"), workflow, props, "expected one .NET sdk image"),
+            (dockerfile.replace("11.0.2-", "11.0.1-"), workflow, props, "expected one .NET aspnet image"),
+            (dockerfile, workflow.replace("11.0.102", "11.0.101"), props, "expected one .NET sdk image"),
+            (dockerfile, workflow, props.replace("11.0.2", "11.0.1"), "expected Microsoft.Extensions.Configuration"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    check_dotnet_servicing(
+                        "11.0.102", invalid_dockerfile, invalid_workflow, ET.fromstring(invalid_props)
+                    )
+
     def test_changes_require_only_applicable_pr_checks(self):
         for path in (
             "Directory.Build.targets", "Directory.Packages.props", "NuGet.Config",

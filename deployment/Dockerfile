@@ -1,5 +1,5 @@
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112 AS sdk
-FROM node:26.13.1-bookworm@sha256:893ea48106e988a5f91e69629d6472600daa9d0494adf7db87eb0b886ce82255 AS node
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS sdk
+FROM node:26.15.0-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255 AS node
 
 # Prepare SOURCE.tar.gz with eng/source-archive.sh before building. Both producers
 # consume that exact source inventory, which is also offered by the publications.
@@ -55,7 +55,7 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
     && find /published/server/wwwroot -type d -exec chmod 0755 {} + \
     && find /published/server/wwwroot -type f -exec chmod 0644 {} +
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled-extra@sha256:7155f29d8f7a7e45497d1b47ff8ea880919f1a8879d02368cd63bec71ef8d5f0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled-extra@sha256:d593c0a912867bbc887bc558ac2dce9bee7d78a37d9be693bec77e45a8a00d33 AS runtime
 WORKDIR /app
 COPY --from=build /published/server/ ./
 USER $APP_UID
