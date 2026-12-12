@@ -3485,8 +3485,8 @@
     "machineMade": true
   },
   "label.accessRequested": {
-    "text": "我們已通知擁有者。擁有者可為此帳戶授予存取權限。",
-    "source": "fbdca8dba390",
+    "text": "您的請求已記錄。擁有者可以授予此帳戶存取權限。",
+    "source": "7b609166d892",
     "machineMade": true
   },
   "label.noPayments": {

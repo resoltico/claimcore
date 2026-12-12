@@ -43,6 +43,10 @@ A separate `caseOpenRefusal` supplies the opening decision’s advice for the cr
 
 ## HTTP admission
 
+The Web host reserves paths beginning with `/api` or `/health`. An unrecognized path with either
+prefix returns HTTP 404 with JSON diagnostic `ENDPOINT_MISSING`. A NUL in a request path is rejected
+during parsing. HTTP/1.1 uses status 400. With HTTP/2, Kestrel resets the stream for an invalid path.
+
 A pre-invocation 503 can identify session storage unavailability, service shutdown, an
 unavailable witness or an inactive register generation. Treat the declared code and execution
 phase together. For an operation without a conclusive receipt, use its original ID to recover

@@ -80,6 +80,7 @@ printf '%s' "${superuser_password}" >"${configuration}/postgres/superuser.passwo
 printf '%s' "${owner_password}" >"${configuration}/postgres/owner.password"
 printf '%s' "${runtime_password}" >"${configuration}/postgres/runtime.password"
 printf '%s' "${web_secret}" >"${configuration}/web/client.secret"
+printf '%s' "${service_secret}" >"${configuration}/service-client.secret"
 printf '%s\n' "${owner_login}" >"${configuration}/owner-login.password"
 printf '%s\n' "Host=postgres;Database=claimcore;Username=claimcore_owner;Password=${owner_password};SSL Mode=VerifyFull;Root Certificate=/etc/claimcore/ca.pem" >"${configuration}/administration/owner.connection"
 printf '%s\n' "Host=postgres;Database=claimcore;Username=claimcore_runtime;Password=${runtime_password};SSL Mode=VerifyFull;Root Certificate=/etc/claimcore/runtime/ca.pem;Timeout=3;Command Timeout=10;Cancellation Timeout=500" >"${configuration}/web/runtime.connection"
@@ -166,7 +167,7 @@ docker run --rm --name "${project}-permissions" --label claimcore.configuration=
   --user 0 --entrypoint /bin/sh "${postgres_image}" \
   -c 'set -eu; chown -R 999:999 /config/postgres /config/witness; chown -R 1000:1000 /config/identity'
 unset superuser_password owner_password runtime_password witness_superuser witness_owner witness_runtime web_secret service_secret owner_login
-printf 'Created fresh local configuration. Username: owner. Password: %s/owner-login.password\n' "${configuration}"
+printf 'Created fresh local configuration. Username: owner. Password file: %s/owner-login.password\n' "${configuration}"
 printf 'Use the isolated browser profile and public CA. Leaf certificates expire after 30 days.\n'
 printf 'CLI setup in Bash\nclaimcore() { XDG_CONFIG_HOME=%q XDG_STATE_HOME=%q command claimcore "$@"; }\nclaimcore configure --show\n' \
   "${configuration}/cli" "${configuration}/cli-state"

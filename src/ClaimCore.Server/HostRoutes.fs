@@ -208,6 +208,15 @@ module HostRoutes =
 
     let private workspaceDocument = obj ()
 
+    let private reservedPath (path: PathString) =
+        match Option.ofObj path.Value with
+        | None -> false
+        | Some pathValue ->
+            pathValue.StartsWith("/api", StringComparison.OrdinalIgnoreCase)
+            || pathValue.StartsWith("/health", StringComparison.OrdinalIgnoreCase)
+            || ([ "/assets"; "/locales"; "/auth" ]
+                |> List.exists (PathString >> path.StartsWithSegments))
+
     let internal publicDocument
         (assets: PublicAssets.Inventory)
         (context: HttpContext)
@@ -220,11 +229,7 @@ module HostRoutes =
             && not (AuthMiddleware.interactiveRequest context.Request.Path)
             && (endpoint.Metadata
                 |> Seq.exists (fun value -> obj.ReferenceEquals(value, workspaceDocument)))
-            && not (
-                [ "/api"; "/assets"; "/locales"; "/auth"; "/health" ]
-                |> List.exists (fun segment ->
-                    context.Request.Path.StartsWithSegments(PathString segment))
-            )
+            && not (reservedPath context.Request.Path)
             ->
             HttpHeaders.noStore context
             assets.ServeIndex context
@@ -234,16 +239,7 @@ module HostRoutes =
         task {
             HttpHeaders.noStore context
 
-            if context.Request.Path.StartsWithSegments(PathString "/api") then
-                do!
-                    (RouteSupport.hostFailure context HostFailureReason.EndpointMissing)
-                        .ExecuteAsync
-                        context
-            elif
-                [ "/assets"; "/locales"; "/auth"; "/health" ]
-                |> List.exists (fun prefix ->
-                    context.Request.Path.StartsWithSegments(PathString prefix))
-            then
+            if reservedPath context.Request.Path then
                 do!
                     (RouteSupport.hostFailure context HostFailureReason.EndpointMissing)
                         .ExecuteAsync

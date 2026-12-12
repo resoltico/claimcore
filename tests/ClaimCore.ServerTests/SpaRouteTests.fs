@@ -52,24 +52,38 @@ let private apiFailures () =
         use host = new Host(true)
 
         for path, expected in
-            [ "/api/missing", 404; "/api/missing.endpoint", 404; "/api/case.get", 405 ] do
-            let! status, bytes = host.Send(HttpMethod.Get, path, None, [])
-            Expect.equal status expected $"Preserved API failure {path}"
-            Expect.notEqual (Encoding.UTF8.GetString bytes) page "API failures never serve the SPA"
+            [
+                "/api/missing", 404
+                "/api/missing.endpoint", 404
+                "/api-unregistered", 404
+                "/health/unknown", 404
+                "/healthz", 404
+                "/health.unknown", 404
+                "/api/case.get", 405
+            ] do
+            use! response = host.SendResponse(HttpMethod.Get, path, None, [])
+            let status = int response.StatusCode
+            Expect.equal status expected $"Preserved host failure {path}"
 
-            if path <> "/api/missing.endpoint" then
-                use payload = JsonDocument.Parse bytes
+            let mediaType =
+                response.Content.Headers.ContentType
+                |> Option.ofObj
+                |> Option.bind (fun content -> Option.ofObj content.MediaType)
 
-                let code =
-                    payload.RootElement.GetProperty("hostFailure").GetProperty("code").GetString()
+            Expect.equal mediaType (Some "application/json") $"JSON type {path}"
+            let! bytes = response.Content.ReadAsByteArrayAsync()
+            use payload = JsonDocument.Parse bytes
 
-                let expected =
-                    if status = 405 then
-                        "METHOD_REJECTED"
-                    else
-                        "ENDPOINT_MISSING"
+            let code =
+                payload.RootElement.GetProperty("hostFailure").GetProperty("code").GetString()
 
-                Expect.equal code expected "Preserved typed API failure"
+            let expected =
+                if status = 405 then
+                    "METHOD_REJECTED"
+                else
+                    "ENDPOINT_MISSING"
+
+            Expect.equal code expected $"Typed JSON host failure {path}"
 
         Expect.isEmpty host.HandlerStub.Calls "Rejected API paths never dispatch core work"
     }
@@ -82,5 +96,5 @@ let tests =
         [
             testCase "dotted and escaped references reload through the production host" deepLinks
             testCase "missing static assets retain file-not-found responses" missingAssets
-            testCase "unknown API paths and registered wrong methods retain failures" apiFailures
+            testCase "unknown API and health prefixes return JSON failures" apiFailures
         ]

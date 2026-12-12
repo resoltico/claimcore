@@ -3620,8 +3620,8 @@
     "machineMade": true
   },
   "label.accessRequested": {
-    "text": "لقد أبلغنا المالكين. يمكن للمالك منح هذا الحساب الوصول.",
-    "source": "fbdca8dba390",
+    "text": "سُجّل طلبك. يمكن لأحد المالكين منح هذا الحساب حق الوصول.",
+    "source": "7b609166d892",
     "machineMade": true
   },
   "label.noPayments": {

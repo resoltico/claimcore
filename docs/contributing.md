@@ -315,7 +315,9 @@ are excluded. Individual request/assertion bounds remain separate from multi-ste
 For a field retest, follow the [local evaluation setup](getting-started.md) from a detached checkout
 of the merged commit. Use a fresh Compose configuration, CLI state and browser storage for synthetic
 data. Record the tested commit, probes and observed results in the pull request. Keep credentials and
-authentication state in the isolated setup.
+authentication state in the isolated setup. Finish a disposable retest by removing its containers
+and volumes with `docker compose --env-file "$claimcore_config/compose.env" -f deployment/compose.yaml down -v`.
+Use the environment file created for that retest only.
 
 Store contracts use the single pinned PostgreSQL 19 image from [postgresql-baseline.json](../db/postgresql-baseline.json).
 With Testcontainers resource cleanup enabled, ordinary store fixtures copy a read-only initialized

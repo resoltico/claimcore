@@ -167,10 +167,35 @@ let private trusted profile =
              && line.TrimEnd().EndsWith("C,,", StringComparison.Ordinal)))
         "The actual isolated certificate database has SSL CA trust C,,"
 
-let private generated _ configuration _ =
+let private generated _ configuration (result: BoundedProcessResult) =
     Expect.isSome
         (executable "certutil")
         "Install NSS certutil to qualify isolated profile creation"
+
+    let output = Encoding.UTF8.GetString result.StandardOutput
+    Expect.stringContains output "Password file:" "Setup identifies a file path"
+    let serviceSecret = Path.Combine(configuration, "service-client.secret")
+    Expect.equal (File.GetUnixFileMode serviceSecret) privateMode "Automation secret file is 0600"
+
+    use realm =
+        JsonDocument.Parse(
+            File.ReadAllBytes(Path.Combine(configuration, "identity", "realm", "claimcore.json"))
+        )
+
+    let expected =
+        realm.RootElement.GetProperty("clients").EnumerateArray()
+        |> Seq.find (fun client -> client.GetProperty("clientId").GetString() = "claimcore-service")
+        |> fun client -> client.GetProperty("secret").GetString()
+
+    let actual = File.ReadAllText serviceSecret
+
+    Expect.isTrue
+        (String.Equals(expected, actual, StringComparison.Ordinal))
+        "File contains the service credential"
+
+    Expect.isFalse
+        (output.Contains(actual, StringComparison.Ordinal))
+        "Setup does not print the credential"
 
     let browser = Path.Combine(configuration, "browser-profile")
     Expect.equal (File.GetUnixFileMode browser) directoryMode "NSS profile directory is 0700"

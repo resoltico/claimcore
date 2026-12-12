@@ -290,6 +290,11 @@ for alias in ("CASE.GET", "missing", "case.get/", "%63ase.get"):
 assert outcome(http("case.get?test=1", missing), "REJECTED")["rejection"]["code"] == "RESOURCE_UNAVAILABLE"
 note("API-4 exact paths, query handling and 13 Allow controls")
 
+for path in ("/api-extra", "/api/missing.endpoint", "/healthz", "/health/unknown"):
+    host(http(path, method="GET"), 404, "ENDPOINT_MISSING")
+assert http("/case%00s", method="GET")[0] == 400
+note("reserved prefixes and HTTP/1.1 malformed-path rejection")
+
 wrong = http("case.get", missing, headers=(("ClaimCore-Contract", "9810a217c7712f84c76f102f2d9868629c26bf8b85180fd3fa310515300bee9c"),))
 host(wrong, 409, "CONTRACT_MISMATCH")
 assert wrong[2]["ClaimCore-Host-Contract"] == identity

@@ -3485,8 +3485,8 @@
     "machineMade": true
   },
   "label.accessRequested": {
-    "text": "所有者に通知しました。所有者はこのアカウントにアクセス権限を付与できます。",
-    "source": "fbdca8dba390",
+    "text": "リクエストが記録されました。所有者はこのアカウントにアクセス権を付与できます。",
+    "source": "7b609166d892",
     "machineMade": true
   },
   "label.noPayments": {
