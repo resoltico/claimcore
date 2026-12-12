@@ -786,7 +786,9 @@ test("a lost accepted reply survives tab closure and resolves without resubmissi
     await details.getByRole("button", { name: "Close" }).click();
     await expect(details).toBeHidden();
   }
-  await expect(cards.getByText("No payment decision yet")).toBeVisible();
+  const recordedChange = cards.getByRole("region", { name: "Recorded change", exact: true });
+  await expect(recordedChange.getByText("Closed", { exact: true })).toBeVisible();
+  await expect(cards.getByRole("heading", { name: "Payment decision", exact: true })).toHaveCount(0);
   await expect(cards.locator("time")).not.toHaveCount(0);
   await expect(
     cards.getByRole("button", {

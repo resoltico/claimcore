@@ -457,19 +457,27 @@ module ReceiptScreen =
             label = "field.reason.label"
             || (selected |> Option.map (Set.contains label) |> Option.defaultValue true)
 
-        Screen.mapContent
-            (fun role content ->
-                match content with
-                | RegionContent.Entries values when
-                    role = RegionRole.Facts || role = RegionRole.Work
-                    ->
-                    RegionContent.Entries(
-                        values
-                        |> List.filter (fun (entry: Entry) ->
-                            isRecorded entry.LabelId || statesDisclosure entry)
-                    )
-                | content -> content)
-            screen
+        let recorded =
+            Screen.mapContent
+                (fun role content ->
+                    match content with
+                    | RegionContent.Entries values when
+                        role = RegionRole.Facts || role = RegionRole.Work
+                        ->
+                        RegionContent.Entries(
+                            values
+                            |> List.filter (fun (entry: Entry) ->
+                                isRecorded entry.LabelId || statesDisclosure entry)
+                        )
+                    | content -> content)
+                screen
+
+        recorded.Regions
+        |> List.filter (fun region ->
+            match region.Role, region.Content with
+            | (RegionRole.Facts | RegionRole.Work), RegionContent.Entries [] -> false
+            | _ -> true)
+        |> fun regions -> Screen.withRegions regions recorded
 
     let view (receipt: OperationReceipt) =
         let source = sections receipt

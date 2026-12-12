@@ -260,17 +260,22 @@ const inlineIdentityColumn = (table: AttachmentTable) =>
       joins === null,
   );
 
-const distinguishesSharedNames = (table: AttachmentTable) => {
+const sharedAttachmentNames = (rows: AttachmentTable["rows"]) => {
   // Group the admitted canonical filenames exactly as supplied by Core.
   const seen = new Set<string>();
   const shared = new Set<string>();
-  for (const row of table.rows) {
+  for (const row of rows) {
     const name = attachmentRowName(row);
     if (seen.has(name)) {
       shared.add(name);
     }
     seen.add(name);
   }
+  return shared;
+};
+
+const distinguishesSharedNames = (table: AttachmentTable) => {
+  const shared = sharedAttachmentNames(table.rows);
   const identity = inlineIdentityColumn(table);
   return table.rows.every(
     (row) => !shared.has(attachmentRowName(row)) || row.values[identity]?.kind === "IDENTIFIER",
@@ -785,9 +790,9 @@ const AttachmentRows = ({
     return null;
   }
   const { preview } = interaction;
-  const identityColumn = inlineIdentityColumn(table);
+  const shared = sharedAttachmentNames(table.rows);
   const rowLabel = (row: RegionRow) =>
-    row.values[identityColumn]?.kind === "IDENTIFIER"
+    shared.has(attachmentRowName(row))
       ? p.text("ui.pairedFacts", { first: attachmentRowName(row), second: row.key })
       : undefined;
   return (
