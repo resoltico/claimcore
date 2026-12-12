@@ -10,7 +10,7 @@
 ### Changes
 
 - Activity and stale-edit reviews name each recorded act and its disclosed subject. Erased and withheld subjects are omitted.
-- Case lists label the headline and attention as Overview and show the next reminder in its own column. Case details show Status and Payment progress.
+- Case lists label the headline and attention as Overview. The CLI gives the next reminder its own column. Case details show Status and Payment progress.
 - Payment and correction reviews flag a currency mismatch, and payment sections explain when other currencies are excluded from coverage.
 - Grant and admission reviews show human-only capabilities that a service account cannot exercise.
 

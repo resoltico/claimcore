@@ -188,9 +188,15 @@ module CaseListScreen =
                             column.LabelId
                     Joins =
                         match column.Key with
-                        | "attention" -> Some "headline"
-                        | "nextDue" -> Some "nextReminder"
+                        | "attention"
+                        | "nextReminder"
+                        | "nextDue" -> Some "headline"
                         | "insurerClaimReference" -> Some "policyNumber"
+                        | _ -> None
+                    TextJoins =
+                        match column.Key with
+                        | "nextReminder" -> Some None
+                        | "nextDue" -> Some(Some "nextReminder")
                         | _ -> None
                 })
 

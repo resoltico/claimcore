@@ -55,7 +55,7 @@ test("keeps published login, editor, review, receipt and history accessible at n
   const stages = page.locator(".case-stage-list");
   await expect(stages.locator("meter")).toHaveCount(0);
   await expect(stages.locator('.stage-connector[aria-hidden="true"]')).toHaveCount(4);
-  await expect(page.locator(".case-title-line .chip-list")).toContainText("Undecided");
+  await expect(page.locator('[data-entry="progress"]')).toContainText("Undecided");
   const timeline = page.locator(".case-timeline-panel");
   await expect(timeline).toHaveAttribute("aria-busy", "false");
   const facts = timeline.getByRole("tab", { name: "Case facts", exact: true });

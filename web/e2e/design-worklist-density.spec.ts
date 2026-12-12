@@ -4,7 +4,7 @@ import { geometryReport, isWideTable, tableLayoutState } from "./design-geometry
 import { prepareWorklistDensity } from "./design-matrix-fixtures";
 import { noHorizontalOverflow } from "./layout-support";
 
-test("case state stays compact at 1280 and exposes all attention at 375", async ({
+test("case overview stays compact without repeating assignment at 1280 and 375", async ({
   browser,
   page,
   baseURL,
@@ -16,10 +16,12 @@ test("case state stays compact at 1280 and exposes all attention at 375", async 
   for (const width of [1280, 375]) {
     await configureDimension(page, { width, language: "en", mode: "light", accent: "blue" });
     await page.goto(`/cases?view=ALL&q=${encodeURIComponent(marker)}`);
-    const groups = page.locator(".worklist .chip-list[data-condensed][aria-label]:visible");
-    await expect(groups).toHaveCount(5);
-    await expect(groups.first().getByText("+1", { exact: true })).toBeVisible();
-    await expect(groups.first()).toHaveAccessibleName(/.+,.+and.+/u);
+    const groups = page.locator(".worklist .chip-list[data-condensed]:visible");
+    await expect(groups).toHaveCount(6);
+    for (const group of await groups.all()) {
+      await expect(group.locator("li")).toHaveCount(2);
+      await expect(group).not.toContainText("Unassigned");
+    }
     await expect(
       page.getByText("Sample claimant", { exact: true }).filter({ visible: true }),
     ).toHaveCount(1);
@@ -36,7 +38,7 @@ test("case state stays compact at 1280 and exposes all attention at 375", async 
             return new Set(tops).size;
           }),
         ),
-      ).toEqual([1, 1, 1, 1, 1]);
+      ).toEqual([1, 1, 1, 1, 1, 1]);
 
       const lines = await page.locator(".worklist tbody tr:not(.table-group)").evaluateAll((rows) =>
         rows.map((row) => {
@@ -109,9 +111,9 @@ test("ordinary wide worklists meet row and chip density", async ({ browser, page
       if (path === `/cases?view=ALL&${query}`) {
         await expect(
           seededRows.filter({
-            has: page.locator(".chip-list:has(li:nth-child(3)):not(:has(li:nth-child(4)))"),
+            has: page.locator(".chip-list:has(li:nth-child(2)):not(:has(li:nth-child(3)))"),
           }),
-        ).toHaveCount(5);
+        ).toHaveCount(6);
       }
       const { violations } = await geometryReport(page, {
         densityMarker: marker,

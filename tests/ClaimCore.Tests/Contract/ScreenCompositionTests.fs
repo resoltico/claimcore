@@ -132,10 +132,23 @@ let redesignDeclarations =
                              column.Joins |> Option.map (fun target -> column.Key, target)))
                         [
                             "insurerClaimReference", "policyNumber"
+                            "nextReminder", "headline"
+                            "nextDue", "headline"
+                            "attention", "headline"
+                        ]
+                        "The standard grid presents the next reminder beside its date"
+
+                    Expect.equal
+                        (table.Columns
+                         |> List.choose (fun column ->
+                             Column.textJoin column
+                             |> Option.map (fun target -> column.Key, target)))
+                        [
+                            "insurerClaimReference", "policyNumber"
                             "nextDue", "nextReminder"
                             "attention", "headline"
                         ]
-                        "Human Cases declares which labels and values share a cell"
+                        "Text uses an independent reminder column"
 
                     Expect.equal
                         region.EmptyId
@@ -403,6 +416,7 @@ let invalidTables =
                 Prominence = Prominence.Primary
                 IsMoney = false
                 Joins = None
+                TextJoins = None
             }
 
         let values = [ PresentedValue.Text "retained" ]

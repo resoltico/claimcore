@@ -53,8 +53,8 @@ export const expectCaseReadsSettled = async (page: Page): Promise<void> => {
     }
   };
   const current = page.locator(".case-detail");
-  const header = current
-    .locator('.case-title-line .chip-list, .region-notice[data-tone="FINAL"]')
+  const caseState = current
+    .locator('[data-entry="status"], [data-entry="lifecycle"], .region-notice[data-tone="FINAL"]')
     .filter({ visible: true })
     .first();
   const main = page.locator("main");
@@ -84,7 +84,7 @@ export const expectCaseReadsSettled = async (page: Page): Promise<void> => {
         .click({ timeout: 1000 });
     }
     await expect(current).toBeVisible();
-    await expect(header).toBeVisible();
+    await expect(caseState).toBeVisible();
     await expect(
       current
         .locator(":scope > [role=status]")

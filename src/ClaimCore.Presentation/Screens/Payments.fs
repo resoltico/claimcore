@@ -296,6 +296,7 @@ module PaymentsScreen =
                         Prominence = Prominence.Primary
                         IsMoney = false
                         Joins = None
+                        TextJoins = None
                     }
                 ]
                 @ (identifier

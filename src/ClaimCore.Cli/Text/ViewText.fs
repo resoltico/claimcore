@@ -61,7 +61,7 @@ module internal ViewText =
             let joins =
                 table.Columns
                 |> List.choose (fun column ->
-                    column.Joins |> Option.map (fun anchor -> column.Key, anchor))
+                    Column.textJoin column |> Option.map (fun anchor -> column.Key, anchor))
                 |> Map.ofList
 
             let widths, header, render =

@@ -290,7 +290,7 @@ test("reconciles three cases through DATA, CLI CSV and the exact Chromium meter"
     );
     expect(row?.["headline"]).toBe(expectedHeadline);
     await expect(
-      (await detail(item)).locator(".case-title-line").getByText(label, { exact: true }),
+      (await detail(item)).locator('[data-entry="progress"]').getByText(label, { exact: true }),
     ).toBeVisible();
     expect(run("get", item.reference, "--format", "text")).toContain(label);
   };

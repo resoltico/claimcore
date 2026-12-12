@@ -113,6 +113,7 @@ let tests =
                             Prominence = Prominence.Primary
                             IsMoney = false
                             Joins = None
+                            TextJoins = None
                         }
 
                     let table =

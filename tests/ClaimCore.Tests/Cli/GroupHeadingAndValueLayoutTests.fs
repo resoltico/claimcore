@@ -50,6 +50,7 @@ let private groupedScreen countKind count =
                                         Prominence = Prominence.Primary
                                         IsMoney = false
                                         Joins = None
+                                        TextJoins = None
                                     }
                                 ]
                             Rows = [ row "a"; row "b" ]

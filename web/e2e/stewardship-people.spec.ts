@@ -147,7 +147,7 @@ test("browser renders void, reinstatement and live payload erasure through autho
     await lookup.fill(reference);
     await lookup.press("Enter");
     await stewardAct(steward, reference, "case.void", "Synthetic entry error");
-    await expect(steward.locator(".case-title-line .chip-list")).toContainText("Voided");
+    await expect(steward.locator('[data-entry="lifecycle"]')).toContainText("Voided");
     await stewardAct(steward, reference, "case.reinstate", "Synthetic correction");
     await stewardAct(steward, reference, "case.erase");
     await expect(steward.locator('.region-notice[data-tone="FINAL"]')).toContainText(
