@@ -327,6 +327,16 @@ module LocalizationPolicy =
                 | _ -> invalidOp ("English localization requires text: " + key)
             | _ -> invalidOp ("English localization requires a message entry: " + key))
 
+    // A recorded reference identifies the fluent review of the locale's authored catalogs.
+    let private fluentReviews: Map<string, string> = Map.empty
+
+    let private requireMachineMade language key properties =
+        if
+            not (Map.containsKey language fluentReviews)
+            && Map.tryFind "machineMade" properties <> Some(JsonValue.Boolean true)
+        then
+            invalidOp ($"Unreviewed translation requires machineMade: {language} {key}.")
+
     let readTranslations language translatedSources =
         translatedSources
         |> List.map (fun bytes ->
@@ -343,6 +353,8 @@ module LocalizationPolicy =
                                 && Map.tryFind "machineMade" properties =
                                     Some(ClaimCore.Json.JsonValue.Boolean true)))
                         ->
+                        requireMachineMade language key properties
+
                         match properties["text"], properties["source"] with
                         | ClaimCore.Json.JsonValue.String text,
                           ClaimCore.Json.JsonValue.String source when

@@ -13,10 +13,12 @@ module DigestMessage =
 
     let contracts =
         [
-            subjectKey, Set.singleton "count"
+            for key in PluralCategory.messageIds subjectKey do
+                key, Set.singleton "count"
             linkKey, Set.singleton "url"
             for kind in Vocabulary.all DigestCountKind.vocabulary do
-                countKey kind, Set.singleton "count"
+                for key in PluralCategory.messageIds (countKey kind) do
+                    key, Set.singleton "count"
         ]
 
     let format catalog language (link: Uri) (counts: Map<DigestCountKind, int64>) =
@@ -28,13 +30,16 @@ module DigestMessage =
         let render key name value =
             Messages.render catalog key (Map.ofList [ name, value ])
 
-        let subject = render subjectKey "count" (Map.values counts |> Seq.sum |> number)
+        let renderCount family count =
+            render (PluralCategory.messageId language family count) "count" (number count)
+
+        let subject = renderCount subjectKey (Map.values counts |> Seq.sum)
 
         let body =
             [
                 for kind in Vocabulary.all DigestCountKind.vocabulary do
                     match Map.tryFind kind counts with
-                    | Some count when count > 0L -> render (countKey kind) "count" (number count)
+                    | Some count when count > 0L -> renderCount (countKey kind) count
                     | _ -> ()
                 render linkKey "url" link.AbsoluteUri
             ]

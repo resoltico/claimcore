@@ -13,7 +13,7 @@ import { Select } from "../../ui/Select";
 import { Dialog } from "../../ui/Dialog";
 import { usePresentation } from "../../presentation/context";
 import { queryInput } from "../../protocol/taskCatalog";
-import { renderCatalogKey, renderIsolatedValues } from "../../presentation/messages";
+import { pluralKey, renderCatalogKey, renderIsolatedValues } from "../../presentation/messages";
 import { isTerm } from "../../presentation/terms";
 import { useContentRoute } from "../../hooks/SettingsDetourContext";
 import { navigate } from "../../routing/navigation";
@@ -162,7 +162,9 @@ const ReminderAdvancedFilters = ({
       >
         {count === 0
           ? p.text("ui.filters")
-          : p.text("ui.filtersWithCount", { count: p.integer(count) })}
+          : p.text(pluralKey(p.language, "ui.filtersWithCount", count), {
+              count: p.integer(count),
+            })}
       </button>
       <Dialog
         title={p.text("ui.filters")}

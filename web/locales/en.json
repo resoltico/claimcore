@@ -1,11 +1,63 @@
 {
-  "ui.filtersWithCount": {
+  "ui.filtersWithCount.zero": {
     "text": "Filters ({count})",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
   },
-  "ui.viewWithCount": {
+  "ui.filtersWithCount.one": {
+    "text": "Filters ({count})",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "ui.filtersWithCount.two": {
+    "text": "Filters ({count})",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "ui.filtersWithCount.few": {
+    "text": "Filters ({count})",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "ui.filtersWithCount.many": {
+    "text": "Filters ({count})",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "ui.filtersWithCount.other": {
+    "text": "Filters ({count})",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
+  },
+  "ui.viewWithCount.zero": {
     "text": "{view} · {count}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "ui.viewWithCount.one": {
+    "text": "{view} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "ui.viewWithCount.two": {
+    "text": "{view} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "ui.viewWithCount.few": {
+    "text": "{view} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "ui.viewWithCount.many": {
+    "text": "{view} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "ui.viewWithCount.other": {
+    "text": "{view} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "ui.calendarFor": {
     "text": "Calendar: {field}",
@@ -468,9 +520,35 @@
     "text": "Right-to-left",
     "terms": []
   },
-  "ui.scalarCount": {
+  "ui.scalarCount.zero": {
     "text": "Characters: {count}/{maximum}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "ui.scalarCount.one": {
+    "text": "Characters: {count}/{maximum}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "ui.scalarCount.two": {
+    "text": "Characters: {count}/{maximum}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "ui.scalarCount.few": {
+    "text": "Characters: {count}/{maximum}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "ui.scalarCount.many": {
+    "text": "Characters: {count}/{maximum}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "ui.scalarCount.other": {
+    "text": "Characters: {count}/{maximum}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "ui.settings": {
     "text": "Settings",
@@ -490,9 +568,35 @@
     "text": "The business date is now {date}. Refresh to update due dates.",
     "terms": []
   },
-  "ui.shell.unresolved": {
+  "ui.shell.unresolved.zero": {
     "text": "Unconfirmed changes: {count}",
-    "terms": ["change"]
+    "terms": ["change"],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "ui.shell.unresolved.one": {
+    "text": "Unconfirmed change: {count}",
+    "terms": ["change"],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "ui.shell.unresolved.two": {
+    "text": "Unconfirmed changes: {count}",
+    "terms": ["change"],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "ui.shell.unresolved.few": {
+    "text": "Unconfirmed changes: {count}",
+    "terms": ["change"],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "ui.shell.unresolved.many": {
+    "text": "Unconfirmed changes: {count}",
+    "terms": ["change"],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "ui.shell.unresolved.other": {
+    "text": "Unconfirmed changes: {count}",
+    "terms": ["change"],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "ui.signIn": {
     "text": "Sign in",
@@ -646,9 +750,35 @@
     "text": "Previous page",
     "terms": []
   },
-  "ui.documentPage": {
+  "ui.documentPage.zero": {
     "text": "Page {page} of {count}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "ui.documentPage.one": {
+    "text": "Page {page} of {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "ui.documentPage.two": {
+    "text": "Page {page} of {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "ui.documentPage.few": {
+    "text": "Page {page} of {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "ui.documentPage.many": {
+    "text": "Page {page} of {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "ui.documentPage.other": {
+    "text": "Page {page} of {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "ui.exportCasesCsv": {
     "text": "Case list (CSV)",

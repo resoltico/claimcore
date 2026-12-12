@@ -9,6 +9,7 @@ import {
 import { attachmentTransport } from "@contracts/client";
 import { readAttachmentPreviewResource } from "../../../api/attachments";
 import { usePresentation } from "../../../presentation/context";
+import { pluralKey } from "../../../presentation/messages";
 import { isPositiveInteger, messageRecord, previewChannel } from "./channel";
 
 const pageDeadline = 20_000;
@@ -208,7 +209,7 @@ export const DocumentPreview = ({
       <p role="status" aria-live="polite">
         {position === null
           ? p.text("ui.loading")
-          : p.text("ui.documentPage", {
+          : p.text(pluralKey(p.language, "ui.documentPage", position.pageCount), {
               page: p.integer(position.page),
               count: p.integer(position.pageCount),
             })}

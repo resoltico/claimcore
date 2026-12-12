@@ -9,7 +9,7 @@ import type {
 } from "@contracts/client";
 import { useEndpointCache } from "../../hooks/EndpointProvider";
 import { usePresentation } from "../../presentation/context";
-import { renderCatalogKey } from "../../presentation/messages";
+import { pluralKey, renderCatalogKey } from "../../presentation/messages";
 import { PresentedValue as RenderValue } from "../../components/PresentedValue";
 import { NoticeView } from "../../presentation/Message";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
@@ -142,7 +142,10 @@ export const useQueueTabs = <V extends string>(
     }
     const menuLabel =
       name !== undefined && actual?.kind === "COUNT"
-        ? p.text("ui.viewWithCount", { view: name, count: p.integer(actual.value) })
+        ? p.text(pluralKey(p.language, "ui.viewWithCount", actual.value), {
+            view: name,
+            count: p.integer(actual.value),
+          })
         : name;
     return {
       id: view,

@@ -1383,11 +1383,47 @@
       "reminder"
     ]
   },
-  "label.morePendingReminders": {
+  "label.morePendingReminders.zero": {
     "text": "More reminders: {count}",
     "terms": [
       "reminder"
-    ]
+    ],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "label.morePendingReminders.one": {
+    "text": "Additional reminder: {count}",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "label.morePendingReminders.two": {
+    "text": "More reminders: {count}",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "label.morePendingReminders.few": {
+    "text": "More reminders: {count}",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "label.morePendingReminders.many": {
+    "text": "More reminders: {count}",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "label.morePendingReminders.other": {
+    "text": "More reminders: {count}",
+    "terms": [
+      "reminder"
+    ],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "label.nextReminderDate": {
     "text": "Next reminder date",
@@ -5231,11 +5267,47 @@
     "text": "366 or more days",
     "terms": []
   },
-  "digest.subject": {
+  "digest.subject.zero": {
     "text": "Daily reminder digest ({count})",
     "terms": [
       "digest"
-    ]
+    ],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "digest.subject.one": {
+    "text": "Daily reminder digest ({count})",
+    "terms": [
+      "digest"
+    ],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "digest.subject.two": {
+    "text": "Daily reminder digest ({count})",
+    "terms": [
+      "digest"
+    ],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "digest.subject.few": {
+    "text": "Daily reminder digest ({count})",
+    "terms": [
+      "digest"
+    ],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "digest.subject.many": {
+    "text": "Daily reminder digest ({count})",
+    "terms": [
+      "digest"
+    ],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "digest.subject.other": {
+    "text": "Daily reminder digest ({count})",
+    "terms": [
+      "digest"
+    ],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "digest.link": {
     "text": "Open your reminders at {url}.",
@@ -5291,29 +5363,179 @@
     "text": "Use at most {maximumFractionalDigits} fractional digits for this currency.",
     "terms": []
   },
-  "digestCount.OVERDUE_DEADLINES.line": {
+  "digestCount.OVERDUE_DEADLINES.line.zero": {
     "text": "Overdue deadlines — {count}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
   },
-  "digestCount.DEADLINES_DUE_TODAY.line": {
+  "digestCount.OVERDUE_DEADLINES.line.one": {
+    "text": "Overdue deadline — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "digestCount.OVERDUE_DEADLINES.line.two": {
+    "text": "Overdue deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "digestCount.OVERDUE_DEADLINES.line.few": {
+    "text": "Overdue deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "digestCount.OVERDUE_DEADLINES.line.many": {
+    "text": "Overdue deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "digestCount.OVERDUE_DEADLINES.line.other": {
+    "text": "Overdue deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
+  },
+  "digestCount.DEADLINES_DUE_TODAY.line.zero": {
     "text": "Deadlines due today — {count}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
   },
-  "digestCount.UPCOMING_DEADLINES.line": {
+  "digestCount.DEADLINES_DUE_TODAY.line.one": {
+    "text": "Deadline due today — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "digestCount.DEADLINES_DUE_TODAY.line.two": {
+    "text": "Deadlines due today — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "digestCount.DEADLINES_DUE_TODAY.line.few": {
+    "text": "Deadlines due today — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "digestCount.DEADLINES_DUE_TODAY.line.many": {
+    "text": "Deadlines due today — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "digestCount.DEADLINES_DUE_TODAY.line.other": {
+    "text": "Deadlines due today — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
+  },
+  "digestCount.UPCOMING_DEADLINES.line.zero": {
     "text": "Upcoming deadlines — {count}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
   },
-  "digestCount.OVERDUE_FOLLOW_UPS.line": {
+  "digestCount.UPCOMING_DEADLINES.line.one": {
+    "text": "Upcoming deadline — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "digestCount.UPCOMING_DEADLINES.line.two": {
+    "text": "Upcoming deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "digestCount.UPCOMING_DEADLINES.line.few": {
+    "text": "Upcoming deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "digestCount.UPCOMING_DEADLINES.line.many": {
+    "text": "Upcoming deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "digestCount.UPCOMING_DEADLINES.line.other": {
+    "text": "Upcoming deadlines — {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
+  },
+  "digestCount.OVERDUE_FOLLOW_UPS.line.zero": {
     "text": "Overdue follow-ups — {count}",
     "terms": [
       "followUp"
-    ]
+    ],
+    "context": "Used when rendering this count. Cardinal category zero."
   },
-  "digestCount.FOLLOW_UPS_DUE_TODAY.line": {
+  "digestCount.OVERDUE_FOLLOW_UPS.line.one": {
+    "text": "Overdue follow-up — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "digestCount.OVERDUE_FOLLOW_UPS.line.two": {
+    "text": "Overdue follow-ups — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "digestCount.OVERDUE_FOLLOW_UPS.line.few": {
+    "text": "Overdue follow-ups — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "digestCount.OVERDUE_FOLLOW_UPS.line.many": {
+    "text": "Overdue follow-ups — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "digestCount.OVERDUE_FOLLOW_UPS.line.other": {
+    "text": "Overdue follow-ups — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category other."
+  },
+  "digestCount.FOLLOW_UPS_DUE_TODAY.line.zero": {
     "text": "Follow-ups due today — {count}",
     "terms": [
       "followUp"
-    ]
+    ],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "digestCount.FOLLOW_UPS_DUE_TODAY.line.one": {
+    "text": "Follow-up due today — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "digestCount.FOLLOW_UPS_DUE_TODAY.line.two": {
+    "text": "Follow-ups due today — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "digestCount.FOLLOW_UPS_DUE_TODAY.line.few": {
+    "text": "Follow-ups due today — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "digestCount.FOLLOW_UPS_DUE_TODAY.line.many": {
+    "text": "Follow-ups due today — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "digestCount.FOLLOW_UPS_DUE_TODAY.line.other": {
+    "text": "Follow-ups due today — {count}",
+    "terms": [
+      "followUp"
+    ],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "digestCount.OVERDUE_DEADLINES.description": {
     "text": "Pending deadlines whose due date has passed.",
@@ -5675,19 +5897,81 @@
     "text": "Administration",
     "terms": []
   },
-  "label.remindersDue": {
+  "label.remindersDue.zero": {
     "text": "{count} due",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "label.remindersDue.one": {
+    "text": "{count} due",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "label.remindersDue.two": {
+    "text": "{count} due",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "label.remindersDue.few": {
+    "text": "{count} due",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "label.remindersDue.many": {
+    "text": "{count} due",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "label.remindersDue.other": {
+    "text": "{count} due",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "label.businessDateCaption": {
     "text": "{date} · {zone}",
     "terms": []
   },
-  "label.recoveryCount": {
+  "label.recoveryCount.zero": {
     "text": "Unconfirmed changes ({count})",
     "terms": [
       "change"
-    ]
+    ],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "label.recoveryCount.one": {
+    "text": "Unconfirmed change ({count})",
+    "terms": [
+      "change"
+    ],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "label.recoveryCount.two": {
+    "text": "Unconfirmed changes ({count})",
+    "terms": [
+      "change"
+    ],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "label.recoveryCount.few": {
+    "text": "Unconfirmed changes ({count})",
+    "terms": [
+      "change"
+    ],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "label.recoveryCount.many": {
+    "text": "Unconfirmed changes ({count})",
+    "terms": [
+      "change"
+    ],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "label.recoveryCount.other": {
+    "text": "Unconfirmed changes ({count})",
+    "terms": [
+      "change"
+    ],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "label.dataStewardship": {
     "text": "Data stewardship",
@@ -6321,9 +6605,35 @@
     "text": "Work area",
     "terms": []
   },
-  "label.rowGroupWithCount": {
+  "label.rowGroupWithCount.zero": {
     "text": "{group} · {count}",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "label.rowGroupWithCount.one": {
+    "text": "{group} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "label.rowGroupWithCount.two": {
+    "text": "{group} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "label.rowGroupWithCount.few": {
+    "text": "{group} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "label.rowGroupWithCount.many": {
+    "text": "{group} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "label.rowGroupWithCount.other": {
+    "text": "{group} · {count}",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "label.count.cases.zero": {
     "text": "{count} cases",

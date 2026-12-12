@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useCompact } from "../hooks/useCompact";
 import { usePresentation } from "../presentation/context";
+import { pluralKey } from "../presentation/messages";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import "./toolbar.css";
@@ -33,7 +34,9 @@ export const Toolbar = ({
           >
             {activeFilters === 0
               ? label
-              : p.text("ui.filtersWithCount", { count: p.integer(activeFilters) })}
+              : p.text(pluralKey(p.language, "ui.filtersWithCount", activeFilters), {
+                  count: p.integer(activeFilters),
+                })}
           </Button>
           <Dialog
             title={label}

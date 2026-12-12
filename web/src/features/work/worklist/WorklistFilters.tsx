@@ -5,7 +5,7 @@ import { Select } from "../../../ui/Select";
 import { Dialog } from "../../../ui/Dialog";
 import { useState, type ReactNode } from "react";
 import { usePresentation } from "../../../presentation/context";
-import { renderCatalogKey } from "../../../presentation/messages";
+import { pluralKey, renderCatalogKey } from "../../../presentation/messages";
 import { isTerm, isVocabulary } from "../../../presentation/terms";
 import { queryInput } from "../../../protocol/taskCatalog";
 import {
@@ -250,7 +250,9 @@ export const WorklistFilters = ({
         >
           {active === 0
             ? p.text("ui.filters")
-            : p.text("ui.filtersWithCount", { count: p.integer(active) })}
+            : p.text(pluralKey(p.language, "ui.filtersWithCount", active), {
+                count: p.integer(active),
+              })}
         </Button>
         {exportAction}
       </div>

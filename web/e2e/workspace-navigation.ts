@@ -61,7 +61,7 @@ export const goToView = async (
   } else if (name === "recovery") {
     await showAccountActions(page);
     await page
-      .getByRole("menuitem", { name: /^Unconfirmed changes/u })
+      .getByRole("menuitem", { name: /^Unconfirmed changes?/u })
       .or(page.locator('.shell-more a[href="/recovery"]'))
       .click();
   } else if (compact) {

@@ -433,9 +433,35 @@
     "text": "Type {target} to confirm: ",
     "terms": []
   },
-  "cli.text.pageCount": {
+  "cli.text.pageCount.zero": {
     "text": "Results: {count}.",
-    "terms": []
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category zero."
+  },
+  "cli.text.pageCount.one": {
+    "text": "Result: {count}.",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category one."
+  },
+  "cli.text.pageCount.two": {
+    "text": "Results: {count}.",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category two."
+  },
+  "cli.text.pageCount.few": {
+    "text": "Results: {count}.",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category few."
+  },
+  "cli.text.pageCount.many": {
+    "text": "Results: {count}.",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category many."
+  },
+  "cli.text.pageCount.other": {
+    "text": "Results: {count}.",
+    "terms": [],
+    "context": "Used when rendering this count. Cardinal category other."
   },
   "cli.text.pageMore": {
     "text": "More available — use --cursor {cursor}.",

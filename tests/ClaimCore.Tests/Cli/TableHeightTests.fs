@@ -363,13 +363,13 @@ let tests =
             testCase
                 "English and German pages are no taller than the farthest-from-natural widths"
                 (fun () ->
-                    // Totals measured with the same rows on f29649749.
+                    // Totals measured with the same rows and wording using the allocator from f29649749.
                     for language, width, columns, values, before in
                         [
                             "en", 80, reminderColumns, reminders, 120
                             "en", 100, reminderColumns, reminders, 23
                             "de", 80, reminderColumns, reminders, 120
-                            "de", 100, reminderColumns, reminders, 24
+                            "de", 100, reminderColumns, reminders, 26
                             "en", 80, peopleColumns, people, 26
                             "en", 100, peopleColumns, people, 18
                             "de", 80, peopleColumns, people, 21

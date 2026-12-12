@@ -34,6 +34,22 @@ let private invalidCatalogs () =
             (fun () -> change language transform |> CatalogValidation.validateCatalogs |> ignore)
             "Generation rejects broken language/argument/grammar contracts"
 
+let private rejectedCountAndReview () =
+    let source = [ "label.due", "{count} due" ]
+    let catalog = Messages.catalog source |> Result.defaultWith invalidOp
+
+    Expect.throws
+        (fun () -> catalog |> Messages.templates |> CatalogValidation.validateCountFamilies)
+        "A count-bearing message without a plural family is refused"
+
+    let missingReview =
+        """{"label.due":{"text":"Fällig","source":"8d67651b4899"}}"""
+        |> System.Text.Encoding.UTF8.GetBytes
+
+    Expect.throws
+        (fun () -> LocalizationPolicy.readTranslations "de" [ missingReview ] |> ignore)
+        "A translation without a fluent review needs the machineMade marker"
+
 let private sameMutationEveryLanguage key transform =
     AuthoredMessages.all ()
     |> Map.map (fun _ entries ->
@@ -181,6 +197,23 @@ let private structure () =
             (MessageCatalogs.render language key Map.empty)
             expected
             "Literal catalog samples"
+
+[<Tests>]
+let countAndReview =
+    testCase
+        "count families require plural members and unreviewed translations require a marker"
+        rejectedCountAndReview
+
+[<Tests>]
+let singularReminderBadge =
+    testCase "the Spanish due-reminder badge selects singular and plural from the count" (fun () ->
+        for count, expected in [ 1L, "1 pendiente"; 2L, "2 pendientes" ] do
+            let key = PluralCategory.messageId "es" "label.remindersDue" count
+
+            Expect.equal
+                (MessageCatalogs.render "es" key (Map.ofList [ "count", string count ]))
+                expected
+                "The badge agrees with the number of reminders")
 
 [<Tests>]
 let independentWording =
