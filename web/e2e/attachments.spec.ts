@@ -17,6 +17,9 @@ import { casePath } from "../src/routing/routes";
 import { openCase } from "./case-workflow";
 import { bluePage, filledWidgetPdf, redPage, syntheticPdf } from "./attachment-pdf-fixtures";
 import {
+  attachmentMenu,
+  attachmentMenuItem,
+  chooseAttachmentAction,
   confirmAttachmentChange as confirm,
   downloadAttachment as download,
   holdAttachmentTransferResponse,
@@ -90,9 +93,9 @@ const addListedAttachment = async (
 };
 
 const previewDocument = async (row: Locator) => {
-  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const preview = attachmentMenu(row);
   await expect(preview).toBeEnabled();
-  await preview.click();
+  await chooseAttachmentAction(row, "Try preview");
   const iframe = row.locator("iframe");
   await expect(iframe).toHaveAttribute("title", "Try preview");
   return {
@@ -478,9 +481,8 @@ test("keeps the PDF pager usable in narrow Arabic and forced colors @engine", as
   await expect(panel.getByRole("button", { name: "اختر ملفًا", exact: true })).toBeVisible();
   await expect(panel.locator('input[type="file"]')).toBeHidden();
   const row = panel.locator(".data-table tbody").filter({ hasText: pdfName });
-  const preview = row.getByRole("button", { name: "جرّب المعاينة", exact: true });
-  await preview.focus();
-  await page.keyboard.press("Enter");
+  const preview = attachmentMenu(row);
+  await chooseAttachmentAction(row, "جرّب المعاينة", "Enter");
   const iframe = row.locator("iframe");
   await expect(iframe).toHaveAttribute("title", "جرّب المعاينة");
   const close = row.getByRole("button", { name: "إغلاق", exact: true });
@@ -624,7 +626,7 @@ for (const moveFocusOutside of [false, true]) {
       "true",
     );
     await expect(status).toHaveText("Page 1 of 2");
-    const downloadButton = row.getByRole("button", { name: "Download", exact: true });
+    const downloadButton = attachmentMenu(row);
     if (moveFocusOutside) {
       await downloadButton.focus();
     }
@@ -690,10 +692,9 @@ test("keeps Next and Close responsive during heavy PDF rendering @engine", async
 });
 
 const previewImage = async (row: Locator, name: string) => {
-  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const preview = attachmentMenu(row);
   await expect(preview).toBeEnabled();
-  await preview.focus();
-  await preview.press("Enter");
+  await chooseAttachmentAction(row, "Try preview", "Enter");
   const img = row.getByRole("img", { name });
   await expect(img).toHaveAttribute("src", /^blob:/u);
   await expect
@@ -718,7 +719,7 @@ test("a delayed PDF preview preserves deliberately moved keyboard focus @engine"
     "application/pdf",
     syntheticPdf([redPage]),
   );
-  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const preview = attachmentMenu(row);
   const close = row.getByRole("button", { name: "Close", exact: true });
   const frame = row.locator("iframe");
   const rendered = row.getByRole("status");
@@ -741,8 +742,7 @@ test("a delayed PDF preview preserves deliberately moved keyboard focus @engine"
     { times: 1 },
   );
 
-  await preview.focus();
-  await page.keyboard.press("Enter");
+  await chooseAttachmentAction(row, "Try preview", "Enter");
   try {
     await held.promise;
     await expect(frame).toHaveCount(0);
@@ -758,7 +758,7 @@ test("a delayed PDF preview preserves deliberately moved keyboard focus @engine"
   await page.keyboard.press("Enter");
   await expect(frame).toHaveCount(0);
   await expect(preview).toBeFocused();
-  await page.keyboard.press("Enter");
+  await chooseAttachmentAction(row, "Try preview", "Enter");
   await expect(rendered).toHaveText("Page 1 of 1");
   await expect(close).toBeFocused();
   await page.keyboard.press("Enter");
@@ -778,17 +778,14 @@ for (const transfer of ["preview", "download"] as const) {
       name,
       bytes,
     );
-    const trigger = row.getByRole("button", {
-      name: transfer === "preview" ? "Try preview" : "Download",
-      exact: true,
-    });
+    const trigger = attachmentMenu(row);
+    const transferLabel = transfer === "preview" ? "Try preview" : "Download";
     const path = `/api/attachment.${transfer}`;
     const { isTransfer, heldStatus, release } = await holdAttachmentTransferResponse(page, path);
 
     const delivery = transfer === "download" ? page.waitForEvent("download") : null;
-    await trigger.focus();
     try {
-      await page.keyboard.press("Enter");
+      await chooseAttachmentAction(row, transferLabel, "Enter");
       expect(await heldStatus).toBe(200);
       await expect(trigger).toBeFocused();
       await expect(trigger).toHaveAttribute("aria-disabled", "true");
@@ -839,10 +836,8 @@ for (const [transfer, key] of [
       pdfName,
       bytes,
     );
-    const trigger = row.getByRole("button", {
-      name: transfer === "preview" ? "Try preview" : "Download",
-      exact: true,
-    });
+    const trigger = attachmentMenu(row);
+    const transferLabel = transfer === "preview" ? "Try preview" : "Download";
     const close = row.getByRole("button", { name: "Close", exact: true });
     const frame = row.locator("iframe");
     const status = row.getByRole("status");
@@ -856,8 +851,7 @@ for (const [transfer, key] of [
     });
 
     const delivery = transfer === "download" ? page.waitForEvent("download") : null;
-    await trigger.focus();
-    await page.keyboard.press("Enter");
+    await chooseAttachmentAction(row, transferLabel, "Enter");
     try {
       expect(await heldStatus).toBe(200);
       await expect(trigger).toHaveAttribute("aria-disabled", "true");
@@ -902,7 +896,7 @@ for (const [transfer, key] of [
     await expect(trigger).toBeFocused();
     const separate = page.waitForRequest(isTransfer);
     const nextDownload = transfer === "download" ? page.waitForEvent("download") : null;
-    await page.keyboard.press(key);
+    await chooseAttachmentAction(row, transferLabel, key);
     await separate;
     if (nextDownload === null) {
       await expect(status).toHaveText("Page 1 of 1");
@@ -927,7 +921,7 @@ test("private display expiry drops a held preview and a fresh admission restores
     name,
     syntheticPdf([redPage]),
   );
-  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const preview = attachmentMenu(row);
   const frame = page.locator(`.case-workspace iframe[src="${viewerPath}"]`);
   const { isTransfer, heldStatus, release, aborted } = await holdAttachmentTransferResponse(
     page,
@@ -937,7 +931,7 @@ test("private display expiry drops a held preview and a fresh admission restores
   const admitFreshCase = Promise.withResolvers<void>();
   const path = "**/api/case.get";
   try {
-    await preview.click();
+    await chooseAttachmentAction(row, "Try preview");
     expect(await heldStatus).toBe(200);
     await expect(preview).toHaveAttribute("aria-disabled", "true");
     await expect(frame).toHaveCount(0);
@@ -958,7 +952,7 @@ test("private display expiry drops a held preview and a fresh admission restores
     await expect(preview).toBeEnabled();
     await expect(frame).toHaveCount(0);
     const freshPreview = page.waitForResponse((response) => isTransfer(response.request()));
-    await preview.click();
+    await chooseAttachmentAction(row, "Try preview");
     expect((await freshPreview).status()).toBe(200);
     await expect(frame).toHaveCount(1);
     await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
@@ -1152,13 +1146,12 @@ test("held Enter closes a PDF preview once before a separate press can reopen it
     "application/pdf",
     syntheticPdf([redPage]),
   );
-  const preview = row.getByRole("button", { name: "Try preview", exact: true });
+  const preview = attachmentMenu(row);
   const close = row.getByRole("button", { name: "Close", exact: true });
   const frame = row.locator("iframe");
   const isPreviewRequest = (request: Request) =>
     new URL(request.url()).pathname === "/api/attachment.preview";
-  await preview.focus();
-  await page.keyboard.press("Enter");
+  await chooseAttachmentAction(row, "Try preview", "Enter");
   await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
   await expect(close).toBeFocused();
 
@@ -1183,7 +1176,7 @@ test("held Enter closes a PDF preview once before a separate press can reopen it
   await expect(preview).toBeFocused();
 
   const separate = page.waitForRequest(isPreviewRequest);
-  await page.keyboard.press("Enter");
+  await chooseAttachmentAction(row, "Try preview", "Enter");
   await separate;
   await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
   await expect(close).toBeFocused();
@@ -1197,11 +1190,11 @@ test("reviews private files, displays native previews and withdraws disclosure @
   await openCase(page, `ATTACH-WEB-${randomUUID().slice(0, 8)}`);
   const attachments = page.getByRole("region", { name: "Attachments", exact: true });
   await expect(page.getByRole("link", { name: "Attachments", exact: true })).toHaveCount(0);
-  const portable = "private_raster_01.png";
+  const portable = "private raster 01.png";
   const original = await upload(
     page,
     attachments,
-    "private raster 01.png",
+    "private  raster 01.png",
     portable,
     "image/png",
     png,
@@ -1226,9 +1219,9 @@ test("reviews private files, displays native previews and withdraws disclosure @
     "application/octet-stream",
     evidence,
   );
-  await expect(ordinary.row.getByRole("button", { name: "Try preview", exact: true })).toHaveCount(
-    0,
-  );
+  await attachmentMenu(ordinary.row).click();
+  await expect(attachmentMenuItem(ordinary.row, "Try preview")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await download(page, ordinary.row, "evidence.bin", evidence);
   const opaqueBytes = Buffer.from("Opaque evidence with a PNG suffix.");
   const opaque = await upload(
@@ -1239,12 +1232,14 @@ test("reviews private files, displays native previews and withdraws disclosure @
     "image/png",
     opaqueBytes,
   );
-  await expect(opaque.row.getByRole("button", { name: "Try preview", exact: true })).toHaveCount(0);
+  await attachmentMenu(opaque.row).click();
+  await expect(attachmentMenuItem(opaque.row, "Try preview")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await download(page, opaque.row, "mislabeled.png", opaqueBytes);
 
-  await raster.preview.click();
+  await chooseAttachmentAction(original.row, "Try preview");
   await expect(raster.img).toBeVisible();
-  await original.row.getByRole("button", { name: "Withdraw attachment", exact: true }).click();
+  await chooseAttachmentAction(original.row, "Withdraw attachment");
   await expect(page.getByRole("dialog")).toContainText("storage limits");
   await confirm(page, "/api/operation.execute");
   await expect(raster.img).toHaveCount(0);
@@ -1259,6 +1254,38 @@ test("reviews private files, displays native previews and withdraws disclosure @
     attachments.getByRole("button", { name: "Choose a file", exact: true }),
   ).toBeVisible();
   await noHorizontalOverflow(page, "narrow");
+});
+
+test("phone activity tabs put overflow in a visible More views menu", async ({ page }) => {
+  await openAuthenticated(page);
+  const { caseReference } = await openCase(page, `PHONE-VIEWS-${randomUUID().slice(0, 8)}`);
+  const activity = page.locator(".case-timeline-panel");
+  const tabs = activity.getByRole("tab");
+  await expect(tabs).not.toHaveCount(0);
+  const desktopCount = await tabs.count();
+  const names = await tabs.allTextContents();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const more = activity.getByRole("button", { name: "More views", exact: true });
+  await expect(more).toBeVisible();
+  await more.scrollIntoViewIfNeeded();
+  await expect(more).toBeInViewport();
+  await expect.poll(() => tabs.count()).toBeLessThan(desktopCount);
+  const visible = new Set((await tabs.allTextContents()).map((value) => value.trim()));
+  const hidden = names.find((value) => !visible.has(value.trim()))!.trim();
+  await more.click();
+  await page.getByRole("menuitem", { name: hidden, exact: true }).click();
+  await expect(activity.getByRole("tab", { name: hidden, selected: true })).toBeVisible();
+  expect(
+    await activity.locator(".view-tabs-bar").evaluate((bar) => bar.scrollWidth),
+  ).toBeLessThanOrEqual(
+    await activity.locator(".view-tabs-bar").evaluate((bar) => bar.clientWidth),
+  );
+
+  await page.goto("/cases");
+  const caseRow = page.getByRole("row").filter({ hasText: caseReference });
+  const placeholder = caseRow.locator("[data-unrecorded]").first();
+  await expect(placeholder).toHaveCount(1);
+  await expect(placeholder).toBeHidden();
 });
 
 test("same-name attachments require visible IDs and distinct actions at desktop and narrow widths", async ({
@@ -1301,7 +1328,7 @@ test("same-name attachments require visible IDs and distinct actions at desktop 
       const visibleId = row.getByText(id, { exact: true }).filter({ visible: true });
       await expect(visibleId.first()).toBeVisible();
       await expect(
-        row.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }),
+        row.getByRole("button", { name: new RegExp(`^Actions for.*${id}`, "u") }),
       ).toBeVisible();
     }
   };
@@ -1363,9 +1390,7 @@ test("same-name attachments require visible IDs and distinct actions at desktop 
   for (const viewport of [desktop, narrow]) {
     await page.setViewportSize(viewport);
     await expect(panel.getByRole("alert")).toBeVisible();
-    await expect(
-      panel.getByRole("button", { name: /Download|Try preview|Withdraw attachment/u }),
-    ).toHaveCount(0);
+    await expect(attachmentMenu(panel)).toHaveCount(0);
   }
   expect(transfers).toBe(0);
   expect(saves).toBe(0);
@@ -1380,14 +1405,13 @@ test("same-name attachments require visible IDs and distinct actions at desktop 
   for (const [index, id] of ids.entries()) {
     const row = rows[index]!;
     await expect(row).toBeVisible();
-    const details = row.getByRole("button", { name: new RegExp(`View details.*${id}`, "u") });
-    await details.click();
+    await chooseAttachmentAction(row, "View details");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText(id);
     await expect(dialog.getByRole("button", { name: "Copy Attachment ID" })).toBeVisible();
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
     const delivery = page.waitForEvent("download");
-    await row.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }).click();
+    await chooseAttachmentAction(row, "Download");
     const file = await delivery;
     expect(file.suggestedFilename()).toBe("collision.png");
     expect(
@@ -1399,7 +1423,7 @@ test("same-name attachments require visible IDs and distinct actions at desktop 
   expect(transfers).toBe(files.length);
   expect(saves).toBe(files.length);
   await noHorizontalOverflow(page, "narrow");
-  await rows[0]!.getByRole("button", { name: /Withdraw attachment/u }).click();
+  await chooseAttachmentAction(rows[0]!, "Withdraw attachment");
   await expect(page.getByRole("dialog")).toContainText(ids[0]!);
   await confirm(page, "/api/operation.execute");
   const remaining = panel.locator(".data-table tbody").filter({ hasText: "collision.png" });
@@ -1472,7 +1496,7 @@ test("settles an upload cancelled after commit with an identity-only recovery re
   await observed;
   await expect.poll(() => recoveryRecords(page)).toEqual([]);
   await expect(panel.locator(".data-table tbody")).toHaveCount(1);
-  await expect(panel).toContainText("recovery_canary.bin");
+  await expect(panel).toContainText("recovery canary.bin");
   expect(sends).toBe(1);
 });
 
@@ -1486,7 +1510,7 @@ test("a rejected session masks the previously disclosed attachments", async ({ p
   const refusal = page.waitForResponse(
     (response) => new URL(response.url()).pathname === "/api/attachment.download",
   );
-  await row.getByRole("button", { name: "Download", exact: true }).click();
+  await chooseAttachmentAction(row, "Download");
   const response = await refusal;
   expect(response.status()).toBe(401);
   expect(await response.json()).toMatchObject({ hostFailure: { code: "SESSION_REJECTED" } });
@@ -1524,14 +1548,14 @@ test("drops a preview verified after observing withdrawal in another tab", async
   const name = "delayed-preview.png";
   const { row } = await upload(page, panel, name, name, "image/png", png);
   await holdPreviewDigest(page);
-  await row.getByRole("button", { name: "Try preview", exact: true }).click();
+  await chooseAttachmentAction(row, "Try preview");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-attachment-digest", "held");
 
   const withdrawal = await page.context().newPage();
   await withdrawal.goto(page.url());
   const withdrawalRow = withdrawal.locator(".data-table tbody").filter({ hasText: name });
-  await withdrawalRow.getByRole("button", { name: "Withdraw attachment", exact: true }).click();
+  await chooseAttachmentAction(withdrawalRow, "Withdraw attachment");
   await confirm(withdrawal, "/api/operation.execute");
   await expect(withdrawalRow).toHaveCount(0);
 
@@ -1644,7 +1668,7 @@ test("withdrawal closes a pending PDF frame and discards its queued page reply @
 
   await withdrawal.goto(page.url());
   const withdrawalRow = withdrawal.locator(".data-table tbody").filter({ hasText: pdfName });
-  await withdrawalRow.getByRole("button", { name: "Withdraw attachment", exact: true }).click();
+  await chooseAttachmentAction(withdrawalRow, "Withdraw attachment");
   await confirm(withdrawal, "/api/operation.execute");
   await independent.close();
   await page.bringToFront();
@@ -1744,7 +1768,7 @@ test("confirmed withdrawal stays hidden through a list fault and a delayed timel
   const details = page.getByRole("dialog", { name: "View details", exact: true });
   await expect(details).toContainText(name);
   await details.getByRole("button", { name: "Close", exact: true }).first().click();
-  await row.getByRole("button", { name: "Withdraw attachment", exact: true }).click();
+  await chooseAttachmentAction(row, "Withdraw attachment");
   await expect(page.getByRole("dialog").locator("button[data-confirm-operation]")).toBeEnabled();
   const timeline = Promise.withResolvers<void>();
   await page.route("**/api/case.timeline", async (route) => {
@@ -1780,7 +1804,7 @@ test("confirmed withdrawal stays hidden through a list fault and a delayed timel
     await expect(panel.getByRole("alert")).toBeVisible();
     await expect(row).toHaveCount(0);
     await expect(img).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: "Download" })).toHaveCount(0);
+    await expect(attachmentMenu(panel)).toHaveCount(0);
     await expect(
       panel.getByRole("button", { name: "Withdraw attachment", exact: true }),
     ).toHaveCount(0);
@@ -1912,12 +1936,12 @@ test("cancels a download before verified browser handoff and accepts the next do
     },
     { times: 1 },
   );
-  const action = row.getByRole("button", { name: "Download", exact: true });
+  const action = attachmentMenu(row);
   let saves = 0;
   page.on("download", () => {
     saves++;
   });
-  await action.click();
+  await chooseAttachmentAction(row, "Download");
   await sent.promise;
   const cancel = panel.getByRole("button", { name: "Cancel transfer" });
   await cancel.focus();
@@ -1964,7 +1988,7 @@ test("withholds same-name same-size substituted bytes with a self-consistent dig
     },
     { times: 1 },
   );
-  await row.getByRole("button", { name: "Download", exact: true }).click();
+  await chooseAttachmentAction(row, "Download");
   await expect(panel.getByRole("alert")).toBeVisible();
   expect(saves).toBe(0);
   await download(page, row, "bound.txt", Buffer.from("abc"));
@@ -2061,7 +2085,7 @@ test("rejects a valid control moved to the wrong same-name row", async ({ page }
     Buffer.from("bbb"),
   );
   const firstRow = panel.locator(".data-table tbody").filter({ hasText: first });
-  await expect(firstRow.getByRole("button", { name: /Download/u })).toBeVisible();
+  await expect(attachmentMenu(firstRow)).toBeVisible();
   let sends = 0;
   let saves = 0;
   page.on("request", (request) => {
@@ -2112,7 +2136,7 @@ test("rejects a valid control moved to the wrong same-name row", async ({ page }
   });
   await swapped.promise;
   await expect(panel.getByRole("alert")).toBeVisible();
-  await expect(panel.getByRole("button", { name: /Download/u })).toHaveCount(0);
+  await expect(attachmentMenu(panel)).toHaveCount(0);
   expect(sends).toBe(0);
   expect(saves).toBe(0);
 });
@@ -2180,7 +2204,7 @@ for (const change of ["preview label on Download", "missing Download"] as const)
 
     await page.reload();
     await expect(panel.getByRole("alert")).toBeVisible();
-    await expect(panel.getByRole("button", { name: /Try preview|Download/u })).toHaveCount(0);
+    await expect(attachmentMenu(panel)).toHaveCount(0);
     expect(transfers).toBe(0);
     expect(saves).toBe(0);
 
@@ -2188,7 +2212,7 @@ for (const change of ["preview label on Download", "missing Download"] as const)
     await page.reload();
     const row = panel.locator(".data-table tbody").filter({ hasText: name });
     if (!mislabeled) {
-      await row.getByRole("button", { name: "Try preview", exact: true }).click();
+      await chooseAttachmentAction(row, "Try preview");
       await expect(
         row.getByText("This attachment cannot be previewed.", { exact: true }),
       ).toBeVisible({ timeout: 24_000 });
@@ -2222,7 +2246,7 @@ test("rejects an attachment list without a primary filename at compact width", a
       ).toBeVisible();
       await expect(row.locator(".data-table-stack").getByText(id, { exact: true })).toBeVisible();
       await expect(
-        row.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }),
+        row.getByRole("button", { name: new RegExp(`^Actions for.*${id}`, "u") }),
       ).toBeVisible();
     }
   };
@@ -2274,18 +2298,16 @@ test("rejects an attachment list without a primary filename at compact width", a
 
   await page.reload();
   await expect(panel.getByRole("alert")).toBeVisible();
-  await expect(
-    panel.getByRole("button", { name: /Download|Try preview|Withdraw attachment/u }),
-  ).toHaveCount(0);
+  await expect(attachmentMenu(panel)).toHaveCount(0);
   expect(requests).toBe(0);
   expect(saves).toBe(0);
 
   await page.unroute(listPath);
   await page.reload();
   await expectCompactIdentity();
-  for (const [index, id] of ids.entries()) {
+  for (const index of ids.keys()) {
     const saved = page.waitForEvent("download");
-    await rows[index]!.getByRole("button", { name: new RegExp(`Download.*${id}`, "u") }).click();
+    await chooseAttachmentAction(rows[index]!, "Download");
     const file = await saved;
     expect(file.suggestedFilename()).toBe(name);
     expect(await readFile(await file.path())).toEqual(files[index]);
@@ -2352,9 +2374,7 @@ test("rejects grouping that omits a current attachment and restores every row on
   await groupedReply.promise;
   await expect(panel.getByRole("alert")).toBeVisible();
   await expect(panel.locator(".data-table tbody")).toHaveCount(0);
-  await expect(
-    panel.getByRole("button", { name: /Download|Try preview|Withdraw attachment/u }),
-  ).toHaveCount(0);
+  await expect(attachmentMenu(panel)).toHaveCount(0);
 
   await page.unroute(listPath);
   await page.reload();

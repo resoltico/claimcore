@@ -1,6 +1,6 @@
 import type { Route } from "@playwright/test";
 import { type ResponseFor, type CaseSelector } from "@contracts/client";
-import { goToView } from "./workspace-navigation";
+import { goToView, selectViewTab } from "./workspace-navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./fixtures";
 import { openCase } from "./case-workflow";
@@ -95,11 +95,7 @@ test("case inspection restores the live work query, selected row focus and scrol
     width: 390,
     height: 800,
   });
-  await page
-    .getByRole("tab", {
-      name: /^All(?:\s|$)/u,
-    })
-    .click();
+  await selectViewTab(page.locator(".worklist"), /^All(?:\s|$)/u);
   await expect(page).toHaveURL((url) => url.searchParams.get("view") === "ALL");
   const filter = page.getByRole("searchbox", { name: "Filter this view" });
   await filter.fill(marker);

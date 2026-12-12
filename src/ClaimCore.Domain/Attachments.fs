@@ -35,6 +35,12 @@ module AttachmentId =
 [<Struct; System.Runtime.CompilerServices.IsReadOnly>]
 type AttachmentName = private AttachmentName of string
 
+type AttachmentNameChange =
+    {
+        Supplied: string
+        Stored: AttachmentName
+    }
+
 module AttachmentName =
     [<Literal>]
     let MaximumBytes = 120
@@ -62,11 +68,11 @@ module AttachmentName =
         |> Seq.exists (fun rune -> Rune.IsLetter rune || Rune.IsDigit rune)
 
     let private deviceName (text: string) =
-        let first = (text.Split('.', 2)[0]).ToUpperInvariant()
+        let first = (text.Split('.', 2)[0]).TrimEnd(' ').ToUpperInvariant()
         reserved.Contains(first.Normalize(NormalizationForm.FormKC))
 
     let private safeStem (text: string) =
-        let stem = text.Trim('.')
+        let stem = text.Trim('.', ' ')
 
         if not (meaningful stem) then fallback
         elif stem.StartsWith('-') || deviceName stem then "_" + stem
@@ -117,35 +123,41 @@ module AttachmentName =
     let private clean (candidate: string) =
         let basename = candidate.Substring(candidate.LastIndexOfAny([| '/'; '\\' |]) + 1)
         let result = StringBuilder()
-        let mutable whitespace = false
+        let mutable previousSpace = false
+        let mutable otherWhitespace = false
 
         for rune in basename.Normalize(NormalizationForm.FormC).EnumerateRunes() do
             let category = Rune.GetUnicodeCategory rune
 
             if category = UnicodeCategory.Control || category = UnicodeCategory.Format then
                 ()
+            elif rune.Value = int ' ' then
+                if not previousSpace then
+                    result.Append ' ' |> ignore
+
+                previousSpace <- true
+                otherWhitespace <- false
             elif Rune.IsWhiteSpace rune then
-                if not whitespace then
+                if not otherWhitespace then
                     result.Append '_' |> ignore
 
-                whitespace <- true
-            else
-                whitespace <- false
-
-                if
-                    Rune.IsLetter rune
-                    || Rune.IsDigit rune
-                    || category = UnicodeCategory.NonSpacingMark
-                    || category = UnicodeCategory.SpacingCombiningMark
-                    || category = UnicodeCategory.EnclosingMark
-                    || rune.Value = int '.'
-                    || rune.Value = int '_'
-                    || rune.Value = int '-'
-                then
-                    result.Append(rune.ToString()) |> ignore
+                previousSpace <- false
+                otherWhitespace <- true
+            elif
+                Rune.IsLetter rune
+                || Rune.IsDigit rune
+                || category = UnicodeCategory.NonSpacingMark
+                || category = UnicodeCategory.SpacingCombiningMark
+                || category = UnicodeCategory.EnclosingMark
+                || category = UnicodeCategory.DashPunctuation
+                || (rune.IsAscii && "._(),&'+".Contains(char rune.Value))
+            then
+                result.Append(rune.ToString()) |> ignore
+                previousSpace <- false
+                otherWhitespace <- false
 
         let cleanBasename =
-            result.ToString().Normalize(NormalizationForm.FormC).TrimEnd('.')
+            result.ToString().Normalize(NormalizationForm.FormC).Trim(' ').TrimEnd('.', ' ')
 
         let cleaned =
             if deviceName (basename.Trim('.')) && not (deviceName cleanBasename) then
@@ -172,6 +184,12 @@ module AttachmentName =
                 None
 
     let value (AttachmentName value) = value
+
+    let change supplied stored =
+        if String.Equals(supplied, value stored, StringComparison.Ordinal) then
+            None
+        else
+            Some { Supplied = supplied; Stored = stored }
 
     let internal suffix (AttachmentName value) =
         match value.LastIndexOf '.' with

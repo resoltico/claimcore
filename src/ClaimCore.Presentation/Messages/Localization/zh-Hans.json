@@ -4995,6 +4995,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "将 {supplied} 存储为 {stored}。",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "此付款使用 {entry}，赔付决定使用 {decision}。此付款不计入应付金额。",
     "source": "f7953cf4601a",

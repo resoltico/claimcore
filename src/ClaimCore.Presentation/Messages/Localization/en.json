@@ -6479,6 +6479,10 @@
       "account"
     ]
   },
+  "notice.attachmentStoredName": {
+    "text": "Stored as {stored} (from {supplied}).",
+    "terms": []
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "This payment is in {entry} and the payment decision is in {decision}. It does not count toward the payable amount.",
     "terms": [

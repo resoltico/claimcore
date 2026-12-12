@@ -47,6 +47,7 @@ let private producerMutations () =
             "cli.delivery.unresolved", "statusCommand"
             "cli.help.delivery", "window"
             "label.operationWindow", "minutes"
+            "notice.attachmentStoredName", "supplied"
             "cli.help.configuration", "profile"
         ]
 

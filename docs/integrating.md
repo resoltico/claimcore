@@ -436,7 +436,8 @@ Review `attachment.add` with the normal preview endpoint. Its input includes the
 tagged case selector, filename candidate, unsigned decimal byte count and SHA-256. Leading zeroes
 in the byte count and uppercase hexadecimal digits in the input digest are admitted. The reply
 represents the count as a number and the digest in lowercase. Present the returned
-portable name and reattachment consequence before confirmation. A blocked suffix produces an
+portable name and reattachment consequence before confirmation. A review names both the
+supplied and stored filename when it changes. A blocked suffix produces an
 `ATTACHMENT_TYPE_REFUSED` violation on the attachment name at review and execution. Freeze the
 selected file across review and delivery. The protected multipart endpoint `attachment.upload`
 accepts the operation envelope as `manifest.json` in the `manifest` part, then the exact bytes as

@@ -293,6 +293,9 @@
     .data-table-value {
       max-inline-size: none;
     }
+    .data-table [data-unrecorded] {
+      display: none;
+    }
   }
 
   .data-table-cell-label {

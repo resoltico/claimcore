@@ -5009,6 +5009,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "Guardado como {stored} (nombre original: {supplied}).",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "Este pago está en {entry} y la decisión de pago en {decision}. No se computa para el importe pagadero.",
     "source": "f7953cf4601a",

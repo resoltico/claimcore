@@ -223,11 +223,26 @@ let private lifecycle (database: PostgresFixture.Database) =
 
         Expect.equal (DatabaseSession.value<int64> 0 blobs.Head) 0L "Refusal stores no blob"
 
+        let renamed = add fixture 28 "report:final?.txt"
+        let! rename = Service.previewSubmission owner renamed token
+
+        match rename.Outcome with
+        | Outcome.Succeeded(Previewed.Reviewed review) ->
+            let name = review.AttachmentNameChange |> Option.get
+            Expect.equal name.Supplied "report:final?.txt" "Review retains the supplied filename"
+
+            Expect.equal
+                (AttachmentName.value name.Stored)
+                "reportfinal.txt"
+                "Review reports the stored filename"
+        | other -> failtestf "Expected a review describing the filename change: %A" other
+
         for contender in [ first; second ] do
             let! review = Service.previewSubmission owner contender token
 
             match review.Outcome with
-            | Outcome.Succeeded(Previewed.Reviewed _) -> ()
+            | Outcome.Succeeded(Previewed.Reviewed review) ->
+                Expect.isNone review.AttachmentNameChange "Unchanged filenames need no notice"
             | other ->
                 failtestf "Both competing intents must receive review before either write: %A" other
 

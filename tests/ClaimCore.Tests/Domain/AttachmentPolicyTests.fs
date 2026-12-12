@@ -71,7 +71,24 @@ let tests =
             testCase "portable names retain stable Unicode spelling" (fun () ->
                 for candidate, expected in
                     [
-                        "Arrival Photo 01.jpg", "Arrival_Photo_01.jpg"
+                        "Arrival Photo 01.jpg", "Arrival Photo 01.jpg"
+                        " a  b.txt ", "a b.txt"
+                        "a b.txt", "a b.txt"
+                        "x—y.pdf", "x—y.pdf"
+                        "CON .txt", "_CON.txt"
+                        "CON.txt", "_CON.txt"
+                        "Ünïcödé — šķērslis 文件.txt", "Ünïcödé — šķērslis 文件.txt"
+                        (String.replicate 240 "a" + ".txt"), (String.replicate 116 "a" + ".txt")
+                        "empty.txt", "empty.txt"
+                        "evil.pdf.exe", "evil.pdf.exe"
+                        "fake.pdf", "fake.pdf"
+                        "mats-note.txt", "mats-note.txt"
+                        "photo.png", "photo.png"
+                        "real.pdf", "real.pdf"
+                        "report:final?.txt", "reportfinal.txt"
+                        "trailing dot.", "trailing dot"
+                        "A (B), C & D's + E.txt", "A (B), C & D's + E.txt"
+                        "a ? b.txt", "a b.txt"
                         "dir/sub\\Arrival\u2003\u00A0Photo.jpg", "Arrival_Photo.jpg"
                         "Re\u0301sume\u0301.txt", "Résumé.txt"
                         "safe\r\n\u202Ename.txt", "safename.txt"
@@ -151,7 +168,7 @@ let tests =
                     [
                         "evidence.exe.", "evidence.exe", true
                         ".exe", "attachment.exe", true
-                        "evidence.exe ", "evidence.exe_", false
+                        "evidence.exe ", "evidence.exe", true
                         "evidence.txt:x.exe", "evidence.txtx.exe", true
                     ] do
                     let admitted = name candidate

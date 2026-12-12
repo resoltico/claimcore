@@ -8,10 +8,13 @@
 - Install .NET 11 runtime patch 11.0.1 or later before upgrading framework-dependent installations.
 - Update repeated CLI JSON rows to unprefixed field names and lowercase choice tokens. Use `case` or `caseId` for case grants.
 - Use `--details` on write receipts when you need the full accepted case.
-- Regenerate API clients for typed activity subjects, review notices, service-account refusals, grant restrictions, receipt snapshots and absent balances.
+- Regenerate API clients for typed activity subjects, review notices, attachment name changes, service-account refusals, grant restrictions, receipt snapshots and absent balances.
 
 ### Changes
 
+- Review shows filename changes before upload. Attachment names retain spaces, dashes and common punctuation.
+- Open the attachment row menu for downloads, previews, withdrawal and details.
+- On phones, open More views to reach tabs that do not fit.
 - CLI help keeps flags with their commands, lists configuration and exit-code topics, shows row examples and the effective profile path, and links to matching release docs.
 - CLI lists show the party, attachment and account IDs needed for follow-up commands. Context lists role scopes.
 - CLI receipts show recorded effects, including role scopes for account admissions.

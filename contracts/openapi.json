@@ -31244,6 +31244,28 @@
               "decisionCurrency"
             ]
           },
+          "attachmentNameChange": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "supplied": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 4096,
+                "x-claimcore-maxUtf8Bytes": 4096
+              },
+              "stored": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "x-claimcore-maxUtf8Bytes": 120
+              }
+            },
+            "required": [
+              "supplied",
+              "stored"
+            ]
+          },
           "peopleAccess": {
             "$ref": "#/components/schemas/ReviewedPeopleAccess"
           }

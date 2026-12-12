@@ -5017,6 +5017,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "{supplied} を {stored} として保存します。",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "この支払いは{entry}で、支払決定は{decision}です。この支払いは支払予定額に算入されません。",
     "source": "f7953cf4601a",

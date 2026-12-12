@@ -38,7 +38,7 @@ let private qualify () =
             opened.GetProperty("subject").GetProperty("caseReference").GetString()
             |> nonNull
 
-        let sourcePath = Path.Combine(fixture.Directory, "source evidence.txt")
+        let sourcePath = Path.Combine(fixture.Directory, "source  evidence.txt")
         let destination = Path.Combine(fixture.Directory, "downloaded evidence.txt")
         let content = Array.init 1_048_577 (fun index -> byte (index % 256))
         File.WriteAllBytes(sourcePath, content)
@@ -79,11 +79,18 @@ let private qualify () =
                 add
             ]
 
+        let review = cli (addArguments @ [ "--preview"; "--format"; "text" ]) 0
+
+        Expect.stringContains
+            (Encoding.UTF8.GetString review.StandardOutput)
+            "Stored as source evidence.txt (from source  evidence.txt)."
+            "The CLI review shows the supplied and portable filenames"
+
         let uploaded = machine addArguments 0 "ACCEPTED" "DELIVERED"
 
         Expect.stringContains
             (uploaded.GetRawText())
-            "source_evidence.txt"
+            "source evidence.txt"
             "Reviewed portable basename"
 
         Expect.isFalse (uploaded.GetRawText().Contains sourcePath) "Local path stays private"
@@ -155,7 +162,7 @@ let private qualify () =
 
         Expect.equal
             (current[0].GetProperty("delivery").GetProperty("name").GetString())
-            "source_evidence.txt"
+            "source evidence.txt"
             "Portable filename"
 
         let details = cli [ "case"; "attachments"; reference; "--details" ] 0
@@ -333,7 +340,7 @@ let private qualify () =
         let originalText = original.GetRawText()
 
         Expect.isFalse
-            (originalText.Contains "source_evidence.txt")
+            (originalText.Contains "source evidence.txt")
             "Fresh receipt masks withdrawn filename"
 
         let hash = SHA256.HashData content |> Convert.ToHexStringLower

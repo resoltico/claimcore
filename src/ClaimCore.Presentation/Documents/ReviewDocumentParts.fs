@@ -180,6 +180,21 @@ module internal ReviewDocumentParts =
                         Tone = NoticeTone.Warning
                     }
                 | None -> ()
+                match review.AttachmentNameChange with
+                | Some name ->
+                    {
+                        MessageId = "notice.attachmentStoredName"
+                        Arguments =
+                            Map.ofList
+                                [
+                                    "stored",
+                                    PresentedValue.Narrative(AttachmentName.value name.Stored)
+                                    "supplied", PresentedValue.Narrative name.Supplied
+                                ]
+                        Reason = None
+                        Tone = NoticeTone.Info
+                    }
+                | None -> ()
                 if review.ChangesOwnSignInIdentity then
                     {
                         MessageId = "notice.changesOwnSignInIdentity"

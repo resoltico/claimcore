@@ -616,6 +616,7 @@ let private peoplePreviewFrame
             OperationReview.ChangesOwnSignInIdentity = false
             PaymentPayees = []
             PaymentCurrencyMismatch = None
+            AttachmentNameChange = None
             PeopleAccess = None
             Task = input.Task
             Binding = (Submissions.command input).Binding

@@ -3,16 +3,8 @@
     margin-block-start: var(--case-section-gap);
   }
 
-  .case-attachments .data-table-controls-below > td {
-    padding-block-start: 0;
-  }
-
-  .case-attachments .data-table tbody > tr:has(+ .data-table-controls-below) > td {
-    border-block-end: 0;
-  }
-
-  .case-attachments .attachment-actions .ui-button {
-    min-block-size: var(--control-target);
+  .case-attachments .data-table-controls .ui-button[data-pending] {
+    cursor: not-allowed;
   }
 
   .case-attachments label {
@@ -26,19 +18,6 @@
   /* The wrapper receives pointer-down during file capture. */
   .attachment-picker[data-pending] > :is(label, input) {
     pointer-events: none;
-  }
-
-  .attachment-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    overflow-wrap: break-word;
-  }
-
-  .attachment-actions > .ui-button[data-pending] {
-    --button-text: var(--text-disabled);
-    cursor: not-allowed;
   }
 
   .attachment-preview img:not([hidden]) {

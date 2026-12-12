@@ -48,7 +48,7 @@ import { ownerScope, type OwnerScope } from "../../protocol/ownerScope";
 import { operationTask } from "../../protocol/taskCatalog";
 import { isCanonicalUuid } from "../../protocol/uuid";
 import { useSessionContext } from "../../session/SessionContext";
-import { TaskControls } from "../../ui/TaskControls";
+import { ActionMenu } from "../../ui/ActionMenu";
 import { Button } from "../../ui/Button";
 import { ButtonControl } from "../../ui/ButtonControl";
 import { CopyValue } from "../../components/CopyValue";
@@ -65,7 +65,9 @@ const suppressActivation = (event: KeyboardEvent, busy: boolean) => {
 const suppressTransferActivation = (event: KeyboardEvent<HTMLDivElement>) => {
   const target =
     event.target instanceof Element
-      ? event.target.closest("button[data-attachment-control]")
+      ? event.target.closest(
+          "button[data-attachment-control], button:is([aria-haspopup=true], [aria-haspopup=menu])",
+        )
       : null;
   if (target !== null) {
     suppressActivation(event, target.hasAttribute("data-pending"));
@@ -693,50 +695,49 @@ const AttachmentControls = ({
   onWithdraw: Props["onWithdraw"];
 }) => {
   const p = usePresentation();
-  const { busy } = interaction;
-  const actionLabel = (action: string) =>
-    rowLabel === undefined ? action : p.text("ui.rowActionLabel", { action, row: rowLabel });
+  const trigger = useRef<HTMLButtonElement>(null);
+  const items: React.ComponentProps<typeof ActionMenu>["items"][number][] = (
+    row.transfers ?? []
+  ).map((transfer) => ({
+    id: transfer.kind,
+    label: renderCatalogKey(p, transfer.labelId),
+    disabled: interaction.busy,
+    select: () => {
+      requestAnimationFrame(() => {
+        if (trigger.current !== null) {
+          trigger.current.focus();
+          void interaction.receive(transfer, trigger.current);
+        }
+      });
+    },
+  }));
+  for (const action of row.actions ?? []) {
+    if (isOperationAffordance(action) && action.task === clientCompositions.attachmentWithdrawal) {
+      items.push({
+        id: action.task,
+        label: renderCatalogKey(p, operationTask(action.task).reviewedLabelId ?? action.labelId),
+        disabled: editing || interaction.busy || action.blocked !== null,
+        consequence: operationTask(action.task).consequence,
+        select: () => {
+          interaction.close();
+          onWithdraw(action);
+        },
+      });
+    }
+  }
+  if (row.detail !== undefined) {
+    items.push({ id: "details", label: p.text("ui.viewDetails"), select: showDetails });
+  }
   return (
-    <div className="attachment-actions" onKeyDownCapture={suppressTransferActivation}>
-      {row.transfers?.map((transfer) => (
-        <Button
-          key={transfer.kind}
-          variant="secondary"
-          data-attachment-control
-          isPending={busy}
-          aria-label={actionLabel(renderCatalogKey(p, transfer.labelId))}
-          onPress={({ target }) => {
-            void interaction.receive(transfer, target);
-          }}
-        >
-          {renderCatalogKey(p, transfer.labelId)}
-        </Button>
-      ))}
-      {editing || busy ? null : (
-        <TaskControls
-          actions={row.actions ?? []}
-          compact
-          {...(rowLabel === undefined ? {} : { rowLabel })}
-          onAction={(action) => {
-            if (
-              isOperationAffordance(action) &&
-              action.task === clientCompositions.attachmentWithdrawal
-            ) {
-              interaction.close();
-              onWithdraw(action);
-            }
-          }}
-        />
-      )}
-      {row.detail === undefined ? null : (
-        <Button
-          variant="secondary"
-          aria-label={actionLabel(p.text("ui.viewDetails"))}
-          onPress={showDetails}
-        >
-          {p.text("ui.viewDetails")}
-        </Button>
-      )}
+    <div onKeyDownCapture={suppressTransferActivation}>
+      <ActionMenu
+        label={p.text("ui.actionsFor", { row: rowLabel ?? attachmentRowName(row) })}
+        items={items}
+        triggerRef={trigger}
+        stewardshipLabel={p.text("label.dataStewardship")}
+        pending={interaction.busy}
+        icon
+      />
     </div>
   );
 };
@@ -799,7 +800,6 @@ const AttachmentRows = ({
     <DataTable
       view={table}
       timeZone={zone}
-      controlsBelow
       emptyId={emptyId ?? "empty.attachments"}
       renderControls={(row, showDetails) => (
         <AttachmentControls

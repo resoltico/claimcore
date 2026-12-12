@@ -5046,6 +5046,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "{supplied} 파일을 {stored}(으)로 저장합니다.",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "이 지급은 {entry}이고 지급 결정은 {decision}입니다. 이 지급은 지급 예정 금액에 반영되지 않습니다.",
     "source": "f7953cf4601a",
