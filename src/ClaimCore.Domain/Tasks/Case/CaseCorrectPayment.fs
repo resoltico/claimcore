@@ -37,6 +37,7 @@ let declaration =
                        RetainedChoiceLabel = Some "label.keepCurrentSelection"
                    }
                ])) with
+        ActivitySubject = ActivitySubjectKind.Payment
         Selection =
             Some
                 {

@@ -613,6 +613,7 @@ let private peoplePreviewFrame
         {
             OperationReview.ChangesOwnSignInIdentity = false
             PaymentPayees = []
+            PaymentCurrencyMismatch = None
             PeopleAccess = None
             Task = input.Task
             Binding = (Submissions.command input).Binding

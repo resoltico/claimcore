@@ -92,7 +92,7 @@ test("publishes open, amendment, decision, withdrawal, full history and operatio
     `.case-timeline-panel .region-timeline > li[data-effect$=".${opened.operationId}"]`,
   );
   await expect(opening).toHaveCount(1);
-  await expect(opening).toContainText("Case facts recorded");
+  await expect(opening).toContainText("Case opened");
   await opening.getByRole("button", { name: "View details", exact: true }).click();
   const details = page.getByRole("dialog", { name: "View details", exact: true });
   await expect(details).toContainText(opened.operationId);

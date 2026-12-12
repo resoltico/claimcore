@@ -255,7 +255,7 @@ module TimelineScreen =
 
     let private actionLabel (entry: CaseTimelineEntry) =
         entry.Subject
-        |> Option.map (fun subject -> "task." + TaskId.token subject.Task + ".label")
+        |> Option.map (fun subject -> TimelineEventPresentation.activityHeadline subject.Task)
         |> Option.defaultValue "label.recordedChange"
 
     let timelineEntry (entry: CaseTimelineEntry) =
@@ -383,11 +383,11 @@ module TimelineScreen =
         ]
 
     let timelineDetail (entry: CaseTimelineEntry) =
+        let headline = actionLabel entry
+
         let summary, highlights =
             match entry.Changes with
             | TimelineChanges.Disclosed disclosure ->
-                let event = TimelineEventPresentation.describe disclosure.Overview.Event
-
                 let highlights =
                     TimelineDisclosure.resolve disclosure
                     |> Result.defaultWith invalidOp
@@ -395,20 +395,14 @@ module TimelineScreen =
                         | TimelineChange.Payment change -> paymentSections true change
                         | change -> timelineChange change)
 
-                Some(
-                    {
-                        MessageId = event.MessageId
-                        Arguments = event.Arguments
-                    }
-                    : PresentedMessage
-                ),
+                TimelineEventPresentation.activity headline disclosure.Overview.ActivitySubject,
                 highlights
             | TimelineChanges.Withheld
-            | TimelineChanges.Erased -> None, []
+            | TimelineChanges.Erased -> TimelineEventPresentation.activity headline None, []
 
         Some
             {
-                Summary = summary
+                Summary = Some summary
                 Highlights = highlights
                 Sections = timelineEntry entry
             }
@@ -451,26 +445,9 @@ module TimelineScreen =
         let comparisons, other = changes |> List.partition (compareSection >> Option.isSome)
         let comparisons = comparisons |> List.choose compareSection
 
-        let changedFields =
-            match entry.Changes with
-            | TimelineChanges.Disclosed _ ->
-                changedFieldLabels comparisons (other |> List.skip 1 |> List.map _.TitleId)
-            | _ -> []
-
         let highlights =
             match entry.Changes with
-            | TimelineChanges.Disclosed _ ->
-                [
-                    section
-                        "label.changes"
-                        [
-                            value
-                                "changes"
-                                "label.changes"
-                                Prominence.Secondary
-                                (PresentedValue.Count(int64 (comparisons.Length + other.Length - 1)))
-                        ]
-                ]
+            | TimelineChanges.Disclosed _ -> []
             | _ -> other |> List.skip 1
 
         {
@@ -480,7 +457,7 @@ module TimelineScreen =
                 + OperationId.format entry.OperationId
             Target = None
             Changes = comparisons
-            ChangedFields = changedFields
+            ChangedFields = []
             Link = None
             Actions = []
             When = entry.RecordedAt

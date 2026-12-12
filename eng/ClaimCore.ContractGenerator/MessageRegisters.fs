@@ -115,6 +115,7 @@ module MessageRegisters =
 
             let gui =
                 key.StartsWith("ui.", StringComparison.Ordinal)
+                || Set.contains key captions
                 || key.StartsWith("timeline.event.", StringComparison.Ordinal)
                 || key.StartsWith("change.", StringComparison.Ordinal)
                 || key.EndsWith(".label", StringComparison.Ordinal)

@@ -61,7 +61,7 @@ module internal ViewText =
             let joins =
                 table.Columns
                 |> List.choose (fun column ->
-                    column.Joins |> Option.map (fun anchor -> column.Key, anchor))
+                    Column.textJoin column |> Option.map (fun anchor -> column.Key, anchor))
                 |> Map.ofList
 
             let widths, header, render =
@@ -196,7 +196,7 @@ module internal ViewText =
                 | RegionContent.Notice notices ->
                     notices
                     |> List.collect (fun notice ->
-                        [ label notice.MessageId ]
+                        [ format notice.MessageId (Map.map (fun _ -> text) notice.Arguments) ]
                         @ (notice.Reason |> Option.map text |> Option.toList))
                 | RegionContent.Timeline entries ->
                     entries

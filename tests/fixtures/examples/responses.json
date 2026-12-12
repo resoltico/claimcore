@@ -400,14 +400,6 @@
               "recommended": null,
               "blocked": [
                 {
-                  "act": "case.open",
-                  "reason": {
-                    "code": "NOT_AUTHORIZED",
-                    "action": "ASK_FOR_ACCESS",
-                    "required": "REGISTER"
-                  }
-                },
-                {
                   "act": "case.amendRegistration",
                   "reason": {
                     "code": "NOT_AUTHORIZED",
@@ -1217,8 +1209,7 @@
                   ],
                   "overview": {
                     "event": {
-                      "kind": "PART_CASE_RECORDED",
-                      "messageId": "change.CASE.recorded"
+                      "kind": "PART_CASE_RECORDED"
                     },
                     "highlights": []
                   }

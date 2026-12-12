@@ -118,9 +118,13 @@ type Column =
         Prominence: Prominence
         IsMoney: bool
         Joins: string option
+        TextJoins: string option option
     }
 
 module Column =
+    let textJoin column =
+        defaultArg column.TextJoins column.Joins
+
     let validJoins columns =
         let targets =
             columns
@@ -303,6 +307,7 @@ type RegionRole =
     | Context
     | Facts
     | Payments
+    | PaymentCoverage
     | Work
     | NextReminders
     | Notes
@@ -420,6 +425,7 @@ type RegionStages =
 type RegionNotice =
     {
         MessageId: string
+        Arguments: Map<string, PresentedValue>
         Reason: PresentedValue option
         Tone: NoticeTone
     }
@@ -553,6 +559,12 @@ module Screen =
                         && (table.Columns
                             |> List.map (fun column ->
                                 column.Key, column.Prominence <> Prominence.Detail, column.Joins)
+                            |> Column.validJoins)
+                        && (table.Columns
+                            |> List.map (fun column ->
+                                column.Key,
+                                column.Prominence <> Prominence.Detail,
+                                Column.textJoin column)
                             |> Column.validJoins)
                         && unique keys
                         && unique grouped

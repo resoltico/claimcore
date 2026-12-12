@@ -22,9 +22,7 @@ let private caseRead () =
     let state = CaseState.Active { fields with Finance = finance }
 
     let blocked =
-        (ClaimCore.Domain.Tasks.Registry.clientDeclarations
-         |> List.filter (fun declaration -> declaration.Target = ActSubject.Case)
-         |> List.map _.Id)
+        CaseAdvice.taskIds
         |> List.filter ((<>) (TaskId.ofLiteral "case.correct"))
         |> List.map (fun act ->
             {

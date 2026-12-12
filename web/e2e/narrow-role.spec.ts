@@ -71,7 +71,7 @@ const readCase = async (page: Page, fixture: RoleFixture, role: NarrowRole, scop
     }),
   ).toHaveCount(0);
   await findCase(page, fixture.reference);
-  await expect(page.locator(".case-title-line .chip-list")).toBeVisible();
+  await expect(page.locator('[data-entry="status"]')).toBeVisible();
   await expect(page.locator(".case-timeline-panel .region-timeline > li")).toHaveCount(1);
   const history = page.locator(".case-timeline-panel");
   await expect(history.locator(".region-timeline > li")).toHaveCount(1);
@@ -110,7 +110,7 @@ const readCase = async (page: Page, fixture: RoleFixture, role: NarrowRole, scop
     });
     await expect(
       page.locator(
-        ".case-title-line .chip-list, .entries-view [data-entry='policyNumber'], .case-work, .case-timeline-panel",
+        ".entries-view [data-entry='status'], .entries-view [data-entry='policyNumber'], .case-work, .case-timeline-panel",
       ),
     ).toHaveCount(0);
     await expect(page.locator("#case-detail-title")).toHaveText(fixture.unrelated);

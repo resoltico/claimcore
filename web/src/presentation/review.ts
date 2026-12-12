@@ -69,8 +69,13 @@ const regionPresentable = ({ titleId, content }: Region): boolean => {
   }
   if (content.kind === "NOTICE") {
     return content.notices.every(
-      ({ messageId, reason }) =>
-        plainMessage(messageId) && (reason === undefined || valuePresentable(reason)),
+      ({ messageId, arguments: supplied = [], reason }) =>
+        Object.hasOwn(shapes, messageId) &&
+        Object.keys(shapes[messageId]!).length === supplied.length &&
+        supplied.every(
+          ({ key, value }) => Object.hasOwn(shapes[messageId]!, key) && valuePresentable(value),
+        ) &&
+        (reason === undefined || valuePresentable(reason)),
     );
   }
   return false;

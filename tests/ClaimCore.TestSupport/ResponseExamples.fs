@@ -145,6 +145,7 @@ let preview: PreviewReply =
                     {
                         OperationReview.ChangesOwnSignInIdentity = false
                         PaymentPayees = []
+                        PaymentCurrencyMismatch = None
                         PeopleAccess = None
                         Task = TaskId.ofLiteral "case.void"
                         Opening = None

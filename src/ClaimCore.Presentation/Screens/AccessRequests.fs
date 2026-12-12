@@ -83,6 +83,7 @@ module AccessRequestsScreen =
                             {
                                 MessageId = "endpoint.people.requests.dismiss.done"
                                 Reason = None
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Info
                             }
                         ])
@@ -109,6 +110,7 @@ module AccessRequestsScreen =
                                     {
                                         MessageId = "label.accessRequested"
                                         Reason = None
+                                        Arguments = Map.empty
                                         Tone = NoticeTone.Info
                                     }
                                 ])

@@ -154,6 +154,11 @@ module ResponseCodecs =
         |> build
         |> named "RegisterMaintenance"
 
+    let private caseAdviceTask =
+        VocabularyCodec.select
+            (fun id -> List.contains id CaseAdvice.taskIds)
+            TaskVocabulary.vocabulary
+
     let private blockedCaseAct =
         (record (fun act reason ->
             {
@@ -161,7 +166,7 @@ module ResponseCodecs =
                 Reason = reason
             })
         : Fields<CaseTaskRefusal, _>)
-        |> field "act" _.Act (TaskVocabulary.forSubject ActSubject.Case)
+        |> field "act" _.Act caseAdviceTask
         |> field "reason" _.Reason DiagnosticCodecs.caseActAvailability
         |> build
         |> named "CaseTaskRefusal"
@@ -176,17 +181,17 @@ module ResponseCodecs =
         |> field
             "acts"
             (fun (acts, _, _, _, _) -> acts)
-            (list (TaskVocabulary.count ActSubject.Case) (TaskVocabulary.forSubject ActSubject.Case))
+            (list CaseAdvice.taskIds.Length caseAdviceTask)
         |> field "history" (fun (_, history, _, _, _) -> history) historyAccess
         |> field "maintenance" (fun (_, _, maintenance, _, _) -> maintenance) registerMaintenance
         |> field
             "recommended"
             (fun (_, _, _, recommended, _) -> recommended)
-            (nullable (TaskVocabulary.forSubject ActSubject.Case))
+            (nullable caseAdviceTask)
         |> field
             "blocked"
             (fun (_, _, _, _, blocked) -> blocked)
-            (list (TaskVocabulary.count ActSubject.Case) blockedCaseAct)
+            (list CaseAdvice.taskIds.Length blockedCaseAct)
         |> build
         |> interpret
             (fun path (acts, history, maintenance, recommended, blocked) ->
@@ -195,15 +200,7 @@ module ResponseCodecs =
                 |> Result.mapError (fun reason -> { Path = path; Reason = reason }))
             (fun (advice: CaseAdvice) ->
                 advice.Acts, advice.History, advice.Maintenance, advice.Recommended, advice.Blocked)
-        |> enumPartition
-            (TaskVocabulary.all
-             |> List.filter (fun id ->
-                 (ClaimCore.Domain.Tasks.Registry.findDeclaration id |> Option.get).Target =
-                     ActSubject.Case)
-             |> List.map TaskId.token)
-            "acts"
-            "blocked"
-            "act"
+        |> enumPartition (CaseAdvice.taskIds |> List.map TaskId.token) "acts" "blocked" "act"
         |> named "CaseAdvice"
 
     let caseView =

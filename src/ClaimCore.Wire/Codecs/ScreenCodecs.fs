@@ -46,13 +46,14 @@ module ScreenCodecs =
         |> named "PresentedSection"
 
     let private column =
-        (record (fun key label prominence money joins ->
+        (record (fun key label prominence money joins textJoins ->
             {
                 Column.Key = key
                 LabelId = label
                 Prominence = prominence
                 IsMoney = money
                 Joins = joins
+                TextJoins = textJoins
             })
         : Fields<Column, _>)
         |> field "key" _.Key key
@@ -60,6 +61,7 @@ module ScreenCodecs =
         |> field "prominence" _.Prominence (VocabularyCodec.create Prominence.vocabulary)
         |> field "isMoney" _.IsMoney boolean
         |> field "joins" _.Joins (nullable key)
+        |> optionalField "textJoins" _.TextJoins (nullable key)
         |> build
         |> named "PresentedColumn"
 
@@ -240,14 +242,23 @@ module ScreenCodecs =
         |> optionalField "meter" _.Meter moneyMeter
 
     let private noticeFields =
-        (record (fun message reason tone ->
+        (record (fun message arguments reason tone ->
             {
                 RegionNotice.MessageId = message
+                Arguments = defaultArg arguments Map.empty
                 Reason = reason
                 Tone = tone
             })
         : Fields<RegionNotice, _>)
         |> field "messageId" _.MessageId messageId
+        |> optionalField
+            "arguments"
+            (fun notice ->
+                if notice.Arguments.IsEmpty then
+                    None
+                else
+                    Some notice.Arguments)
+            messageArguments
         |> optionalField "reason" _.Reason value
         |> field "tone" _.Tone (VocabularyCodec.create NoticeTone.vocabulary)
 

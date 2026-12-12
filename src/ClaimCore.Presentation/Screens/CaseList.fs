@@ -17,7 +17,7 @@ module CaseListScreen =
             }
             {
                 Key = "headline"
-                LabelId = "label.caseState"
+                LabelId = "label.overview"
                 Prominence = Prominence.Primary
                 IsMoney = false
                 Read =
@@ -138,7 +138,9 @@ module CaseListScreen =
     let private resultRows emptyId rows =
         let attention =
             column "attention" "label.attention" Prominence.Primary false (fun (row: CaseSummary) ->
-                codes CaseAttention.vocabulary row.Attention)
+                row.Attention
+                |> List.filter ((<>) CaseAttention.Unassigned)
+                |> codes CaseAttention.vocabulary)
 
         let visible, details =
             caseSummaryColumns
@@ -180,16 +182,21 @@ module CaseListScreen =
             |> List.map (fun column ->
                 { column with
                     LabelId =
-                        if column.Key = "policyNumber" then
-                            "label.externalReferences"
-                        else
-                            column.LabelId
+                        match column.Key with
+                        | "policyNumber" -> "label.externalReferences"
+                        | "nextReminder" -> "caseOrder.NEXT_REMINDER.label"
+                        | _ -> column.LabelId
                     Joins =
                         match column.Key with
                         | "attention"
                         | "nextReminder"
                         | "nextDue" -> Some "headline"
                         | "insurerClaimReference" -> Some "policyNumber"
+                        | _ -> None
+                    TextJoins =
+                        match column.Key with
+                        | "nextReminder" -> Some None
+                        | "nextDue" -> Some(Some "nextReminder")
                         | _ -> None
                 })
 
@@ -236,6 +243,7 @@ module CaseListScreen =
                             {
                                 MessageId = "notice.caseReferenceCheckDigits"
                                 Reason = None
+                                Arguments = Map.empty
                                 Tone = NoticeTone.Info
                             }
                         ])

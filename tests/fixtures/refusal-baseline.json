@@ -57,6 +57,11 @@
       "target": null
     },
     {
+      "code": "HUMAN_ACCOUNT_REQUIRED",
+      "action": "NoneRequired",
+      "target": null
+    },
+    {
       "code": "REVISION_CONFLICT",
       "action": "ReviewLatest",
       "target": null

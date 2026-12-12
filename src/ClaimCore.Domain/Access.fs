@@ -115,6 +115,20 @@ module Access =
         else
             roles |> List.filter humanOnlyRole
 
+    let restrictedGrantCapabilities principal (grant: ActorGrant) =
+        if PrincipalKey.isHuman principal then
+            []
+        else
+            let scope =
+                match grant.Scope with
+                | Scope.Installation -> ScopeKind.Installation
+                | Scope.Case _ -> ScopeKind.Case
+
+            policy grant.Role
+            |> List.filter (fun capability ->
+                humanOnlyCapability capability
+                && List.contains scope (capabilityScopes capability))
+
     let readRoles principal =
         rolesFor Capability.ReadCase
         |> List.filter (fun role -> PrincipalKey.isHuman principal || not (humanOnlyRole role))
@@ -154,6 +168,18 @@ module Access =
         && (not (humanOnlyCapability capability) || PrincipalKey.isHuman principal)
         && (scoped
             |> Option.exists (List.exists (fun role -> List.contains capability (policy role))))
+
+    let requireCaseCapability principal view caseId capability =
+        let scope = Scope.Case caseId
+
+        if not (can principal view Capability.ReadCase scope) then
+            Error(Refusal.Access AccessRefusal.ResourceUnavailable)
+        elif humanOnlyCapability capability && not (PrincipalKey.isHuman principal) then
+            Error(Refusal.Access(AccessRefusal.HumanAccountRequired capability))
+        elif can principal view capability scope then
+            Ok()
+        else
+            Error(Refusal.Access(AccessRefusal.NotAuthorized capability))
 
     /// Report policy consequences without including identities of other assigned cases.
     let review before after (asserted: ActorGrant list) =

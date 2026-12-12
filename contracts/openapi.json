@@ -14800,6 +14800,170 @@
           "limit"
         ]
       },
+      "ActivitySubject": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivitySubject.ATTACHMENT"
+          },
+          {
+            "$ref": "#/components/schemas/ActivitySubject.PAYMENT"
+          },
+          {
+            "$ref": "#/components/schemas/ActivitySubject.DECISION"
+          },
+          {
+            "$ref": "#/components/schemas/ActivitySubject.REMINDER"
+          },
+          {
+            "$ref": "#/components/schemas/ActivitySubject.PARTY"
+          },
+          {
+            "$ref": "#/components/schemas/ActivitySubject.NOTE_EXCERPT"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "ATTACHMENT": "#/components/schemas/ActivitySubject.ATTACHMENT",
+            "PAYMENT": "#/components/schemas/ActivitySubject.PAYMENT",
+            "DECISION": "#/components/schemas/ActivitySubject.DECISION",
+            "REMINDER": "#/components/schemas/ActivitySubject.REMINDER",
+            "PARTY": "#/components/schemas/ActivitySubject.PARTY",
+            "NOTE_EXCERPT": "#/components/schemas/ActivitySubject.NOTE_EXCERPT"
+          }
+        }
+      },
+      "ActivitySubject.ATTACHMENT": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ATTACHMENT"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "x-claimcore-maxUtf8Bytes": 120
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "ActivitySubject.DECISION": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "DECISION"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "kind",
+          "amount"
+        ]
+      },
+      "ActivitySubject.NOTE_EXCERPT": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "NOTE_EXCERPT"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "x-claimcore-maxUtf8Bytes": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
+      "ActivitySubject.PARTY": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "PARTY"
+          },
+          "role": {
+            "enum": [
+              "CLAIMANT",
+              "INSURER",
+              "REPRESENTATIVE",
+              "OTHER"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "x-claimcore-maxUtf8Bytes": 1024
+          }
+        },
+        "required": [
+          "kind",
+          "role"
+        ]
+      },
+      "ActivitySubject.PAYMENT": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "PAYMENT"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "direction": {
+            "enum": [
+              "PAID",
+              "RETURNED"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "direction"
+        ]
+      },
+      "ActivitySubject.REMINDER": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "REMINDER"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "x-claimcore-maxUtf8Bytes": 1024
+          },
+          "due": {
+            "type": "string",
+            "pattern": "^(?!0000-)[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])",
+            "format": "date",
+            "minLength": 10,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "kind",
+          "action",
+          "due"
+        ]
+      },
       "ActorGrant": {
         "type": "object",
         "additionalProperties": false,
@@ -19479,6 +19643,9 @@
           },
           {
             "$ref": "#/components/schemas/CaseActAvailabilityReason.NOT_AUTHORIZED"
+          },
+          {
+            "$ref": "#/components/schemas/CaseActAvailabilityReason.HUMAN_ACCOUNT_REQUIRED"
           }
         ],
         "discriminator": {
@@ -19487,9 +19654,43 @@
             "NOT_OFFERED": "#/components/schemas/CaseActAvailabilityReason.NOT_OFFERED",
             "REGISTER_MAINTENANCE": "#/components/schemas/CaseActAvailabilityReason.REGISTER_MAINTENANCE",
             "RESOURCE_UNAVAILABLE": "#/components/schemas/CaseActAvailabilityReason.RESOURCE_UNAVAILABLE",
-            "NOT_AUTHORIZED": "#/components/schemas/CaseActAvailabilityReason.NOT_AUTHORIZED"
+            "NOT_AUTHORIZED": "#/components/schemas/CaseActAvailabilityReason.NOT_AUTHORIZED",
+            "HUMAN_ACCOUNT_REQUIRED": "#/components/schemas/CaseActAvailabilityReason.HUMAN_ACCOUNT_REQUIRED"
           }
         }
+      },
+      "CaseActAvailabilityReason.HUMAN_ACCOUNT_REQUIRED": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "HUMAN_ACCOUNT_REQUIRED"
+          },
+          "action": {
+            "const": "NONE_REQUIRED"
+          },
+          "capability": {
+            "enum": [
+              "READ_CASE",
+              "READ_HISTORY",
+              "READ_HISTORY_FULL",
+              "MANAGE_CASE_WORK",
+              "REGISTER",
+              "DECIDE",
+              "RECORD_PAYMENT",
+              "CLOSE",
+              "STEWARD",
+              "MANAGE_ACCESS",
+              "READ_ACCESS",
+              "READ_DISCLOSURE_TRAIL"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "action",
+          "capability"
+        ]
       },
       "CaseActAvailabilityReason.NOT_AUTHORIZED": {
         "type": "object",
@@ -19596,7 +19797,6 @@
                 "type": "array",
                 "items": {
                   "enum": [
-                    "case.open",
                     "case.amendRegistration",
                     "case.correct",
                     "case.decide",
@@ -19613,7 +19813,7 @@
                   ]
                 },
                 "minItems": 0,
-                "maxItems": 14
+                "maxItems": 13
               },
               "history": {
                 "enum": [
@@ -19629,7 +19829,6 @@
                 "oneOf": [
                   {
                     "enum": [
-                      "case.open",
                       "case.amendRegistration",
                       "case.correct",
                       "case.decide",
@@ -19656,7 +19855,7 @@
                   "$ref": "#/components/schemas/CaseTaskRefusal"
                 },
                 "minItems": 0,
-                "maxItems": 14
+                "maxItems": 13
               }
             },
             "required": [
@@ -19665,59 +19864,6 @@
               "maintenance",
               "recommended",
               "blocked"
-            ]
-          },
-          {
-            "oneOf": [
-              {
-                "properties": {
-                  "acts": {
-                    "contains": {
-                      "const": "case.open"
-                    },
-                    "minContains": 1
-                  },
-                  "blocked": {
-                    "contains": {
-                      "required": [
-                        "act"
-                      ],
-                      "properties": {
-                        "act": {
-                          "const": "case.open"
-                        }
-                      }
-                    },
-                    "minContains": 0,
-                    "maxContains": 0
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "acts": {
-                    "contains": {
-                      "const": "case.open"
-                    },
-                    "minContains": 0,
-                    "maxContains": 0
-                  },
-                  "blocked": {
-                    "contains": {
-                      "required": [
-                        "act"
-                      ],
-                      "properties": {
-                        "act": {
-                          "const": "case.open"
-                        }
-                      }
-                    },
-                    "minContains": 1,
-                    "maxContains": 1
-                  }
-                }
-              }
             ]
           },
           {
@@ -23401,7 +23547,6 @@
         "properties": {
           "act": {
             "enum": [
-              "case.open",
               "case.amendRegistration",
               "case.correct",
               "case.decide",
@@ -24791,6 +24936,9 @@
           },
           {
             "$ref": "#/components/schemas/DataRejection.NOT_AUTHORIZED"
+          },
+          {
+            "$ref": "#/components/schemas/DataRejection.HUMAN_ACCOUNT_REQUIRED"
           }
         ],
         "discriminator": {
@@ -24830,7 +24978,8 @@
             "INVALID_CURSOR": "#/components/schemas/DataRejection.TRAVERSAL_CHANGED",
             "RESOURCE_UNAVAILABLE": "#/components/schemas/DataRejection.RESOURCE_UNAVAILABLE",
             "REQUESTER_NOT_ACTIVE": "#/components/schemas/DataRejection.REQUESTER_NOT_ACTIVE",
-            "NOT_AUTHORIZED": "#/components/schemas/DataRejection.NOT_AUTHORIZED"
+            "NOT_AUTHORIZED": "#/components/schemas/DataRejection.NOT_AUTHORIZED",
+            "HUMAN_ACCOUNT_REQUIRED": "#/components/schemas/DataRejection.HUMAN_ACCOUNT_REQUIRED"
           }
         }
       },
@@ -24982,6 +25131,39 @@
         "required": [
           "code",
           "action"
+        ]
+      },
+      "DataRejection.HUMAN_ACCOUNT_REQUIRED": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "HUMAN_ACCOUNT_REQUIRED"
+          },
+          "action": {
+            "const": "NONE_REQUIRED"
+          },
+          "capability": {
+            "enum": [
+              "READ_CASE",
+              "READ_HISTORY",
+              "READ_HISTORY_FULL",
+              "MANAGE_CASE_WORK",
+              "REGISTER",
+              "DECIDE",
+              "RECORD_PAYMENT",
+              "CLOSE",
+              "STEWARD",
+              "MANAGE_ACCESS",
+              "READ_ACCESS",
+              "READ_DISCLOSURE_TRAIL"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "action",
+          "capability"
         ]
       },
       "DataRejection.IDEMPOTENCY_CONFLICT": {
@@ -31040,6 +31222,28 @@
             "minItems": 0,
             "maxItems": 2
           },
+          "paymentCurrencyMismatch": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "entryCurrency": {
+                "type": "string",
+                "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              "decisionCurrency": {
+                "type": "string",
+                "pattern": "^(?:[A-Z]{3})(?![\\s\\S])",
+                "minLength": 3,
+                "maxLength": 3
+              }
+            },
+            "required": [
+              "entryCurrency",
+              "decisionCurrency"
+            ]
+          },
           "peopleAccess": {
             "$ref": "#/components/schemas/ReviewedPeopleAccess"
           }
@@ -35418,6 +35622,18 @@
                 "type": "null"
               }
             ]
+          },
+          "textJoins": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -36861,6 +37077,7 @@
               "CONTEXT",
               "FACTS",
               "PAYMENTS",
+              "PAYMENT_COVERAGE",
               "WORK",
               "NEXT_REMINDERS",
               "NOTES",
@@ -37066,6 +37283,14 @@
                   "pattern": "^[A-Za-z][A-Za-z0-9_.]*(?![\\s\\S])",
                   "minLength": 1,
                   "maxLength": 256
+                },
+                "arguments": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PresentedArgument"
+                  },
+                  "minItems": 0,
+                  "maxItems": 327
                 },
                 "reason": {
                   "$ref": "#/components/schemas/PresentedValue"
@@ -39395,6 +39620,40 @@
           "after"
         ]
       },
+      "ReviewedGrantRestriction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grant": {
+            "$ref": "#/components/schemas/ActorGrant"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "READ_CASE",
+                "READ_HISTORY",
+                "READ_HISTORY_FULL",
+                "MANAGE_CASE_WORK",
+                "REGISTER",
+                "DECIDE",
+                "RECORD_PAYMENT",
+                "CLOSE",
+                "STEWARD",
+                "MANAGE_ACCESS",
+                "READ_ACCESS",
+                "READ_DISCLOSURE_TRAIL"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "grant",
+          "capabilities"
+        ]
+      },
       "ReviewedPeopleAccess": {
         "type": "object",
         "additionalProperties": false,
@@ -39409,10 +39668,19 @@
             },
             "minItems": 0,
             "maxItems": 600
+          },
+          "restrictedGrants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewedGrantRestriction"
+            },
+            "minItems": 0,
+            "maxItems": 48
           }
         },
         "required": [
-          "capabilities"
+          "capabilities",
+          "restrictedGrants"
         ]
       },
       "RuntimeContext": {
@@ -39500,6 +39768,9 @@
           },
           {
             "$ref": "#/components/schemas/ScopedDiagnostic.NOT_AUTHORIZED"
+          },
+          {
+            "$ref": "#/components/schemas/ScopedDiagnostic.HUMAN_ACCOUNT_REQUIRED"
           }
         ],
         "discriminator": {
@@ -39537,7 +39808,8 @@
             "INVALID_CURSOR": "#/components/schemas/ScopedDiagnostic.TRAVERSAL_CHANGED",
             "RESOURCE_UNAVAILABLE": "#/components/schemas/ScopedDiagnostic.RESOURCE_UNAVAILABLE",
             "REQUESTER_NOT_ACTIVE": "#/components/schemas/ScopedDiagnostic.REQUESTER_NOT_ACTIVE",
-            "NOT_AUTHORIZED": "#/components/schemas/ScopedDiagnostic.NOT_AUTHORIZED"
+            "NOT_AUTHORIZED": "#/components/schemas/ScopedDiagnostic.NOT_AUTHORIZED",
+            "HUMAN_ACCOUNT_REQUIRED": "#/components/schemas/ScopedDiagnostic.HUMAN_ACCOUNT_REQUIRED"
           }
         }
       },
@@ -39669,6 +39941,39 @@
         "required": [
           "code",
           "action"
+        ]
+      },
+      "ScopedDiagnostic.HUMAN_ACCOUNT_REQUIRED": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "HUMAN_ACCOUNT_REQUIRED"
+          },
+          "action": {
+            "const": "NONE_REQUIRED"
+          },
+          "capability": {
+            "enum": [
+              "READ_CASE",
+              "READ_HISTORY",
+              "READ_HISTORY_FULL",
+              "MANAGE_CASE_WORK",
+              "REGISTER",
+              "DECIDE",
+              "RECORD_PAYMENT",
+              "CLOSE",
+              "STEWARD",
+              "MANAGE_ACCESS",
+              "READ_ACCESS",
+              "READ_DISCLOSURE_TRAIL"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "action",
+          "capability"
         ]
       },
       "ScopedDiagnostic.IDEMPOTENCY_CONFLICT": {
@@ -40053,6 +40358,21 @@
                   "properties": {
                     "role": {
                       "const": "PAYMENTS"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "PAYMENT_COVERAGE"
                     }
                   }
                 },
@@ -41421,7 +41741,7 @@
             "const": "NOTE_ADDED"
           },
           "messageId": {
-            "const": "timeline.event.noteAdded"
+            "const": "task.note.add.activity"
           }
         },
         "required": [
@@ -41451,14 +41771,10 @@
         "properties": {
           "kind": {
             "const": "PART_ATTACHMENT_RECORDED"
-          },
-          "messageId": {
-            "const": "change.ATTACHMENT.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_CASE_RECORDED": {
@@ -41467,14 +41783,10 @@
         "properties": {
           "kind": {
             "const": "PART_CASE_RECORDED"
-          },
-          "messageId": {
-            "const": "change.CASE.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_LINK_RECORDED": {
@@ -41483,14 +41795,10 @@
         "properties": {
           "kind": {
             "const": "PART_LINK_RECORDED"
-          },
-          "messageId": {
-            "const": "change.LINK.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_NOTE_RECORDED": {
@@ -41499,14 +41807,10 @@
         "properties": {
           "kind": {
             "const": "PART_NOTE_RECORDED"
-          },
-          "messageId": {
-            "const": "change.NOTE.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_PARTY_RECORDED": {
@@ -41515,14 +41819,10 @@
         "properties": {
           "kind": {
             "const": "PART_PARTY_RECORDED"
-          },
-          "messageId": {
-            "const": "change.PARTY.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_PAYMENT_RECORDED": {
@@ -41531,14 +41831,10 @@
         "properties": {
           "kind": {
             "const": "PART_PAYMENT_RECORDED"
-          },
-          "messageId": {
-            "const": "change.PAYMENT.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_PERSON_RECORDED": {
@@ -41547,14 +41843,10 @@
         "properties": {
           "kind": {
             "const": "PART_PERSON_RECORDED"
-          },
-          "messageId": {
-            "const": "change.PERSON.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_REMINDER_RECORDED": {
@@ -41563,14 +41855,10 @@
         "properties": {
           "kind": {
             "const": "PART_REMINDER_RECORDED"
-          },
-          "messageId": {
-            "const": "change.REMINDER.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.PART_WORK_RECORDED": {
@@ -41579,14 +41867,10 @@
         "properties": {
           "kind": {
             "const": "PART_WORK_RECORDED"
-          },
-          "messageId": {
-            "const": "change.WORK.recorded"
           }
         },
         "required": [
-          "kind",
-          "messageId"
+          "kind"
         ]
       },
       "TimelineEvent.REMINDER_CANCELLED": {
@@ -41806,7 +42090,7 @@
             "const": "WORK_RECORDED"
           },
           "messageId": {
-            "const": "timeline.event.workRecorded"
+            "const": "task.work.update.activity"
           }
         },
         "required": [
@@ -41891,6 +42175,9 @@
         "properties": {
           "event": {
             "$ref": "#/components/schemas/TimelineEvent"
+          },
+          "activitySubject": {
+            "$ref": "#/components/schemas/ActivitySubject"
           },
           "highlights": {
             "type": "array",

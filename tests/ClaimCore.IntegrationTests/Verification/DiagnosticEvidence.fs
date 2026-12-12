@@ -133,6 +133,43 @@ let internal scalarEvidence () =
             let! outcome = Service.executeSubmission actor request ct
             results.Add(refused outcome)
 
+        let service =
+            PrincipalKey.service "https://issuer.example/" "human-work-refusal"
+            |> Result.defaultWith (string >> failtest)
+
+        let! registration =
+            personSubmission
+                fixture.Store
+                (id fixture 511)
+                service
+                None
+                "people.register"
+                (Submissions.profile DomainInputs.actorProfile)
+
+        let! registered = Service.executeSubmission actor registration ct
+        acceptedPeople registered
+
+        let! assigned =
+            grant
+                actor
+                (id fixture 512)
+                service
+                {
+                    Role = Role.CaseHandler
+                    Scope = GrantTarget.Installation
+                }
+                true
+
+        acceptedPeople assigned
+
+        let! humanWork =
+            Service.executeSubmission
+                (core fixture service)
+                (work 513 WorkValue.Keep (WorkValue.Set "Synthetic review"))
+                ct
+
+        results.Add(refused humanWork)
+
         let plan = Submissions.reminderPlan "Request report" "2027-01-01"
 
         let! planned =

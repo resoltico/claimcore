@@ -98,7 +98,7 @@ module ReminderScreen =
                             yield
                                 value
                                     "parentState"
-                                    "label.caseState"
+                                    "label.caseWorkAvailability"
                                     Prominence.Secondary
                                     (PresentedValue.Code(
                                         Vocabulary.name NextReminderTiming.vocabulary,

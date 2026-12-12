@@ -295,11 +295,6 @@ module CaseScreen =
                 | None -> ()
             ]
 
-        let outcome =
-            CaseState.fields reply.Snapshot.State
-            |> Option.bind (fun fields -> Handling.closure fields.Handling)
-            |> Option.map _.Outcome
-
         entryRegion
             RegionRole.Identity
             None
@@ -310,21 +305,16 @@ module CaseScreen =
                         "field.caseReference.label"
                         Prominence.Primary
                         (PresentedValue.Reference reply.Snapshot.Reference)
-                if CaseState.lifecycle reply.Snapshot.State <> Lifecycle.Erased then
+                if
+                    CaseState.lifecycle reply.Snapshot.State <> Lifecycle.Erased
+                    && not reply.Attention.IsEmpty
+                then
                     yield
                         value
-                            "headline"
-                            "label.caseState"
+                            "attention"
+                            "label.attention"
                             Prominence.Primary
-                            (headline reply.Headline outcome)
-
-                    if not reply.Attention.IsEmpty then
-                        yield
-                            value
-                                "attention"
-                                "label.attention"
-                                Prominence.Primary
-                                (codes CaseAttention.vocabulary reply.Attention)
+                            (codes CaseAttention.vocabulary reply.Attention)
                 yield! identitySummary
             ]
 
@@ -375,6 +365,7 @@ module CaseScreen =
                     {
                         MessageId = "lifecycle.ERASED.meaning"
                         Reason = None
+                        Arguments = Map.empty
                         Tone = NoticeTone.Final
                     }
             | _, Some(CaseDisposition.Voided reason) ->
@@ -382,6 +373,7 @@ module CaseScreen =
                     {
                         MessageId = "lifecycle.VOIDED.meaning"
                         Reason = Some(PresentedValue.Text(Reason.format reason))
+                        Arguments = Map.empty
                         Tone = NoticeTone.Warning
                     }
             | _, Some(CaseDisposition.Reinstated reason) ->
@@ -389,6 +381,7 @@ module CaseScreen =
                     {
                         MessageId = "label.stageReinstated"
                         Reason = Some(PresentedValue.Text(Reason.format reason))
+                        Arguments = Map.empty
                         Tone = NoticeTone.Info
                     }
             | _ -> None
@@ -592,6 +585,8 @@ module CaseScreen =
                                 ))
                             |> withEmpty "label.noPayments"
                             |> withCount "payments" fields.Finance.PaymentCount
+
+                        yield! PaymentsScreen.coverageNotice fields.Finance
                     | None -> ()
 
                     yield

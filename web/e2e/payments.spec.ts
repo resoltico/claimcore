@@ -30,7 +30,7 @@ test("records instalments and removes the selected entry through one reviewed co
   await expect(payments.locator('[data-entry="netPaid.EUR"]')).toContainText("40.00 EUR");
   await expect(payments.locator('[data-entry="payable"]')).toContainText("100.00 EUR");
   await expect(
-    page.locator(".case-title-line").getByText("Partly paid", { exact: true }),
+    page.locator('[data-entry="progress"]').getByText("Partly paid", { exact: true }),
   ).toBeVisible();
   await expect(page.locator(".case-detail meter")).toHaveCount(1);
   await expect(payments.locator("meter")).toHaveAttribute("value", "400");

@@ -143,7 +143,6 @@ let tests =
                         (current.Advice.Blocked |> List.map _.Act |> Set.ofList))
                     (Set.ofList (
                         [
-                            "case.open"
                             "case.amendRegistration"
                             "case.correct"
                             "case.decide"

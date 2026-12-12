@@ -9,15 +9,10 @@ module internal FamilyRules =
     let unavailable = Refusal.Access AccessRefusal.ResourceUnavailable
 
     let permissionFor principal access scope capability =
-        if Access.can principal access capability scope then
-            Ok()
-        elif
-            scope <> Scope.Installation
-            && Access.can principal access Capability.ReadCase scope
-        then
-            Error(Refusal.Access(AccessRefusal.NotAuthorized capability))
-        else
-            Error unavailable
+        match scope with
+        | Scope.Case caseId -> Access.requireCaseCapability principal access caseId capability
+        | Scope.Installation when Access.can principal access capability scope -> Ok()
+        | Scope.Installation -> Error unavailable
 
     let permission (environment: FamilyEnvironment) scope capability =
         permissionFor environment.RequesterPrincipal environment.Requester scope capability

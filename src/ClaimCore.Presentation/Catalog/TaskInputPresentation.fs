@@ -20,6 +20,8 @@ module TaskInputPresentation =
             ->
             "scalar.calendarDate.guidance"
         | TaskInputId.DisclosureCaseReference when part = "label" -> "field.caseReference.label"
+        | TaskInputId.DisclosureCaseId when part = "label" -> "input.caseId.label"
+        | TaskInputId.ReminderKindFilter when part = "label" -> "field.kind.label"
         | TaskInputId.DisclosureCaseReference when part = "rule" -> "field.caseReference.rule"
         | TaskInputId.Target(InputTarget.Field field) ->
             if part = "rule" then

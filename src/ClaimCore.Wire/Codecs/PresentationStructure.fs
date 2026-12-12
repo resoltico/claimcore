@@ -43,7 +43,7 @@ module internal PresentationStructure =
                         RegionRowGroup.validCount count (array "rowKeys" group).Length
                     | _ -> false)
 
-            let joins =
+            let joins text =
                 columns
                 |> List.choose (fun column ->
                     match JsonValue.tryMember "key" column with
@@ -52,8 +52,15 @@ module internal PresentationStructure =
                             JsonValue.tryMember "prominence" column
                             <> Some(JsonValue.String "DETAIL")
 
+                        let memberValue =
+                            if text then
+                                JsonValue.tryMember "textJoins" column
+                                |> Option.orElseWith (fun () -> JsonValue.tryMember "joins" column)
+                            else
+                                JsonValue.tryMember "joins" column
+
                         let target =
-                            match JsonValue.tryMember "joins" column with
+                            match memberValue with
                             | Some(JsonValue.String target) -> Some target
                             | _ -> None
 
@@ -62,7 +69,8 @@ module internal PresentationStructure =
 
             if
                 unique (keys columns)
-                && Column.validJoins joins
+                && Column.validJoins (joins false)
+                && Column.validJoins (joins true)
                 && unique rowKeys
                 && unique grouped
                 && counts

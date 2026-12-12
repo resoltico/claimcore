@@ -239,6 +239,7 @@ let private timelineLimit () =
                         Overview =
                             {
                                 Event = TimelineEvent.ResponsibilityAssigned(person 3 (char 3))
+                                ActivitySubject = None
                                 Highlights = [ TimelineHighlight.Change 1 ]
                             }
                     }
@@ -420,6 +421,7 @@ let private reminderTimelineLimit () =
                         changes
                         {
                             Event = event
+                            ActivitySubject = None
                             Highlights = highlights
                         }
                     |> required

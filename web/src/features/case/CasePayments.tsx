@@ -1,6 +1,6 @@
 import { Section } from "../../ui/Section";
 import type { Affordance, Region } from "@contracts/client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CasePaymentPages } from "./CasePaymentPages";
 import { PaymentRows } from "./PaymentRows";
 
@@ -68,11 +68,13 @@ const PaymentDecisionEntries = ({
   );
 };
 export const CasePayments = ({
+  children,
   region,
   current,
   onAct,
   onChanged,
 }: {
+  children?: ReactNode;
   region: Region;
   current: CurrentCase;
   onAct: (action: Affordance, origin?: string) => void;
@@ -98,6 +100,7 @@ export const CasePayments = ({
       actions={<TaskControls actions={region.actions ?? []} compact onAction={onAct} />}
     >
       <PaymentDecisionEntries sections={content.sections ?? []} zone={zone} />
+      {children}
       {meter === undefined ? null : <MoneyMeter meter={meter} timeZone={zone} />}
       {expanded === owner && total !== null ? (
         <CasePaymentPages current={current} onAction={onAct} onChanged={onChanged} />

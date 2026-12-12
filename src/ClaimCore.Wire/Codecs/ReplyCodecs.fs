@@ -147,11 +147,27 @@ module ReplyCodecs =
         |> build
         |> named "ReviewedCapability"
 
+    let private reviewedGrantRestriction =
+        (record (fun grant capabilities ->
+            {
+                ReviewedGrantRestriction.Grant = grant
+                Capabilities = capabilities
+            })
+        : Fields<ReviewedGrantRestriction, _>)
+        |> field "grant" _.Grant PartDescriptionCodecs.grant
+        |> field
+            "capabilities"
+            _.Capabilities
+            (boundedList 1 Capability.all.Length (VocabularyCodec.create Capability.vocabulary))
+        |> build
+        |> named "ReviewedGrantRestriction"
+
     let private reviewedAccess =
-        (record (fun changed capabilities ->
+        (record (fun changed capabilities restricted ->
             {
                 ReviewedPeopleAccess.AssignmentChanged = changed
                 Capabilities = capabilities
+                RestrictedGrants = restricted
             })
         : Fields<ReviewedPeopleAccess, _>)
         |> optionalField "assignmentChanged" _.AssignmentChanged boolean
@@ -159,8 +175,22 @@ module ReplyCodecs =
             "capabilities"
             _.Capabilities
             (list ((PeopleAdmission.MaximumGrants + 2) * Capability.all.Length) reviewedCapability)
+        |> field
+            "restrictedGrants"
+            _.RestrictedGrants
+            (list PeopleAdmission.MaximumGrants reviewedGrantRestriction)
         |> build
         |> named "ReviewedPeopleAccess"
+
+    let private paymentCurrencyMismatch =
+        record (fun entry decision ->
+            {
+                PaymentCurrencyMismatch.EntryCurrency = entry
+                DecisionCurrency = decision
+            })
+        |> field "entryCurrency" _.EntryCurrency ResponseScalars.currencyCode
+        |> field "decisionCurrency" _.DecisionCurrency ResponseScalars.currencyCode
+        |> build
 
     let review =
         (record
@@ -174,6 +204,7 @@ module ReplyCodecs =
                 context
                 changesOwnSignInIdentity
                 payees
+                paymentCurrency
                 access ->
                 {
                     OperationReview.Task = task
@@ -185,6 +216,7 @@ module ReplyCodecs =
                     Context = context
                     ChangesOwnSignInIdentity = defaultArg changesOwnSignInIdentity false
                     PaymentPayees = defaultArg payees []
+                    PaymentCurrencyMismatch = paymentCurrency
                     PeopleAccess = access
                 })
         : Fields<OperationReview, _>)
@@ -207,6 +239,7 @@ module ReplyCodecs =
                 else
                     Some review.PaymentPayees)
             (list 2 PaymentCodecs.payee)
+        |> optionalField "paymentCurrencyMismatch" _.PaymentCurrencyMismatch paymentCurrencyMismatch
         |> optionalField "peopleAccess" _.PeopleAccess reviewedAccess
         |> build
         |> named "OperationReview"

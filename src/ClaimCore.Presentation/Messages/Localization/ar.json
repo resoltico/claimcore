@@ -967,8 +967,9 @@
     "source": "f2af358c083c"
   },
   "label.action": {
-    "text": "الإجراء",
-    "source": "64cff1319d2f"
+    "text": "المهمة",
+    "source": "4bc74b21357c",
+    "machineMade": true
   },
   "label.actionableCases": {
     "text": "الملفات النشطة المفتوحة",
@@ -1570,10 +1571,6 @@
     "text": "استخدم نوع حدث إفصاح معروفًا.",
     "source": "164fcd0efd4a"
   },
-  "input.disclosureCaseId.label": {
-    "text": "معرّف الملف",
-    "source": "e0aed7cf64e8"
-  },
   "input.disclosureCaseId.hint": {
     "text": "أدخل معرّف الملف لتصفية السجل.",
     "source": "d23a16269a61"
@@ -1611,8 +1608,9 @@
     "source": "2dcabacd08dc"
   },
   "label.disclosureOutcome": {
-    "text": "النتيجة",
-    "source": "4e80abb5b146"
+    "text": "نتيجة الإفصاح",
+    "source": "eef0e7aec0f3",
+    "machineMade": true
   },
   "label.disclosureExportQuery": {
     "text": "استعلام التصدير",
@@ -2593,10 +2591,6 @@
     "source": "c7f660305433",
     "machineMade": true
   },
-  "timeline.event.workRecorded": {
-    "text": "حُدّث عمل الملف",
-    "source": "3dceb48f1eb4"
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "أُضيف ملخص المعالجة",
     "source": "3a01b6b4766a"
@@ -2947,11 +2941,6 @@
     "text": "معرّف الأثر",
     "source": "aa08b7d30ad9"
   },
-  "label.caseState": {
-    "text": "حالة الملف",
-    "source": "19cc1fc68f2a",
-    "machineMade": true
-  },
   "diagnostic.ACTOR_CHANGED": {
     "text": "تغير هذا الحساب منذ مراجعتك. راجع أحدث حالة للحساب قبل المحاولة مجددًا.",
     "source": "357d6749b470"
@@ -3000,35 +2989,6 @@
   "diagnostic.CASE_SELECTION_INVALID.gui": {
     "text": "اختر مرجع ملف واحدًا أو معرّفه لنطاق ملف؛ ولا تستخدم أيًا منهما لجميع الملفات.",
     "source": "8cd27490b35d"
-  },
-  "change.CASE.recorded": {
-    "text": "تم تسجيل بيانات الملف",
-    "source": "8e5b5d6ba758"
-  },
-  "change.PAYMENT.recorded": {
-    "text": "تم تسجيل تغيير الدفعة",
-    "source": "5fda4f37c572"
-  },
-  "change.WORK.recorded": {
-    "text": "سُجّلت تفاصيل عمل الملف",
-    "source": "d970b01f341f",
-    "machineMade": true
-  },
-  "change.REMINDER.recorded": {
-    "text": "تم تسجيل تغيير التذكير",
-    "source": "6050baf70370"
-  },
-  "change.NOTE.recorded": {
-    "text": "تم تسجيل تغيير الملاحظة",
-    "source": "db3aa5c9b123"
-  },
-  "change.PERSON.recorded": {
-    "text": "تم تسجيل تغيير الحساب",
-    "source": "6d1a5a30e98a"
-  },
-  "timeline.event.noteAdded": {
-    "text": "تمت إضافة ملاحظة",
-    "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
     "text": "تمت إزالة الملاحظة",
@@ -3360,10 +3320,6 @@
     "text": "طرف",
     "source": "dfa82f21b3f3"
   },
-  "change.PARTY.recorded": {
-    "text": "تم تسجيل تغيير في بيانات الطرف",
-    "source": "c7a2307e491a"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "طرف يقدّم المطالبة.",
     "source": "108eafc68665"
@@ -3602,11 +3558,6 @@
     "source": "6b9cb1614d67",
     "machineMade": true
   },
-  "change.LINK.recorded": {
-    "text": "تغيّرت الملفات المرتبطة",
-    "source": "b6f71c022a4f",
-    "machineMade": true
-  },
   "field.linkId.label": {
     "text": "معرّف الارتباط",
     "source": "0897474545c6"
@@ -3782,10 +3733,6 @@
     "text": "متى اكتمل العمل. لا يمكن أن يكون التاريخ بعد تاريخ العمل اليوم. اتركه فارغًا لاستخدام تاريخ اليوم.",
     "source": "e6557cef8221",
     "machineMade": true
-  },
-  "input.reminderKind.label": {
-    "text": "نوع التذكير",
-    "source": "f2d012a6ceef"
   },
   "input.reminderKind.rule": {
     "text": "صفِّ القائمة حسب نوع التذكير.",
@@ -4216,10 +4163,6 @@
   "subject.ATTACHMENT.label": {
     "text": "مرفق",
     "source": "040d2b3689dd"
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "تم تسجيل تغيير في المرفق",
-    "source": "b2b61553b5df"
   },
   "endpoint.attachment.download.label": {
     "text": "تنزيل",
@@ -5025,6 +4968,281 @@
   "label.count.links.other": {
     "text": "{count} ملف مرتبط",
     "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.overview": {
+    "text": "نظرة عامة",
+    "source": "d4b1ea5708dd",
+    "machineMade": true
+  },
+  "label.caseWorkAvailability": {
+    "text": "إتاحة عمل الملف",
+    "source": "fed64ee500df",
+    "machineMade": true
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "لا يمكن لحسابات الخدمة تنفيذ هذا الإجراء ({capability}).",
+    "source": "474b54ce1ae4",
+    "machineMade": true
+  },
+  "label.review.principalRestrictions": {
+    "text": "حدود نوع الحساب",
+    "source": "2964bb337a9f",
+    "machineMade": true
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "الإمكانات غير المتاحة لهذا الحساب",
+    "source": "97a4b530488c",
+    "machineMade": true
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "هذه الدفعة بعملة {entry} وقرار الدفع بعملة {decision}. لا تُحتسب ضمن المبلغ المستحق.",
+    "source": "f7953cf4601a",
+    "machineMade": true
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "لا تُحتسب المبالغ بعملات أخرى ضمن المبلغ المستحق في قرار الدفع.",
+    "source": "b375fd90c2d5",
+    "machineMade": true
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "source": "1cb9238a4e4d",
+    "machineMade": true
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "source": "4809b84cd393",
+    "machineMade": true
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "source": "c77cf29a8d33",
+    "machineMade": true
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "source": "074c2f0876d7",
+    "machineMade": true
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "source": "543224240e07",
+    "machineMade": true
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "source": "ef7034373a5b",
+    "machineMade": true
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "source": "4c2c6bac882e",
+    "machineMade": true
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "تم تغيير هوية تسجيل الدخول",
+    "source": "3a48857ee685",
+    "machineMade": true
+  },
+  "task.case.open.activity": {
+    "text": "فُتح الملف",
+    "source": "06d0c814073c",
+    "machineMade": true
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "حُدّثت بيانات التسجيل",
+    "source": "2916020aefb3",
+    "machineMade": true
+  },
+  "task.case.correct.activity": {
+    "text": "صُحّحت بيانات الملف",
+    "source": "9a71874038f0",
+    "machineMade": true
+  },
+  "task.case.decide.activity": {
+    "text": "سُجّل قرار الدفع",
+    "source": "17798f3d21af",
+    "machineMade": true
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "سُحب قرار الدفع",
+    "source": "0f54656f1d92",
+    "machineMade": true
+  },
+  "task.case.recordPayment.activity": {
+    "text": "سُجّل الدفع",
+    "source": "00335a8bfd17",
+    "machineMade": true
+  },
+  "task.case.close.activity": {
+    "text": "أُغلق الملف",
+    "source": "aa56ad4b2d16",
+    "machineMade": true
+  },
+  "task.case.reopen.activity": {
+    "text": "أُعيد فتح الملف",
+    "source": "00dae005cb0c",
+    "machineMade": true
+  },
+  "task.case.void.activity": {
+    "text": "أُبطل الملف",
+    "source": "38d380a51a59",
+    "machineMade": true
+  },
+  "task.case.reinstate.activity": {
+    "text": "أُعيد تفعيل الملف",
+    "source": "d9c28b4df570",
+    "machineMade": true
+  },
+  "task.case.erase.activity": {
+    "text": "مُحي الملف",
+    "source": "258332be465d",
+    "machineMade": true
+  },
+  "task.people.register.activity": {
+    "text": "سُجّل الحساب",
+    "source": "f8dc349a3e1c",
+    "machineMade": true
+  },
+  "task.people.admit.activity": {
+    "text": "أُضيف الحساب مع أدواره",
+    "source": "f3537858831f",
+    "machineMade": true
+  },
+  "task.people.setProfile.activity": {
+    "text": "حُدّث الملف الشخصي",
+    "source": "9c5551e87cb7",
+    "machineMade": true
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "مُحي الملف الشخصي",
+    "source": "a2b989f6269d",
+    "machineMade": true
+  },
+  "task.people.grant.activity": {
+    "text": "مُنح الدور",
+    "source": "3a2ecf835f0c",
+    "machineMade": true
+  },
+  "task.people.revoke.activity": {
+    "text": "سُحب الدور",
+    "source": "97b324fe3cb4",
+    "machineMade": true
+  },
+  "task.people.enable.activity": {
+    "text": "تم تفعيل وصول الحساب",
+    "source": "b3b0e6520997",
+    "machineMade": true
+  },
+  "task.people.disable.activity": {
+    "text": "تم تعطيل وصول الحساب",
+    "source": "3d5bc38abba8",
+    "machineMade": true
+  },
+  "task.work.update.activity": {
+    "text": "حُدّث عمل الملف",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
+  },
+  "task.reminder.create.activity": {
+    "text": "أُضيف التذكير",
+    "source": "f2947a9333dd",
+    "machineMade": true
+  },
+  "task.reminder.update.activity": {
+    "text": "حُدّث التذكير",
+    "source": "87124f754c23",
+    "machineMade": true
+  },
+  "task.reminder.complete.activity": {
+    "text": "أُكمل التذكير",
+    "source": "1ecfa283c074",
+    "machineMade": true
+  },
+  "task.reminder.cancel.activity": {
+    "text": "أُلغي التذكير",
+    "source": "005e1cd32968",
+    "machineMade": true
+  },
+  "task.reminder.reopen.activity": {
+    "text": "أُعيد فتح التذكير",
+    "source": "3202cb804f79",
+    "machineMade": true
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "أُكمل التذكير وخُطط للإجراء التالي",
+    "source": "1c57c94fb78e",
+    "machineMade": true
+  },
+  "task.case.removePayment.activity": {
+    "text": "أُزيلت الدفعة",
+    "source": "49cb55fa2f47",
+    "machineMade": true
+  },
+  "task.note.add.activity": {
+    "text": "أُضيفت الملاحظة",
+    "source": "a7886ebc4ffd",
+    "machineMade": true
+  },
+  "task.note.remove.activity": {
+    "text": "أُزيلت الملاحظة",
+    "source": "b9096ff4a83e",
+    "machineMade": true
+  },
+  "task.case.correctPayment.activity": {
+    "text": "تم تصحيح قيد الدفعة",
+    "source": "afb387bc56bc",
+    "machineMade": true
+  },
+  "task.party.add.activity": {
+    "text": "تمت إضافة الطرف",
+    "source": "23896a470730",
+    "machineMade": true
+  },
+  "task.party.update.activity": {
+    "text": "تم تحديث بيانات الطرف",
+    "source": "93569875240e",
+    "machineMade": true
+  },
+  "task.party.remove.activity": {
+    "text": "تمت إزالة الطرف",
+    "source": "50203943edfd",
+    "machineMade": true
+  },
+  "task.link.add.activity": {
+    "text": "رُبط الملف المرتبط",
+    "source": "0843a892d64d",
+    "machineMade": true
+  },
+  "task.link.remove.activity": {
+    "text": "أزيل رابط الملف المرتبط",
+    "source": "ec83408fc1e7",
+    "machineMade": true
+  },
+  "task.attachment.add.activity": {
+    "text": "تمت إضافة المرفق",
+    "source": "f39a309fb005",
+    "machineMade": true
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "تم سحب المرفق",
+    "source": "62e819592df4",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "تم تغيير قرار الدفع",
+    "source": "c6079016c78e",
+    "machineMade": true
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "تمت إضافة المالك الأول",
+    "source": "0b8d6532525e",
+    "machineMade": true
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "تمت استعادة وصول المالك",
+    "source": "cc159abcf58d",
     "machineMade": true
   }
 }

@@ -224,6 +224,28 @@ let internal assignmentAndDisclosure fixture =
 
         let! readerCase = get (core fixture reader) caseId
         Expect.isFalse (read readerCase).Mine "A scoped read grant is not responsibility"
+
+        let! serviceNote =
+            Service.executeSubmission
+                (core fixture automation)
+                (Submissions.createRaw
+                    "note.add"
+                    (id fixture 27)
+                    (OperationBinding.Note(CaseSelector.Id caseId, None))
+                    (Map.ofList
+                        [
+                            TaskInputId.Target InputTarget.NoteText,
+                            SubmissionValue.Text "A service account cannot add this note"
+                        ]))
+                token
+
+        Expect.equal
+            serviceNote.Outcome
+            (ExecuteResult.Rejected(
+                Refusal.Access(AccessRefusal.HumanAccountRequired Capability.ManageCaseWork)
+            ))
+            "The case handler grant does not make the service account eligible for human case work"
+
         let! context = Service.context owner () token
         let today = (Inputs.activeContext (read context)).Runtime.Basis.BusinessDate
         let tomorrow = CalendarDate.ofDate (today.AddDays 1) |> CalendarDate.format

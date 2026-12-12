@@ -135,6 +135,7 @@ let private fixture () =
         {
             OperationReview.ChangesOwnSignInIdentity = false
             PaymentPayees = []
+            PaymentCurrencyMismatch = None
             PeopleAccess = None
             Task = TaskId.ofLiteral "case.correctPayment"
             Opening = None

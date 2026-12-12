@@ -760,8 +760,9 @@
     "source": "670a8027f911"
   },
   "field.payableCurrency.label": {
-    "text": "지급 통화",
-    "source": "886f33e49d8f"
+    "text": "지급 결정 통화",
+    "source": "886f33e49d8f",
+    "machineMade": true
   },
   "field.paymentDate.label": {
     "text": "지급일",
@@ -987,8 +988,9 @@
     "source": "f2af358c083c"
   },
   "label.action": {
-    "text": "작업",
-    "source": "64cff1319d2f"
+    "text": "작업 항목",
+    "source": "4bc74b21357c",
+    "machineMade": true
   },
   "label.actionableCases": {
     "text": "활성 미종결 청구 건",
@@ -1475,10 +1477,6 @@
     "text": "지원되는 공개 이벤트 유형을 사용하세요.",
     "source": "164fcd0efd4a"
   },
-  "input.disclosureCaseId.label": {
-    "text": "청구 건 ID",
-    "source": "e0aed7cf64e8"
-  },
   "input.disclosureCaseId.hint": {
     "text": "청구 건 ID를 입력해 기록을 필터링합니다.",
     "source": "d23a16269a61"
@@ -1516,8 +1514,9 @@
     "source": "2dcabacd08dc"
   },
   "label.disclosureOutcome": {
-    "text": "결과",
-    "source": "4e80abb5b146"
+    "text": "공개 결과",
+    "source": "eef0e7aec0f3",
+    "machineMade": true
   },
   "label.disclosureExportQuery": {
     "text": "내보내기 쿼리",
@@ -1589,8 +1588,9 @@
     "machineMade": true
   },
   "field.grants.label": {
-    "text": "역할",
-    "source": "c25337055464"
+    "text": "부여된 역할",
+    "source": "c25337055464",
+    "machineMade": true
   },
   "diagnostic.GRANT_COUNT_RANGE": {
     "text": "역할을 1개에서 {maximumGrants}개까지 선택하세요.",
@@ -2491,10 +2491,6 @@
     "text": "{person}의 담당 지정 해제됨",
     "source": "c7f660305433"
   },
-  "timeline.event.workRecorded": {
-    "text": "청구 건 업무 수정됨",
-    "source": "3dceb48f1eb4"
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "처리 요약 추가됨",
     "source": "3a01b6b4766a"
@@ -2638,8 +2634,9 @@
     "source": "2b5a10b7c7ee"
   },
   "label.results": {
-    "text": "결과",
-    "source": "219c4a6c86a7"
+    "text": "검색 결과",
+    "source": "219c4a6c86a7",
+    "machineMade": true
   },
   "label.grantedAt": {
     "text": "부여 시각",
@@ -2679,8 +2676,9 @@
     "machineMade": true
   },
   "field.paidCurrency.label": {
-    "text": "지급 통화",
-    "source": "c29297adba4a"
+    "text": "실제 지급 통화",
+    "source": "c29297adba4a",
+    "machineMade": true
   },
   "field.paidCurrency.hint": {
     "text": "이 항목의 통화를 사용하세요.",
@@ -2801,8 +2799,9 @@
     "machineMade": true
   },
   "field.noteText.label": {
-    "text": "메모",
-    "source": "d8da2c49df39"
+    "text": "메모 본문",
+    "source": "d8da2c49df39",
+    "machineMade": true
   },
   "field.noteText.rule": {
     "text": "유니코드 문자 1–{maximumScalars}자를 사용하세요. 줄바꿈을 사용할 수 있습니다.",
@@ -2847,10 +2846,6 @@
   "label.effectId": {
     "text": "효과 식별자",
     "source": "aa08b7d30ad9"
-  },
-  "label.caseState": {
-    "text": "청구 건 상태",
-    "source": "19cc1fc68f2a"
   },
   "diagnostic.CASE_ID_REQUIRED": {
     "text": "비어 있지 않은 청구 건 UUID를 입력하세요.",
@@ -2901,34 +2896,6 @@
     "text": "현재 청구 건 조회에서 받은 영구 삭제 검토 토큰을 사용하세요.",
     "source": "3bd321be769e",
     "machineMade": true
-  },
-  "change.CASE.recorded": {
-    "text": "청구 건 사실 기록됨",
-    "source": "8e5b5d6ba758"
-  },
-  "change.PAYMENT.recorded": {
-    "text": "지급 변경 기록됨",
-    "source": "5fda4f37c572"
-  },
-  "change.WORK.recorded": {
-    "text": "청구 건 업무 기록됨",
-    "source": "d970b01f341f"
-  },
-  "change.REMINDER.recorded": {
-    "text": "알림 변경 기록됨",
-    "source": "6050baf70370"
-  },
-  "change.NOTE.recorded": {
-    "text": "메모 변경 기록됨",
-    "source": "db3aa5c9b123"
-  },
-  "change.PERSON.recorded": {
-    "text": "계정 변경 기록됨",
-    "source": "6d1a5a30e98a"
-  },
-  "timeline.event.noteAdded": {
-    "text": "메모 추가됨",
-    "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
     "text": "메모 제거됨",
@@ -3265,10 +3232,6 @@
     "text": "당사자",
     "source": "dfa82f21b3f3"
   },
-  "change.PARTY.recorded": {
-    "text": "당사자 변경 사항을 기록했습니다",
-    "source": "c7a2307e491a"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "청구를 제기하는 당사자입니다.",
     "source": "108eafc68665"
@@ -3503,11 +3466,6 @@
     "source": "6b9cb1614d67",
     "machineMade": true
   },
-  "change.LINK.recorded": {
-    "text": "관련 청구 건 연결이 변경되었습니다",
-    "source": "b6f71c022a4f",
-    "machineMade": true
-  },
   "field.linkId.label": {
     "text": "연결 ID",
     "source": "0897474545c6"
@@ -3683,10 +3641,6 @@
     "text": "작업을 완료한 날짜입니다. 오늘의 업무일보다 늦을 수 없습니다. 오늘 날짜를 사용하려면 비워 두세요.",
     "source": "e6557cef8221",
     "machineMade": true
-  },
-  "input.reminderKind.label": {
-    "text": "알림 유형",
-    "source": "f2d012a6ceef"
   },
   "input.reminderKind.rule": {
     "text": "알림 유형별로 목록을 필터링합니다.",
@@ -4118,10 +4072,6 @@
   "subject.ATTACHMENT.label": {
     "text": "첨부 파일",
     "source": "040d2b3689dd"
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "첨부 파일 변경을 기록했습니다",
-    "source": "b2b61553b5df"
   },
   "endpoint.attachment.download.label": {
     "text": "다운로드",
@@ -5068,6 +5018,281 @@
   "label.count.links.other": {
     "text": "관련 청구 건 {count}건",
     "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.overview": {
+    "text": "개요",
+    "source": "d4b1ea5708dd",
+    "machineMade": true
+  },
+  "label.caseWorkAvailability": {
+    "text": "청구 건 업무 가능 여부",
+    "source": "fed64ee500df",
+    "machineMade": true
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "서비스 계정은 이 작업을 수행할 수 없습니다({capability}).",
+    "source": "474b54ce1ae4",
+    "machineMade": true
+  },
+  "label.review.principalRestrictions": {
+    "text": "계정 유형 제한",
+    "source": "2964bb337a9f",
+    "machineMade": true
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "이 계정으로 사용할 수 없는 기능",
+    "source": "97a4b530488c",
+    "machineMade": true
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "이 지급은 {entry}이고 지급 결정은 {decision}입니다. 이 지급은 지급 예정 금액에 반영되지 않습니다.",
+    "source": "f7953cf4601a",
+    "machineMade": true
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "지급 결정과 다른 통화의 금액은 지급 예정 금액에 반영되지 않습니다.",
+    "source": "b375fd90c2d5",
+    "machineMade": true
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "source": "1cb9238a4e4d",
+    "machineMade": true
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "source": "4809b84cd393",
+    "machineMade": true
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "source": "c77cf29a8d33",
+    "machineMade": true
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "source": "074c2f0876d7",
+    "machineMade": true
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "source": "543224240e07",
+    "machineMade": true
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "source": "ef7034373a5b",
+    "machineMade": true
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "source": "4c2c6bac882e",
+    "machineMade": true
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "로그인 식별 정보를 변경했습니다",
+    "source": "3a48857ee685",
+    "machineMade": true
+  },
+  "task.case.open.activity": {
+    "text": "청구 건이 등록되었습니다",
+    "source": "06d0c814073c",
+    "machineMade": true
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "등록 정보가 수정되었습니다",
+    "source": "2916020aefb3",
+    "machineMade": true
+  },
+  "task.case.correct.activity": {
+    "text": "청구 건 정보가 정정되었습니다",
+    "source": "9a71874038f0",
+    "machineMade": true
+  },
+  "task.case.decide.activity": {
+    "text": "지급 결정이 기록되었습니다",
+    "source": "17798f3d21af",
+    "machineMade": true
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "지급 결정이 철회되었습니다",
+    "source": "0f54656f1d92",
+    "machineMade": true
+  },
+  "task.case.recordPayment.activity": {
+    "text": "지급이 기록되었습니다",
+    "source": "00335a8bfd17",
+    "machineMade": true
+  },
+  "task.case.close.activity": {
+    "text": "청구 건이 종결되었습니다",
+    "source": "aa56ad4b2d16",
+    "machineMade": true
+  },
+  "task.case.reopen.activity": {
+    "text": "청구 건이 다시 열렸습니다",
+    "source": "00dae005cb0c",
+    "machineMade": true
+  },
+  "task.case.void.activity": {
+    "text": "청구 건이 무효 처리되었습니다",
+    "source": "38d380a51a59",
+    "machineMade": true
+  },
+  "task.case.reinstate.activity": {
+    "text": "청구 건이 복원되었습니다",
+    "source": "d9c28b4df570",
+    "machineMade": true
+  },
+  "task.case.erase.activity": {
+    "text": "청구 건이 영구 삭제되었습니다",
+    "source": "258332be465d",
+    "machineMade": true
+  },
+  "task.people.register.activity": {
+    "text": "계정이 등록되었습니다",
+    "source": "f8dc349a3e1c",
+    "machineMade": true
+  },
+  "task.people.admit.activity": {
+    "text": "역할과 함께 계정이 추가되었습니다",
+    "source": "f3537858831f",
+    "machineMade": true
+  },
+  "task.people.setProfile.activity": {
+    "text": "프로필이 수정되었습니다",
+    "source": "9c5551e87cb7",
+    "machineMade": true
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "프로필이 영구 삭제되었습니다",
+    "source": "a2b989f6269d",
+    "machineMade": true
+  },
+  "task.people.grant.activity": {
+    "text": "역할이 부여되었습니다",
+    "source": "3a2ecf835f0c",
+    "machineMade": true
+  },
+  "task.people.revoke.activity": {
+    "text": "역할이 회수되었습니다",
+    "source": "97b324fe3cb4",
+    "machineMade": true
+  },
+  "task.people.enable.activity": {
+    "text": "계정 접근 활성화",
+    "source": "b3b0e6520997",
+    "machineMade": true
+  },
+  "task.people.disable.activity": {
+    "text": "계정 접근 비활성화",
+    "source": "3d5bc38abba8",
+    "machineMade": true
+  },
+  "task.work.update.activity": {
+    "text": "청구 건 업무가 수정되었습니다",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
+  },
+  "task.reminder.create.activity": {
+    "text": "알림가 추가되었습니다",
+    "source": "f2947a9333dd",
+    "machineMade": true
+  },
+  "task.reminder.update.activity": {
+    "text": "알림가 수정되었습니다",
+    "source": "87124f754c23",
+    "machineMade": true
+  },
+  "task.reminder.complete.activity": {
+    "text": "알림가 완료되었습니다",
+    "source": "1ecfa283c074",
+    "machineMade": true
+  },
+  "task.reminder.cancel.activity": {
+    "text": "알림가 취소되었습니다",
+    "source": "005e1cd32968",
+    "machineMade": true
+  },
+  "task.reminder.reopen.activity": {
+    "text": "알림가 다시 열렸습니다",
+    "source": "3202cb804f79",
+    "machineMade": true
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "알림가 완료되고 다음 알림가 계획되었습니다",
+    "source": "1c57c94fb78e",
+    "machineMade": true
+  },
+  "task.case.removePayment.activity": {
+    "text": "지급 내역이 제거되었습니다",
+    "source": "49cb55fa2f47",
+    "machineMade": true
+  },
+  "task.note.add.activity": {
+    "text": "메모가 추가되었습니다",
+    "source": "a7886ebc4ffd",
+    "machineMade": true
+  },
+  "task.note.remove.activity": {
+    "text": "메모가 제거되었습니다",
+    "source": "b9096ff4a83e",
+    "machineMade": true
+  },
+  "task.case.correctPayment.activity": {
+    "text": "지급 기록이 정정되었습니다",
+    "source": "afb387bc56bc",
+    "machineMade": true
+  },
+  "task.party.add.activity": {
+    "text": "당사자를 추가했습니다",
+    "source": "23896a470730",
+    "machineMade": true
+  },
+  "task.party.update.activity": {
+    "text": "당사자 정보를 수정했습니다",
+    "source": "93569875240e",
+    "machineMade": true
+  },
+  "task.party.remove.activity": {
+    "text": "당사자를 제거했습니다",
+    "source": "50203943edfd",
+    "machineMade": true
+  },
+  "task.link.add.activity": {
+    "text": "관련 청구 건을 연결했습니다",
+    "source": "0843a892d64d",
+    "machineMade": true
+  },
+  "task.link.remove.activity": {
+    "text": "관련 청구 건의 연결을 제거했습니다",
+    "source": "ec83408fc1e7",
+    "machineMade": true
+  },
+  "task.attachment.add.activity": {
+    "text": "첨부 파일을 추가했습니다",
+    "source": "f39a309fb005",
+    "machineMade": true
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "첨부 파일을 철회했습니다",
+    "source": "62e819592df4",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "지급 결정이 변경되었습니다",
+    "source": "c6079016c78e",
+    "machineMade": true
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "첫 소유자를 추가했습니다",
+    "source": "0b8d6532525e",
+    "machineMade": true
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "소유자 접근 권한을 복구했습니다",
+    "source": "cc159abcf58d",
     "machineMade": true
   }
 }

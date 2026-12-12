@@ -222,6 +222,8 @@ HUMAN grammar does not make an endpoint-specific subject or a snapshot implicit.
 identify each effect by `subject.{partKind,partId,revision}` and `task`. A payment change can produce
 both case and payment entries. People history carries `task`, one compound person change description,
 `privateAvailable` and references; it does not invent separate profile, role and enablement positions.
+Disclosed case timeline entries can carry a typed `overview.activitySubject` used for the activity
+headline. When current disclosure withholds or erases a subject, only its visible act is shown.
 
 Keep the observation basis with the data you display. It identifies the server observation and the
 business date/time zone. Changing a display locale does not change a recorded date or amount.
@@ -403,6 +405,11 @@ An effective no-op is refused. The accepted operation removes the former entry a
 replacement in order. Review shows both entries, their IDs, and per-currency balance changes.
 The DATA review carries the authorized payee labels and retained removed-party status when available.
 DATA payment page items carry independent correction and removal actions.
+Payment and correction reviews explain when the entry uses a different currency from the decision.
+The payment section explains that non-decision-currency balances are excluded from coverage.
+
+Human-only case actions return `HUMAN_ACCOUNT_REQUIRED` for service accounts with access to the case.
+Grant and admission reviews show the capabilities that the principal kind cannot exercise.
 
 Use `receivedDate` for the date the office received the claim. Registration facts other than the
 reference are optional. Claimed money is an optional pair. Party rows and edits use the supplied

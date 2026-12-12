@@ -224,6 +224,7 @@ module internal OperationService =
                                 Opening = Some(Registry.openCase.Preview facts)
                                 ChangesOwnSignInIdentity = false
                                 PaymentPayees = []
+                                PaymentCurrencyMismatch = None
                                 PeopleAccess = None
                                 Context = ServiceContext.runtime services tx.ObservedAt
                             }
@@ -296,9 +297,30 @@ module internal OperationService =
                             PaymentStorage.payees tx.Connection id payments tx.CancellationToken
                         | _ -> System.Threading.Tasks.Task.FromResult []
 
+                    let paymentCurrencyMismatch =
+                        match plan.After with
+                        | AggregateState.Family(Some family) ->
+                            family.Case.Value.Content
+                            |> Option.bind (fun case ->
+                                descriptions
+                                |> List.tryPick (fun part ->
+                                    match part.Description with
+                                    | PartDescription.Payment payment when
+                                        (payment.Removed |> Option.bind _.After) = Some false
+                                        ->
+                                        payment.Entry
+                                        |> Option.bind (fun entry ->
+                                            FinancialPosition.paymentCurrencyMismatch
+                                                (PaymentEntry.money entry |> Money.currencyValue)
+                                                case.Finance)
+                                    | _ -> None))
+                        | _ -> None
+
                     let peopleAccess =
                         match plan.Before, plan.After with
                         | AggregateState.Person before, AggregateState.Person after ->
+                            let proposed = after |> Option.map Person.access
+
                             let assignments =
                                 descriptions
                                 |> List.collect (fun part ->
@@ -320,8 +342,29 @@ module internal OperationService =
                                     Capabilities =
                                         Access.review
                                             (before |> Option.map Person.access)
-                                            (after |> Option.map Person.access)
+                                            proposed
                                             (assignments |> List.map _.Grant)
+                                    RestrictedGrants =
+                                        proposed
+                                        |> Option.toList
+                                        |> List.collect (fun actor ->
+                                            assignments
+                                            |> List.choose (fun assignment ->
+                                                let capabilities =
+                                                    Access.restrictedGrantCapabilities
+                                                        actor.Principal
+                                                        assignment.Grant
+
+                                                if
+                                                    assignment.After && not capabilities.IsEmpty
+                                                then
+                                                    Some
+                                                        {
+                                                            Grant = assignment.Grant
+                                                            Capabilities = capabilities
+                                                        }
+                                                else
+                                                    None))
                                 }
                         | _ -> None
 
@@ -361,6 +404,7 @@ module internal OperationService =
                                     Opening = None
                                     ChangesOwnSignInIdentity = changesOwnSignInIdentity
                                     PaymentPayees = payees
+                                    PaymentCurrencyMismatch = paymentCurrencyMismatch
                                     PeopleAccess = peopleAccess
                                     Context = ServiceContext.runtime services tx.ObservedAt
                                 }

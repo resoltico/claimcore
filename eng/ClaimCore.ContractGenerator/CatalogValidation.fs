@@ -52,6 +52,7 @@ module CatalogValidation =
 
         matches "label.operationWindow" (set [ "minutes" ])
         matches PaymentsScreen.progressCaptionId (set [ "paid"; "payable" ])
+        matches "notice.paymentCurrencyMismatch" (set [ "entry"; "decision" ])
         matches "headline.withDetail" (set [ "state"; "detail" ])
         matches "label.reviewNotEntered" (set [ "fields" ])
         matches "label.partyChoice" (set [ "name"; "role" ])
@@ -105,8 +106,25 @@ module CatalogValidation =
         if not unused.IsEmpty then
             invalidOp ("Unreferenced " + owner + " message keys: " + String.concat ", " unused)
 
+    /// Parameterless core field, input and display labels identify distinct concepts within a locale.
+    let validateConceptLabels language (entries: (string * string) list) =
+        let isConceptLabel (key: string) =
+            key.StartsWith("label.", System.StringComparison.Ordinal)
+            || (key.EndsWith(".label", System.StringComparison.Ordinal)
+                && (key.StartsWith("field.", System.StringComparison.Ordinal)
+                    || key.StartsWith("input.", System.StringComparison.Ordinal)))
+
+        entries
+        |> List.filter (fun (key, text) -> isConceptLabel key && not (text.Contains('{')))
+        |> List.groupBy (fun (_, text) -> text.Trim().Normalize())
+        |> List.iter (fun (text, labels) ->
+            if labels.Length > 1 then
+                let keys = labels |> List.map fst |> String.concat ", "
+                invalidOp ($"{language}: Concept labels share {text}: {keys}."))
+
     let validateCatalogs (authored: Map<string, (string * string) list>) =
         MessageRegisters.validateCopy authored
+        authored |> Map.iter validateConceptLabels
 
         if (authored |> Map.keys |> Set.ofSeq) <> Set.ofList LocalizationPolicy.languages then
             invalidOp "Localization languages differ."

@@ -158,6 +158,14 @@ module internal DiagnosticText =
                         (DiagnosticCode.key "NOT_AUTHORIZED")
                         (Map.ofList [ "required", names ])
                 ]
+            | Refusal.Access(AccessRefusal.HumanAccountRequired capability) ->
+                [
+                    MessageCatalogs.render
+                        rendering.Language
+                        (DiagnosticCode.key "HUMAN_ACCOUNT_REQUIRED")
+                        (Map.ofList
+                            [ "capability", term rendering Capability.vocabulary capability ])
+                ]
             | Refusal.Access(AccessRefusal.RequesterNotActive state) ->
                 [ label rendering (RequesterGuidance.meaningId state) ]
             | Refusal.CaseDateRange upper ->

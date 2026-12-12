@@ -542,11 +542,12 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
     let caseLabels =
         [
             "Case reference"
-            "Case state"
+            "Overview"
             "Claimants"
             "Policy number and insurer claim reference"
             "Claimed amount"
             "Responsible person"
+            "Next reminder"
         ]
 
     // In this English ASCII fixture the first header line identifies where each column
@@ -601,17 +602,14 @@ let private tableLayout (fixture: PublishedFixture.Fixture) =
 
     let reminderIn text =
         if absent text reminder then
-            // The seeded row has ASCII cells and no literal pipe values. The continuation
-            // lines of its state cell can place the action's two words on separate lines.
+            // The compact grid can wrap the action across continuation lines of its column.
             text.Split '\n'
             |> Array.skipWhile (fun line ->
                 not (line.StartsWith(nonNull reference, StringComparison.Ordinal)))
             |> Array.takeWhile (fun line -> line.Contains '|')
-            |> Array.map (fun line ->
-                let fields = line.Split '|'
-                fields[1].Trim())
+            |> Array.map (fun line -> line.Split '|' |> Array.last |> _.Trim())
             |> String.concat " "
-            |> fun state -> not (absent state reminder)
+            |> fun cell -> not (absent cell reminder)
         else
             true
 

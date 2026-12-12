@@ -979,8 +979,9 @@
     "source": "f2af358c083c"
   },
   "label.action": {
-    "text": "作業",
-    "source": "64cff1319d2f"
+    "text": "操作",
+    "source": "4bc74b21357c",
+    "machineMade": true
   },
   "label.actionableCases": {
     "text": "有効かつ未終了の案件",
@@ -1462,10 +1463,6 @@
     "text": "有効な開示イベント種別を指定します。",
     "source": "164fcd0efd4a"
   },
-  "input.disclosureCaseId.label": {
-    "text": "案件ID",
-    "source": "e0aed7cf64e8"
-  },
   "input.disclosureCaseId.hint": {
     "text": "案件IDを入力して記録を絞り込みます。",
     "source": "d23a16269a61"
@@ -1503,8 +1500,9 @@
     "source": "2dcabacd08dc"
   },
   "label.disclosureOutcome": {
-    "text": "結果",
-    "source": "4e80abb5b146"
+    "text": "開示結果",
+    "source": "eef0e7aec0f3",
+    "machineMade": true
   },
   "label.disclosureExportQuery": {
     "text": "エクスポートのクエリ",
@@ -1575,8 +1573,9 @@
     "machineMade": true
   },
   "field.grants.label": {
-    "text": "役割",
-    "source": "c25337055464"
+    "text": "割り当てられた役割",
+    "source": "c25337055464",
+    "machineMade": true
   },
   "diagnostic.GRANT_COUNT_RANGE": {
     "text": "役割を1件から{maximumGrants}件まで選択してください。",
@@ -2469,10 +2468,6 @@
     "text": "{person}の担当を解除",
     "source": "c7f660305433"
   },
-  "timeline.event.workRecorded": {
-    "text": "案件業務の更新",
-    "source": "3dceb48f1eb4"
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "対応概要の追加",
     "source": "3a01b6b4766a"
@@ -2610,8 +2605,9 @@
     "source": "2b5a10b7c7ee"
   },
   "label.results": {
-    "text": "結果",
-    "source": "219c4a6c86a7"
+    "text": "検索結果",
+    "source": "219c4a6c86a7",
+    "machineMade": true
   },
   "label.grantedAt": {
     "text": "付与日時",
@@ -2780,8 +2776,9 @@
     "machineMade": true
   },
   "field.noteText.label": {
-    "text": "メモ",
-    "source": "d8da2c49df39"
+    "text": "メモの本文",
+    "source": "d8da2c49df39",
+    "machineMade": true
   },
   "field.noteText.rule": {
     "text": "1～{maximumScalars}文字のUnicode文字を使用してください。改行を使用できます。",
@@ -2826,10 +2823,6 @@
   "label.effectId": {
     "text": "効果ID",
     "source": "aa08b7d30ad9"
-  },
-  "label.caseState": {
-    "text": "案件の状態",
-    "source": "19cc1fc68f2a"
   },
   "diagnostic.CASE_ID_REQUIRED": {
     "text": "空でない案件 UUID を入力してください。",
@@ -2876,35 +2869,6 @@
   "field.erasureReviewToken.rule": {
     "text": "現在の案件の読み込みで取得した消去レビュートークンを使用してください。",
     "source": "3bd321be769e"
-  },
-  "change.CASE.recorded": {
-    "text": "案件の事実を記録",
-    "source": "8e5b5d6ba758"
-  },
-  "change.PAYMENT.recorded": {
-    "text": "支払の変更を記録",
-    "source": "5fda4f37c572"
-  },
-  "change.WORK.recorded": {
-    "text": "案件業務を記録",
-    "source": "d970b01f341f",
-    "machineMade": true
-  },
-  "change.REMINDER.recorded": {
-    "text": "リマインダーの変更を記録",
-    "source": "6050baf70370"
-  },
-  "change.NOTE.recorded": {
-    "text": "メモの変更を記録",
-    "source": "db3aa5c9b123"
-  },
-  "change.PERSON.recorded": {
-    "text": "アカウントの変更を記録",
-    "source": "6d1a5a30e98a"
-  },
-  "timeline.event.noteAdded": {
-    "text": "メモを追加",
-    "source": "a7886ebc4ffd"
   },
   "timeline.event.noteRemoved": {
     "text": "メモを取り外し",
@@ -3242,10 +3206,6 @@
     "text": "関係者",
     "source": "dfa82f21b3f3"
   },
-  "change.PARTY.recorded": {
-    "text": "関係者の変更を記録しました",
-    "source": "c7a2307e491a"
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "請求を行う関係者です。",
     "source": "108eafc68665",
@@ -3490,11 +3450,6 @@
     "source": "6b9cb1614d67",
     "machineMade": true
   },
-  "change.LINK.recorded": {
-    "text": "関連案件のリンクが変更されました",
-    "source": "b6f71c022a4f",
-    "machineMade": true
-  },
   "field.linkId.label": {
     "text": "関連付け ID",
     "source": "0897474545c6"
@@ -3673,10 +3628,6 @@
     "text": "作業が完了した日です。本日の業務日より後の日付は指定できません。空欄にすると本日の日付を使用します。",
     "source": "e6557cef8221",
     "machineMade": true
-  },
-  "input.reminderKind.label": {
-    "text": "リマインダーの種類",
-    "source": "f2d012a6ceef"
   },
   "input.reminderKind.rule": {
     "text": "リマインダーの種類で一覧を絞り込みます。",
@@ -4095,10 +4046,6 @@
   "subject.ATTACHMENT.label": {
     "text": "添付ファイル",
     "source": "040d2b3689dd"
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "添付ファイルの変更を記録しました",
-    "source": "b2b61553b5df"
   },
   "endpoint.attachment.download.label": {
     "text": "ダウンロード",
@@ -5042,6 +4989,281 @@
   "label.count.links.other": {
     "text": "関連案件 {count} 件",
     "source": "51a4aae065d5",
+    "machineMade": true
+  },
+  "label.overview": {
+    "text": "概要",
+    "source": "d4b1ea5708dd",
+    "machineMade": true
+  },
+  "label.caseWorkAvailability": {
+    "text": "案件業務の可否",
+    "source": "fed64ee500df",
+    "machineMade": true
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "サービスアカウントではこの操作を実行できません（{capability}）。",
+    "source": "474b54ce1ae4",
+    "machineMade": true
+  },
+  "label.review.principalRestrictions": {
+    "text": "アカウント種別の制限",
+    "source": "2964bb337a9f",
+    "machineMade": true
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "このアカウントで利用できない権限",
+    "source": "97a4b530488c",
+    "machineMade": true
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "この支払いは{entry}で、支払決定は{decision}です。この支払いは支払予定額に算入されません。",
+    "source": "f7953cf4601a",
+    "machineMade": true
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "支払決定と異なる通貨の金額は、支払予定額に算入されません。",
+    "source": "b375fd90c2d5",
+    "machineMade": true
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "source": "1cb9238a4e4d",
+    "machineMade": true
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "source": "4809b84cd393",
+    "machineMade": true
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "source": "c77cf29a8d33",
+    "machineMade": true
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "source": "074c2f0876d7",
+    "machineMade": true
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "source": "543224240e07",
+    "machineMade": true
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "source": "ef7034373a5b",
+    "machineMade": true
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "source": "4c2c6bac882e",
+    "machineMade": true
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "サインイン識別情報 を変更しました",
+    "source": "3a48857ee685",
+    "machineMade": true
+  },
+  "task.case.open.activity": {
+    "text": "案件を登録しました",
+    "source": "06d0c814073c",
+    "machineMade": true
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "登録情報を更新しました",
+    "source": "2916020aefb3",
+    "machineMade": true
+  },
+  "task.case.correct.activity": {
+    "text": "案件情報を訂正しました",
+    "source": "9a71874038f0",
+    "machineMade": true
+  },
+  "task.case.decide.activity": {
+    "text": "支払決定を記録しました",
+    "source": "17798f3d21af",
+    "machineMade": true
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "支払決定を取り下げしました",
+    "source": "0f54656f1d92",
+    "machineMade": true
+  },
+  "task.case.recordPayment.activity": {
+    "text": "支払を記録しました",
+    "source": "00335a8bfd17",
+    "machineMade": true
+  },
+  "task.case.close.activity": {
+    "text": "案件を終了しました",
+    "source": "aa56ad4b2d16",
+    "machineMade": true
+  },
+  "task.case.reopen.activity": {
+    "text": "案件を再開しました",
+    "source": "00dae005cb0c",
+    "machineMade": true
+  },
+  "task.case.void.activity": {
+    "text": "案件を無効化しました",
+    "source": "38d380a51a59",
+    "machineMade": true
+  },
+  "task.case.reinstate.activity": {
+    "text": "案件の無効化を解除しました",
+    "source": "d9c28b4df570",
+    "machineMade": true
+  },
+  "task.case.erase.activity": {
+    "text": "案件を消去しました",
+    "source": "258332be465d",
+    "machineMade": true
+  },
+  "task.people.register.activity": {
+    "text": "アカウントを登録しました",
+    "source": "f8dc349a3e1c",
+    "machineMade": true
+  },
+  "task.people.admit.activity": {
+    "text": "役割とともにアカウントを追加しました",
+    "source": "f3537858831f",
+    "machineMade": true
+  },
+  "task.people.setProfile.activity": {
+    "text": "プロフィールを更新しました",
+    "source": "9c5551e87cb7",
+    "machineMade": true
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "プロフィールを消去しました",
+    "source": "a2b989f6269d",
+    "machineMade": true
+  },
+  "task.people.grant.activity": {
+    "text": "役割を付与しました",
+    "source": "3a2ecf835f0c",
+    "machineMade": true
+  },
+  "task.people.revoke.activity": {
+    "text": "役割を取り消しました",
+    "source": "97b324fe3cb4",
+    "machineMade": true
+  },
+  "task.people.enable.activity": {
+    "text": "アカウントのアクセスを有効化",
+    "source": "b3b0e6520997",
+    "machineMade": true
+  },
+  "task.people.disable.activity": {
+    "text": "アカウントのアクセスを無効化",
+    "source": "3d5bc38abba8",
+    "machineMade": true
+  },
+  "task.work.update.activity": {
+    "text": "案件業務を更新しました",
+    "source": "3dceb48f1eb4",
+    "machineMade": true
+  },
+  "task.reminder.create.activity": {
+    "text": "リマインダーを追加しました",
+    "source": "f2947a9333dd",
+    "machineMade": true
+  },
+  "task.reminder.update.activity": {
+    "text": "リマインダーを更新しました",
+    "source": "87124f754c23",
+    "machineMade": true
+  },
+  "task.reminder.complete.activity": {
+    "text": "リマインダーを完了しました",
+    "source": "1ecfa283c074",
+    "machineMade": true
+  },
+  "task.reminder.cancel.activity": {
+    "text": "リマインダーを取消しました",
+    "source": "005e1cd32968",
+    "machineMade": true
+  },
+  "task.reminder.reopen.activity": {
+    "text": "リマインダーを再開しました",
+    "source": "3202cb804f79",
+    "machineMade": true
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "リマインダーを完了し、次のリマインダーを計画しました",
+    "source": "1c57c94fb78e",
+    "machineMade": true
+  },
+  "task.case.removePayment.activity": {
+    "text": "支払記録を取り外ししました",
+    "source": "49cb55fa2f47",
+    "machineMade": true
+  },
+  "task.note.add.activity": {
+    "text": "メモを追加しました",
+    "source": "a7886ebc4ffd",
+    "machineMade": true
+  },
+  "task.note.remove.activity": {
+    "text": "メモを取り外ししました",
+    "source": "b9096ff4a83e",
+    "machineMade": true
+  },
+  "task.case.correctPayment.activity": {
+    "text": "支払記録を訂正しました",
+    "source": "afb387bc56bc",
+    "machineMade": true
+  },
+  "task.party.add.activity": {
+    "text": "関係者を追加しました",
+    "source": "23896a470730",
+    "machineMade": true
+  },
+  "task.party.update.activity": {
+    "text": "関係者情報を更新しました",
+    "source": "93569875240e",
+    "machineMade": true
+  },
+  "task.party.remove.activity": {
+    "text": "関係者を取り外ししました",
+    "source": "50203943edfd",
+    "machineMade": true
+  },
+  "task.link.add.activity": {
+    "text": "関連案件を登録しました",
+    "source": "0843a892d64d",
+    "machineMade": true
+  },
+  "task.link.remove.activity": {
+    "text": "関連案件のリンクを取り外しました",
+    "source": "ec83408fc1e7",
+    "machineMade": true
+  },
+  "task.attachment.add.activity": {
+    "text": "添付ファイルを追加しました",
+    "source": "f39a309fb005",
+    "machineMade": true
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "添付ファイルを取り下げました",
+    "source": "62e819592df4",
+    "machineMade": true
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "支払決定を変更しました",
+    "source": "c6079016c78e",
+    "machineMade": true
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "最初の所有者を追加しました",
+    "source": "0b8d6532525e",
+    "machineMade": true
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "所有者のアクセスを復旧しました",
+    "source": "cc159abcf58d",
     "machineMade": true
   }
 }

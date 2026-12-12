@@ -434,6 +434,7 @@ let nextAndConflicts =
                                                             Event =
                                                                 TimelineEvent.PartChanged
                                                                     PartKind.Case
+                                                            ActivitySubject = None
                                                             Highlights = []
                                                         }
                                                 }

@@ -21,6 +21,7 @@ let declaration =
               revision
               required (target InputTarget.PaymentId) |> bound
           ] with
+        ActivitySubject = ActivitySubjectKind.Payment
         Selection =
             Some
                 {

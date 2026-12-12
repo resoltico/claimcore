@@ -361,6 +361,7 @@ module ScreenEntries =
                         Prominence = definition.Prominence
                         IsMoney = definition.IsMoney
                         Joins = None
+                        TextJoins = None
                     })
             Rows =
                 rows

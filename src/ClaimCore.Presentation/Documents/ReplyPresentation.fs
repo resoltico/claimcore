@@ -60,6 +60,7 @@ module Refusals =
         | Refusal.OperationIdOutOfWindow _ -> RecommendedAction.CorrectInput
         | Refusal.Access(AccessRefusal.ResourceUnavailable | AccessRefusal.NotAuthorized _ | AccessRefusal.RequesterNotActive _) ->
             RecommendedAction.AskForAccess
+        | Refusal.Access(AccessRefusal.HumanAccountRequired _) -> RecommendedAction.NoneRequired
         | Refusal.Case value -> caseAction value
         | Refusal.AttachmentDuplicate _
         | Refusal.AttachmentCapacityReached

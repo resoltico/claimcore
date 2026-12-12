@@ -135,17 +135,7 @@ module internal Advice =
                 let offers =
                     Registry.all
                     |> List.choose (function
-                        | Task.Opening task ->
-                            let binding = Binding.CaseNew Revision.zero
-
-                            Some(
-                                (task.Declaration, binding),
-                                task.Availability environment (Some state) binding
-                            )
-                        | Task.Family task when
-                            task.Declaration.Exposure = TaskExposure.Client
-                            && task.Declaration.Target = ActSubject.Case
-                            ->
+                        | Task.Family task when List.contains task.Declaration.Id CaseAdvice.taskIds ->
                             let binding =
                                 if task.Declaration.RequiresErasureReview then
                                     Binding.CaseErase(
@@ -168,10 +158,7 @@ module internal Advice =
                     |> List.choose (fun ((declaration, binding), available) ->
                         if TaskDeclaration.bindingShape declaration = BindingShape.CasePayment then
                             None
-                        elif
-                            declaration.Creates
-                            || (declaration.RequiresErasureReview && erasureReview.IsNone)
-                        then
+                        elif declaration.RequiresErasureReview && erasureReview.IsNone then
                             Some(TaskOffer.Declared declaration.Id)
                         else
                             Some(TaskOffer.forBinding declaration.Id binding available))

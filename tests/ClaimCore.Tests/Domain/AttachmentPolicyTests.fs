@@ -423,11 +423,15 @@ let tests =
                     decide human handler true openCase
                     |> TaskBuilders.expectRefusal Refusal.RegisterMaintenance
 
-                    for principal, view in [ human, reader; service, serviceReader ] do
+                    for principal, view, denial in
+                        [
+                            human, reader, AccessRefusal.NotAuthorized Capability.ManageCaseWork
+                            service,
+                            serviceReader,
+                            AccessRefusal.HumanAccountRequired Capability.ManageCaseWork
+                        ] do
                         decide principal view false openCase
-                        |> TaskBuilders.expectRefusal (
-                            Refusal.Access(AccessRefusal.NotAuthorized Capability.ManageCaseWork)
-                        ))
+                        |> TaskBuilders.expectRefusal (Refusal.Access denial))
 
             testCase "withdrawal keeps structural evidence and closes old disclosure" (fun () ->
                 let firstOperation = TaskBuilders.operation 2

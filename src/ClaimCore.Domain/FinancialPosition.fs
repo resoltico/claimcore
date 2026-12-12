@@ -31,6 +31,12 @@ type PayableComparison =
         NetPaid: DecimalTotal
     }
 
+type PaymentCurrencyMismatch =
+    {
+        EntryCurrency: Currency
+        DecisionCurrency: Currency
+    }
+
 module PayableComparison =
     let noPaymentDue comparison =
         Money.value comparison.Payable = 0M && comparison.NetPaid = DecimalTotal.zero
@@ -99,6 +105,22 @@ module FinancialPosition =
 
     let actualBalances (position: FinancialPosition) =
         position.CurrencyTotals |> Map.map (fun _ -> CurrencyPaymentTotals.net)
+
+    let paymentCurrencyMismatch entryCurrency (position: FinancialPosition) =
+        position.Decision
+        |> Option.map (Decision.payable >> Money.currencyValue)
+        |> Option.filter ((<>) entryCurrency)
+        |> Option.map (fun decisionCurrency ->
+            {
+                EntryCurrency = entryCurrency
+                DecisionCurrency = decisionCurrency
+            })
+
+    let hasOtherCurrencyNet (position: FinancialPosition) =
+        position.CurrencyTotals
+        |> Map.exists (fun currency totals ->
+            CurrencyPaymentTotals.net totals <> DecimalTotal.zero
+            && (paymentCurrencyMismatch currency position).IsSome)
 
     let private adjust combine issue direction money totals =
         let currency = Money.currencyValue money

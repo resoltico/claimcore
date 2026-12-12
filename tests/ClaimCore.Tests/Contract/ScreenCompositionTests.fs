@@ -136,7 +136,19 @@ let redesignDeclarations =
                             "nextDue", "headline"
                             "attention", "headline"
                         ]
-                        "Human Cases declares which labels and values share a cell"
+                        "The standard grid presents the next reminder beside its date"
+
+                    Expect.equal
+                        (table.Columns
+                         |> List.choose (fun column ->
+                             Column.textJoin column
+                             |> Option.map (fun target -> column.Key, target)))
+                        [
+                            "insurerClaimReference", "policyNumber"
+                            "nextDue", "nextReminder"
+                            "attention", "headline"
+                        ]
+                        "Text uses an independent reminder column"
 
                     Expect.equal
                         region.EmptyId
@@ -158,79 +170,77 @@ let redesignDeclarations =
                         (ReminderListScreen.columnsFor (Some view) None |> List.map _.Key)
                         expected
                         "Finished reminder views add the two completion columns")
-            testCase
-                "closed headline includes the reason and case fact presence is explicit"
-                (fun () ->
-                    let reading = ResponseExamples.caseRead
+            testCase "closed case facts include the reason alongside status" (fun () ->
+                let reading = ResponseExamples.caseRead
 
-                    let closed =
-                        { reading with
-                            Headline = CaseHeadline.Closed
-                            Snapshot =
-                                { reading.Snapshot with
-                                    State =
-                                        reading.Snapshot.State
-                                        |> CaseState.map (fun facts ->
-                                            { facts with
-                                                Handling =
-                                                    Handling.Closed
-                                                        {
-                                                            Outcome = ClosureOutcome.Settled
-                                                            Note = None
-                                                        }
-                                            })
-                                }
-                        }
+                let closed =
+                    { reading with
+                        Headline = CaseHeadline.Closed
+                        Snapshot =
+                            { reading.Snapshot with
+                                State =
+                                    reading.Snapshot.State
+                                    |> CaseState.map (fun facts ->
+                                        { facts with
+                                            Handling =
+                                                Handling.Closed
+                                                    {
+                                                        Outcome = ClosureOutcome.Settled
+                                                        Note = None
+                                                    }
+                                        })
+                            }
+                    }
 
-                    let regions = (CaseScreen.view closed).Regions
+                let regions = (CaseScreen.view closed).Regions
 
-                    let facts role =
-                        regions
-                        |> List.filter (fun region -> region.Role = role)
-                        |> List.collect (fun region ->
-                            match region.Content with
-                            | RegionContent.Entries entries -> entries
-                            | _ -> [])
+                let facts role =
+                    regions
+                    |> List.filter (fun region -> region.Role = role)
+                    |> List.collect (fun region ->
+                        match region.Content with
+                        | RegionContent.Entries entries -> entries
+                        | _ -> [])
 
-                    Expect.contains
-                        (facts RegionRole.Identity |> List.map _.Value)
-                        (PresentedValue.State(
-                            CaseHeadline.Closed,
-                            Some("closureOutcome", "SETTLED")
-                        ))
-                        "The closed headline contains the typed outcome"
+                Expect.contains
+                    (facts RegionRole.Facts |> List.map _.Value)
+                    (PresentedValue.Code("closureOutcome", "SETTLED"))
+                    "The case facts contain the typed outcome"
 
-                    Expect.isFalse
-                        (regions
-                         |> List.exists (fun region ->
-                             match region.Content with
-                             | RegionContent.Entries entries ->
-                                 entries
-                                 |> List.exists (fun (entry: Entry) ->
-                                     match entry.Value with
-                                     | PresentedValue.Absent _ -> true
-                                     | _ -> false)
-                             | _ -> false))
-                        "The core leaves unrecorded facts out of entry regions"
+                Expect.isFalse
+                    (facts RegionRole.Identity |> List.exists (fun entry -> entry.Key = "headline"))
+                    "The case does not repeat status and payment progress as an identity field"
 
-                    match
-                        (regions
-                         |> List.find (fun region -> region.Role = RegionRole.NextReminders))
-                            .Content
-                    with
-                    | RegionContent.Table table ->
-                        Expect.isEmpty table.Sections "Next reminders excludes the old summary"
-                    | _ -> failtest "Next reminders require a table"
+                Expect.isFalse
+                    (regions
+                     |> List.exists (fun region ->
+                         match region.Content with
+                         | RegionContent.Entries entries ->
+                             entries
+                             |> List.exists (fun (entry: Entry) ->
+                                 match entry.Value with
+                                 | PresentedValue.Absent _ -> true
+                                 | _ -> false)
+                         | _ -> false))
+                    "The core leaves unrecorded facts out of entry regions"
 
-                    let nextOnly =
-                        regions
-                        |> List.filter (fun region -> region.Role = RegionRole.NextReminders)
-                        |> Screen.create
+                match
+                    (regions |> List.find (fun region -> region.Role = RegionRole.NextReminders))
+                        .Content
+                with
+                | RegionContent.Table table ->
+                    Expect.isEmpty table.Sections "Next reminders excludes the old summary"
+                | _ -> failtest "Next reminders require a table"
 
-                    Expect.equal
-                        (ViewText.renderSelected false (RenderingContext.forLanguage "en") nextOnly)
-                        [ "No pending reminders for this case." ]
-                        "CLI renders the empty message in place of the column headers")
+                let nextOnly =
+                    regions
+                    |> List.filter (fun region -> region.Role = RegionRole.NextReminders)
+                    |> Screen.create
+
+                Expect.equal
+                    (ViewText.renderSelected false (RenderingContext.forLanguage "en") nextOnly)
+                    [ "No pending reminders for this case." ]
+                    "CLI renders the empty message in place of the column headers")
             testCase "an empty case party table names its own empty state" (fun () ->
                 let original = ResponseExamples.caseRead
 
@@ -406,6 +416,7 @@ let invalidTables =
                 Prominence = Prominence.Primary
                 IsMoney = false
                 Joins = None
+                TextJoins = None
             }
 
         let values = [ PresentedValue.Text "retained" ]
@@ -619,6 +630,7 @@ let tests =
                         [ change ]
                         {
                             Event = TimelineEvent.PartChanged PartKind.Payment
+                            ActivitySubject = None
                             Highlights = [ TimelineHighlight.Change 0 ]
                         }
                     |> Result.defaultWith invalidOp
@@ -718,13 +730,13 @@ let tests =
 
                 Expect.equal
                     (entries RegionRole.Identity |> List.map _.Key)
-                    [ "caseReference"; "headline"; "attention"; "claimedAmount" ]
+                    [ "caseReference"; "attention"; "claimedAmount" ]
                     "Only subject facts appear in the identity"
 
                 Expect.contains
                     (entries RegionRole.Identity |> List.map _.Value)
                     (PresentedValue.Codes("attention", [ "DEADLINE_OVERDUE" ]))
-                    "Attention accompanies the headline"
+                    "Attention appears in the case identity"
 
                 let facts = entries RegionRole.Facts |> List.map _.Key
                 Expect.contains facts "status" "Case status belongs to facts"

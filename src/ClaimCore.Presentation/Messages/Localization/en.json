@@ -1322,9 +1322,8 @@
     "terms": []
   },
   "label.action": {
-    "text": "Action",
-    "terms": [],
-    "context": "Generic action column heading, without the pending-reminder action sense."
+    "text": "Task",
+    "terms": []
   },
   "label.actionableCases": {
     "text": "Active open cases",
@@ -2103,13 +2102,6 @@
     "text": "Use a recognized disclosure event kind.",
     "terms": []
   },
-  "input.disclosureCaseId.label": {
-    "text": "Case ID",
-    "terms": [
-      "case"
-    ],
-    "context": "Audit filter for a case mentioned in an event."
-  },
   "input.disclosureCaseId.hint": {
     "text": "Enter the case ID to filter the trail.",
     "terms": [
@@ -2151,7 +2143,7 @@
     "terms": []
   },
   "label.disclosureOutcome": {
-    "text": "Outcome",
+    "text": "Disclosure outcome",
     "terms": []
   },
   "label.disclosureExportQuery": {
@@ -3452,12 +3444,6 @@
     "text": "{person} is no longer responsible",
     "terms": []
   },
-  "timeline.event.workRecorded": {
-    "text": "Case work updated",
-    "terms": [
-      "work"
-    ]
-  },
   "timeline.event.handlingSummaryAdded": {
     "text": "Handling summary added",
     "terms": [
@@ -3956,12 +3942,6 @@
     "text": "Effect identity",
     "terms": []
   },
-  "label.caseState": {
-    "text": "Case state",
-    "terms": [
-      "case"
-    ]
-  },
   "diagnostic.ACTOR_CHANGED": {
     "text": "This account changed since your review. Review the latest account before trying again.",
     "terms": [
@@ -4032,52 +4012,6 @@
       "case"
     ],
     "context": "Interactive prompt to repair an invalid selection."
-  },
-  "change.CASE.recorded": {
-    "text": "Case facts recorded",
-    "terms": [
-      "case"
-    ]
-  },
-  "change.PAYMENT.recorded": {
-    "text": "Payment change recorded",
-    "terms": [
-      "change",
-      "payment"
-    ]
-  },
-  "change.WORK.recorded": {
-    "text": "Case work recorded",
-    "terms": [
-      "work"
-    ]
-  },
-  "change.REMINDER.recorded": {
-    "text": "Reminder change recorded",
-    "terms": [
-      "change",
-      "reminder"
-    ]
-  },
-  "change.NOTE.recorded": {
-    "text": "Note change recorded",
-    "terms": [
-      "change",
-      "note"
-    ]
-  },
-  "change.PERSON.recorded": {
-    "text": "Account change recorded",
-    "terms": [
-      "account",
-      "change"
-    ]
-  },
-  "timeline.event.noteAdded": {
-    "text": "Note added",
-    "terms": [
-      "note"
-    ]
   },
   "timeline.event.noteRemoved": {
     "text": "Note removed",
@@ -4540,13 +4474,6 @@
       "party"
     ]
   },
-  "change.PARTY.recorded": {
-    "text": "Party change recorded",
-    "terms": [
-      "change",
-      "party"
-    ]
-  },
   "partyRole.CLAIMANT.meaning": {
     "text": "A party making the claim.",
     "terms": [
@@ -4851,12 +4778,6 @@
       "relatedCase"
     ]
   },
-  "change.LINK.recorded": {
-    "text": "Related cases changed",
-    "terms": [
-      "relatedCase"
-    ]
-  },
   "field.linkId.label": {
     "text": "Link ID",
     "terms": []
@@ -5079,13 +5000,6 @@
   "field.doneOn.hint": {
     "text": "When the work was finished. It cannot be later than today's business date. Leave blank to use today.",
     "terms": []
-  },
-  "input.reminderKind.label": {
-    "text": "Reminder kind",
-    "terms": [
-      "reminder"
-    ],
-    "context": "Selector label for a reminder-kind filter."
   },
   "input.reminderKind.rule": {
     "text": "Filter the queue by reminder kind.",
@@ -5621,13 +5535,6 @@
     "text": "Attachment",
     "terms": [
       "attachment"
-    ]
-  },
-  "change.ATTACHMENT.recorded": {
-    "text": "Attachment change recorded",
-    "terms": [
-      "attachment",
-      "change"
     ]
   },
   "endpoint.attachment.download.label": {
@@ -6543,5 +6450,321 @@
       "relatedCase"
     ],
     "context": "Count of related case links in a row group heading for the other plural category."
+  },
+  "label.overview": {
+    "text": "Overview",
+    "terms": []
+  },
+  "label.caseWorkAvailability": {
+    "text": "Case work availability",
+    "terms": [
+      "work"
+    ]
+  },
+  "diagnostic.HUMAN_ACCOUNT_REQUIRED": {
+    "text": "Service accounts cannot perform this action ({capability}).",
+    "terms": [
+      "account"
+    ]
+  },
+  "label.review.principalRestrictions": {
+    "text": "Account type limits",
+    "terms": [
+      "account"
+    ]
+  },
+  "label.review.restrictedCapabilities": {
+    "text": "Capabilities unavailable to this account",
+    "terms": [
+      "account"
+    ]
+  },
+  "notice.paymentCurrencyMismatch": {
+    "text": "This payment is in {entry} and the payment decision is in {decision}. It does not count toward the payable amount.",
+    "terms": [
+      "payment",
+      "paymentDecision"
+    ]
+  },
+  "notice.otherCurrencyCoverage": {
+    "text": "Amounts in currencies other than the payment decision currency do not count toward the payable amount.",
+    "terms": [
+      "paymentDecision"
+    ]
+  },
+  "timeline.activity.attachment": {
+    "text": "{act} · {name}",
+    "terms": []
+  },
+  "timeline.activity.payment": {
+    "text": "{act} · {amount} · {direction}",
+    "terms": []
+  },
+  "timeline.activity.decision": {
+    "text": "{act} · {payable}",
+    "terms": []
+  },
+  "timeline.activity.reminder": {
+    "text": "{act} · {action} · {due}",
+    "terms": []
+  },
+  "timeline.activity.party": {
+    "text": "{act} · {role} · {name}",
+    "terms": []
+  },
+  "timeline.activity.unnamedParty": {
+    "text": "{act} · {role}",
+    "terms": []
+  },
+  "timeline.activity.note": {
+    "text": "{act} · {excerpt}",
+    "terms": []
+  },
+  "task.people.changeSignInIdentity.activity": {
+    "text": "Sign-in identity changed",
+    "terms": [
+      "signInIdentity"
+    ]
+  },
+  "task.case.open.activity": {
+    "text": "Case opened",
+    "terms": [
+      "case"
+    ]
+  },
+  "task.case.amendRegistration.activity": {
+    "text": "Registration updated",
+    "terms": []
+  },
+  "task.case.correct.activity": {
+    "text": "Case facts corrected",
+    "terms": [
+      "case"
+    ]
+  },
+  "task.case.decide.activity": {
+    "text": "Payment decision recorded",
+    "terms": [
+      "paymentDecision"
+    ]
+  },
+  "task.case.reviseDecision.activity": {
+    "text": "Payment decision changed",
+    "terms": [
+      "paymentDecision"
+    ]
+  },
+  "task.case.withdrawDecision.activity": {
+    "text": "Payment decision withdrawn",
+    "terms": [
+      "paymentDecision",
+      "withdraw"
+    ]
+  },
+  "task.case.recordPayment.activity": {
+    "text": "Payment recorded",
+    "terms": [
+      "payment"
+    ]
+  },
+  "task.case.close.activity": {
+    "text": "Case closed",
+    "terms": [
+      "case"
+    ]
+  },
+  "task.case.reopen.activity": {
+    "text": "Case reopened",
+    "terms": [
+      "case"
+    ]
+  },
+  "task.case.void.activity": {
+    "text": "Case voided",
+    "terms": [
+      "case",
+      "void"
+    ]
+  },
+  "task.case.reinstate.activity": {
+    "text": "Case reinstated",
+    "terms": [
+      "case"
+    ]
+  },
+  "task.case.erase.activity": {
+    "text": "Case erased",
+    "terms": [
+      "case",
+      "erase"
+    ]
+  },
+  "task.people.register.activity": {
+    "text": "Account registered",
+    "terms": [
+      "account"
+    ]
+  },
+  "task.people.admit.activity": {
+    "text": "Account added with its roles",
+    "terms": [
+      "account"
+    ]
+  },
+  "task.people.setProfile.activity": {
+    "text": "Profile updated",
+    "terms": []
+  },
+  "task.people.eraseProfile.activity": {
+    "text": "Profile erased",
+    "terms": [
+      "erase"
+    ]
+  },
+  "task.people.grant.activity": {
+    "text": "Role granted",
+    "terms": []
+  },
+  "task.people.revoke.activity": {
+    "text": "Role revoked",
+    "terms": []
+  },
+  "task.people.enable.activity": {
+    "text": "Account access enabled",
+    "terms": [
+      "account"
+    ]
+  },
+  "task.people.disable.activity": {
+    "text": "Account access disabled",
+    "terms": [
+      "account"
+    ]
+  },
+  "task.work.update.activity": {
+    "text": "Case work updated",
+    "terms": [
+      "work"
+    ]
+  },
+  "task.reminder.create.activity": {
+    "text": "Reminder added",
+    "terms": [
+      "reminder"
+    ]
+  },
+  "task.reminder.update.activity": {
+    "text": "Reminder updated",
+    "terms": [
+      "reminder"
+    ]
+  },
+  "task.reminder.complete.activity": {
+    "text": "Reminder completed",
+    "terms": [
+      "reminder"
+    ]
+  },
+  "task.reminder.cancel.activity": {
+    "text": "Reminder cancelled",
+    "terms": [
+      "cancel",
+      "reminder"
+    ]
+  },
+  "task.reminder.reopen.activity": {
+    "text": "Reminder reopened",
+    "terms": [
+      "reminder"
+    ]
+  },
+  "task.reminder.completeAndPlanNext.activity": {
+    "text": "Reminder completed and next reminder planned",
+    "terms": [
+      "reminder"
+    ]
+  },
+  "task.case.removePayment.activity": {
+    "text": "Payment entry removed",
+    "terms": [
+      "payment",
+      "remove"
+    ]
+  },
+  "task.note.add.activity": {
+    "text": "Note added",
+    "terms": [
+      "note"
+    ]
+  },
+  "task.note.remove.activity": {
+    "text": "Note removed",
+    "terms": [
+      "note",
+      "remove"
+    ]
+  },
+  "task.case.correctPayment.activity": {
+    "text": "Payment entry corrected",
+    "terms": [
+      "payment"
+    ]
+  },
+  "task.party.add.activity": {
+    "text": "Party added",
+    "terms": [
+      "party"
+    ]
+  },
+  "task.party.update.activity": {
+    "text": "Party updated",
+    "terms": [
+      "party"
+    ]
+  },
+  "task.party.remove.activity": {
+    "text": "Party removed",
+    "terms": [
+      "party",
+      "remove"
+    ]
+  },
+  "task.link.add.activity": {
+    "text": "Related case linked",
+    "terms": [
+      "relatedCase"
+    ]
+  },
+  "task.link.remove.activity": {
+    "text": "Related case link removed",
+    "terms": [
+      "relatedCase",
+      "remove"
+    ]
+  },
+  "task.attachment.add.activity": {
+    "text": "Attachment added",
+    "terms": [
+      "attachment"
+    ]
+  },
+  "task.attachment.withdraw.activity": {
+    "text": "Attachment withdrawn",
+    "terms": [
+      "attachment",
+      "withdraw"
+    ]
+  },
+  "task.people.provisionOwner.activity": {
+    "text": "First owner added",
+    "terms": [
+      "owner"
+    ]
+  },
+  "task.people.recoverOwner.activity": {
+    "text": "Owner access recovered",
+    "terms": [
+      "owner"
+    ]
   }
 }

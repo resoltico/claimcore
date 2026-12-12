@@ -236,6 +236,9 @@ module TaskAffordances =
                             Access.rolesFor capability |> List.map Role.token
                         )
                     ]
+            | Refusal.Access(AccessRefusal.HumanAccountRequired capability) ->
+                "HUMAN_ACCOUNT_REQUIRED",
+                Map.ofList [ "capability", ScreenEntries.code Capability.vocabulary capability ]
             | Refusal.Case(CaseRefusal.NotOffered state) ->
                 "NOT_OFFERED", Map.ofList [ "state", PresentedValue.State(state, None) ]
             | Refusal.RegisterMaintenance -> "REGISTER_MAINTENANCE", Map.empty

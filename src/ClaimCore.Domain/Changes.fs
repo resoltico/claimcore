@@ -146,9 +146,29 @@ type TimelineHighlight =
     | Change of index: int
     | Reminder of index: int * facets: TimelineFacet list
 
+[<RequireQualifiedAccess>]
+type ActivitySubjectKind =
+    | ActOnly
+    | Attachment
+    | Payment
+    | Decision
+    | Reminder
+    | Party
+    | Note
+
+[<RequireQualifiedAccess>]
+type ActivitySubject =
+    | Attachment of AttachmentName
+    | Payment of Money * PaymentDirection
+    | Decision of Money
+    | Reminder of ReminderAction * CalendarDate
+    | Party of PartyRole * PartyName option
+    | NoteExcerpt of string
+
 type TimelineOverview =
     {
         Event: TimelineEvent
+        ActivitySubject: ActivitySubject option
         Highlights: TimelineHighlight list
     }
 
