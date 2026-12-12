@@ -788,7 +788,9 @@ test("a lost accepted reply survives tab closure and resolves without resubmissi
   }
   const recordedChange = cards.getByRole("region", { name: "Recorded change", exact: true });
   await expect(recordedChange.getByText("Closed", { exact: true })).toBeVisible();
-  await expect(cards.getByRole("heading", { name: "Payment decision", exact: true })).toHaveCount(0);
+  await expect(cards.getByRole("heading", { name: "Payment decision", exact: true })).toHaveCount(
+    0,
+  );
   await expect(cards.locator("time")).not.toHaveCount(0);
   await expect(
     cards.getByRole("button", {
