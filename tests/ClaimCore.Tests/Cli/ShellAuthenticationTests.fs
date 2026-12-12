@@ -2,6 +2,7 @@ module ClaimCore.Tests.ShellAuthenticationTests
 
 open System
 open System.IO
+open System.Net.Http
 open System.Threading
 open System.Threading.Tasks
 open ClaimCore.Cli
@@ -186,6 +187,38 @@ let tests =
                 transientRefresh
             testTask "missing and failed browser launchers print to stderr and await manual sign-in" {
                 do! manualSignIn ()
+            }
+            testTask "interactive sign-in distinguishes an unavailable metadata endpoint" {
+                let provider =
+                    { new HttpMessageHandler() with
+                        override _.SendAsync(_, _) =
+                            Task.FromException<HttpResponseMessage>(
+                                HttpRequestException("Synthetic connection refusal")
+                            )
+                    }
+
+                try
+                    let! result =
+                        InteractiveAuthorization.obtainWith
+                            {
+                                Clock = TimeProvider.System
+                                Launch =
+                                    fun _ _ ->
+                                        failtest
+                                            "Unavailable metadata must stop before browser launch"
+                                Language = "en"
+                                ShowAddress = fun _ -> failtest "No browser address is available"
+                            }
+                            provider
+                            (Uri "https://issuer.example/")
+                            "synthetic-cli"
+                            CancellationToken.None
+
+                    match result with
+                    | Error AccessFailure.OidcMetadataUnavailable -> ()
+                    | other -> failtestf "Expected unavailable metadata, got %A" other
+                finally
+                    provider.Dispose()
             }
             testCase "many commands share one real PKCE sign-in" reuse
             testCase "expiry refreshes and rotates the memory-only token" rotation

@@ -1,3 +1,4 @@
+import { busyBeforeDispatch } from "../../../support/service-ui.fixtures";
 import { ScreenView } from "../../../../src/ui/ScreenView";
 import type { HumanDocument } from "@contracts/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -192,20 +193,16 @@ it("keeps embedded receipt sections distinct from the current resource's landmar
 it("retries a rate-limited receipt read explicitly without resubmitting the recorded change", async () => {
   const fetch = vi
     .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } }),
-        { status: 429, headers: { "Content-Type": "application/json" } },
-      ),
-    )
+    .mockResolvedValueOnce(busyBeforeDispatch())
+    .mockResolvedValueOnce(busyBeforeDispatch())
     .mockResolvedValueOnce(response("Observed after explicit retry"));
   vi.stubGlobal("fetch", fetch);
   render(<ObservedReceipt operationId={operationId} />);
   const retry = await screen.findByRole("button", { name: "Try again" });
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
   fireEvent.click(retry);
   expect(await screen.findByText("Observed after explicit retry")).toBeVisible();
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch).toHaveBeenCalledTimes(3);
   for (const [url, init] of fetch.mock.calls) {
     expect(url).toBe("/api/operation.get");
     if (typeof init?.body !== "string") {

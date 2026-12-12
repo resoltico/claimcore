@@ -48,10 +48,7 @@ module internal RecoveryCommand =
                         |> List.map (fun (record: RecoveryIdentity) ->
                             MessageCatalogs.renderCli
                                 options.Language
-                                ((if record.Refused then
-                                      CliMessage.RecoveryRefusedAttempt
-                                  else
-                                      CliMessage.RecoveryAttempt) (
+                                (CliMessage.RecoveryAttempt(
                                     record.AttemptId.ToString("D"),
                                     TerminalText.data (
                                         TaskDeclarations.find record.Task
@@ -82,10 +79,15 @@ module internal RecoveryCommand =
             MayChange = false
         }
 
+    let private directory () =
+        RecoveryJournal.location (fun name ->
+            Environment.GetEnvironmentVariable name |> Option.ofObj)
+
     let private perform
         (access: RemoteAccessSession)
         (token: AccessToken)
         (options: RecoveryInvocation)
+        attempt
         (console: InteractiveConsole)
         (cancelled: CancellationToken)
         =
@@ -107,100 +109,103 @@ module internal RecoveryCommand =
                         ActorId = ActorId.value context.ActorId
                     }
 
-                match
-                    RecoveryJournal.location (fun name ->
-                        Environment.GetEnvironmentVariable name |> Option.ofObj)
-                with
+                match directory () with
                 | Error problem -> return failure options problem
                 | Ok directory ->
-                    match options.Action with
-                    | RecoveryAction.List ->
-                        match RecoveryJournal.list directory scope with
-                        | Error() -> return failure options ClientFailure.RecoveryUnavailable
-                        | Ok records -> return listing options records
-                    | RecoveryAction.Attempt(RecoveryAttemptAction.Check, attempt) ->
-                        match RecoveryJournal.find directory scope attempt with
-                        | Error() -> return failure options ClientFailure.RecoveryUnavailable
-                        | Ok None -> return failure options ClientFailure.InvalidFrame
-                        | Ok(Some record) ->
+                    match RecoveryJournal.find directory scope attempt with
+                    | Error() -> return failure options ClientFailure.RecoveryUnavailable
+                    | Ok None -> return failure options ClientFailure.InvalidFrame
+                    | Ok(Some record) ->
+                        let frame =
+                            Frames.create
+                                Api.operationGet
+                                {
+                                    OperationLookup.OperationId = record.OperationId
+                                }
+
+                        match frame with
+                        | Error _ -> return failure options ClientFailure.InvalidFrame
+                        | Ok frame ->
                             let frame =
-                                Frames.create
-                                    Api.operationGet
-                                    {
-                                        OperationLookup.OperationId = record.OperationId
-                                    }
+                                if options.Text then
+                                    Frames.withRepresentation Representation.Human frame
+                                else
+                                    frame
 
-                            match frame with
-                            | Error _ -> return failure options ClientFailure.InvalidFrame
-                            | Ok frame ->
-                                let frame =
-                                    if options.Text then
-                                        Frames.withRepresentation Representation.Human frame
-                                    else
+                            let mutable completed = None
+
+                            while completed.IsNone do
+                                let! response =
+                                    RemoteServiceCall.send
+                                        access.Client
+                                        { target with
+                                            InstallationId = Some context.InstallationId
+                                        }
                                         frame
+                                        (fun () ->
+                                            cancelled.ThrowIfCancellationRequested()
 
-                                let mutable completed = None
+                                            if not (access.IsCurrent token) then
+                                                raise (OperationCanceledException()))
+                                        cancelled
 
-                                while completed.IsNone do
-                                    let! response =
-                                        RemoteServiceCall.send
-                                            access.Client
-                                            { target with
-                                                InstallationId = Some context.InstallationId
-                                            }
-                                            frame
-                                            (fun () ->
-                                                cancelled.ThrowIfCancellationRequested()
+                                let outcome =
+                                    match response.Frame.Result with
+                                    | FrameResult.Reply value ->
+                                        Some(OperationSettlement.ofReply value.Class)
+                                    | _ -> None
 
-                                                if not (access.IsCurrent token) then
-                                                    raise (OperationCanceledException()))
-                                            cancelled
+                                match outcome with
+                                | Some OperationSettlement.Pending when
+                                    console.IsInteractive
+                                    && access.Configuration.Mode = RemoteClientMode.Interactive
+                                    ->
+                                    console.Write (reply options false response).Bytes
+                                    do! System.Threading.Tasks.Task.Delay(1000, cancelled)
+                                | Some settlement when OperationSettlement.isFinal settlement ->
+                                    if access.IsCurrent token then
+                                        match RecoveryJournal.remove directory record with
+                                        | Ok() -> ()
+                                        | Error() ->
+                                            MessageCatalogs.renderCli
+                                                options.Language
+                                                CliMessage.RecoveryCleanupUnavailable
+                                            |> fun text -> Encoding.UTF8.GetBytes(text + "\n")
+                                            |> console.Write
 
-                                    let outcome =
-                                        match response.Frame.Result with
-                                        | FrameResult.Reply value ->
-                                            Some(OperationSettlement.ofReply value.Class)
-                                        | _ -> None
+                                    completed <- Some response
+                                | _ -> completed <- Some response
 
-                                    match outcome with
-                                    | Some OperationSettlement.Pending when
-                                        console.IsInteractive
-                                        && access.Configuration.Mode = RemoteClientMode.Interactive
-                                        ->
-                                        console.Write (reply options false response).Bytes
-                                        do! System.Threading.Tasks.Task.Delay(1000, cancelled)
-                                    | Some settlement when OperationSettlement.isFinal settlement ->
-                                        if access.IsCurrent token then
-                                            match RecoveryJournal.remove directory record with
-                                            | Ok() -> ()
-                                            | Error() ->
-                                                MessageCatalogs.renderCli
-                                                    options.Language
-                                                    CliMessage.RecoveryCleanupUnavailable
-                                                |> fun text -> Encoding.UTF8.GetBytes(text + "\n")
-                                                |> console.Write
-
-                                        completed <- Some response
-                                    | _ -> completed <- Some response
-
-                                let response = completed |> Option.get
-                                return reply options false response
+                            let response = completed |> Option.get
+                            return reply options false response
         }
 
-    let run options console cancelled =
+    let run (options: RecoveryInvocation) console cancelled =
         task {
             try
-                match RemoteConfiguration.load () with
-                | Error reason -> return failure options reason
-                | Ok configuration ->
-                    match RemoteAccessSession.Open configuration with
+                match options.Action with
+                | RecoveryAction.List ->
+                    match directory () with
                     | Error reason -> return failure options reason
-                    | Ok access ->
-                        use access = access
+                    | Ok directory ->
+                        match RecoveryJournal.list directory None with
+                        | Ok records -> return listing options records
+                        | Error() -> return failure options ClientFailure.RecoveryUnavailable
+                | RecoveryAction.Attempt(RecoveryAttemptAction.Check, attempt) ->
+                    match RemoteConfiguration.load () with
+                    | Error reason -> return failure options reason
+                    | Ok configuration ->
+                        match RemoteAccessSession.Open configuration with
+                        | Error reason -> return failure options reason
+                        | Ok access ->
+                            use access = access
 
-                        match! access.Token cancelled with
-                        | Error _ -> return failure options ClientFailure.Authentication
-                        | Ok token -> return! perform access token options console cancelled
+                            match! access.Token cancelled with
+                            | Error AccessFailure.OidcMetadataUnavailable ->
+                                return failure options ClientFailure.IdentityProviderUnavailable
+                            | Error _ -> return failure options ClientFailure.Authentication
+                            | Ok token ->
+                                return! perform access token options attempt console cancelled
             with :? OperationCanceledException ->
                 return failure options ClientFailure.Cancelled
         }

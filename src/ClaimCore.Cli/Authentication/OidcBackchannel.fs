@@ -18,7 +18,9 @@ type internal OidcBackchannel
     inherit HttpMessageHandler()
     let transport = new HttpMessageInvoker(inner, false)
     let mutable dispatch: TokenDispatch option = None
+    let mutable metadataUnavailable = false
     member _.Dispatch = dispatch
+    member _.MetadataUnavailable = metadataUnavailable
 
     override _.SendAsync(request, cancelled) =
         task {
@@ -36,7 +38,24 @@ type internal OidcBackchannel
                             Timestamp = clock.GetTimestamp()
                         }
 
-            let! response = transport.SendAsync(request, cancelled)
+            let! response =
+                task {
+                    try
+                        let! response = transport.SendAsync(request, cancelled)
+
+                        if not token && int response.StatusCode >= 500 then
+                            metadataUnavailable <- true
+
+                        return response
+                    with
+                    | :? HttpRequestException
+                    | :? OperationCanceledException
+                    | :? IO.IOException as error ->
+                        if not token then
+                            metadataUnavailable <- true
+
+                        return raise error
+                }
 
             try
                 do!

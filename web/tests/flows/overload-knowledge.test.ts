@@ -15,6 +15,7 @@ const overloaded = (executionPhase: string | null) =>
       status: 429,
       headers: {
         "content-type": "application/json",
+        "retry-after": "0",
       },
     },
   );
@@ -32,6 +33,7 @@ it("classifies verified overload as not started and refuses the old ambiguous bu
     inputs: { "field:outcome": "OTHER" },
   } as const;
   fetch.mockResolvedValueOnce(overloaded("NOT_STARTED"));
+  fetch.mockResolvedValueOnce(overloaded("NOT_STARTED"));
   const refused = await service.execute(
     prepareRequest("operation.execute", draft),
     "token",
@@ -42,6 +44,8 @@ it("classifies verified overload as not started and refuses the old ambiguous bu
     status: 429,
   });
   expect(mutationUncertain(refused)).toBe(false);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[0]?.[1]?.body).toBe(fetch.mock.calls[1]?.[1]?.body);
   fetch.mockResolvedValueOnce(overloaded(null));
   const invalid = await service.execute(
     prepareRequest("operation.execute", draft),
@@ -50,4 +54,5 @@ it("classifies verified overload as not started and refuses the old ambiguous bu
   );
   expect(invalid.kind).toBe("deliveryFailure");
   expect(mutationUncertain(invalid)).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(3);
 });

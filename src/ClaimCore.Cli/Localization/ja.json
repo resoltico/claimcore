@@ -245,8 +245,9 @@
     "source": "fe17412aedcf"
   },
   "cli.text.recoveryAttempt": {
-    "text": "試行{attemptId}：{subject} {act}、操作{operationId}。",
-    "source": "a77f720ac98e"
+    "text": "試行{attemptId}：{subject} {act}、操作{operationId}。 未確認です。",
+    "source": "18ecabcfb595",
+    "machineMade": true
   },
   "cli.text.recoveryEmpty": {
     "text": "このアカウントと設置環境環境に未確認の変更はありません。",
@@ -427,10 +428,6 @@
     "text": "shellには対話型端末と対話型サインインが必要です。パイプ経由のリクエストにはbatchを使用してください。",
     "source": "0444cb8fe219"
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "拒否済み、最終確認待ち — 試行{attemptId}：{subject} {act}、操作{operationId}。",
-    "source": "a1976e98bad0"
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} は {minimum} から {maximum} の範囲で指定してください。指定値: {value}。",
     "source": "8826c22553e7"
@@ -565,6 +562,16 @@
   "cli.usage.fileChanged": {
     "text": "読み込み中にファイルが変わりました。",
     "source": "4f9060d947df",
+    "machineMade": true
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "ID プロバイダーに接続できません。",
+    "source": "00672e8d943a",
+    "machineMade": true
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "リクエストは送信されませんでした。",
+    "source": "034dd9b05cab",
     "machineMade": true
   }
 }

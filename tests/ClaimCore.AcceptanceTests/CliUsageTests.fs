@@ -138,34 +138,42 @@ let smoke =
                     invalidRecovery ("list" :: arguments) ("Missing value for " + flag + ".")
                     |> ignore
 
-            for arguments in [ [ "list" ]; [ "check"; "70000000-0000-4000-8000-000000000001" ] ] do
-                let result =
-                    recover (
-                        arguments
-                        @ [ "--display-locale"; "en-US"; "--language"; "en"; "--format=json" ]
-                    )
+            let options = [ "--display-locale"; "en-US"; "--language"; "en"; "--format=json" ]
+            let listing = recover ("list" :: options)
+            Expect.equal listing.ExitCode 0 "Recovery list works without service configuration"
+            Expect.isEmpty listing.StandardError "An admitted JSON listing uses stdout"
+            use listed = Text.Json.JsonDocument.Parse listing.StandardOutput
 
-                Expect.equal
-                    result.ExitCode
-                    3
-                    "Admitted recovery reaches the isolated configuration boundary"
+            Expect.equal
+                (listed.RootElement.GetProperty("status").GetString())
+                "NOT_CHECKED"
+                "Listing is local"
 
-                Expect.isEmpty result.StandardError "An admitted JSON recovery uses stdout"
-                use reply = Text.Json.JsonDocument.Parse result.StandardOutput
+            Expect.equal
+                (listed.RootElement.GetProperty("recovery").GetArrayLength())
+                0
+                "Isolated state has no attempts"
 
-                Expect.equal
-                    (reply.RootElement.GetProperty("delivery").GetString())
-                    "NOT_SENT"
-                    "No service configured"
+            let checkResult =
+                recover ([ "check"; "70000000-0000-4000-8000-000000000001" ] @ options)
 
-                Expect.equal
-                    (reply.RootElement
-                        .GetProperty("result")
-                        .GetProperty("localFailure")
-                        .GetProperty("code")
-                        .GetString())
-                    "CONFIGURATION_INVALID"
-                    "The valid recovery grammar reaches missing service configuration"
+            Expect.equal checkResult.ExitCode 3 "Recovery check requires service configuration"
+            Expect.isEmpty checkResult.StandardError "An admitted JSON recovery check uses stdout"
+            use reply = Text.Json.JsonDocument.Parse checkResult.StandardOutput
+
+            Expect.equal
+                (reply.RootElement.GetProperty("delivery").GetString())
+                "NOT_SENT"
+                "No service configured"
+
+            Expect.equal
+                (reply.RootElement
+                    .GetProperty("result")
+                    .GetProperty("localFailure")
+                    .GetProperty("code")
+                    .GetString())
+                "CONFIGURATION_INVALID"
+                "The valid recovery grammar reaches missing service configuration"
         finally
             directory.Delete true)
 

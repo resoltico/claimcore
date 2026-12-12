@@ -108,6 +108,7 @@ module CliSchemas =
             "damaged"
             (fun listing -> int64 listing.Damaged)
             (Codec.integer 0L (int64 System.Int32.MaxValue))
+        |> Codec.fixedField "status" "NOT_CHECKED"
         |> Codec.build
         |> Codec.named "RecoveryList"
 

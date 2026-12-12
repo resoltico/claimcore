@@ -266,26 +266,35 @@ it("dispatches independent reads immediately and cancels an obsolete fetch", asy
   third.abort();
   await Promise.all([summary, views]);
 });
-it("reports a busy read once without an automatic retry", async () => {
-  const busy = new Response(
-    JSON.stringify({
-      hostFailure: {
-        code: "RATE_LIMITED",
-        phase: "NOT_STARTED",
+it("retries a busy read once at the five-second cap", async () => {
+  vi.useFakeTimers();
+  const busy = () =>
+    new Response(
+      JSON.stringify({
+        hostFailure: {
+          code: "RATE_LIMITED",
+          phase: "NOT_STARTED",
+        },
+      }),
+      {
+        status: 429,
+        headers: {
+          "content-type": "application/json",
+          "Retry-After": "10",
+        },
       },
-    }),
-    {
-      status: 429,
-      headers: {
-        "content-type": "application/json",
-        "Retry-After": "1",
-      },
-    },
+    );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(busy()).mockResolvedValueOnce(busy()),
   );
-  vi.stubGlobal("fetch", vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(busy));
-  const result = await requestEndpoint("case.list", "csrf", {
+  const pending = requestEndpoint("case.list", "csrf", {
     limit: 50,
   });
+  await vi.advanceTimersByTimeAsync(4999);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  const result = await pending;
   expect(result).toMatchObject({
     kind: "hostFailure",
     status: 429,
@@ -293,7 +302,7 @@ it("reports a busy read once without an automatic retry", async () => {
       code: "RATE_LIMITED",
     },
   });
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 it("retains the independent response deadline for an unresponsive fetch", async () => {
   vi.useFakeTimers();

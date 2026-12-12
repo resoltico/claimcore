@@ -36,6 +36,7 @@ let tests =
             testCase
                 "malformed business strings reach typed server rejection unchanged"
                 malformedBusinessInput
+            testCase "CLI retries a pre-dispatch rate limit once" retryRateLimit
             testCase
                 "HTTP bodies near the byte cap cannot create oversized reply frames"
                 frameResponseBounds

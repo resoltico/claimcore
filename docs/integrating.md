@@ -524,9 +524,18 @@ Session termination has no ledger entry or `operation.get` result.
 
 Before sending a mutation, retain enough identity to confirm it after interruption. The built-in
 clients maintain a local recovery journal without storing the request body or entered personal facts.
-Recovery records belong to a specific service, installation and account. The CLI journal uses format 4
+Recovery records belong to a specific service, installation and account. The CLI journal uses format 5
 and stores the task token with operation/attempt identity and ownership scope. Journal admission
 requires the supported format; incompatible records are refused without conversion.
+
+The clients settle attempts they created after a delivered definite refusal or a host failure in
+phase `NOT_STARTED`. The CLI keeps a caller-supplied operation ID recoverable for an explicit resend
+after a definite refusal. If both sends are rate-limited before execution, the CLI clears that attempt
+and reports that the request was not sent.
+
+`claimcore recovery list` reads the local user's private journal offline, including attempts under
+other local profiles, and marks the listing `NOT_CHECKED`. Checking an attempt still requires the
+matching service, installation and authenticated account.
 
 Use a local filesystem that honours file and directory flushes for the CLI journal. The CLI flushes
 the record before publishing it and syncs the containing directory before dispatch. On macOS, the

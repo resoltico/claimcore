@@ -16,7 +16,7 @@ let private record (attempt: string) : RecoveryIdentity =
         AttemptId = Guid.Parse attempt
         OperationId = Guid.Parse "10000000-0000-7000-8000-000000000003"
         Task = "case.open"
-        Refused = false
+
     }
 
 [<Tests>]
@@ -40,7 +40,7 @@ let everyMutation =
                 Expect.isOk (RecoveryJournal.save root.FullName identity) (TaskId.token kind)
 
                 let read =
-                    RecoveryJournal.list root.FullName identity.Scope
+                    RecoveryJournal.list root.FullName (Some identity.Scope)
                     |> Result.defaultWith (fun () -> failtest "Journal read failed")
 
                 Expect.contains
@@ -106,12 +106,12 @@ let tests =
                                         "attemptId"
                                         "operationId"
                                         "task"
-                                        "refused"
+
                                     ])
                                 "Exact identity-only grammar"
 
                         Expect.equal
-                            (RecoveryJournal.list directory first.Scope)
+                            (RecoveryJournal.list directory (Some first.Scope))
                             (Ok
                                 {
                                     Records = [ first; second ]
@@ -124,25 +124,27 @@ let tests =
                             "Clear only the owned attempt"
 
                         Expect.equal
-                            (RecoveryJournal.list directory first.Scope)
+                            (RecoveryJournal.list directory (Some first.Scope))
                             (Ok { Records = [ second ]; Damaged = 0 })
                             "The other attempt survives"
 
                         Expect.equal
                             (RecoveryJournal.list
                                 directory
-                                { first.Scope with
-                                    ActorId = Guid.NewGuid()
-                                })
+                                (Some
+                                    { first.Scope with
+                                        ActorId = Guid.NewGuid()
+                                    }))
                             (Ok { Records = []; Damaged = 0 })
                             "Another actor cannot list these records"
 
                         Expect.equal
                             (RecoveryJournal.list
                                 directory
-                                { first.Scope with
-                                    InstallationId = Guid.NewGuid()
-                                })
+                                (Some
+                                    { first.Scope with
+                                        InstallationId = Guid.NewGuid()
+                                    }))
                             (Ok { Records = []; Damaged = 0 })
                             "Another installation cannot list these records"
                     finally
@@ -203,45 +205,37 @@ let tests =
         ]
 
 [<Tests>]
-let refusalKnowledge =
-    testCase "a delivered refusal remains recoverable until final confirmation" (fun () ->
-        let root = Directory.CreateTempSubdirectory "claimcore-refused-journal-"
+let localListing =
+    testCase "local recovery listing reads owned attempts without a remote scope" (fun () ->
+        let root = Directory.CreateTempSubdirectory "claimcore-offline-journal-"
 
         try
-            let identity = record "10000000-0000-7000-8000-000000000004"
-            Expect.isOk (RecoveryJournal.save root.FullName identity) "Publish before send"
-            Expect.isOk (RecoveryJournal.markRefused root.FullName identity) "Retain known refusal"
+            let first = record "10000000-0000-7000-8000-000000000004"
+
+            let second =
+                { record "10000000-0000-7000-8000-000000000005" with
+                    ActorId = Guid.NewGuid()
+                }
+
+            Expect.isOk (RecoveryJournal.save root.FullName first) "Publish the first attempt"
+
+            Expect.isOk
+                (RecoveryJournal.save root.FullName second)
+                "Publish another actor's attempt"
 
             Expect.equal
-                (RecoveryJournal.list root.FullName identity.Scope)
+                (RecoveryJournal.list root.FullName None)
                 (Ok
                     {
-                        Records = [ { identity with Refused = true } ]
+                        Records = [ first; second ]
                         Damaged = 0
                     })
-                "Refused attempts remain, labelled"
-
-            Expect.isOk
-                (RecoveryJournal.save root.FullName identity)
-                "Another actual send makes its delivery unconfirmed again"
+                "The local user can list the private attempts while offline"
 
             Expect.equal
-                (RecoveryJournal.list root.FullName identity.Scope)
-                (Ok { Records = [ identity ]; Damaged = 0 })
-                "Do not carry old refusal knowledge over a new send"
-
-            Expect.isOk
-                (RecoveryJournal.markRefused root.FullName identity)
-                "Refusal is known again"
-
-            Expect.isOk
-                (RecoveryJournal.remove root.FullName identity)
-                "Final confirmation clears only its immutable identity regardless of status"
-
-            Expect.equal
-                (RecoveryJournal.list root.FullName identity.Scope)
-                (Ok { Records = []; Damaged = 0 })
-                "Final cleanup"
+                (RecoveryJournal.find root.FullName first.Scope second.AttemptId)
+                (Ok None)
+                "Remote checks still require the authenticated attempt scope"
         finally
             root.Delete true)
 
@@ -299,7 +293,7 @@ let processTermination =
                 let expected = record "10000000-0000-7000-8000-000000000004"
 
                 Expect.equal
-                    (RecoveryJournal.list directory expected.Scope)
+                    (RecoveryJournal.list directory (Some expected.Scope))
                     (Ok { Records = [ expected ]; Damaged = 0 })
                     "The replacement process reads complete identity after abrupt termination"
 
@@ -333,7 +327,7 @@ let strictFamilies =
                             "Current format publishes"
 
                         let path = Directory.GetFiles directory |> Array.exactlyOne
-                        let old = File.ReadAllText(path).Replace("\"format\":4", "\"format\":3")
+                        let old = File.ReadAllText(path).Replace("\"format\":5", "\"format\":4")
                         File.WriteAllText(path, old)
 
                         let healthy =
@@ -346,7 +340,7 @@ let strictFamilies =
                             "A healthy attempt still publishes"
 
                         Expect.equal
-                            (RecoveryJournal.list directory identity.Scope)
+                            (RecoveryJournal.list directory (Some identity.Scope))
                             (Ok { Records = [ healthy ]; Damaged = 1 })
                             "Report the old record while still returning the healthy one"
 

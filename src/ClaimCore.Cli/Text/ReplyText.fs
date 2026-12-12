@@ -122,6 +122,11 @@ module internal ReplyText =
                     rendering
                     (CliMessages.key CliMessage.CodeLabel)
                     (Vocabulary.token HostFailureCode.vocabulary failure.Code)
+                if
+                    failure.Code = HostFailureCode.RateLimited
+                    && failure.Phase = Some ExecutionPhase.NotStarted
+                then
+                    MessageCatalogs.renderCli rendering.Language CliMessage.RateLimitedNotSent
             ]
         | FrameResult.LocalFailure(CliFailure.ConfigurationIssue(setting, issue)) ->
             let setting = InputDiagnostics.settingName setting

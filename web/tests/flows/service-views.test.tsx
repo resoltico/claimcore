@@ -30,7 +30,7 @@ import { CaseDetail } from "../../src/features/case/CaseDetail";
 import { CaseList } from "../../src/features/work/CaseList";
 import { Dashboard } from "../../src/shell/Dashboard";
 import { wireReply } from "../support/reply.fixtures";
-import { definition, operationId } from "../support/service-ui.fixtures";
+import { busyBeforeDispatch, definition, operationId } from "../support/service-ui.fixtures";
 const current: CurrentCase = withRecommendation(
   caseDocumentInput(
     {
@@ -293,22 +293,9 @@ it("uses an exact operation lookup result and clears absent lookup presentation"
   expect(screen.getByText(operationId, { selector: ".identifier-value" })).toBeVisible();
 });
 it("reports a failed list as a request-local error without manufacturing rows", async () => {
-  vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-    new Response(
-      JSON.stringify({
-        hostFailure: {
-          code: "RATE_LIMITED",
-          phase: "NOT_STARTED",
-        },
-      }),
-      {
-        status: 429,
-        headers: {
-          "content-type": "application/json",
-        },
-      },
-    ),
-  );
+  vi.mocked(globalThis.fetch)
+    .mockResolvedValueOnce(busyBeforeDispatch())
+    .mockResolvedValueOnce(busyBeforeDispatch());
   render(<CaseList onSelect={vi.fn()} />);
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "ClaimCore is busy. Try again in a moment.",

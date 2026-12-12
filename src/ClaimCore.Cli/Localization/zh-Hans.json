@@ -239,8 +239,9 @@
     "source": "fe17412aedcf"
   },
   "cli.text.recoveryAttempt": {
-    "text": "尝试 {attemptId}：{subject} {act}；操作 {operationId}。",
-    "source": "a77f720ac98e"
+    "text": "尝试 {attemptId}：{subject} {act}；操作 {operationId}。 尚未核查。",
+    "source": "18ecabcfb595",
+    "machineMade": true
   },
   "cli.text.recoveryEmpty": {
     "text": "此账户和安装实例没有未确认的更改。",
@@ -419,10 +420,6 @@
     "text": "shell 需要交互式终端和交互式登录。管道请求请使用 batch。",
     "source": "0444cb8fe219"
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "已拒绝，等待最终确认 — 尝试 {attemptId}：{subject} {act}；操作 {operationId}。",
-    "source": "a1976e98bad0"
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} 必须介于 {minimum} 和 {maximum} 之间；收到的值为 {value}。",
     "source": "8826c22553e7"
@@ -556,6 +553,16 @@
   "cli.usage.fileChanged": {
     "text": "文件在读取期间被修改。",
     "source": "4f9060d947df",
+    "machineMade": true
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "身份提供程序不可用。",
+    "source": "00672e8d943a",
+    "machineMade": true
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "请求未发送。",
+    "source": "034dd9b05cab",
     "machineMade": true
   }
 }

@@ -8,22 +8,26 @@ import type * as Scheduler from "../src/recovery/recoveryLookup";
 test("ready recovery work passes another identity's backoff and the next tab takes over @engine", async ({
   browser,
 }) => {
-  const scheduler = stripTypeScriptTypes(
-    readFileSync(new URL("../src/recovery/recoveryLookup.ts", import.meta.url), "utf8"),
-  );
+  const moduleSource = (path: string) =>
+    stripTypeScriptTypes(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const modules = new Map([
+    ["/recovery/scheduler.js", moduleSource("../src/recovery/recoveryLookup.ts")],
+    ["/utils/waitUntil", moduleSource("../src/utils/waitUntil.ts")],
+    [
+      "/api/service",
+      'export const service = {operationGet: async (id) => (await fetch("/lookup?id=" + id)).json()};',
+    ],
+  ]);
   const calls: string[] = [];
   const slowLookup = Promise.withResolvers<void>();
   const finishSlowLookup = Promise.withResolvers<void>();
   let slowCount = 0;
   const host = createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
-    if (url.pathname === "/recovery/scheduler.js" || url.pathname === "/api/service") {
+    const module = modules.get(url.pathname);
+    if (module !== undefined) {
       response.setHeader("content-type", "text/javascript");
-      response.end(
-        url.pathname === "/api/service"
-          ? 'export const service = {operationGet: async (id) => (await fetch("/lookup?id=" + id)).json()};'
-          : scheduler,
-      );
+      response.end(module);
       return;
     }
     if (url.pathname === "/lookup") {

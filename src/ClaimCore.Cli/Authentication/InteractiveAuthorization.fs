@@ -116,7 +116,12 @@ module InteractiveAuthorization =
                 }
 
             do! browser.Complete(Result.isOk result)
-            return result
+
+            return
+                if Result.isError result && transport.MetadataUnavailable then
+                    Error AccessFailure.OidcMetadataUnavailable
+                else
+                    result
         }
 
     let internal manualSignIn (errors: TextWriter) language address =

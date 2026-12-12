@@ -4,11 +4,14 @@
 
 ### Action required
 
+- Settle CLI recovery attempts before upgrading. The local journal moves to format 5 and refuses older records.
 - Install .NET 11 runtime patch 11.0.1 or later before upgrading framework-dependent installations.
 - Regenerate API clients for typed activity subjects, review notices, grant restrictions and `HUMAN_ACCOUNT_REQUIRED`.
 
 ### Changes
 
+- Recovery list reads the private local journal offline and marks the listing as unchecked.
+- Allow one active write and four queued writes per principal. Web and CLI retry once on a rate limit before execution.
 - Activity and stale-edit reviews name each recorded act and its disclosed subject. Erased and withheld subjects are omitted.
 - Case lists label the headline and attention as Overview. The CLI gives the next reminder its own column. Case details show Status and Payment progress.
 - Payment and correction reviews flag a currency mismatch, and payment sections explain when other currencies are excluded from coverage.
@@ -16,6 +19,7 @@
 
 ### Fixed
 
+- The CLI clears refused attempts with IDs it minted and reports an unavailable identity provider.
 - Case advice lists actions on the current case. Human-only work refusals identify the account restriction.
 
 ### Security

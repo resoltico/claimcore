@@ -1,3 +1,4 @@
+import { waitUntil } from "../utils/waitUntil";
 import { service } from "../api/service";
 import type { RecoveryRecord, RecoveryScope } from "../protocol/recoveryJournal";
 
@@ -29,23 +30,6 @@ const coordinationUnavailable = {
 /** The scoped coordination state already presents storage failures to the workspace. */
 export const lookupHasFeedback = (reply: RecoveryReply): boolean =>
   reply !== cancelled && reply !== coordinationUnavailable;
-
-const waitUntil = (next: number, signal: AbortSignal): Promise<void> =>
-  new Promise((resolve) => {
-    if (signal.aborted || next <= Date.now()) {
-      resolve();
-      return;
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", abort);
-      resolve();
-    }, next - Date.now());
-    function abort() {
-      clearTimeout(timer);
-      resolve();
-    }
-    signal.addEventListener("abort", abort, { once: true });
-  });
 
 const nextDelay = (reply: RecoveryReply, failures: number, now: number): number => {
   const delay = Math.min(30_000, 1000 * 2 ** Math.min(failures, 5));

@@ -267,8 +267,9 @@
     "source": "fe17412aedcf"
   },
   "cli.text.recoveryAttempt": {
-    "text": "Mēģinājums {attemptId}: {subject} {act}; darbība {operationId}.",
-    "source": "a77f720ac98e"
+    "text": "Mēģinājums {attemptId}: {subject} {act}; darbība {operationId}. Nav pārbaudīts.",
+    "source": "18ecabcfb595",
+    "machineMade": true
   },
   "cli.text.recoveryEmpty": {
     "text": "Šim kontam un instalācijai nav neapstiprinātu izmaiņu.",
@@ -448,10 +449,6 @@
     "text": "shell nepieciešams interaktīvs terminālis un interaktīva pierakstīšanās. Caurulētiem pieprasījumiem izmantojiet batch.",
     "source": "0444cb8fe219"
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "Atteikts, gaida galīgo apstiprinājumu — mēģinājums {attemptId}: {subject} {act}; operācija {operationId}.",
-    "source": "a1976e98bad0"
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} jābūt no {minimum} līdz {maximum}; saņemts {value}.",
     "source": "8826c22553e7"
@@ -559,6 +556,16 @@
   "cli.usage.fileChanged": {
     "text": "Fails lasīšanas laikā tika mainīts.",
     "source": "4f9060d947df",
+    "machineMade": true
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "Identitātes nodrošinātājs nav sasniedzams.",
+    "source": "00672e8d943a",
+    "machineMade": true
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "Pieprasījums netika nosūtīts.",
+    "source": "034dd9b05cab",
     "machineMade": true
   }
 }

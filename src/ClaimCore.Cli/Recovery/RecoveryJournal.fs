@@ -27,7 +27,6 @@ type internal RecoveryIdentity =
         AttemptId: Guid
         OperationId: Guid
         Task: string
-        Refused: bool
     }
 
     member this.Scope: RecoveryScope =
@@ -66,7 +65,7 @@ module private RecoveryFileSync =
         finally
             close descriptor |> ignore
 
-/// Private identity and delivery knowledge. Each attempt publishes independently; unresolved files never expire.
+/// Private attempt identities. Each attempt publishes independently and unresolved files never expire.
 module internal RecoveryJournal =
     let private directoryMode =
         UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
@@ -75,7 +74,7 @@ module internal RecoveryJournal =
     let private maximumBytes = 4096
 
     let identityCodec =
-        (Codec.record (fun origin installation actor attempt operation task refused () ->
+        (Codec.record (fun origin installation actor attempt operation task () ->
             {
                 ServiceOrigin = origin
                 InstallationId = installation
@@ -83,7 +82,6 @@ module internal RecoveryJournal =
                 AttemptId = attempt
                 OperationId = operation
                 Task = task
-                Refused = refused
             })
         : Fields<RecoveryIdentity, _>)
         |> Codec.field "serviceOrigin" _.ServiceOrigin (Codec.boundedText 1 2048)
@@ -92,11 +90,10 @@ module internal RecoveryJournal =
         |> Codec.field "attemptId" _.AttemptId Codec.uuid
         |> Codec.field "operationId" _.OperationId Codec.uuid
         |> Codec.field "task" _.Task (Codec.boundedText 1 40)
-        |> Codec.field "refused" _.Refused Codec.boolean
         |> Codec.field
             "format"
             (fun _ -> ())
-            (Codec.integer 4L 4L |> Codec.map (fun _ -> ()) (fun () -> 4L))
+            (Codec.integer 5L 5L |> Codec.map (fun _ -> ()) (fun () -> 5L))
         |> Codec.build
 
 
@@ -220,15 +217,6 @@ module internal RecoveryJournal =
                     with :? IOException when File.Exists destination ->
                         match readRecord destination with
                         | Ok current when current = record -> published <- true
-                        | Ok current when
-                            { current with
-                                Refused = record.Refused
-                            }
-                                =
-                                record
-                            ->
-                            File.Move(temporary, destination, true)
-                            published <- true
                         | _ -> ()
 
                     if published then
@@ -248,10 +236,6 @@ module internal RecoveryJournal =
                 with _ ->
                     ()
 
-    /// Delivery knowledge changes only the owned attempt's status, never its identity.
-    let markRefused directory record =
-        save directory { record with Refused = true }
-
     let remove directory record =
         try
             if not (privateDirectory directory) then
@@ -261,16 +245,9 @@ module internal RecoveryJournal =
 
                 if not (File.Exists target) then
                     Ok()
-                elif
-                    readRecord target
-                    |> Result.map (fun current ->
-                        { current with
-                            Refused = record.Refused
-                        })
-                        =
-                        Ok record
-                then
+                elif readRecord target = Ok record then
                     File.Delete target
+                    RecoveryFileSync.directory directory
                     Ok()
                 else
                     Error()
@@ -283,7 +260,7 @@ module internal RecoveryJournal =
     let private readOwned directory scope file =
         readRecord file
         |> Result.bind (fun record ->
-            if record.Scope = scope && path directory record = file then
+            if (scope |> Option.forall ((=) record.Scope)) && path directory record = file then
                 Ok record
             else
                 Error())
@@ -297,7 +274,7 @@ module internal RecoveryJournal =
             elif not (privateDirectory directory) then
                 Error()
             else
-                readOwned directory scope target |> Result.map Some
+                readOwned directory (Some scope) target |> Result.map Some
         with
         | :? IOException
         | :? UnauthorizedAccessException
@@ -313,7 +290,10 @@ module internal RecoveryJournal =
             elif not (privateDirectory directory) then
                 Error()
             else
-                Directory.EnumerateFiles(directory, prefix scope + "*.json")
+                Directory.EnumerateFiles(
+                    directory,
+                    (scope |> Option.map prefix |> Option.defaultValue "") + "*.json"
+                )
                 |> Seq.fold
                     (fun listing file ->
                         let record =

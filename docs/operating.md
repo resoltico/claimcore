@@ -885,9 +885,11 @@ response completion. Unauthenticated API requests do not read a body. The 64 KiB
 concurrent retained JSON payloads to 16 MiB. Uploads have separate transfer budgets.
 
 One principal can run two reads and queue another eight reads in arrival order. The process read
-queue also admits requests in arrival order. A read can wait up to five seconds across both
-queues. One principal can have one active write. Cancellation removes queued requests, and
-completed requests release their principal partitions. Caller-supplied IDs and headers cannot
+queue holds up to 256 requests in arrival order. A read can wait up to five seconds across both
+queues. One principal can have one active write and four queued writes in arrival order. The
+principal write queue waits at most two seconds. The process write queue defaults to eight.
+Cancellation removes queued requests, and completed requests release their principal partitions.
+Caller-supplied IDs and headers cannot
 select a different principal.
 
 Cookie, bearer and interactive authentication each have two active slots. Each has a queue sized
@@ -901,8 +903,9 @@ Sign-in starts with a burst of 60 requests and refills one request per second. S
 requests replenished per minute. A refused browser sign-in returns a recovery page with status 429
 and `Retry-After`. Apply per-address limits at the edge, where the original address is available.
 
-The browser dispatches directly and cancels obsolete reads. A 429 produces a busy notice; reads are not
-automatically retried. `Retry-After: 1` is a hint, not a larger admission allowance.
+The Web workspace and CLI retry work requests once on `RATE_LIMITED` with phase `NOT_STARTED`.
+They wait for `Retry-After` up to five seconds. The host normally sends `Retry-After: 1`.
+If the retry is refused before execution, the CLI reports that the request was not sent and exits 3.
 
 Set CLAIMCORE_WEB_CORE_PERMITS and CLAIMCORE_WEB_CORE_QUEUE within the bounds declared by
 [AdmissionPolicy](../src/ClaimCore.Server/Admission.fs). The private runtime connection string must

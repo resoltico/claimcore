@@ -68,6 +68,7 @@ type Invocation =
             AttemptId: Guid
             Representation: Representation
             Provisional: bool
+            MintedIdentity: bool
             ReportIdentity: bool
             InstallationId: Guid option
             Typed: IEndpointInput
@@ -186,6 +187,7 @@ module Frames =
                         AttemptId = Guid.NewGuid()
                         Representation = Representation.Data
                         Provisional = false
+                        MintedIdentity = false
                         ReportIdentity = false
                         InstallationId = None
                         Typed = typed
@@ -290,6 +292,7 @@ module Frames =
                                     AttemptId = Guid.NewGuid()
                                     Representation = Representation.Data
                                     Provisional = missingIdentity
+                                    MintedIdentity = missingIdentity
                                     ReportIdentity = missingIdentity
                                     InstallationId = None
                                     Typed = typed
@@ -339,7 +342,11 @@ module Frames =
 
     let freeze (invocation: Invocation) = { invocation with Provisional = false }
 
-    let provisional (invocation: Invocation) = { invocation with Provisional = true }
+    let provisional (invocation: Invocation) =
+        { invocation with
+            Provisional = true
+            MintedIdentity = true
+        }
 
     /// Refresh only an automatically allocated ID that has never reached transport or the journal.
     let refreshProvisional (clock: TimeProvider) allocate (invocation: Invocation) =
@@ -383,6 +390,7 @@ module Frames =
 
     let reportsIdentity (invocation: Invocation) = invocation.ReportIdentity
     let isProvisional (invocation: Invocation) = invocation.Provisional
+    let mintedIdentity (invocation: Invocation) = invocation.MintedIdentity
 
     let encodeInvocation invocation =
         let bytes =

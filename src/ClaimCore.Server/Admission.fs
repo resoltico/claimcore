@@ -26,6 +26,8 @@ module internal AdmissionPolicy =
     let attachmentTransferDeadline = TimeSpan.FromSeconds 180.
 
     let maximumQueuedWriters = 8
+    let principalWriteQueue = 4
+    let principalWriteQueueWait = TimeSpan.FromSeconds 2.
 
     let maximumPartitions = ingress
     // The witness observes its own pool. This count covers primary work only.
@@ -283,7 +285,11 @@ type internal PrincipalAdmission(permits, queuedWriters) =
                     match Map.tryFind key partitions with
                     | Some value -> Some value
                     | None when partitions.Count < AdmissionPolicy.maximumPartitions ->
-                        let queued = if snd key = RequestWorkload.Read then 8 else 0
+                        let queued =
+                            if snd key = RequestWorkload.Read then
+                                8
+                            else
+                                AdmissionPolicy.principalWriteQueue
 
                         let value =
                             {
@@ -333,6 +339,8 @@ type internal PrincipalAdmission(permits, queuedWriters) =
 
                 if kind = RequestWorkload.Read then
                     waiting.CancelAfter(TimeSpan.FromSeconds 5.0)
+                else
+                    waiting.CancelAfter AdmissionPolicy.principalWriteQueueWait
 
                 try
                     let! principalLease = partition.Limiter.AcquireAsync(1, waiting.Token)
@@ -343,7 +351,10 @@ type internal PrincipalAdmission(permits, queuedWriters) =
                         return None
                     else
                         try
-                            let! lease = (workload kind).AcquireAsync(1, waiting.Token)
+                            let globalToken =
+                                if kind = RequestWorkload.Read then waiting.Token else token
+
+                            let! lease = (workload kind).AcquireAsync(1, globalToken)
 
                             if lease.IsAcquired then
                                 let observation = AdmissionLease.observeWork gate

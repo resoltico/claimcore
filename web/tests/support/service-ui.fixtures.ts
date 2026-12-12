@@ -13,3 +13,9 @@ export const context = actorContextInput({
   views: ["CASES", "PEOPLE", "OPERATIONS"],
   offers: [{ kind: "case.open", editable: ["field:policyNumber"] }],
 });
+
+export const busyBeforeDispatch = () =>
+  Response.json(
+    { hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } },
+    { status: 429, headers: { "Retry-After": "0" } },
+  );

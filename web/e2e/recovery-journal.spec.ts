@@ -546,7 +546,7 @@ for (const failure of ["renewal", "terminal clear"] as const) {
   });
 }
 
-test("a first explicit non-start keeps the draft and leaves no unconfirmed record @engine", async ({
+test("two pre-start refusals keep the draft and leave no unconfirmed record @engine", async ({
   page,
 }) => {
   await openAuthenticated(page);
@@ -562,6 +562,7 @@ test("a first explicit non-start keeps the draft and leaves no unconfirmed recor
     expect(saved[0]).toMatchObject({ operationId, format: 3 });
     await route.fulfill({
       status: 429,
+      headers: { "Retry-After": "0" },
       json: { hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } },
     });
   });
@@ -570,7 +571,7 @@ test("a first explicit non-start keeps the draft and leaves no unconfirmed recor
     page.getByText("ClaimCore is busy. Try again in a moment.", { exact: true }),
   ).toBeVisible();
   await expect(page.locator('[data-field-name="incidentDescription"]')).toHaveValue(reference);
-  expect(intercepted).toBe(1);
+  expect(intercepted).toBe(2);
   expect(await recoveryRecords(page)).toEqual([]);
   await expect(page.getByRole("button", { name: "Send again", exact: true })).toHaveCount(0);
 });

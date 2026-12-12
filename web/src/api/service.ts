@@ -1,3 +1,4 @@
+import { waitUntil } from "../utils/waitUntil";
 import { captureBusinessDateObserver, type BusinessDateScope } from "./businessDateObservation";
 import type { PreparedRequest } from "../protocol/preparedRequest";
 import { sendHttp } from "./transport";
@@ -108,7 +109,6 @@ const result = async <K extends EndpointId, R extends Representation>(
   signal: AbortSignal,
   input: RequestByEndpoint[K] | undefined,
   representation: R,
-  admit?: (reply: ApiResult<ServiceResponse<K, R>>) => void,
 ): Promise<ApiResult<ServiceResponse<K, R>>> => {
   const value = await readJson(response, signal);
   const { requiresRepresentation } = endpoints.find((endpoint) => endpoint.id === id)!;
@@ -128,7 +128,6 @@ const result = async <K extends EndpointId, R extends Representation>(
       value: value as ServiceResponse<K, R>,
       status: response.status,
     } as const;
-    admit?.(reply);
     return reply;
   }
   if (isHostFailure(value, response.status)) {
@@ -139,11 +138,26 @@ const result = async <K extends EndpointId, R extends Representation>(
       status: response.status,
       ...(retryAfterMs === null ? {} : { retryAfterMs }),
     } as const;
-    admit?.(reply);
     return reply;
   }
   return { kind: "deliveryFailure", notice: { kind: "invalidHttp", status: response.status } };
 };
+const retryRateLimited = async <T>(
+  request: () => Promise<{ response: Response; reply: ApiResult<T> }>,
+  signal: AbortSignal,
+) => {
+  const first = await request();
+  if (
+    first.reply.kind !== "hostFailure" ||
+    first.reply.failure.code !== "RATE_LIMITED" ||
+    first.reply.failure.phase !== "NOT_STARTED"
+  ) {
+    return first;
+  }
+  await waitUntil(Date.now() + Math.min(first.reply.retryAfterMs ?? 1000, 5000), signal);
+  return signal.aborted ? first : request();
+};
+
 const reportOwnedSessionLoss = (
   response: Response,
   signal: AbortSignal,
@@ -243,14 +257,17 @@ function send<K extends EndpointId>(
       return { kind: "deliveryFailure", notice: localNotice("cancelled"), dispatched: false };
     }
     try {
-      const response = await sendHttp(
-        endpoint,
-        headers,
-        body,
-        deliveredSignal,
-        preparationId !== undefined,
-      );
-      const reply = await result(id, response, deliveredSignal, input, representation);
+      const { response, reply } = await retryRateLimited(async () => {
+        const attempted = await sendHttp(
+          endpoint,
+          headers,
+          body,
+          deliveredSignal,
+          preparationId !== undefined,
+        );
+        const decoded = await result(id, attempted, deliveredSignal, input, representation);
+        return { response: attempted, reply: decoded };
+      }, deliveredSignal);
       reportOwnedSessionLoss(response, deliveredSignal, reply, credential, preparationId);
       if (!signal.aborted && !deliveredSignal.aborted && reply.kind === "outcome") {
         observeDate(reply.value);
@@ -357,41 +374,29 @@ const uploadAttachment = (
       );
       const observeDate = captureBusinessDateObserver("RESOURCE", credential);
       try {
-        const response = await sendHttp(
-          { path: attachmentTransport.uploadPath, method: attachmentTransport.method },
-          {
-            Accept: "application/json",
-            "ClaimCore-Contract": consumerContractIdentity,
-            "ClaimCore-Installation": installationId,
-            "X-ClaimCore-Antiforgery": credential,
-            [representationHeader]: "HUMAN",
-          },
-          form,
-          signal,
-          firstWrite,
-        );
-        const reply = await result(
-          prepared.endpoint,
-          response,
-          signal,
-          prepared.input,
-          "HUMAN",
-          (value) => {
-            if (
-              value.kind !== "outcome" ||
-              response.headers.get("ClaimCore-Installation") === installationId
-            ) {
-              admit(value);
-            }
-          },
-        );
-        reportOwnedSessionLoss(
-          response,
-          signal,
-          reply,
-          credential,
-          firstWrite ? prepared.input.operationId : undefined,
-        );
+        const { response, reply } = await retryRateLimited(async () => {
+          const attempted = await sendHttp(
+            { path: attachmentTransport.uploadPath, method: attachmentTransport.method },
+            {
+              Accept: "application/json",
+              "ClaimCore-Contract": consumerContractIdentity,
+              "ClaimCore-Installation": installationId,
+              "X-ClaimCore-Antiforgery": credential,
+              [representationHeader]: "HUMAN",
+            },
+            form,
+            signal,
+            firstWrite,
+          );
+          const decoded = await result(
+            prepared.endpoint,
+            attempted,
+            signal,
+            prepared.input,
+            "HUMAN",
+          );
+          return { response: attempted, reply: decoded };
+        }, signal);
         if (
           reply.kind === "outcome" &&
           response.headers.get("ClaimCore-Installation") !== installationId
@@ -401,6 +406,14 @@ const uploadAttachment = (
             notice: { kind: "invalidHttp", status: response.status },
           };
         }
+        admit(reply);
+        reportOwnedSessionLoss(
+          response,
+          signal,
+          reply,
+          credential,
+          firstWrite ? prepared.input.operationId : undefined,
+        );
         if (!signal.aborted && reply.kind === "outcome") {
           observeDate(reply.value);
         }

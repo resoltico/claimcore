@@ -1,3 +1,4 @@
+import { busyBeforeDispatch } from "../../support/service-ui.fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { useCallback, useEffect } from "react";
 import { act, waitFor } from "@testing-library/react";
@@ -153,12 +154,8 @@ it("publishes failure feedback for a new identity instead of retaining old pages
   const fetch = vi
     .fn<typeof globalThis.fetch>()
     .mockResolvedValueOnce(response(reply("owner-a")))
-    .mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } }),
-        { status: 429, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+    .mockResolvedValueOnce(busyBeforeDispatch())
+    .mockResolvedValueOnce(busyBeforeDispatch());
   vi.stubGlobal("fetch", fetch);
   const view = render(<Harness actorId="00000000-0000-4000-8000-000000000001" />);
   await screen.findByText("owner-a");

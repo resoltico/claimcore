@@ -289,6 +289,38 @@ let internal dispatchGuards () =
     with :? OperationCanceledException ->
         Expect.isFalse dispatched "Cancellation is checked before dispatch knowledge"
 
+let internal retryRateLimit () =
+    let bodies = ResizeArray<byte array>()
+
+    use handler =
+        new Handler(fun (request: HttpRequestMessage) ->
+            task {
+                let! bytes = (nonNull request.Content).ReadAsByteArrayAsync()
+                bodies.Add bytes
+
+                let reply = response 429 (HostFailureCodecs.encode HostFailureReason.RateLimited)
+
+                reply.Headers.RetryAfter <-
+                    System.Net.Http.Headers.RetryConditionHeaderValue TimeSpan.Zero
+
+                return reply
+            })
+
+    let reply = send handler (frame "operation.execute")
+    Expect.equal reply.ExitCode 3 "The final rate limit keeps the failure exit"
+    Expect.hasLength bodies 2 "One retry follows the rate limit before dispatch"
+    Expect.sequenceEqual bodies[0] bodies[1] "Both attempts send identical input bytes"
+
+    let lines =
+        ReplyText.resultLines (RenderingContext.forLanguage "en") None reply.Frame.Result
+
+    Expect.hasLength
+        (lines |> List.filter (fun line -> line.Contains "ClaimCore is busy"))
+        1
+        "One busy explanation"
+
+    Expect.contains lines "The request was not sent." "A rate-limited change never started"
+
 let internal malformedBusinessInput () =
     let original = frame "operation.execute"
     let input = Frames.inputBytes original |> Encoding.UTF8.GetString
