@@ -467,10 +467,7 @@ for (const language of ["de", "ar"] as const) {
   });
 }
 
-test("a busy read shows one notice and waits for explicit retry under CSP", async ({
-  page,
-  browserName,
-}) => {
+test("a busy read waits for Retry-After and retries under CSP", async ({ page, browserName }) => {
   // Chromium/WebKit report the injected HTTP error in console; Firefox does not.
   const expectedConsole =
     browserName === "firefox" ? [] : [/server responded with a status of 429/u];
@@ -511,7 +508,11 @@ test("a busy read shows one notice and waits for explicit retry under CSP", asyn
   await page.goto("/settings", {
     waitUntil: "commit",
   });
-  await expect(page.getByRole("alert")).toContainText("ClaimCore is busy. Try again in a moment.");
+  await expect.poll(() => dispatches).toBe(1);
+  await page.clock.runFor(250);
+  expect(dispatches).toBe(1);
+  await page.clock.runFor(1500);
+  await expect.poll(() => dispatches).toBe(2);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
     .getByRole("radio", {
@@ -520,15 +521,6 @@ test("a busy read shows one notice and waits for explicit retry under CSP", asyn
     })
     .check();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "blue");
-  await page.clock.runFor(1500);
-  expect(dispatches).toBe(1);
-  await page
-    .getByRole("button", {
-      name: "Try again",
-      exact: true,
-    })
-    .click();
-  await expect.poll(() => dispatches).toBe(2);
   await expect(page.getByRole("alert")).toHaveCount(0);
   await clean();
 });

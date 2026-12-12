@@ -249,21 +249,27 @@ const openRateLimitedQueue = async (page: Page, area: "case" | "reminder", title
   await expect(badge).toHaveText("1");
   await expect(refresh).toBeEnabled();
 
+  const refusedBodies: (Buffer | null)[] = [];
   await page.route(
     `**${path}`,
     async (route) => {
+      refusedBodies.push(route.request().postDataBuffer());
       await route.fulfill({
         status: 429,
+        headers: { "Retry-After": "0" },
         json: { hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } },
       });
     },
-    { times: 1 },
+    { times: 2 },
   );
   const limited = response();
   await refresh.focus();
   await page.keyboard.press("Enter");
   expect((await limited).status()).toBe(429);
   await expect(row).toHaveCount(0);
+  expect(refusedBodies).toHaveLength(2);
+  expect(refusedBodies[0]).not.toBeNull();
+  expect(refusedBodies[1]).toEqual(refusedBodies[0]);
   await expect(badge).toHaveText("");
   await expect(footer.locator("time")).toHaveCount(0);
   await expect(footer.getByRole("status")).toHaveText("Couldn’t refresh");

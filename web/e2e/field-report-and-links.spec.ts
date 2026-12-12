@@ -343,10 +343,11 @@ const verifyReportDisclosure = async (page: Page) => {
           },
         },
       });
-    } else if (attempts === 2) {
+    } else if (attempts === 2 || attempts === 3) {
       await hold;
       await route.fulfill({
         status: 429,
+        headers: { "Retry-After": "0" },
         json: { hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } },
       });
     } else {
