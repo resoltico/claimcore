@@ -240,8 +240,9 @@
     "source": "fe17412aedcf"
   },
   "cli.text.recoveryAttempt": {
-    "text": "시도 {attemptId}: {subject} {act}; 작업 {operationId}.",
-    "source": "a77f720ac98e"
+    "text": "시도 {attemptId}: {subject} {act}; 작업 {operationId}. 확인하지 않았습니다.",
+    "source": "18ecabcfb595",
+    "machineMade": true
   },
   "cli.text.recoveryEmpty": {
     "text": "이 계정과 설치에 미확인 변경이 없습니다.",
@@ -420,10 +421,6 @@
     "text": "shell에는 대화형 터미널과 대화형 로그인이 필요합니다. 파이프로 전달하는 요청에는 batch을 사용하세요.",
     "source": "0444cb8fe219"
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "거부됨, 최종 확인 대기 — 시도 {attemptId}: {subject} {act}; 작업 {operationId}.",
-    "source": "a1976e98bad0"
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} 값은 {minimum}에서 {maximum} 사이여야 합니다. 입력값: {value}.",
     "source": "8826c22553e7"
@@ -558,6 +555,16 @@
   "cli.usage.fileChanged": {
     "text": "읽는 동안 파일이 변경되었습니다.",
     "source": "4f9060d947df",
+    "machineMade": true
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "ID 공급자를 사용할 수 없습니다.",
+    "source": "00672e8d943a",
+    "machineMade": true
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "요청이 전송되지 않았습니다.",
+    "source": "034dd9b05cab",
     "machineMade": true
   }
 }

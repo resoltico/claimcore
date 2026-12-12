@@ -115,19 +115,34 @@ module RemoteServiceCall =
 
         content
 
-    let private sendBound
+    let private retryDelay (reply: CliReply) (response: HttpResponseMessage) =
+        match reply.Frame.Result with
+        | FrameResult.HostFailure failure when
+            failure.Code = HostFailureCode.RateLimited
+            && failure.Phase = Some ExecutionPhase.NotStarted
+            ->
+            let delay =
+                match Option.ofObj response.Headers.RetryAfter with
+                | Some header when header.Delta.HasValue -> header.Delta.Value
+                | Some header when header.Date.HasValue -> header.Date.Value - DateTimeOffset.UtcNow
+                | _ -> TimeSpan.FromSeconds 1.
+
+            Some(TimeSpan.FromTicks(Math.Clamp(delay.Ticks, 0L, TimeSpan.FromSeconds(5.).Ticks)))
+        | _ -> None
+
+    let private sendOnce
         (client: HttpClient)
         (access: Access)
         frame
         beforeSend
         (cancelled: CancellationToken)
+        (deadline: CancellationToken)
         =
         task {
             let service = access.Service
             let authorization = access.Authorization
             let endpoint = Frames.endpoint frame
             let upload = Frames.upload frame
-            use deadline = HttpRequestDeadline.link client cancelled
 
             let method, path =
                 match upload with
@@ -158,38 +173,56 @@ module RemoteServiceCall =
                 request.Content <- content
             | None -> ()
 
-            deadline.Token.ThrowIfCancellationRequested()
+            deadline.ThrowIfCancellationRequested()
             beforeSend ()
 
             try
                 use! response =
-                    client.SendAsync(
-                        request,
-                        HttpCompletionOption.ResponseHeadersRead,
-                        deadline.Token
-                    )
+                    client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline)
 
-                let! reply = readResponse frame response deadline.Token
+                let! reply = readResponse frame response deadline
 
                 match reply.Frame.Result with
                 | FrameResult.Reply _ when
                     upload.IsSome
                     && not (access.InstallationId |> Option.exists (fun id -> confirms id response))
                     ->
-                    return invalid frame
-                | _ -> return reply
+                    return invalid frame, None
+                | _ -> return reply, retryDelay reply response
             with
             | :? OperationCanceledException when cancelled.IsCancellationRequested ->
                 return
-                    CliReply.local ClientFailure.Cancelled
-                    |> CliReply.forAttempt frame DeliveryState.Uncertain
+                    (CliReply.local ClientFailure.Cancelled
+                     |> CliReply.forAttempt frame DeliveryState.Uncertain),
+                    None
             | :? HttpRequestException
             | :? OperationCanceledException
             | :? IO.IOException
             | :? InvalidOperationException ->
                 return
-                    CliReply.local ClientFailure.Unavailable
-                    |> CliReply.forAttempt frame DeliveryState.Uncertain
+                    (CliReply.local ClientFailure.Unavailable
+                     |> CliReply.forAttempt frame DeliveryState.Uncertain),
+                    None
+        }
+
+    let private sendBound client access frame beforeSend cancelled =
+        task {
+            use deadline = HttpRequestDeadline.link client cancelled
+
+            let send () =
+                sendOnce client access frame beforeSend cancelled deadline.Token
+
+            let! first, retry = send ()
+
+            match retry with
+            | None -> return first
+            | Some delay ->
+                try
+                    do! System.Threading.Tasks.Task.Delay(delay, deadline.Token)
+                    let! reply, _ = send ()
+                    return reply
+                with :? OperationCanceledException ->
+                    return first
         }
 
     let send (client: HttpClient) (access: Access) frame beforeSend (cancelled: CancellationToken) =

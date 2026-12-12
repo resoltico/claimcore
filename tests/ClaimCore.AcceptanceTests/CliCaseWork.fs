@@ -236,22 +236,19 @@ let qualify (fixture: PublishedFixture.Fixture) =
 
     let refusedOperation = id ()
 
+    let staleArguments =
+        [ "case"; "close"; "--outcome"; "other"; reference; "--expected-revision"; "2" ]
+
+    let minted = verb fixture environment staleArguments 2
+    let mintedOperation = minted.GetProperty("operationId").GetString() |> nonNull
+
+    Expect.equal
+        ((require "REJECTED" minted).GetProperty("code").GetString())
+        "REVISION_CONFLICT"
+        "The CLI-minted attempt reaches the same concurrency guard"
+
     let refused =
-        verb
-            fixture
-            environment
-            [
-                "case"
-                "close"
-                "--outcome"
-                "other"
-                reference
-                "--operation-id"
-                refusedOperation
-                "--expected-revision"
-                "2"
-            ]
-            2
+        verb fixture environment (staleArguments @ [ "--operation-id"; refusedOperation ]) 2
         |> require "REJECTED"
 
     Expect.equal
@@ -270,13 +267,21 @@ let qualify (fixture: PublishedFixture.Fixture) =
     Expect.equal listed.ExitCode 0 "Read recovery after a real stale-version refusal"
     use recovery = JsonDocument.Parse listed.StandardOutput
 
-    let refusedRecord =
+    let operations =
         recovery.RootElement.GetProperty("recovery").EnumerateArray()
-        |> Seq.find (fun entry -> entry.GetProperty("operationId").GetString() = refusedOperation)
+        |> Seq.map (fun entry -> entry.GetProperty("operationId").GetString() |> nonNull)
+        |> Seq.toList
 
-    Expect.isTrue
-        (refusedRecord.GetProperty("refused").GetBoolean())
-        "Delivered refusal is retained as knowledge, not final absence"
+    Expect.contains operations refusedOperation "The caller-supplied identity remains recoverable"
+
+    Expect.isFalse
+        (List.contains mintedOperation operations)
+        "A refused CLI-minted attempt settles immediately"
+
+    Expect.equal
+        (recovery.RootElement.GetProperty("status").GetString())
+        "NOT_CHECKED"
+        "Listing local records does not check them against the service"
 
     let recoveryText =
         ProcessRunner.dotnet
@@ -290,8 +295,8 @@ let qualify (fixture: PublishedFixture.Fixture) =
 
     Expect.stringContains
         (Encoding.UTF8.GetString recoveryText.StandardOutput)
-        "Refused, awaiting final confirmation"
-        "Do not present known refusal as an unknown delivery"
+        "Not checked."
+        "The local listing identifies unchecked records"
 
     Expect.equal (File.ReadAllText path) source "The caller's CRLF file is preserved"
     let initial = current ()

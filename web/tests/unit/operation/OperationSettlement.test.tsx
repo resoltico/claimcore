@@ -188,7 +188,10 @@ type ExecuteReply = (operationId: string) => Response;
 const humanReply = (operationId: string, outcome: unknown) =>
   Response.json({ representation: "HUMAN", operationId, outcome });
 const notStarted: ExecuteReply = () =>
-  Response.json({ hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } }, { status: 429 });
+  Response.json(
+    { hostFailure: { code: "RUNTIME_STOPPING", phase: "NOT_STARTED" } },
+    { status: 503 },
+  );
 const fixture = async (
   lost = false,
   holdJournal = false,
@@ -610,7 +613,7 @@ it("retains the record and original diagnostic when known-refusal cleanup fails"
   await waitFor(() => {
     expect(f.get().notice).toEqual({
       kind: "diagnostic",
-      diagnostic: { code: "RATE_LIMITED", phase: "NOT_STARTED" },
+      diagnostic: { code: "RUNTIME_STOPPING", phase: "NOT_STARTED" },
     });
   });
   expect(f.journal.remove).toHaveBeenCalledExactlyOnceWith(original);

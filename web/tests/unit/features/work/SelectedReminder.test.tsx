@@ -1,3 +1,4 @@
+import { busyBeforeDispatch } from "../../../support/service-ui.fixtures";
 import { operationAffordance } from "../../../support/affordances.fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { render, screen, waitFor, fireEvent } from "../../../support/presentation-test-support";
@@ -197,13 +198,8 @@ it("offers explicit retry for a busy exact read without dispatching an operation
   };
   const fetch = vi
     .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(
-      endpointResponse(
-        "reminder.get",
-        { hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } },
-        429,
-      ),
-    )
+    .mockResolvedValueOnce(busyBeforeDispatch())
+    .mockResolvedValueOnce(busyBeforeDispatch())
     .mockResolvedValueOnce(humanReadHttpReply("reminder.get", document));
   vi.stubGlobal("fetch", fetch);
   const target = { kind: "REFERENCE" as const, caseReference: "CC-8DST-MHVK-1G6A-X08R-89" };
@@ -219,10 +215,10 @@ it("offers explicit retry for a busy exact read without dispatching an operation
     />,
   );
   const retry = await screen.findByRole("button", { name: "Try again" });
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
   fireEvent.click(retry);
   await waitFor(() => {
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(3);
     expect(screen.queryByRole("alert")).toBeNull();
   });
   for (const [url, options] of fetch.mock.calls) {

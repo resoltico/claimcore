@@ -239,8 +239,9 @@
     "source": "fe17412aedcf"
   },
   "cli.text.recoveryAttempt": {
-    "text": "嘗試 {attemptId}：{subject} {act}；操作 {operationId}。",
-    "source": "a77f720ac98e"
+    "text": "嘗試 {attemptId}：{subject} {act}；操作 {operationId}。 尚未查驗。",
+    "source": "18ecabcfb595",
+    "machineMade": true
   },
   "cli.text.recoveryEmpty": {
     "text": "此帳戶和安裝實例沒有未確認的更改。",
@@ -421,10 +422,6 @@
     "text": "shell 需要互動式終端機與互動式登入。管線請求請使用 batch。",
     "source": "0444cb8fe219"
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "已拒絕，等待最終確認 — 嘗試 {attemptId}：{subject} {act}；操作 {operationId}。",
-    "source": "a1976e98bad0"
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} 必須介於 {minimum} 和 {maximum} 之間；收到的值為 {value}。",
     "source": "8826c22553e7"
@@ -559,6 +556,16 @@
   "cli.usage.fileChanged": {
     "text": "檔案在讀取期間被修改。",
     "source": "4f9060d947df",
+    "machineMade": true
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "身分識別提供者無法使用。",
+    "source": "00672e8d943a",
+    "machineMade": true
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "請求尚未送出。",
+    "source": "034dd9b05cab",
     "machineMade": true
   }
 }

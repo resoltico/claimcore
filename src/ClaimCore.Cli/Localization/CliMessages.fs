@@ -122,12 +122,8 @@ type CliMessage =
     | [<MessageKey("cli.text.editorCleanupUnavailable")>] EditorCleanupUnavailable
     | [<MessageKey("notice.recoveryCleanupUnavailable")>] RecoveryCleanupUnavailable
     | [<MessageKey("cli.text.recoveryEmpty")>] RecoveryEmpty
+    | [<MessageKey("cli.text.rateLimitedNotSent")>] RateLimitedNotSent
     | [<MessageKey("cli.text.recoveryAttempt")>] RecoveryAttempt of
-        attemptId: string *
-        subject: string *
-        act: string *
-        operationId: string
-    | [<MessageKey("cli.text.recoveryRefusedAttempt")>] RecoveryRefusedAttempt of
         attemptId: string *
         subject: string *
         act: string *
@@ -215,6 +211,7 @@ module CliMessages =
         | ClientFailure.Configuration -> "cli.failure.CONFIGURATION_INVALID"
         | ClientFailure.ConfigurationIssue _ -> "cli.configurationIssue"
         | ClientFailure.AuthenticationTimeout -> "cli.failure.AUTHENTICATION_TIMEOUT"
+        | ClientFailure.IdentityProviderUnavailable -> "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE"
         | ClientFailure.Authentication -> "cli.failure.AUTHENTICATION_FAILED"
         | ClientFailure.Unavailable -> "cli.failure.SERVICE_UNAVAILABLE"
         | ClientFailure.Cancelled -> "cli.failure.CANCELLED"

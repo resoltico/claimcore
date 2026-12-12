@@ -64,6 +64,7 @@ module CliReply =
             | ClientFailure.ConfigurationIssue(setting, issue) ->
                 CliFailure.ConfigurationIssue(setting, issue)
             | ClientFailure.AuthenticationTimeout -> CliFailure.AuthenticationTimeout
+            | ClientFailure.IdentityProviderUnavailable -> CliFailure.IdentityProviderUnavailable
             | ClientFailure.Authentication -> CliFailure.AuthenticationFailed
             | ClientFailure.Unavailable -> CliFailure.ServiceUnavailable
             | ClientFailure.Cancelled -> CliFailure.Cancelled

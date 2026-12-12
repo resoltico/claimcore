@@ -40,12 +40,36 @@ let private isolation () =
         use! _normal = acquire admission "normal" RequestWorkload.Read |> admitted
         first.Dispose()
         use! _promoted = queued |> admitted
-        use! _writer = acquire admission "normal" RequestWorkload.Write |> admitted
-        let! duplicate = acquire admission "normal" RequestWorkload.Write
+        use! writer = acquire admission "normal" RequestWorkload.Write |> admitted
+        let nextWriter = acquire admission "normal" RequestWorkload.Write
+        Expect.isFalse nextWriter.IsCompleted "A second write waits for its principal's permit"
+        use! _independent = acquire admission "other" RequestWorkload.Write |> admitted
+        writer.Dispose()
+        use! _promotedWriter = nextWriter |> admitted
+        ()
+    }
 
-        Expect.isNone
-            duplicate
-            "Operation IDs and endpoint headers cannot enlarge one principal's budget"
+let private principalWriteQueue () =
+    task {
+        use admission = new PrincipalAdmission(2, 8)
+        use! holder = acquire admission "shared" RequestWorkload.Write |> admitted
+
+        let queued = [| for _ in 1..4 -> acquire admission "shared" RequestWorkload.Write |]
+
+        Expect.isTrue
+            (queued |> Array.forall (fun pending -> not pending.IsCompleted))
+            "Four writes can wait"
+
+        let! excess = acquire admission "shared" RequestWorkload.Write
+        Expect.isNone excess "A fifth waiting write exceeds the principal queue"
+        use! _other = acquire admission "other" RequestWorkload.Write |> admitted
+        holder.Dispose()
+
+        for index in 0 .. queued.Length - 1 do
+            use! _next = queued[index] |> admitted
+
+            for later in index + 1 .. queued.Length - 1 do
+                Expect.isFalse queued[later].IsCompleted "Later writes wait for the oldest"
     }
 
 let private boundedQueue () =
@@ -297,6 +321,9 @@ let tests =
             testCaseAsync
                 "bounds queued writers while preserving read capacity"
                 (async { do! boundedQueue () |> Async.AwaitTask })
+            testCaseAsync
+                "queues four writes FIFO per principal while another principal writes"
+                (async { do! principalWriteQueue () |> Async.AwaitTask })
             testCaseAsync
                 "holds a cancellation-ignoring provider through cleanup"
                 (async { do! providerLifetime () |> Async.AwaitTask })

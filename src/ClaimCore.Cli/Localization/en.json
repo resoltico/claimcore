@@ -312,7 +312,7 @@
     "terms": []
   },
   "cli.text.recoveryAttempt": {
-    "text": "Attempt {attemptId}: {subject} {act}; operation {operationId}.",
+    "text": "Attempt {attemptId}: {subject} {act}; operation {operationId}. Not checked.",
     "terms": []
   },
   "cli.text.recoveryEmpty": {
@@ -520,10 +520,6 @@
     "text": "shell requires an interactive terminal and interactive sign-in. Use batch for piped requests.",
     "terms": []
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "Refused, awaiting final confirmation — attempt {attemptId}: {subject} {act}; operation {operationId}.",
-    "terms": []
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} must be between {minimum} and {maximum}; received {value}.",
     "terms": []
@@ -628,6 +624,14 @@
   },
   "cli.usage.fileChanged": {
     "text": "The file changed while it was being read.",
+    "terms": []
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "The identity provider is unavailable.",
+    "terms": []
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "The request was not sent.",
     "terms": []
   }
 }

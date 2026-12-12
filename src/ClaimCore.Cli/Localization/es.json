@@ -241,8 +241,9 @@
     "source": "fe17412aedcf"
   },
   "cli.text.recoveryAttempt": {
-    "text": "Intento {attemptId}: {subject} {act}; operación {operationId}.",
-    "source": "a77f720ac98e"
+    "text": "Intento {attemptId}: {subject} {act}; operación {operationId}. Sin comprobar.",
+    "source": "18ecabcfb595",
+    "machineMade": true
   },
   "cli.text.recoveryEmpty": {
     "text": "No hay cambios sin confirmar para esta cuenta e instalación.",
@@ -421,10 +422,6 @@
     "text": "shell requiere un terminal interactivo y un inicio de sesión interactivo. Use batch para solicitudes por tubería.",
     "source": "0444cb8fe219"
   },
-  "cli.text.recoveryRefusedAttempt": {
-    "text": "Rechazado, pendiente de confirmación definitiva — intento {attemptId}: {subject} {act}; operación {operationId}.",
-    "source": "a1976e98bad0"
-  },
   "cli.usage.invalidRange": {
     "text": "{flag} debe estar entre {minimum} y {maximum}; se recibió {value}.",
     "source": "8826c22553e7"
@@ -559,6 +556,16 @@
   "cli.usage.fileChanged": {
     "text": "El archivo cambió mientras se leía.",
     "source": "4f9060d947df",
+    "machineMade": true
+  },
+  "cli.failure.IDENTITY_PROVIDER_UNAVAILABLE": {
+    "text": "El proveedor de identidad no está disponible.",
+    "source": "00672e8d943a",
+    "machineMade": true
+  },
+  "cli.text.rateLimitedNotSent": {
+    "text": "La solicitud no se envió.",
+    "source": "034dd9b05cab",
     "machineMade": true
   }
 }

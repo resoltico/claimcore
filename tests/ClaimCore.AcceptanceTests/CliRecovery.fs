@@ -186,15 +186,14 @@ let qualify (fixture: PublishedFixture.Fixture) =
                     "attemptId"
                     "operationId"
                     "task"
-                    "refused"
                 ]
 
         Expect.equal
             (own.Head.EnumerateObject() |> Seq.map _.Name |> Set.ofSeq)
             expectedKeys
-            "Only identity and delivery knowledge are retained"
+            "The journal retains only attempt identity and scope"
 
-        Expect.equal (own.Head.GetProperty("format").GetInt32()) 4 "Current recovery format"
+        Expect.equal (own.Head.GetProperty("format").GetInt32()) 5 "Current recovery format"
 
         Expect.equal
             (own.Head.GetProperty("task").GetString())

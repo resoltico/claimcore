@@ -43,6 +43,7 @@ type ClientFailure =
     | ConfigurationIssue of CliSetting * ConfigurationIssue
     | Authentication
     | AuthenticationTimeout
+    | IdentityProviderUnavailable
     | Unavailable
     | Cancelled
     | Unexpected
@@ -59,6 +60,7 @@ type CliFailure =
     | ConfigurationIssue of CliSetting * ConfigurationIssue
     | AuthenticationFailed
     | AuthenticationTimeout
+    | IdentityProviderUnavailable
     | ServiceUnavailable
     | Cancelled
     | Internal
@@ -74,6 +76,7 @@ type CliFailureCode =
     | ConfigurationInvalid
     | AuthenticationFailed
     | AuthenticationTimeout
+    | IdentityProviderUnavailable
     | ServiceUnavailable
     | Cancelled
     | Internal
@@ -97,6 +100,7 @@ module CliFailureCode =
         | CliFailure.ConfigurationInvalid
         | CliFailure.ConfigurationIssue _ -> CliFailureCode.ConfigurationInvalid
         | CliFailure.AuthenticationTimeout -> CliFailureCode.AuthenticationTimeout
+        | CliFailure.IdentityProviderUnavailable -> CliFailureCode.IdentityProviderUnavailable
         | CliFailure.AuthenticationFailed -> CliFailureCode.AuthenticationFailed
         | CliFailure.ServiceUnavailable -> CliFailureCode.ServiceUnavailable
         | CliFailure.Cancelled -> CliFailureCode.Cancelled
@@ -112,6 +116,7 @@ module CliFailureCode =
             CliFailure.ConfigurationInvalid
             CliFailure.AuthenticationFailed
             CliFailure.AuthenticationTimeout
+            CliFailure.IdentityProviderUnavailable
             CliFailure.ServiceUnavailable
             CliFailure.Cancelled
             CliFailure.Internal
@@ -131,6 +136,7 @@ module ClientFailure =
         | CliFailure.ConfigurationIssue(setting, issue) ->
             ClientFailure.ConfigurationIssue(setting, issue)
         | CliFailure.AuthenticationTimeout -> ClientFailure.AuthenticationTimeout
+        | CliFailure.IdentityProviderUnavailable -> ClientFailure.IdentityProviderUnavailable
         | CliFailure.AuthenticationFailed -> ClientFailure.Authentication
         | CliFailure.ServiceUnavailable -> ClientFailure.Unavailable
         | CliFailure.Cancelled -> ClientFailure.Cancelled

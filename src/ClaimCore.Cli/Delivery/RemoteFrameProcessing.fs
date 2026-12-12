@@ -205,7 +205,6 @@ module private FrameInvocation =
                     AttemptId = Frames.attemptId frame
                     OperationId = Frames.operationId frame |> Option.defaultValue Guid.Empty
                     Task = TaskId.token kind
-                    Refused = false
                 }
 
             let directory = access.JournalDirectory()
@@ -259,19 +258,23 @@ module private FrameInvocation =
                                         RecoveryJournal.remove directory identity |> ignore)
                             }
                     else
-                        let refused =
+                        let refused, rateLimited =
                             match reply.Frame.Result with
                             | FrameResult.Reply value ->
                                 OperationSettlement.ofReply value.Class =
-                                    OperationSettlement.Refused
+                                    OperationSettlement.Refused,
+                                false
                             | FrameResult.HostFailure failure ->
-                                failure.Phase = Some ExecutionPhase.NotStarted
-                            | _ -> false
+                                let notStarted = failure.Phase = Some ExecutionPhase.NotStarted
+                                notStarted, notStarted && failure.Code = HostFailureCode.RateLimited
+                            | _ -> false, false
 
                         if
-                            current () && reply.Frame.Delivery = DeliveryState.Delivered && refused
+                            reply.Frame.Delivery = DeliveryState.Delivered
+                            && refused
+                            && (rateLimited || Frames.mintedIdentity frame)
                         then
-                            RecoveryJournal.markRefused directory identity |> ignore
+                            RecoveryJournal.remove directory identity |> ignore
 
                         return reply
         }
@@ -304,6 +307,8 @@ module private FrameInvocation =
                             )
                     | Error AccessFailure.OidcInteractionTimeout ->
                         return reject ClientFailure.AuthenticationTimeout
+                    | Error AccessFailure.OidcMetadataUnavailable ->
+                        return reject ClientFailure.IdentityProviderUnavailable
                     | Error _ -> return reject ClientFailure.Authentication
                     | Ok token -> return! run access token
         }

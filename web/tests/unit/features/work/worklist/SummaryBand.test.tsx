@@ -1,3 +1,4 @@
+import { busyBeforeDispatch } from "../../../../support/service-ui.fixtures";
 import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { act, waitFor } from "@testing-library/react";
@@ -197,20 +198,16 @@ it("forwards the core responsibility descriptor filter unchanged to the actual s
 it("offers an explicit retry for read pressure without changing its query", async () => {
   const fetch = vi
     .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } }),
-        { status: 429, headers: { "Content-Type": "application/json" } },
-      ),
-    )
+    .mockResolvedValueOnce(busyBeforeDispatch())
+    .mockResolvedValueOnce(busyBeforeDispatch())
     .mockResolvedValueOnce(response("case.summary", summary));
   vi.stubGlobal("fetch", fetch);
   render(<ReportSelection filter={{ view: "ALL", text: "same query" }} />);
   await screen.findByRole("alert");
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByText(moneyText("1,999,999,999,999,999,999.998 EUR"));
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch).toHaveBeenCalledTimes(3);
   for (const [path, request] of fetch.mock.calls) {
     expect(path).toBe("/api/case.summary");
     expect(request?.body).toBe(JSON.stringify({ view: "ALL", text: "same query", limit: 50 }));
@@ -258,12 +255,8 @@ it("starts a new selection at page one and requires a successful result for its 
         }),
     )
     .mockResolvedValueOnce(response("case.summary", summary))
-    .mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } }),
-        { status: 429, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+    .mockResolvedValueOnce(busyBeforeDispatch())
+    .mockResolvedValueOnce(busyBeforeDispatch());
   vi.stubGlobal("fetch", fetch);
   const view = render(<ControlledReport filter={{ text: "old" }} />);
   const user = userEvent.setup();
@@ -348,6 +341,7 @@ it("blocks export across a held disclosure retry and reopens it only after succe
           finishRetry = resolve;
         }),
     )
+    .mockResolvedValueOnce(busyBeforeDispatch())
     .mockResolvedValueOnce(response("case.summary", summary));
   vi.stubGlobal("fetch", fetch);
   render(<ReportSelection filter={{ view: "ALL" }} />);
@@ -361,12 +355,7 @@ it("blocks export across a held disclosure retry and reopens it only after succe
   await screen.findByRole("status");
   expect(download).toBeDisabled();
   act(() => {
-    finishRetry(
-      new Response(
-        JSON.stringify({ hostFailure: { code: "RATE_LIMITED", phase: "NOT_STARTED" } }),
-        { status: 429, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+    finishRetry(busyBeforeDispatch());
   });
   await screen.findByRole("alert");
   expect(download).toBeDisabled();

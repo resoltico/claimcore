@@ -15,7 +15,7 @@ let publish directory =
             AttemptId = Guid.Parse "10000000-0000-7000-8000-000000000004"
             OperationId = Guid.Parse "10000000-0000-7000-8000-000000000003"
             Task = "case.open"
-            Refused = false
+
         }
 
     match RecoveryJournal.save directory identity with
