@@ -187,6 +187,7 @@ module internal OperationService =
         operation
         binding
         inputs
+        attachmentNameChange
         =
         task {
             let! decisionContext = context services tx false
@@ -225,6 +226,7 @@ module internal OperationService =
                                 ChangesOwnSignInIdentity = false
                                 PaymentPayees = []
                                 PaymentCurrencyMismatch = None
+                                AttachmentNameChange = None
                                 PeopleAccess = None
                                 Context = ServiceContext.runtime services tx.ObservedAt
                             }
@@ -405,6 +407,7 @@ module internal OperationService =
                                     ChangesOwnSignInIdentity = changesOwnSignInIdentity
                                     PaymentPayees = payees
                                     PaymentCurrencyMismatch = paymentCurrencyMismatch
+                                    AttachmentNameChange = attachmentNameChange
                                     PeopleAccess = peopleAccess
                                     Context = ServiceContext.runtime services tx.ObservedAt
                                 }
@@ -718,9 +721,10 @@ module internal OperationService =
     let executeAttachmentUpload services submission bytes ct =
         execute services submission (Some bytes) ct
 
-    let private previewObservation services tx selected operation binding inputs =
+    let private previewObservation services tx selected operation binding inputs nameChange =
         task {
-            let! outcome, earlier = inSnapshot services tx selected operation binding inputs
+            let! outcome, earlier =
+                inSnapshot services tx selected operation binding inputs nameChange
 
             match earlier with
             | Some _ -> return outcome, earlier
@@ -759,11 +763,16 @@ module internal OperationService =
                             admitted submission
                             |> Result.bind (fun (selected, operation, input) ->
                                 canonical selected input
-                                |> Result.map (fun (input, _) -> selected, operation, input))
+                                |> Result.map (fun (canonical, intent) ->
+                                    selected,
+                                    operation,
+                                    canonical,
+                                    (intent
+                                     |> Option.bind (AttachmentInputs.nameChange input.Inputs))))
 
                         match prepared with
                         | Error refusal -> return! RequestRefusals.protectedRead services ct refusal
-                        | Ok(selected, operation, input) ->
+                        | Ok(selected, operation, input, nameChange) ->
                             let! result =
                                 services.Store.Read
                                     {
@@ -777,6 +786,7 @@ module internal OperationService =
                                                     operation
                                                     input.Binding
                                                     input.Inputs
+                                                    nameChange
                                     }
 
                             return! DisclosureReads.complete services ct result

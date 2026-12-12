@@ -71,6 +71,12 @@ let admissible inputs =
         else
             Ok parsed)
 
+let nameChange (inputs: InputMap) intent =
+    match Map.tryFind (target InputTarget.AttachmentName) inputs.Values with
+    | Some(InputValue.Text supplied) ->
+        AttachmentName.change supplied (AttachmentIntent.name intent)
+    | _ -> None
+
 let canonicalInputs (inputs: InputMap) intent =
     let values =
         inputs.Values

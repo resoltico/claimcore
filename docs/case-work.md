@@ -203,7 +203,8 @@ supplies a file. Review its saved filename before confirming. The register refus
 that can run programs, such as `.exe`, `.js` and `.msi`. Put a refused file in an archive if the case
 needs it. The register preserves the exact bytes and stores one copy of identical bytes per case.
 Each file can be up to 25 MiB, including empty files. Each case can retain up to 100 distinct files
-and 256 MiB in total. **Try preview** is available for static PNG and JPEG images and PDFs that
+and 256 MiB in total. The attachment row menu offers **Download**, **Try preview**,
+**Withdraw attachment** and **View details** as available. **Try preview** is available for static PNG and JPEG images and PDFs that
 match the supported media profile. A preview is ready after the browser decodes the image or renders
 a PDF page. The PDF viewer displays pages and static form appearances in a read-only view.
 **Download** remains available if the preview fails.

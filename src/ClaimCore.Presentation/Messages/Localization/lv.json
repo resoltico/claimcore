@@ -4977,6 +4977,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "Saglabāts kā {stored} (iesniegts kā {supplied}).",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "Šis maksājums ir valūtā {entry}, bet izmaksas lēmums ir valūtā {decision}. Maksājumu neieskaita maksājamajā summā.",
     "source": "f7953cf4601a",

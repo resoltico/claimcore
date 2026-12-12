@@ -192,6 +192,16 @@ module ReplyCodecs =
         |> field "decisionCurrency" _.DecisionCurrency ResponseScalars.currencyCode
         |> build
 
+    let private attachmentNameChange =
+        record (fun supplied stored ->
+            {
+                AttachmentNameChange.Supplied = supplied
+                Stored = stored
+            })
+        |> field "supplied" _.Supplied (boundedUtf8Text 0 AttachmentName.MaximumCandidateBytes)
+        |> field "stored" _.Stored AttachmentCodecs.name
+        |> build
+
     let review =
         (record
             (fun
@@ -205,6 +215,7 @@ module ReplyCodecs =
                 changesOwnSignInIdentity
                 payees
                 paymentCurrency
+                nameChange
                 access ->
                 {
                     OperationReview.Task = task
@@ -217,6 +228,7 @@ module ReplyCodecs =
                     ChangesOwnSignInIdentity = defaultArg changesOwnSignInIdentity false
                     PaymentPayees = defaultArg payees []
                     PaymentCurrencyMismatch = paymentCurrency
+                    AttachmentNameChange = nameChange
                     PeopleAccess = access
                 })
         : Fields<OperationReview, _>)
@@ -240,6 +252,7 @@ module ReplyCodecs =
                     Some review.PaymentPayees)
             (list 2 PaymentCodecs.payee)
         |> optionalField "paymentCurrencyMismatch" _.PaymentCurrencyMismatch paymentCurrencyMismatch
+        |> optionalField "attachmentNameChange" _.AttachmentNameChange attachmentNameChange
         |> optionalField "peopleAccess" _.PeopleAccess reviewedAccess
         |> build
         |> named "OperationReview"

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { uploadAttachment } from "./attachment-workflow";
+import { chooseAttachmentAction, uploadAttachment } from "./attachment-workflow";
 import { redPage, syntheticPdf } from "./attachment-pdf-fixtures";
 import { expect, test } from "./fixtures";
 import { openCase } from "./case-workflow";
@@ -41,7 +41,7 @@ test("a delayed timer cannot keep private views visible past the foreground dead
     "application/pdf",
     syntheticPdf([redPage]),
   );
-  await row.getByRole("button", { name: "Try preview", exact: true }).click();
+  await chooseAttachmentAction(row, "Try preview");
   await expect(row.getByRole("status")).toHaveText("Page 1 of 1");
 
   const history = page.locator(".case-timeline-panel");

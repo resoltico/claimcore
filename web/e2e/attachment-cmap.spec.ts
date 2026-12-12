@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "./fixtures";
 import { jpeg2000Pdf, syntheticPdf } from "./attachment-pdf-fixtures";
-import { uploadAttachment } from "./attachment-workflow";
+import { chooseAttachmentAction, uploadAttachment } from "./attachment-workflow";
 import { openCase } from "./case-workflow";
 import { openAuthenticated } from "./session-helpers";
 
@@ -77,7 +77,7 @@ test("renders Japanese from a relayed CMap and ignores names outside the publish
       /\/assets\/pdf-UniJIS-UCS2-H-[a-f0-9]+\.bcmap$/u.test(new URL(response.url()).pathname) &&
       response.ok(),
   );
-  await row.getByRole("button", { name: "Try preview", exact: true }).click();
+  await chooseAttachmentAction(row, "Try preview");
   expect((await (await cmap).body()).length).toBeGreaterThan(0);
   await expect(row.getByRole("status").filter({ hasText: "Page 1 of 1" })).toBeVisible();
 
@@ -131,7 +131,7 @@ test("decodes JPEG 2000 with WASM relayed by the workspace @engine", async ({ pa
       response.ok() &&
       response.request().frame() === page.mainFrame(),
   );
-  await row.getByRole("button", { name: "Try preview", exact: true }).click();
+  await chooseAttachmentAction(row, "Try preview");
   const wasm = await (await decoder).body();
   expect([...wasm.subarray(0, 4)]).toEqual([0x00, 0x61, 0x73, 0x6d]);
   await expect(row.getByRole("status").filter({ hasText: "Page 1 of 1" })).toBeVisible();

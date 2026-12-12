@@ -4997,6 +4997,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "Als {stored} gespeichert (ursprünglich {supplied}).",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "Diese Zahlung lautet auf {entry} und der Zahlungsentscheidung auf {decision}. Sie wird nicht auf den zahlbaren Betrag angerechnet.",
     "source": "f7953cf4601a",

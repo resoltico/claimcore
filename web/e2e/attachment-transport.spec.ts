@@ -190,7 +190,7 @@ test("published HTTPS qualifies attachment admission, contract refusal and trans
         items: expect.arrayContaining([
           {
             attachmentId: emptyId,
-            delivery: { name: "Résumé_.txt", length: 0, sha256: digest(empty) },
+            delivery: { name: "Résumé.txt", length: 0, sha256: digest(empty) },
             recordedAt: expect.any(String),
             recordedBy: expect.any(Object),
             canWithdraw: true,

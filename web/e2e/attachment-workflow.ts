@@ -30,15 +30,42 @@ export const uploadAttachment = async (
   await pick.setInputFiles({ name, mimeType, buffer: bytes });
   const review = page.getByRole("dialog");
   await expect(review).toContainText(portable);
+  if (name !== portable) {
+    await expect(review).toContainText(`Stored as ${portable} (from ${name}).`);
+  }
   await expect(review).toContainText("new attachment ID");
   const receipt = await confirmAttachmentChange(page, "/api/attachment.upload");
   const row = attachments.locator(".data-table tbody").filter({ hasText: portable });
   await expect(row).toHaveCount(1);
   return { row, receipt };
 };
+export const attachmentMenu = (row: Locator) =>
+  row.locator('button:is([aria-haspopup="true"], [aria-haspopup="menu"])');
+
+export const attachmentMenuItem = (row: Locator, name: string) =>
+  row.page().getByRole("menuitem", { name, exact: true });
+
+export const chooseAttachmentAction = async (
+  row: Locator,
+  name: string,
+  key?: "Enter" | "Space",
+) => {
+  const menu = attachmentMenu(row);
+  if (key === undefined) {
+    await menu.click();
+    await attachmentMenuItem(row, name).click();
+  } else {
+    await menu.focus();
+    await menu.press(key);
+    const item = attachmentMenuItem(row, name);
+    await item.focus();
+    await item.press("Enter");
+  }
+};
+
 export const downloadAttachment = async (page: Page, row: Locator, name: string, bytes: Buffer) => {
   const delivery = page.waitForEvent("download");
-  await row.getByRole("button", { name: "Download", exact: true }).click();
+  await chooseAttachmentAction(row, "Download");
   const downloaded = await delivery;
   expect(downloaded.suggestedFilename()).toBe(name);
   const file = await downloaded.path();

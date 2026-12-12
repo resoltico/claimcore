@@ -42,6 +42,7 @@ import {
   startPeopleCreation,
   chooseOption,
   settlePopupTriggerScroll,
+  selectViewTab,
 } from "./workspace-navigation";
 import { expectAccessible, seedSignedOut } from "./session-helpers";
 const presentationBasis = {
@@ -1250,8 +1251,9 @@ for (const language of ["en", "ar"] as const) {
     expect(retired).toEqual([]);
     await expectAccessible(page);
     await clean();
-    const filters = timeline.locator(".view-tabs [role=tab]");
-    await filters.nth(2).click();
+    const workLabel = ui(language, "timelineFilter.WORK.label");
+    const workFilter = timeline.getByRole("tab", { name: workLabel, exact: true });
+    await selectViewTab(timeline, workLabel, ui(language, "ui.moreViews"));
     await expect(timeline).toContainText(ui(language, "timeline.event.handlingSummaryAdded"));
     expect(reads).toBe(2);
     await page.setViewportSize({
@@ -1259,14 +1261,14 @@ for (const language of ["en", "ar"] as const) {
       height: 900,
     });
     await expect(timeline).toContainText(ui(language, "timeline.event.handlingSummaryAdded"));
-    await expect(filters.nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(workFilter).toHaveAttribute("aria-selected", "true");
     await expect.poll(() => reads).toBe(2);
     await page.setViewportSize({
       width: language === "ar" ? 390 : 1440,
       height: language === "ar" ? 844 : 1000,
     });
     await expect(timeline).toContainText(ui(language, "timeline.event.handlingSummaryAdded"));
-    await expect(filters.nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(workFilter).toHaveAttribute("aria-selected", "true");
     await expect.poll(() => reads).toBe(2);
     await expectAccessible(page);
     await clean();

@@ -5,6 +5,7 @@ import { expect, test, type Page } from "./fixtures";
 
 import { expectKeyboardContained } from "./localization-support";
 import { noHorizontalOverflow } from "./layout-support";
+import { selectViewTab } from "./workspace-navigation";
 import { reviewDraft, startOpen } from "./case-workflow";
 import { expectAccessible, login, progress } from "./session-helpers";
 
@@ -59,7 +60,7 @@ test("keeps published login, editor, review, receipt and history accessible at n
   const timeline = page.locator(".case-timeline-panel");
   await expect(timeline).toHaveAttribute("aria-busy", "false");
   const facts = timeline.getByRole("tab", { name: "Case facts", exact: true });
-  await facts.click();
+  await selectViewTab(timeline, "Case facts");
   await expect(facts).toHaveAttribute("aria-selected", "true");
   await expect(timeline).toHaveAttribute("aria-busy", "false");
   await expect(timeline.locator(".region-timeline > li")).toHaveCount(1);

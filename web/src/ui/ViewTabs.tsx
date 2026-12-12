@@ -1,5 +1,5 @@
 import { Tabs, TabList, Tab, TabPanel } from "react-aria-components/Tabs";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePresentation } from "../presentation/context";
 import { ActionMenu } from "./ActionMenu";
 import "./view-tabs.css";
@@ -29,11 +29,78 @@ export const ViewTabs = ({
   controls: ReactNode;
 }) => {
   const p = usePresentation();
-  const tabs = items.filter(
+  const bar = useRef<HTMLDivElement>(null);
+  const measure = useRef<HTMLDivElement>(null);
+  const [outside, setOutside] = useState<ReadonlySet<string>>(() => new Set());
+  const primary = items.filter(
     (item) => item.id === selected || (item.prominence ?? "PRIMARY") === "PRIMARY",
   );
-  const more = items.filter(
+  const secondary = items.filter(
     (item) => item.prominence === "SECONDARY" && item.menuLabel !== undefined,
+  );
+  const menuName = p.text("ui.moreViews");
+  const tabText = (item: Item) => (
+    <>
+      {item.label} <span className="view-count">{loading ? "…" : item.count}</span>
+    </>
+  );
+
+  useLayoutEffect(() => {
+    const strip = bar.current;
+    const probe = measure.current;
+    if (strip === null || probe === null || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const parts = Array.from(probe.children);
+    const menu = parts.pop();
+    const update = () => {
+      const withheld = new Set<string>();
+      if (menu !== undefined && probe.getClientRects().length > 0) {
+        const { paddingInlineStart, paddingInlineEnd, columnGap } = getComputedStyle(strip);
+        const gap = parseFloat(columnGap);
+        const available =
+          strip.clientWidth - parseFloat(paddingInlineStart) - parseFloat(paddingInlineEnd);
+        const widths = parts.map((part) => part.getBoundingClientRect().width);
+        const tabWidth = widths.reduce((total, width) => total + width + gap, -gap);
+        if (secondary.length > 0 || tabWidth > available) {
+          let remaining = available - menu.getBoundingClientRect().width - gap;
+          const selectedIndex = primary.findIndex(({ id }) => id === selected);
+          if (selectedIndex >= 0) {
+            remaining -= (widths[selectedIndex] ?? 0) + gap;
+          }
+          primary.forEach(({ id }, index) => {
+            if (index === selectedIndex) {
+              return;
+            }
+            const width = widths[index] ?? 0;
+            if (width <= remaining) {
+              remaining -= width + gap;
+            } else {
+              withheld.add(id);
+            }
+          });
+        }
+      }
+      setOutside((previous) =>
+        previous.size === withheld.size && [...withheld].every((id) => previous.has(id))
+          ? previous
+          : withheld,
+      );
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(strip);
+    for (const part of probe.children) {
+      observer.observe(part);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  });
+
+  const tabs = primary.filter((item) => item.id === selected || !outside.has(item.id));
+  const more = items.filter(
+    (item) => outside.has(item.id) || secondary.some(({ id }) => id === item.id),
   );
   return (
     <>
@@ -46,27 +113,34 @@ export const ViewTabs = ({
           }
         }}
       >
-        {/* Keep sequential focus on the roving tab stop inside the scrollport. */}
-        <div className="view-tabs-bar" tabIndex={-1}>
+        <div className="view-tabs-bar" ref={bar} tabIndex={-1}>
           <TabList className="view-tabs" aria-label={label} aria-busy={loading} items={tabs}>
             {(item) => (
               <Tab id={item.id} className="view-tab">
-                {item.label} <span className="view-count">{loading ? "…" : item.count}</span>
+                {tabText(item)}
               </Tab>
             )}
           </TabList>
           {more.length === 0 ? null : (
             <ActionMenu
-              label={p.text("ui.moreViews")}
+              label={menuName}
               items={more.map((item) => ({
                 id: item.id,
-                label: item.menuLabel ?? item.id,
+                label: item.menuLabel ?? (typeof item.label === "string" ? item.label : item.id),
                 select: () => {
                   onSelect(item.id);
                 },
               }))}
             />
           )}
+          <div className="view-tab-measure" ref={measure} aria-hidden="true">
+            {primary.map((item) => (
+              <span key={item.id} className="view-tab">
+                {tabText(item)}
+              </span>
+            ))}
+            <span className="ui-button ui-button--quiet ui-button--compact">{menuName}</span>
+          </div>
         </div>
         {tabs.map((item) => (
           <TabPanel key={item.id} id={item.id} aria-label={label} className="view-tab-panel">

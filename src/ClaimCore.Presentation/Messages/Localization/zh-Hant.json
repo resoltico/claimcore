@@ -5010,6 +5010,11 @@
     "source": "97a4b530488c",
     "machineMade": true
   },
+  "notice.attachmentStoredName": {
+    "text": "將 {supplied} 儲存為 {stored}。",
+    "source": "34762937277c",
+    "machineMade": true
+  },
   "notice.paymentCurrencyMismatch": {
     "text": "此付款使用 {entry}，賠付決定使用 {decision}。此付款不計入應付金額。",
     "source": "f7953cf4601a",

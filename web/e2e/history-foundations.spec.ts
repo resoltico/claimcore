@@ -173,7 +173,8 @@ test("Back focuses the Cases heading while loading when a refreshed requester lo
     await expect(queue.getByRole("heading", { name: "Cases", exact: true })).toBeFocused();
     await expect(menu).toBeHidden();
     const tabsBar = queue.locator(".view-tabs-bar");
-    expect(await tabsBar.evaluate((bar) => bar.scrollWidth > bar.clientWidth)).toBe(true);
+    expect(await tabsBar.evaluate((bar) => bar.scrollWidth <= bar.clientWidth)).toBe(true);
+    await expect(tabsBar.getByRole("button", { name: "More views", exact: true })).toBeVisible();
     await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
     await expect(all).toBeFocused();
     await expect(all).toBeInViewport({ ratio: 1 });

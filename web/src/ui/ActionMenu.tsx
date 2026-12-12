@@ -1,5 +1,5 @@
 import { Menu, MenuItem, MenuSection, MenuTrigger } from "react-aria-components/Menu";
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { Header } from "react-aria-components/Header";
 import { Popover } from "react-aria-components/ComboBox";
 import { Button } from "./Button";
@@ -46,8 +46,10 @@ export const ActionMenu = ({
   stewardshipLabel,
   icon = false,
   trigger,
+  triggerRef,
   id,
   disabled = false,
+  pending = false,
   variant = "quiet",
   compact = true,
 }: {
@@ -56,8 +58,10 @@ export const ActionMenu = ({
   stewardshipLabel?: string;
   icon?: boolean;
   trigger?: ReactNode;
+  triggerRef?: Ref<HTMLButtonElement>;
   id?: string;
   disabled?: boolean;
+  pending?: boolean;
   variant?: "primary" | "secondary" | "quiet";
   compact?: boolean;
 }) => {
@@ -71,10 +75,12 @@ export const ActionMenu = ({
     <MenuTrigger>
       <Button
         {...(id === undefined ? {} : { id })}
+        ref={triggerRef}
         variant={variant}
         compact={compact}
         aria-label={label}
         isDisabled={disabled}
+        isPending={pending}
       >
         {trigger ?? (icon ? <span aria-hidden="true">⋯</span> : label)}
       </Button>

@@ -54,6 +54,7 @@ module CatalogValidation =
         matches PaymentsScreen.progressCaptionId (set [ "paid"; "payable" ])
         matches PresentedValue.absentBalanceMessageId (set [ "currency" ])
         matches "notice.paymentCurrencyMismatch" (set [ "entry"; "decision" ])
+        matches "notice.attachmentStoredName" (set [ "stored"; "supplied" ])
         matches "headline.withDetail" (set [ "state"; "detail" ])
         matches "label.reviewNotEntered" (set [ "fields" ])
         matches "label.partyChoice" (set [ "name"; "role" ])

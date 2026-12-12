@@ -71,6 +71,23 @@ export const goToView = async (
     await destination.click();
   }
 };
+export const selectViewTab = async (
+  container: Locator,
+  name: string | RegExp,
+  menuLabel = "More views",
+): Promise<void> => {
+  const tab = container.getByRole("tab", { name, exact: true });
+  const more = container.getByRole("button", { name: menuLabel, exact: true });
+  await expect(tab.or(more).first()).toBeVisible();
+
+  if (await tab.isVisible()) {
+    await tab.click();
+  } else {
+    await more.click();
+    await container.page().getByRole("menuitem", { name, exact: true }).click();
+  }
+};
+
 /** The recovery route also supports an exact direct link. */
 export const openRecovery = async (page: Page): Promise<void> => {
   await page.goto("/recovery", { waitUntil: "commit" });

@@ -31,6 +31,7 @@ type OperationReview =
         ChangesOwnSignInIdentity: bool
         PaymentPayees: PaymentPayee list
         PaymentCurrencyMismatch: PaymentCurrencyMismatch option
+        AttachmentNameChange: AttachmentNameChange option
         PeopleAccess: ReviewedPeopleAccess option
     }
 

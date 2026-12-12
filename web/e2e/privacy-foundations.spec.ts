@@ -9,6 +9,7 @@ import {
   uploadAttachment,
   downloadAttachment,
   confirmAttachmentChange,
+  chooseAttachmentAction,
 } from "./attachment-workflow";
 import { workRequest } from "./work-workflow";
 import { operationId } from "../src/operation/operationId";
@@ -205,7 +206,7 @@ test("released and retained marker inventory through withdrawal and erasure @eng
   );
   await downloadAttachment(page, added.row, attachment, sourceBytes);
   expect(json(await workRequest(page, "case.attachments", { target }))).toContain(attachment);
-  await added.row.getByRole("button", { name: "Withdraw attachment", exact: true }).click();
+  await chooseAttachmentAction(added.row, "Withdraw attachment");
   await confirmAttachmentChange(page, "/api/operation.execute");
   await expect(panel).not.toContainText(attachment);
   expect(json(await lookup(added.receipt.operationId))).not.toContain(attachment);

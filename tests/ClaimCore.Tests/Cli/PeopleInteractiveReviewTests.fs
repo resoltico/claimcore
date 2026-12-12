@@ -193,6 +193,7 @@ let private run words (answer: string option) =
                                     OperationReview.ChangesOwnSignInIdentity = false
                                     PaymentPayees = []
                                     PaymentCurrencyMismatch = None
+                                    AttachmentNameChange = None
                                     PeopleAccess = None
                                     Task = people.Task
                                     Binding = (Submissions.command people).Binding
