@@ -63,7 +63,7 @@ test("keeps published login, editor, review, receipt and history accessible at n
   await expect(facts).toHaveAttribute("aria-selected", "true");
   await expect(timeline).toHaveAttribute("aria-busy", "false");
   await expect(timeline.locator(".region-timeline > li")).toHaveCount(1);
-  await expect(timeline.locator(".region-timeline > li")).toContainText("Case facts recorded");
+  await expect(timeline.locator(".region-timeline > li")).toContainText("Case opened");
   await progress("a11y-history");
   await expectAccessible(page);
   // A 640x900 viewport at 200% browser zoom has this CSS viewport; do not inject CSS zoom.
